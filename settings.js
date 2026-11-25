@@ -3,7 +3,7 @@ export const DEF = {
   quality: 'auto', scale: 1, bright: 1, fov: 72, bloom: true, grain: false, bgm: true, bgmVol: .3, objArrow: true, objMode: 'full', bob: true, bobK: 1, shake: true, showFps: false, showPlay: true,
   sens: 1, invertY: false, runToggle: false, hints: true, view: 1, camDist: 2.4,
   subBg: .45, subNames: true,
-  crouchToggle: true, idleHint: true, idleHintSec: 240, cbSafe: false,   // 편의: 앉기 방식 · 목표 다시 알림 · 색각 보조 강조
+  crouchToggle: true, idleHint: true, idleHintSec: 240, cbSafe: false, reduceMotion: false,   // 편의: 앉기 방식 · 목표 다시 알림 · 색각 보조 강조
   diff: 'normal', jump: 'soft', flashReduce: false, fearFx: true, captions: true, tips: true, areaPhotos: false, contrast: false, motionBlur: false, classicBars: false, minimap: true, paperMap: false, ui: 1, mic: false, lang: 'ko',
   hintFreq: 'normal',   // 힌트 빈도: low(적게) · normal(보통) · high(많이) — 민아 · 무전 · 단서 보드 공용 (minaDirector.js)
   minaAI: false, minaAIUrl: '',   // 민아와 자유 대화 (AI) — 기본 꺼짐 · 서버 주소가 비면 기능 숨김 (minaChat.js)
@@ -15,7 +15,7 @@ export function parseSET(raw) {
   let s = {}; try { s = JSON.parse(raw || '{}'); } catch (e) { s = {}; }
   if (!s || typeof s !== 'object' || Array.isArray(s)) s = {};
   const out = { ...DEF, ...s, keys: migrateKeys(s.keys) };
-  for (const k of ['crouchToggle', 'idleHint', 'cbSafe']) if (typeof out[k] !== 'boolean') out[k] = DEF[k];
+  for (const k of ['crouchToggle', 'idleHint', 'cbSafe', 'reduceMotion']) if (typeof out[k] !== 'boolean') out[k] = DEF[k];
   if (!Number.isFinite(out.idleHintSec)) out.idleHintSec = DEF.idleHintSec;
   if (!['low', 'normal', 'high'].includes(out.hintFreq)) out.hintFreq = DEF.hintFreq;
   out.idleHintSec = Math.min(600, Math.max(60, out.idleHintSec));

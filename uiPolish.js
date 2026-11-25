@@ -46,4 +46,25 @@
   if (bar) { const pct = document.createElement('span'); pct.className = 'ldPct'; bar.after(pct);
     const upd = () => { const w = parseFloat(fill.style.width) || 0; pct.textContent = Math.round(w) + '%'; };
     new MutationObserver(upd).observe(fill, { attributes: true, attributeFilter: ['style'] }); upd(); }
+
+  // 소지품 칸 툴팁: 브라우저 기본 title 말풍선(느리고 모양이 다름) 대신 디자인 시스템 말풍선(#dsTip · uiDesign.css)
+  //   첫 줄 = 이름(굵게), 나머지 = 조합 정보. 마우스가 칸 위에 있을 때만 — 매 프레임 작업 없음
+  const tip = document.createElement('div'); tip.id = 'dsTip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  let tipEl = null;
+  const hideTip = () => { tipEl = null; tip.classList.remove('on'); };
+  document.addEventListener('mouseover', e => {
+    const c = e.target && e.target.closest ? e.target.closest('#invGrid .cell[title], #invGrid .cell[data-tip]') : null;
+    if (!c) { if (tipEl) hideTip(); return; }
+    if (c.title) { c.dataset.tip = c.title; c.removeAttribute('title'); }
+    if (c === tipEl) return; tipEl = c;
+    const [head, ...rest] = String(c.dataset.tip || '').split('\n'); if (!head) { hideTip(); return; }
+    tip.textContent = ''; const b = document.createElement('b'); b.textContent = head; tip.appendChild(b);
+    if (rest.length) tip.appendChild(document.createTextNode(rest.join('\n')));
+    const r = c.getBoundingClientRect(), w = tip.offsetWidth || 220, h = tip.offsetHeight || 40;
+    tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+    tip.style.top = (r.top - h - 8 < 8 ? r.bottom + 8 : r.top - h - 8) + 'px';
+    tip.classList.add('on');
+  }, { passive: true });
+  document.addEventListener('mousedown', hideTip, { passive: true });
+  document.addEventListener('keydown', hideTip, { passive: true });
 })();

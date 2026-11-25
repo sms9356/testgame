@@ -781,6 +781,7 @@
 <div id="vig"></div><div id="fear"></div><div id="hide"></div><div id="fade"></div><div id="flash"></div>
 
 <div id="hud"><div id="devs"><div class="dv"><b>📱 휴대폰</b><div class="ph"><span id="dvClock">--:--</span><span class="bars" id="dvSig"><i style="height:3px"></i><i style="height:5px"></i><i style="height:8px"></i><i style="height:11px"></i></span></div><div class="ph"><span id="dvBat">🔋 --%</span><span class="key" id="dvPKey">P</span></div></div><div class="dv wt" id="dvWt"><span class="ant"></span><b>📻 무전기 · CH 3</b><div><span class="led"></span><span id="dvWtTxt">대기 중</span></div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+  <div id="qTab" title="퀘스트 일지 (O)">◆ <span>퀘스트</span> <kbd>O</kbd></div><div id="qTrack" class="q-compact" aria-live="polite"></div><div id="qToasts"></div>
   <div id="objTab" title="목표 바 펼치기 (O)">◆ 목표 <kbd>O</kbd></div>
   <div id="objP" class="panel"><button id="objTog" title="목표 바: 펼치기 · 한 줄 · 숨기기 (O)"><span id="objTogI">▾</span><kbd>O</kbd></button><div id="objMini"><b id="omCh"></b><span id="omText"></span><em id="omProg"></em></div><div id="chapter"></div><div class="m">메인 미션 · 실종된 선배</div><div id="objText"></div><div id="objWhere"></div><div id="objDir"><i>➤</i><span></span></div><div id="subs"></div>
     <div id="optBox"><b id="optTitle"></b><div id="optSubs"></div></div><div id="sqBox"><b id="sqTitle"></b><div id="sqSubs"></div></div><div id="zoneBox"><b id="zoneTitle"></b><div id="zoneSubs"></div></div><div id="phBox"><b id="phTitle"></b><div id="phSubs"></div></div></div>
@@ -837,6 +838,12 @@
   <div class="pTabs"><button data-p="msg"><i>💬</i>메시지</button><button data-p="call"><i>📞</i>전화</button><button data-p="rec"><i>🎙️</i>녹음</button><button data-p="photo"><i>🖼️</i>사진</button><button data-p="cam"><i>📷</i>카메라</button><button data-p="gps"><i>🛰️</i>GPS</button><button data-p="memo"><i>📝</i>메모</button><button data-p="tl"><i>🧩</i>사건</button><button data-p="missions"><i>✅</i>미션</button><button data-p="tool"><i>🧰</i>도구</button><button data-p="log"><i>📜</i>기록</button></div>
   <div class="pHome"><span>메뉴</span><i></i><span>취소</span></div><div class="pHint">P / Esc 닫기 · Q / E 메뉴 전환</div></div></div>
 <!-- 지도 -->
+<div id="questOv" class="overlay"><div class="win" id="questWin">
+  <div class="head"><b>퀘스트 일지</b><span class="qjHint"><kbd>Q</kbd> <kbd>E</kbd> 탭 · <kbd>K</kbd> 완료</span><button class="x" data-close>닫기 <kbd>O</kbd></button></div>
+  <div class="tabs" id="qjTabs"><button data-qt="main">메인<i></i></button><button data-qt="special">특별<i></i></button><button data-qt="side">서브<i></i></button><button data-qt="done">완료<i></i></button></div>
+  <div id="qjBody"><div id="qjList"></div><div id="qjDetail"></div></div>
+  <div id="qjFoot"><span>추적기 표시</span><button data-qm="full">자세히</button><button data-qm="compact">간단히</button><button data-qm="hidden">숨김</button></div>
+</div></div>
 <div id="mapOv" class="overlay"><div class="win" id="mapWrap">
   <div class="head"><b>지도</b><span style="font-size:12px;color:var(--dim)">휠 / <kbd>Z</kbd> <kbd>X</kbd> 확대·축소 · 드래그 이동</span><button class="x" data-close>닫기 <kbd>M</kbd></button></div>
   <div class="tabs" id="mapTabs"><button data-f="A2">별관 3F</button><button data-f="A1">별관 2F</button><button data-f="A0">별관 1F</button><button data-f="7">급식실</button><button data-f="6">수영장</button><button data-f="5">체육관</button><button data-f="3">RF</button><button data-f="M3">본관 4F</button><button data-f="M2">본관 3F</button><button data-f="M1">본관 2F</button><button data-f="M0">본관 1F</button><button data-f="0">캠퍼스</button><button data-f="4">B1</button><button data-f="guide">학교 안내도</button></div>
@@ -920,6 +927,7 @@
     <h4>효과</h4>
     <span>블룸 (빛 번짐)</span><label><input type="checkbox" id="setBloom"> 켜기</label>
     <span>형광등 깜빡임</span><label><input type="checkbox" id="setNoFlicker"> 끄기 (고장 난 형광등도 계속 켜져 있음)</label>
+    <span>퀘스트 추적기</span><select id="setObjMode"><option value="full">자세히 (단계 3개)</option><option value="compact">간단히 (현재 목표만)</option><option value="hidden">숨김 (O 키로 일지)</option></select>
     <span>목표 방향 표시</span><label><input type="checkbox" id="setObjArrow"> 목표 아래에 방향 · 거리</label>
     <span>필름 그레인</span><label><input type="checkbox" id="setGrain"> 켜기</label>
     <span>모션 블러</span><label><input type="checkbox" id="setMBlur"> 카메라를 빠르게 돌릴 때 흐림 (높음 이상)</label>

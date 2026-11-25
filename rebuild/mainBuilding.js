@@ -536,7 +536,7 @@ export function buildMainBuilding(opt = {}) {
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sg = new THREE.Mesh(new THREE.PlaneGeometry(4.6, .72), new THREE.MeshStandardMaterial({ map: t, roughness: .6, metalness: .3 })); sg.position.set((core.x1 + core.x2) / 2, 3.75, zN - T - .02); sg.rotation.y = Math.PI; if (!opt.bridge) root.add(sg); }
       // 구름다리가 현관 위를 덮는 건물: 교명판을 다리 밑(그늘 · 가려짐) 대신 현관 동쪽 벽기둥에 세로 현판으로 (눈높이, 다리 밖이라 마당 · 보도에서 보인다)
       if (opt.bridge) { const txt = opt.label || '본관', pl = canvasPlane(.56, 1.9, 128, 432, (g, W, H) => { g.fillStyle = '#2a2622'; g.fillRect(0, 0, W, H); g.strokeStyle = '#a89870'; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = '#d8c9a0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 50px serif'; const t = ('서린고' + txt).split(''); t.forEach((ch, i) => g.fillText(ch, W / 2, 40 + i * (H - 80) / (t.length - 1))); }, 'plaque_' + txt);
-        const px = core.x2 - 1.25; box('trim', px - .32, px + .32, .52, 2.48, zN - T - .03, zN - T); pl.position.set(px, 1.5, zN - T - .035); pl.rotation.y = Math.PI; root.add(pl); }
+        const px = Math.abs(core.x2 - 1.25 - ELX) < 1.5 ? core.x1 + 1.25 : core.x2 - 1.25; box('trim', px - .32, px + .32, .52, 2.48, zN - T - .03, zN - T); pl.position.set(px, 1.5, zN - T - .035); pl.rotation.y = Math.PI; root.add(pl); }   // 현판이 승강로 자리(ELX ±1.05)에 걸리면 코어 반대쪽 벽기둥으로 (별관: 칸 출입구 한가운데 서 있던 것)
       [d.a - .6, d.b + .6].forEach(x => { box('alu', x - .1, x + .1, 2.55, 2.85, zN - T - .14, zN - T); box('extLamp', x - .08, x + .08, 2.58, 2.82, zN - T - .16, zN - T - .14); lights.push({ x, y: 2.6, z: zN - T - .6 }); });
       exitSign((d.a + d.b) / 2, ENT_H + .06, zN - T - .04);   // 현관 위 비상구 유도등
       mdl('security_camera_01', d.a - .3, opt.bridge ? 3.15 : 2.9, zN - T - .45, Math.PI);   // 현관 CCTV (바깥을 본다)
@@ -702,7 +702,7 @@ export function buildMainBuilding(opt = {}) {
     for (let f = 1; f <= N; f++) { const y1 = yf(f) - .3, y2 = yf(f) - .002, z1 = zN - T - .08, z2 = zN - T + .015, X = L2 + T + .05;
       if (opt.bridge && f === 1) { box('trim', -X, coreR.x1 + .5, y1, y2, z1, z2); box('trim', coreR.x2 - .5, X, y1, y2, z1, z2); } else box('trim', -X, X, y1, y2, z1, z2); }
     xs.forEach(x => { box('plinth', x - .27, x + .27, 0, top, zS + T - .02, zS + .42, { solid: true });
-      if (!(opt.bridge && x > coreR.x1 + .5 && x < coreR.x2 - .5)) box('plinth', x - .27, x + .27, 0, top, zN - T - .12, zN - T + .02, { solid: true }); });
+      if (!(opt.bridge && x > coreR.x1 + .5 && x < coreR.x2 - .5) && Math.abs(x - ELX) > 1.1) box('plinth', x - .27, x + .27, 0, top, zN - T - .12, zN - T + .02, { solid: true }); });   // 엘리베이터 승강로(ELX ±1.05) 자리는 비운다 — 별관에서 벽돌 피복이 칸 출입구 옆을 뚫고 들어왔다
     // 모서리 기둥 (동 · 서 끝): 벽돌 귀퉁이
     [-1, 1].forEach(sx => { const xo = sx * (L2 + T); [[zS + T - .5, zS + T + .02], [zN - T - .02, zN - T + .5]].forEach(([za, zb]) => box('plinth', Math.min(xo - sx * .02, xo + sx * .1), Math.max(xo - sx * .02, xo + sx * .1), 0, top, za, zb, { solid: true })); });
     // PVC 선홈통 (옥상 루프 드레인 → 지면): 피복 기둥 옆, 코어 · 현관 · 구름다리 쪽은 피한다

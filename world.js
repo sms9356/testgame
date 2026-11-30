@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=463';
-import * as PT from './rebuild/periodTex.js?v=463';
-import { rnd, rr, pick } from './tex.js?v=463';
-import { bakeStatic } from './bake.js?v=463';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=463';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=463';
-import { NOTES } from './story.js?v=463';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=463';
-import { elevatorBay } from './elevatorLayout.js?v=463';
-import { removeDuplicateModels } from './placement.js?v=463';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=463';
-import { buildSafe } from './safeModel.js?v=463';
-import { loadSurfaceTexture } from './materialTextures.js?v=463'; import { buildWindowFakes } from './windowInteriors.js?v=463';
+import * as T from './tex.js?v=464';
+import * as PT from './rebuild/periodTex.js?v=464';
+import { rnd, rr, pick } from './tex.js?v=464';
+import { bakeStatic } from './bake.js?v=464';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=464';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=464';
+import { NOTES } from './story.js?v=464';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=464';
+import { elevatorBay } from './elevatorLayout.js?v=464';
+import { removeDuplicateModels } from './placement.js?v=464';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=464';
+import { buildSafe } from './safeModel.js?v=464';
+import { loadSurfaceTexture } from './materialTextures.js?v=464'; import { buildWindowFakes } from './windowInteriors.js?v=464';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -4212,7 +4212,7 @@ export function buildWorld(scene) {
     const r = rnd(); const kind = room ? (r < .62 ? 'on' : r < .85 ? 'flick' : 'dead') : (r < .45 ? 'on' : r < .75 ? 'flick' : 'dead');
     const m = kind === 'on' ? matLampOn : kind === 'dead' ? matLampDead : flickerMats[(rnd() * 4) | 0];
     const t = dyn(new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .12), m)); t.position.set(x, y, z); cur.interior.add(t);
-    const hs = new THREE.Mesh(new THREE.BoxGeometry(1.4, .075, .22), lampHousing); hs.position.set(x, y + .0625, z);   // 관과 반자 사이를 메운다 (예전엔 관 · 등기구 · 천장 사이가 1.5cm씩 떠 있었다) cur.interior.add(hs);
+    const hs = new THREE.Mesh(new THREE.BoxGeometry(1.4, .075, .22), lampHousing); hs.position.set(x, y + .0625, z); cur.interior.add(hs);   // 관과 반자 사이를 메운다 (예전엔 관 · 등기구 · 천장 사이가 1.5cm씩 떠 있었다)
     cur.lamps.push({ x, y: cur.y0 + y - .4, z, kind, mat: m, mesh: t, room });
   }
   // 벽 형광등 스위치: 같은 room 키를 가진 형광등을 켜고 끈다 (방에 들어서면 문 옆 벽에 있다)

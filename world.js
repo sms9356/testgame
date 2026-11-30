@@ -2946,7 +2946,7 @@ export function buildWorld(scene) {
   // 수직 다단 펌프 (주펌프 유닛용): 모터 + 몸체 + 플랜지
   function vPump(x, z, y, mat) { meshAt(merge([new THREE.CylinderGeometry(.16, .16, .9, 14).translate(0, .45, 0), new THREE.CylinderGeometry(.2, .2, .45, 14).translate(0, 1.12, 0), new THREE.CylinderGeometry(.12, .12, .1, 12).translate(0, 1.4, 0), bx(.5, .06, .5, 0, .03, 0)]), mat, x, y, z); }
   // 가로형 순환 펌프 (모터 + 볼류트 + 받침)
-  function hPump(x, z, ry, mat) { meshAt(merge([bx(.42, .12, .8, 0, .06, 0), new THREE.CylinderGeometry(.17, .17, .42, 14).rotateX(Math.PI / 2).translate(0, .38, -.12), new THREE.SphereGeometry(.2, 12, 10).translate(0, .4, .24), new THREE.CylinderGeometry(.07, .07, .35, 10).translate(0, .62, .24)]), mat, x, 0, z, ry); col(x - .25, x + .25, z - .42, z + .42, false, .75); }
+  function hPump(x, z, ry, mat) { meshAt(merge([bx(.42, .22, .8, 0, .11, 0), new THREE.CylinderGeometry(.17, .17, .42, 14).rotateX(Math.PI / 2).translate(0, .38, -.12), new THREE.SphereGeometry(.2, 12, 10).translate(0, .4, .24), new THREE.CylinderGeometry(.07, .07, .35, 10).translate(0, .62, .24)]), mat, x, 0, z, ry); col(x - .25, x + .25, z - .42, z + .42, false, .75); }
   // A06 보일러실 (참고 시트 7.70 × 7.85m): 노통연관 보일러 2대 (1800×3200×2200, 남쪽 버너) · 순환펌프 4 · 팽창탱크 · 급수탱크 · 제어반 2 · 색 배관 (급수 · 온수 · 가스 · 배기) · 바닥 배수로
   function boiler(cx) {
     const navy = b1m('navy', 0x23344e, .5, .4), red = b1m('burner', 0xb81e1e, .45, .3), teal = b1m('teal', 0x1f6f68, .45, .4), yel = b1m('gasY', 0xd0a820, .55, .3), silver = b1m('silv', 0xb8bcc0, .35, .75);
@@ -3098,7 +3098,7 @@ export function buildWorld(scene) {
     (cur.furnOcc ||= []).push({ x: cx, z: -5.6, w: 6.8, d: 6.8 });
     // 주펌프 유닛: 콘크리트 받침 (1200×2400) + 수직펌프 4 + 헤더 배관
     { const x = W + 1.3, z0 = -8.4; b1Plinth(x - .6, x + .6, z0, z0 + 2.6, .25); [0, 1, 2, 3].forEach(k => vPump(x, z0 + .35 + k * .63, .25, blue));
-      b1Pipes([[.1, x - .35, .5, z0 + .1, x - .35, .5, z0 + 2.5], [.1, x + .35, 1.5, z0 + .1, x + .35, 1.5, z0 + 2.5]], mBlueP); col(x - .6, x + .6, z0, z0 + 2.6); }
+      b1Pipes([[.1, x - .35, .5, z0 + .1, x - .35, .5, z0 + 2.5], [.1, x + .35, 1.5, z0 + .1, x + .35, 1.5, z0 + 2.5]], mBlueP); col(x - .6, x + .6, z0, z0 + 2.6); [z0 + .35, z0 + 1.3, z0 + 2.25].forEach(z => add(mDarkMetal, .14, .16, .14, x - .35, .25, z)); }   // 헤더관 받침대 (관이 받침 위 15cm 에 떠 있었다)
     // 서쪽 벽 소화 배관 (빨강) 매니폴드 · 수직 급수관
     b1Pipes([[.14, W + .25, 0, -8.9, W + .25, CH, -8.9], [.14, W + .25, .9, -8.9, W + .25, .9, -5.4], [.11, W + .25, 1.8, -8.6, W + .25, 1.8, -5.4], [.11, W + .25, CH - .4, -9.2, E - .3, CH - .4, -9.2]], mRedV);
     b1Pipes([[.1, W + .5, 0, -9.3, W + .5, CH, -9.3], [.08, W + .5, CH - .6, -9.3, E - .3, CH - .6, -9.3]], mBlueP);
@@ -4472,7 +4472,8 @@ export function buildWorld(scene) {
       for (const z of [28.7, 29.15]) GS.push({ x: 33.5, y: .45, z, wy: F.y0 + .45, floor: 5, yaw: -Math.PI / 2, kind: 'bench', building: '체육관' });   // 긴 나무 벤치 (북쪽 끝 구급상자 자리는 뺀다)
       GS.push({ x: 22.2, y: .48, z: 13.3, wy: F.y0 + .48, floor: 5, yaw: Math.PI, kind: 'officeChair', building: '체육관' }, { x: 25.4, y: .48, z: 13.3, wy: F.y0 + .48, floor: 5, yaw: Math.PI, kind: 'officeChair', building: '체육관' });
       setSeats('world:gym', GS); }
-    [33, 38, 43].forEach(x => [12, 17, 22, 27].forEach(z => areaLamp(x, z, H - .9, 'gym'))); lightSwitch(39.6, z1 - t - .02, Math.PI, 'gym', '체육관');
+    [33, 38, 43].forEach(x => [12, 17, 22, 27].forEach(z => areaLamp(x, z, H - .9, 'gym')));
+    { const rods = []; [33, 38, 43].forEach(x => [12, 17, 27].forEach(z => [-.55, .55].forEach(d => rods.push(new THREE.CylinderGeometry(.008, .008, .8, 5).translate(x + d, H - .4, z))))); const m = new THREE.Mesh(merge(rods), mMetal); F.interior.add(m); }   // 트러스 밖 등기구 매달기 와이어 (예전엔 천장 아래 0.8m 에 떠 있었다; z22 줄은 트러스 하현재 위에 얹힌다) lightSwitch(39.6, z1 - t - .02, Math.PI, 'gym', '체육관');
     const xs = [33, 38, 41], zs = [14, 20, 26];
     xs.forEach(x => zs.forEach(z => F.nodes.push({ x, z })));
     F.nodes.push({ x: 38, z: 28.4 }); F.entrance = 9;

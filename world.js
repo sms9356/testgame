@@ -4946,7 +4946,7 @@ export function buildWorld(scene) {
   // 진입로 가로등 · 현관 앞 & 운동장 가장자리 캠퍼스 벤치 (sf_park_bench)
   [[-25.8, 24.0, Math.PI / 2], [-25.8, 48.0, Math.PI / 2], [24.0, 56.5, Math.PI]].forEach(([x, z, ry]) => model('sf_park_bench', x, 0, z, ry, { out: true, col: [1.85, .64] }));
   flat(OUT, pave, -46, 46, 11, 14, .005, 4);
-  const asph = S(T.makeAsphalt()); flat(OUT, asph, -120, 120, 73, 82, 0.005, 8);
+  const asph = S(T.makeAsphalt()); flat(OUT, asph, -126, 120, 73, 82, 0.005, 8);   // 서쪽 대로와의 교차로(x -126~-115.5)까지 이 한 장이 덮는다
   // 웅덩이
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
   [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [5, 62]].forEach(([x, z]) => {
@@ -4985,9 +4985,9 @@ export function buildWorld(scene) {
 
   // 서문 바깥쪽 서쪽 외곽 대로(x: -126 ~ -114.8) / 횡단보도 / 가로등 & 제2주차장 내 통학버스 배치
   const mYellow = new THREE.MeshBasicMaterial({ color: 0x9a8a30 }), mWhiteL = new THREE.MeshBasicMaterial({ color: 0xaaa89c });
-  flat(OUT, S(T.makeAsphalt()), -126, -115.5, -90, 88, .004, 8);
-  flat(OUT, S(T.makePaving()), -115.5, -114.4, -90, 88, .006, 3);
-  for (let z = -85; z < 85; z += 5) flat(OUT, mYellow, -120.85, -120.55, z, z + 2.5, .012, 1);
+  // 남쪽 대로(z 73~82, y .005)와 만나는 교차로는 그쪽 노면 한 장만 깐다: 같은 높이 겹침(깜빡임) · 인도가 차도를 가로지르던 것 · 교차로 안 중앙선을 없앰
+  { const mAs = S(T.makeAsphalt()), mPv = S(T.makePaving()); [[-90, 73], [82, 88]].forEach(([za, zb]) => { flat(OUT, mAs, -126, -115.5, za, zb, .004, 8); flat(OUT, mPv, -115.5, -114.4, za, zb, .006, 3); }); }
+  for (let z = -85; z < 85; z += 5) if (z + 2.5 < 72.5 || z > 82.5) flat(OUT, mYellow, -120.85, -120.55, z, z + 2.5, .012, 1);
   for (let k = 0; k < 7; k++) flat(OUT, mWhiteL, -124.8 + k * 1.3, -124.2 + k * 1.3, 53.0, 58.2, .015, 1);
   const mCar = c => S(T.makeMetal(c), { roughness: .7, metalness: .3 });
   const car = (x, z, ry, c) => {
@@ -5151,10 +5151,10 @@ export function buildWorld(scene) {
     // 7) 동편 확장 캠퍼스 남북 종단 대로 & 동편 시설 연결 인도
     tileRoad(27.6, 69.4, 35.2, 38.0, false, true);       // 체육관(z<=34.5)과 야외농구장(z>=38.5) 사이를 통과해 동편 대로까지 잇는 동남 메인 인도
     tileRoad(43.4, 46.0, 38.0, 57.5, true, false);       // 야외농구장 동편 ~ 제1주차장 연결 남북 인도
-    tileRoad(69.4, 72.2, -51.5, 44.0, true, false);      // 동편 남북 종단 대로 (생태온실 ↔ 과학천문관 ↔ 1998 학우매점 ↔ 중앙학술정보관 대도서관 직결!)
+    tileRoad(69.4, 72.2, -51.5, 44.0, true, false);      // 동편 남북 종단 대로 (생태온실 ↔ 1998 학우매점 ↔ 중앙학술정보관 대도서관 직결!)
     tileRoad(65.2, 69.4, -51.5, -48.5, false, true);     // 생물부 생태온실 진입 지선
     tileRoad(39.6, 69.4, 3.6, 6.4, false, true);         // 본관 동관 아케이드(x=39.6) ↔ 동편 남북 대로(x=69.4) & 동편 학술광장 직결 중앙 동서 보행로!
-    tileRoad(72.2, 74.0, -35.5, -32.5, false, true);     // 과학천문관 정문 진입 지선
+    // (과학천문관은 서편 x≈-88 로 옮겨 지어 동편 x 72~74 · z -35 진입 지선은 걷어 냄 — 막다른 길이 되었었다)
     tileRoad(60.0, 69.4, 21.4, 24.2, false, true);       // 1998 구관 학우매점 전면 진입 지선
     tileRoad(72.2, 73.2, 37.5, 40.5, false, true);       // 중앙학술정보관(대도서관) 정문 진입 지선
     { const cm = new THREE.Mesh(merge(curbG), mStep); OUT.add(cm); OUT.userData.pathCurb = cm; OUT.userData.curbMat = mStep; }   // 연석: 발소리는 인도(paver)로 본다 (mStep 은 계단과 함께 쓴다)
@@ -5313,8 +5313,8 @@ export function buildWorld(scene) {
     OUT.add(boxMesh(-22.3, -17.7, 0, .3, 62.6, 65.4, S(null, { color: 0x6a645a, roughness: .9 })));
     const tx = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .9), new THREE.MeshStandardMaterial({ map: T.makeSign('성실 · 창의 · 배려', '#7a7468', '#2a2620', 30), roughness: .9, transparent: true, opacity: .92 }));
     tx.position.set(-20, 1.25, 64.56); tx.rotation.y = .15; OUT.add(tx);
-    // 조경 벤치 (캠퍼스 목재·주철 벤치 2개)
-    [[-26, 61.2, Math.PI], [27, 60.6, Math.PI]].forEach(([x, z, r]) => model('sf_park_bench', x, 0, z, r, { out: true, col: [1.85, .64] }));
+    // 조경 벤치 (캠퍼스 목재·주철 벤치 2개) — 서쪽 것은 남서 연결 인도(z 60.5~62) 한가운데를 막고 있어 인도 남쪽 가로 옮김
+    [[-26, 62.85, Math.PI], [27, 60.6, Math.PI]].forEach(([x, z, r]) => model('sf_park_bench', x, 0, z, r, { out: true, col: [1.85, .64] }));
   }
   // 정문 기둥
   const pillarM = S(T.makeFence()); const plaque = new THREE.MeshStandardMaterial({ map: T.makeGatePlaque('서린고등학교'), roughness: .9 });

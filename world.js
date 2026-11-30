@@ -5313,8 +5313,8 @@ export function buildWorld(scene) {
     OUT.add(boxMesh(-22.3, -17.7, 0, .3, 62.6, 65.4, S(null, { color: 0x6a645a, roughness: .9 })));
     const tx = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .9), new THREE.MeshStandardMaterial({ map: T.makeSign('성실 · 창의 · 배려', '#7a7468', '#2a2620', 30), roughness: .9, transparent: true, opacity: .92 }));
     tx.position.set(-20, 1.25, 64.56); tx.rotation.y = .15; OUT.add(tx);
-    // 조경 벤치 (캠퍼스 목재·주철 벤치 2개)
-    [[-26, 61.2, Math.PI], [27, 60.6, Math.PI]].forEach(([x, z, r]) => model('sf_park_bench', x, 0, z, r, { out: true, col: [1.85, .64] }));
+    // 조경 벤치 (캠퍼스 목재·주철 벤치 2개) — 서쪽 것은 남서 연결 인도(z 60.5~62) 한가운데를 막고 있어 인도 남쪽 가로 옮김
+    [[-26, 62.85, Math.PI], [27, 60.6, Math.PI]].forEach(([x, z, r]) => model('sf_park_bench', x, 0, z, r, { out: true, col: [1.85, .64] }));
   }
   // 정문 기둥
   const pillarM = S(T.makeFence()); const plaque = new THREE.MeshStandardMaterial({ map: T.makeGatePlaque('서린고등학교'), roughness: .9 });

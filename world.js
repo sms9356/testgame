@@ -5151,10 +5151,10 @@ export function buildWorld(scene) {
     // 7) 동편 확장 캠퍼스 남북 종단 대로 & 동편 시설 연결 인도
     tileRoad(27.6, 69.4, 35.2, 38.0, false, true);       // 체육관(z<=34.5)과 야외농구장(z>=38.5) 사이를 통과해 동편 대로까지 잇는 동남 메인 인도
     tileRoad(43.4, 46.0, 38.0, 57.5, true, false);       // 야외농구장 동편 ~ 제1주차장 연결 남북 인도
-    tileRoad(69.4, 72.2, -51.5, 44.0, true, false);      // 동편 남북 종단 대로 (생태온실 ↔ 과학천문관 ↔ 1998 학우매점 ↔ 중앙학술정보관 대도서관 직결!)
+    tileRoad(69.4, 72.2, -51.5, 44.0, true, false);      // 동편 남북 종단 대로 (생태온실 ↔ 1998 학우매점 ↔ 중앙학술정보관 대도서관 직결!)
     tileRoad(65.2, 69.4, -51.5, -48.5, false, true);     // 생물부 생태온실 진입 지선
     tileRoad(39.6, 69.4, 3.6, 6.4, false, true);         // 본관 동관 아케이드(x=39.6) ↔ 동편 남북 대로(x=69.4) & 동편 학술광장 직결 중앙 동서 보행로!
-    tileRoad(72.2, 74.0, -35.5, -32.5, false, true);     // 과학천문관 정문 진입 지선
+    // (과학천문관은 서편 x≈-88 로 옮겨 지어 동편 x 72~74 · z -35 진입 지선은 걷어 냄 — 막다른 길이 되었었다)
     tileRoad(60.0, 69.4, 21.4, 24.2, false, true);       // 1998 구관 학우매점 전면 진입 지선
     tileRoad(72.2, 73.2, 37.5, 40.5, false, true);       // 중앙학술정보관(대도서관) 정문 진입 지선
     { const cm = new THREE.Mesh(merge(curbG), mStep); OUT.add(cm); OUT.userData.pathCurb = cm; OUT.userData.curbMat = mStep; }   // 연석: 발소리는 인도(paver)로 본다 (mStep 은 계단과 함께 쓴다)

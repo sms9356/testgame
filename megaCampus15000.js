@@ -1174,11 +1174,14 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
         }
       });
     };
+    // facilityRebuild.js ZONES 가 새로 지은 건물 터 (청운학사 · 학생회관 · 과학천문관 · 역사관 · 대강당 · 체육관 외관 — 외관만 있는 닫힌 상자)
+    const REBUILT = [[-86, -42, 22, 14], [-88, 42, 22, 14], [-88, 14, 20, 16], [-88, -16, 15.6, 10.6], [-50, 41.8, 18, 24], [84, -39, 20, 22]].map(([cx, cz, w, d]) => [cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2]);
     const placeGlb = (url, placements) => {
       loadCachedGlb(url).then(gltf => {
         if (!gltf) return;
         window.__upgradePure3DScene(gltf.scene);
         placements.forEach(([px, py, pz, ry = 0, sx = 1, sy = 1, sz = 1]) => {
+          if (REBUILT.some(([x1, x2, z1, z2]) => px > x1 && px < x2 && pz > z1 && pz < z2)) return;   // 새로 지은 시설 안 옛 GLB (청운학사 화강암 코너 기둥 쉘 · 2층 침대 등) — 늦게 불러오면 facilityRebuild 정리(70초)를 지나 새 외벽 밖에 떠 있었다
           const m = gltf.scene.clone(true);
           m.position.set(px, py, pz); m.rotation.y = ry; m.scale.set(sx, sy, sz);
           m.traverse(o => { o.userData.dynamic = true; });

@@ -4946,7 +4946,7 @@ export function buildWorld(scene) {
   // 진입로 가로등 · 현관 앞 & 운동장 가장자리 캠퍼스 벤치 (sf_park_bench)
   [[-25.8, 24.0, Math.PI / 2], [-25.8, 48.0, Math.PI / 2], [24.0, 56.5, Math.PI]].forEach(([x, z, ry]) => model('sf_park_bench', x, 0, z, ry, { out: true, col: [1.85, .64] }));
   flat(OUT, pave, -46, 46, 11, 14, .005, 4);
-  const asph = S(T.makeAsphalt()); flat(OUT, asph, -120, 120, 73, 82, 0.005, 8);
+  const asph = S(T.makeAsphalt()); flat(OUT, asph, -126, 120, 73, 82, 0.005, 8);   // 서쪽 대로와의 교차로(x -126~-115.5)까지 이 한 장이 덮는다
   // 웅덩이
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
   [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [5, 62]].forEach(([x, z]) => {
@@ -4985,9 +4985,9 @@ export function buildWorld(scene) {
 
   // 서문 바깥쪽 서쪽 외곽 대로(x: -126 ~ -114.8) / 횡단보도 / 가로등 & 제2주차장 내 통학버스 배치
   const mYellow = new THREE.MeshBasicMaterial({ color: 0x9a8a30 }), mWhiteL = new THREE.MeshBasicMaterial({ color: 0xaaa89c });
-  flat(OUT, S(T.makeAsphalt()), -126, -115.5, -90, 88, .004, 8);
-  flat(OUT, S(T.makePaving()), -115.5, -114.4, -90, 88, .006, 3);
-  for (let z = -85; z < 85; z += 5) flat(OUT, mYellow, -120.85, -120.55, z, z + 2.5, .012, 1);
+  // 남쪽 대로(z 73~82, y .005)와 만나는 교차로는 그쪽 노면 한 장만 깐다: 같은 높이 겹침(깜빡임) · 인도가 차도를 가로지르던 것 · 교차로 안 중앙선을 없앰
+  { const mAs = S(T.makeAsphalt()), mPv = S(T.makePaving()); [[-90, 73], [82, 88]].forEach(([za, zb]) => { flat(OUT, mAs, -126, -115.5, za, zb, .004, 8); flat(OUT, mPv, -115.5, -114.4, za, zb, .006, 3); }); }
+  for (let z = -85; z < 85; z += 5) if (z + 2.5 < 72.5 || z > 82.5) flat(OUT, mYellow, -120.85, -120.55, z, z + 2.5, .012, 1);
   for (let k = 0; k < 7; k++) flat(OUT, mWhiteL, -124.8 + k * 1.3, -124.2 + k * 1.3, 53.0, 58.2, .015, 1);
   const mCar = c => S(T.makeMetal(c), { roughness: .7, metalness: .3 });
   const car = (x, z, ry, c) => {

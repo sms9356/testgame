@@ -15,7 +15,7 @@ export const chalkboard = () => cv(1024, 256, (g, w, h) => {
   g.fillStyle = '#2c4636'; g.fillRect(0, 0, w, h);
   for (let i = 0; i < 2600; i++) { const v = r() < .5 ? '255,255,250' : '8,20,12'; g.fillStyle = `rgba(${v},${r() * .05})`; g.fillRect(r() * w, r() * h, 2 + r() * 6, 2 + r() * 4); }
   g.save(); g.globalAlpha = .045; g.fillStyle = '#e8ecdf'; g.font = '22px sans-serif';   // 지운 판서 유령 글씨
-  const words = ['x² + 2x − 3 = 0', '∴ f(x)', '수능 D-27', '현재완료 have p.p.', 'sin²θ + cos²θ = 1', '임진왜란 1592', '단원평가', '자습', 'lim n→∞', '①②③④'];
+  const words = ['x² + 2x − 3 = 0', '∴ f(x)', '중간고사 범위', '현재완료 have p.p.', 'sin²θ + cos²θ = 1', '임진왜란 1592', '단원평가', '자습', 'lim n→∞', '①②③④'];
   for (let i = 0; i < 26; i++) { g.save(); g.translate(r() * w, 20 + r() * (h - 40)); g.rotate((r() - .5) * .06); g.fillText(words[(r() * words.length) | 0], 0, 0); g.restore(); }
   g.restore();
   for (let i = 0; i < 70; i++) {   // 지우개 자국: 가로로 긴 반투명 띠, 살짝 휘어짐

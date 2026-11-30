@@ -5,8 +5,8 @@
 //   그림은 한 장의 아틀라스로 묶고, 액자 · 유리 · 그림은 재질별로 하나의 메시로 합친다 (드로콜 ~6).
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { ZONES as FZ } from '../facilityRebuild.js?v=467';
-import { idleTimeout } from '../idleTasks.js?v=467';
+import { ZONES as FZ } from '../facilityRebuild.js?v=468';
+import { idleTimeout } from '../idleTasks.js?v=468';
 
 // 분류별 크기(긴 변 m) · 액자 (테 폭, 두께, 재질, 유리, 매트)
 const KIND = {
@@ -195,6 +195,7 @@ export function installArtFrames({ scene, world, buildings, delay = 2500 }) {
       const wbox = (x1, x2, z1, z2) => { const a = b.toWorld(x1, z1), c = b.toWorld(x2, z2); return { x1: Math.min(a[0], c[0]), x2: Math.max(a[0], c[0]), z1: Math.min(a[1], c[1]), z2: Math.max(a[1], c[1]) }; };
       for (const p of b.props) { if (p.kind === 'room') { const key = p.label === '중앙 현관' ? 'hall' : TYPE_KEY[p.type]; if (key) zones.push({ ...wbox(p.x1, p.x2, p.z1, p.z2), y0: p.floor * FH, key }); continue; }
         if (p.x == null || p.z == null) continue; const [x, z] = b.toWorld(p.x, p.z); avoid.push({ x, z, y: p.y ?? (p.floor || 0) * FH + 1 }); }
+      for (const a of b.root.userData.artAvoid || []) { const [x, z] = b.toWorld(a.x, a.z); avoid.push({ x, z, y: a.y, r: a.r }); }   // 복도 게시물 · 안내도 · 거울 (mainBuilding 6차)
       for (const d of b.doors || []) if (d.mx != null) { const [x, z] = b.toWorld(d.mx, d.mz); avoid.push({ x, z, y: (d.py || 0) + 1, r: .7 }); }
       if (b.name === '본관') for (let f = 0; f < Math.min(3, b.spec.floors); f++) { const N = ROOM_ART.corridor; zones.push({ ...wbox(-b.layout.L / 2 + 6, b.layout.L / 2 - 6, b.layout.zN + .15, -.15), y0: f * FH, key: 'corridor', max: 3, names: N.map((_, i) => N[(i + f * 3) % N.length]) }); } }
     for (const [id, key, lv] of [['hist', 'fac_hist', [0, 1]], ['union', 'fac_union', [0, 1]], ['aud', 'fac_aud', [0]]]) { const g = scene.getObjectByName('FAC_' + id), Z = FZ[id]; if (!g || !Z) continue; roots.push(g); for (const a of g.userData.artAvoid || []) avoid.push(a);

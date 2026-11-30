@@ -2037,11 +2037,50 @@ export function buildWorld(scene) {
       cur.interior.add(new THREE.Mesh(merge(hr), mWoodDark), new THREE.Mesh(merge(bal), mRailSteel));
     };
 
+    // ── B1 진입 계단 재타설 (4차 · 지하 1층 계단 재타설) ──
+    //   보행 판정(game.js stairH: 1번 비행 x < cx−2.5 · z −2.9→−7.7 · 0→2.0m / 층참 z ≤ −7.7 · 2.0m / 2번 비행 cx−2.5 ~ cx−1.2 · z −7.7→−2.9 · 2.0→4.0m)과
+    //   치수를 1:1 로 맞춘 콘크리트 일체 계단: 단마다 바닥부터 꽉 찬 콘크리트 덩어리(하부 빈틈 · 떠 있는 판 없음) + 테라조 디딤판 캡 + 노란 논슬립,
+    //   층참 매스 · 중앙 내력벽 · 동쪽 난간 · 서쪽 벽 손잡이 · 천장 위 계단 샤프트(벽 · 덮개 슬래브) · 꼭대기 '본관 1층' 철문
+    function b1Pour() {
+      const n = 10, RS = LND / n, RN = run, zS = -2.9, zL = -7.7, x1a = cx - 3.85, x1b = cx - 2.56, x2a = cx - 2.44, x2b = cx - 1.25;
+      const mConc = P(T.pbr('step', () => T.pbrConcrete(512))), mPour = mConc.clone(); mPour.color = new THREE.Color(0x9a978f);
+      const mTread = S(null, { color: 0xb8b4aa, roughness: .55 }), mNs = S(null, { color: 0xd8b020, roughness: .5 }), mDark = S(null, { color: 0x2e3236, roughness: .45, metalness: .7 }), mDoorB1 = S(null, { color: 0x4a5a52, roughness: .55, metalness: .5 });
+      const pour = [], caps = [], ns = [], steel = [], wood = [];
+      const B = (arr, x1, x2, y1, y2, z1, z2) => arr.push(bx(x2 - x1, y2 - y1, z2 - z1, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
+      for (let i = 0; i < n; i++) {   // 1번 비행 (북쪽으로 오름)
+        const za = zS - RN * i, zb = za - RN, top = RS * (i + 1);
+        B(pour, x1a, x1b, 0, top - .03, zb, za); B(caps, x1a, x1b, top - .03, top, zb - .005, za + .02); B(ns, x1a + .06, x1b - .06, top, top + .004, za - .07, za - .01);
+      }
+      B(pour, x1a, x2b + .06, 0, LND - .03, -9.6, zL); B(caps, x1a, x2b + .06, LND - .03, LND, -9.6, zL + .005);   // 층참 매스 (바닥부터 꽉 채움)
+      B(ns, x2a + .06, x2b - .06, LND, LND + .004, zL - .07, zL - .01);
+      for (let i = 0; i < n; i++) {   // 2번 비행 (남쪽으로 오름 → 본관 1층)
+        const za = zL + RN * i, zb = za + RN, top = LND + RS * (i + 1);
+        B(pour, x2a, x2b, 0, top - .03, za, zb); B(caps, x2a, x2b, top - .03, top, za - .02, zb + .005); B(ns, x2a + .06, x2b - .06, top, top + .004, za + .01, za + .07);
+      }
+      B(pour, x1b, x2a, 0, LND + .95, zL, zS);   // 두 비행 사이 중앙 내력벽 (콘크리트 · 1번 비행 쪽 난간벽 겸용)
+      B(caps, x2a, x2b, FH - .03, FH, zS, -1.9); B(pour, x2a, x2b, 0, FH - .03, zS, -1.9);   // 꼭대기 층참 (철문 앞)
+      // 손잡이: 서쪽 벽 (1번 비행) · 동쪽 열린 쪽 (2번 비행 · 층참 가장자리) — 브래킷 · 동자 기둥 · 원목 레일
+      const H = .9; wood.push(tube(.025, x1a + .06, H, zS, x1a + .06, LND + H, zL), tube(.025, x1b - .06, H, zS, x1b - .06, LND + H, zL));
+      for (let k = 0; k <= 4; k++) { const t = k / 4, z = zS + (zL - zS) * t, y = LND * t + H; steel.push(tube(.01, x1a, y - .02, z, x1a + .06, y - .02, z)); }
+      wood.push(tube(.028, x2b - .03, LND + H, zL, x2b - .03, FH + H, zS), tube(.028, x2b - .03, LND + H, -9.55, x2b - .03, LND + H, zL), tube(.028, x2b - .03, FH + H, zS, x2b - .03, FH + H, -1.9));
+      for (let k = 0; k <= n; k++) { const z = zL + RN * k, y = LND + RS * k; steel.push(tube(.012, x2b - .03, y, z, x2b - .03, y + H, z)); }
+      for (let k = 0; k <= 4; k++) { const z = -9.55 + k * (zL + 9.55) / 4; steel.push(tube(.012, x2b - .03, LND, z, x2b - .03, LND + H, z)); }
+      [[pour, mPour], [caps, mTread], [ns, mNs], [steel, mDark], [wood, mWoodDark]].forEach(e => { if (!e[0].length) return; const m = new THREE.Mesh(merge(e[0]), e[1]); m.userData.b1Pour = true; m.receiveShadow = true; cur.interior.add(m); });
+      // 천장 위 계단 샤프트: 2번 비행이 B1 천장(3.0 ~ 3.6m)을 뚫고 4.0m 까지 오르므로 벽 · 덮개 슬래브로 감싼다
+      const TOP = FH + 2.5;
+      cur.interior.add(boxMesh(x1a - .3, x1a, CH, TOP, -9.9, -1.6, mPlaster98), boxMesh(x1a - .3, x2b + .3, CH, TOP, -9.9, -9.6, mPlaster98), boxMesh(x2b, x2b + .3, CH - .6, TOP, -9.9, -1.6, mPlaster98),
+        boxMesh(x1a, x2b, CH - .6, TOP, -1.9, -1.6, mPlaster98), boxMesh(x1a - .3, x2b + .3, TOP, TOP + .2, -9.9, -1.6, mUnderSlab));
+      // 꼭대기 철문 '본관 1층' (철문을 지나면 새 본관 중앙 계단 밑 B1 철문 자리로 나간다 — game.js stairStep)
+      cur.interior.add(boxMesh(x2a + .05, x2b - .05, FH, FH + 2.1, -1.93, -1.9, mDoorB1));
+      plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('↑ 본관 1층', '#0a5a2a', '#ffffff', 30), color: 0xd0d0d0 }), .8, .2, (x2a + x2b) / 2, FH + 2.3, -1.935, 0);
+      cur.lamps.push({ x: (x1a + x2b) / 2, y: cur.y0 + FH + 2.2, z: -5.6, kind: 'on', mat: matLampOn });
+    }
+
     const floorPiece = (x1, x2, z1, z2, y) => { const m = flat(cur.interior, mFloorTile, x1, x2, z1, z2, y); const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + x1 / 4, uv.getY(i) - z2 / 4); return m; };
     const cw = cx - 3.85;
     if (hasDown) { floorPiece(cx - 4, cw, -9.6, -1.75, 0); floorPiece(hx2, cx + 4, -9.6, -1.75, 0); floorPiece(cw, hx2, hz2, -1.75, 0); }
     else floorPiece(cx - 4, cx + 4, -9.6, -1.75, 0);
-    core(0, hasDown, !hasUp);
+    if (cur.basement) b1Pour(); else core(0, hasDown, !hasUp);   // B1: 옛 ㄷ자 철골 · 판재 계단(core) 대신 새 콘크리트 일체 타설 계단 (b1Pour)
 
     const liner = (y1, y2) => {
       const h = y2 - y1, y = (y1 + y2) / 2;
@@ -2138,7 +2177,7 @@ export function buildWorld(scene) {
         boxMesh(cx - 3.85, cx - 2.5, FH, FH + TH, zs, zs + .2, wm), boxMesh(cx - 2.5, hx2, FH + 2.25, FH + TH, zs, zs + .2, wm), boxMesh(cx - 4.15, hx2 + .2, FH + TH, FH + TH + .2, -9.9, zs + .2, mUnderSlab));
       const rl = [tube(.03, cx - 2.5, FH + .95, zs, cx - 2.5, FH + .95, zl)]; for (let k = 0; k <= 8; k++) rl.push(tube(.012, cx - 2.5, FH, zs - k * (zs - zl) / 8, cx - 2.5, FH + .95, zs - k * (zs - zl) / 8));
       cur.interior.add(new THREE.Mesh(merge(rl), mRailSteel));
-    } else if (hasUp) { core(FH, true, !!cur.annex && cur.f === 9); room(FH); flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, FH + CH, 4, false); }
+    } else if (hasUp && !cur.basement) { core(FH, true, !!cur.annex && cur.f === 9); room(FH); flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, FH + CH, 4, false); }   // B1 위로는 옛 1층 계단실 미리보기를 짓지 않는다 (옛 1층은 새 본관으로 바뀌었다 — b1Pour 의 계단 샤프트가 맡는다)
     else flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, CH, 4, false);
     if (hasDown) { liner(-(FH - CH), 0); core(-FH, false, false); room(-FH); floorPiece(cx - 4, cx + 4, -9.6, -1.75, -FH); }
     if (!hasUp) {
@@ -2897,7 +2936,7 @@ export function buildWorld(scene) {
     return g;
   }
   // B1 공용 (참고 리모델링 시트): 색 배관 다발 · 바닥 배수로 그레이팅 · 노란 안전선 · 콘크리트 받침
-  const b1M = {}; const b1m = (k, c, r = .6, m = .3) => b1M[k] || (b1M[k] = S(null, { color: c, roughness: r, metalness: m }));
+  const b1M = {}; const b1m = (k, c, r = .6, m = .3) => b1M[k] || (b1M[k] = S(null, { color: c, roughness: r, metalness: m })); b1m('conc', 0x6e6c66, .95, 0).userData.b1Plinth = true;
   function b1Pipes(list, mat) { const g = list.map(a => tube(...a)); if (g.length) meshAt(merge(g), mat, 0, 0, 0); }
   function b1Trench(x1, x2, z1, z2) { flat(cur.interior, S(null, { color: 0x0e1214, roughness: .2, metalness: .3 }), x1, x2, z1, z2, .008, 1); const alongX = x2 - x1 > z2 - z1, bars = [];
     if (alongX) for (let x = x1 + .06; x < x2; x += .09) bars.push(bx(.025, .02, z2 - z1, x, .02, (z1 + z2) / 2)); else for (let z = z1 + .06; z < z2; z += .09) bars.push(bx(x2 - x1, .02, .025, (x1 + x2) / 2, .02, z));

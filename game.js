@@ -25,6 +25,7 @@ import { applyPropDetail } from './propTextureDetail.js?v=461';
   }; }
 import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=461';
 import { buildMissionGroups, recordCompleted, normalizeCompletedLog } from './mysteryMissions.js?v=461';
+import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=461';
 import { settleStoryGhost } from './storyGhost.js?v=461';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
@@ -68,7 +69,7 @@ import './new37UniquePatch.js?v=461';     // 37개 구역 신규 특수 설비 �
 import './megaExpansionPatch.js?v=461';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
 import './poolMachineryPatch.js?v=461';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
 import { setVoiceSpot } from './audio.js?v=461';
-import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=461'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=461'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=461'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=461'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=461'; import { installStreetscape } from './streetV2.js?v=461'; import { installCampusGrounds } from './campusGrounds2008.js?v=461'; import { installHudV2, tickHudV2 } from './hudV2.js?v=461'; import { installPartnerRadio, tickPartnerRadio, callPartner, askPartnerItem } from './partnerRadio.js?v=461';
+import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=461'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=461'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=461'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=461'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=461'; import { installStreetscape } from './streetV2.js?v=461'; import { installCampusGrounds } from './campusGrounds2008.js?v=461'; import { installHudV2, tickHudV2 } from './hudV2.js?v=461'; import { installPartnerRadio, tickPartnerRadio, callPartner } from './partnerRadio.js?v=461';
 import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=461';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
 import { installRoomUI } from './roomUI.js?v=461';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
 import { furnishRooms } from './furnishV2.js?v=461';
@@ -81,7 +82,7 @@ import { createSmart, tagName as smartTagName } from './smartObjects.js?v=461';
 import { hintDirector } from './minaDirector.js?v=461';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
 import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=461';
 import { detectIntegrated, createDynRes } from './igpu.js?v=461';
-import { initI18n, setLang, lang as curLang } from './i18n.js?v=461';   // 언어 패치 (한국어 · English · 日本語 · 中文)
+import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=461';   // 언어 패치 (한국어 · English · 日本語 · 中文)
 import { lineId as mindLineId } from './npcMind.js?v=461';
 initI18n();
 // 민아 · 무전 대사 녹음(voice/mn_*.mp3): 한국어일 때 자막과 같은 줄이면 그 클립을 재생 (무전 상대는 'phone' 필터) · 없으면 자막만
@@ -730,6 +731,94 @@ function objDoneSplit() {
   d.style.display = L.length ? '' : 'none';
   d.innerHTML = `<b>✓ 완료된 목표 ${L.length}</b> <span class="odT">${objDoneOpen ? '▾ 접기' : '▸ 펼치기'} <kbd>K</kbd></span>` + (objDoneOpen ? Object.entries(by).map(([sec, ts]) => `<div class="odS">${sec}</div>` + ts.slice(-8).map(t => `<div class="chk done">${t}</div>`).join('')).join('') : '');
 }
+/* ----- 퀘스트 추적기 · 퀘스트 일지 (questJournal.js) ----- */
+// 목표 데이터(objective · missionGroups · 서브 미션)는 그대로 읽기만 한다. 예전 목표 바(#objP)는 완료 기록용으로 숨긴 채 남긴다.
+const QJ = { tab: 'main', sel: null, snap: null, sig: '', idleT: 0 };
+const qEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function questKnown() { const k = new Set([...docs.map(d => d.id), ...clues]); got.forEach((g, i) => g && k.add('got' + i)); return k; }
+function qTxt(s, known) { let t = String(s == null ? '' : s); try { t = trI18n(t); } catch (e) {} return qEsc(maskSpoilers(t, known)); }   // 번역 → 번호 가리기 → 이스케이프
+function questPrefs() { return (FL.questUI = normalizeQuestPrefs(FL.questUI)); }
+function questList() {
+  const o = objective(), G = missionGroups(), L = [], ch = o.ch;
+  L.push({ id: 'main', cat: 'main', sec: G[0].title, title: o.main, desc: G[0].purpose, where: o.loc && o.loc.where, loc: o.loc, steps: o.subs.map(([t, d]) => ({ t, done: !!d })), started: true, done: false });
+  G[2].items.forEach(it => { const m = /^(\d+)\/(\d+)$/.exec(it.progress || ''); L.push({ id: 'sp:' + it.id, cat: 'special', sec: G[2].title, title: it.title, desc: G[2].purpose, steps: [], progress: m ? { n: +m[1], total: +m[2] } : { n: it.done ? 1 : 0, total: 1 }, started: !!FL.opt, done: !!it.done, loc: FL.opt ? optLoc() : null }); });
+  SIDEQUESTS.forEach(q => { const n = Math.min(q.steps.length, sqStep(q.id)); L.push({ id: 'sq:' + q.id, cat: 'side', sec: '서브 미션 · 남겨진 부탁', title: q.title, desc: '학교의 일상과 증언을 복원한다. 진행 중인 메인 미션과 별개로 조사할 수 있다.', where: n < q.steps.length ? q.steps[n].goal : '', steps: q.steps.slice(0, n + 1).map((s, i) => ({ t: s.label || s.goal, done: i < n })), hidden: q.steps.length - Math.min(q.steps.length, n + 1), progress: { n, total: q.steps.length }, started: n > 0, done: n >= q.steps.length }); });
+  G[1].items.filter(it => it.id === 'keybox' || it.id === 'b1gate').forEach(it => { const m = /^(\d+)\/(\d+)$/.exec(it.progress || ''); L.push({ id: 'sd:' + it.id, cat: 'side', sec: G[1].title, title: it.title, desc: '', steps: [], progress: m ? { n: +m[1], total: +m[2] } : { n: it.done ? 1 : 0, total: 1 }, started: ch >= 2, done: !!it.done }); });
+  try { const zs = FL.fzSeen || Object.values(fzP.missions).some(Boolean); zoneMissions().forEach(([t, s], i) => L.push({ id: 'zone:' + i, cat: 'side', sec: '서브 미션 · 구역 조사', title: t, desc: '남겨진 설비와 기록을 조사할 수 있다', steps: s.map(([x, d]) => ({ t: x, done: !!d })), started: !!zs, done: s.every(([, d]) => d) })); } catch (e) { /* 구역 초기화 전 */ }
+  try { const k = pqStep(), T = PHOTOQ.map(pqTarget); L.push({ id: 'photo', cat: 'side', sec: '서브 미션 · 사라진 앨범', title: '사라진 앨범', desc: PQ_MSG[Math.min(k, PQ_MSG.length - 1)] || '', steps: T.slice(0, k + 1).map((x, i) => ({ t: '📷 ' + (i < k ? x.where : x.hint), done: i < k })), hidden: Math.max(0, T.length - k - 1), progress: { n: k, total: T.length }, started: ch >= 2, done: k >= T.length }); } catch (e) {}
+  return L;
+}
+function qProgHTML(q) { const p = progressOf(q); if (!p.total) return ''; return `<span class="qBar"><i style="width:${Math.round(100 * p.n / p.total)}%"></i></span><em class="qNum">${p.n}/${p.total}</em>`; }
+function keyName(c) { return String(c || '').replace(/^Key/, '').replace(/^Digit/, ''); }
+function renderTracker(L, known) {
+  const el = $('qTrack'); if (!el) return;
+  const mode = ['full', 'compact', 'hidden'].includes(SET.objMode) ? SET.objMode : 'compact', peek = objPeekT > performance.now();
+  const eff = mode === 'hidden' && peek ? 'compact' : mode;
+  el.className = 'q-' + eff + (SET.objArrow ? '' : ' noDir');
+  $('qTab').classList.toggle('on', eff === 'hidden');
+  const m = L[0], o = objective(), chT = (CHAPTERS[o.ch - 1].title.split('·')[1] || '').trim(), P2 = questPrefs(), pin = pickTracked(L, P2), nNew = unseenIds(L, P2).length;
+  const rest = m.steps.filter(s => !s.done), stepHTML = eff === 'full' ? rest.slice(0, 3).map(s => `<div class="qtStep">${qTxt(s.t, known)}</div>`).join('') : rest.length ? `<div class="qtStep">${qTxt(rest[0].t, known)}</div>` : '';
+  el.innerHTML = `<div class="qtHead"><span class="qtCh">CH ${o.ch}</span><span class="qtChT">${qTxt(chT, known)}</span>${nNew ? `<span class="qtNew">NEW <b>${nNew}</b></span>` : ''}</div>`
+    + `<div class="qtMain">${qTxt(m.title, known)}</div>${stepHTML}`
+    + (m.where ? `<div class="qtWhere"><span class="qtLoc">${qTxt(m.where, known)}</span></div>` : '') + `<div class="qtDir" id="qtDir"><i>➤</i><span></span></div>`
+    + (pin ? `<div class="qtPin"><div class="qtPinT"><span class="qtPinI">📌</span><b>${qTxt(pin.title, known)}</b>${qProgHTML(pin)}</div>${pin.where || nextStep(pin) ? `<div class="qtStep">${qTxt(pin.where || nextStep(pin), known)}</div>` : ''}</div>` : '')
+    + `<div class="qtKey"><kbd>${qEsc(keyName(K().quest))}</kbd> <span>퀘스트 일지</span></div>`;
+  objDirT = 0;
+  const sig = m.title + '|' + m.steps.map(s => +s.done).join('') + '|' + (pin ? pin.id + progressOf(pin).n : '') + '|' + eff;
+  if (sig !== QJ.sig) { QJ.sig = sig; QJ.dim = false; el.classList.add('flash'); clearTimeout(QJ.idleT); setTimeout(() => $('qTrack').classList.remove('flash'), 1300); QJ.idleT = setTimeout(() => { QJ.dim = true; $('qTrack').classList.add('dim'); }, 14000); }
+  else if (QJ.dim) el.classList.add('dim');
+}
+function questToasts(L) {
+  const snap = snapshotQuests(L.filter(q => q.started)), ev = state === 'playing' ? diffQuests(QJ.snap, snap, L) : []; QJ.snap = snap;
+  const known = questKnown();
+  ev.forEach((e, i) => setTimeout(() => questToast(e, known), i * 700));
+}
+function questToast(e, known) {
+  const box = $('qToasts'); if (!box) return;
+  const head = { start: e.cat === 'main' ? '새 목표' : '새 퀘스트', step: '단계 완료', done: '퀘스트 완료' }[e.type];
+  const t = document.createElement('div'); t.className = 'qToast ' + e.type + ' c-' + e.cat;
+  t.innerHTML = `<span class="qtI">${e.type === 'done' ? '✔' : e.type === 'step' ? '✓' : '◆'}</span><div><b>${head}</b><span>${qTxt(e.type === 'step' ? e.step : e.title, known)}</span></div>`;
+  box.appendChild(t); while (box.children.length > 3) box.firstChild.remove();
+  try { if (e.type === 'done') sfx.unlock && sfx.unlock(); else sfx.ui && sfx.ui(); } catch (er) {}
+  setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
+}
+function renderQuestUI() { try { const L = questList(), known = questKnown(); renderTracker(L, known); questToasts(L); if ($('questOv').classList.contains('show')) renderJournal(L, known); } catch (e) { console.warn('[quest ui]', e); } }
+// 퀘스트 일지: 메인 · 특별 · 서브 · 완료 탭, 항목 선택 → 설명 · 단계 · 진행 막대 · 위치(지도에서 보기) · 추적 고정
+function openJournal(tab) { if (state !== 'playing') return; if (tab) QJ.tab = tab; QJ.sel = null; openUI('questOv'); renderJournal(); sfx.paper && sfx.paper(); }
+function renderJournal(L = questList(), known = questKnown()) {
+  const tab = QJ.tab, P2 = questPrefs(), unseen = new Set(unseenIds(L, P2));
+  document.querySelectorAll('#qjTabs button').forEach(b => { b.classList.toggle('on', b.dataset.qt === tab); const n = b.dataset.qt === 'done' ? 0 : L.filter(q => q.cat === b.dataset.qt && unseen.has(q.id)).length; b.querySelector('i').textContent = n ? n : ''; });
+  document.querySelectorAll('#qjFoot [data-qm]').forEach(b => b.classList.toggle('on', b.dataset.qm === SET.objMode));
+  const list = $('qjList'), det = $('qjDetail');
+  if (tab === 'done') {
+    const fin = L.filter(q => q.done && q.cat !== 'main'), by = {}; normalizeCompletedLog(FL.doneLog).forEach(x => (by[x.s] ||= []).push(x.t));
+    list.innerHTML = fin.length ? fin.map(q => `<div class="qjDoneQ">✔ ${qTxt(q.title, known)} <small>${qTxt(q.sec, known)}</small></div>`).join('') : '<p class="qjEmpty">완료한 퀘스트가 여기에 모인다.</p>';
+    det.innerHTML = Object.keys(by).length ? Object.entries(by).map(([s, ts]) => `<h4>${qTxt(s, known)}</h4>` + ts.slice().reverse().map(t => `<div class="qjStep done">${qTxt(t, known)}</div>`).join('')).join('') : '<p class="qjEmpty">아직 완료한 목표가 없다.</p>';
+    return;
+  }
+  const qs = L.filter(q => q.cat === tab && (q.started || q.done)).sort((a, b) => (a.done - b.done));
+  const locked = L.filter(q => q.cat === tab && !q.started && !q.done).length;
+  if (!qs.find(q => q.id === QJ.sel)) QJ.sel = (qs.find(q => q.id === P2.pin) || qs.find(q => !q.done) || qs[0] || {}).id || null;
+  list.innerHTML = qs.map(q => `<button class="qjItem${q.id === QJ.sel ? ' sel' : ''}${q.done ? ' done' : ''}" data-q="${qEsc(q.id)}">${unseen.has(q.id) ? '<i class="qjDot"></i>' : ''}${q.id === P2.pin ? '<span class="qjPinI">📌</span>' : ''}<b>${q.done ? '✔ ' : ''}${qTxt(q.title, known)}</b><span class="qjMeta">${qTxt(q.sec, known)}</span>${q.cat === 'main' ? '' : `<span class="qjProg">${qProgHTML(q)}</span>`}</button>`).join('')
+    + (locked ? `<p class="qjEmpty">🔒 <span>아직 발견하지 못한 퀘스트</span> ${locked}</p>` : '') + (qs.length || locked ? '' : '<p class="qjEmpty">진행 중인 퀘스트가 없다.</p>');
+  list.querySelectorAll('.qjItem').forEach(b => { b.onclick = () => { QJ.sel = b.dataset.q; renderJournal(); renderTracker(questList(), questKnown()); }; });
+  const q = qs.find(x => x.id === QJ.sel);
+  if (!q) { det.innerHTML = tab === 'special' && !FL.opt ? '<p class="qjEmpty">조사 기록이 더 모이면 열린다.</p>' : ''; return; }
+  if (unseen.has(q.id)) FL.questUI = markSeen(P2, [q.id]);
+  const cur = q.steps.findIndex(x => !x.done);
+  const steps = q.steps.map((s, i) => `<div class="qjStep${s.done ? ' done' : cur === i ? ' cur' : ''}">${qTxt(s.t, known)}</div>`).join('') + (q.hidden ? `<div class="qjStep more">… <span>남은 단계</span> ${q.hidden}</div>` : '');
+  const canPin = q.cat !== 'main' && !q.done, pinned = P2.pin === q.id;
+  det.innerHTML = `<div class="qjSec">${qTxt(q.sec, known)}</div><h3>${qTxt(q.title, known)}</h3>${q.desc ? `<p class="qjDesc">${qTxt(q.desc, known)}</p>` : ''}`
+    + (q.cat === 'main' ? '' : `<div class="qjProgBig">${qProgHTML(q)}</div>`)
+    + (steps ? `<div class="qjSteps">${steps}</div>` : '')
+    + (q.where ? `<div class="qjWhere">📍 ${qTxt(q.where, known)}</div>` : '')
+    + `<div class="qjBtns">${q.loc ? '<button id="qjMap">🗺 <span>지도에서 보기</span></button>' : ''}${canPin ? `<button id="qjPin" class="${pinned ? 'on' : ''}">📌 <span>${pinned ? '추적 해제' : '추적 고정'}</span></button>` : ''}</div>`;
+  if ($('qjMap')) $('qjMap').onclick = () => { const t = liveLoc(q.loc); closeUI(); openMap(); const tb = tabOf(t); if (tb != null && $('mapOv').classList.contains('show')) { mapFloor = tb; renderMap(); } };
+  if ($('qjPin')) $('qjPin').onclick = () => { FL.questUI = togglePin(questPrefs(), q.id); sfx.ui && sfx.ui(); renderJournal(); renderTracker(questList(), questKnown()); };
+}
+document.querySelectorAll('#qjTabs button').forEach(b => { b.onclick = () => { QJ.tab = b.dataset.qt; QJ.sel = null; renderJournal(); }; });
+document.querySelectorAll('#qjFoot [data-qm]').forEach(b => { b.onclick = () => { SET.objMode = b.dataset.qm; saveSET(); objPeekT = 0; objApply(); renderJournal(); renderTracker(questList(), questKnown()); if ($('setObjMode')) $('setObjMode').value = SET.objMode; }; });
+$('qTab').onclick = e => { e.stopPropagation(); openJournal(); };
 function refreshHud() {
   const o = objective();
   if (o.ch !== chapterShown) { const prev = chapterShown; chapterShown = o.ch; if (prev && state === 'playing') { chapterBeat(prev, o.ch); sfx.alert && o.ch > 1 && toast('새로운 장', CHAPTERS[o.ch - 1].title, 'info'); } }
@@ -747,7 +836,7 @@ function refreshHud() {
   $('sqSubs').innerHTML = aq.slice(0, 3).map(q => `<div class="chk">${q.title} — ${q.steps[sqStep(q.id)].goal}</div>`).join('') + (aq.length > 3 ? `<div class="chk" style="opacity:.6">외 ${aq.length - 3}건 (휴대폰 › 사건)</div>` : '');
   $('c2').textContent = inv.battery; $('c3').textContent = inv.medkit; $('c5').textContent = inv.can; $('s5').classList.toggle('off', !inv.can); $('c4').textContent = FL.gatekey ? '진상완성' : `비밀 ${P.keys}/${TOTAL}`;
   $('s2').classList.toggle('off', !inv.battery); $('s3').classList.toggle('off', !inv.medkit); $('s4').classList.toggle('off', !P.keys);
-  objDoneSplit();
+  objDoneSplit(); renderQuestUI();
   const un = msgs.filter(m => !m.read).length; $('phoneBadge').textContent = un; $('phoneBadge').classList.toggle('on', un > 0);
   const con = world.props.find(p => p.kind === 'console'); if (con) con.label = FL.calm ? '방송 장비 (조용하다)' : FL.tag && power ? '송출 콘솔 — 녹음실 마이크 연결' : '방송 장비 사용'; const rd = world.props.find(p => p.kind === 'bcRead'); if (rd) rd.label = FL.calm ? '하교 방송 원고 다시 보기' : FL.tag && power ? '하늘을 위해 방송 대본 읽기 (하교 방송)' : '앵커석 방송 대본 살펴보기';
 }
@@ -1069,7 +1158,7 @@ function renderPhone() {
     const observations='';
     B.innerHTML = observations + (clues.length || sp ? sp + clues.slice().reverse().map(c => `<div class="memo">${CLUES[c]}</div>`).join('') : '<div class="pEmpty">아직 기록한 단서가 없습니다.</div>');
   } else if (phoneTab === 'missions') {
-    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${it.title}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
+    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${qTxt(it.title,questKnown())}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
     B.querySelectorAll('[data-mission-nav]').forEach(b=>{b.onclick=()=>B.querySelector('#mission-'+b.dataset.missionNav).scrollIntoView({block:'start',behavior:'smooth'});});
   } else if (phoneTab === 'gps') {
     // GPS: 게임 좌표 → 위경도(학교 원점 37.5145N 127.1059E, 1m ≈ 0.000009°) · 위성 수 · 오차 반경 (실내 · 지하일수록 나빠진다) · 나침반 방위 · 목표까지 거리
@@ -1166,8 +1255,9 @@ function updatePings(dt) {
 let objDirT = 0;
 function updateObjDir(dt) {
   if ((objDirT -= dt) > 0) return; objDirT = .12;
-  const el = $('objDir'), d = SET.objArrow && state === 'playing' ? objDir() : null; el.classList.toggle('on', !!d); if (!d) return;
+  const el = $('objDir'), d = SET.objArrow && state === 'playing' ? objDir() : null; el.classList.toggle('on', !!d); if (!d) { const q = $('qtDir'); if (q) q.classList.remove('on'); return; }
   setTxt(el.querySelector('span'), d.text);
+  { const q = $('qtDir'); if (q) { q.classList.add('on'); setTxt(q.querySelector('span'), d.text); q.querySelector('i').style.transform = d.other ? 'rotate(-90deg)' : `rotate(${(-(d.ang - P.yaw) * 180 / Math.PI) - 90}deg)`; } }
   el.querySelector('i').style.transform = d.other ? 'rotate(-90deg)' : `rotate(${(-(d.ang - P.yaw) * 180 / Math.PI) - 90}deg)`;
 }
 // 목표 방향: 같은 층이면 방위 · 거리, 다른 층이면 계단/엘리베이터 안내
@@ -1185,7 +1275,7 @@ function objDir() {
 }
 
 /* ----- 열기 / 닫기 ----- */
-const UI_PANELS = ['inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
+const UI_PANELS = ['questOv', 'inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
 const SMART = createSmart();   // 세이브 'smart' 키 — 설치(방 배치)는 월드가 생긴 뒤
 function openUI(kind) { if (state !== 'playing') return; $('chapterCard').classList.remove('show');$('dlg').classList.remove('show'); if (CAM.on) camMode(false); state = 'ui'; for (const k in keys) keys[k] = false; $('prompt').style.display = 'none'; $(kind).classList.add('show'); document.exitPointerLock?.(); }
 function closeUI() { if (state !== 'ui') return; try { if (cabIsOpen && anxView === 'keys' && $('annexOv').classList.contains('show')) setTimeout(() => cabSwing(false), 250); } catch (e) { /* 초기화 전 */ } if($('keypad').classList.contains('show')){++keypadSequence;kpOpening=false;} UI_PANELS.forEach(k => $(k).classList.remove('show')); combineFrom = null; invMsg = ''; state = 'playing'; refreshHud(); lock(); }
@@ -2426,7 +2516,8 @@ addEventListener('keydown', e => {
     if ($('inv').classList.contains('show') && e.code !== 'Tab' && e.code !== 'KeyI' && invKey(e)) return;
     if ($('phone').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { phoneTab = PTABS[(PTABS.indexOf(phoneTab) + (e.code === 'KeyE' ? 1 : PTABS.length - 1)) % PTABS.length]; renderPhone(); return; }
     if ($('mapOv').classList.contains('show') && (e.code === 'KeyZ' || e.code === 'KeyX')) { mapZoom = clamp(mapZoom * (e.code === 'KeyZ' ? 1.25 : .8), .5, 4); renderMap(); return; }
-    if (['Tab', 'Escape', 'KeyI', 'KeyT', K().inv, K().map, K().phone].includes(e.code)) closeUI();
+    if ($('questOv').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { const T = ['main', 'special', 'side', 'done']; QJ.tab = T[(T.indexOf(QJ.tab) + (e.code === 'KeyE' ? 1 : 3)) % 4]; QJ.sel = null; renderJournal(); return; }
+    if (['Tab', 'Escape', 'KeyI', 'KeyT', K().inv, K().map, K().phone].includes(e.code) || ($('questOv').classList.contains('show') && [K().quest, 'KeyK'].includes(e.code))) closeUI();
     return;
   }
   if (state === 'paused' && e.code === 'Escape') { const sub = ['settings', 'gallery', 'credits'].find(k => $(k).classList.contains('show')); if (sub) $(sub).classList.remove('show'); else $('resumeBtn').click(); return; }   // 일시정지: Esc 로 설정 · 갤러리를 닫고, 한 번 더 누르면 게임으로 돌아간다
@@ -2437,8 +2528,8 @@ addEventListener('keydown', e => {
   if (e.code === K().quickSave) { e.preventDefault(); phoneTool('save'); return; }   // 빠른 저장 · 불러오기 키도 키 설정에서 바꿀 수 있다 (기본 F5 · F9)
   if (e.code === K().quickLoad) { e.preventDefault(); quickLoad(); return; }
   if (e.code === K().scan) { scanAround(); return; }
-  if (e.code === K().quest) { objModeCycle(); return; }
-  if (e.code === 'KeyK') { objDoneOpen = !objDoneOpen; objDoneSplit(); return; }
+  if (e.code === K().quest) { openJournal(); return; }
+  if (e.code === 'KeyK') { openJournal('done'); return; }
   if (CALL.ring && (e.code === K().phone || e.code === 'Backspace')) { e.preventDefault(); e.code === 'Backspace' ? callDecline(false) : callAnswer(); return; }   // 걸려 온 전화: P 받기 · Backspace 끊기
   if (e.code === K().phone) { openPhone(msgs.some(m => !m.read) ? 'msg' : phoneTab); return; }
   if (TEST && e.code === 'KeyT') { openTest(); return; }
@@ -2645,7 +2736,7 @@ function load(preferBackup) {
   if (false && d.ghost) Object.assign(ghost, { active: true, enraged: !!d.ghost.enraged, floor: d.ghost.floor, x: d.ghost.x, z: d.ghost.z, state: 'patrol', path: [], wait: 2, spawnGrace: 4 });
   settleStoryGhost(ghost); ghost.storyTime = 0;
   lastSave = d.meta;
-  sqSync(true); patchRestore(); chapterShown = objective().ch; refreshHud();
+  sqSync(true); patchRestore(); chapterShown = objective().ch; QJ.snap = null; refreshHud();
   toast(r.source === 'backup' ? '백업 세이브에서 불러왔습니다' : r.source === 'legacy' ? '이전 버전 세이브를 변환했습니다' : '불러오기 완료', `${CHAPTERS[chapterShown - 1].title} · ${d.meta.where || ''}`, r.source === 'main' ? 'info' : 'warn');
   if (fixes.length) console.info('[save] 진행 상태 보정:', fixes);
   return true;
@@ -2666,7 +2757,7 @@ function start(skipIntro = false) {
     (par ? [400, 6000, 15000, 30000, 50000] : [400]).forEach(ms => { const job = () => { const k = pwKey(); if (ms > 400 && k === pwSig) return; pwSig = k; perfNote('prewarm'); if (ms <= 6000) try { upgradePlainMaterials(scene); } catch (e) {} const pw = prewarmFloors(true, (fx.composer ? fx.composer.renderTarget1 : null)).catch(() => {}); if (ms === 400) Promise.resolve(pw).finally(() => requestAnimationFrame(() => requestAnimationFrame(warmDone))); }; if (ms <= 400) setTimeout(job, ms); else idleTimeout(job, ms, 60000); }); }
   if (!par) setTimeout(() => { try { upgradePlainMaterials(scene); } catch (e) {} }, 6000); }   // 늦게 들어오는 GLB(민아 · 소품)까지 시작 연출 동안 미리 컴파일   // 시작 연출 동안 나중에 생긴 재질까지 한 번 더 예열
   if (!readingSave) { DAY.k = .92; DAY.start = -1; DAY.done = false; delete FL.night; }
-  refreshHud(); chapterShown = objective().ch;
+  QJ.snap = null; refreshHud(); chapterShown = objective().ch;
   if (skipIntro || TEST) { finishIntro(); return; }
   state = 'intro'; introStartMs = performance.now(); introT = 0; introText = true; introCue = 0; introEndT = 99; $('intro').classList.add('show'); $('cine').classList.add('on');
   // 캐릭터 성별 분기 인트로: 서연(여성 캐릭터)은 여성 성우 독백(intro1_s~intro4_s), 지훈(남성 캐릭터)은 남성 성우 독백(intro1_j~intro4_j)으로 재생!
@@ -9654,7 +9745,7 @@ function showSetTab(t) { setTab = t; document.querySelectorAll('#setTabs button'
 function fillSettings() {
   $('setScreen').value = document.fullscreenElement ? 'full' : 'win';
   $('quality2').value = SET.quality; $('setScale').value = SET.scale * 100; $('setBright').value = SET.bright * 100; $('setFov').value = SET.fov;
-  $('setNoFlicker').checked = !!SET.noFlicker; $('setObjArrow').checked = SET.objArrow; $('setBgm').checked = SET.bgm; $('setBgmVol').value = Math.round(SET.bgmVol * 100); $('setBloom').checked = SET.bloom; $('setGrain').checked = SET.grain; $('setBob').checked = SET.bob; $('setBobK').value = Math.round((SET.bobK ?? 1) * 100); $('setBobKV').textContent = Math.round((SET.bobK ?? 1) * 100) + '%'; $('setShake').checked = SET.shake; $('setFps').checked = SET.showFps; $('setPlay').checked = SET.showPlay !== false;
+  $('setNoFlicker').checked = !!SET.noFlicker; $('setObjArrow').checked = SET.objArrow; $('setObjMode').value = SET.objMode; $('setBgm').checked = SET.bgm; $('setBgmVol').value = Math.round(SET.bgmVol * 100); $('setBloom').checked = SET.bloom; $('setGrain').checked = SET.grain; $('setBob').checked = SET.bob; $('setBobK').value = Math.round((SET.bobK ?? 1) * 100); $('setBobKV').textContent = Math.round((SET.bobK ?? 1) * 100) + '%'; $('setShake').checked = SET.shake; $('setFps').checked = SET.showFps; $('setPlay').checked = SET.showPlay !== false;
   const v = getVolumes(); ['master', 'sfx', 'voice', 'amb', 'music'].forEach(k => { $('vol_' + k).value = Math.round(v[k] * 100); });
   $('setView').value = String(SET.view); $('setDist').value = SET.camDist * 10;
   $('setSens').value = SET.sens * 100; $('setInvY').checked = SET.invertY; $('setRun').value = SET.runToggle ? 'toggle' : 'hold'; $('setCrouch').value = SET.crouchToggle === false ? 'hold' : 'toggle'; $('setHints').checked = SET.hints;
@@ -9684,7 +9775,7 @@ $('setScale').oninput = e => { setS('scale', e.target.value / 100); };
 $('setScale').onchange = () => applyQuality(IGPU ? 'igpu' : qCur);
 $('setBright').oninput = e => setS('bright', e.target.value / 100);
 $('setFov').oninput = e => setS('fov', +e.target.value);
-$('setNoFlicker').onchange = e => setS('noFlicker', e.target.checked); $('setObjArrow').onchange = e => setS('objArrow', e.target.checked); $('setBgm').onchange = e => setS('bgm', e.target.checked); $('setBgmVol').oninput = e => setS('bgmVol', e.target.value / 100);
+$('setNoFlicker').onchange = e => setS('noFlicker', e.target.checked); $('setObjArrow').onchange = e => setS('objArrow', e.target.checked); $('setObjMode').onchange = e => { SET.objMode = e.target.value; saveSET(); objPeekT = 0; objApply(); refreshHud(); }; $('setBgm').onchange = e => setS('bgm', e.target.checked); $('setBgmVol').oninput = e => setS('bgmVol', e.target.value / 100);
 $('setBloom').onchange = e => setS('bloom', e.target.checked); $('setMBlur').onchange = e => setS('motionBlur', e.target.checked); $('setClassicBars').onchange = e => setS('classicBars', e.target.checked); $('setMinimap').onchange = e => setS('minimap', e.target.checked); $('setPaperMap').onchange = e => setS('paperMap', e.target.checked); $('setGrain').onchange = e => setS('grain', e.target.checked);
 $('setBob').onchange = e => setS('bob', e.target.checked); $('setBobK').oninput = e => { $('setBobKV').textContent = e.target.value + '%'; setS('bobK', e.target.value / 100); }; $('setShake').onchange = e => setS('shake', e.target.checked); $('setFps').onchange = e => setS('showFps', e.target.checked); $('setPlay').onchange = e => setS('showPlay', e.target.checked);
 ['master', 'sfx', 'voice', 'amb', 'music'].forEach(k => { $('vol_' + k).oninput = e => { setVolumes({ [k]: e.target.value / 100 }); }; });

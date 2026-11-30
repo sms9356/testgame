@@ -1,7 +1,7 @@
 // UI 다듬기 — 게임패드로 메뉴 조작(일시정지 · 설정 · 소지품 · 휴대폰 · 문서) · 로딩 퍼센트 표시
 // 게임 코드와 독립: 보이는 오버레이 안의 버튼 사이를 십자키/스틱으로 옮기고 A=결정, B=닫기(Esc 전달). 타이틀/캐릭터 선택은 자체 처리.
 (function () {
-  const MENUS = ['pause', 'settings', 'inv', 'phone', 'noteBox', 'newConfirm', 'invZoom', 'mapOv', 'keypad', 'annexOv', 'chalk', 'gallery', 'credits', 'smartOv'];
+  const MENUS = ['questOv', 'pause', 'settings', 'inv', 'phone', 'noteBox', 'newConfirm', 'invZoom', 'mapOv', 'keypad', 'annexOv', 'chalk', 'gallery', 'credits', 'smartOv'];
   const $ = id => document.getElementById(id);
   const visible = el => el && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden';
   let cur = null, prev = {}, rep = 0;
@@ -35,7 +35,7 @@
     if (st.a && !prev.a) { if (menu.id === 'noteBox') menu.click(); else press(cur || items(menu)[0]); }
     if (st.b && !prev.b) { if (menu.id === 'noteBox') menu.click(); else { const x = menu.querySelector('.x, [data-close]'); if (x && menu.id !== 'pause') x.click(); else esc(); } }
     // LB / RB: 탭 전환 (소지품 · 설정 · 휴대폰)
-    if ((st.lb && !prev.lb) || (st.rb && !prev.rb)) { const tabs = [...menu.querySelectorAll('#invTabs button, #setTabs button, .pTabs button')].filter(visible); if (tabs.length) { const i = Math.max(0, tabs.findIndex(t => t.classList.contains('on'))); tabs[(i + (st.rb ? 1 : -1) + tabs.length) % tabs.length].click(); } }
+    if ((st.lb && !prev.lb) || (st.rb && !prev.rb)) { const tabs = [...menu.querySelectorAll('#invTabs button, #setTabs button, .pTabs button, #qjTabs button')].filter(visible); if (tabs.length) { const i = Math.max(0, tabs.findIndex(t => t.classList.contains('on'))); tabs[(i + (st.rb ? 1 : -1) + tabs.length) % tabs.length].click(); } }
     prev = st;
   }
   addEventListener('gamepadconnected', () => { if (!poll._on) { poll._on = true; requestAnimationFrame(poll); } });

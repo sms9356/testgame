@@ -1,16 +1,16 @@
 // 서린고 : 잊혀진 시간 : 1인칭 학교 공포 게임 (Three.js)
 import * as THREE from './vendor/three.module.js';
 import { MeshBVH } from './vendor/addons/bvh/three-mesh-bvh.module.js';
-import { createRenderer, ENGINE } from './engine.js?v=460';
-import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=460';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=460';
-import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=460';
-import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=460';
-import { createFXWebGPU } from './fxWebGPU.js?v=460';
-import * as PT from './rebuild/periodTex.js?v=460';
-import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=460';
-import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=460';
-import { applyPropDetail } from './propTextureDetail.js?v=460';
+import { createRenderer, ENGINE } from './engine.js?v=462';
+import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=462';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=462';
+import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=462';
+import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=462';
+import { createFXWebGPU } from './fxWebGPU.js?v=462';
+import * as PT from './rebuild/periodTex.js?v=462';
+import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=462';
+import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=462';
+import { applyPropDetail } from './propTextureDetail.js?v=462';
 // 광선 검사 가속 (three-mesh-bvh, MIT): 건물 통짜 메시에 광선을 쏘는 배치 보정 · 상호작용 검사가 삼각형을 전부 훑느라
 //   로딩 중 수십 초 멈추던 것('응답 없는 페이지') → 큰 정적 메시는 처음 검사할 때 BVH 를 한 번 만들어 쓴다
 { const base = THREE.Mesh.prototype.raycast, R = new THREE.Ray(), M4 = new THREE.Matrix4(), S = new THREE.Sphere();
@@ -23,66 +23,67 @@ import { applyPropDetail } from './propTextureDetail.js?v=460';
     const side = this.material && this.material.side != null ? this.material.side : THREE.FrontSide, list = raycaster.firstHitOnly ? [g.boundsTree.raycastFirst(R, side)].filter(Boolean) : g.boundsTree.raycast(R, side);
     for (const h of list) { h.point.applyMatrix4(this.matrixWorld); h.distance = h.point.distanceTo(raycaster.ray.origin); h.object = this; if (h.distance >= raycaster.near && h.distance <= raycaster.far) hits.push(h); }
   }; }
-import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=460';
-import { buildMissionGroups, recordCompleted, normalizeCompletedLog } from './mysteryMissions.js?v=460';
-import { settleStoryGhost } from './storyGhost.js?v=460';
+import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=462';
+import { buildMissionGroups, recordCompleted, normalizeCompletedLog } from './mysteryMissions.js?v=462';
+import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=462';
+import { settleStoryGhost } from './storyGhost.js?v=462';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { installElectrical } from './electrical.js?v=460';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
-import { createNPCVisuals } from './npcVisuals.js?v=460';
-import { installNPCAI } from './npcAI.js?v=460';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
-import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=460';
-import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=460';
-import { GUARD_LAYOUT } from './guardRoomLayout.js?v=460';
-import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=460';
-import { installGuardRoom } from './guardRoom.js?v=460';
-import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=460';
-import { prepareModelGeometry } from './modelGeometry.js?v=460';
-import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=460';
-import { turfMaterial } from './campusVisuals.js?v=460';
-import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=460';
-import { installRebuild } from './rebuildGame.js?v=460';
-import { installMoonShafts } from './moonShafts.js?v=460';
-import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=460'; import { updateWindowFakes } from './windowInteriors.js?v=460';
-import { drawMap } from './map.js?v=460';
-import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=460';
-import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=460';
-import { relayoutCampus } from './campusRelayout.js?v=460';
-import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=460';
-import { warmUp } from './bake.js?v=460';
-import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=460';
-import { createTextureBudget } from './textureBudget.js?v=460';
-import { createTexWarm } from './texWarm.js?v=460';
-import { createFX } from './fx.js?v=460';
-import { GhostCameraSystem } from './ghostCamera.js?v=460';   // 야간 카메라 엔진 (사용자 제공)
-import { CraftingSystem } from './craftingSystem.js?v=460';   // 조합 · 생존 도구 (사용자 제공)
-import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=460';   // 배전반 · 차임벨 (사용자 제공)
-import { RestroomSystem } from './restroomSystem.js?v=460';   // 화장실 세면대 · 변기 (사용자 제공)
-import './fiveZonesPatch.js?v=460';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
-import './indoorPassagePatch.js?v=460';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
-import './corridorLockerPatch.js?v=460';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
-import './basementRoomsPatch.js?v=460';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
-import './classroomRemodelPatch.js?v=460';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
-import './school37RoomsPatch.js?v=460';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
-import './new37UniquePatch.js?v=460';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
-import './megaExpansionPatch.js?v=460';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
-import './poolMachineryPatch.js?v=460';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
-import { setVoiceSpot } from './audio.js?v=460';
-import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=460'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=460'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=460'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=460'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=460'; import { installStreetscape } from './streetV2.js?v=460'; import { installCampusGrounds } from './campusGrounds2008.js?v=460'; import { installHudV2, tickHudV2 } from './hudV2.js?v=460'; import { installPartnerRadio, tickPartnerRadio, callPartner } from './partnerRadio.js?v=460';
-import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=460';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
-import { installRoomUI } from './roomUI.js?v=460';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
-import { furnishRooms } from './furnishV2.js?v=460';
-import { installMinaChat } from './minaChat.js?v=460';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
-import { installInteractionsPlus } from './interactionsPlus.js?v=460';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
-import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine } from './voice.js?v=460';
-import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=460';
-import { isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=460';
-import { createSmart, tagName as smartTagName } from './smartObjects.js?v=460';
-import { hintDirector } from './minaDirector.js?v=460';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
-import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=460';
-import { detectIntegrated, createDynRes } from './igpu.js?v=460';
-import { initI18n, setLang, lang as curLang } from './i18n.js?v=460';   // 언어 패치 (한국어 · English · 日本語 · 中文)
-import { lineId as mindLineId } from './npcMind.js?v=460';
+import { installElectrical } from './electrical.js?v=462';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
+import { createNPCVisuals } from './npcVisuals.js?v=462';
+import { installNPCAI } from './npcAI.js?v=462';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
+import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=462';
+import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=462';
+import { GUARD_LAYOUT } from './guardRoomLayout.js?v=462';
+import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=462';
+import { installGuardRoom } from './guardRoom.js?v=462';
+import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=462';
+import { prepareModelGeometry } from './modelGeometry.js?v=462';
+import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=462';
+import { turfMaterial } from './campusVisuals.js?v=462';
+import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=462';
+import { installRebuild } from './rebuildGame.js?v=462';
+import { installMoonShafts } from './moonShafts.js?v=462';
+import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=462'; import { updateWindowFakes } from './windowInteriors.js?v=462';
+import { drawMap } from './map.js?v=462';
+import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=462';
+import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=462';
+import { relayoutCampus } from './campusRelayout.js?v=462';
+import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=462';
+import { warmUp } from './bake.js?v=462';
+import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=462';
+import { createTextureBudget } from './textureBudget.js?v=462';
+import { createTexWarm } from './texWarm.js?v=462';
+import { createFX } from './fx.js?v=462';
+import { GhostCameraSystem } from './ghostCamera.js?v=462';   // 야간 카메라 엔진 (사용자 제공)
+import { CraftingSystem } from './craftingSystem.js?v=462';   // 조합 · 생존 도구 (사용자 제공)
+import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=462';   // 배전반 · 차임벨 (사용자 제공)
+import { RestroomSystem } from './restroomSystem.js?v=462';   // 화장실 세면대 · 변기 (사용자 제공)
+import './fiveZonesPatch.js?v=462';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
+import './indoorPassagePatch.js?v=462';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
+import './corridorLockerPatch.js?v=462';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
+import './basementRoomsPatch.js?v=462';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
+import './classroomRemodelPatch.js?v=462';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
+import './school37RoomsPatch.js?v=462';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
+import './new37UniquePatch.js?v=462';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
+import './megaExpansionPatch.js?v=462';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
+import './poolMachineryPatch.js?v=462';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
+import { setVoiceSpot } from './audio.js?v=462';
+import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=462'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=462'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=462'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=462'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=462'; import { installStreetscape } from './streetV2.js?v=462'; import { installCampusGrounds } from './campusGrounds2008.js?v=462'; import { installHudV2, tickHudV2 } from './hudV2.js?v=462'; import { installPartnerRadio, tickPartnerRadio, callPartner } from './partnerRadio.js?v=462';
+import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=462';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
+import { installRoomUI } from './roomUI.js?v=462';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
+import { furnishRooms } from './furnishV2.js?v=462';
+import { installMinaChat } from './minaChat.js?v=462';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
+import { installInteractionsPlus } from './interactionsPlus.js?v=462';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
+import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine } from './voice.js?v=462';
+import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=462';
+import { isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=462';
+import { createSmart, tagName as smartTagName } from './smartObjects.js?v=462';
+import { hintDirector } from './minaDirector.js?v=462';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
+import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=462';
+import { detectIntegrated, createDynRes } from './igpu.js?v=462';
+import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=462';   // 언어 패치 (한국어 · English · 日本語 · 中文)
+import { lineId as mindLineId } from './npcMind.js?v=462';
 initI18n();
 // 민아 · 무전 대사 녹음(voice/mn_*.mp3): 한국어일 때 자막과 같은 줄이면 그 클립을 재생 (무전 상대는 'phone' 필터) · 없으면 자막만
 const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return; const id = mindLineId(text); if (!id) return; const k = id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id, info = lineInfo(k); if (info && !info.nofile) speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터
@@ -104,8 +105,8 @@ function syncGuardDevices() {
 function toggleGuardCCTV(persist = true) { FL.guardCctvOn = !(FL.guardCctvOn ?? true); sfx.click(); syncGuardDevices(); if (persist) save(true); return FL.guardCctvOn; }
 function toggleGuardLight() { FL.guardLightOn = !(FL.guardLightOn ?? false); sfx.click(); syncGuardDevices(); say(FL.guardLightOn ? '경비실 전등을 켰다' : '경비실 전등을 껐다', 1800); save(true); return FL.guardLightOn; }
 
-import { run as runMini, MG } from './minigames.js?v=460';
-import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=460';
+import { run as runMini, MG } from './minigames.js?v=462';
+import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=462';
 const NOTE_CAST = {
   n_seomun_ilbo: { spk: 'reporter', audioId: 'call_119', stage: '(📰 서린일보 사회부 한진우 기자의 긴급 특보 리포팅)' },
   n_guard_diary: { spk: 'guard', audioId: 'mtape_2', stage: '(🔦 당직 경비원 박종철 아저씨의 순찰 기록 증언)' },
@@ -730,6 +731,94 @@ function objDoneSplit() {
   d.style.display = L.length ? '' : 'none';
   d.innerHTML = `<b>✓ 완료된 목표 ${L.length}</b> <span class="odT">${objDoneOpen ? '▾ 접기' : '▸ 펼치기'} <kbd>K</kbd></span>` + (objDoneOpen ? Object.entries(by).map(([sec, ts]) => `<div class="odS">${sec}</div>` + ts.slice(-8).map(t => `<div class="chk done">${t}</div>`).join('')).join('') : '');
 }
+/* ----- 퀘스트 추적기 · 퀘스트 일지 (questJournal.js) ----- */
+// 목표 데이터(objective · missionGroups · 서브 미션)는 그대로 읽기만 한다. 예전 목표 바(#objP)는 완료 기록용으로 숨긴 채 남긴다.
+const QJ = { tab: 'main', sel: null, snap: null, sig: '', idleT: 0 };
+const qEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function questKnown() { const k = new Set([...docs.map(d => d.id), ...clues]); got.forEach((g, i) => g && k.add('got' + i)); return k; }
+function qTxt(s, known) { let t = String(s == null ? '' : s); try { t = trI18n(t); } catch (e) {} return qEsc(maskSpoilers(t, known)); }   // 번역 → 번호 가리기 → 이스케이프
+function questPrefs() { return (FL.questUI = normalizeQuestPrefs(FL.questUI)); }
+function questList() {
+  const o = objective(), G = missionGroups(), L = [], ch = o.ch;
+  L.push({ id: 'main', cat: 'main', sec: G[0].title, title: o.main, desc: G[0].purpose, where: o.loc && o.loc.where, loc: o.loc, steps: o.subs.map(([t, d]) => ({ t, done: !!d })), started: true, done: false });
+  G[2].items.forEach(it => { const m = /^(\d+)\/(\d+)$/.exec(it.progress || ''); L.push({ id: 'sp:' + it.id, cat: 'special', sec: G[2].title, title: it.title, desc: G[2].purpose, steps: [], progress: m ? { n: +m[1], total: +m[2] } : { n: it.done ? 1 : 0, total: 1 }, started: !!FL.opt, done: !!it.done, loc: FL.opt ? optLoc() : null }); });
+  SIDEQUESTS.forEach(q => { const n = Math.min(q.steps.length, sqStep(q.id)); L.push({ id: 'sq:' + q.id, cat: 'side', sec: '서브 미션 · 남겨진 부탁', title: q.title, desc: '학교의 일상과 증언을 복원한다. 진행 중인 메인 미션과 별개로 조사할 수 있다.', where: n < q.steps.length ? q.steps[n].goal : '', steps: q.steps.slice(0, n + 1).map((s, i) => ({ t: s.label || s.goal, done: i < n })), hidden: q.steps.length - Math.min(q.steps.length, n + 1), progress: { n, total: q.steps.length }, started: n > 0, done: n >= q.steps.length }); });
+  G[1].items.filter(it => it.id === 'keybox' || it.id === 'b1gate').forEach(it => { const m = /^(\d+)\/(\d+)$/.exec(it.progress || ''); L.push({ id: 'sd:' + it.id, cat: 'side', sec: G[1].title, title: it.title, desc: '', steps: [], progress: m ? { n: +m[1], total: +m[2] } : { n: it.done ? 1 : 0, total: 1 }, started: ch >= 2, done: !!it.done }); });
+  try { const zs = FL.fzSeen || Object.values(fzP.missions).some(Boolean); zoneMissions().forEach(([t, s], i) => L.push({ id: 'zone:' + i, cat: 'side', sec: '서브 미션 · 구역 조사', title: t, desc: '남겨진 설비와 기록을 조사할 수 있다', steps: s.map(([x, d]) => ({ t: x, done: !!d })), started: !!zs, done: s.every(([, d]) => d) })); } catch (e) { /* 구역 초기화 전 */ }
+  try { const k = pqStep(), T = PHOTOQ.map(pqTarget); L.push({ id: 'photo', cat: 'side', sec: '서브 미션 · 사라진 앨범', title: '사라진 앨범', desc: PQ_MSG[Math.min(k, PQ_MSG.length - 1)] || '', steps: T.slice(0, k + 1).map((x, i) => ({ t: '📷 ' + (i < k ? x.where : x.hint), done: i < k })), hidden: Math.max(0, T.length - k - 1), progress: { n: k, total: T.length }, started: ch >= 2, done: k >= T.length }); } catch (e) {}
+  return L;
+}
+function qProgHTML(q) { const p = progressOf(q); if (!p.total) return ''; return `<span class="qBar"><i style="width:${Math.round(100 * p.n / p.total)}%"></i></span><em class="qNum">${p.n}/${p.total}</em>`; }
+function keyName(c) { return String(c || '').replace(/^Key/, '').replace(/^Digit/, ''); }
+function renderTracker(L, known) {
+  const el = $('qTrack'); if (!el) return;
+  const mode = ['full', 'compact', 'hidden'].includes(SET.objMode) ? SET.objMode : 'compact', peek = objPeekT > performance.now();
+  const eff = mode === 'hidden' && peek ? 'compact' : mode;
+  el.className = 'q-' + eff + (SET.objArrow ? '' : ' noDir');
+  $('qTab').classList.toggle('on', eff === 'hidden');
+  const m = L[0], o = objective(), chT = (CHAPTERS[o.ch - 1].title.split('·')[1] || '').trim(), P2 = questPrefs(), pin = pickTracked(L, P2), nNew = unseenIds(L, P2).length;
+  const rest = m.steps.filter(s => !s.done), stepHTML = eff === 'full' ? rest.slice(0, 3).map(s => `<div class="qtStep">${qTxt(s.t, known)}</div>`).join('') : rest.length ? `<div class="qtStep">${qTxt(rest[0].t, known)}</div>` : '';
+  el.innerHTML = `<div class="qtHead"><span class="qtCh">CH ${o.ch}</span><span class="qtChT">${qTxt(chT, known)}</span>${nNew ? `<span class="qtNew">NEW <b>${nNew}</b></span>` : ''}</div>`
+    + `<div class="qtMain">${qTxt(m.title, known)}</div>${stepHTML}`
+    + (m.where ? `<div class="qtWhere"><span class="qtLoc">${qTxt(m.where, known)}</span></div>` : '') + `<div class="qtDir" id="qtDir"><i>➤</i><span></span></div>`
+    + (pin ? `<div class="qtPin"><div class="qtPinT"><span class="qtPinI">📌</span><b>${qTxt(pin.title, known)}</b>${qProgHTML(pin)}</div>${pin.where || nextStep(pin) ? `<div class="qtStep">${qTxt(pin.where || nextStep(pin), known)}</div>` : ''}</div>` : '')
+    + `<div class="qtKey"><kbd>${qEsc(keyName(K().quest))}</kbd> <span>퀘스트 일지</span></div>`;
+  objDirT = 0;
+  const sig = m.title + '|' + m.steps.map(s => +s.done).join('') + '|' + (pin ? pin.id + progressOf(pin).n : '') + '|' + eff;
+  if (sig !== QJ.sig) { QJ.sig = sig; QJ.dim = false; el.classList.add('flash'); clearTimeout(QJ.idleT); setTimeout(() => $('qTrack').classList.remove('flash'), 1300); QJ.idleT = setTimeout(() => { QJ.dim = true; $('qTrack').classList.add('dim'); }, 14000); }
+  else if (QJ.dim) el.classList.add('dim');
+}
+function questToasts(L) {
+  const snap = snapshotQuests(L.filter(q => q.started)), ev = state === 'playing' ? diffQuests(QJ.snap, snap, L) : []; QJ.snap = snap;
+  const known = questKnown();
+  ev.forEach((e, i) => setTimeout(() => questToast(e, known), i * 700));
+}
+function questToast(e, known) {
+  const box = $('qToasts'); if (!box) return;
+  const head = { start: e.cat === 'main' ? '새 목표' : '새 퀘스트', step: '단계 완료', done: '퀘스트 완료' }[e.type];
+  const t = document.createElement('div'); t.className = 'qToast ' + e.type + ' c-' + e.cat;
+  t.innerHTML = `<span class="qtI">${e.type === 'done' ? '✔' : e.type === 'step' ? '✓' : '◆'}</span><div><b>${head}</b><span>${qTxt(e.type === 'step' ? e.step : e.title, known)}</span></div>`;
+  box.appendChild(t); while (box.children.length > 3) box.firstChild.remove();
+  try { if (e.type === 'done') sfx.unlock && sfx.unlock(); else sfx.ui && sfx.ui(); } catch (er) {}
+  setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
+}
+function renderQuestUI() { try { const L = questList(), known = questKnown(); renderTracker(L, known); questToasts(L); if ($('questOv').classList.contains('show')) renderJournal(L, known); } catch (e) { console.warn('[quest ui]', e); } }
+// 퀘스트 일지: 메인 · 특별 · 서브 · 완료 탭, 항목 선택 → 설명 · 단계 · 진행 막대 · 위치(지도에서 보기) · 추적 고정
+function openJournal(tab) { if (state !== 'playing') return; if (tab) QJ.tab = tab; QJ.sel = null; openUI('questOv'); renderJournal(); sfx.paper && sfx.paper(); }
+function renderJournal(L = questList(), known = questKnown()) {
+  const tab = QJ.tab, P2 = questPrefs(), unseen = new Set(unseenIds(L, P2));
+  document.querySelectorAll('#qjTabs button').forEach(b => { b.classList.toggle('on', b.dataset.qt === tab); const n = b.dataset.qt === 'done' ? 0 : L.filter(q => q.cat === b.dataset.qt && unseen.has(q.id)).length; b.querySelector('i').textContent = n ? n : ''; });
+  document.querySelectorAll('#qjFoot [data-qm]').forEach(b => b.classList.toggle('on', b.dataset.qm === SET.objMode));
+  const list = $('qjList'), det = $('qjDetail');
+  if (tab === 'done') {
+    const fin = L.filter(q => q.done && q.cat !== 'main'), by = {}; normalizeCompletedLog(FL.doneLog).forEach(x => (by[x.s] ||= []).push(x.t));
+    list.innerHTML = fin.length ? fin.map(q => `<div class="qjDoneQ">✔ ${qTxt(q.title, known)} <small>${qTxt(q.sec, known)}</small></div>`).join('') : '<p class="qjEmpty">완료한 퀘스트가 여기에 모인다.</p>';
+    det.innerHTML = Object.keys(by).length ? Object.entries(by).map(([s, ts]) => `<h4>${qTxt(s, known)}</h4>` + ts.slice().reverse().map(t => `<div class="qjStep done">${qTxt(t, known)}</div>`).join('')).join('') : '<p class="qjEmpty">아직 완료한 목표가 없다.</p>';
+    return;
+  }
+  const qs = L.filter(q => q.cat === tab && (q.started || q.done)).sort((a, b) => (a.done - b.done));
+  const locked = L.filter(q => q.cat === tab && !q.started && !q.done).length;
+  if (!qs.find(q => q.id === QJ.sel)) QJ.sel = (qs.find(q => q.id === P2.pin) || qs.find(q => !q.done) || qs[0] || {}).id || null;
+  list.innerHTML = qs.map(q => `<button class="qjItem${q.id === QJ.sel ? ' sel' : ''}${q.done ? ' done' : ''}" data-q="${qEsc(q.id)}">${unseen.has(q.id) ? '<i class="qjDot"></i>' : ''}${q.id === P2.pin ? '<span class="qjPinI">📌</span>' : ''}<b>${q.done ? '✔ ' : ''}${qTxt(q.title, known)}</b><span class="qjMeta">${qTxt(q.sec, known)}</span>${q.cat === 'main' ? '' : `<span class="qjProg">${qProgHTML(q)}</span>`}</button>`).join('')
+    + (locked ? `<p class="qjEmpty">🔒 <span>아직 발견하지 못한 퀘스트</span> ${locked}</p>` : '') + (qs.length || locked ? '' : '<p class="qjEmpty">진행 중인 퀘스트가 없다.</p>');
+  list.querySelectorAll('.qjItem').forEach(b => { b.onclick = () => { QJ.sel = b.dataset.q; renderJournal(); renderTracker(questList(), questKnown()); }; });
+  const q = qs.find(x => x.id === QJ.sel);
+  if (!q) { det.innerHTML = tab === 'special' && !FL.opt ? '<p class="qjEmpty">조사 기록이 더 모이면 열린다.</p>' : ''; return; }
+  if (unseen.has(q.id)) FL.questUI = markSeen(P2, [q.id]);
+  const cur = q.steps.findIndex(x => !x.done);
+  const steps = q.steps.map((s, i) => `<div class="qjStep${s.done ? ' done' : cur === i ? ' cur' : ''}">${qTxt(s.t, known)}</div>`).join('') + (q.hidden ? `<div class="qjStep more">… <span>남은 단계</span> ${q.hidden}</div>` : '');
+  const canPin = q.cat !== 'main' && !q.done, pinned = P2.pin === q.id;
+  det.innerHTML = `<div class="qjSec">${qTxt(q.sec, known)}</div><h3>${qTxt(q.title, known)}</h3>${q.desc ? `<p class="qjDesc">${qTxt(q.desc, known)}</p>` : ''}`
+    + (q.cat === 'main' ? '' : `<div class="qjProgBig">${qProgHTML(q)}</div>`)
+    + (steps ? `<div class="qjSteps">${steps}</div>` : '')
+    + (q.where ? `<div class="qjWhere">📍 ${qTxt(q.where, known)}</div>` : '')
+    + `<div class="qjBtns">${q.loc ? '<button id="qjMap">🗺 <span>지도에서 보기</span></button>' : ''}${canPin ? `<button id="qjPin" class="${pinned ? 'on' : ''}">📌 <span>${pinned ? '추적 해제' : '추적 고정'}</span></button>` : ''}</div>`;
+  if ($('qjMap')) $('qjMap').onclick = () => { const t = liveLoc(q.loc); closeUI(); openMap(); const tb = tabOf(t); if (tb != null && $('mapOv').classList.contains('show')) { mapFloor = tb; renderMap(); } };
+  if ($('qjPin')) $('qjPin').onclick = () => { FL.questUI = togglePin(questPrefs(), q.id); sfx.ui && sfx.ui(); renderJournal(); renderTracker(questList(), questKnown()); };
+}
+document.querySelectorAll('#qjTabs button').forEach(b => { b.onclick = () => { QJ.tab = b.dataset.qt; QJ.sel = null; renderJournal(); }; });
+document.querySelectorAll('#qjFoot [data-qm]').forEach(b => { b.onclick = () => { SET.objMode = b.dataset.qm; saveSET(); objPeekT = 0; objApply(); renderJournal(); renderTracker(questList(), questKnown()); if ($('setObjMode')) $('setObjMode').value = SET.objMode; }; });
+$('qTab').onclick = e => { e.stopPropagation(); openJournal(); };
 function refreshHud() {
   const o = objective();
   if (o.ch !== chapterShown) { const prev = chapterShown; chapterShown = o.ch; if (prev && state === 'playing') { chapterBeat(prev, o.ch); sfx.alert && o.ch > 1 && toast('새로운 장', CHAPTERS[o.ch - 1].title, 'info'); } }
@@ -747,7 +836,7 @@ function refreshHud() {
   $('sqSubs').innerHTML = aq.slice(0, 3).map(q => `<div class="chk">${q.title} — ${q.steps[sqStep(q.id)].goal}</div>`).join('') + (aq.length > 3 ? `<div class="chk" style="opacity:.6">외 ${aq.length - 3}건 (휴대폰 › 사건)</div>` : '');
   $('c2').textContent = inv.battery; $('c3').textContent = inv.medkit; $('c5').textContent = inv.can; $('s5').classList.toggle('off', !inv.can); $('c4').textContent = FL.gatekey ? '진상완성' : `비밀 ${P.keys}/${TOTAL}`;
   $('s2').classList.toggle('off', !inv.battery); $('s3').classList.toggle('off', !inv.medkit); $('s4').classList.toggle('off', !P.keys);
-  objDoneSplit();
+  objDoneSplit(); renderQuestUI();
   const un = msgs.filter(m => !m.read).length; $('phoneBadge').textContent = un; $('phoneBadge').classList.toggle('on', un > 0);
   const con = world.props.find(p => p.kind === 'console'); if (con) con.label = FL.calm ? '방송 장비 (조용하다)' : FL.tag && power ? '송출 콘솔 — 녹음실 마이크 연결' : '방송 장비 사용'; const rd = world.props.find(p => p.kind === 'bcRead'); if (rd) rd.label = FL.calm ? '하교 방송 원고 다시 보기' : FL.tag && power ? '하늘을 위해 방송 대본 읽기 (하교 방송)' : '앵커석 방송 대본 살펴보기';
 }
@@ -961,8 +1050,8 @@ function renderInv() {
     if (!it) { det.innerHTML = invTab === 'keys' ? keyPieceHTML() : '<p>비어 있다.</p>'; return; }
     newItems.delete(it.id);
     det.innerHTML = `<div class="big">${iconHTML(it.icon)}</div><h3>${it.name}${it.n > 1 ? ` <small style="color:var(--dim)">×${it.n}</small>` : ''}</h3><div class="cat">${it.cat === 'key' ? '열쇠 아이템' : '아이템'}</div><div>${itemDesc(it)}</div>${recipeHTML(it.id)}${invTab === 'keys' ? keyPieceHTML() : ''}` +
-      actBtns([['사용', 'Enter'], ['조합', 'C', !canCombine(it.id)], ['자세히', 'Z']]);
-    bindActs([() => invUse(it), () => startCombine(it.id), () => zoom(it.name, iconHTML(it.icon), itemDesc(it))]);
+      actBtns([['사용', 'Enter'], ['조합', 'C', !canCombine(it.id)], ['민아에게 보여주기', 'R', !minaCanSee()], ['무전으로 묻기', 'B', !introDone], ['자세히', 'Z']]);
+    bindActs([() => invUse(it), () => startCombine(it.id), () => showToMina(it), () => askRadioItem(it), () => zoom(it.name, iconHTML(it.icon), itemDesc(it))]);
   } else if (invTab === 'craft') {   // 조합 — CraftingSystem 레시피 목록 (재료 개수 · 클릭 / Enter 로 제작)
     grid.className = 'craftList'; const rs = craftingSystem.recipes; invSel = clamp(invSel, 0, rs.length - 1);
     const label = { can: '빈 캔', tape: '절연 테이프', battery: '건전지', bandage: '응급 밴드', pill: '보건실 진정제' }, own = { trap_can: 'alarm', short_bomb: 'shock', med_kit: 'firstaid' };
@@ -999,6 +1088,10 @@ function recipeHTML(id) {
 function keyPieceHTML() {
   return `<div class="pieceList" style="margin-top:10px;border-top:1px solid #2c3640;padding-top:8px"><b style="font-size:12px;color:var(--dim)">정문 열쇠 조각 ${P.keys}/${TOTAL}</b>${KEY_NAMES.map((n, i) => `<div class="chk${got[i] ? ' done' : ''}">${KEY_WHERE[i]}</div>`).join('')}</div>`;
 }
+// 민아에게 보여주기: 동행 중 · 곁(5m · 같은 층) — 소지품 창을 닫고 민아가 물건을 보고 한마디(처음 · 다시 · 힌트 단계에 맞춘 귀띔) · 단서 보드에 남긴다
+function minaCanSee() { const A = NPCAI; return !!(A && A.mina.active && MINA_F.on && mina && Math.hypot(mina.position.x - P.x, mina.position.z - P.z) < 5 && Math.abs(mina.position.y - ((floors[0]?.y0 || 0) + (P.sh || 0))) < 1.6); }
+function showToMina(it) { if (!minaCanSee()) return; const used = false; closeUI(); setTimeout(() => { try { NPCAI.showItem(it.id, { used, name: `${it.name} — ${String(itemDesc(it)).replace(/<[^>]+>/g, '')}` }); } catch (e) { console.warn('[mina item]', e); } }, 80); }
+function askRadioItem(it) { if (!introDone) return; closeUI(); setTimeout(() => askPartnerItem(it.id, it.name).catch(() => {}), 80); }
 function invKey(e) {
   const c = e.code, list = invTab === 'craft' ? craftingSystem.recipes : invTab === 'docs' ? docs : invTab === 'col' ? COLLECT : bagList().filter(i => (i.cat === 'key') === (invTab === 'keys'));
   if ($('invZoom').classList.contains('show')) { if (['Escape', 'KeyZ', 'Enter', 'Tab'].includes(c)) $('invZoom').classList.remove('show'); return true; }
@@ -1011,6 +1104,7 @@ function invKey(e) {
   if (c === 'Enter' || c === 'Space') { const b = $('invActs') && $('invActs').querySelector('[data-a="0"]'); if (combineFrom && invTab !== 'docs') { const it = list[invSel]; if (it) tryCombine(combineFrom, it.id); } else if (b && !b.disabled) b.click(); return true; }
   if (c === 'KeyC' && invTab !== 'docs' && invTab !== 'col') { const it = list[invSel]; if (it && canCombine(it.id)) startCombine(it.id); return true; }
   if (c === 'KeyZ') { const b = $('invActs') && [...$('invActs').querySelectorAll('button')].pop(); if (b) b.click(); return true; }
+  if ((c === 'KeyR' || c === 'KeyB') && (invTab === 'items' || invTab === 'keys')) { const it = list[invSel]; if (it) (c === 'KeyR' ? showToMina : askRadioItem)(it); return true; }
   return false;
 }
 
@@ -1064,7 +1158,7 @@ function renderPhone() {
     const observations='';
     B.innerHTML = observations + (clues.length || sp ? sp + clues.slice().reverse().map(c => `<div class="memo">${CLUES[c]}</div>`).join('') : '<div class="pEmpty">아직 기록한 단서가 없습니다.</div>');
   } else if (phoneTab === 'missions') {
-    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${it.title}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
+    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${qTxt(it.title,questKnown())}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
     B.querySelectorAll('[data-mission-nav]').forEach(b=>{b.onclick=()=>B.querySelector('#mission-'+b.dataset.missionNav).scrollIntoView({block:'start',behavior:'smooth'});});
   } else if (phoneTab === 'gps') {
     // GPS: 게임 좌표 → 위경도(학교 원점 37.5145N 127.1059E, 1m ≈ 0.000009°) · 위성 수 · 오차 반경 (실내 · 지하일수록 나빠진다) · 나침반 방위 · 목표까지 거리
@@ -1161,8 +1255,9 @@ function updatePings(dt) {
 let objDirT = 0;
 function updateObjDir(dt) {
   if ((objDirT -= dt) > 0) return; objDirT = .12;
-  const el = $('objDir'), d = SET.objArrow && state === 'playing' ? objDir() : null; el.classList.toggle('on', !!d); if (!d) return;
+  const el = $('objDir'), d = SET.objArrow && state === 'playing' ? objDir() : null; el.classList.toggle('on', !!d); if (!d) { const q = $('qtDir'); if (q) q.classList.remove('on'); return; }
   setTxt(el.querySelector('span'), d.text);
+  { const q = $('qtDir'); if (q) { q.classList.add('on'); setTxt(q.querySelector('span'), d.text); q.querySelector('i').style.transform = d.other ? 'rotate(-90deg)' : `rotate(${(-(d.ang - P.yaw) * 180 / Math.PI) - 90}deg)`; } }
   el.querySelector('i').style.transform = d.other ? 'rotate(-90deg)' : `rotate(${(-(d.ang - P.yaw) * 180 / Math.PI) - 90}deg)`;
 }
 // 목표 방향: 같은 층이면 방위 · 거리, 다른 층이면 계단/엘리베이터 안내
@@ -1180,7 +1275,7 @@ function objDir() {
 }
 
 /* ----- 열기 / 닫기 ----- */
-const UI_PANELS = ['inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
+const UI_PANELS = ['questOv', 'inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
 const SMART = createSmart();   // 세이브 'smart' 키 — 설치(방 배치)는 월드가 생긴 뒤
 function openUI(kind) { if (state !== 'playing') return; $('chapterCard').classList.remove('show');$('dlg').classList.remove('show'); if (CAM.on) camMode(false); state = 'ui'; for (const k in keys) keys[k] = false; $('prompt').style.display = 'none'; $(kind).classList.add('show'); document.exitPointerLock?.(); }
 function closeUI() { if (state !== 'ui') return; try { if (cabIsOpen && anxView === 'keys' && $('annexOv').classList.contains('show')) setTimeout(() => cabSwing(false), 250); } catch (e) { /* 초기화 전 */ } if($('keypad').classList.contains('show')){++keypadSequence;kpOpening=false;} UI_PANELS.forEach(k => $(k).classList.remove('show')); combineFrom = null; invMsg = ''; state = 'playing'; refreshHud(); lock(); }
@@ -2421,7 +2516,8 @@ addEventListener('keydown', e => {
     if ($('inv').classList.contains('show') && e.code !== 'Tab' && e.code !== 'KeyI' && invKey(e)) return;
     if ($('phone').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { phoneTab = PTABS[(PTABS.indexOf(phoneTab) + (e.code === 'KeyE' ? 1 : PTABS.length - 1)) % PTABS.length]; renderPhone(); return; }
     if ($('mapOv').classList.contains('show') && (e.code === 'KeyZ' || e.code === 'KeyX')) { mapZoom = clamp(mapZoom * (e.code === 'KeyZ' ? 1.25 : .8), .5, 4); renderMap(); return; }
-    if (['Tab', 'Escape', 'KeyI', 'KeyT', K().inv, K().map, K().phone].includes(e.code)) closeUI();
+    if ($('questOv').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { const T = ['main', 'special', 'side', 'done']; QJ.tab = T[(T.indexOf(QJ.tab) + (e.code === 'KeyE' ? 1 : 3)) % 4]; QJ.sel = null; renderJournal(); return; }
+    if (['Tab', 'Escape', 'KeyI', 'KeyT', K().inv, K().map, K().phone].includes(e.code) || ($('questOv').classList.contains('show') && [K().quest, 'KeyK'].includes(e.code))) closeUI();
     return;
   }
   if (state === 'paused' && e.code === 'Escape') { const sub = ['settings', 'gallery', 'credits'].find(k => $(k).classList.contains('show')); if (sub) $(sub).classList.remove('show'); else $('resumeBtn').click(); return; }   // 일시정지: Esc 로 설정 · 갤러리를 닫고, 한 번 더 누르면 게임으로 돌아간다
@@ -2432,8 +2528,8 @@ addEventListener('keydown', e => {
   if (e.code === K().quickSave) { e.preventDefault(); phoneTool('save'); return; }   // 빠른 저장 · 불러오기 키도 키 설정에서 바꿀 수 있다 (기본 F5 · F9)
   if (e.code === K().quickLoad) { e.preventDefault(); quickLoad(); return; }
   if (e.code === K().scan) { scanAround(); return; }
-  if (e.code === K().quest) { objModeCycle(); return; }
-  if (e.code === 'KeyK') { objDoneOpen = !objDoneOpen; objDoneSplit(); return; }
+  if (e.code === K().quest) { openJournal(); return; }
+  if (e.code === 'KeyK') { openJournal('done'); return; }
   if (CALL.ring && (e.code === K().phone || e.code === 'Backspace')) { e.preventDefault(); e.code === 'Backspace' ? callDecline(false) : callAnswer(); return; }   // 걸려 온 전화: P 받기 · Backspace 끊기
   if (e.code === K().phone) { openPhone(msgs.some(m => !m.read) ? 'msg' : phoneTab); return; }
   if (TEST && e.code === 'KeyT') { openTest(); return; }
@@ -2640,7 +2736,7 @@ function load(preferBackup) {
   if (false && d.ghost) Object.assign(ghost, { active: true, enraged: !!d.ghost.enraged, floor: d.ghost.floor, x: d.ghost.x, z: d.ghost.z, state: 'patrol', path: [], wait: 2, spawnGrace: 4 });
   settleStoryGhost(ghost); ghost.storyTime = 0;
   lastSave = d.meta;
-  sqSync(true); patchRestore(); chapterShown = objective().ch; refreshHud();
+  sqSync(true); patchRestore(); chapterShown = objective().ch; QJ.snap = null; refreshHud();
   toast(r.source === 'backup' ? '백업 세이브에서 불러왔습니다' : r.source === 'legacy' ? '이전 버전 세이브를 변환했습니다' : '불러오기 완료', `${CHAPTERS[chapterShown - 1].title} · ${d.meta.where || ''}`, r.source === 'main' ? 'info' : 'warn');
   if (fixes.length) console.info('[save] 진행 상태 보정:', fixes);
   return true;
@@ -2661,7 +2757,7 @@ function start(skipIntro = false) {
     (par ? [400, 6000, 15000, 30000, 50000] : [400]).forEach(ms => { const job = () => { const k = pwKey(); if (ms > 400 && k === pwSig) return; pwSig = k; perfNote('prewarm'); if (ms <= 6000) try { upgradePlainMaterials(scene); } catch (e) {} const pw = prewarmFloors(true, (fx.composer ? fx.composer.renderTarget1 : null)).catch(() => {}); if (ms === 400) Promise.resolve(pw).finally(() => requestAnimationFrame(() => requestAnimationFrame(warmDone))); }; if (ms <= 400) setTimeout(job, ms); else idleTimeout(job, ms, 60000); }); }
   if (!par) setTimeout(() => { try { upgradePlainMaterials(scene); } catch (e) {} }, 6000); }   // 늦게 들어오는 GLB(민아 · 소품)까지 시작 연출 동안 미리 컴파일   // 시작 연출 동안 나중에 생긴 재질까지 한 번 더 예열
   if (!readingSave) { DAY.k = .92; DAY.start = -1; DAY.done = false; delete FL.night; }
-  refreshHud(); chapterShown = objective().ch;
+  QJ.snap = null; refreshHud(); chapterShown = objective().ch;
   if (skipIntro || TEST) { finishIntro(); return; }
   state = 'intro'; introStartMs = performance.now(); introT = 0; introText = true; introCue = 0; introEndT = 99; $('intro').classList.add('show'); $('cine').classList.add('on');
   // 캐릭터 성별 분기 인트로: 서연(여성 캐릭터)은 여성 성우 독백(intro1_s~intro4_s), 지훈(남성 캐릭터)은 남성 성우 독백(intro1_j~intro4_j)으로 재생!
@@ -4198,7 +4294,7 @@ function minaFollowTick(dt) {
     if (ai.look) { _minaLT.set(ai.lx, mina.position.y + 1.1, ai.lz); mina.userData.lookTarget = _minaLT; }   // 단서를 알아채면 그쪽을 본다
     minaPointTick(dt, ai); minaEnvTick(dt);
     if (ai.v > .15) { minaPlay(ai.v > 2.6 ? 'Run' : 'Walk'); minaStepTick(ai.v > 2.6); } else minaPlay(ai.emotion === 'uneasy' || (ghost.active && ghost.floor === P.floor) ? 'ScaredIdle' : 'Idle');   // 불안: 움츠린 자세
-    mina.userData.idlePose = ai.v > .15 ? 'none' : ai.pose;   // 대기 행동(npcVisuals 절차적 자세): 팔짱 · 휴대폰 · 벽 기대기 · 쪼그려 쉬기
+    mina.userData.idlePose = ai.v > .15 && ai.pose !== 'chair' ? 'none' : ai.pose; mina.userData.seatH = ai.seatH; mina.userData.seatK = ai.seatK;   // chair: 진짜 의자(window.__seats) — 앉는 높이에 맞춰   // 대기 행동(npcVisuals 절차적 자세): 팔짱 · 휴대폰 · 벽 기대기 · 쪼그려 쉬기
     if (ai.pose === 'phone' && ai.v <= .15 && !ai.look) { const h = mina.userData.phoneTip; if (h) { h.getWorldPosition(_minaLT); mina.userData.lookTarget = _minaLT; } }   // 휴대폰을 내려다본다
   } else {
   const fy = (floors[P.floor]?.y0 || 0) + (P.sh || 0), bx = P.x + Math.sin(P.yaw) * 1.5, bz = P.z + Math.cos(P.yaw) * 1.5;
@@ -5500,7 +5596,7 @@ function applySettings() {
   { const bc = document.body.classList; bc.toggle('hud-diegetic', !SET.classicBars); bc.toggle('map-off', SET.minimap === false); bc.toggle('map-paper', !!SET.paperMap); }   // 상태 막대 대신 숨소리 · 화면 가장자리 / 미니맵 끄기 · 종이 지도
   $('fps').classList.toggle('on', SET.showFps || TEST); $('ptime').classList.toggle('off', SET.showPlay === false); $('hints').style.display = SET.hints ? '' : 'none';
   document.documentElement.style.setProperty('--subBg', SET.subBg);
-  document.body.classList.toggle('noNames', !SET.subNames); document.body.classList.toggle('contrast', !!SET.contrast); document.body.classList.toggle('cb-safe', !!SET.cbSafe);
+  document.body.classList.toggle('noNames', !SET.subNames); document.body.classList.toggle('contrast', !!SET.contrast); document.body.classList.toggle('cb-safe', !!SET.cbSafe); document.body.classList.toggle('reduce-motion', !!SET.reduceMotion || REDUCED.on);
   document.documentElement.style.setProperty('--ui', SET.ui);
   if (state !== 'playing') { camera.fov = SET.fov; camera.updateProjectionMatrix(); }
 }
@@ -9274,13 +9370,13 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
     world.props.push({ kind: 'robj', k: 'bunker_light', t: 'bunker', floor: 4, x: bx + 1.15, z: z1 - .85, y: 1.35, r: 2.0, label: '방공호 주 전등 스위치 조작하기', bkLightGroup });
     {
       const bLoader = new GLTFLoader();
-      bLoader.load('assets/models/sf/sf_bunker_props_pack.glb?v=460', gltf => {
+      bLoader.load('assets/models/sf/sf_bunker_props_pack.glb?v=462', gltf => {
         const bm = gltf.scene; bm.position.set(bx, 0, z0 + .45);
         if (window.__upgradePure3DScene) window.__upgradePure3DScene(bm); else bm.traverse(o => { o.userData.dynamic = true; });
         R.add(bm);
         if (gltf.animations && gltf.animations.length) { const mx = new THREE.AnimationMixer(bm); mx.userData = { floor: 4, x: bx, z: z0 + .45 }; gltf.animations.forEach(c => mx.clipAction(c).play()); (window.__campusAnimMixers ||= []).push(mx); }
       }, undefined, () => {});
-      bLoader.load('assets/models/sf/sf_pump_policeline_scene.glb?v=460', gltf => {
+      bLoader.load('assets/models/sf/sf_pump_policeline_scene.glb?v=462', gltf => {
         const pm = gltf.scene; pm.position.set(32.0, 0, -3.65);
         pm.traverse(o => { o.userData.dynamic = true; if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; if (o.material?.map) o.material.map.colorSpace = THREE.SRGBColorSpace; } });
         R.add(pm);
@@ -9579,7 +9675,8 @@ function declutterInteractables() {
 hintDirector.setFreq(SET.hintFreq);   // 힌트 빈도: 적게 · 보통 · 많이
 { RBG = installRebuild({ THREE, scene, floors, world }); window.__rbg = RBG;
  if (!params.has('nonpc')) try { NPCAI = installNPCAI({ voice: mindVoice, R: RBG, P, isPlaying: () => state === 'playing', subtitle, objective, at, igpu: () => IGPU, debug: DEBUG, elec: () => ELEC, now: () => playTime, busy: () => isSpeechBusy() || subtitleBusy() || !!MINA_F.chatting,
-   board: () => SMART.infer(), tagName: smartTagName, view: () => { const V = MINA_VIEW; V.on = state === 'playing'; if (!V.on) return V; camera.getWorldDirection(_mvDir); const l = Math.hypot(_mvDir.x, _mvDir.z) || 1, d = Math.hypot(camera.position.x - P.x, camera.position.z - P.z) + 2.6;
+   board: () => SMART.infer(), tagName: smartTagName, seats: () => window.__seats, playerSeat: () => (SIT.chair && !SIT.chair.lie ? { x: P.x, z: P.z, yaw: SIT.chair.teacher ? Math.PI : 0 } : null),
+   smart: { openObjects: () => SMART.openObjects(), close: id => SMART.close(id), noteItem: (a, b, c) => SMART.noteItem(a, b, c) }, view: () => { const V = MINA_VIEW; V.on = state === 'playing'; if (!V.on) return V; camera.getWorldDirection(_mvDir); const l = Math.hypot(_mvDir.x, _mvDir.z) || 1, d = Math.hypot(camera.position.x - P.x, camera.position.z - P.z) + 2.6;
      V.cx = camera.position.x; V.cz = camera.position.z; V.tx = V.cx + _mvDir.x / l * d; V.tz = V.cz + _mvDir.z / l * d; V.third = view === 3; return V; },
    nearby: () => { const out = [], sh = P.sh || 0; if (P.floor !== 0) return out;   // 민아가 알아채는 단서 · 조사 대상: 플레이어 6m 안 · 같은 높이 · 아직 안 한 것
      for (const q of world.props) { if (q.floor !== 0 || q.done || !q.label || !MINA_NOTICE.has(q.kind) || Math.abs((q.rbY ?? 0) - sh) > 1.5 || Math.abs(q.x - P.x) > 6 || Math.abs(q.z - P.z) > 6) continue; out.push({ id: q.uid || q.kind + ':' + q.label, x: q.x, z: q.z, label: q.label }); }
@@ -9602,7 +9699,7 @@ if (RBG) setTimeout(() => { try { const n = SMART.install({ THREE, scene, world,
     const pump = async () => { if (busy) return; busy = true; while (Q.length) { const id = Q.shift(); if (state !== 'playing' || isSpeechBusy()) continue; try { await elvAnnounce(id); } catch (e) {} } busy = false; };
     RBG.onElev = (ev, E, near) => { if (!near) return; if (ev === 'open' || ev === 'close') sfx.doorSlide(.7); if (!AV.has(ev)) return; if (ev.startsWith('floor_')) Q.length = 0; if (Q[Q.length - 1] !== ev) Q.push(ev); pump(); }; }
   try { const pr = relayCampusPaths({ world, footprints: RBG.footprints }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
-  import('./neighborhood2008.js?v=460').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
+  import('./neighborhood2008.js?v=462').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
   { const cl = () => { try { const r = cleanupCampus({ scene, floors }); if (r.hid || r.inst) console.info('[캠퍼스 정리]', r); settleOutdoorProps(); try { setupEnv(renderer, scene); } catch (e) { console.warn('[env]', e); } if (RBG && campusCctv && RBG.cctvFeeds && !RBG._cctvSet) { RBG._cctvSet = true; const keep = collectCampusCctvFeeds(world.CCTV_CAMERAS).filter(f => !(f.floor >= 1 && f.floor <= 2) && !(f.floor >= 8) && !(f.floor === 0 && RBG.inside(f.position[0], f.position[2]))); campusCctv.setFeeds([...RBG.cctvFeeds(), ...keep]); if (RBG.oldFloors) campusCctv.setFloorRoots(floors.filter(F => F && !RBG.oldFloors.has(F)).map(F => ({ floor: F.f, interior: F.interior, shell: F.shell, windowFake: F.winFake }))); /* 옛 본관 · 별관 층 껍데기가 CCTV 바깥 화면에서 새 건물 · 마당에 겹쳐 보이던 것 */ campusCctv.restoreChannels(FL.guardCctvChannels || []); }   // CCTV: 옛 본관 · 별관 카메라 → 새 건물 복도 · 현관 · 구름다리
     const nd = autoDetail(scene); try { if (!IGPU && !ENGINE.webgpu && !/[?&]nomacro\b/.test(location.search)) { const mc = applyMacroDetail(scene, { renderer, level: macroLevel() }); if (mc.n) console.info('[표면 거시 변이]', mc); } } catch (e) { console.warn('[macro]', e); } try { if (!IGPU && !ENGINE.webgpu && !/[?&]noprop\b/.test(location.search)) { const pd = applyPropDetail(scene, { items: world.items }); if (pd.n) console.info('[소품 마모 질감]', pd); } } catch (e) { console.warn('[propDetail]', e); } try { sharpenTextures(scene, renderer); const sl = slimHeavyProps(scene); if (sl.n) console.info('[경량화]', sl); } catch (e) {} if (nd) console.info('[표면 디테일]', nd); } catch (e) { console.warn('[cleanup]', e); } }; cl(); [8000, 30000, 80000, 200000].forEach(ms => idleTimeout(cl, ms)); }   // 재배치 잔재 · 인도 위 소품 (늦게 오는 모델 포함)
   case5Place();   rel(); window.__rbRel = rel;
@@ -9648,13 +9745,13 @@ function showSetTab(t) { setTab = t; document.querySelectorAll('#setTabs button'
 function fillSettings() {
   $('setScreen').value = document.fullscreenElement ? 'full' : 'win';
   $('quality2').value = SET.quality; $('setScale').value = SET.scale * 100; $('setBright').value = SET.bright * 100; $('setFov').value = SET.fov;
-  $('setNoFlicker').checked = !!SET.noFlicker; $('setObjArrow').checked = SET.objArrow; $('setBgm').checked = SET.bgm; $('setBgmVol').value = Math.round(SET.bgmVol * 100); $('setBloom').checked = SET.bloom; $('setGrain').checked = SET.grain; $('setBob').checked = SET.bob; $('setBobK').value = Math.round((SET.bobK ?? 1) * 100); $('setBobKV').textContent = Math.round((SET.bobK ?? 1) * 100) + '%'; $('setShake').checked = SET.shake; $('setFps').checked = SET.showFps; $('setPlay').checked = SET.showPlay !== false;
+  $('setNoFlicker').checked = !!SET.noFlicker; $('setObjArrow').checked = SET.objArrow; $('setObjMode').value = SET.objMode; $('setBgm').checked = SET.bgm; $('setBgmVol').value = Math.round(SET.bgmVol * 100); $('setBloom').checked = SET.bloom; $('setGrain').checked = SET.grain; $('setBob').checked = SET.bob; $('setBobK').value = Math.round((SET.bobK ?? 1) * 100); $('setBobKV').textContent = Math.round((SET.bobK ?? 1) * 100) + '%'; $('setShake').checked = SET.shake; $('setFps').checked = SET.showFps; $('setPlay').checked = SET.showPlay !== false;
   const v = getVolumes(); ['master', 'sfx', 'voice', 'amb', 'music'].forEach(k => { $('vol_' + k).value = Math.round(v[k] * 100); });
   $('setView').value = String(SET.view); $('setDist').value = SET.camDist * 10;
   $('setSens').value = SET.sens * 100; $('setInvY').checked = SET.invertY; $('setRun').value = SET.runToggle ? 'toggle' : 'hold'; $('setCrouch').value = SET.crouchToggle === false ? 'hold' : 'toggle'; $('setHints').checked = SET.hints;
   $('setDub').checked = VS.dub; $('setVoice').value = VS.engine; $('setVoice').querySelector('[value=browser]').disabled = !hasBrowserVoice(); $('vEngine').textContent = '현재: ' + engineLabel() + (hasNaturalVoice() ? '' : ' · 이 브라우저에는 자연스러운 한국어 음성이 없습니다 (Edge 권장)');
   $('setSubs').checked = VS.subs; $('setNotes').checked = VS.readNotes; $('setSkipSeen').checked = !!VS.skipSeen; $('setSubSize').value = String(VS.subSize); $('setNames').checked = SET.subNames; $('setSubBg').value = SET.subBg * 100;
-  $('setCaps').checked = SET.captions; $('setTips').checked = SET.tips; $('setPhotos').checked = SET.areaPhotos; $('setMic').checked = !!SET.mic; $('setContrast').checked = SET.contrast; $('setCbSafe').checked = !!SET.cbSafe; $('setIdleHint').checked = SET.idleHint !== false; $('setIdleSec').value = String([120, 240, 420].includes(SET.idleHintSec) ? SET.idleHintSec : 240); $('setHintFreq').value = SET.hintFreq || 'normal'; $('setUi').value = Math.round(SET.ui * 100); renderKeys();
+  $('setCaps').checked = SET.captions; $('setTips').checked = SET.tips; $('setPhotos').checked = SET.areaPhotos; $('setMic').checked = !!SET.mic; $('setContrast').checked = SET.contrast; $('setCbSafe').checked = !!SET.cbSafe; $('setReduceMotion').checked = !!SET.reduceMotion; $('setIdleHint').checked = SET.idleHint !== false; $('setIdleSec').value = String([120, 240, 420].includes(SET.idleHintSec) ? SET.idleHintSec : 240); $('setHintFreq').value = SET.hintFreq || 'normal'; $('setUi').value = Math.round(SET.ui * 100); renderKeys();
   $('setDiff').value = SET.diff; $('setLang').value = curLang(); $('setJump').value = SET.jump; $('setFlash').checked = SET.flashReduce; $('setFearFx').checked = SET.fearFx; $('setMBlur').checked = !!SET.motionBlur; $('setClassicBars').checked = !!SET.classicBars; $('setMinimap').checked = SET.minimap !== false; $('setPaperMap').checked = !!SET.paperMap;
   vals();
 }
@@ -9678,7 +9775,7 @@ $('setScale').oninput = e => { setS('scale', e.target.value / 100); };
 $('setScale').onchange = () => applyQuality(IGPU ? 'igpu' : qCur);
 $('setBright').oninput = e => setS('bright', e.target.value / 100);
 $('setFov').oninput = e => setS('fov', +e.target.value);
-$('setNoFlicker').onchange = e => setS('noFlicker', e.target.checked); $('setObjArrow').onchange = e => setS('objArrow', e.target.checked); $('setBgm').onchange = e => setS('bgm', e.target.checked); $('setBgmVol').oninput = e => setS('bgmVol', e.target.value / 100);
+$('setNoFlicker').onchange = e => setS('noFlicker', e.target.checked); $('setObjArrow').onchange = e => setS('objArrow', e.target.checked); $('setObjMode').onchange = e => { SET.objMode = e.target.value; saveSET(); objPeekT = 0; objApply(); refreshHud(); }; $('setBgm').onchange = e => setS('bgm', e.target.checked); $('setBgmVol').oninput = e => setS('bgmVol', e.target.value / 100);
 $('setBloom').onchange = e => setS('bloom', e.target.checked); $('setMBlur').onchange = e => setS('motionBlur', e.target.checked); $('setClassicBars').onchange = e => setS('classicBars', e.target.checked); $('setMinimap').onchange = e => setS('minimap', e.target.checked); $('setPaperMap').onchange = e => setS('paperMap', e.target.checked); $('setGrain').onchange = e => setS('grain', e.target.checked);
 $('setBob').onchange = e => setS('bob', e.target.checked); $('setBobK').oninput = e => { $('setBobKV').textContent = e.target.value + '%'; setS('bobK', e.target.value / 100); }; $('setShake').onchange = e => setS('shake', e.target.checked); $('setFps').onchange = e => setS('showFps', e.target.checked); $('setPlay').onchange = e => setS('showPlay', e.target.checked);
 ['master', 'sfx', 'voice', 'amb', 'music'].forEach(k => { $('vol_' + k).oninput = e => { setVolumes({ [k]: e.target.value / 100 }); }; });
@@ -9709,7 +9806,7 @@ $('setMic').onchange = async e => { setS('mic', e.target.checked); if (e.target.
 if (SET.mic) { SET.mic = false; saveSET(); }   // 마이크 소리 감지: 소리를 듣고 오는 존재가 없어져 게임에 쓸모가 없다 → 끔 (권한 요청도 하지 않는다)
 { const row = $('setMic') && $('setMic').closest('label, .row, div'); if (row) row.style.display = 'none'; }
 if (matchMedia('(pointer: coarse)').matches || !('exitPointerLock' in document)) $('mobileNote').style.display = 'block';
-$('setContrast').onchange = e => setS('contrast', e.target.checked); $('setCbSafe').onchange = e => setS('cbSafe', e.target.checked); $('setIdleHint').onchange = e => setS('idleHint', e.target.checked); $('setIdleSec').onchange = e => setS('idleHintSec', +e.target.value); $('setHintFreq').onchange = e => { setS('hintFreq', e.target.value); hintDirector.setFreq(SET.hintFreq); }; $('setCrouch').onchange = e => { setS('crouchToggle', e.target.value === 'toggle'); P.crouch = false; }; $('setUi').oninput = e => setS('ui', e.target.value / 100);
+$('setContrast').onchange = e => setS('contrast', e.target.checked); $('setCbSafe').onchange = e => setS('cbSafe', e.target.checked); $('setReduceMotion').onchange = e => setS('reduceMotion', e.target.checked); $('setIdleHint').onchange = e => setS('idleHint', e.target.checked); $('setIdleSec').onchange = e => setS('idleHintSec', +e.target.value); $('setHintFreq').onchange = e => { setS('hintFreq', e.target.value); hintDirector.setFreq(SET.hintFreq); }; $('setCrouch').onchange = e => { setS('crouchToggle', e.target.value === 'toggle'); P.crouch = false; }; $('setUi').oninput = e => setS('ui', e.target.value / 100);
 // 키 재지정
 const KEY_ACTIONS = [['radio', '무전기 호출'], ['camera', '휴대폰 야간 카메라'], ['crouch', '앉기 (웅크리기)'], ['jump', '점프'], ['interact', '조사 · 상호작용'], ['flash', '손전등'], ['inv', '소지품'], ['map', '지도'], ['phone', '휴대폰'], ['throwCan', '캔 던지기'], ['view', '시점 전환'], ['run', '달리기'], ['down', '계단 내려가기'], ['scan', '주변 살피기'], ['quest', '목표 바 펼치기 · 한 줄 · 숨기기'], ['quickSave', '빠른 저장'], ['quickLoad', '빠른 불러오기']];
 let remapping = null;
@@ -9808,7 +9905,7 @@ function devRadio(st, who) { const w = $('dvWt'); if (!w) return; w.classList.to
 setInterval(() => { if (document.hidden || !$('hud').classList.contains('show')) return; try {
   $('dvClock').textContent = clockText(); $('dvBat').textContent = `🔋 ${Math.round(P.pbat ?? 100)}%`; $('dvPKey').textContent = (K().phone || 'KeyP').replace('Key', '');
   const sig = P.floor === 4 ? 0 : (RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)) ? 2 : 4; [...$('dvSig').children].forEach((b, i) => b.classList.toggle('on', i < sig)); } catch (e) {} }, 500);
-try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: isDialogueActive, speak, subtitle, sfx, now: () => playTime,
+try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: isDialogueActive, speak, subtitle, sfx, now: () => playTime, toast: t => toast('무전', t, 'info'),
    mind: () => { const o = objective(), c = NPCAI ? NPCAI.context() : { ch: o.ch, main: o.main, where: o.loc && o.loc.where, keys: P.keys | 0, late: !!FL.night && playTime > 900 }; c.room = rbHere(); return c; },   // 무전 상대의 답: 장 · 목표 · 소지품 · 정전 · 지금 있는 곳
    chapter: () => objective().ch, introDone: () => introDone, inside: () => !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), radio: devRadio }); } catch (e) { console.warn('[partner radio]', e); }
 try {   // 민아와 자유 대화 (AI): 민아가 동행 중이고 가까이(4m · 같은 높이) 있을 때만. 실패하면 규칙 기반 대사(MINA_TALK)로

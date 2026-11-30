@@ -5,11 +5,12 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (Poly Haven CC0 실사 스캔 텍스처, assets/tex/fac_* · 미터 단위 UV)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=460';
-import { pbr } from './tex.js?v=460';
-import { placeModels } from './rebuild/models.js?v=460';
-import * as PT from './rebuild/periodTex.js?v=460';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=460';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=462';
+import { pbr } from './tex.js?v=462';
+import { placeModels } from './rebuild/models.js?v=462';
+import * as PT from './rebuild/periodTex.js?v=462';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=462';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=462';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -168,8 +169,19 @@ class Fac {
   plane(w, d, mk, x, y, z, o = {}) { const tile = o.tile ?? this.L[mk][1], g = new THREE.PlaneGeometry(w, d); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tile, uv.getY(i) * d / tile); g.rotateX(o.up === false ? Math.PI / 2 : -Math.PI / 2); return this.geo(g, mk, x, y, z, o); }
   mesh(geom, mat, x, y, z, o = {}) { const m = new THREE.Mesh(geom, mat); m.position.set(this.wx(x), y, this.wz(z)); m.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); m.userData.dynamic = true; m.castShadow = !!o.cast; m.receiveShadow = true; (o.parent || this.g).add(m); return m; }
   sign(text, sub, w, h, x, y, z, ry = 0, colors) { const t = canvasSign(text, sub, 1024, sub ? 220 : 200, ...(colors || [])); return this.mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }), x, y, z, { ry }); }
+  // 앉을 자리 (decorKit 등록부): 로컬 → 월드, 층 0 (땅 위 절대 높이)
+  seat(x, y, z, yaw, kind) { (this.seats ||= []).push({ x: this.wx(x), y, z: this.wz(z), wy: y, floor: 0, yaw: Math.atan2(Math.sin(yaw), Math.cos(yaw)), kind, building: this.o.name || this.o.id }); }
+  // 생활감 (정점 색 한 메시 · 그림자 없음 · 시설당 드로콜 1): 책상 · 식탁 위 위치 해시 소품 — 책 · 공책 · 컵 · 펜꽂이 · 폴더폰
+  clut() { return this.ck ||= clutterKit('fac_' + this.o.id + '_clutter'); }
+  topClutter(x, y, z, w, d, ry, kind) { const K = this.clut(); if (K.lite) return; const c = Math.cos(ry), s = Math.sin(ry), h = k => hsh(this.wx(x), this.wz(z), k), P = (lx, lz) => [this.wx(x + lx * c + lz * s), this.wz(z - lx * s + lz * c)];
+    const BK = [0x2f4f8a, 0x8a2f2f, 0x2f7a4a, 0xd8c690, 0x6a4a8a, 0xc87830];
+    if (h(1) < .65) { let yy = y; const [bx, bz] = P((h(2) - .5) * w * .5, (h(3) - .5) * d * .3); for (let k = 0; k < 1 + (h(4) * 3 | 0); k++) { const t = .015 + h(5 + k) * .02; K.box(.19, t, .26, BK[(h(9 + k) * 6) | 0], bx, yy, bz, ry + (h(12 + k) - .5) * .5); yy += t; } }
+    if (h(20) < (kind === 'table' ? .7 : .4)) { const [cx, cz] = P((h(21) - .5) * w * .7, (h(22) - .5) * d * .5); K.cyl(.04, .035, .1, [0xf2eee4, 0x2a4a8a, 0xc8a040, 0xb8bcbe][(h(23) * 4) | 0], cx, y, cz, 10); }
+    if (kind === 'desk' && h(30) < .45) { const [px, pz] = P(w / 2 - .12, -d / 2 + .12); K.cyl(.04, .04, .11, 0x3a3a3e, px, y, pz, 8); for (let k = 0; k < 3; k++) K.cyl(.005, .005, .15, [0x10308a, 0x101010, 0xc02020][k], px + (k - 1) * .015, y + .05, pz, 5); }
+    if (h(40) < .12) { const [px, pz] = P((h(41) - .5) * w * .6, (h(42) - .5) * d * .4); K.box(.048, .018, .095, [0x1a1a1e, 0xb8bcc4, 0x8a1e2a][(h(43) * 3) | 0], px, y, pz, h(44) * 3); }
+    if (h(50) < .3) { const [px, pz] = P((h(51) - .5) * w * .5, (h(52) - .5) * d * .4); K.box(.21, .0015, .297, 0xf2efe4, px, y, pz, ry + (h(53) - .5) * 1.2); } }
   // 실사 GLB 소품 (assets/models — sf_ 팩 · Poly Haven): 자리만 기록하고 installFacilityRebuild 가 이름별 InstancedMesh 로 붙인다
-  model(name, x, y, z, ry = 0, s = 1) { this.models.push({ name, x: this.wx(x), y, z: this.wz(z), ry, s }); }
+  model(name, x, y, z, ry = 0, s = 1) { this.models.push({ name, x: this.wx(x), y, z: this.wz(z), ry, s }); if (name === 'sf_sofa') { const c = Math.cos(ry), sn = Math.sin(ry); for (const a of [-.6, 0, .6]) this.seat(x + a * c, y + .45, z - a * sn, ry + Math.PI, 'sofa'); } }
   // 충돌: lvl 0/1 (2층 건물은 층마다 높이 범위를 나눈다), h 가 있으면 올라설 수 있는 가구
   col(x1, x2, z1, z2, o = {}) {
     const r = { x1: this.wx(Math.min(x1, x2)), x2: this.wx(Math.max(x1, x2)), z1: this.wz(Math.min(z1, z2)), z2: this.wz(Math.max(z1, z2)) }, lvl = o.lvl || 0, F0 = this.ctx.floors[0];
@@ -193,6 +205,7 @@ class Fac {
     this.ctx.world.props.push({ kind: 'robj', k: 'light_switch', t: 'fac', floor: 0, x: this.wx(x + nx * .45), z: this.wz(z + nz * .45), y: y0 + 1.2, r: 1.5, label: label + ' 끄기', sw: { grp: this.g, rect, on: true, base: label, bName: this.o.name || this.o.id, bid: this.o.id, lvl, pose: { x: this.wx(x), y: y0 + 1.2, z: this.wz(z), nx, nz } } });
   }
   finish() {
+    if (this.ck) { this.ck.finish(this.g); this.ck = null; } if (this.seats) setSeats('fac:' + this.o.id, this.seats);
     const mats = this.L;
     for (const [k, list] of Object.entries(this.buckets)) {
       if (!list.length) continue;
@@ -419,14 +432,16 @@ const FURN = {
   desk(B, x, z, ry = 0, lvl = 0, w = 1.2, d = .6, h = .72, top = 'LPM') { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
     B.box(w, .03, d, top, x, y + h - .015, z, { ry }); B.box(w - .06, .3, .02, 'GREYSTEEL', x + s * (d / 2 - .04), y + h - .2, z + c * (d / 2 - .04), { ry });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .04), lz = b * (d / 2 - .04); B.box(.035, h - .03, .035, 'GREYSTEEL', x + lx * c + lz * s, y + (h - .03) / 2, z - lx * s + lz * c); });
+    B.topClutter(x, y + h, z, w, d, ry, 'desk');
     const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl, h }); },
-  chair(B, x, z, ry = 0, lvl = 0, seat = 'FABRIC', w = .45, d = .5, h = .8, solid = false) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry), sh = .45;
+  chair(B, x, z, ry = 0, lvl = 0, seat = 'FABRIC', w = .45, d = .5, h = .8, solid = false) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry), sh = .45; B.seat(x, y + sh + .05, z, ry + Math.PI, 'chair');
     B.box(w, .05, d - .04, seat, x, y + sh, z, { ry }); B.box(w, h - sh - .05, .04, seat, x - s * (d / 2 - .03), y + sh + (h - sh) / 2, z - c * (d / 2 - .03), { ry });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .03), lz = b * (d / 2 - .05); B.box(.022, sh, .022, 'FRAME', x + lx * c + lz * s, y + sh / 2, z - lx * s + lz * c); });
     if (solid) { const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl, h: .5 }); } },
   table(B, x, z, w, d, h, lvl = 0, top = 'LPM', leg = 'GREYSTEEL', ry = 0) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
     B.box(w, .035, d, top, x, y + h - .018, z, { ry }); B.box(w - .1, .06, d - .1, leg, x, y + h - .07, z, { ry });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .08), lz = b * (d / 2 - .08); B.box(.05, h - .04, .05, leg, x + lx * c + lz * s, y + (h - .04) / 2, z - lx * s + lz * c); });
+    if (h > .6) B.topClutter(x, y + h, z, w, d, ry, 'table');
     const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl, h }); },
   cabinet(B, x, z, ry, lvl, w, d, h, mk = 'GREYSTEEL', doors = 2) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
     B.box(w, h, d, mk, x, y + h / 2, z, { ry });
@@ -933,23 +948,37 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
     [[-.6, -.8], [.6, -.8], [0, .8]].forEach(([a, b]) => B.cyl(.05, .04, .62, 'LACQUER', px + a, y + .31, pz + b)); B.box(.6, .5, .35, 'LACQUER', px, y + .25, pz + 1.45); B.col(px - .75, px + .75, pz - 1.0, pz + 1.1, { h: y + .95 }); }
   // 스피커 2 (무대 앞 좌우)
   [-1, 1].forEach(s => { const x = s * (hx - 1.0), z = zStage + .6; B.box(.6, 1.0, .5, 'BLACK', x, .5, z); B.cyl(.18, .18, .02, 'RUBBER', x, .65, z + .26, { rx: Math.PI / 2 }); B.col(x - .3, x + .3, z - .25, z + .25, {}); });
-  // 객석 200석 (550×650×900 패브릭/스틸): 좌우 블록 8석 × 12열 + 맨 앞 중앙 8석 · 가운데 통로 1.4m
-  { const seatZ0 = zStage + 2.4, rowGap = .95, nRow = 12, sw = .55, gS = [], gF = [];
-    const seat = (x, z) => { gS.push(boxUV(.5, .08, .48, 1).translate(B.wx(x), .46, B.wz(z)), boxUV(.5, .5, .07, 1).translate(B.wx(x), .78, B.wz(z + .26)).rotateX(0)); gF.push(new THREE.BoxGeometry(.04, .46, .5).translate(B.wx(x + .27), .23, B.wz(z + .02)), new THREE.BoxGeometry(.05, .06, .42).translate(B.wx(x + .27), .62, B.wz(z))); };
-    for (let rI = 0; rI < nRow; rI++) { const z = seatZ0 + rI * rowGap; [[-.7 - 8 * sw, -.7], [.7, .7 + 8 * sw]].forEach(([a, b]) => { for (let k = 0; k < 8; k++) seat(a + sw * (k + .5), z); B.col(a, b, z - .25, z + .32, { h: .5 }); }); }
-    for (let k = 0; k < 8; k++) seat(-2.2 + sw * (k + .5), seatZ0 - 1.4); B.col(-2.2, 2.2, seatZ0 - 1.65, seatZ0 - 1.08, { h: .5 });   // 맨 앞 중앙 열: 가운데 통로 끝을 막지 않게 첫 열과 0.8m 띄운다 (로비 → 통로 → 무대 앞으로 들어가는 유일한 길)
-    const ms = new THREE.Mesh(mergeGeometries(gS), lib().FABRIC[0]), mf = new THREE.Mesh(mergeGeometries(gF), lib().FRAME[0]); [ms, mf].forEach(m => { m.userData.dynamic = true; m.castShadow = true; B.g.add(m); });
-    B.plane(1.3, nRow * rowGap + 1.5, 'CARPET', 0, .03, seatZ0 + nRow * rowGap / 2 - .6); an.tag = [-.7 - 3 * sw, seatZ0 + 4 * rowGap - .45];
-    // 객석 열 번호판 (통로 쪽 팔걸이 끝): 숫자 12개를 한 장의 캔버스에 그리고 UV 로 잘라 한 메시로 합친다
-    { const cv = document.createElement('canvas'); cv.width = 768; cv.height = 64; const g2 = cv.getContext('2d'); g2.fillStyle = '#d8c48a'; g2.fillRect(0, 0, 768, 64); g2.fillStyle = '#2a1e10'; g2.font = 'bold 40px "Noto Sans KR", sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
+  // 객석 200석 (접이식 극장 의자 550 × 900 · 패브릭 좌판/등판 + 스틸 등받이 셸 + 공용 옆판 · 팔걸이): 좌우 블록 10석 × 10열 · 가운데 통로 1.4m · 측면 통로 2.6m
+  //   열 수는 홀 안쪽(로비 칸막이 zLobby 앞 1.3m 뒤통로 확보)에서 계산한다 — 예전엔 12열 고정이라 26m 터 기준 배치가 24m 터에서 마지막 열 · 카펫이 로비 칸막이를 뚫고 나왔다
+  const rowGap = .9, seatZ0 = zStage + 2.4, seatPer = 10, sw = .55, zBackAisle = zLobby - 1.3;
+  const nRow = Math.floor((zBackAisle - .35 - seatZ0) / rowGap) + 1;
+  const seatBlocks = [[-.7 - seatPer * sw, -.7], [.7, .7 + seatPer * sw]];
+  const seatPos = []; for (let rI = 0; rI < nRow; rI++) seatBlocks.forEach(([a]) => { for (let k = 0; k < seatPer; k++) seatPos.push([a + sw * (k + .5), seatZ0 + rI * rowGap, rI]); });
+  { const gS = [], gF = [], gA = [], geo = (w, h, d, rx, x, y, z, uv) => { const g = uv ? boxUV(w, h, d, 1) : new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); return g.translate(B.wx(x), y, B.wz(z)); };
+    seatPos.forEach(([x, z]) => {
+      gS.push(geo(.47, .09, .44, -.06, x, .45, z - .01, 1), geo(.47, .52, .08, .12, x, .78, z + .22, 1));   // 좌판 (앞쪽이 살짝 들린 접이식) · 등판 쿠션 (뒤로 젖힘)
+      gF.push(geo(.49, .56, .025, .12, x, .78, z + .275), geo(.42, .03, .36, -.06, x, .395, z - .01)); });   // 등받이 스틸 셸 · 좌판 밑판
+    for (let rI = 0; rI < nRow; rI++) { const z = seatZ0 + rI * rowGap;
+      seatBlocks.forEach(([a, b]) => { for (let k = 0; k <= seatPer; k++) { const x = a + k * sw;   // 좌석 사이 공용 옆판(스탠다드) + 팔걸이 (목재 캡)
+          gF.push(geo(.045, .6, .5, 0, x, .3, z + .03), geo(.05, .03, .08, 0, x, .015, z - .18), geo(.05, .03, .08, 0, x, .015, z + .24)); gA.push(geo(.065, .04, .44, 0, x, .62, z)); }
+        B.col(a, b, z - .25, z + .32, { h: .5 }); }); }
+    const ms = new THREE.Mesh(mergeGeometries(gS), lib().FABRIC[0]), mf = new THREE.Mesh(mergeGeometries(gF), lib().FRAME[0]), ma = new THREE.Mesh(mergeGeometries(gA), lib().DARKWOOD[0]);
+    [ms, mf, ma].forEach(m => { m.userData.dynamic = true; m.castShadow = true; B.g.add(m); });
+    // 통로 카펫: 맨 앞 열 앞 ~ 뒤통로 끝 (홀 안쪽만 — 로비 칸막이 0.15m 앞에서 끝난다)
+    { const cz1 = seatZ0 - .9, cz2 = zLobby - .15; B.plane(1.3, cz2 - cz1, 'CARPET', 0, .03, (cz1 + cz2) / 2); }
+    an.tag = [-.7 - 3 * sw, seatZ0 + 4 * rowGap - .45];
+    seatPos.forEach(([x, z]) => B.seat(x, .5, z, 0, 'auditorium'));   // 좌석 목록(decorKit setSeats)에 등록
+    // 객석 열 번호판 (통로 쪽 옆판 끝): 숫자를 한 장의 캔버스에 그리고 UV 로 잘라 한 메시로 합친다
+    { const cv = document.createElement('canvas'); cv.width = 64 * nRow; cv.height = 64; const g2 = cv.getContext('2d'); g2.fillStyle = '#d8c48a'; g2.fillRect(0, 0, cv.width, 64); g2.fillStyle = '#2a1e10'; g2.font = 'bold 40px "Noto Sans KR", sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
       for (let i = 0; i < nRow; i++) g2.fillText(`${i + 1}열`, 32 + i * 64, 34);
       const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace; const gN = [];
       for (let rI = 0; rI < nRow; rI++) [-1, 1].forEach(sd => { const pg = new THREE.PlaneGeometry(.12, .08), uv = pg.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (rI + uv.getX(k)) / nRow);
-        pg.rotateY(sd < 0 ? Math.PI / 2 : -Math.PI / 2); pg.translate(B.wx(sd * .68), .32, B.wz(seatZ0 + rI * rowGap + .02)); gN.push(pg); if (sd > 0) B.box(.04, .46, .5, 'FRAME', .705, .23, seatZ0 + rI * rowGap + .02); });   // 오른쪽 블록은 통로 쪽 옆판이 없어 하나 더 세운다
+        pg.rotateY(sd < 0 ? Math.PI / 2 : -Math.PI / 2); pg.translate(B.wx(sd * .73), .32, B.wz(seatZ0 + rI * rowGap + .02)); gN.push(pg); });
       const mn = new THREE.Mesh(mergeGeometries(gN), new THREE.MeshBasicMaterial({ map: t2, color: 0x9a9a90 })); mn.userData.dynamic = true; B.g.add(mn); } }
   // 노출 트러스 (C-02 차콜 천장 아래) + 형광등 · 무대 PAR
   for (let z = -hz + 2; z < zLobby; z += 3.2) { B.box(2 * hx, .3, .12, 'BLACK', 0, hallCeil - .2, z); B.box(2 * hx, .06, .06, 'BLACK', 0, hallCeil - .65, z); for (let x = -hx + .8; x < hx; x += 1.6) B.box(.04, .5, .04, 'BLACK', x, hallCeil - .42, z, { rz: .6 }); }
-  for (let x = -6; x <= 6; x += 3) for (let z = zStage + 2; z < zLobby - 1; z += 3.2) B.lamp(x, z, 0, hallCeil - .7);
+  // 객석 형광등: 트러스 사이(트러스 z + 1.6) 에 매달고 천장까지 걸이봉 2개 — 예전엔 트러스와 0.2m 어긋난 채 천장 0.7m 아래 허공에 떠 있었다
+  { const ly = hallCeil - 1.1; for (let x = -6; x <= 6; x += 3) for (let z = -hz + 3.6; z < zLobby - 1; z += 3.2) { if (z < zStage + 1) continue; B.lamp(x, z, 0, ly); [-.5, .5].forEach(d => B.cyl(.008, .008, hallCeil - ly - .035, 'STEEL', x + d, (hallCeil + ly + .035) / 2, z)); } }
   // 조정실: 음향 믹서대 (1200×800×750) + 랙 + 의자 / 창고: 선반 · 접이식 의자 묶음
   { const r = ctl; F.table(B, r.x1 + 3.0, r.z1 + .6, 1.2, .8, .75, 0, 'BLACK', 'FRAME', Math.PI); B.box(1.1, .08, .6, 'BLACK', r.x1 + 3.0, .82, r.z1 + .6, { rx: .18 }); for (let k = 0; k < 10; k++) B.box(.02, .04, .3, 'WHITE', r.x1 + 2.55 + k * .1, .88, r.z1 + .6);
     F.chair(B, r.x1 + 3.0, r.z1 + 1.3, 0, 0); B.box(.6, 1.8, .6, 'BLACK', r.x1 + .5, .9, r.z2 - .5); B.col(r.x1 + .2, r.x1 + .8, r.z2 - .8, r.z2 - .2, {}); an.mixer = [r.x1 + 3.0, r.z1 + 1.35];
@@ -960,18 +989,18 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
     exitPicto(B, 0, 2.8, r.z2 - .015, Math.PI); B.sign('객석 입구', '', 1.4, .22, 0, 2.85, r.z1 + .07, 0, ['#1c2a34', '#f4eedc']); }
   // 디테일 보강: 측벽 흡음 패널 · 객석 통로 발밑등 · 행사 현수막 · 보면대 · 마이크 스탠드 · 모니터 스피커 · 흩어진 팸플릿 · 소화기
   for (let z = zStage + 2.2; z < zLobby - 1; z += 2.4) [-1, 1].forEach(s => { B.box(.05, 2.2, 1.9, (Math.round(z) % 2) ? 'FABRIC' : 'VELVET', s * (hx - .03), 3.2, z); B.box(.06, .08, 2.0, 'DARKWOOD', s * (hx - .04), 1.0, z); });
-  for (let k = 0; k < 12; k++) { const z = zStage + 2.4 + k * .95; [-.66, .66].forEach(x => B.box(.08, .05, .04, 'WHITE', x, .2, z + .3)); }
+  for (let k = 0; k < nRow; k++) { const z = seatZ0 + k * rowGap; [-.62, .62].forEach(x => B.box(.08, .05, .04, 'WHITE', x, .2, z + .3)); }
   B.sign('제1회 서린고 방송제 · 방송부 창립 30주년 기념 하교 방송', '1998. 10. 12 리허설 22:00 · 하교 방송 23:40', 7.2, .9, 0, hallCeil - 1.9, zStage - .32, 0, ['#5a1020', '#f4e6c0']);
   [[-1.8, -.9], [-1.0, -1.1], [1.2, -1.0]].forEach(([dx, dz]) => { const x = dx, z = zStage + dz - 1.2; B.cyl(.012, .012, 1.1, 'STEEL', x, stageH + .55, z); B.box(.45, .32, .02, 'BLACK', x, stageH + 1.15, z, { rx: -.35 }); B.cyl(.18, .18, .02, 'STEEL', x, stageH + .01, z, { seg: 12 }); });
   [-.6, .6].forEach(x => { B.cyl(.01, .01, 1.5, 'STEEL', x, stageH + .75, zStage - .9); B.cyl(.02, .02, .14, 'BLACK', x, stageH + 1.55, zStage - .85, { rx: -.6 }); B.cyl(.16, .16, .02, 'BLACK', x, stageH + .01, zStage - .9, { seg: 12 }); });
   [-2.6, 2.6].forEach(x => { const m = B.box(.55, .3, .4, 'BLACK', x, stageH + .15, zStage - .35, { rx: .5 }); });
-  for (let k = 0; k < 14; k++) { const x = (Math.sin(k * 7.3) * .5) * 2 * hx * .7, z = zStage + 2.6 + ((k * 3.7) % 11); B.box(.21, .004, .3, 'WHITE', x, .035, z, { ry: k * 1.3 }); }
+  for (let k = 0; k < 14; k++) { const x = (Math.sin(k * 7.3) * .5) * 2 * hx * .7, z = zStage + 2.6 + ((k * 3.7) % (zLobby - zStage - 3.2)); B.box(.21, .004, .3, 'WHITE', x, .035, z, { ry: k * 1.3 }); }
   [-1, 1].forEach(s => extTagged(B, s * (hx - .25), zLobby - .6, -s * Math.PI / 2));   // 분말 소화기 (실사)
   // 2차 디테일: 무대 앞 단 황동 노싱 · 풋라이트 갓 9 (형광등 묶음에 넣어 스위치로 같이 꺼진다 · 새 광원 없음) · 앞 바닥 검정 에이프런 띠
   B.box(sx2 - sx1 - .3, .025, .05, 'BRASS', 0, stageH + .005, zStage + .05); B.box(sx2 - sx1, .01, .5, 'BLACK', 0, .012, zStage + .3);
   for (let k = -4; k <= 4; k++) { const x = k * 1.15; B.box(.42, .08, .12, 'BLACK', x, stageH + .045, zStage - .1, { rx: -.35 }); const g = new THREE.BoxGeometry(.36, .02, .05); g.rotateX(-.35); g.translate(B.wx(x), stageH + .07, B.wz(zStage - .06)); (B.lamps[0] ||= []).push(g); }
   // 객석 닳은 자리: 해진 좌판 덧천 · 테이프 보수 (열 · 자리별 고정 난수)
-  { const seatZ0 = zStage + 2.4; for (let k = 0; k < 26; k++) { const rI = (k * 5) % 12, c = (k * 7) % 16, x = c < 8 ? -.7 - 8 * .55 + .55 * (c + .5) : .7 + .55 * (c - 8 + .5), z = seatZ0 + rI * .95;
+  { for (let k = 0; k < 26; k++) { const [x, z] = seatPos[(k * 37) % seatPos.length];
     B.box(.26 + (k % 3) * .06, .006, .2, k % 4 ? 'SOOT' : 'GREYSTEEL', x + ((k % 5) - 2) * .03, .503, z - .02, { ry: (k % 7) * .2 }); if (k % 6 === 0) B.box(.04, .02, .3, 'TRIM', x, .78, z + .222); } }
   // 조정실 관람창: 가운데 멀리언 · 창대 · 위 '조정실' 표지 · 창 안쪽 블라인드 반쯤
   B.box(.05, 1.0, .1, 'FRAME', -hx + 3.0, 1.7, zLobby); B.box(2.8, .04, .3, 'TRIM', -hx + 3.0, 1.18, zLobby - .05); B.sign('음향 · 조명 조정실', '', 1.2, .16, -hx + 3.0, 2.4, zLobby - .13, Math.PI, ['#1c2a34', '#f4eedc']);

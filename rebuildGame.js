@@ -2,14 +2,15 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=460';
-import { placeModels } from './rebuild/models.js?v=460';
-import { installArtFrames } from './rebuild/artFrames.js?v=460';
-import { carve, subdivide } from './rebuild/transplant.js?v=460';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=462';
+import { placeModels } from './rebuild/models.js?v=462';
+import { installArtFrames } from './rebuild/artFrames.js?v=462';
+import { carve, subdivide } from './rebuild/transplant.js?v=462';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { turfMaterial } from './campusVisuals.js?v=460';
-import { ENGINE } from './engine.js?v=460';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=460';
+import { turfMaterial } from './campusVisuals.js?v=462';
+import { ENGINE } from './engine.js?v=462';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=462';
+import { setSeats, allSeats } from './decorKit.js?v=462';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -706,7 +707,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   R.elevs = []; const ELV = [];
   const mElv = new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: .3, metalness: .85 }), mFrame = new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: .5, metalness: .6 });
   const mBtn = new THREE.MeshStandardMaterial({ color: 0xffb040, emissive: 0xff8a20, emissiveIntensity: .8 }), mShaft = new THREE.MeshStandardMaterial({ color: 0x8a8a84, roughness: .9 }), mCarF = new THREE.MeshStandardMaterial({ color: 0x4a4440, roughness: .7 });
-  // 리모델링(사진 기준): 승강장 문 = 헤어라인 스테인리스 + 곡선 띠 · 아래쪽 가로줄 무늬 · 주의 스티커, 칸 안 = 오렌지 목재 타공 패널 · 스테인리스 기둥 · 3면 핸드레일 · 투톤 바닥
+  // 리모델링(사진 기준): 승강장 문 = 헤어라인 스테인리스 + 곡선 띠 · 아래쪽 가로줄 무늬 · 주의 스티커, 칸 안 = 헤어라인 스테인리스 패널 · 스테인리스 기둥 · 3면 핸드레일 · 투톤 바닥
   const cvTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
   const hairline = (g, w, h, base = 168) => { for (let y = 0; y < h; y++) { const v = base + (Math.random() * 26 - 13); g.fillStyle = `rgb(${v},${v + 3},${v + 6})`; g.fillRect(0, y, w, 1); } };
   const leafTex = side => cvTex(256, 896, (g, w, h) => { hairline(g, w, h, 172);
@@ -716,12 +717,13 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const stk = (x, y, c1, c2) => { g.fillStyle = c1; g.fillRect(x, y, 34, 40); g.fillStyle = c2; g.beginPath(); g.moveTo(x + 17, y + 6); g.lineTo(x + 30, y + 32); g.lineTo(x + 4, y + 32); g.fill(); };
     stk(side < 0 ? w - 60 : 26, h * .14, '#2a2e33', '#f2f2f2'); stk(side < 0 ? 26 : w - 60, h * .78, '#f2f2f2', '#f0c020');   // 손 끼임 주의 · 경고 스티커
   });
-  const woodTex = cvTex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#c8823e'); gr.addColorStop(.5, '#d99550'); gr.addColorStop(1, '#c47c3a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 4) { g.fillStyle = `rgba(90,45,10,${.08 + Math.random() * .08})`; g.fillRect(0, y, w, 1); }
-    g.fillStyle = 'rgba(60,30,8,.35)'; for (let y = 3; y < h; y += 6) for (let x = (y / 6 % 2) * 3 + 2; x < w; x += 6) g.fillRect(x, y, 1.6, 1.6); });   // 타공(점) 무늬
+  // 칸 벽 패널: 2008년식 헤어라인 스테인리스 (세로 결 · 가장자리 이음매 · 위쪽 에칭 띠) — 예전 오렌지 타공 목재가 늘어나 보이던 것
+  const panelTex = cvTex(256, 768, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 150 + (Math.random() * 22 - 11); g.fillStyle = `rgb(${v},${v + 4},${v + 8})`; g.fillRect(x, 0, 1, h); }
+    g.fillStyle = 'rgba(40,44,48,.55)'; g.fillRect(0, 0, w, 4); g.fillRect(0, h - 4, w, 4); g.fillRect(0, 0, 4, h); g.fillRect(w - 4, 0, 4, h);
+    g.fillStyle = 'rgba(230,236,240,.18)'; g.fillRect(14, h * .12, w - 28, 3); g.fillRect(14, h * .16, w - 28, 3); });
   const floorTex = cvTex(256, 256, (g, w, h) => { g.fillStyle = '#8c9094'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9ccce'; g.fillRect(w * .28, 0, w * .44, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .12})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
   const mSteel = new THREE.MeshStandardMaterial({ map: cvTex(128, 512, (g, w, h) => hairline(g, w, h, 180)), roughness: .28, metalness: .9 });
-  const mWood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: .6, metalness: .05 }), mCarFloor = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .35 });
+  const mWood = new THREE.MeshStandardMaterial({ map: panelTex, roughness: .34, metalness: .8 }), mCarFloor = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .35 });
   const mLeafL = new THREE.MeshStandardMaterial({ map: leafTex(-1), roughness: .3, metalness: .85 }), mLeafR = new THREE.MeshStandardMaterial({ map: leafTex(1), roughness: .3, metalness: .85 });
   const mCeilLt = new THREE.MeshBasicMaterial({ color: 0xfffaf0 });
   const ledTex = (t, arrow) => cvTex(160, 48, (g, w, h) => { g.fillStyle = '#0a0606'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff2a1a'; g.shadowColor = '#ff3020'; g.shadowBlur = 8; g.font = 'bold 34px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((arrow ? arrow + ' ' : '') + t, w / 2, h / 2 + 2); });
@@ -742,8 +744,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
     { const zm2 = (zc1 + zc2) / 2, D = zc2 - zc1;
       box(car, 1.36, .06, 1.7, mCarFloor, EX, .03, zm2);   // 투톤 바닥 (가운데 밝은 띠)
       box(car, 1.36, 2.3, .04, mSteel, EX, 1.18, zc1 + .02); box(car, .04, 2.3, 1.7, mSteel, CAR.x1, 1.18, zm2); box(car, .04, 2.3, 1.7, mSteel, CAR.x2, 1.18, zm2);   // 스테인리스 골조
-      box(car, .62, 2.12, .012, mWood, EX, 1.18, zc1 + .046);   // 뒷벽 가운데 목재 패널 (양옆은 스테인리스)
-      for (const sx of [-1, 1]) { const xw = sx < 0 ? CAR.x1 + .026 : CAR.x2 - .026; box(car, .012, 2.12, D - .5, mWood, xw, 1.18, zm2 - .1); }   // 옆벽 목재 패널
+      box(car, .62, 2.12, .012, mWood, EX, 1.18, zc1 + .046);   // 뒷벽 가운데 헤어라인 패널
+      for (const sx of [-1, 1]) { const xw = sx < 0 ? CAR.x1 + .026 : CAR.x2 - .026; box(car, .012, 2.12, D - .5, mWood, xw, 1.18, zm2 - .1); }   // 옆벽 헤어라인 패널
       box(car, 1.36, .05, 1.7, mFrame, EX, 2.35, zm2); for (const sx of [-1, 1]) box(car, .1, .015, 1.5, mCeilLt, EX + sx * .5, 2.322, zm2);   // 천장 양쪽 조명 띠
       box(car, .36, .015, 1.3, mSteel, EX, 2.322, zm2);
       const rail = (len, x, z, alongZ) => { const g = new THREE.CylinderGeometry(.018, .018, len, 10); g.rotateX(alongZ ? Math.PI / 2 : 0); if (!alongZ) g.rotateZ(Math.PI / 2); const o = new THREE.Mesh(g, mSteel); o.position.set(x, .92, z); car.add(o); };
@@ -1101,6 +1103,10 @@ export function installRebuild({ THREE, scene, floors, world }) {
     return { re, up };
   };
   // 보건실 책상 의자 자리 (mainBuilding 'nurse': 책상 x1+2 · z2-1.2, 의자 z2-0.6)
+  // 앉을 자리 등록부 (decorKit — window.__seats · RBG.seats): 본관 · 별관 의자 · 소파 · 스툴 (건물 로컬 → 월드, 층은 0 = 땅 위 절대 높이)
+  { const yawN = a => Math.atan2(Math.sin(a), Math.cos(a));
+    for (const B of [MAIN, ANX]) setSeats('rb:' + B.name, (B.seats || []).map(q => { const [x, z] = B.toWorld(q.x, q.z); return { x, y: q.y, z, wy: q.y, floor: 0, level: Math.round((q.y - .45) / FH), yaw: yawN(q.yaw + (B === ANX ? Math.PI : 0)), kind: q.kind, building: B.name }; }));
+    R.seats = allSeats(); }
   R.nurseChairs = () => { const out = []; for (const B of [MAIN, ANX]) for (const r of (B.props || [])) { if (r.kind !== 'room' || r.type !== 'nurse') continue; const [x, z] = B.toWorld(r.x1 + 2, r.z2 - .6); out.push({ x, z, y: r.floor * FH }); } return out; };
   // 보건실 침대 3개의 실제 자리 (mainBuilding 'nurse': 방 동쪽 벽에 붙은 침대, z1+2.0 부터 1.9m 간격) — 눕기 상호작용용
   R.beds = () => { const out = []; for (const B of [MAIN, ANX]) for (const r of (B.props || [])) { if (r.kind !== 'room' || r.type !== 'nurse') continue;

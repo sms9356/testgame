@@ -2,15 +2,15 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=466';
-import { placeModels } from './rebuild/models.js?v=466';
-import { installArtFrames } from './rebuild/artFrames.js?v=466';
-import { carve, subdivide } from './rebuild/transplant.js?v=466';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=467';
+import { placeModels } from './rebuild/models.js?v=467';
+import { installArtFrames } from './rebuild/artFrames.js?v=467';
+import { carve, subdivide } from './rebuild/transplant.js?v=467';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { turfMaterial } from './campusVisuals.js?v=466';
-import { ENGINE } from './engine.js?v=466';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=466';
-import { setSeats, allSeats } from './decorKit.js?v=466';
+import { turfMaterial } from './campusVisuals.js?v=467';
+import { ENGINE } from './engine.js?v=467';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=467';
+import { setSeats, allSeats } from './decorKit.js?v=467';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -558,6 +558,9 @@ export function installRebuild({ THREE, scene, floors, world }) {
         else kill(p); } }   // 상담실마다 하나 — 남는 감정 카드는 걷는다
     for (let i = W.props.length - 1; i >= 0; i--) if (W.props[i]._drop) W.props.splice(i, 1);
     // 모형 없는 조사 지점에 모형을 붙인다: 녹음기(반장 · 교사 증언) · 배전반 · 비상벨 — 빈 허공에 [E] 만 뜨던 것
+    // 비상벨: 맞은편 교실 · 교무실 문 바로 앞(문틀 안에 떠 보였다)이나 복도 게시물 위에 겹치면 옆 벽으로 옮긴다
+    const BELL_SHIFT = (B, lx) => { const rs = (B.props || []).filter(q => q.kind === 'room' && q.x1 != null), bad = x => rs.some(r => (x > r.x1 + .45 && x < r.x1 + 1.95) || (x > r.x2 - 1.95 && x < r.x2 - .45)) || (B.props || []).some(q => q.kind === 'poster' && Math.abs(q.x - x) < .5);
+      for (const d of [0, -.8, .8, -1.6, 1.6, -2.4, 2.4, -3.2, 3.2]) if (!bad(lx + d)) return d; return 0; };
     for (const p of W.props) { if (p._vis || !(inNew(p) || (p.kind === 'tape' && p.floor === 0)) || objsOf(p).length) continue;   // 바깥 증언 녹음기도 모형이 없으면 붙인다
       const mk = p.kind === 'tape' ? 'tape' : p.kind === 'cbreaker' ? 'panel' : p.kind === 'bell' ? 'bell' : null; if (!mk) continue; p._vis = true;
       if (mk === 'panel' && !p._relink) { const y0 = p.rbY ?? 0, used = sp => W.props.some(q => q !== p && q.kind === 'cbreaker' && Math.abs((q.rbY ?? 0) - sp.h) < 1 && Math.hypot(q.x - sp.x, q.z - sp.z) < 1.2);   // 방 한가운데(교무실 책상 섬 위 1.4m)에 떠 있던 배전반 → 같은 층 빈 복도 벽 배전반 자리로
@@ -575,8 +578,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
         { const sp = panelSpots.find(q => Math.hypot(q.x - p.x, q.z - p.z) < .05); if (sp) { const [lx] = sp.b.toLocal(p.x, p.z), [wx, wz] = sp.b.toWorld(lx, sp.wz + .065), [ix, iz] = sp.b.toWorld(lx, sp.wz + 1); g.position.x = wx; g.position.z = wz; g.rotation.y = Math.atan2(ix - wx, iz - wz); } } }   // 함 뒷면을 복도 북쪽 벽에 붙인다 (조사 지점은 벽에서 0.6m 앞 그대로)
       else { const bx = new THREE.Mesh(new THREE.BoxGeometry(.22, .3, .08), VIS.red); g.add(bx); const btn = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .03, 16), VIS.btn); btn.rotation.x = Math.PI / 2; btn.position.set(0, -.03, .05); g.add(btn); g.position.set(p.x, y + 1.45, p.z); }
       if (mk !== 'tape') { let best = null, bd = 1e9; for (const B of [MAIN, ANX]) { const [lx, lz] = B.toLocal(p.x, p.z); if (Math.abs(lz - B.layout.zN) < bd) { bd = Math.abs(lz - B.layout.zN); best = B; } }   // 복도 외벽에 붙여 단다 (벽을 등지게)
-        if (best) { const [lx] = best.toLocal(p.x, p.z), [wx, wz] = best.toWorld(lx, best.layout.zN + .07), [ox, oz] = best.toWorld(lx, best.layout.zN + 1); g.position.x = wx; g.position.z = wz; g.rotation.y = Math.atan2(ox - wx, oz - wz);
-          if (Math.hypot(p.x - wx, p.z - wz) > 1.2) { const [px, pz] = best.toWorld(lx, best.layout.zN + .7), dx = px - p.x, dz = pz - p.z; p.x = px; p.z = pz; if (p.px != null) { p.px += dx; p.pz += dz; } } } }   // 모형을 복도 벽에 붙였으면 [E] 지점도 그 앞으로 (교무실 한가운데 프롬프트 · 12m 떨어진 벽에 배전반이 따로 놀던 것)
+        if (best) { let [lx] = best.toLocal(p.x, p.z); if (mk === 'bell') lx += BELL_SHIFT(best, lx); const [wx, wz] = best.toWorld(lx, best.layout.zN + .07), [ox, oz] = best.toWorld(lx, best.layout.zN + 1); g.position.x = wx; g.position.z = wz; g.rotation.y = Math.atan2(ox - wx, oz - wz);
+          if (Math.hypot(p.x - wx, p.z - wz) > (mk === 'bell' ? .75 : 1.2)) { const [px, pz] = best.toWorld(lx, best.layout.zN + .7), dx = px - p.x, dz = pz - p.z; p.x = px; p.z = pz; if (p.px != null) { p.px += dx; p.pz += dz; } } } }   // 모형을 복도 벽에 붙였으면 [E] 지점도 그 앞으로 (교무실 한가운데 프롬프트 · 12m 떨어진 벽에 배전반이 따로 놀던 것)
       group.add(g); p.visMesh = g; }
     return { n, drop };
   };

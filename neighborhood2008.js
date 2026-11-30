@@ -4,7 +4,9 @@
 //   ── 상호작용 없는 배경: 충돌 상자 없음(플레이어는 기존 보이지 않는 벽 안) · 진짜 조명 없음(나트륨 빛은 정점 속성으로 구움 + 가산 바닥 웅덩이) ·
 //      구역(동서남북 × 앞줄/뒷줄)마다 재질별로 합친 메시 몇 개 · 거리 컬링 · 저사양(low/igpu)은 뒷줄 빌라를 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
-import { SET } from './settings.js?v=465';
+import { SET } from './settings.js?v=466';
+import { carParts } from './carKit.js?v=466';
+let KIT_GEO = null;
 
 let seed = 20081012 ^ 0x5e11;
 const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -217,11 +219,13 @@ export function installNeighborhood({ scene, camera, colliders }) {
     for (let k = 0; k < n; k++) { const a = rnd() * 6.28, r = (ginkgo ? .55 : .9) * s, y = h + (ginkgo ? .5 + k * .75 : .6 + rnd() * .7) * s, sc = (ginkgo ? 1.25 - k * .2 : 1.2) * s;
       ch.props.geo(G.crown, tr(x + Math.cos(a) * r * (k ? 1 : .3), y, z + Math.sin(a) * r * (k ? 1 : .3), rnd() * 6, sc, sc * (ginkgo ? 1.0 : .8), sc), jit(base, .14)); }
   };
+  const KIT = KIT_GEO || (KIT_GEO = Object.fromEntries(['sedan', 'mini', 'suv'].map(k => { const q = carParts(k); for (const p in q) q[p].rotateY(-Math.PI / 2); return [k, q]; })));
+  const KITC = { glass: C.glass, dark: C.tire, chrome: hex(0xa8acb0), head: hex(0xc8ccd0), tail: hex(0x5a0c0c), plate: hex(0xe8e8e2) };
   // 2008년식 승용차 · 승합차 · 1톤 트럭 · 배달 오토바이 (길 방향 ry)
   const vehicle = (ch, x, z, ry, kind = rnd()) => {
     const P = ch.props, c = pick(CAR), cs = Math.cos(ry), sn = Math.sin(ry), at = (f, s) => [x + sn * f + cs * s, z + cs * f - sn * s];
     const wheels = (fb, sw, r) => [[fb, sw], [fb, -sw], [-fb, sw], [-fb, -sw]].forEach(([f, s]) => { const [wx, wz] = at(f, s); P.geo(G.wheel, tr(wx, r, wz, ry, .22, r, r), C.tire); });
-    if (kind < .62) { P.geo(G.box, tr(x, .32, z, ry, 1.72, .7, 4.5), c); const [cx, cz] = at(-.2, 0); P.geo(G.box, tr(cx, 1.0, cz, ry, 1.56, .52, 2.3), C.glass); P.geo(G.box, tr(cx, 1.5, cz, ry, 1.5, .05, 2.0), c); wheels(1.45, .78, .32); }
+    if (kind < .62) { const K = KIT[kind < .3 ? 'sedan' : kind < .5 ? 'mini' : 'suv'], m = tr(x, 0, z, ry); for (const p in K) P.geo(K[p], m, p === 'paint' ? c : KITC[p]); }   // carKit (세단 · 해치백 · SUV)
     else if (kind < .78) { P.geo(G.box, tr(x, .3, z, ry, 1.45, 1.55, 3.4), c); const [fx, fz] = at(1.55, 0); P.geo(G.box, tr(fx, 1.0, fz, ry, 1.35, .55, .32), C.glass); wheels(1.1, .66, .28); }
     else if (kind < .9) { const blue = hex(0x2a4a8a); const [fx, fz] = at(1.7, 0); P.geo(G.box, tr(fx, .35, fz, ry, 1.7, 1.6, 1.5), blue); const [gx, gz] = at(2.3, 0); P.geo(G.box, tr(gx, 1.1, gz, ry, 1.55, .6, .25), C.glass); const [bx, bz] = at(-.9, 0); P.geo(G.box, tr(bx, .7, bz, ry, 1.7, .35, 3.0), C.steel); wheels(1.5, .75, .33); }
     else { P.geo(G.box, tr(x, .3, z, ry, .35, .45, 1.5), pick([hex(0xa82a20), hex(0x2a2a2a), hex(0xd8d4c8)])); const [bx, bz] = at(-.55, 0); P.geo(G.box, tr(bx, .75, bz, ry, .5, .45, .5), hex(0xb02018)); const [hx, hz] = at(.6, 0); P.geo(G.box, tr(hx, .95, hz, ry, .6, .06, .06), C.arm); wheels(.55, 0, .22); }

@@ -1929,6 +1929,7 @@ function stairStep(px, pz) {
   // 1) 2번 계단(동쪽 오름 계단) 꼭대기(z = SZB)에 도달하면 순간이동/좌표 점프 없이 연속된 위치 그대로 위층 바닥(P.sh = 0)으로 이어진다!
   if (lane2 && P.z > pz && (P.sh || 0) > FH - .45 && (h == null ? P.z >= SZB - .05 : (P.z >= SZB - .02 && h >= FH - .02))) {
     const nf = info.up; if (nf == null) { P.sh = 0; P.shV = 0; P.z = Math.max(P.z, SZB + .04); return false; }
+    if (RBG && P.floor === 4 && nf === 0) { P.x = px; P.z = pz; teleport({ floor: 0, x: 0, z: 0, yaw: Math.PI }); return true; }   // B1 계단 꼭대기 철문 → 새 본관 중앙 계단 밑 B1 철문 자리 (RBG.b1Return) — 옛 1층 계단 좌표로 이어지던 문제
     if (nf === 3) { P.x = px; P.z = pz; if (performance.now() > (P.roofCD || 0)) { P.roofCD = performance.now() + 4000; roofDoor(false); } return true; }
     const NF = floors[nf]; if (!NF || NF.stairCx == null) { P.x = px; P.z = pz; return true; }
     const prevShV = P.shV ?? P.sh ?? FH;
@@ -7893,10 +7894,11 @@ function refinishB1() {
   const F = floors[4]; if (!F || F._b1new) return 0; F._b1new = true; const y0 = F.y0 || 0, H = 3.0, bb = new THREE.Box3(), sz = new THREE.Vector3(), c = new THREE.Vector3(); let hid = 0;
   const keep = new Set(); for (const d of [...(world.doors || []), ...(world.doorList || [])]) if (d.floor === 4) for (const k of Object.keys(d)) { const v = d[k]; if (v && v.isObject3D) v.traverse(x => keep.add(x)); }   // 문(철문 · 방폭문 · 덮개)은 절대 숨기지 않는다 — 크기가 벽 기준에 걸려 사라지던 문제
   scene.traverse(o => { if (!o.isMesh || o.isSkinnedMesh || !o.geometry || o.userData.b1new || keep.has(o)) return; bb.setFromObject(o); if (bb.isEmpty()) return; bb.getCenter(c); bb.getSize(sz);
-    { const sc = F.stairCx ?? 0; if (c.x > sc - 3.2 && c.x < sc + .2 && c.z > -11 && c.z < -1 && c.y > y0 + 2.6 && c.y < y0 + 12) { o.visible = false; hid++; return; } }   // 옛 계단 윗비행(지하→옛 1층): 새 계단 위로 비스듬히 보이던 회색 판 — 같은 한 번의 순회에서 처리
+    if (o.userData.b1Pour) return;
     if (c.y < y0 - .6 || c.y > y0 + 4.5 || Math.abs(c.x) > 38 || c.z < -36 || c.z > 12) return;
     const room = sz.y >= 2 && Math.max(sz.x, sz.z) >= 6, slab = sz.y < .35 && Math.max(sz.x, sz.z) >= 6, wall = sz.y >= 2 && Math.min(sz.x, sz.z) < .5 && Math.max(sz.x, sz.z) >= 1.5;
     const m0 = [].concat(o.material)[0]; if (m0 && (m0.transparent || m0.opacity < 1 || (m0.emissive && m0.emissiveIntensity > .3 && m0.emissive.getHex()))) return;   // 물 · 유리 · 발광면(침수 바닥 · 비상등)은 남긴다
+    if (m0 && m0.userData && m0.userData.b1Plinth) return;   // 장비 콘크리트 받침(펌프 · 발전기 · 보일러): 합쳐진 판이 넓어 '바닥 판'으로 잘못 숨겨져 장비가 떠 보였다
     if (slab && !room && !wall) { o.visible = false; hid++; } });   // 옛 바닥 · 천장 판만 숨긴다 — 방 벽 통메시까지 숨기면 충돌 상자가 얇지 않은 벽은 다시 그려지지 않아 지하가 텅 빈 공간처럼 보였다
   const g = new THREE.Group(); g.userData.b1new = true; scene.add(g);
   const mk = (col, r, m = 0, e) => new THREE.MeshStandardMaterial(Object.assign({ color: col, roughness: r, metalness: m }, e || {}));
@@ -7907,7 +7909,10 @@ function refinishB1() {
   walls.forEach(w => {   // 원래 방 벽 메시를 그대로 쓰므로 여기선 범위만 잰다 (겹쳐 그리면 깜박임)
     X1 = Math.min(X1, w.x1); X2 = Math.max(X2, w.x2); Z1 = Math.min(Z1, w.z1); Z2 = Math.max(Z2, w.z2); });
   if (!walls.length) return 0;
-  box(FLOOR, X1, X2, -.05, .02, Z1, Z2); box(CEIL, X1, X2, H, H + .1, Z1, Z2);
+  box(FLOOR, X1, X2, -.05, .02, Z1, Z2);
+  { const sc = F.stairCx ?? 0, wa = sc - 3.85, wb = sc - 1.15, za = -9.6, zb = -1.75;   // 천장: 계단 샤프트(2번 비행이 천장을 뚫고 오르는 자리)만 비운다
+    if (sc && wa > X1 && wb < X2) { box(CEIL, X1, wa, H, H + .1, Z1, Z2); box(CEIL, wb, X2, H, H + .1, Z1, Z2); box(CEIL, wa, wb, H, H + .1, Z1, za); box(CEIL, wa, wb, H, H + .1, zb, Z2); }
+    else box(CEIL, X1, X2, H, H + .1, Z1, Z2); }
   // 본 복도 (z −1.75 ~ 1.75): 노란 안전선 2줄 · 천장 2008 형광등 (반사갓 + FL40 직관 2본) · 케이블 트레이
   [-1.45, 1.45].forEach(z => box(LINE, X1 + .3, X2 - .3, .021, .026, z - .04, z + .04));
   for (let x = X1 + 2; x < X2 - 1; x += 4.5) { box(FLH, x - .64, x + .64, H - .05, H, -.1, .1); [-.045, .045].forEach(dz => box(LED, x - .6, x + .6, H - .085, H - .05, dz - .016, dz + .016)); }
@@ -7939,29 +7944,7 @@ function refinishB1() {
     const ck = sgn(.21, .28, 192, 256, (q, W, Hh) => { q.fillStyle = '#f2efe4'; q.fillRect(0, 0, W, Hh); q.fillStyle = '#1a1a1a'; q.font = 'bold 15px sans-serif'; q.textAlign = 'center'; q.fillText('소방 · 전기 안전점검표', W / 2, 24); q.font = '13px sans-serif'; q.fillText('2008년 10월 · 시설관리', W / 2, 44); q.textAlign = 'left'; q.font = '12px sans-serif';
       ['소화전 압력', '비상조명', '배전반 누전', '양수펌프', '방화셔터', '유도등'].forEach((t, i) => { const y = 66 + i * 28; q.strokeStyle = '#666'; q.strokeRect(10, y - 14, 172, 22); q.fillText(t, 14, y); q.fillText(i === 2 ? '불량 — 재점검' : '이상 없음  ✓', 96, y); }); });
     ck.position.set(cx2, y0 + 1.47, -1.735); }
-  // 진입 계단실: 숨겨진 옛 계단 자리에 새 철골 계단 (콘크리트 디딤판 12단 · 철제 측판 · 난간) + 'B1 ↑ 본관 1층' 유도등 — 시각만 (오르내림은 계단 구역 판정 그대로)
-  { const cx = F.stairCx ?? 0, sx1 = cx - 2.45, sx2 = cx - 1.2, zA = -2.4, zB = -8.6, n = 12;
-    // 새 본관 중앙 계단과 같은 마감: 테라조 디딤판 · 시멘트 챌판 · 노란 미끄럼 방지 논슬립 · 계단실 벽(하부 녹색 도장 · 상부 미색) · 벽 손잡이 · 열린 쪽 스틸 난간(동자 기둥) — 예전 통짜 블록 · 두꺼운 경사 철판은 걷어 냈다
-    const TREAD = mk(0xb8b4aa, .55), RISER = mk(0x8e8a82, .9), NOSE = mk(0xd8b020, .5), WALL_L = mk(0x5a7060, .8), WALL_U = mk(0xd8d4c8, .9), STEEL = mk(0x2e3236, .45, .7), RAIL = mk(0x6a4a2a, .5);
-    const run = Math.abs(zB - zA), dz = (zB - zA) / n, rh = H / n;
-    for (let k = 0; k < n; k++) { const za = zA + dz * k, zb = za + dz, h = rh * (k + 1), z0 = Math.min(za, zb), z1 = Math.max(za, zb);
-      box(RISER, sx1, sx2, 0, h - .03, z0, z1); box(TREAD, sx1 - .01, sx2 + .01, h - .03, h, z0 - .02, z1);
-      box(NOSE, sx1 + .05, sx2 - .05, h - .002, h + .004, dz < 0 ? z1 - .07 : z0, dz < 0 ? z1 - .01 : z0 + .06); }
-    // 서쪽 계단실 벽 (계단 전체 길이 · 천장까지): 허리 아래 녹색 · 위 미색 · 몰딩
-    box(WALL_L, sx1 - .14, sx1 - .02, 0, 1.2, zB - .2, zA + .3); box(WALL_U, sx1 - .14, sx1 - .02, 1.2, H, zB - .2, zA + .3); box(TRIM, sx1 - .03, sx1 - .01, 1.18, 1.24, zB - .2, zA + .3);
-    // 벽 손잡이 (브래킷 위 원목 레일, 디딤판 따라 경사)
-    const ang = Math.atan2(H, run), len = Math.hypot(H, run), dir = Math.sign(zB - zA);
-    const slope = (mat, x, w, th, yOff) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, th, len), mat); m.position.set(x, y0 + H / 2 + yOff, (zA + zB) / 2); m.rotation.x = dir < 0 ? ang : -ang; m.userData.b1new = true; g.add(m); return m; };
-    { const r = slope(RAIL, sx1 + .07, .05, .05, .88); r.geometry = new THREE.CylinderGeometry(.025, .025, len, 10); r.geometry.rotateX(Math.PI / 2); }
-    for (let k = 1; k < n; k += 3) { const z = zA + dz * k, h = rh * k; box(STEEL, sx1 - .02, sx1 + .07, h + .86, h + .88, z - .015, z + .015); }
-    // 열린 쪽(동쪽) 스틸 난간: 얇은 측판(챌판 옆면 마감) + 동자 기둥 + 경사 손잡이
-    slope(STEEL, sx2 + .02, .03, .12, -.02);
-    for (let k = 0; k <= n; k++) { const z = zA + dz * k, h = rh * k; box(STEEL, sx2 + .005, sx2 + .03, h, h + .92, z - .01, z + .01); }
-    { const r = slope(STEEL, sx2 + .02, .045, .045, .92); r.geometry = new THREE.CylinderGeometry(.022, .022, len, 10); r.geometry.rotateX(Math.PI / 2); }
-    // 계단 밑 공간 막음 (어두운 콘크리트) · 계단참 바닥 표시
-    box(mk(0x3a3c3a, .95), sx1, sx2, 0, .02, zA - .05, zA + .9); box(NOSE, sx1, sx2, .021, .026, zA + .05, zA + .12);
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g2 = c.getContext('2d'); g2.fillStyle = '#0a5a2a'; g2.fillRect(0, 0, 256, 64); g2.fillStyle = '#fff'; g2.font = 'bold 30px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('↑ 본관 1층', 128, 34);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const sg = new THREE.Mesh(new THREE.PlaneGeometry(.8, .2), new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .9 })); sg.position.set(cx - 1.8, y0 + 2.5, -1.9); sg.userData.b1new = true; g.add(sg); }
+  // 진입 계단실: 옛 직선 철골 계단(12단 · 보행 판정과 방향이 어긋났다)은 걷어 냈다 — 계단은 world.js stairRoom b1Pour 가 보행 판정과 같은 치수로 타설한다
   // 전기실 · 방공호 비품: 빈 방처럼 보이던 두 곳에 설비 · 비상 물자 (조사 지점 주변 벽 쪽으로)
   { const P2 = (lab) => world.props.find(q => q.floor === 4 && q.label === lab), PNL = mk(0x9aa49c, .5, .5), DRK = mk(0x22262a, .5, .4), RED = mk(0xc02020, .5), CBL = mk(0x111111, .6), GRN = mk(0x4a5a3a, .8), TAN = mk(0xb8a070, .9), BLU = mk(0x2a5aa0, .3);
     const ccol = (x1, x2, z1, z2) => F.col.push({ x1, x2, z1, z2 });

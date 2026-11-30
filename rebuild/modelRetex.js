@@ -33,7 +33,7 @@ function desk(g, w, h) {
   for (const [ax, ay, aw, ah] of [[0, .39, .4, .295], [0, .69, .4, .305]]) {
     const X = ax * w, Y = ay * h, W = aw * w, H = ah * h; g.save(); g.beginPath(); g.rect(X + 6, Y + 6, W - 12, H - 12); g.clip();
     for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(30,20,10,${.18 + r() * .2})`; g.lineWidth = .8; g.beginPath(); const sx = X + r() * W, sy = Y + r() * H; g.moveTo(sx, sy); g.lineTo(sx + (r() - .5) * 60, sy + (r() - .5) * 20); g.stroke(); }   // 컴퍼스 · 칼 긁힘
-    const ink = ['rgba(30,50,140,.45)', 'rgba(20,20,25,.4)', 'rgba(150,30,40,.35)'], words = ['수능 D-100', '졸려…', '♡', 'JH♡SY', '3-2 짱', '집에 가고싶다', '1+1=2?', '★', 'ㅋㅋㅋ', '2008'];
+    const ink = ['rgba(30,50,140,.45)', 'rgba(20,20,25,.4)', 'rgba(150,30,40,.35)'], words = ['시험 D-3', '졸려…', '♡', 'JH♡SY', '3-2 짱', '집에 가고싶다', '1+1=2?', '★', 'ㅋㅋㅋ', '2008'];
     for (let i = 0; i < 5; i++) { g.save(); g.translate(X + 20 + r() * (W - 50), Y + 15 + r() * (H - 25)); g.rotate((r() - .5) * 1.2); g.scale(-1, 1); g.fillStyle = ink[(r() * 3) | 0]; g.font = `${7 + (r() * 4 | 0)}px sans-serif`; g.fillText(words[(i * 3 + (ay > .5 ? 5 : 0)) % words.length], 0, 0); g.restore(); }   // 볼펜 낙서
     for (let i = 0; i < 3; i++) { g.strokeStyle = ink[0]; g.lineWidth = 1.2; g.beginPath(); let px = X + r() * W, py = Y + r() * H; g.moveTo(px, py); for (let k = 0; k < 14; k++) { px += (r() - .5) * 8; py += (r() - .5) * 6; g.lineTo(px, py); } g.stroke(); }   // 끄적인 선
     for (let i = 0; i < 2; i++) { g.fillStyle = 'rgba(245,244,236,.85)'; g.beginPath(); g.ellipse(X + r() * W, Y + r() * H, 3 + r() * 4, 1.5 + r() * 2, r() * 3, 0, 7); g.fill(); }   // 수정액

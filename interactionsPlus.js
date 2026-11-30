@@ -11,6 +11,10 @@ export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNot
   let n = 0;
   const DESK = ['책상 위에 컴퍼스로 깊이 판 글씨 — “여기 앉으면 방송이 들린다.”', '샤프로 꾹꾹 눌러 쓴 낙서: “10월 12일 밤 열한 시, 방송실. 비밀.”', '지우다 만 하트와 이름 두 개. 한 이름 위에는 볼펜으로 줄이 그어져 있다.', '책상 서랍 안쪽에 접힌 쪽지 — “살려 줘”라고 쓰고 그 아래 “…장난이야”라고 덧썼다.', '“졸업하면 다시는 안 온다” 옆에 다른 필체로 “못 나가”.'];
   const POD = ['출석부 — 10월 12일 칸에 결석 표시 대신 작은 동그라미만 줄지어 있다.', '분필 반 토막, 빨간 사인펜, 압수한 만화책 한 권. 표지에 “돌려받으러 안 왔음”이라고 적혀 있다.', '서랍이 뻑뻑하다. 안쪽에서 누군가 밀고 있는 것처럼 — 그러다 툭, 열렸다. 텅 비어 있다.'];
+  const GRADE_BOARD = {   // 학년별 뒷벽 게시물 (mainBuilding.js backBoardDraw 와 같은 내용)
+    '1': '<b>[10월 전국연합 학력평가]</b><br>10. 14 (화) 1~4교시 · 언어 · 수리 · 외국어 · 사회/과학 탐구<br>※ 컴퓨터용 사인펜 · 수정테이프 지참',
+    '2': '<b>[2학년 수학여행 안내]</b><br>10. 28 (화) ~ 30 (목) 2박 3일 · 경주 · 부산<br>※ 참가 동의서 10. 17 (금) 까지 담임 선생님께',
+    '3': '<b>[2009학년도 수능 D-34]</b><br>2008. 11. 13 (목) — 지금 자면 꿈을 꾸지만, 지금 공부하면 꿈을 이룬다' };
   const add = (b, lx, lz, y0, h, label, fn, r = 1.3) => { const [x, z] = b.toWorld(lx, lz); world.props.push({ kind: 'look', floor: 0, rbY: y0, x, z, y: y0 + h, r, label, fn, n: 0, _rb: true, plus: true }); n++; };
   for (const b of RBG.BLD) {
     if (!b.props || !b.spec) continue; const FH = b.spec.FH || 3.6;
@@ -29,8 +33,8 @@ export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNot
             g.computeVertexNormals(); cur = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8a9a78, roughness: .95, side: THREE.DoubleSide })); const [cx, cz] = b.toWorld((x1 + x2) / 2 + .1, z2 - .16); cur.position.set(cx, y0 + 1.72, cz); cur.name = 'PLUS_curtain'; cur.userData.rbKeep = true; scene.add(cur); cur.visible = false; }
           cur.visible = !cur.visible; p.label = cur.visible ? '커튼 걷기' : '커튼 치기';
           return cur.visible ? '레일이 드르륵 울리며 커튼이 닫혔다. 바깥 불빛이 가려지자 교실이 더 어두워졌다.' : '커튼을 걷었다. 창 너머로 운동장이 보인다.'; }, 1.4); }
-        // 뒤쪽 학급 게시판 (급식 식단표 · 청소 당번표 · 수능 D-day)
-        add(b, x2 - .75, z1 + 2.4, y0, 1.7, '학급 게시판 자세히 보기', () => { sfx.paper(); showNote({ title: `${r.label} 학급 게시판`, text: '<b>[10월 급식 식단표]</b><br>6(월) 쌀밥 · 된장국 · 불고기 / 7(화) 잡곡밥 · 김치찌개 · 계란말이 / 8(수) 카레라이스 · 깍두기 · 요구르트<br><br><b>[청소 당번표]</b><br>교실 바닥 1~6번 · 칠판 7~9번 · 복도 · 창틀 10~15번 · 화장실 16~20번 · 분리수거 21~24번<br>※ 매주 월요일 교대 · 대걸레는 빨아서 널 것<br><br><b>[2009학년도 수능 D-34]</b><br>2008. 11. 13 (목) — 지금 자면 꿈을 꾸지만, 지금 공부하면 꿈을 이룬다' }); return ''; }, 1.5);
+        // 뒤쪽 학급 게시판 (급식 식단표 · 청소 당번표 · 학년별 게시물 — 수능 D-day 는 3학년 교실에만)
+        add(b, x2 - .75, z1 + 2.4, y0, 1.7, '학급 게시판 자세히 보기', () => { sfx.paper(); showNote({ title: `${r.label} 학급 게시판`, text: '<b>[10월 급식 식단표]</b><br>6(월) 쌀밥 · 된장국 · 불고기 / 7(화) 잡곡밥 · 김치찌개 · 계란말이 / 8(수) 카레라이스 · 깍두기 · 요구르트<br><br><b>[청소 당번표]</b><br>교실 바닥 1~6번 · 칠판 7~9번 · 복도 · 창틀 10~15번 · 화장실 16~20번 · 분리수거 21~24번<br>※ 매주 월요일 교대 · 대걸레는 빨아서 널 것<br><br>' + GRADE_BOARD[(/^(\d)학년/.exec(r.label) || [0, '1'])[1]] }); return ''; }, 1.5);
         // 책상 낙서 (교실 가운데 분단) — 읽을 때마다 다른 줄이 보인다
         add(b, (x1 + x2) / 2, (z1 + z2) / 2, y0, 1.0, '책상 낙서 읽어 보기', p => { sfx.paper(); return DESK[p.n++ % DESK.length]; }, 1.6);
         // 교탁 서랍 (칠판 쪽 앞자리)

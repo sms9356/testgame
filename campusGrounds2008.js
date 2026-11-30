@@ -3,7 +3,8 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=465';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import * as PT from './rebuild/periodTex.js?v=465';
+import { carParts, carMaterials } from './carKit.js?v=465';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -110,23 +111,18 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       g.fillStyle = 'rgba(30,30,30,.35)'; for (let i = 0; i < 14; i++) { const x = rnd() * w, y = (ZS - Z1) * sz + rnd() * 120; g.beginPath(); g.ellipse(x, y, 30 + rnd() * 30, 14, 0, 0, 7); g.fill(); } });   // 기름 얼룩
     const lot = new THREE.PlaneGeometry(X2 - X1, Z2 - Z1); lot.rotateX(-Math.PI / 2); lot.translate((X1 + X2) / 2, .016, (Z1 + Z2) / 2);
     add(lot, new THREE.MeshStandardMaterial({ map: asp, roughness: .92, polygonOffset: true, polygonOffsetFactor: -1, userData: { surface: 'asphalt' } }));
-    // 차량: 박스형 중형 세단 · 경차 · 승합차 실루엣 (로고 · 상표 없음) — 차체(인스턴스 색) · 유리 · 바퀴/범퍼
-    const body = { sedan: [[4.6, .62, 1.76, 0, .55, 0], [2.5, .55, 1.6, -.15, 1.14, 0]], mini: [[3.5, .7, 1.5, 0, .55, 0], [2.1, .58, 1.4, -.1, 1.18, 0]], van: [[4.9, 1.45, 1.86, 0, .97, 0]] };
-    const glass = { sedan: [[2.3, .42, 1.62, -.15, 1.16, 0]], mini: [[1.95, .44, 1.42, -.1, 1.2, 0]], van: [[3.6, .5, 1.88, -.45, 1.4, 0], [.06, .55, 1.6, 2.42, 1.35, 0]] };
-    const gbox = L => mergeGeometries(L.map(([w, h, d, x, y, z]) => new THREE.BoxGeometry(w, h, d).translate(x, y, z)));
-    const wheels = (len, wd) => { const L = []; for (const sx of [-1, 1]) for (const sz of [-1, 1]) L.push(new THREE.CylinderGeometry(.31, .31, .2, 12).rotateX(Math.PI / 2).translate(sx * len * .32, .31, sz * (wd / 2 - .08)));
-      L.push(new THREE.BoxGeometry(.12, .22, wd * .98).translate(len / 2, .42, 0), new THREE.BoxGeometry(.12, .22, wd * .98).translate(-len / 2, .42, 0)); return mergeGeometries(L.map(g => g.index ? g.toNonIndexed() : g)); };
-    const geo = { sedan: [gbox(body.sedan), gbox(glass.sedan), wheels(4.6, 1.76)], mini: [gbox(body.mini), gbox(glass.mini), wheels(3.5, 1.5)], van: [gbox(body.van), gbox(glass.van), wheels(4.9, 1.86)] };
-    const mPaint = S(0xffffff, .38, .45, { map: PT.shared('carPaint', PT.carPaint) }), mGlass = S(0x14181c, .15, .6, { map: PT.shared('screenGlass', PT.screenGlass), roughnessMap: PT.shared('screenRough', PT.screenRough) }), mTire = S(0x141414, .85);   // 도장: 오렌지필 · 빗물 먼지 · 흙탕 점 / 유리: 먼지 · 물 얼룩
+    // 차량: 2008년식 세단 · 경차 해치백 · SUV (로고 · 상표 없음) — carKit 부품마다 InstancedMesh 1 (차체색은 인스턴스 색)
+    const geo = { sedan: carParts('sedan'), mini: carParts('mini'), van: carParts('suv') };
+    const CM = carMaterials(PT.shared('carPaint', PT.carPaint)); CM.glass.roughnessMap = PT.shared('screenRough', PT.screenRough);   // 유리: 짙은 색 + 먼지 · 물 얼룩 거칠기
     const slots = []; for (let x = X1 + .5 + SL / 2; x < X2 - .5; x += SL) slots.push(x);
-    const pick = [['sedan', 0xd8d8d2], ['sedan', 0x2a2c30], ['van', 0xc8ccc8], ['mini', 0xb8a050], ['sedan', 0x9aa0a6], null, ['sedan', 0x5a1c1c], null, ['mini', 0x3a5a7a], ['sedan', 0xd0ccc0]];
+    const pick = [['sedan', 0xd8d8d2], ['sedan', 0x2a2c30], ['van', 0xc8ccc8], ['mini', 0x22304a], ['sedan', 0x9aa0a6], null, ['sedan', 0x5a1c1c], null, ['mini', 0x3a5a7a], ['sedan', 0xd0ccc0]];
     const per = {}; let cars = 0;
     slots.forEach((x, i) => { const c = pick[i % pick.length]; const z = (ZS + Z2) / 2 + .05;
       if (!c || hitCol(x, z, .9) || nearSpot(x, z, 3)) return; (per[c[0]] ||= []).push([x, z, c[1], rnd() < .5 ? Math.PI / 2 : -Math.PI / 2]); cars++; });
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(1, 1, 1), Yv = new THREE.Vector3(0, 1, 0), col3 = new THREE.Color();
-    for (const [k, L] of Object.entries(per)) { geo[k].forEach((g, gi) => { if (g.attributes.uv) g.deleteAttribute('uv'); if (gi < 2) g = PT.boxProjectUV(g, 1.2); const im = new THREE.InstancedMesh(g, [mPaint, mGlass, mTire][gi], L.length); im.castShadow = gi === 0; im.receiveShadow = true;
-        L.forEach(([x, z, c, ry], i) => { Q.setFromAxisAngle(Yv, ry); P.set(x, 0, z); M.compose(P, Q, Sc); im.setMatrixAt(i, M); if (gi === 0) im.setColorAt(i, col3.set(c)); });
-        im.computeBoundingSphere(); root.add(im); });
+    for (const [k, L] of Object.entries(per)) { for (const [part, g0] of Object.entries(geo[k])) { const g = part === 'paint' || part === 'glass' ? PT.boxProjectUV(g0, 1.2) : g0; const im = new THREE.InstancedMesh(g, CM[part], L.length); im.castShadow = part === 'paint'; im.receiveShadow = part === 'paint';
+        L.forEach(([x, z, c, ry], i) => { Q.setFromAxisAngle(Yv, ry); P.set(x, 0, z); M.compose(P, Q, Sc); im.setMatrixAt(i, M); if (part === 'paint') im.setColorAt(i, col3.set(c)); });
+        im.computeBoundingSphere(); root.add(im); }
       L.forEach(([x, z]) => { col(x - 1, x + 1, z - 2.45, z + 2.45, 1.5); used.push([x, z, 2.6]); }); }
     // 카 스토퍼 (콘크리트) — 빈 칸 포함
     const stops = slots.map(x => new THREE.BoxGeometry(1.4, .12, .16).translate(x, .06, Z2 - .75)); add(mergeGeometries(stops), mStone);

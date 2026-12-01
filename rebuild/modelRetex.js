@@ -44,7 +44,17 @@ function desk(g, w, h) {
     g.restore(); }
 }
 const JOBS = { SchoolChair_01: chair, SchoolDesk_01: desk };
+// 투과(KHR_materials_transmission) 재질 없애기: 화면에 하나라도 보이면 three.js 가 불투명한 장면 전체를 투과용 렌더 타깃에 한 번 더 그린다.
+//   측정(본관 1층 복도): 벽시계(wall_clock) 유리 하나 때문에 드로콜 822 → 1,511 · 삼각형 116만 → 229만 (매 프레임 장면 두 번).
+//   같은 모양의 반투명 유리(불투명도 · 반사 그대로)로 바꾼다 — 시계 유리 · 발전기 계기판 정도라 차이가 거의 보이지 않는다.
+export function dropTransmission(root) {
+  let n = 0;
+  root.traverse(o => { if (!o.isMesh) return; for (const m of [].concat(o.material)) if (m && m.transmission > 0) {
+    const t = m.transmission; m.transmission = 0; m.transparent = true; m.opacity = Math.min(m.opacity, Math.max(.18, 1 - t * .82)); m.depthWrite = false; m.needsUpdate = true; n++; } });
+  return n;
+}
 export function retexSchoolModel(name, scene) {
+  dropTransmission(scene);
   const fn = JOBS[name]; if (!fn || typeof document === 'undefined') return;
   const seen = new Set(); scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && !seen.has(m)) { seen.add(m); try { repaint(m, fn); } catch (e) { console.warn('[retex]', name, e && e.message); } } });
 }

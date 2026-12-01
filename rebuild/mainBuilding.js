@@ -321,6 +321,18 @@ export function buildMainBuilding(opt = {}) {
   const box = (key, x1, x2, y1, y2, z1, z2, { solid = false, u = UVM[key] || 1 } = {}) => {
     const w = x2 - x1, h = y2 - y1, d = z2 - z1; if (w <= 0 || h <= 0 || d <= 0) return;
     { const id = key + [x1, x2, y1, y2, z1, z2].map(v => Math.round(v * 1000)).join(); if (boxSeen.has(id)) { if (solid) col.push({ x1, x2, z1, z2, y1, y2 }); return; } boxSeen.add(id); }   // 같은 자리 같은 재질 상자 두 번 (이웃 칸이 공유하는 기둥 · 이어 붙인 캐비닛 문틈) → 한 번만
+    // 긴 상자(복도 천장 · 바닥 · 걸레받이: 한 변 최대 99m)는 4m 토막으로 나눈다 — 99m × 1.5cm 짜리 극단적으로 가는 삼각형이 카메라 근평면을 지나면
+    //   보간된 법선이 NaN 이 되어(측정: MeshNormalMaterial 로도 NaN 34px) 블룸에서 검은 사각 판으로 번졌다. 토막 UV 는 월드 평면 투영이라 이음매가 없다.
+    const L = Math.max(w, d);
+    if (L > 6) { const ax = w >= d ? 'x' : 'z', n = Math.ceil(L / 4), a0 = ax === 'x' ? x1 : z1;
+      for (let i = 0; i < n; i++) { const s1 = a0 + L * i / n, s2 = a0 + L * (i + 1) / n, cw = ax === 'x' ? s2 - s1 : w, cd = ax === 'x' ? d : s2 - s1;
+        const g = new THREE.BoxGeometry(cw, h, cd); g.translate(ax === 'x' ? (s1 + s2) / 2 : (x1 + x2) / 2, (y1 + y2) / 2, ax === 'x' ? (z1 + z2) / 2 : (s1 + s2) / 2);
+        const p = g.attributes.position, nn = g.attributes.normal, uv = g.attributes.uv;
+        for (let k = 0; k < uv.count; k++) { const X = p.getX(k), Y = p.getY(k), Z = p.getZ(k), ax_ = Math.abs(nn.getX(k)), ay = Math.abs(nn.getY(k));
+          if (ax_ > .5) uv.setXY(k, Z / u, Y / u); else if (ay > .5) uv.setXY(k, X / u, Z / u); else uv.setXY(k, X / u, Y / u); }
+        (geo.get(key) || geo.set(key, []).get(key)).push(g); }
+      if (solid) col.push({ x1, x2, z1, z2, y1, y2 });
+      return; }
     const g = uvBox(w, h, d, u); g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
     (geo.get(key) || geo.set(key, []).get(key)).push(g);
     if (solid) col.push({ x1, x2, z1, z2, y1, y2 });

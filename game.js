@@ -245,7 +245,7 @@ renderer.domElement.addEventListener('webglcontextlost', e => {
   setTimeout(() => location.reload(), 1800);
 }, false);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;   // r186: PCFSoftShadowMap 은 없어져 매번 경고 후 PCF 로 바뀌었다 (결과 같음)
 const scene = new THREE.Scene();
 const staticLOD = createStaticDistanceLOD(scene);
 const textureBudget = createTextureBudget({ quality: SET.quality === 'auto' ? 'high' : SET.quality === 'igpu' ? 'low' : SET.quality });

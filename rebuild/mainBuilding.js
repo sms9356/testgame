@@ -4,10 +4,10 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=470';
-import * as PT from './periodTex.js?v=470';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=470';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=470';
+import { makeFlag } from '../tex.js?v=471';
+import * as PT from './periodTex.js?v=471';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=471';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=471';
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 1998 사건 증거물과 구분)
@@ -67,9 +67,22 @@ const backBoardDraw = info => (g, w, h) => { g.clearRect(0, 0, w, h);
   g.restore(); };
 // 교훈 (전교 같음 — 교실 · 복도 · 음악실 액자가 같은 글을 쓴다) · 급훈 (반마다, 학년 순 1-1 … 3-5)
 export const MOTTO08 = '성실 · 창의 · 봉사';
-export const GH08 = ['꿈은 이루어진다', '엄마가 보고 있다', '인사 잘하는 우리 반', '서로 돕고 아끼자', '우리 반 최고!',
-  '대학 가서 미팅하자', '노력은 배신하지 않는다', '공부해서 남 주자', '하면 된다', '오늘 흘린 땀은\n내일의 웃음',
-  '오늘 걷지 않으면\n내일 뛰어야 한다', '지금 이 순간에 충실하자', '인내는 쓰고\n열매는 달다', '네 성적에 잠이 오냐?', '끝까지 간다! 수능 대박'];
+export const GH08 = [
+  // 1학년 (0~11)
+  '꿈은 이루어진다', '엄마가 보고 있다', '인사 잘하는 우리 반', '서로 돕고 아끼자', '우리 반 최고!', '웃으면 복이 와요',
+  '첫 마음 그대로', '정직하게 살자', '친구는 평생 간다', '작은 일에도 최선을', '오늘도 지각 없이', '책 속에 길이 있다',
+  // 2학년 (12~23)
+  '대학 가서 미팅하자', '노력은 배신하지 않는다', '공부해서 남 주자', '하면 된다', '오늘 흘린 땀은\n내일의 웃음', '일단 앉아라',
+  '선생님 말씀 잘 듣자', '졸지 말자 (제발)', '천천히, 그러나 꾸준히', '할 수 있다 할 수 있다', '우리는 하나', '피할 수 없으면 즐겨라',
+  // 3학년 (24~35)
+  '오늘 걷지 않으면\n내일 뛰어야 한다', '지금 이 순간에 충실하자', '인내는 쓰고\n열매는 달다', '네 성적에 잠이 오냐?', '끝까지 간다! 수능 대박', '포기란 배추 셀 때나',
+  '지금 흘린 침은\n내일 흘릴 눈물', '대학이 신랑감을 바꾼다', '1점이 운명을 바꾼다', '삼당사락은 없다', '마지막까지 펜을 놓지 마라', '11월 13일, 웃으며 만나자',
+  // 그 밖의 교실 (36~)
+  '깨끗한 교실 맑은 마음', '함께 가면 길이 된다', '시작이 반이다', '배워서 남 주자', '늘 처음처럼', '느려도 멈추지 말자', '말보다 실천', '쉬는 시간엔 쉬자'];
+export const GH_USED_MAP = new Map(); const GH_POOL = [[0, 12], [12, 24], [24, 36], [36, GH08.length]], GH_USED = GH_USED_MAP;
+const ghIndex = (key, grade) => { if (GH_USED.has(key)) return GH_USED.get(key); const taken = new Set(GH_USED.values()), pools = [GH_POOL[grade >= 1 && grade <= 3 ? grade - 1 : 3], ...GH_POOL];
+  for (const [a, b] of pools) for (let i = a; i < b; i++) if (!taken.has(i)) { GH_USED.set(key, i); return i; }
+  const i = GH_USED.size % GH08.length; GH_USED.set(key, i); return i; };   // 교실마다 다른 급훈 (학년 풀에서 먼저 · 다 쓰면 다른 풀)
 // 8차 흔적 아틀라스: 종류 k 의 변형 수 · 첫 칸 (분필 4 · 의자 띠 11 은 1개, 나머지 3개 = 35칸 / 6×6)
 const TRC_N = [3, 3, 3, 3, 1, 3, 3, 3, 3, 3, 3, 1, 3], TRC_SLOT = TRC_N.map((n, k) => TRC_N.slice(0, k).reduce((a, b) => a + b, 0));
 const canvasPlane = (w, h, cw, ch, draw, key, transparent = false) => { let t = key && decorTex.get(key);
@@ -873,8 +886,8 @@ export function buildMainBuilding(opt = {}) {
     frame(.6, .4, y0 + 2.68, zc, M('flagFrame', () => new THREE.MeshStandardMaterial({ map: flagTex, roughness: .7 })));
     frame(1.3, .34, y0 + 2.68, zc + 1.35, canvasPlane(1.3, .34, 520, 136, (g, w, h) => { g.fillStyle = '#f4f0e2'; g.fillRect(0, 0, w, h); g.fillStyle = '#7a1a1a'; g.font = 'bold 30px serif'; g.textAlign = 'center'; g.fillText('교  훈', w / 2, 44); g.fillStyle = '#1a1a1a'; g.font = 'bold 40px serif'; g.fillText(MOTTO08, w / 2, 104); }, 'motto').material);
     // 칠판 위 오른쪽: 급훈 액자 — 반마다 다른 문구 (학년 분위기: 1학년 다짐 · 2학년 반 농담 · 3학년 수능), 전교 급훈 한 장 아틀라스(1024², 2×8 칸)를 UV 로 잘라 병합 (재질 1 · 드로콜 1)
-    { const gi = CI && classInfo(name) ? (CI.grade - 1) * 5 + ((CI.cls - 1) % 5) : hsh % GH08.length, A = 1024, cx = gi % 2, cy = gi >> 1;
-      if (!mat.ghAtlas) mat.ghAtlas = mats.ghAtlas = (() => { const c = document.createElement('canvas'); c.width = c.height = A; const g = c.getContext('2d'), BR = '"Nanum Brush Script", "Nanum Myeongjo", "Gungsuh", "궁서", "Batang", serif';
+    { const gi = ghIndex((root.name || '') + '|' + name + '|' + y0.toFixed(1) + '|' + x1.toFixed(1), CI && classInfo(name) ? CI.grade : 0), A = 1024, AH = Math.ceil(GH08.length / 2) * 128, cx = gi % 2, cy = gi >> 1;
+      if (!mat.ghAtlas) mat.ghAtlas = mats.ghAtlas = (() => { const c = document.createElement('canvas'); c.width = A; c.height = AH; const g = c.getContext('2d'), BR = '"Nanum Brush Script", "Nanum Myeongjo", "Gungsuh", "궁서", "Batang", serif';
         GH08.forEach((t, i) => { const x = (i % 2) * 512, y = (i >> 1) * 128; g.fillStyle = ['#f6f2e6', '#f3eedc', '#f7f4ea'][i % 3]; g.fillRect(x, y, 512, 128); g.strokeStyle = 'rgba(120,90,50,.35)'; g.lineWidth = 3; g.strokeRect(x + 6, y + 6, 500, 116);
           g.fillStyle = '#9a1c1c'; g.font = `bold 30px ${BR}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('급', x + 40, y + 44); g.fillText('훈', x + 40, y + 84);
           g.strokeStyle = 'rgba(154,28,28,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x + 70, y + 20); g.lineTo(x + 70, y + 108); g.stroke();
@@ -882,7 +895,7 @@ export function buildMainBuilding(opt = {}) {
           L.forEach((l, k) => g.fillText(l, x + 290, y + 64 + (k - (L.length - 1) / 2) * (fs + 8), 410)); });
         const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .85, polygonOffset: true, polygonOffsetFactor: -2 }); })();
       const fr = new THREE.Mesh(new THREE.BoxGeometry(.03, .4, 1.36), M('frameWood', () => new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .6 }))); fr.position.set(x1 + .03, y0 + 2.68, zc - 1.35); root.add(fr);
-      const q = new THREE.PlaneGeometry(1.3, .325), uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (cx * 512 + uv.getX(i) * 512) / A, 1 - (cy * 128 + (1 - uv.getY(i)) * 128) / A);
+      const q = new THREE.PlaneGeometry(1.3, .325), uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (cx * 512 + uv.getX(i) * 512) / A, 1 - (cy * 128 + (1 - uv.getY(i)) * 128) / AH);
       q.rotateY(Math.PI / 2); q.translate(x1 + .047, y0 + 2.68, zc - 1.35); G('ghAtlas', q);  }
   }
   function classroom(r, f, y0, type = 'class', name = '') {

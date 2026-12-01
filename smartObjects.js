@@ -162,7 +162,7 @@ export function minaLine(m, seedKey, lg = 'ko') { const mood = minaMood(m); if (
 // ═════════════════════════════ 브라우저 쪽 ═════════════════════════════
 // 방 종류 → 둘 사물 (kind, 벽걸이 여부). 교실 · 방송실은 이미 촘촘해서 건너뛴다.
 const ROOM_PLAN = {
-  staff: ['pc', 'cabinet', 'phone', 'plant'], nurse: ['radio', 'cabinet'], counsel: ['fan', 'shelf', 'plant'], principal: ['blinds', 'phone', 'trophy'], meeting: ['board', 'plant', 'clock'],
+  staff: ['pc', 'cabinet', 'phone', 'plant'], nurse: ['radio', 'cabinet'], counsel: ['fan', 'shelf', 'plant'], principal: [], meeting: ['board', 'plant', 'clock'],
   library: ['pc', 'book', 'shelf'], career: ['cabinet', 'book'], study: ['board', 'clock'], council: ['cabinet', 'radio', 'intercom'], storage: ['shelf'], computer: ['pc', 'pc'],
   avroom: ['tv'], archive: ['cabinet', 'book'], teacher: ['tv', 'fan', 'clock'], club: ['book', 'cabinet'], music: ['piano', 'metronome'], art: ['plant', 'cabinet'], tech: ['cabinet', 'radio'],
   home: ['radio', 'plant'], science: ['microscope', 'cabinet'], prep: ['cabinet'], english: ['tv'], math: ['board'], dance: ['clock', 'fan'], band: ['radio'], history: ['book', 'trophy'], lounge: ['vending', 'fountain', 'tv'],

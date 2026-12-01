@@ -326,7 +326,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     for (const ff of [f, f + 1, f - 1, f + 2, f - 2]) for (const r of roomsOf(b, ff).sort((p, q) => Math.abs(p.x - rx) - Math.abs(q.x - rx))) { const s1 = spotIn(b, r, ff, true); if (s1) return s1; }
     return spotIn(b, room || roomsOf(b, f)[0], f); };
   // 이름(라벨)으로 알맞은 방 종류 — 예전 x 비율만 보고 고르면 '교장 책상 서랍'이 2학년 교실, '피아노'가 3학년 교실로 가던 것
-  const LABEL_ROOM = [[/교장/, 'principal'], [/카드함|대출|서가|도서/, 'library'], [/피아노|악보|음악/, 'music'], [/이젤|그림|미술|물감/, 'art'], [/약품|시약|실험/, 'science'],
+  const LABEL_ROOM = [[/수학 노트/, 'class'], [/교장/, 'principal'], [/카드함|대출|서가|도서/, 'library'], [/피아노|악보|음악/, 'music'], [/이젤|그림|미술|물감/, 'art'], [/약품|시약|실험/, 'science'],
     [/보건|구급|양호/, 'nurse'], [/복사|수화기|전화|단말기|교무|출석부/, 'staff'], [/투표함|상담/, 'counsel'], [/청소도구/, 'storage'], [/가정|조리|재봉/, 'home'], [/컴퓨터|모니터 켜기/, 'computer']];
   const roomForLabel = label => { const m = LABEL_ROOM.find(([re]) => re.test(label || '')); return m ? m[1] : null; };
   const pickRoom = (oldF, oldX, prefer) => {
@@ -1104,6 +1104,21 @@ export function installRebuild({ THREE, scene, floors, world }) {
         const w = (a.bb.max.x - a.bb.min.x + b.bb.max.x - b.bb.min.x) / 2 + .03, ca = a.bb.getCenter(new THREE.Vector3()), cb = b.bb.getCenter(new THREE.Vector3()), dx = (cb.x >= ca.x ? 1 : -1) * w - (cb.x - ca.x);
         for (const o of b.os) { if (o.parent !== group) group.attach(o); o.position.x += dx; } b.p.x += dx; b.bb.translate(new THREE.Vector3(dx, 0, 0)); up++; } }
     return { re, up };
+  };
+  // 8차 교장실 정리: 옛 교장실에서 옮겨 온 이야기 소품을 mainBuilding 이 정해 둔 자리(principalSpot)에 — 무작위 빈자리 대신
+  //   비밀 녹취기 → 창가 하부장 위 · 교장 책상 서랍(머리 퀘스트) → 책상 위 의자 쪽 · 옛 교실 의자 '앉기' 지점(의자 모형 없이 바닥에 흩어져 있던 것) → 치운다
+  R.principalTidy = W => {
+    const r = (MAIN.props || []).find(q => q.kind === 'room' && q.type === 'principal'); if (!r) return 0;
+    const h = r.floor * FH, sp = k => (MAIN.props || []).find(q => q.kind === 'principalSpot' && q.k === k), V = new THREE.Vector3(), T = new THREE.Box3(); let n = 0;
+    const inRoom = p => { if (p.x == null || p.rbY == null || Math.abs(p.rbY - h) > .5) return false; const [lx, lz] = MAIN.toLocal(p.x, p.z); return lx > r.x1 - .1 && lx < r.x2 + .1 && lz > r.z1 - .1 && lz < r.z2 + .1; };
+    const put = (p, s) => { const [wx, wz] = MAIN.toWorld(s.x, s.z), os = objsOf(p), bb = new THREE.Box3(); os.forEach(o => { T.setFromObject(o); if (!T.isEmpty()) bb.union(T); });
+      if (!bb.isEmpty()) { const c = bb.getCenter(V), dx = wx - c.x, dz = wz - c.z, dy = s.y + .004 - bb.min.y; for (const o of os) { if (o.parent !== group) group.attach(o); o.position.x += dx; o.position.y += dy; o.position.z += dz; } }
+      p.floor = 0; p.rbY = h; p.x = wx; p.z = wz; p.y = s.y - h + .1; if (p.px != null) { p.px = wx; p.pz = wz; } p._pt = true; n++; };
+    for (const p of W.props) { if (p._pt || !inRoom(p)) continue;
+      if (p.kind === 'robj' && p.k === 'principal_recorder' && sp('recorder')) put(p, sp('recorder'));
+      else if (p.kind === 'sq' && /교장 책상 서랍/.test(p.label || '') && sp('drawer')) put(p, sp('drawer'));
+      else if (p.kind === 'fz' && p.chair) { p._pt = p._drop = true; p.floor = 1; p.rbY = undefined; n++; } }   // 감춘 옛 층으로 (park)
+    return n;
   };
   // 보건실 책상 의자 자리 (mainBuilding 'nurse': 책상 x1+2 · z2-1.2, 의자 z2-0.6)
   // 앉을 자리 등록부 (decorKit — window.__seats · RBG.seats): 본관 · 별관 의자 · 소파 · 스툴 (건물 로컬 → 월드, 층은 0 = 땅 위 절대 높이)

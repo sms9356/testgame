@@ -4194,11 +4194,12 @@ function case5Place() {
     if (!r) continue;
     // 방송실 녹음기 거치대: 방 한가운데(통로)가 아니라 스튜디오 복도 쪽 벽 — 마스터 테이프장과 소품장 사이
     let spot = p.k === 'recorder' ? [r.cx - r.hw + 15.0, r.cz - r.hd + .5] : null;
-    if (spot && RBG.blocked(spot[0], spot[1] + .1, r.y + .5, .15)) spot = null;
+    let ry = 0; if (p.k === 'psafe') { const ps = (RBG.MAIN.props || []).find(q => q.kind === 'principalSpot' && q.k === 'psafe'); if (ps) { spot = RBG.MAIN.toWorld(ps.x, ps.z); ry = ps.ry || 0; } }   // 8차: 교장실 금고는 mainBuilding 이 정해 둔 서쪽 벽 자리 (예전: 방 한가운데 빈 바닥)
+    if (spot && p.k === 'recorder' && RBG.blocked(spot[0], spot[1] + .1, r.y + .5, .15)) spot = null;
     for (let rr = .5; rr < 4 && !spot; rr += .35) for (let a = 0; a < 16 && !spot; a++) { const x = r.cx + Math.cos(a * .39) * rr, z = r.cz + Math.sin(a * .39) * rr * .7;
       if (Math.abs(x - r.cx) > r.hw - .6 || Math.abs(z - r.cz) > r.hd - .6) continue; if (!RBG.blocked(x, z, r.y, .5) && !RBG.blocked(x, z, r.y, .9)) { spot = [x, z]; break; } }
     if (!spot) continue;
-    p._c5 = p._rb = true; scene.attach(p.mesh); p.mesh.position.set(spot[0], r.y, spot[1]); p.mesh.rotation.set(0, 0, 0);
+    p._c5 = p._rb = true; scene.attach(p.mesh); p.mesh.position.set(spot[0], r.y, spot[1]); p.mesh.rotation.set(0, ry, 0);
     p.floor = 0; p.rbY = r.y; p.x = spot[0]; p.z = spot[1]; }
 }
 function setupCase5() {
@@ -9675,7 +9676,7 @@ if (RBG) setTimeout(() => { try { const n = installInteractionsPlus({ THREE, sce
 if (RBG) setTimeout(() => { try { const n = SMART.install({ THREE, scene, world, RBG, sfx, P, CLUES, say, hintSugg: () => hintDirector.boardSuggestions(objective().ch), showNote, openUI, closeUI, clues: () => clues, power: () => power, clockText, playTime: () => playTime, getState: () => state, lang: curLang, where: () => { try { return whereText(); } catch (e) { return ''; } } }); if (n) console.info('[스마트 사물]', n); } catch (e) { console.warn('[smart]', e); } }, 5200);
   // 2단계: 예전 건물의 열쇠 · 쪽지 · 조사 지점을 새 방으로 (나중에 생기는 조사 지점도 몇 번 더 옮긴다)
   const sz4 = floors[4] && floors[4].stairZone, b1 = sz4 ? sz4.spawn : { x: ((floors[4] && floors[4].stairCx) || 0) + .8, z: -5.2 };
-  const rel = () => { const r = RBG.relocate({ world, floors, stairSpawnB1: b1 }); if (r.moved || r.dropped) console.info('[rebuild] 옮김', r); const f = RBG.fixRoomRefs(world); if (f.moved || f.relabeled || f.dup) console.info('[rebuild] 방 이름 맞춤', f); const g2 = RBG.relinkGeneric(world); if (g2.n || g2.drop) console.info('[rebuild] 공용 조사 지점 다시 잇기', g2); const s3 = RBG.settleMoved(world); if (s3.n) console.info('[rebuild] 허공 물건 내려놓기', s3); nurseChairFix(); const fv = RBG.fixVisible(world); if (fv.re || fv.up) console.info('[rebuild] 안 보이던 · 묻힌 물건 바로잡기', fv); };
+  const rel = () => { const r = RBG.relocate({ world, floors, stairSpawnB1: b1 }); if (r.moved || r.dropped) console.info('[rebuild] 옮김', r); const f = RBG.fixRoomRefs(world); if (f.moved || f.relabeled || f.dup) console.info('[rebuild] 방 이름 맞춤', f); const g2 = RBG.relinkGeneric(world); if (g2.n || g2.drop) console.info('[rebuild] 공용 조사 지점 다시 잇기', g2); const s3 = RBG.settleMoved(world); if (s3.n) console.info('[rebuild] 허공 물건 내려놓기', s3); nurseChairFix(); const fv = RBG.fixVisible(world); if (fv.re || fv.up) console.info('[rebuild] 안 보이던 · 묻힌 물건 바로잡기', fv); const pt = RBG.principalTidy && RBG.principalTidy(world); if (pt) console.info('[rebuild] 교장실 정리', pt); };
   RBG.adoptPassage(world.OUT, PASS_DOOR); if (RBG.gate) RBG.gate.closed = () => ipP.state.fireDoorClosed;   // 구름다리 방화문 연출 → 새 연결 통로
   // 새 본관 · 별관 엘리베이터: 문 여닫는 소리 · 안내 음성 (예전 건물 엘리베이터와 같은 녹음) — 칸 안이나 승강장 근처일 때만
   { const Q = []; let busy = false; const AV = new Set(['open', 'close', 'up', 'down', 'floor_1', 'floor_2', 'floor_3']);

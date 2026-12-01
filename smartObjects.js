@@ -6,7 +6,7 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=469';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=470';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -162,7 +162,7 @@ export function minaLine(m, seedKey, lg = 'ko') { const mood = minaMood(m); if (
 // ═════════════════════════════ 브라우저 쪽 ═════════════════════════════
 // 방 종류 → 둘 사물 (kind, 벽걸이 여부). 교실 · 방송실은 이미 촘촘해서 건너뛴다.
 const ROOM_PLAN = {
-  staff: ['pc', 'cabinet', 'phone', 'plant'], nurse: ['radio', 'cabinet'], counsel: ['fan', 'shelf', 'plant'], principal: ['blinds', 'phone', 'trophy'], meeting: ['board', 'plant', 'clock'],
+  staff: ['pc', 'cabinet', 'phone', 'plant'], nurse: ['radio', 'cabinet'], counsel: ['fan', 'shelf', 'plant'], principal: [], meeting: ['board', 'plant', 'clock'],
   library: ['pc', 'book', 'shelf'], career: ['cabinet', 'book'], study: ['board', 'clock'], council: ['cabinet', 'radio', 'intercom'], storage: ['shelf'], computer: ['pc', 'pc'],
   avroom: ['tv'], archive: ['cabinet', 'book'], teacher: ['tv', 'fan', 'clock'], club: ['book', 'cabinet'], music: ['piano', 'metronome'], art: ['plant', 'cabinet'], tech: ['cabinet', 'radio'],
   home: ['radio', 'plant'], science: ['microscope', 'cabinet'], prep: ['cabinet'], english: ['tv'], math: ['board'], dance: ['clock', 'fan'], band: ['radio'], history: ['book', 'trophy'], lounge: ['vending', 'fountain', 'tv'],

@@ -5,8 +5,8 @@
 //   그림은 한 장의 아틀라스로 묶고, 액자 · 유리 · 그림은 재질별로 하나의 메시로 합친다 (드로콜 ~6).
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { ZONES as FZ } from '../facilityRebuild.js?v=469';
-import { idleTimeout } from '../idleTasks.js?v=469';
+import { ZONES as FZ } from '../facilityRebuild.js?v=470';
+import { idleTimeout } from '../idleTasks.js?v=470';
 
 // 분류별 크기(긴 변 m) · 액자 (테 폭, 두께, 재질, 유리, 매트)
 const KIND = {
@@ -27,7 +27,7 @@ const HEIGHT = { oil: 1.68, portrait: 1.78, photo: 1.62, callig: 1.95, scroll: 1
 
 // 방 종류 → 걸 그림 (순서대로, 자리가 나는 만큼)
 const ROOM_ART = {
-  principal: ['callig_motto', 'photo_aerial_campus', 'portrait_p6', 'portrait_p7', 'portrait_p8', 'portrait_p9', 'portrait_p10', 'portrait_p11', 'emblem_seorin'],
+  principal: ['portrait_p6', 'portrait_p7', 'portrait_p8', 'portrait_p9', 'portrait_p10', 'portrait_p11', 'emblem_seorin'],
   staff: ['oil_sea_dusk', 'cert_school_2005', 'cert_science_2007', 'photo_grad_2007', 'callig_school_song', 'photo_classroom_2006'],
   hall: ['emblem_seorin', 'photo_aerial_campus', 'callig_school_song', 'callig_motto', 'oil_hanok_village', 'cert_school_2005'],
   library: ['photo_library_2008', 'callig_scroll', 'oil_hanok_village2', 'poster_book'],

@@ -2,12 +2,12 @@
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=471';
+import { ENGINE } from './engine.js?v=472';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
   const { uniform, pass, vec2, vec3, vec4, float, Fn, uv, sin, cos, fract, floor, dot, length, smoothstep, mix, clamp, max, mod, pow, abs, step, screenCoordinate,
-    positionLocal, normalView, positionViewDirection, instancedBufferAttribute, mx_noise_float, luminance } = T;
+    positionLocal, normalView, positionViewDirection, instancedBufferAttribute, mx_noise_float, luminance, select, uint, floatBitsToUint } = T;
   const { bloom } = await import('./vendor/addons/tsl/display/BloomNode.js');
   const size = new THREE.Vector2(); renderer.getSize(size);
   let mode = 'high';
@@ -17,7 +17,11 @@ export async function createFXWebGPU(renderer, scene, camera) {
   const U = { uTime: uniform(0), uFear: uniform(0), uGlitch: uniform(0), uGrain: uniform(.016), uFlash: uniform(0), uHurt: uniform(0), uRain: uniform(0), uRes: uniform(new THREE.Vector2(1, 1)), uBloom: uniform(1) };
   const final = { uniforms: U };
   const scenePass = pass(scene, camera), sceneTex = scenePass.getTextureNode('output');
-  const safe = clamp(sceneTex, 0, 24);   // 반정밀도 버퍼의 Inf 가 블룸으로 번지는 것 방지
+  // 반정밀도 버퍼의 NaN · Inf 제거 (WebGL 경로 SafeShader 와 같은 일): clamp 만으로는 NaN 이 그대로 남는다 (WGSL 은 NaN 비교 · clamp 결과가 정해져 있지 않음)
+  //   → 손전등 반사 등에서 생긴 NaN 픽셀 하나가 블룸 밉 단계마다 커져 천장 · 벽에 검은 사각 판(큰 것 · 작은 것 · 가는 조각)으로 번졌다
+  //   세 채널 합의 지수 비트가 모두 1 이면 NaN/Inf → 검정 (비트 검사는 컴파일러가 지우지 못한다)
+  const clean = c => select(floatBitsToUint(c.r.add(c.g).add(c.b)).bitAnd(uint(0x7f800000)).equal(uint(0x7f800000)), vec3(0), clamp(c, 0, 24));
+  const safe = vec4(clean(sceneTex.rgb), 1);
   const bloomPass = bloom(safe, .55, .45, .82);
   const h = p => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453));
   const grade = Fn(() => {
@@ -28,7 +32,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
     const c = st.sub(.5), d = length(c);
     st.addAssign(c.mul(d).mul(d).mul(U.uFear.mul(.045).add(.008)));   // 렌즈 왜곡
     const ca = U.uFear.mul(.004).add(.0003).add(U.uGlitch.mul(.012));   // 색수차
-    const col = vec3(sceneTex.sample(st.add(c.mul(ca))).r, sceneTex.sample(st).g, sceneTex.sample(st.sub(c.mul(ca))).b).add(bloomPass.rgb.mul(U.uBloom)).toVar();
+    const col = clean(vec3(sceneTex.sample(st.add(c.mul(ca))).r, sceneTex.sample(st).g, sceneTex.sample(st.sub(c.mul(ca))).b)).add(bloomPass.rgb.mul(U.uBloom)).toVar();
     const l = luminance(col);
     col.assign(mix(col, vec3(l), U.uFear.mul(.25).add(.18)));
     col.mulAssign(mix(vec3(.86, .98, 1.08), vec3(1.07, 1.0, .9), smoothstep(.02, .5, l)));

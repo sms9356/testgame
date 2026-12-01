@@ -4,8 +4,9 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=471';
-import { whenIdle } from './idleTasks.js?v=471';
+import { perfMark } from './perfProfiler.js?v=472';
+import { whenIdle } from './idleTasks.js?v=472';
+import { dropTransmission } from './rebuild/modelRetex.js?v=472';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -13,8 +14,12 @@ export function installPerf(ctx) {
   const { THREE, scene } = ctx;
   const rig = new THREE.Group(); rig.name = 'perfLightPool'; rig.userData.dynamic = true; scene.add(rig);
   const pool = Array.from({ length: POOL }, () => { const l = new THREE.PointLight(0xffffff, 0, 10, 2); l.userData.perfPool = true; rig.add(l); return l; });
-  C = { ...ctx, pool, src: [], units: [], ims: [], seen: new WeakSet(), seenIm: new WeakSet(), R: 18, avg: 33, t: 0, rebuildT: 0, v: new THREE.Vector3(), b: new THREE.Box3(), s: new THREE.Sphere(), indoors: false };
+  C = { ...ctx, pool, src: [], units: [], ims: [], big: [], seen: new WeakSet(), seenIm: new WeakSet(), seenBig: new WeakSet(), unitMesh: new WeakSet(), adopt: [], R: 18, avg: 33, t: 0, rebuildT: 0, v: new THREE.Vector3(), b: new THREE.Box3(), s: new THREE.Sphere(), indoors: false };
   rebuild();
+  // 늦게 불러오는 실사 소품 인스턴스(rebuild/models.js 의 RBM_*): 예전엔 다음 rebuild(3 · 8 · 15 · 30 · 60 · 120 · 240초, 그것도 멈춰 섰을 때)까지
+  //   컬링에 안 들어가 책상 · 의자 · 선풍기 · 소화기 수천 개(측정: 정문에서 940만 삼각형 · 3,850 드로콜)를 통째로 그렸다 → 만들어지는 즉시 등록
+  if (typeof window !== 'undefined') { window.__perfInfo = perfInfo; window.__perfCullNow = () => { if (!C) return; adoptStep(); C.fullBig = true; try { cullStep(); } finally { C.fullBig = false; } }; }   // 측정 · 점검용: 지금 카메라로 컬링을 한 번에 끝낸다
+  if (typeof window !== 'undefined') window.__perfAdopt = im => { if (C && im && im.isInstancedMesh) C.adopt.push(im); };
   return C;
 }
 
@@ -33,6 +38,56 @@ function rebuild() {
   const roots = [...floors.filter(f => f && f.interior).map(f => [f.interior, 'in']), [world.OUT, 'out'],
     ...scene.children.filter(c => /^(REBUILD|FAC_)/.test(c.name)).map(c => [c, 'in'])];   // 재건축 본관 · 별관 · 신축 시설은 씬에 바로 붙어 거리 컬링에서 빠져 있었다
   for (const [root, kind] of roots) visit(root, kind, 0);
+  scanBig();
+}
+// 안개 컬링: 안개가 97% 넘게 덮는 거리(FogExp2: d = 1.87 / 밀도, 최소 40m)보다 먼 메시 · 스프라이트는 그리지 않는다.
+//   측정: 본관 복도에서 드로콜 1,150개 중 620개가 20m 밖(다른 건물 · 야외 덩어리) · 지하에서도 수영장 · 체육관 · 동네를 그렸다.
+//   위 units(작은 소품 묶음) · 인스턴스 컬링 · staticDistanceLOD(구운 작은 메시)가 맡는 것은 빼서 서로 레이어를 다투지 않게.
+//   안개를 안 받는 재질(하늘 · 발광)은 제외. 움직일 수 있는 것(userData.dynamic 아래)은 매번 현재 행렬로 경계구를 다시 잰다.
+function scanBig() {
+  const { scene } = C, bb = C.b;
+  scene.traverse(o => {
+    if (!(o.isMesh || o.isSprite) || C.seenBig.has(o)) return; C.seenBig.add(o);
+    if (o.isMesh && [].concat(o.material).some(m => m && m.transmission > 0)) C.transDropped = (C.transDropped || 0) + dropTransmission(o);   // 다른 경로로 들어온 투과 재질도 (장면 두 번 그리기 방지)
+    if (o.isSkinnedMesh || C.seenIm.has(o) || C.unitMesh.has(o) || o.layers.mask !== 1 || !o.geometry) return;   // 레이어 0 만 (카메라 단서 · 영적 레이어 등은 건드리지 않는다)
+    let dyn = false; for (let a = o; a; a = a.parent) { if (a.userData.noCull || a.userData.perfPool || a.isCamera) return; if (a.userData.dynamic) dyn = true; }
+    const ms = Array.isArray(o.material) ? o.material : [o.material]; if (!ms.every(m => m && m.fog === true)) return;
+    const g = o.geometry;
+    if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); if (!o.boundingBox) o.computeBoundingBox(); }
+    else { if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); }
+    if (o.userData.baked && !dyn && !o.isInstancedMesh) { o.updateWorldMatrix(true, false); bb.copy(g.boundingBox).applyMatrix4(o.matrixWorld); if (!bb.isEmpty() && Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z) < 12) return; }   // staticDistanceLOD 몫
+    const s0 = o.isInstancedMesh ? o.boundingSphere : g.boundingSphere; if (!(s0.radius >= 0)) return;
+    const e = { m: o, dyn, s0, c: new C.THREE.Vector3(), r: 0, far: false }; sphereOf(e); C.big.push(e);
+  });
+}
+function sphereOf(e, upd = true) { const m = e.m; if (upd) m.updateWorldMatrix(true, false); e.c.copy(e.s0.center).applyMatrix4(m.matrixWorld); e.r = e.s0.radius * m.matrixWorld.getMaxScaleOnAxis(); }
+function bigStep(p, from, to) {
+  const fog = C.scene.fog, cut = fog && fog.density > 0 ? Math.max(40, 1.87 / fog.density) : Infinity, B = C.big;
+  for (let i = from; i < to && i < B.length; i++) {
+    const e = B[i];
+    sphereOf(e, false);   // 정적이라 여긴 것도 나중에 다른 패치가 자리를 옮길 수 있다 → 매번 현재 행렬로
+    const far = e.c.distanceTo(p) - e.r > cut;
+    if (far === e.far) continue; e.far = far;
+    if (far) { e.m.layers.disable(0); e.m.layers.enable(HIDE); } else e.m.layers.enable(0);
+  }
+}
+// 평소: 프레임마다 350개씩 돌아가며 (4천 개를 한 번에 돌리면 0.5~수 ms 덩어리 — 이것도 끊김이 된다). 순간이동 뒤 한 바퀴는 11프레임 남짓
+const BIG_SLICE = 350;
+function bigTick() {
+  const n = C.big.length; if (!n) return;
+  if (C.bigI >= n) C.bigI = 0;
+  const p = C.camera.getWorldPosition(C.v), a = C.bigI | 0; bigStep(p, a, a + BIG_SLICE); C.bigI = a + BIG_SLICE;
+}
+function adoptStep() {
+  if (!C.adopt.length) return;
+  const list = C.adopt.splice(0);
+  for (const im of list) {
+    if (C.seenIm.has(im) || !im.parent || im.count < 1 || im.count > 600) continue;
+    let kind = null; for (let a = im; a; a = a.parent) { if (a === C.world.OUT) { kind = 'out'; break; } if (a.parent === C.scene) { kind = /^(REBUILD|FAC_)/.test(a.name) || C.floors.some(f => f && f.interior === a) ? 'in' : null; break; } }
+    if (kind !== 'in') continue;
+    im.updateWorldMatrix(true, false); addIm(im, kind);
+    const bi = C.big.findIndex(e => e.m === im); if (bi >= 0) { const e = C.big[bi]; if (e.far) im.layers.enable(0); C.big.splice(bi, 1); }
+  }
 }
 function visit(o, kind, depth) {
   for (const c of o.children) {
@@ -41,7 +96,7 @@ function visit(o, kind, depth) {
     if (C.seen.has(c)) { if (c.userData.perfSplit) visit(c, kind, depth + 1); continue; }
     C.b.setFromObject(c); if (C.b.isEmpty()) continue; if (kind === 'out' && C.b.max.y <= 0.38 && (C.b.max.y - C.b.min.y) < 0.55) continue; C.b.getBoundingSphere(C.s);
     let hasIm = false; if (C.s.radius < 5) c.traverse(m => { if (m.isInstancedMesh && m.count >= 1) hasIm = true; });
-    if (C.s.radius < 5 && !hasIm) { const ms = []; c.traverse(m => { if (m.isMesh && !m.isInstancedMesh) ms.push(m); }); C.units.push({ c: C.s.center.clone(), r: C.s.radius, ms, kind, far: false }); C.seen.add(c); }
+    if (C.s.radius < 5 && !hasIm) { const ms = []; c.traverse(m => { if (m.isMesh && !m.isInstancedMesh) ms.push(m); }); C.units.push({ c: C.s.center.clone(), r: C.s.radius, ms, kind, far: false }); C.seen.add(c); for (const m of ms) C.unitMesh.add(m); }
     else if (depth < 6) { c.userData.perfSplit = true; C.seen.add(c); visit(c, kind, depth + 1); }
   }
 }
@@ -49,7 +104,11 @@ function addIm(im, kind) {
   C.seenIm.add(im);
   if (!im.geometry.boundingSphere) im.geometry.computeBoundingSphere();
   const n = im.count;
-  C.ims.push({ im, kind, n, src: im.instanceMatrix.array.slice(0, n * 16), col: im.instanceColor ? im.instanceColor.array.slice(0, n * 3) : null, r: im.geometry.boundingSphere.radius, k: n });
+  // 작지만 삼각형이 많은 실사 소품(소화기 4만 · 천장 선풍기 5만 · 벽시계 · CCTV · 화분): 16m 밖은 몇 픽셀이라 그리지 않는다
+  //   모델 하나(같은 이름 · 같은 부모의 부품 InstancedMesh 전부)의 삼각형 합으로 판단 — 부품마다 따로 정하면 일부 부품만 사라진다
+  let tri = 0, rr = 0; const gs = new Set(); for (const c of (im.parent ? im.parent.children : [im])) if (c.isInstancedMesh && c.name === im.name && !gs.has(c.geometry)) { gs.add(c.geometry); const cg = c.geometry; if (!cg.boundingSphere) cg.computeBoundingSphere(); tri += (cg.index ? cg.index.count : cg.attributes.position.count) / 3; rr = Math.max(rr, cg.boundingSphere.radius); }
+  const heavy = im.name.startsWith('RBM_') && tri > 6000 && rr < 1.2 ? 16 : 0;
+  C.ims.push({ im, kind, n, src: im.instanceMatrix.array.slice(0, n * 16), col: im.instanceColor ? im.instanceColor.array.slice(0, n * 3) : null, r: im.geometry.boundingSphere.radius, k: n, heavy });
 }
 
 function cullStep() {
@@ -60,8 +119,9 @@ function cullStep() {
     if (far === u.far) continue; u.far = far;
     for (const m of u.ms) { if (far) { m.layers.disable(0); m.layers.enable(HIDE); } else m.layers.enable(0); }
   }
+  if (C.fullBig) bigStep(p, 0, C.big.length);   // CCTV 등 다른 카메라: 한 번에 전부 (평소엔 perfTick 이 프레임마다 조금씩)
   for (const e of C.ims) {
-    const { im, src, col, n, r } = e, L = lim(e.kind), arr = im.instanceMatrix.array, w = im.matrixWorld.elements;
+    const { im, src, col, n, r } = e, L = e.heavy ? Math.min(e.heavy, lim(e.kind)) : lim(e.kind), arr = im.instanceMatrix.array, w = im.matrixWorld.elements;
     let k = 0, changed = false;
     for (let i = 0; i < n; i++) {
       const o = i * 16, lx = src[o + 12], ly = src[o + 13], lz = src[o + 14];
@@ -107,6 +167,8 @@ export function perfTick(dt, indoors) {
   //   씬 전체를 훑는 일(수~수십 ms)이라 걷는 도중이 아니라 멈춰 섰을 때 돌린다 (idleTasks: 계속 움직이면 최대 12초 뒤)
   if (C.rbN < RB_AT.length && C.now - C.t0 > RB_AT[C.rbN] * 1000) { C.rbN++; whenIdle(rebuildJob, 12000); }
   C.lightT = (C.lightT || 0) + dt; if (C.lightT > 6) { C.lightT = 0; whenIdle(scanJob, 5000); }   // 씬 전체 순회 — 새 조명은 드물게만 생긴다
+  adoptStep(); bigTick(); perfMark('L.bigCull');
+  if (C.adopt.length === 0 && C.adoptN !== C.ims.length) { C.adoptN = C.ims.length; C.cullAt = 0; }   // 새로 등록되면 바로 한 번 컬링
   if (!C.cullAt || C.now - C.cullAt > 250) { C.cullAt = C.now; C.t = 0;
     const t0 = performance.now();
     if (C.avg > 45) C.R = Math.max(14, C.R - 1); else if (C.avg < 24) C.R = Math.min(30, C.R + .5);
@@ -115,7 +177,7 @@ export function perfTick(dt, indoors) {
 }
 // 다른 모듈(예전 건물 정리)이 인스턴스를 걷어 낼 때: 컬링이 들고 있는 원본 행렬에도 반영해야 다시 살아나지 않는다
 export function perfInstanceSource(im) { if (!C) return null; const e = C.ims.find(x => x.im === im); return e || null; }
-export function perfInfo() { return C ? { R: C.R, avg: Math.round(C.avg), units: C.units.length, ims: C.ims.length, lights: C.src.length, cullMs: C.cullMs, rebuildMs: C.rebuildMs } : null; }
+export function perfInfo() { return C ? { R: C.R, avg: Math.round(C.avg), units: C.units.length, ims: C.ims.length, big: C.big.length, transDropped: C.transDropped || 0, bigFar: C.big.filter(e => e.far).length, lights: C.src.length, cullMs: C.cullMs, rebuildMs: C.rebuildMs } : null; }
 
 // 백그라운드 셰이더 준비: 시작 후 늦게 불러오는 모델(문 · 소품 GLB)은 로딩 때 warmUp 에 빠져, 처음 보는 순간
 // 셰이더를 만드느라 1~2초 멈췄다. 층마다 잠깐 visible 로 두고 compileAsync (병렬 컴파일 확장이 없으면 건너뜀).
@@ -145,6 +207,6 @@ export function withPerfCamera(camera, indoors, render) {
   if (!C) return render();
   const previousCamera=C.camera, previousIndoors=C.indoors;
   C.camera=camera;C.indoors=!!indoors;
-  try {lightStep();cullStep();return render();}
-  finally {C.camera=previousCamera;C.indoors=previousIndoors;lightStep();cullStep();}
+  try {C.fullBig=true;lightStep();cullStep();return render();}
+  finally {C.camera=previousCamera;C.indoors=previousIndoors;lightStep();cullStep();C.fullBig=false;}
 }

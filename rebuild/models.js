@@ -25,7 +25,7 @@ export function placeModels(parent, list, { shadows = true, floorH = 0 } = {}) {
       const im = new THREE.InstancedMesh(o.geometry, o.material, items.length), vary = VARY[name];
       items.forEach((it, i) => { q.setFromEuler(e.set(it.rx || 0, it.ry || 0, it.rz || 0)); _p.compose(v.set(it.x, it.y, it.z), q, sc.setScalar(it.s || 1)); _m.multiplyMatrices(_p, o.matrixWorld); im.setMatrixAt(i, _m);
         if (vary) { const a = hash(it.x, it.z), b = hash(it.z + 3.1, it.x - 7.7), l = 1 - vary + a * vary; _c.setRGB(l, l * (1 - (b - .5) * vary * .5), l * (1 - (b - .3) * vary)); im.setColorAt(i, _c); } });
-      im.castShadow = shadows; im.receiveShadow = true; im.name = 'RBM_' + name; im.userData.rbFloor = fl; im.computeBoundingSphere(); parent.add(im);
+      im.castShadow = shadows; im.receiveShadow = true; im.name = 'RBM_' + name; im.userData.rbFloor = fl; im.computeBoundingSphere(); parent.add(im); if (typeof window !== 'undefined' && window.__perfAdopt) window.__perfAdopt(im);   // 거리 컬링에 바로 등록 (perfStabilizer)
     });
   }).catch(e => console.warn('[rebuild model]', name, e && e.message))); }
   return Promise.all(jobs);

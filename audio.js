@@ -349,7 +349,7 @@ let bgmEl = null, bgmG = null, duckG = null, bgmOk = false, bgmWant = 0;
 function buildTrack() {
   duckG = ac.createGain(); duckG.connect(bus.music);
   try {
-    bgmEl = new Audio('music/bgm_shadow.mp3'); bgmEl.loop = true; bgmEl.preload = 'auto';
+    bgmEl = new Audio('music/bgm_shadow.mp3'); bgmEl.loop = true; bgmEl.preload = 'none';   // 재생할 때 스트리밍(Range) — 시작 화면에서 2.8MB 를 통째로 받지 않는다
     bgmEl.addEventListener('playing', () => { bgmOk = true; }); bgmEl.addEventListener('error', () => { bgmOk = false; });
     const src = ac.createMediaElementSource(bgmEl); bgmG = ac.createGain(); bgmG.gain.value = 0; src.connect(bgmG); bgmG.connect(duckG);
   } catch (e) { bgmEl = null; }

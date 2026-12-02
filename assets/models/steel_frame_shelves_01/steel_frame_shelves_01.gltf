@@ -1,90 +1,19 @@
 {
   "asset": {
-    "generator": "Khronos glTF Blender I/O v1.7.33",
+    "generator": "glTF-Transform v4.5.1",
     "version": "2.0"
   },
-  "scene": 0,
-  "scenes": [
-    {
-      "name": "Scene",
-      "nodes": [
-        0
-      ]
-    }
-  ],
-  "nodes": [
-    {
-      "mesh": 0,
-      "name": "steel_frame_shelves_01"
-    }
-  ],
-  "materials": [
-    {
-      "doubleSided": true,
-      "name": "steel_frame_shelves_01",
-      "normalTexture": {
-        "index": 0
-      },
-      "pbrMetallicRoughness": {
-        "baseColorTexture": {
-          "index": 1
-        },
-        "metallicRoughnessTexture": {
-          "index": 2
-        }
-      }
-    }
-  ],
-  "meshes": [
-    {
-      "name": "Cylinder.008",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 0,
-            "NORMAL": 1,
-            "TEXCOORD_0": 2
-          },
-          "indices": 3,
-          "material": 0
-        }
-      ]
-    }
-  ],
-  "textures": [
-    {
-      "sampler": 0,
-      "source": 0
-    },
-    {
-      "sampler": 0,
-      "source": 1
-    },
-    {
-      "sampler": 0,
-      "source": 2
-    }
-  ],
-  "images": [
-    {
-      "mimeType": "image/jpeg",
-      "name": "steel_frame_shelves_01_nor_gl",
-      "uri": "textures/steel_frame_shelves_01_nor_gl_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "steel_frame_shelves_01_diff",
-      "uri": "textures/steel_frame_shelves_01_diff_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "steel_frame_shelves_01_metal-steel_frame_shelves_01_rough",
-      "uri": "textures/steel_frame_shelves_01_arm_1k.jpg"
-    }
-  ],
   "accessors": [
     {
-      "bufferView": 0,
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 13044,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
       "componentType": 5126,
       "count": 3632,
       "max": [
@@ -97,59 +26,203 @@
         -0.010678904131054878,
         -2.510587692260742
       ],
-      "type": "VEC3"
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 1
     },
     {
-      "bufferView": 1,
+      "type": "VEC3",
+      "componentType": 5120,
+      "count": 3632,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC2",
       "componentType": 5126,
       "count": 3632,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 2,
-      "componentType": 5126,
-      "count": 3632,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 3,
-      "componentType": 5123,
-      "count": 13044,
-      "type": "SCALAR"
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 3
     }
   ],
   "bufferViews": [
     {
-      "buffer": 0,
-      "byteLength": 43584,
-      "byteOffset": 0
-    },
-    {
-      "buffer": 0,
-      "byteLength": 43584,
-      "byteOffset": 43584
-    },
-    {
-      "buffer": 0,
-      "byteLength": 29056,
-      "byteOffset": 87168
-    },
-    {
-      "buffer": 0,
+      "buffer": 1,
+      "byteOffset": 0,
       "byteLength": 26088,
-      "byteOffset": 116224
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 4668,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 13044
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 26088,
+      "byteLength": 43584,
+      "target": 34962,
+      "byteStride": 12,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 4668,
+          "byteLength": 26685,
+          "mode": "ATTRIBUTES",
+          "byteStride": 12,
+          "count": 3632
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 69672,
+      "byteLength": 14528,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 31356,
+          "byteLength": 6474,
+          "mode": "ATTRIBUTES",
+          "filter": "OCTAHEDRAL",
+          "byteStride": 4,
+          "count": 3632
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 84200,
+      "byteLength": 29056,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 37832,
+          "byteLength": 19272,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 3632
+        }
+      }
     }
   ],
   "samplers": [
     {
       "magFilter": 9729,
-      "minFilter": 9987
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "steel_frame_shelves_01_nor_gl",
+      "mimeType": "image/jpeg",
+      "uri": "textures/steel_frame_shelves_01_nor_gl_1k.jpg"
+    },
+    {
+      "name": "steel_frame_shelves_01_diff",
+      "mimeType": "image/jpeg",
+      "uri": "textures/steel_frame_shelves_01_diff_1k.jpg"
+    },
+    {
+      "name": "steel_frame_shelves_01_metal-steel_frame_shelves_01_rough",
+      "mimeType": "image/jpeg",
+      "uri": "textures/steel_frame_shelves_01_arm_1k.jpg"
     }
   ],
   "buffers": [
     {
-      "byteLength": 142312,
-      "uri": "steel_frame_shelves_01.bin"
+      "uri": "steel_frame_shelves_01.bin",
+      "byteLength": 57104
+    },
+    {
+      "byteLength": 113256,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
     }
+  ],
+  "materials": [
+    {
+      "name": "steel_frame_shelves_01",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cylinder.008",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "steel_frame_shelves_01",
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression"
   ]
 }

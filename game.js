@@ -1,5 +1,6 @@
 // 서린고 : 잊혀진 시간 : 1인칭 학교 공포 게임 (Three.js)
 import * as THREE from './vendor/three.module.js';
+import './gltfSetup.js?v=474';
 import { MeshBVH } from './vendor/addons/bvh/three-mesh-bvh.module.js';
 import { createRenderer, ENGINE } from './engine.js?v=474';
 import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=474';
@@ -2874,7 +2875,10 @@ function finishIntro() {
   }
   const epoch=storySession;
   if (!keepNoteVo) stopSpeak(); keepNoteVo = false; introText = false;
-  preload(['phone1', 'phone2', 'phone3', 'pa1', 'cam1', ...Object.keys(LINES).map(k => `l_${k}_${CK()}`)]);
+  // 시작 직후 쓰는 것만 바로 받고, 주인공 대사 90여 개(약 7MB)는 20초 뒤부터 한가할 때 6개씩 나눠 받는다(docs/TRAFFIC_2008.md) —
+  //   미리 못 받은 대사는 speak() 가 그때 받아 재생한다
+  preload(['phone1', 'phone2', 'phone3', 'pa1', 'cam1']);
+  { const rest = Object.keys(LINES).map(k => `l_${k}_${CK()}`); const step = () => { if (epoch !== storySession || !rest.length) return; preload(rest.splice(0, 6)); idleTimeout(step, 4000, 20000); }; idleTimeout(step, 20000, 30000); }
   $('intro').classList.remove('show'); $('introTitle').classList.remove('show'); introLoc(''); $('hud').classList.add('show'); $('cine').classList.remove('on');
   if (!readingSave && !SET.flashReduce) { const b = $('blink'); b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); setTimeout(() => b.classList.remove('go'), 2700); }   // 눈을 뜨듯 시작
   if (!readingSave) { P.x = 0; P.z = 77.5; P.yaw = 0; P.pitch = 0; }
@@ -9358,13 +9362,13 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
     world.props.push({ kind: 'robj', k: 'bunker_light', t: 'bunker', floor: 4, x: bx + 1.15, z: z1 - .85, y: 1.35, r: 2.0, label: '방공호 주 전등 스위치 조작하기', bkLightGroup });
     {
       const bLoader = new GLTFLoader();
-      bLoader.load('assets/models/sf/sf_bunker_props_pack.glb?v=474', gltf => {
+      bLoader.load('assets/models/sf/sf_bunker_props_pack.glb?v=4dd19bbfd9', gltf => {
         const bm = gltf.scene; bm.position.set(bx, 0, z0 + .45);
         if (window.__upgradePure3DScene) window.__upgradePure3DScene(bm); else bm.traverse(o => { o.userData.dynamic = true; });
         R.add(bm);
         if (gltf.animations && gltf.animations.length) { const mx = new THREE.AnimationMixer(bm); mx.userData = { floor: 4, x: bx, z: z0 + .45 }; gltf.animations.forEach(c => mx.clipAction(c).play()); (window.__campusAnimMixers ||= []).push(mx); }
       }, undefined, () => {});
-      bLoader.load('assets/models/sf/sf_pump_policeline_scene.glb?v=474', gltf => {
+      bLoader.load('assets/models/sf/sf_pump_policeline_scene.glb?v=83f85b1727', gltf => {
         const pm = gltf.scene; pm.position.set(32.0, 0, -3.65);
         pm.traverse(o => { o.userData.dynamic = true; if (o.isMesh) { o.castShadow = false; o.receiveShadow = true; if (o.material?.map) o.material.map.colorSpace = THREE.SRGBColorSpace; } });
         R.add(pm);

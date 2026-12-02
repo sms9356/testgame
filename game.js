@@ -405,6 +405,10 @@ function loadModels() {
 // 거울처럼 매끈한 재질은 손전등이 아주 가까울 때 반사광이 과하게 튄다 → 최소 거칠기 (화면이 까매지는 문제의 원인 중 하나)
 scene.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach(m => { if (m && m.isMeshStandardMaterial && m.roughness < .14) m.roughness = .14; }); });
 const _t2 = performance.now();
+// 반구광 NaN 방지 (v474): 법선이 NaN 인 픽셀(측정: 벽 · 바닥 · 시설 어디서나 드문드문, 거리 2~38m)에서 다른 조명은 saturate() 가 0 으로 누르지만
+//   반구광만 dot(N, dir) 을 clamp 없이 mix 에 넣어 NaN 이 남는다 → 검은 점 · 블룸에서 검은 판. 가중치가 NaN/Inf 면 0.5(하늘 · 땅 반반)로. 비트 검사라 컴파일러가 지우지 못한다.
+//   (WebGPU 는 fxWebGPU.js 에서 HemisphereLightNode 를 같은 방식으로 고친다)
+THREE.ShaderChunk.lights_pars_begin = THREE.ShaderChunk.lights_pars_begin.replace('float hemiDiffuseWeight = 0.5 * dotNL + 0.5;', 'float hemiDiffuseWeight = 0.5 * dotNL + 0.5;\n\t\tif ( ( floatBitsToUint( hemiDiffuseWeight ) & 0x7f800000u ) == 0x7f800000u ) hemiDiffuseWeight = 0.5;');
 const fx = ENGINE.webgpu ? await createFXWebGPU(renderer, scene, camera) : createFX(renderer, scene, camera);   // 엔진별 효과 (같은 API)
 // 이벤트 연출 강화: 강한 글리치에는 화면 줄무늬 흔들림, 출현 · 추격 시작에는 가장자리 붉은 맥동
 const evFx = id => { if (SET.flashReduce || id==='evPulse' || id==='evStreak') return; const el = document.getElementById(id); if (!el) return; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); };

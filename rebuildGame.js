@@ -2,16 +2,16 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=476';
-import { placeModels } from './rebuild/models.js?v=476';
-import { installArtFrames } from './rebuild/artFrames.js?v=476';
-import { carve, subdivide } from './rebuild/transplant.js?v=476';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=477';
+import { placeModels } from './rebuild/models.js?v=477';
+import { installArtFrames } from './rebuild/artFrames.js?v=477';
+import { carve, subdivide } from './rebuild/transplant.js?v=477';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=476';
-import { turfMaterial } from './campusVisuals.js?v=476';
-import { ENGINE } from './engine.js?v=476';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=476';
-import { setSeats, allSeats } from './decorKit.js?v=476';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=477';
+import { turfMaterial } from './campusVisuals.js?v=477';
+import { ENGINE } from './engine.js?v=477';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=477';
+import { setSeats, allSeats } from './decorKit.js?v=477';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -476,7 +476,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
       if (/의자에 앉기/.test(p.label)) { p.label = p.label.replace(ref.tok + ' 교실', curName).replace(ref.tok, curName); relabeled++; continue; }   // 앉는 자리는 그 방 의자에 붙어 있다: 이름만 지금 방으로
       const small = ['tape', 'clue', 'pick', 'case5', 'phone', 'note'].includes(p.kind), su = small ? surfaceIn(t.b, t.r, t.r.floor) : null, sp = su || spotIn(t.b, t.r, t.r.floor, true);   // 그 방 안에서만 (꽉 차도 다른 방으로 넘기지 않는다)
       let sp_ = sp; if (sp_ && W.props.some(q => q !== p && q.floor === 0 && Math.abs((q.rbY ?? 0) - sp_.h) < 1 && Math.hypot(q.x - sp_.x, q.z - sp_.z) < .7)) sp_ = null;   // 다른 조사 지점과 포개지는 자리는 버린다
-      const story = p.mega || p.main || p.q || /명찰|테이프|증거|열쇠|쪽지|기록부|녹음/.test(p.label);
+      const story = p.mega || p.main || p.q || p.kind === 'mspot' || /명찰|테이프|증거|열쇠|쪽지|기록부|녹음/.test(p.label);
       if (!sp_ && !story) { for (const o of objsOf(p)) o.visible = false; p._drop = true; continue; }   // 자리가 없는 옛 방 장식은 방 한가운데 겹쳐 두지 않고 걷는다
       const sp2 = sp_ || (() => {   // 방이 가구로 꽉 차도 이야기 물건끼리 한 점에 포개지지 않게: 가운데 둘레를 돌며 빈 자리
         const h = t.r.floor * FH, busy = (x, z) => W.props.some(q => q !== p && q.floor === 0 && Math.abs((q.rbY ?? 0) - h) < 1 && Math.hypot(q.x - x, q.z - z) < .7);

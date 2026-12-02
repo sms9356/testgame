@@ -7,6 +7,7 @@
 //   얼굴은 게임의 양식화된 얼굴 그대로이며 사진 크기에서는 식별되지 않는다 (실제 인물 없음).
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+import '../gltfSetup.js';
 import * as SU from '../vendor/addons/utils/SkeletonUtils.js';
 const T = THREE, BASE = new URL('..', import.meta.url).href;
 const R = s => { let a = s >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };

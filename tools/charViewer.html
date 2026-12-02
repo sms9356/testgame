@@ -8,6 +8,7 @@
 //   시간 진행: window.__step(n, dt) → n 프레임 진행 후 렌더, window.__slip = 디딤발 평균 미끄러짐 속도(m/s)
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
+import '../gltfSetup.js';
 const { createNPCVisuals } = await import(new URLSearchParams(location.search).get('lib') || '../npcVisuals.js');
 const q = new URLSearchParams(location.search), c = q.get('c') || 'mina', view = q.get('view') || 'front', mode = q.get('mode') || '';
 const W = +(q.get('w') || 720), H = +(q.get('h') || 960), r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(W, H);

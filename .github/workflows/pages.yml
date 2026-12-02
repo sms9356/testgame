@@ -22,5 +22,12 @@ jobs:
           node-version: '22'
       - name: Validate game regressions before publishing
         run: npm test
-      - name: Push main to gh-pages
-        run: git push --force origin HEAD:refs/heads/gh-pages
+      - name: Push main to gh-pages (런타임에 안 쓰는 원본 작업 파일은 빼고)
+        # 캐릭터 원본(.blend/.fbx/.obj · LOD 실험) · schoolwide 원본 · 언리얼 포트 · 데스크톱 패키지 소스는 게임이 한 번도 요청하지 않는다
+        # (tools/stage-desktop.mjs 와 같은 목록 + UnrealPort · desktop). 사이트 용량만 줄이고 main 은 그대로 둔다 — docs/TRAFFIC_2008.md
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r -q --cached --ignore-unmatch assets/characters/Mina assets/characters/Guard assets/characters/QualityControl assets/characters/GameIntegration assets/schoolwide UnrealPort desktop
+          git commit -q -m "gh-pages: 런타임에 안 쓰는 원본 작업 파일 제외" || true
+          git push --force origin HEAD:refs/heads/gh-pages

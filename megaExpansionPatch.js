@@ -34,7 +34,7 @@ class MegaSchoolExpansionAndOptimizer {
       actTitles: {
         1: "제1막: 고립된 자정 (본관의 흔적)",
         2: "제2막: 금지된 실험 (별관 연결통로 돌파)",
-        3: "제3막: 심연의 수조 (지하 시설과 봉인)",
+        3: "제3막: 물에 잠긴 기록 (지하 시설과 수조)",
         4: "제4막: 1998년의 새벽 (최후의 탈출)"
       },
       nametags: new Set(),  // 수집한 학생 명찰 (최대 12개)
@@ -580,7 +580,7 @@ class MegaSchoolExpansionAndOptimizer {
     box.innerHTML = `
       <div style="background:#1c2228;padding:10px;border-left:3px solid #d93838;margin-bottom:12px;">
         <b>현재 진행 챕터:</b> ${actTitle}<br/>
-        <span style="color:#aaa;font-size:12px;">진엔딩 조건: 실종 학생 명찰 12개 전원 수거 후 옥상 구조 신호 발송 및 정문 탈출</span>
+        <span style="color:#aaa;font-size:12px;">진엔딩 조건: 민아 선배 구출 · 옥상 구조 문자 발송 · 실종 학생 명찰 12개 수집 중 하나를 이룬 뒤 정문으로 나가기</span>
       </div>
       <div style="margin-bottom:8px;"><b>🏷️ 실종 학생 명찰 수집 현황:</b> ${this.storyState.nametags.size} / 12</div>
       <div style="margin-bottom:12px;"><b>📼 1998년 카세트테이프 수집 현황:</b> ${this.storyState.tapes.size} / 6</div>

@@ -12,12 +12,35 @@
 // · 네트워크: 같은 파일 동시 요청은 한 번만, 동시 다운로드는 최대 LIMIT 개, 오류 · 5xx · 429 는 지수 백오프로 재시도.
 // 브라우저는 sw.js 본문이 바이트 단위로 같으면 주소(?v=)가 바뀌어도 새 워커를 설치하지 않는다 → 버전마다 본문이 달라지도록
 // tools/bump-version.mjs 가 이 숫자를 version.js 와 함께 바꾼다(tests/versionConsistency.test.mjs 가 검사).
-const SW_BUILD = 475;
+const SW_BUILD = 476;
 const VERSION = new URL(self.location.href).searchParams.get('v') || String(SW_BUILD);
 const PREFIX = 'seorin-assets-', CACHE = PREFIX + VERSION;
 const LIMIT = 8, TRIES = 4;
 
-self.addEventListener('install', () => { /* 대기 — net.js 가 {type:'skipWaiting'} 를 보낼 때 넘겨받는다 */ });
+// 설치: 이 버전의 모듈 그래프(index.html 에서 시작해 ?v=<이 버전> 이 붙은 js · css · json 을 따라감)를 미리 담는다.
+// 왜: 다른 탭이 새 버전으로 넘겨받은 뒤 예전 탭이 아직 안 받은 지연 모듈(예전 버전 주소의 동적 import)을 요청하면 예전 캐시에 없어
+//   서버(이미 새 파일)에서 받아 예전/새 모듈이 섞였다(탭 사이 섞임의 원인). 버전마다 모듈 전체를 담아 두면 직전 버전 캐시에 늘 있다.
+// 실패해도 설치는 막지 않는다(최선 노력). 서버의 index.html 이 이미 다른 버전이면 그 버전 파일은 받을 수 없으니 건너뛴다.
+// 그 뒤 대기 — net.js 가 {type:'skipWaiting'} 를 보낼 때 넘겨받는다
+self.addEventListener('install', e => e.waitUntil(precache().catch(() => {})));
+const REF = /["'`(]((?:\.{1,2}\/|\/)?[\w\-./]+\.(?:js|mjs|css|json))\?v=(\d+)["'`)]/g;
+async function precache() {
+  const root = new URL('index.html', self.registration.scope).href;
+  const html = await (await net(new Request(root, { cache: 'no-store', credentials: 'same-origin' }))).text();
+  if (((html.match(/net\.js\?v=(\d+)/) || [])[1]) !== VERSION) return;
+  const seen = new Set(), todo = [[root, html]];
+  while (todo.length) {
+    const batch = todo.splice(0, LIMIT);
+    await Promise.all(batch.map(async ([base, text]) => {
+      for (const m of text.matchAll(REF)) {
+        if (m[2] !== VERSION) continue;
+        const u = new URL(m[1] + '?v=' + m[2], base); if (u.origin !== self.location.origin || u.pathname.endsWith('/sw.js')) continue;
+        if (seen.has(u.pathname)) continue; seen.add(u.pathname);
+        try { const r = await asset(new Request(u.href, { credentials: 'same-origin' })); if (r.ok && /\.m?js$/.test(u.pathname)) todo.push([u.href, await r.text()]); } catch (err) { /* ignore */ }
+      }
+    }));
+  }
+}
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // 직전 버전 하나만 남겨 조건부 재검증에 쓰고, 나머지 예전 캐시는 지운다
   const names = (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE);
@@ -43,14 +66,19 @@ async function net(req, n = 0) {
 }
 const keyOf = url => { const u = new URL(url); return u.origin + u.pathname; };
 
+// 직전 버전 캐시(이 버전보다 낮은 것 중 가장 높은 것) — 조건부 재검증 · 해시 에셋 재사용에 쓴다
 async function oldCache() {
-  const names = (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE);
+  const num = n => parseFloat(n.slice(PREFIX.length)) || 0, me = parseFloat(VERSION) || 0;
+  const names = (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && num(n) < me).sort((a, b) => num(b) - num(a));
   return names.length ? caches.open(names[0]) : null;
 }
 async function fromNetwork(req, key) {
   const cache = await caches.open(CACHE);
   // 직전 버전 캐시에 있으면 조건부 요청 — 304 면 본문을 받지 않고 옮겨 담는다
   const prevCache = await oldCache().catch(() => null), prev = prevCache && await prevCache.match(key);
+  // 내용 해시 주소(?v=<16진 해시>)가 직전 캐시에 담긴 것과 같으면 내용도 같다 → 네트워크 없이 그대로 옮겨 담는다(버전을 올려도 큰 에셋은 요청 0)
+  const want = new URL(req.url).searchParams.get('v');
+  if (prev && want && !/^\d+$/.test(want) && prev.url && new URL(prev.url).searchParams.get('v') === want) { await cache.put(key, prev.clone()); return prev; }
   const etag = prev && prev.headers.get('ETag'), lm = prev && prev.headers.get('Last-Modified');
   if (prev && (etag || lm)) {
     const h = new Headers(); if (etag) h.set('If-None-Match', etag); if (lm) h.set('If-Modified-Since', lm);
@@ -63,8 +91,13 @@ async function fromNetwork(req, key) {
   if (r.ok && r.status === 200 && r.type === 'basic') cache.put(key, r.clone()).catch(() => {});   // 기다리지 않는다: 본문은 스트리밍으로 바로 넘긴다
   return r;
 }
-async function asset(req) {
+// 탭(클라이언트)별 버전: net.js 가 {type:'hello', v} 를 보낸다. ?v= 가 없는 요청(lang/*.json · manifest 등)도
+// 예전 버전 탭이면 그 버전 캐시에서 준다. 워커가 멈췄다 다시 뜨면 잊으므로 net.js 가 컨트롤러가 바뀔 때마다 다시 알린다.
+const clientVer = new Map();
+async function asset(req, clientId) {
   const key = keyOf(req.url);
+  const cv = clientId && clientVer.get(clientId);
+  if (cv && cv !== VERSION && !new URL(req.url).searchParams.has('v')) { const old = await caches.match(key, { cacheName: PREFIX + cv }).catch(() => null); if (old) return old; }
   // 예전 버전 페이지의 요청(?v=<이전>)은 그 버전 캐시에서 — 한 세션 안에서 예전/새 모듈이 섞이지 않게
   const rv = new URL(req.url).searchParams.get('v');
   // 다른 버전(?v=) 요청은 이 버전 캐시에 넣지 않는다: 새 버전 페이지가 넘겨받기 전(예전 워커 아래)에 보낸 요청이
@@ -92,6 +125,7 @@ async function page(req) {
 self.addEventListener('message', e => {
   const d = e.data;
   if (d && d.type === 'skipWaiting') { self.skipWaiting(); return; }   // net.js: 게임 시작 전이거나, 플레이어가 저장한 뒤
+  if (d && d.type === 'hello' && e.source && /^\d+$/.test(String(d.v))) { clientVer.set(e.source.id, String(d.v)); if (clientVer.size > 64) clientVer.delete(clientVer.keys().next().value); return; }
   if (d && d.type === 'version' && e.source) { e.source.postMessage({ type: 'version', v: VERSION }); return; }
   if (!d || d.type !== 'warm' || !Array.isArray(d.urls)) return;
   e.waitUntil((async () => {
@@ -116,5 +150,5 @@ self.addEventListener('fetch', e => {
   if (u.pathname.endsWith('/sw.js')) return;
   if (req.mode === 'navigate' || u.pathname.endsWith('/') || u.pathname.endsWith('.html')) { e.respondWith(page(req)); return; }
   if (req.cache === 'no-store' || req.cache === 'reload') return;
-  e.respondWith(asset(req));
+  e.respondWith(asset(req, e.clientId));
 });

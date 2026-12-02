@@ -31,6 +31,14 @@ test('업데이트: 새 워커는 대기 → 게임 시작 전이거나 저장 �
   assert.ok(apply.indexOf('if (!ok)') < apply.indexOf('location.reload'), '저장 실패면 새로고침하지 않는다');
 });
 
+test('탭 사이 섞임 방지: 설치 때 이 버전 모듈 그래프를 미리 담고, 탭 버전(hello)을 기억하고, 해시 에셋은 직전 캐시에서 그대로 옮긴다', () => {
+  const sw = read('sw.js'), net = read('net.js');
+  assert.match(sw, /addEventListener\('install', e => e\.waitUntil\(precache\(\)/, '설치 때 모듈 그래프 사전 캐시');
+  assert.match(sw, /type === 'hello'/); assert.match(net, /type: 'hello', v: ver/);
+  assert.match(sw, /asset\(req, e\.clientId\)/);
+  assert.match(sw, /searchParams\.get\('v'\) === want/, '같은 내용 해시면 네트워크 없이 재사용');
+});
+
 test('net.js: service worker off on localhost unless ?sw and never on app:// (desktop)', () => {
   const net = read('net.js');
   assert.match(net, /\^https\?:\$/);

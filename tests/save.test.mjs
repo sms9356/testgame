@@ -114,3 +114,17 @@ test('층 번호는 실제 맵 범위의 정수만 허용한다', () => {
   for (const floor of [-1, 11, 0.5]) assert.ok(validate(v5({ player: { ...v5().player, floor } })).length > 0);
   for (let floor = 0; floor <= 10; floor++) assert.deepEqual(validate(v5({ player: { ...v5().player, floor } })), []);
 });
+
+// 저장 공간 부족: 백업 쓰기 실패가 본 세이브를 막지 않고, 본 세이브가 안 들어가면 덜 중요한 키를 지워 자리를 만든다
+test('quota: 백업 실패해도 본 세이브 저장 · 덜 중요한 키를 지워 자리 확보', async () => {
+  const S = await import('../saveSystem.js');
+  const quota = (limit) => { const m = new Map(); return { m, getItem: k => m.has(k) ? m.get(k) : null, removeItem: k => m.delete(k),
+    setItem(k, v) { let n = 0; for (const [kk, vv] of m) if (kk !== k) n += vv.length; if (n + String(v).length > limit) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; } m.set(k, String(v)); } }; };
+  const K = S.storageKeys(false);
+  const mk = hp => ({ schemaVersion: S.SCHEMA, meta: { char: 'seoyeon' }, player: { x: 1, z: 2, floor: 0, hp }, progress: { got: [] }, world: { items: {}, props: {}, doors: {} }, inv: {} });
+  const s1 = quota(JSON.stringify(mk(50)).length * 2 + 2000);
+  s1.m.set(K.shots, 'x'.repeat(1500));
+  S.writeSlot(s1, K, mk(50)); S.writeSlot(s1, K, mk(40)); S.writeSlot(s1, K, mk(30));
+  assert.equal(S.readSlot(s1, K, null).data.player.hp, 30, '최신 세이브가 본 슬롯에 있어야 한다');
+  const s2 = quota(10); assert.throws(() => S.writeSlot(s2, K, mk(50)), /full/);
+});

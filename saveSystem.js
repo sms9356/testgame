@@ -111,11 +111,25 @@ export function writeSlot(storage, keys, data) {
   const prev = storage.getItem(keys.main);
   if (prev) {
     let parsed = null; try { parsed = JSON.parse(prev); } catch (e) { /* 손상 */ }
-    if (parsed && validate(parsed).length === 0) storage.setItem(keys.backup, prev);
+    // 백업 쓰기가 저장 공간 부족으로 실패해도 본 세이브는 써야 한다(예전엔 여기서 예외 → 본 세이브까지 못 씀)
+    if (parsed && validate(parsed).length === 0) { try { storage.setItem(keys.backup, prev); } catch (e) { if (!isQuota(e)) throw e; } }
     else if (isRecord(parsed) && Number(parsed.schemaVersion) > SCHEMA) keepRaw(storage, keys.future, prev);
     else keepRaw(storage, keys.corrupt, prev);
   }
-  storage.setItem(keys.main, next);
+  setWithRoom(storage, keys.main, next, [keys.corrupt, keys.future, keys.shots, keys.backup]);
+}
+// 저장 공간 부족(QuotaExceededError) 판별 — 브라우저마다 이름 · 코드가 다르다
+export const isQuota = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+// 쓰기 실패가 공간 부족이면 덜 중요한 키(손상 원문 → 미래 버전 원문 → 스크린샷 → 백업)를 하나씩 지우며 다시 시도. 끝내 안 되면 원래 예외
+export function setWithRoom(storage, key, value, reclaim) {
+  let first;
+  try { storage.setItem(key, value); return true; } catch (e) { if (!isQuota(e)) throw e; first = e; }
+  for (const k of reclaim) {
+    if (!k || k === key) continue;
+    try { if (storage.getItem(k) == null) continue; storage.removeItem(k); } catch (e) { continue; }
+    try { storage.setItem(key, value); return true; } catch (e) { if (!isQuota(e)) throw e; }
+  }
+  throw first;
 }
 export function hasSlot(storage, keys) { return !!(storage.getItem(keys.main) || storage.getItem(keys.backup) || (keys.legacy && storage.getItem(keys.legacy))); }
 export function clearSlot(storage, keys) { [keys.main, keys.backup, keys.legacy].forEach(k => k && storage.removeItem(k)); }

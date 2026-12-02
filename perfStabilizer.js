@@ -19,6 +19,7 @@ export function installPerf(ctx) {
   // 늦게 불러오는 실사 소품 인스턴스(rebuild/models.js 의 RBM_*): 예전엔 다음 rebuild(3 · 8 · 15 · 30 · 60 · 120 · 240초, 그것도 멈춰 섰을 때)까지
   //   컬링에 안 들어가 책상 · 의자 · 선풍기 · 소화기 수천 개(측정: 정문에서 940만 삼각형 · 3,850 드로콜)를 통째로 그렸다 → 만들어지는 즉시 등록
   if (typeof window !== 'undefined') { window.__perfInfo = perfInfo; window.__perfCullNow = () => { if (!C) return; adoptStep(); C.fullBig = true; try { cullStep(); } finally { C.fullBig = false; } }; }   // 측정 · 점검용: 지금 카메라로 컬링을 한 번에 끝낸다
+  if (typeof window !== 'undefined') window.__nearWarmNow = () => { nearWarmJob(); return C && C.nearWarm; };   // 측정 · 점검용
   if (typeof window !== 'undefined') window.__perfAdopt = im => { if (C && im && im.isInstancedMesh) C.adopt.push(im); };
   return C;
 }
@@ -167,6 +168,7 @@ export function perfTick(dt, indoors) {
   //   씬 전체를 훑는 일(수~수십 ms)이라 걷는 도중이 아니라 멈춰 섰을 때 돌린다 (idleTasks: 계속 움직이면 최대 12초 뒤)
   if (C.rbN < RB_AT.length && C.now - C.t0 > RB_AT[C.rbN] * 1000) { C.rbN++; whenIdle(rebuildJob, 12000); }
   C.lightT = (C.lightT || 0) + dt; if (C.lightT > 6) { C.lightT = 0; whenIdle(scanJob, 5000); }   // 씬 전체 순회 — 새 조명은 드물게만 생긴다
+  if (C.now - (C.nwAt || 0) > 1500) { C.nwAt = C.now; whenIdle(nearWarmJob, 4000); }   // 근처 셰이더 미리 만들기 (아래) — 실제 시간 기준 (dt 는 상한이 있어 느린 PC 에서 한없이 늦어진다)
   adoptStep(); bigTick(); perfMark('L.bigCull');
   if (C.adopt.length === 0 && C.adoptN !== C.ims.length) { C.adoptN = C.ims.length; C.cullAt = 0; }   // 새로 등록되면 바로 한 번 컬링
   if (!C.cullAt || C.now - C.cullAt > 250) { C.cullAt = C.now; C.t = 0;
@@ -177,7 +179,7 @@ export function perfTick(dt, indoors) {
 }
 // 다른 모듈(예전 건물 정리)이 인스턴스를 걷어 낼 때: 컬링이 들고 있는 원본 행렬에도 반영해야 다시 살아나지 않는다
 export function perfInstanceSource(im) { if (!C) return null; const e = C.ims.find(x => x.im === im); return e || null; }
-export function perfInfo() { return C ? { R: C.R, avg: Math.round(C.avg), units: C.units.length, ims: C.ims.length, big: C.big.length, transDropped: C.transDropped || 0, bigFar: C.big.filter(e => e.far).length, lights: C.src.length, cullMs: C.cullMs, rebuildMs: C.rebuildMs } : null; }
+export function perfInfo() { return C ? { R: C.R, avg: Math.round(C.avg), units: C.units.length, ims: C.ims.length, big: C.big.length, transDropped: C.transDropped || 0, bigFar: C.big.filter(e => e.far).length, lights: C.src.length, cullMs: C.cullMs, rebuildMs: C.rebuildMs, nearWarm: C.nearWarm ? { ...C.nearWarm, busy: !!C.nwBusy } : null } : null; }
 
 // 백그라운드 셰이더 준비: 시작 후 늦게 불러오는 모델(문 · 소품 GLB)은 로딩 때 warmUp 에 빠져, 처음 보는 순간
 // 셰이더를 만드느라 1~2초 멈췄다. 층마다 잠깐 visible 로 두고 compileAsync (병렬 컴파일 확장이 없으면 건너뜀).
@@ -188,7 +190,7 @@ export async function prewarmFloors(force = false, rt = null) {
   const { renderer, scene, camera } = C;
   // 소프트웨어 GL(SwiftShader · llvmpipe)에는 병렬 컴파일이 없어 씬 전체 동기 컴파일이 메인 스레드를 1~2분 멈췄다(타이틀 · 시작 직후 먹통, 자동 점검 시간 초과) → 건너뛴다
   if (window.__gpuSoftware && !(renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile'))) { C.prewarm = { ms: 0, progs: 0, skipped: 'software' }; return; }
-  C.prewarm = { pending: true };
+  C.prewarm = { pending: true }; if (rt) C.warmRT = rt;
   const t0 = performance.now(), p0 = renderer.info.programs.length, shown = [], hid = [];
   scene.traverse(o => { if (!o.visible && !o.isLight) { o.visible = true; shown.push(o); } if (o.isMesh && !o.layers.test(camera.layers)) { o.layers.enable(0); hid.push(o); } });
   const restore = () => { shown.forEach(o => { o.visible = false; }); hid.forEach(o => o.layers.disable(0)); };
@@ -200,6 +202,32 @@ export async function prewarmFloors(force = false, rt = null) {
     renderer.setRenderTarget(prevRT); restore(); await Promise.all(pend);
   } catch (e) { renderer.setRenderTarget(prevRT); restore(); }
   C.prewarm = { ms: Math.round(performance.now() - t0), progs: renderer.info.programs.length - p0 }; (window.__prewarm ||= []).push(C.prewarm);
+}
+
+// 근처 셰이더 미리 만들기: 전체 예열(prewarmFloors · 메뉴 예열)은 시작 후 50초까지만 돌고, 그 뒤에 생긴 · 바뀐 재질(늦은 모델 · 이벤트 소품 · 재질 교체)이나
+//   같은 재질의 다른 변형(인스턴싱 · 그림자 받기 등 — 측정: 별관 2층에 처음 들어갈 때 새 셰이더 15개 중 대부분이 '이미 한 번 컴파일된 재질'의 새 변형)은
+//   처음 화면에 들어오는 프레임에 셰이더를 만드느라 멈췄다(새 구역 진입 끊김). 한가할 때 1.5초마다 카메라 40m 안(컬링 목록 기준 — 씬 전체 순회 없음)의
+//   아직 다루지 않은 메시를 최대 120개씩 compileAsync 로 미리 준비한다. 이미 있는 셰이더면 캐시 키만 계산하고 끝나므로(메시당 수십 µs) 가볍다.
+//   병렬 컴파일 확장이 없는 소프트웨어 GL 은 prewarm 과 같은 이유로 건너뛴다(측정용 window.__nearWarmForce). WebGPU 는 경로가 달라 제외.
+const NW_R = 40, NW_MAX = 120;
+function nearWarmJob() {
+  if (!C || C.nwBusy) return;
+  const { renderer, scene, camera } = C;
+  if (!renderer.compileAsync || renderer.isWebGPURenderer || !renderer.extensions) return;
+  if (typeof window !== 'undefined' && window.__gpuSoftware && !renderer.extensions.has('KHR_parallel_shader_compile') && !window.__nearWarmForce) return;
+  const p = camera.getWorldPosition(C.v), done = (C.nwDone ||= new WeakMap()), objs = [];
+  const take = o => { if (objs.length >= NW_MAX || !o || !o.material || !o.parent || done.get(o) === o.material) return; done.set(o, o.material); objs.push(o); };
+  for (const u of C.units) if (u.c.distanceTo(p) < NW_R + u.r) for (const m of u.ms) take(m);
+  for (const e of C.big) if (e.c.distanceTo(p) < NW_R + e.r) take(e.m);
+  for (const e of C.ims) take(e.im);
+  if (!objs.length) return;
+  // compile(scene) 대신 목록만 훑는 대리 객체 — 조명은 실제 씬(target)에서 모은다. 화면에 그리는 대상(후처리 렌더 타깃 · 화면)마다 셰이더가 달라 둘 다
+  const proxy = { traverse: f => objs.forEach(f), traverseVisible: () => {} }, prev = renderer.getRenderTarget(), t0 = performance.now(), p0 = renderer.info.programs ? renderer.info.programs.length : 0, pend = [];
+  try { for (const t of [null, ...(C.warmRT ? [C.warmRT] : [])]) { renderer.setRenderTarget(t); pend.push(renderer.compileAsync(proxy, camera, scene)); } }
+  catch (e) { /* 컴파일 실패는 실제 그리기에서 다시 보고된다 */ }
+  finally { renderer.setRenderTarget(prev); }
+  C.nwBusy = true; Promise.all(pend).catch(() => {}).finally(() => { C.nwBusy = false; });
+  const st = (C.nearWarm ||= { runs: 0, objs: 0, progs: 0, ms: 0, maxMs: 0 }), ms = performance.now() - t0; st.runs++; st.objs += objs.length; st.progs += (renderer.info.programs ? renderer.info.programs.length : 0) - p0; st.ms += Math.round(ms); st.maxMs = Math.max(st.maxMs, Math.round(ms));
 }
 
 // CCTV captures need their own culling/light selection, then restore the player budget.

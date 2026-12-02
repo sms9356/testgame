@@ -45,7 +45,8 @@ export function dedupeMaterials(root, { objs = new Set(), mats = new Set() } = {
 }
 
 // root 바로 아래 정적 메시를 재질 · 층(band)별로 합친다
-export function batchStaticChildren(root, { objs = new Set(), band = 3.5, minCount = 2 } = {}) {
+//   cell(m): 주면 x · z 도 그 칸으로 나눠 합친다 — 넓은 묶음(캠퍼스 전체)에서 한 덩어리가 되면 거리 컬링이 안 먹으므로
+export function batchStaticChildren(root, { objs = new Set(), band = 3.5, minCount = 2, cell = 0 } = {}) {
   root.updateMatrixWorld(true);
   const inv = root.matrixWorld.clone().invert(), buckets = new Map(), box = new THREE.Box3(), ctr = new THREE.Vector3();
   const gsig = geo => (geo.index ? 'i' : 'n') + Object.keys(geo.attributes).sort().map(k => k + geo.attributes[k].itemSize + (geo.attributes[k].normalized ? 'N' : '') + geo.attributes[k].array.constructor.name).join();
@@ -56,7 +57,7 @@ export function batchStaticChildren(root, { objs = new Set(), band = 3.5, minCou
     if (m.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender || m.onAfterRender !== THREE.Object3D.prototype.onAfterRender) continue;
     if (Object.keys(m.userData).some(k => k !== 'dynamic')) continue;   // 이름 · 표식이 붙은 메시는 다른 코드가 찾을 수 있다
     box.setFromObject(m).getCenter(ctr).applyMatrix4(inv);
-    const key = mat.uuid + '|' + m.castShadow + m.receiveShadow + m.frustumCulled + '|' + m.renderOrder + '|' + m.layers.mask + '|' + !!m.userData.dynamic + '|' + gsig(geo) + '|' + Math.floor(ctr.y / band);
+    const key = mat.uuid + '|' + m.castShadow + m.receiveShadow + m.frustumCulled + '|' + m.renderOrder + '|' + m.layers.mask + '|' + !!m.userData.dynamic + '|' + gsig(geo) + '|' + Math.floor(ctr.y / band) + (cell ? '|' + Math.floor(ctr.x / cell) + ',' + Math.floor(ctr.z / cell) : '');
     (buckets.get(key) || buckets.set(key, []).get(key)).push(m);
   }
   let removed = 0, added = 0;

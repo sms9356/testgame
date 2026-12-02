@@ -2,15 +2,16 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=473';
-import { placeModels } from './rebuild/models.js?v=473';
-import { installArtFrames } from './rebuild/artFrames.js?v=473';
-import { carve, subdivide } from './rebuild/transplant.js?v=473';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=474';
+import { placeModels } from './rebuild/models.js?v=474';
+import { installArtFrames } from './rebuild/artFrames.js?v=474';
+import { carve, subdivide } from './rebuild/transplant.js?v=474';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { turfMaterial } from './campusVisuals.js?v=473';
-import { ENGINE } from './engine.js?v=473';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=473';
-import { setSeats, allSeats } from './decorKit.js?v=473';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=474';
+import { turfMaterial } from './campusVisuals.js?v=474';
+import { ENGINE } from './engine.js?v=474';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=474';
+import { setSeats, allSeats } from './decorKit.js?v=474';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -736,6 +737,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const EX = b.elevX, CAR = { x1: EX - .66, x2: EX + .66 };
     const E = { b, n, f: 0, y: 0, target: 0, door: 0, doorT: 0, wait: 0, moving: false, landing: [], zw, zc1, zc2, EX, CAR };
     const box = (par, w, h, d, m, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); if (m === mShaftB) { const uv = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); uv.setXY(i, uv.getX(i) * (ax > .5 ? d : w) / 1.6, uv.getY(i) * (ay > .5 ? d : h) / 1.6); } }
+      if (Array.isArray(m)) { const gs = []; for (const q of g.groups) { const l = gs[gs.length - 1]; if (l && m[l.materialIndex] === m[q.materialIndex] && l.start + l.count === q.start) l.count += q.count; else gs.push({ ...q }); } g.groups = gs; }   // 면마다 그룹 = 드로콜 6개 → 같은 재질 면은 한 그룹으로 (승강장 문짝: 6 → 2)
       const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = m === mShaftB; par.add(o); return o; };
     const mShaftB = b.mats.brick || mShaft;   // 승강로 탑: 건물과 같은 벽돌 (맨 콘크리트 기둥이 예전 건물 잔재처럼 보이던 것)
     // 승강로 (바깥에서 보이는 콘크리트 탑)
@@ -766,7 +768,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     E.show = t => { if (E.ind && t !== E._lt) { E._lt = t; const m = t.match(/^(\d+)F(.?)/); if (m) { const tx = ledTex(m[1], m[2] === '▲' ? '↑' : m[2] === '▼' ? '↓' : ''); E.ind.forEach(o => { o.material.map && o.material.map.dispose(); o.material.map = tx; o.material.needsUpdate = true; }); } } cx.fillStyle = '#05080c'; cx.fillRect(0, 0, 96, 48); cx.fillStyle = '#ff9a3a'; cx.font = 'bold 28px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, 48, 26); tex.needsUpdate = true; };
     const lamp = new THREE.PointLight(0xfff4e0, .9, 4, 2); lamp.position.set(EX, 2.1, (zc1 + zc2) / 2); car.add(lamp);
     for (let f = 0; f < n; f++) {
-      const y = f * b.spec.FH, lz = b.layout.zN + .06, g = new THREE.Group(); g.position.set(EX, y, lz); b.root.add(g);
+      const y = f * b.spec.FH, lz = b.layout.zN + .06, g = new THREE.Group(); g.position.set(EX, y, lz); b.root.add(g); (E._lg ||= []).push(g);
       box(g, 1.4, .25, .08, mSteel, 0, 2.27, 0); box(g, .1, 2.15, .08, mSteel, -.65, 1.07, 0); box(g, .1, 2.15, .08, mSteel, .65, 1.07, 0);   // 스테인리스 문틀
       const L = box(g, EW, 2.1, .04, [mSteel, mSteel, mSteel, mSteel, mLeafL, mLeafL], -.3, 1.05, .05), Rr = box(g, EW, 2.1, .04, [mSteel, mSteel, mSteel, mSteel, mLeafR, mLeafR], .3, 1.05, .05);
       box(g, .12, .2, .03, mFrame, .95, 1.15, .02); box(g, .05, .05, .02, mBtn, .95, 1.2, .04); box(g, .05, .05, .02, mBtn, .95, 1.1, .04);
@@ -776,6 +778,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
       R.elevs.push({ b, f, n, x: wx, z: wz, rbY: y, out: { x: fx, z: fz }, yaw: Math.atan2(-(fx - wx), -(fz - wz)), E });
     }
     E.show('1F'); ELV.push(E);
+    // 성능: 칸 · 승강장 문틀의 정적 상자를 재질별로 합친다 (칸은 칸 그룹 안에서 합쳐 함께 움직인다). 문짝 · 층 표시 · 조명 등 E 가 붙잡은 것은 그대로
+    { const refs = collectRefs({ E, disp }); for (const r of [car, ...E._lg]) batchStaticChildren(r, { objs: refs.objs, band: 99 }); delete E._lg; }
   });
   const inCar = (E, lx, lz) => lx > E.CAR.x1 + .05 && lx < E.CAR.x2 - .05 && lz > E.zc1 + .05 && lz < E.zw + .02;
   const elvAt = (x, z) => { for (const E of ELV) { const [lx, lz] = E.b.toLocal(x, z); if (lx > E.EX - .85 && lx < E.EX + .85 && lz > E.zw - 2 && lz < E.zw + .02) return { E, lx, lz }; } return null; };
@@ -972,7 +976,9 @@ export function installRebuild({ THREE, scene, floors, world }) {
         for (const dz of [-.58, 0, .58]) { const [x, z] = B.toWorld(q.x, q.z + dz), [tx, tz] = B.toWorld(wsx + dS * .2, q.z + dz); slots.push({ x, z, h: q.floor * FH, tap: { x: tx, y: q.floor * FH + 1.07, z: tz }, used: false }); } }
       for (const p of W.props) { if (p.kind !== 'sink' || p.rbY == null || p.floor !== 0) continue; for (const o of objsOf(p)) o.visible = false;
         let best = null, bd = 1e9; for (const sl of slots) { if (sl.used || Math.abs(sl.h - p.rbY) > .5) continue; const d = Math.hypot(sl.x - p.x, sl.z - p.z); if (d < bd) { bd = d; best = sl; } }
-        if (!best || bd > 6) { p._drop = true; continue; } best.used = true; p.x = best.x; p.z = best.z; if (p.px != null) { p.px = best.x; p.pz = best.z; } p.y = .9; if (p.sinkObj && p.sinkObj.group) p.sinkObj.group.position.set(best.tap.x, best.tap.y - .9, best.tap.z); if (p.ctx) { p.ctx.f = 0; p.ctx.rb = best.h; p.ctx.tap = { x: best.tap.x + (best.x - best.tap.x) * .0, z: best.tap.z }; const ry = Math.atan2(best.x - best.tap.x, best.z - best.tap.z); p.ctx.mirror = { x: best.tap.x - (best.x - best.tap.x) / Math.max(.01, Math.hypot(best.x - best.tap.x, best.z - best.tap.z)) * .2, y: best.h + 1.45, z: best.tap.z - (best.z - best.tap.z) / Math.max(.01, Math.hypot(best.x - best.tap.x, best.z - best.tap.z)) * .2, ry }; } up++; }
+        // 같은 화장실 안에서도 흩어 놓은 자리(spotIn: 난수 + 그때까지 들어온 충돌 상자 → 모델 로딩 시점에 따라 달라짐)와 세면볼 사이가 1~8.5m 라,
+        // 예전 6m 기준은 실행마다 세면대 2~4개를 버려 개수가 흔들렸다(E2E 화장실 검사 간헐 실패). 10m: 같은 화장실은 받고, 다른 건물 · 층으로 샌 것(26m+)만 버린다
+        if (!best || bd > 10) { p._drop = true; continue; } best.used = true; p.x = best.x; p.z = best.z; if (p.px != null) { p.px = best.x; p.pz = best.z; } p.y = .9; if (p.sinkObj && p.sinkObj.group) p.sinkObj.group.position.set(best.tap.x, best.tap.y - .9, best.tap.z); if (p.ctx) { p.ctx.f = 0; p.ctx.rb = best.h; p.ctx.tap = { x: best.tap.x + (best.x - best.tap.x) * .0, z: best.tap.z }; const ry = Math.atan2(best.x - best.tap.x, best.z - best.tap.z); p.ctx.mirror = { x: best.tap.x - (best.x - best.tap.x) / Math.max(.01, Math.hypot(best.x - best.tap.x, best.z - best.tap.z)) * .2, y: best.h + 1.45, z: best.tap.z - (best.z - best.tap.z) / Math.max(.01, Math.hypot(best.x - best.tap.x, best.z - best.tap.z)) * .2, ry }; } up++; }
       for (let i = W.props.length - 1; i >= 0; i--) if (W.props[i]._drop) W.props.splice(i, 1); }
     // 벽걸이 방 장치(robj: 인터폰 · 복사 카운터 · 단말기 · 약품함 · 감정 카드판 등)가 옛 벽 자리 허공에 떠 있던 것 → 새 방에서 가장 가까운 벽면에 붙이고 방 안쪽을 보게
     // 결정적 배치: ① 장치의 기준점은 처음 본 자리(_w0)로 고정 ② 방 안 장치는 늦게 생긴 것이 있어도 매번 '고정 키 순서'로 한꺼번에 다시 놓는다 (도착 순서 무관)
@@ -1129,6 +1135,10 @@ export function installRebuild({ THREE, scene, floors, world }) {
   // 보건실 침대 3개의 실제 자리 (mainBuilding 'nurse': 방 동쪽 벽에 붙은 침대, z1+2.0 부터 1.9m 간격) — 눕기 상호작용용
   R.beds = () => { const out = []; for (const B of [MAIN, ANX]) for (const r of (B.props || [])) { if (r.kind !== 'room' || r.type !== 'nurse') continue;
     for (let k = 0; k < 3; k++) { const lz = r.z1 + 2.0 + k * 1.9, [x, z] = B.toWorld(r.x2 - 1.15, lz), [hx, hz] = B.toWorld(r.x2 - .35, lz); out.push({ x, z, hx, hz, y: r.floor * FH, label: (r.label || '보건실') }); } } return out; };
+  // 성능: REBUILD 바로 아래 이름 없는 정적 메시(지하 B1 계단 디딤판 · 논슬립 · 난간 동자 · 구덩이 벽 · 연결복도 징두리 등)를 재질 · 4m 칸별로 합친다.
+  //   측정: 본관 1층 복도(0, 1.6, −1.8)에서 10m 안 드로콜 중 ~75개가 이 상자들이었다. 게임 데이터(world · R)가 붙잡은 객체 · 이름/표식 붙은 메시 · 투명 재질은 빼고,
+  //   나중에 옮겨 붙는 물건(group.attach)은 이 시점 이후라 대상이 아니다. 4m 칸 → perfStabilizer 거리 컬링 단위는 그대로 작게 남는다
+  { const refs = collectRefs({ world: { items: world.items, props: world.props, doors: world.doors, doorList: world.doorList, lockers: world.lockers }, R }); batchStaticChildren(group, { objs: refs.objs, band: FH, cell: 4 }); }
   installArtFrames({ scene, world, buildings: [MAIN, ANX] });   // 액자 그림 · 사진 (rebuild/artFrames.js)
   return R;
 }

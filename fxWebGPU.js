@@ -2,7 +2,7 @@
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=473';
+import { ENGINE } from './engine.js?v=474';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -16,6 +16,14 @@ export async function createFXWebGPU(renderer, scene, camera) {
   // ── 후처리 파이프라인 ──
   const U = { uTime: uniform(0), uFear: uniform(0), uGlitch: uniform(0), uGrain: uniform(.016), uFlash: uniform(0), uHurt: uniform(0), uRain: uniform(0), uRes: uniform(new THREE.Vector2(1, 1)), uBloom: uniform(1) };
   const final = { uniforms: U };
+  // 반구광 NaN 방지 (v474): 'low' 모드는 후처리 없이 renderer.render 로 바로 그려 아래 clean() 이 없다. 그래서 NaN 의 출처인 반구광 가중치를
+  //   조명 노드에서 직접 고친다 (법선 NaN 이면 다른 조명은 saturate 로 0 이 되지만 반구광 mix 만 NaN 이 남았다). 셰이더 한 줄 — 추가 패스 없음.
+  if (W.HemisphereLightNode && !W.HemisphereLightNode.__nanSafe) { W.HemisphereLightNode.__nanSafe = true;
+    const { normalWorld } = T;
+    W.HemisphereLightNode.prototype.setup = function (builder) { const { colorNode, groundColorNode, lightDirectionNode } = this;
+      const w0 = normalWorld.dot(lightDirectionNode).mul(.5).add(.5);
+      const w = select(floatBitsToUint(w0).bitAnd(uint(0x7f800000)).equal(uint(0x7f800000)), float(.5), clamp(w0, 0, 1));
+      builder.context.irradiance.addAssign(mix(groundColorNode, colorNode, w)); }; }
   const scenePass = pass(scene, camera), sceneTex = scenePass.getTextureNode('output');
   // 반정밀도 버퍼의 NaN · Inf 제거 (WebGL 경로 SafeShader 와 같은 일): clamp 만으로는 NaN 이 그대로 남는다 (WGSL 은 NaN 비교 · clamp 결과가 정해져 있지 않음)
   //   → 손전등 반사 등에서 생긴 NaN 픽셀 하나가 블룸 밉 단계마다 커져 천장 · 벽에 검은 사각 판(큰 것 · 작은 것 · 가는 조각)으로 번졌다

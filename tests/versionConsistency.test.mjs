@@ -1,6 +1,6 @@
 // 업데이트 호환: 모든 ?v= 가 version.js 의 VERSION 하나를 따르고, 같은 모듈이 두 주소로 두 벌 실행되지 않는지
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { auditAll, auditText, readVersion } from '../tools/versionAudit.mjs';
+import { auditAll, auditText, readVersion, assetHash } from '../tools/versionAudit.mjs';
 import { VERSION } from '../version.js';
 
 test('version.js 가 단일 출처이고 index.html 의 net.js · game.js 버전과 같다', () => {
@@ -29,4 +29,13 @@ test('감사기 자체: 누락 · 불일치 · vendor ?v 를 잡고 --fix 로 �
   const sw = auditText('sw.js', 'const SW_BUILD = 1;', 9, true);
   assert.equal(sw.issues.length, 1); assert.equal(sw.out, 'const SW_BUILD = 9;');
   assert.equal(auditText('sw.js', '//', 9).issues.length, 1);
+});
+
+test('에셋 ?v= 는 게임 버전이 아니라 내용 해시 — 버전을 올려도 바뀌지 않은 큰 파일은 같은 주소(브라우저 캐시 유지)', () => {
+  const h = assetHash('index.html', 'assets/ui/title_main.webp');
+  assert.match(h, /^[0-9a-f]{10}$/);
+  const r = auditText('x.js', "load('assets/ui/title_main.webp?v=474'); load(`assets/characters/${k}.glb?v=457`); load('assets/none.glb?v=1');", 475, true);
+  assert.equal(r.issues.length, 1);   // 없는 파일 · 템플릿 주소는 건드리지 않는다
+  assert.equal(r.out, `load('assets/ui/title_main.webp?v=${h}'); load(\`assets/characters/\${k}.glb?v=457\`); load('assets/none.glb?v=1');`);
+  assert.deepEqual(auditText('x.js', r.out, 476).issues, []);   // 다음 버전에도 그대로
 });

@@ -1,96 +1,19 @@
 {
   "asset": {
-    "generator": "Khronos glTF Blender I/O v3.3.32",
+    "generator": "glTF-Transform v4.5.1",
     "version": "2.0"
   },
-  "scene": 0,
-  "scenes": [
-    {
-      "name": "Scene",
-      "nodes": [
-        0
-      ]
-    }
-  ],
-  "nodes": [
-    {
-      "mesh": 0,
-      "name": "cardboard_box_01",
-      "translation": [
-        0,
-        0.17664676904678345,
-        0
-      ]
-    }
-  ],
-  "materials": [
-    {
-      "doubleSided": true,
-      "name": "cardboard_box_01",
-      "normalTexture": {
-        "index": 0
-      },
-      "pbrMetallicRoughness": {
-        "baseColorTexture": {
-          "index": 1
-        },
-        "metallicFactor": 0,
-        "metallicRoughnessTexture": {
-          "index": 2
-        }
-      }
-    }
-  ],
-  "meshes": [
-    {
-      "name": "cardboard_box_01",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 0,
-            "NORMAL": 1,
-            "TEXCOORD_0": 2
-          },
-          "indices": 3,
-          "material": 0
-        }
-      ]
-    }
-  ],
-  "textures": [
-    {
-      "sampler": 0,
-      "source": 0
-    },
-    {
-      "sampler": 0,
-      "source": 1
-    },
-    {
-      "sampler": 0,
-      "source": 2
-    }
-  ],
-  "images": [
-    {
-      "mimeType": "image/jpeg",
-      "name": "cardboard_box_01_nor_gl",
-      "uri": "textures/cardboard_box_01_nor_gl_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "cardboard_box_01_diff",
-      "uri": "textures/cardboard_box_01_diff_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "cardboard_box_01_rough",
-      "uri": "textures/cardboard_box_01_arm_1k.jpg"
-    }
-  ],
   "accessors": [
     {
-      "bufferView": 0,
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 50856,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
       "componentType": 5126,
       "count": 8757,
       "max": [
@@ -103,63 +26,209 @@
         -0.18340270221233368,
         -0.22508370876312256
       ],
-      "type": "VEC3"
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 1
     },
     {
-      "bufferView": 1,
+      "type": "VEC3",
+      "componentType": 5120,
+      "count": 8757,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC2",
       "componentType": 5126,
       "count": 8757,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 2,
-      "componentType": 5126,
-      "count": 8757,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 3,
-      "componentType": 5123,
-      "count": 50856,
-      "type": "SCALAR"
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 3
     }
   ],
   "bufferViews": [
     {
-      "buffer": 0,
-      "byteLength": 105084,
+      "buffer": 1,
       "byteOffset": 0,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 105084,
-      "byteOffset": 105084,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 70056,
-      "byteOffset": 210168,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
       "byteLength": 101712,
-      "byteOffset": 280224,
-      "target": 34963
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 19088,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 50856
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 101712,
+      "byteLength": 105084,
+      "target": 34962,
+      "byteStride": 12,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 19088,
+          "byteLength": 76952,
+          "mode": "ATTRIBUTES",
+          "byteStride": 12,
+          "count": 8757
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 206796,
+      "byteLength": 35028,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 96040,
+          "byteLength": 13253,
+          "mode": "ATTRIBUTES",
+          "filter": "OCTAHEDRAL",
+          "byteStride": 4,
+          "count": 8757
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 241824,
+      "byteLength": 70056,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 109296,
+          "byteLength": 46215,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 8757
+        }
+      }
     }
   ],
   "samplers": [
     {
       "magFilter": 9729,
-      "minFilter": 9987
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "cardboard_box_01_nor_gl",
+      "mimeType": "image/jpeg",
+      "uri": "textures/cardboard_box_01_nor_gl_1k.jpg"
+    },
+    {
+      "name": "cardboard_box_01_diff",
+      "mimeType": "image/jpeg",
+      "uri": "textures/cardboard_box_01_diff_1k.jpg"
+    },
+    {
+      "name": "cardboard_box_01_rough",
+      "mimeType": "image/jpeg",
+      "uri": "textures/cardboard_box_01_arm_1k.jpg"
     }
   ],
   "buffers": [
     {
-      "byteLength": 381936,
-      "uri": "cardboard_box_01.bin"
+      "uri": "cardboard_box_01.bin",
+      "byteLength": 155512
+    },
+    {
+      "byteLength": 311880,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
     }
+  ],
+  "materials": [
+    {
+      "name": "cardboard_box_01",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "cardboard_box_01",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "cardboard_box_01",
+      "translation": [
+        0,
+        0.17664676904678345,
+        0
+      ],
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression"
   ]
 }

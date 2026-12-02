@@ -1,91 +1,19 @@
 {
   "asset": {
-    "generator": "Khronos glTF Blender I/O v4.0.44",
+    "generator": "glTF-Transform v4.5.1",
     "version": "2.0"
   },
-  "scene": 0,
-  "scenes": [
-    {
-      "name": "blend_export",
-      "nodes": [
-        0
-      ]
-    }
-  ],
-  "nodes": [
-    {
-      "mesh": 0,
-      "name": "plunger"
-    }
-  ],
-  "materials": [
-    {
-      "doubleSided": true,
-      "name": "plunger",
-      "normalTexture": {
-        "index": 0
-      },
-      "pbrMetallicRoughness": {
-        "baseColorTexture": {
-          "index": 1
-        },
-        "metallicFactor": 0,
-        "metallicRoughnessTexture": {
-          "index": 2
-        }
-      }
-    }
-  ],
-  "meshes": [
-    {
-      "name": "Cylinder.004",
-      "primitives": [
-        {
-          "attributes": {
-            "POSITION": 0,
-            "NORMAL": 1,
-            "TEXCOORD_0": 2
-          },
-          "indices": 3,
-          "material": 0
-        }
-      ]
-    }
-  ],
-  "textures": [
-    {
-      "sampler": 0,
-      "source": 0
-    },
-    {
-      "sampler": 0,
-      "source": 1
-    },
-    {
-      "sampler": 0,
-      "source": 2
-    }
-  ],
-  "images": [
-    {
-      "mimeType": "image/jpeg",
-      "name": "plunger_nor_gl",
-      "uri": "textures/plunger_nor_gl_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "plunger_diff",
-      "uri": "textures/plunger_diff_1k.jpg"
-    },
-    {
-      "mimeType": "image/jpeg",
-      "name": "plunger_rough",
-      "uri": "textures/plunger_arm_1k.jpg"
-    }
-  ],
   "accessors": [
     {
-      "bufferView": 0,
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 9834,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
       "componentType": 5126,
       "count": 2096,
       "max": [
@@ -98,63 +26,204 @@
         -0.000031031668186187744,
         -0.08612576872110367
       ],
-      "type": "VEC3"
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 1
     },
     {
-      "bufferView": 1,
+      "type": "VEC3",
+      "componentType": 5120,
+      "count": 2096,
+      "normalized": true,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "VEC2",
       "componentType": 5126,
       "count": 2096,
-      "type": "VEC3"
-    },
-    {
-      "bufferView": 2,
-      "componentType": 5126,
-      "count": 2096,
-      "type": "VEC2"
-    },
-    {
-      "bufferView": 3,
-      "componentType": 5123,
-      "count": 9834,
-      "type": "SCALAR"
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 3
     }
   ],
   "bufferViews": [
     {
-      "buffer": 0,
-      "byteLength": 25152,
+      "buffer": 1,
       "byteOffset": 0,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 25152,
-      "byteOffset": 25152,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
-      "byteLength": 16768,
-      "byteOffset": 50304,
-      "target": 34962
-    },
-    {
-      "buffer": 0,
       "byteLength": 19668,
-      "byteOffset": 67072,
-      "target": 34963
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 3667,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 9834
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 19668,
+      "byteLength": 25152,
+      "target": 34962,
+      "byteStride": 12,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 3668,
+          "byteLength": 18712,
+          "mode": "ATTRIBUTES",
+          "byteStride": 12,
+          "count": 2096
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 44820,
+      "byteLength": 8384,
+      "target": 34962,
+      "byteStride": 4,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 22380,
+          "byteLength": 3493,
+          "mode": "ATTRIBUTES",
+          "filter": "OCTAHEDRAL",
+          "byteStride": 4,
+          "count": 2096
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 53204,
+      "byteLength": 16768,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 25876,
+          "byteLength": 10933,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 2096
+        }
+      }
     }
   ],
   "samplers": [
     {
       "magFilter": 9729,
-      "minFilter": 9987
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "plunger_nor_gl",
+      "mimeType": "image/jpeg",
+      "uri": "textures/plunger_nor_gl_1k.jpg"
+    },
+    {
+      "name": "plunger_diff",
+      "mimeType": "image/jpeg",
+      "uri": "textures/plunger_diff_1k.jpg"
+    },
+    {
+      "name": "plunger_rough",
+      "mimeType": "image/jpeg",
+      "uri": "textures/plunger_arm_1k.jpg"
     }
   ],
   "buffers": [
     {
-      "byteLength": 86740,
-      "uri": "plunger.bin"
+      "uri": "plunger.bin",
+      "byteLength": 36812
+    },
+    {
+      "byteLength": 69972,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
     }
+  ],
+  "materials": [
+    {
+      "name": "plunger",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "metallicFactor": 0,
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cylinder.004",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 1,
+            "NORMAL": 2,
+            "TEXCOORD_0": 3
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 0
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "plunger",
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "name": "blend_export",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression"
   ]
 }

@@ -55,6 +55,9 @@
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
     };
     navigator.serviceWorker.register('sw.js?v=' + ver).then(watch).catch(function () {});
+    // 이 탭의 버전을 워커에 알린다(?v= 없는 요청도 예전 탭이면 예전 캐시에서 받게) — 지금 · 컨트롤러가 바뀔 때마다
+    var hello = function () { try { var c = navigator.serviceWorker.controller; if (c) c.postMessage({ type: 'hello', v: ver }); } catch (e) { /* ignore */ } };
+    hello(); navigator.serviceWorker.addEventListener('controllerchange', hello); setInterval(hello, 20000);   // 워커가 쉬다 다시 뜨면 기억을 잃는다
     // 첫 방문: 워커가 페이지를 넘겨받기 전에 받은 파일(HTML · CSS · 폰트 · 첫 모듈)은 워커 캐시에 없다 →
     // 넘겨받은 직후 그 목록을 보내 브라우저 HTTP 캐시에서 옮겨 담게 한다(대개 서버 왕복 없음).
     var hadController = !!navigator.serviceWorker.controller;

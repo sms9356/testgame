@@ -4,7 +4,7 @@
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 import * as PT from './rebuild/periodTex.js?v=478';
-import { carParts, carMaterials } from './carKit.js?v=478';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=478';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -120,10 +120,12 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     slots.forEach((x, i) => { const c = pick[i % pick.length]; const z = (ZS + Z2) / 2 + .05;
       if (!c || hitCol(x, z, .9) || nearSpot(x, z, 3)) return; (per[c[0]] ||= []).push([x, z, c[1], rnd() < .5 ? Math.PI / 2 : -Math.PI / 2]); cars++; });
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(1, 1, 1), Yv = new THREE.Vector3(0, 1, 0), col3 = new THREE.Color();
-    for (const [k, L] of Object.entries(per)) { for (const [part, g0] of Object.entries(geo[k])) { const g = part === 'paint' || part === 'glass' ? PT.boxProjectUV(g0, 1.2) : g0; const im = new THREE.InstancedMesh(g, CM[part], L.length); im.castShadow = part === 'paint'; im.receiveShadow = part === 'paint';
+    const plates = []; let plateI = 7;   // 번호판: 차마다 다른 번호(아틀라스 칸) → 전부 한 메시로 합친다 (InstancedMesh 3 → 메시 1)
+    for (const [k, L] of Object.entries(per)) { for (const [part, g0] of Object.entries(geo[k])) { if (part === 'plate') { L.forEach(([x, z, , ry]) => { Q.setFromAxisAngle(Yv, ry); P.set(x, 0, z); M.compose(P, Q, Sc); plates.push(plateGeometryFor(g0, plateI += 5).applyMatrix4(M)); }); continue; } const g = part === 'paint' || part === 'glass' ? PT.boxProjectUV(g0, 1.2) : g0; const im = new THREE.InstancedMesh(g, CM[part], L.length); im.castShadow = part === 'paint'; im.receiveShadow = part === 'paint';
         L.forEach(([x, z, c, ry], i) => { Q.setFromAxisAngle(Yv, ry); P.set(x, 0, z); M.compose(P, Q, Sc); im.setMatrixAt(i, M); if (part === 'paint') im.setColorAt(i, col3.set(c)); });
         im.computeBoundingSphere(); root.add(im); }
       L.forEach(([x, z]) => { col(x - 1, x + 1, z - 2.45, z + 2.45, 1.5); used.push([x, z, 2.6]); }); }
+    if (plates.length) add(mergeGeometries(plates), CM.plate);
     // 카 스토퍼 (콘크리트) — 빈 칸 포함
     const stops = slots.map(x => new THREE.BoxGeometry(1.4, .12, .16).translate(x, .06, Z2 - .75)); add(mergeGeometries(stops), mStone);
     // 주차장 표지판

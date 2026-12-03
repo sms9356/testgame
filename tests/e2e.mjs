@@ -15,6 +15,8 @@ async function page(qs = process.env.GAME_QS || '?debug') {   // 새 건물 점�
   const ctx = await b.newContext({ viewport: { width: 480, height: 270 } });
   // 외부 요청(구글 웹폰트 등)은 막는다: 샌드박스 프록시에서 응답 없이 매달린 폰트 요청이 'load' · 새로고침을 수 분씩 붙잡았다 — 글꼴은 대체 글꼴로 그려지고 게임 동작과는 무관
   if (!process.env.E2E_NET) await ctx.route(u => !/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u.href), r => r.abort());
+  // 샌드박스 CPU · 메모리 수가 작게 잡히면 저사양 경로로 빠진다 → 일반 PC 값(8)으로 고정 (E2E_HW=0 이면 그대로)
+  if (process.env.E2E_HW !== '0') await ctx.addInitScript(n => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => n }); Object.defineProperty(navigator, 'deviceMemory', { get: () => n }); }, +(process.env.E2E_HW || 8));
   const p = await ctx.newPage();
   p.close = () => ctx.close().catch(() => {});   // 구역마다 컨텍스트째 닫아 GPU · 메모리를 돌려준다
   // waitForFunction 기본 polling 은 requestAnimationFrame — 소프트웨어 GL 에서 한 프레임이 수 초 · 무거운 장면에선 rAF 가 한참 멎어 조건이 참인데도 시간 초과가 났다 → 시간 간격 polling
@@ -36,7 +38,8 @@ async function finalChoice(p, i) {
   await p.waitForFunction(() => document.getElementById('choice').classList.contains('show'), null, { timeout: 90000 });
   await p.evaluate(i => document.querySelectorAll('#choiceBtns button')[i].click(), i);
   // 결말 자료(뉴스 · 경찰 · 학교) 세 장을 넘긴다
-  await p.waitForFunction(() => { const o = document.getElementById('outro'); if (o.classList.contains('show') && o.querySelector('.card.on')) { o.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.__outroN = (window.__outroN || 0) + 1; } return document.getElementById('win').classList.contains('show'); }, null, { timeout: 120000, polling: 900 });
+  // 넘긴 카드 종류(news · police · sms · letter · shot · credits · stinger)와 제목을 __outroCards 에 남긴다 — 크레딧 · 쿠키 · 자료 문구 검사용
+  await p.waitForFunction(() => { const o = document.getElementById('outro'); const c = o.querySelector('.card.on'); if (o.classList.contains('show') && c) { (window.__outroCards ||= []).push({ t: [...c.classList].find(k => k !== 'card' && k !== 'on'), head: (c.querySelector('.head') || {}).textContent || '', text: c.textContent }); o.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.__outroN = (window.__outroN || 0) + 1; } return document.getElementById('win').classList.contains('show'); }, null, { timeout: 120000, polling: 900 });
 }
 const W = (p, t) => p.waitForTimeout(t);
 // 새 게임 · 이어하기: 로딩 화면(whenAssetsReady — 소품 모델은 상한 시간 뒤 플레이 중 계속 들어옴)과 타이틀이 닫힐 때까지 기다린다
@@ -151,6 +154,75 @@ async function trueRun() {
   await p.keyboard.press('KeyE'); await finalChoice(p, 1);
   ok((await E(p, () => document.getElementById('endTag').textContent)) === 'TRUE END', 'TRUE 엔딩 도달');
   ok(await E(p, () => __g.FL.final) === 'B', '마지막 선택 B (민아와 함께) 후일담');
+  await endScreen(p, { end: 'true', title: '폭로 방송', has: ['민아를 부축해', '— END B · 함께 떠난다'], outro: '실종 신고 취소 — 박민아(17)' });
+  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
+}
+
+// 엔딩 화면 공통 검사: 태그 · 제목 · 본문 문구 · 결말 자료(+ 크레딧 카드) · 엔딩 기록 · 초자연/오타 문구 없음
+const BAD_TEXT = ['서민아', '아무것도 기억하지 못했다', '아무도 오지 않던', '유족', '영혼', 'undefined', 'null'];
+async function endScreen(p, { end, title, has = [], not = [], outro, stinger = false }) {
+  const r = await E(p, () => ({ tag: document.getElementById('endTag').textContent, title: document.getElementById('endTitle').textContent, text: document.getElementById('winText').textContent, stats: document.getElementById('endStats').textContent, cards: window.__outroCards || [], ends: JSON.parse(localStorage.getItem('haegyo_endings') || '[]'), won: __g.state === 'won', slot: !!localStorage.getItem('haegyo_save_v5') }));
+  const TAG = { true: 'TRUE END', normal: 'NORMAL END', cover: 'COVER-UP END' }[end];
+  ok(r.won && r.tag === TAG && r.title === title, `엔딩 화면: ${TAG} 「${title}」` + (r.tag === TAG && r.title === title ? '' : ` — 실제 ${r.tag} 「${r.title}」`));
+  const miss = has.filter(s => !r.text.includes(s)), bad = [...not, ...BAD_TEXT].filter(s => (r.text + r.cards.map(c => c.text).join(' ')).includes(s));
+  ok(!miss.length && !bad.length && /END [A-C]/.test(r.stats), '엔딩 본문 · 후일담 문구' + (miss.length ? ' — 빠짐: ' + miss.join(' / ') : '') + (bad.length ? ' — 있으면 안 되는 문구: ' + bad.join(' / ') : ''));
+  const ty = r.cards.map(c => c.t);
+  ok(ty.length >= 5 && ty.includes('credits') && ty.includes('shot') && (!outro || r.cards.some(c => c.head.includes(outro) || c.text.includes(outro))) && ty.includes('stinger') === stinger, `결말 자료 · 마지막 장면 · 크레딧${stinger ? ' · 쿠키' : ''} (${ty.join(' → ')})`);
+  ok(r.ends.includes(end) && !r.slot, `엔딩 기록에 ${end} 저장 · 이어하기 슬롯 비움`);
+}
+// 정문 열쇠를 갖춘 뒤(남은 증거 · 직인 코어는 바로 채움) 정문에서 E → 마지막 선택
+async function gateEnding(p, choice, cover) {
+  await E(p, () => { __g.world.items.filter(i => i.kind === 'key').forEach(i => { if (!i.taken) { i.locked = false; __g.setTarget({ type: 'item', it: i }); __g.state = 'playing'; __g.interact(); } }); __g.FL.keyhead = true; __g.makeGateKey(); });
+  await W(p, 2500); await E(p, () => { __g.ghost.active = false; __g.ghost.enraged = false; __g.state = 'playing'; __g.P.floor = 0; __g.P.x = 0; __g.P.z = 67; __g.P.yaw = Math.PI; });
+  ok(await E(p, () => __g.FL.gatekey), '정문 열쇠(진상 규명 기록부) 완성');
+  await p.evaluate(s => new Promise(r => { const t0 = __g.tNow; const f = () => { if (__g.tNow - t0 >= s) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), .4);
+  await p.keyboard.press('KeyE');
+  if (cover == null) return finalChoice(p, choice);
+  await p.waitForFunction(() => document.getElementById('choice').classList.contains('show'), null, { timeout: 90000 });
+  await E(p, () => document.querySelectorAll('#choiceBtns button')[2].click()); await W(p, 600); await finalChoice(p, cover);
+}
+const fzUseId = (p, id) => E(p, id => { const q = __g.world.props.find(o => o.kind === 'fz' && o.uid === 'fz:' + id); if (!q) return 'none'; __g.state = 'playing'; __g.ghost.active = false; __g.tp(q.x, q.z + .9, q.floor, 0, 0); __g.useProp(q); return 'ok'; }, id);
+async function newRun(char) {
+  const p = await page();
+  await E(p, c => { localStorage.clear(); localStorage.setItem('haegyo_char', c); }, char); await reloadP(p); await ready(p);
+  await E(p, () => __g.newGame()); await started(p); await skipIntro(p); await p.waitForFunction(() => __g.state === 'note', null, { timeout: 20000 }).catch(() => {}); await closeNote(p); await W(p, 300);
+  await E(p, () => { __g.ghost.active = false; window.__outroCards = []; });
+  ok(await E(p, () => __g.CHAR) === char, `주인공 ${char}`);
+  return p;
+}
+
+// TRUE 조건 ②: 옥상 구조 문자 (과학실 부식액 → 옥상 철문 → 안테나) — 민아 · 방송 없이, 마지막 선택 B(혼자)
+async function trueSosRun(char = 'jihun') {
+  sec(`${char} — TRUE 엔딩: 옥상 구조 문자 (방송 · 민아 구출 없이)`);
+  const p = await newRun(char);
+  ok(await fzUseId(p, 'rooftop_rusted_door') === 'ok' && !(await E(p, () => __g.FL.fz.rooftopDoorMelted)), '부식액 없이는 옥상 철문 불가');
+  await fzUseId(p, 'science_acid_craft'); ok(await E(p, () => __g.FL.fz.scienceAcidCrafted), '과학실 실험대: 강산성 부식액');
+  await saveReload(p, '부식액 후'); ok(await E(p, () => __g.FL.fz.scienceAcidCrafted && !__g.FL.fz.rooftopDoorMelted), '복원: 부식액 보유 · 철문 그대로');
+  await fzUseId(p, 'rooftop_rusted_door'); ok(await E(p, () => __g.FL.fz.rooftopDoorMelted), '옥상 철문 녹이기');
+  await fzUseId(p, 'rooftop_antenna_signal'); await W(p, 2000); ok(await E(p, () => __g.FL.sos && __g.FL.fz.rooftopSignalSent), '옥상 안테나 → 구조 문자 (FL.sos)');
+  await saveReload(p, '구조 문자 후'); ok(await E(p, () => __g.FL.sos && __g.FL.fz.rooftopSignalSent && !__g.FL.mina && !__g.FL.calm), '복원: 구조 문자 유지 (민아 · 방송 없음)');
+  await E(p, () => { window.__outroCards = []; });
+  await gateEnding(p, 1);
+  ok(await E(p, () => __g.FL.final) === 'B0', '마지막 선택 B — 민아 없이 혼자 (END B0)');
+  await endScreen(p, { end: 'true', title: '옥상의 구조 신호', has: ['옥상에서 보낸 단 한 통의 문자', '탈진한 학생 한 명', '— END B? · 혼자 떠난다'], not: ['민아를 부축해', '찾습니다 —'], outro: '구조 기록 — 박민아(17)' });
+  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
+}
+
+// TRUE 조건 ③: 그 밤의 학생 명찰 12개 (사건 기록 수집품) — 마지막 선택 A
+async function trueTagsRun(char = 'seoyeon') {
+  sec(`${char} — TRUE 엔딩: 명찰 12개 (방송 · 민아 구출 없이)`);
+  const p = await newRun(char);
+  const ids = await E(p, () => __g.world.props.filter(o => o.kind === 'fz' && o.mega && /^mega_collect_tag_/.test(o.fz.id)).map(o => o.fz.id.replace('mega_collect_', '')));
+  ok(ids.length === 12 && new Set(ids).size === 12, `명찰 조사 지점 12곳 배치 (${ids.length})`);
+  for (const id of ids.slice(0, 6)) await fzUseId(p, 'mega_collect_' + id);
+  ok(await E(p, () => __g.FL.mega.tags.length) === 6, '명찰 6개 수집');
+  await saveReload(p, '명찰 6개'); ok(await E(p, ids => __g.FL.mega.tags.length === 6 && ids.every(id => __g.world.props.find(o => o.uid === 'fz:mega_collect_' + id).done), ids.slice(0, 6)), '복원: 명찰 6개 · 주운 지점 비활성');
+  for (const id of ids.slice(6)) await fzUseId(p, 'mega_collect_' + id);
+  ok(await E(p, () => __g.FL.mega.tags.length) === 12 && !(await E(p, () => __g.FL.mina || __g.FL.sos)), '명찰 12개 수집 (민아 · 구조 문자 없음)');
+  await E(p, () => { window.__outroCards = []; });
+  await gateEnding(p, 0);
+  ok(/^A/.test(await E(p, () => __g.FL.final)), '마지막 선택 A (폭로)');
+  await endScreen(p, { end: 'true', title: '열두 개의 이름', has: ['열두 개의 명찰', '명찰 열두 개를 받은 경찰'], not: ['민아를 부축해', '민아는 그날 밤의 녹화 파일'] });
   ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
 }
 
@@ -258,29 +330,33 @@ async function saveEdgeCases() {
 }
 
 // 은폐 엔딩: 마지막 선택 C → 교장실 전화 → 거래 · 혼자 묻기
+// 지훈: 캠코더 · 회의록 → 저장/복원 → 정문 → C → 혼자 묻기 / 서연: 옥상 구조 문자(TRUE 조건) → 저장/복원 → 정문 → C → 거래
+// (구조 문자만으론 방송이 나가지 않았으므로 '폭로 방송은 이미 나갔다' 문구가 없어야 한다)
 async function coverRun() {
-  sec('은폐 엔딩 (마지막 선택 C → 교장실의 전화)');
-  for (const [k, title, fin] of [[0, '침묵의 서약', 'C'], [1, '교장실의 거래', 'C2']]) {
-    const p = await page(); await ready(p);
-    await E(p, () => { localStorage.removeItem('haegyo_endings'); __g.newGame(); }); await started(p); await skipIntro(p); await p.waitForFunction(() => __g.state === 'note', null, { timeout: 20000 }).catch(() => {}); await closeNote(p); await W(p, 300);   // 인트로를 넘기면 서린일보 호외가 먼저 뜬다
-    await E(p, () => { __g.state = 'playing'; __g.winGame(); });
-    await p.waitForFunction(() => document.getElementById('choice').classList.contains('show'), null, { timeout: 90000 });   // 소프트웨어 GL: 엔딩 연출 첫 셰이더 컴파일로 30초를 넘기기도 한다
-    await E(p, () => document.querySelectorAll('#choiceBtns button')[2].click());
-    await W(p, 600); await finalChoice(p, k);
-    ok(await E(p, () => document.getElementById('endTag').textContent) === 'COVER-UP END' && await E(p, () => document.getElementById('endTitle').textContent) === title && await E(p, () => __g.FL.final) === fin, `은폐 엔딩 도달 — ${title} (END ${fin})`);
-    ok(await E(p, () => JSON.parse(localStorage.getItem('haegyo_endings') || '[]').includes('cover')), '엔딩 기록에 COVER-UP 저장');
-    ok(await E(p, () => window.__outroN >= 3), '결말 자료 세 장 (학교 · 경찰 · 뉴스) 표시');
+  for (const [char, k, title, fin, sos] of [['jihun', 0, '침묵의 서약', 'C', false], ['seoyeon', 1, '교장실의 거래', 'C2', true]]) {
+    sec(`${char} — COVER-UP 엔딩 「${title}」 (마지막 선택 C → 교장실의 전화${sos ? ' · 구조 문자 보낸 뒤' : ''})`);
+    const p = await newRun(char);
+    if (sos) { for (const id of ['science_acid_craft', 'rooftop_rusted_door', 'rooftop_antenna_signal']) await fzUseId(p, id); await W(p, 1500); ok(await E(p, () => __g.FL.sos), '옥상 구조 문자 (TRUE 조건)'); }
+    else { await E(p, () => { __g.P.z = -1; }); ok(await take(p, 'camcorder') === 'ok', '캠코더 획득'); await take(p, 'note', 'n3'); await closeNote(p); }
+    await saveReload(p, '은폐 전'); ok(await E(p, s => s ? __g.FL.sos : __g.FL.cam && __g.docs.some(d => d.id === 'n3'), sos) && await E(p, () => __g.CHAR) === char, '복원: 진행 · 캐릭터 유지');
+    await E(p, () => { window.__outroCards = []; });
+    await gateEnding(p, 2, k);
+    ok(await E(p, () => __g.FL.final) === fin, `END ${fin}`);
+    await endScreen(p, { end: 'cover', title, has: ['아무것도 보지 못한 사람이 되기로 했다', fin === 'C2' ? '— END C · 거래' : '— END C · 은폐', '진실을 밝히는 다른 결말'], not: ['폭로 방송은 이미', '민아는 끝까지 아무 말도'], outro: fin === 'C2' ? '특별 장학생 선발 통지' : '본관 뒤 배수로 매립 공사' });
     ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
   }
 }
 
 // E2E_ONLY=reach,extras … 처럼 일부만 돌릴 수 있다
 const ONLY = (process.env.E2E_ONLY || '').split(',').filter(Boolean);
-const run = async (k, f) => { if (ONLY.length && !ONLY.includes(k)) return; try { await f(); } catch (e) { ok(false, `구역 중단: ${e.message.split('\n')[0]}`); } secDone(); };   // 한 구역이 죽어도 나머지는 돈다
+// 구역 이름은 여러 개일 수 있다: 'true' 는 TRUE 세 갈래(민아 · 구조 문자 · 명찰) 전부, 'truesos' · 'truetags' 는 하나만. 'coverup' 은 'cover' 와 같다
+const run = async (k, f) => { if (ONLY.length && ![].concat(k).some(x => ONLY.includes(x))) return; try { await f(); } catch (e) { ok(false, `구역 중단: ${e.message.split('\n')[0]}`); } secDone(); };   // 한 구역이 죽어도 나머지는 돈다
 await run('normal', () => normalRun('jihun'));
 await run('normal', () => normalRun('seoyeon'));
-await run('true', trueRun);
-await run('cover', coverRun);
+await run(['true', 'truemina'], trueRun);
+await run(['true', 'truesos'], () => trueSosRun('jihun'));
+await run(['true', 'truetags'], () => trueTagsRun('seoyeon'));
+await run(['cover', 'coverup'], coverRun);
 await run('extras', extrasRun);
 await run('reach', reachAudit);
 await run('save', saveEdgeCases);

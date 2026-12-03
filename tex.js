@@ -695,19 +695,77 @@ export const makeBlood = (kind = 'hand') => ctex(256, 256, (g, w, h) => {
 }, { repeat: false });
 
 // 미리 구운 PBR 텍스처 (assets/tex) 불러오기
-const _pbr = {};
+//  예전: 2.5초 안에 못 받은 세트는 pbr(name, gen) 이 즉석 생성(CPU) 재질로 영구히 바꾸고, 받던 webp 는 끝까지 받아도 버렸다(느린 회선에서 대역폭 · CPU 둘 다 낭비).
+//  지금: 이름마다 Texture 를 먼저 만들어(1×1 평균색 자리표시) 재질이 처음부터 그 Texture 를 참조하게 하고, 실제 이미지가 오면
+//        같은 Texture 의 image 만 바꾼다(dispose → needsUpdate: 크기가 달라 GPU 저장소를 새로 잡게). map · normalMap · roughnessMap 이 처음부터 있으므로
+//        셰이더 재컴파일이 없고, 반복 · 이방성 · 색 공간 · 이 Texture 를 공유한 본관(__texByFile)도 그대로 따라온다.
+//  순서: 시작 지점(정문 · 본관 1층 · 교실)에서 보이는 세트는 바로 한꺼번에 요청(브라우저가 연결 수를 조절 — 여기서 줄을 세우면 빌드 중 메인 스레드가
+//        막힌 동안 다음 요청이 안 나가 5Mbps 에서 오히려 늦었다), 나머지(수영장 · 운동장 트랙 · 방송실 · 지붕 · 녹)는 시작 세트가 끝나고 한가할 때 2개씩.
+//  못 받은 세트(404 · 오프라인)는 그 세트를 처음 요청한 곳의 절차 생성기로 채운다.
+const _pbr = {}, _gen = {}, _fellBack = new Set();
 export let windowAtlasTexture = null;
-export async function loadPBR() {
-  const L = new THREE.TextureLoader(), names = ['wall', 'tile', 'wood', 'ceil', 'step', 'base', 'varnish', 'varnishDark', 'paint', 'locker', 'rust', 'door', 'brick', 'facade', 'dirt', 'track', 'pooltile', 'roofmetal', 'bluemetal', 'twall', 'tfloor', 'bc_fabric', 'bc_leather', 'bc_metal'];
-  await Promise.all([...names.flatMap(n => ['map', 'normal', 'rough'].map(async m => {
-    const orig = `assets/tex/${n}_${m}.webp`, bk = bakedUrl(orig); let t = bk ? await L.loadAsync(bk).catch(() => null) : null; if (!t) { t = await L.loadAsync(orig).catch(() => null); if (!t) return; refineFurnitureTexture(t, n, m); }
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; if (m === 'map') t.colorSpace = THREE.SRGBColorSpace;   // 비스듬한 바닥도 선명하게 (GPU 최대값으로 자동 제한)
-    (_pbr[n] ||= {})[m === 'map' ? 'map' : m === 'normal' ? 'normalMap' : 'roughnessMap'] = t;
-    if (t.image && !t.userData?.furnitureDetail) (globalThis.__texByFile ||= new Map()).set(String(t.image.src || '').split('/').pop(), t);   // 같은 파일을 다른 모듈(본관 재건축)이 또 내려받지 않게 공유
-  })), L.loadAsync('assets/tex/win_atlas.webp').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;windowAtlasTexture=t;}).catch(()=>{windowAtlasTexture=makeWindow();})]); clearFurnitureDetailCache();
+const PBR_FIRST = ['tile', 'wall', 'wood', 'ceil', 'step', 'base', 'facade', 'brick', 'dirt', 'paint', 'varnish', 'varnishDark', 'locker', 'door', 'twall', 'tfloor', 'bc_fabric'];
+const PBR_LATER = ['rust', 'track', 'pooltile', 'roofmetal', 'bluemetal', 'bc_leather', 'bc_metal'];
+// 자리표시 색: 각 색 맵의 평균(sRGB) + 거칠기 맵 G 평균 — 받기 전 잠깐 보이는 면이 실사와 같은 밝기 · 광택이 되게
+const PBR_AVG = { wall: [125, 134, 117, 166], tile: [78, 76, 72, 233], wood: [86, 73, 62, 208], ceil: [222, 219, 209, 194], step: [120, 111, 90, 132], base: [72, 60, 45, 240], varnish: [88, 47, 11, 199], varnishDark: [75, 47, 26, 116], paint: [150, 108, 93, 214], locker: [119, 110, 84, 209], rust: [118, 71, 44, 134], door: [225, 176, 132, 178], brick: [106, 84, 75, 136], facade: [101, 98, 83, 189], dirt: [83, 74, 59, 134], track: [123, 43, 36, 205], pooltile: [111, 152, 161, 115], roofmetal: [74, 74, 70, 133], bluemetal: [44, 68, 84, 73], twall: [181, 176, 160, 67], tfloor: [74, 69, 58, 148], bc_fabric: [78, 113, 142, 207], bc_leather: [126, 84, 59, 164], bc_metal: [61, 50, 28, 150] };
+const PBR_KEY = { map: 'map', normal: 'normalMap', rough: 'roughnessMap' };
+const pbrStats = { placeholder: 0, real: 0, fallback: 0, failed: 0, firstMs: 0, lastMs: 0, priorityMs: 0, laterMs: 0 };
+let swapHook = null;
+// game.js: 교체된 Texture 를 텍스처 예산(저품질 512 축소)에 등록 — 예산이 끝난 뒤 한 번만 올린다
+export function setPBRSwapHook(fn) { swapHook = fn; }
+function onePixel(r, g, b) { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = `rgb(${r},${g},${b})`; x.fillRect(0, 0, 1, 1); return c; }
+function swapImage(t, image, userData) {
+  const v = t.version; t.image = image; if (userData) Object.assign(t.userData, userData); t.userData.pbrState = 'real';
+  const commit = () => { if (t.version === v) { t.dispose(); t.needsUpdate = true; } };   // 예산이 줄였으면 이미 dispose · needsUpdate 를 했다
+  let p = null; try { p = swapHook && swapHook(t); } catch (e) { p = null; }
+  if (p && typeof p.then === 'function') p.then(commit, commit); else commit();
 }
-// 구운 텍스처가 있으면 쓰고, 없으면 즉석에서 생성
-export const pbr = (name, gen) => (_pbr[name] && _pbr[name].map && _pbr[name].normalMap && _pbr[name].roughnessMap) ? _pbr[name] : gen();
+function fallBack(n) {   // 받지 못한 세트: 절차 생성 이미지로 채운다 (생성기를 아직 모르면 pbr() 이 처음 불릴 때)
+  const g = _gen[n], set = _pbr[n]; if (!g || !set || _fellBack.has(n)) return; _fellBack.add(n);
+  let made = null; try { made = g(); } catch (e) { made = null; }
+  for (const k of Object.values(PBR_KEY)) { const t = set[k], src = made && made[k]; if (!t || t.userData.pbrState !== 'failed' || !src || !src.image) continue; swapImage(t, src.image); t.userData.pbrState = 'fallback'; pbrStats.fallback++; }
+}
+async function runPool(jobs, n) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, jobs.length) }, async () => { while (i < jobs.length) await jobs[i++](); })); }
+let _loading = null;
+export function loadPBR() {
+  if (_loading) return _loading;
+  const IL = new THREE.ImageLoader(), t0 = performance.now(), byFile = (globalThis.__texByFile ||= new Map());
+  const job = (n, m) => {
+    const orig = `assets/tex/${n}_${m}.webp`, bk = bakedUrl(orig), avg = PBR_AVG[n] || [128, 128, 128, 200];
+    const t = new THREE.Texture(m === 'map' ? onePixel(avg[0], avg[1], avg[2]) : m === 'normal' ? onePixel(128, 128, 255) : onePixel(avg[3], avg[3], avg[3]));
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; if (m === 'map') t.colorSpace = THREE.SRGBColorSpace;   // 비스듬한 바닥도 선명하게 (GPU 최대값으로 자동 제한)
+    t.userData.pbrState = 'placeholder'; t.userData.pbrFile = (bk || orig).split('/').pop(); t.needsUpdate = true; pbrStats.placeholder++;
+    (_pbr[n] ||= {})[PBR_KEY[m]] = t;
+    byFile.set(t.userData.pbrFile, t);   // 같은 파일을 다른 모듈(본관 재건축)이 또 내려받지 않게 공유 — 자리표시 상태로 넘겨도 같은 객체라 교체를 따라간다
+    return async (waitSwap = true) => {
+      let img = bk ? await IL.loadAsync(bk).catch(() => null) : null, ud = null;
+      if (!img) {
+        img = await IL.loadAsync(orig).catch(() => null);
+        if (img) { const tmp = new THREE.Texture(img); refineFurnitureTexture(tmp, n, m); img = tmp.image; if (tmp.userData.furnitureDetail) ud = { furnitureDetail: tmp.userData.furnitureDetail }; }
+      }
+      if (!img) { t.userData.pbrState = 'failed'; pbrStats.failed++; pbrStats.placeholder--; fallBack(n); return; }
+      const done = (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => {   // 업로드 때 메인 스레드에서 동기로 풀지 않게
+        swapImage(t, img, ud); pbrStats.placeholder--; pbrStats.real++;
+        const ms = Math.round(performance.now() - t0); pbrStats.lastMs = ms; if (!pbrStats.firstMs) pbrStats.firstMs = ms;
+      });
+      if (waitSwap) await done;   // 한가할 때 받는 줄은 받기만 끝나면 다음 요청 (디코딩을 기다리면 줄이 늘어졌다)
+    };
+  };
+  const jobsOf = names => names.flatMap(n => ['map', 'normal', 'rough'].map(m => job(n, m)));
+  const first = jobsOf(PBR_FIRST), later = jobsOf(PBR_LATER);
+  if (typeof window !== 'undefined') window.__pbrStats = pbrStats;
+  const atlas = IL.loadAsync('assets/tex/win_atlas.webp').then(img => { const t = new THREE.Texture(img); t.needsUpdate = true; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; windowAtlasTexture = t; }).catch(() => { windowAtlasTexture = makeWindow(); });
+  const pri = Promise.all(first.map(j => j())).then(() => { pbrStats.priorityMs = Math.round(performance.now() - t0); });
+  const idle = typeof requestIdleCallback === 'function' ? f => requestIdleCallback(f, { timeout: 6000 }) : f => setTimeout(f, 1500);
+  pri.then(() => new Promise(r => idle(r))).then(() => runPool(later.map(j => () => j(false)), 2)).then(() => { pbrStats.laterMs = Math.round(performance.now() - t0); clearFurnitureDetailCache(); });
+  return (_loading = Promise.all([pri, atlas]));
+}
+// 세트는 항상 같은 Texture 객체(자리표시 → 실사)를 돌려준다. loadPBR 을 부르지 않은 곳(도구 · 테스트)이나 받지 못한 세트는 즉석 생성
+export const pbr = (name, gen) => {
+  const s = _pbr[name]; if (!s) return gen();
+  if (gen && !_gen[name]) { _gen[name] = gen; if (Object.values(s).some(t => t.userData.pbrState === 'failed')) fallBack(name); }
+  return s;
+};
 
 /* ---------- 2차: 극사실 재질 (가구 · 문 · 금속 · 외벽 · 지면) ---------- */
 function pack(H, R, C, N, k = 5) { const { cv } = colorTex(C, N); return { map: toTex(cv, true), normalMap: normalFromHeight(H, N, k), roughnessMap: grayTex(R, N) }; }

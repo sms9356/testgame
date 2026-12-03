@@ -50,7 +50,7 @@ import { drawMap } from './map.js?v=477';
 import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=477';
 import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=477';
 import { relayoutCampus } from './campusRelayout.js?v=477';
-import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=477';
+import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, setPBRSwapHook, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=477';
 import { warmUp } from './bake.js?v=477';
 import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=477';
 import { createTextureBudget } from './textureBudget.js?v=477';
@@ -250,6 +250,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;   // r186: PCFSoftShadowMap 은 �
 const scene = new THREE.Scene();
 const staticLOD = createStaticDistanceLOD(scene);
 const textureBudget = createTextureBudget({ quality: SET.quality === 'auto' ? 'high' : SET.quality === 'igpu' ? 'low' : SET.quality });
+setPBRSwapHook(t => textureBudget.prepareTextures([t]));   // 늦게 온 실사 PBR 이미지(tex.js 자리표시 → 교체)도 품질별 축소를 거쳐 올린다
 const texWarm = !ENGINE.webgpu && !new URLSearchParams(location.search).has('norender') ? createTexWarm(THREE, renderer, scene) : null;   // 처음 1분: 색 공간 · 이방성 점검 + 텍스처를 프레임마다 조금씩 미리 올림
 scene.background = new THREE.Color(0x05070d);
 scene.fog = new THREE.FogExp2(0x070a12, 0.03);
@@ -313,7 +314,7 @@ const dynRes = createDynRes({ apply: s => { if (!IGPU) return; perfNote('dynres 
 const poolMax = () => IGPU ? 2 : 4;
 
 const _t0 = performance.now();
-await Promise.race([loadPBR(), new Promise(r => setTimeout(r, 2500))]);
+await Promise.race([loadPBR(), new Promise(r => setTimeout(r, 2500))]);   // 시작 지역 PBR 세트를 2.5초까지만 기다린다 — 늦게 오는 이미지도 자리표시 Texture 에 교체되어 쓰인다 (tex.js loadPBR)
 const _t1 = performance.now();
 const world = buildWorld(scene);
 let RBG = null, MOONFX = null, ELEC = null, NPCAI = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js

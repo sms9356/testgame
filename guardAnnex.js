@@ -46,6 +46,75 @@ function finishWall(G, boxMesh, a1, a2, c, n, H, holes = []) {
   const band = (y1, y2, m) => { let u = a1; for (const [h1, h2, hy1, hy2] of [...holes].sort((p, q) => p[0] - q[0])) { seg(u, h1, y1, y2, m); if (y2 > hy2) seg(h1, h2, Math.max(y1, hy2), y2, m); if (y1 < hy1) seg(h1, h2, y1, Math.min(y2, hy1), m); u = h2; } seg(u, a2, y1, y2, m); };
   band(0, .1, F.base); band(.1, 1.0, F.wain); band(1.0, 1.04, F.rail); band(1.04, H - .02, F.paper);
 }
+// ── 벽 게시물 아틀라스 (10차): 달력 · 근무 교대표 · 비상연락망 · 순찰 경로도를 1024² 한 장에 판 비율대로 그린다.
+//   예전: 256 × 64 간판 텍스처(makeSign)를 세로로 긴 판에 늘려 붙인 MeshBasic — 글씨가 뭉개지고 밤에 혼자 빛났다.
+//   한 재질(MeshStandard · 빛을 받음)이라 batchStaticChildren 이 하나로 합친다.
+const PAPER_FONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR","NanumGothic",sans-serif';
+const PAPER_CELL = { calendar: [0, 0, .5, .62], roster: [1, 0, .7, .9], contacts: [0, 1, .45, .6], patrol: [1, 1, 1.6, .9] };
+let PAPER = null;
+function paperAtlas() {
+  if (PAPER) return PAPER;
+  const S = 512, c = document.createElement('canvas'); c.width = c.height = S * 2; const g = c.getContext('2d'), rects = {};
+  g.fillStyle = '#3a3a36'; g.fillRect(0, 0, S * 2, S * 2);
+  let sd = 1012; const r = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  const T = (t, x, y, px, col = '#222', al = 'left', w = 1e4, wt = 'bold') => { g.font = `${wt} ${px}px ${PAPER_FONT}`; g.fillStyle = col; g.textAlign = al; g.textBaseline = 'middle'; g.fillText(t, x, y, w); };
+  const paper = (k, bg, draw) => {
+    const [cx, cy, w, h] = PAPER_CELL[k], a = w / h, pw = a >= 1 ? S - 8 : Math.round((S - 8) * a), ph = a >= 1 ? Math.round((S - 8) / a) : S - 8;
+    const x = cx * S + (S - pw) / 2, y = cy * S + (S - ph) / 2; rects[k] = [x / (S * 2), 1 - (y + ph) / (S * 2), (x + pw) / (S * 2), 1 - y / (S * 2)];
+    g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, pw, ph); g.clip(); g.fillStyle = bg; g.fillRect(0, 0, pw, ph); draw(pw, ph);
+    // 누렇게 바랜 얼룩 · 테이프 자국
+    for (let i = 0; i < 14; i++) { g.fillStyle = `rgba(120,96,50,${.03 + r() * .05})`; g.beginPath(); g.arc(r() * pw, r() * ph, 8 + r() * 40, 0, 7); g.fill(); }
+    g.fillStyle = 'rgba(230,226,200,.55)'; g.fillRect(pw / 2 - 30, -4, 60, 18);
+    g.restore();
+  };
+  paper('calendar', '#f3eee0', (w, h) => {   // 1998년 10월 (1일 = 목요일) · 12일에 빨간 펜 동그라미
+    g.fillStyle = '#7a1a1a'; g.fillRect(0, 0, w, h * .26); T('1998', 22, 42, 34, '#f0d8c8'); T('10月', w - 22, 70, 74, '#ffffff', 'right'); T('OCTOBER', 22, 92, 22, '#e8c0b0', 'left', 1e4, 'normal');
+    const x0 = 14, y0 = h * .3, cw = (w - 28) / 7, ch = (h - y0 - 16) / 6;
+    '일월화수목금토'.split('').forEach((d, i) => T(d, x0 + cw * (i + .5), y0 + 8, 22, i === 0 ? '#b01818' : i === 6 ? '#1a3a90' : '#333', 'center'));
+    for (let d = 1; d <= 31; d++) { const i = d + 3, cx = x0 + cw * (i % 7 + .5), cy = y0 + ch * ((i / 7 | 0) + .55) + 14;
+      T(String(d), cx, cy, 26, i % 7 === 0 || d === 3 || d === 9 ? '#b01818' : i % 7 === 6 ? '#1a3a90' : '#222', 'center');
+      if (d === 12) { g.strokeStyle = 'rgba(200,20,20,.85)'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, 22, 18, -.2, 0, 7); g.stroke(); } }
+    g.strokeStyle = 'rgba(0,0,0,.15)'; g.lineWidth = 1; for (let k = 0; k <= 6; k++) { g.beginPath(); g.moveTo(x0, y0 + 20 + ch * k); g.lineTo(w - x0, y0 + 20 + ch * k); g.stroke(); }
+  });
+  paper('roster', '#ecebe0', (w, h) => {   // 근무 교대표 (1998.10)
+    T('경비 근무 교대표', w / 2, 34, 30, '#1a2a3a', 'center'); T('1998년 10월 · 서린고등학교 행정실', w / 2, 66, 15, '#444', 'center', 1e4, 'normal');
+    const cols = ['날짜', '주간 (08~18)', '야간 (18~08)', '확인'], cx = [14, 74, 200, 330, w - 14], y0 = 88, rh = (h - y0 - 20) / 16;
+    g.strokeStyle = '#333'; g.lineWidth = 1.2; for (let k = 0; k <= 16; k++) { g.beginPath(); g.moveTo(14, y0 + rh * k); g.lineTo(w - 14, y0 + rh * k); g.stroke(); }
+    cx.forEach(x => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + rh * 16); g.stroke(); });
+    cols.forEach((t, i) => T(t, (cx[i] + cx[i + 1]) / 2, y0 + rh / 2, 15, '#111', 'center'));
+    const who = ['박○○', '김○○', '이○○'];
+    for (let k = 1; k < 16; k++) { const d = 4 + k, y = y0 + rh * (k + .5);
+      T(`10/${d}`, (cx[0] + cx[1]) / 2, y, 15, d === 12 ? '#a01010' : '#222', 'center', 1e4, 'normal');
+      T(who[k % 3], (cx[1] + cx[2]) / 2, y, 15, '#223', 'center', 1e4, 'normal'); T(who[(k + 1) % 3], (cx[2] + cx[3]) / 2, y, 15, '#223', 'center', 1e4, 'normal');
+      if (d < 12) { g.strokeStyle = 'rgba(180,30,30,.8)'; g.lineWidth = 2; g.beginPath(); g.arc((cx[3] + cx[4]) / 2, y, 8, 0, 7); g.stroke(); }
+      if (d === 12) { g.strokeStyle = 'rgba(30,30,30,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx[2] + 8, y); g.lineTo(cx[3] - 8, y); g.stroke(); } }
+  });
+  paper('contacts', '#f2ead0', (w, h) => {   // 비상연락망
+    T('비상연락망', w / 2, 36, 32, '#3a2a1a', 'center'); g.fillStyle = '#3a2a1a'; g.fillRect(20, 60, w - 40, 3);
+    const rows = [['교장', '☎ 000-0000'], ['교감', '☎ 000-0000'], ['행정실장', '☎ 000-0000'], ['시설 담당', '☎ 000-0000'], ['서린 파출소', '☎ 112'], ['소방서', '☎ 119'], ['한전 고장', '☎ 123'], ['경비 용역', '☎ 000-0000']];
+    rows.forEach(([a, b], i) => { const y = 96 + i * ((h - 120) / rows.length); T(a, 24, y, 19, '#2a2018'); T(b, w - 24, y, 18, '#2a2018', 'right', 1e4, 'normal'); g.fillStyle = 'rgba(60,40,20,.25)'; g.fillRect(20, y + 20, w - 40, 1); });
+  });
+  paper('patrol', '#e6e6de', (w, h) => {   // 순찰 경로 약도
+    T('야간 순찰 경로', 18, 26, 22, '#2a3a4a'); T('정문 → 본관 → 체육관 → B1 · 2시간마다', w - 18, 26, 13, '#444', 'right', 1e4, 'normal');
+    g.strokeStyle = '#4a5a6a'; g.lineWidth = 2; g.fillStyle = 'rgba(80,100,120,.15)';
+    const B = [['본관', 90, 70, 300, 70], ['체육관', 400, 100, 90, 90], ['수영장', 20, 170, 80, 70], ['운동장', 150, 165, 220, 75], ['경비실', 400, 225, 60, 34]];
+    B.forEach(([n, x, y, bw, bh]) => { g.fillStyle = 'rgba(80,100,120,.15)'; g.strokeStyle = '#4a5a6a'; g.lineWidth = 2; g.fillRect(x, y, bw, bh); g.strokeRect(x, y, bw, bh); T(n, x + bw / 2, y + bh / 2, 15, '#2a3a4a', 'center'); });
+    g.strokeStyle = 'rgba(190,30,30,.9)'; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); [[430, 225], [430, 205], [380, 150], [240, 150], [100, 150], [60, 165], [60, 160], [445, 95]].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.setLineDash([]);
+    [[430, 225], [240, 150], [445, 95], [60, 160]].forEach(([x, y], i) => { g.fillStyle = '#b01818'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); T(String(i + 1), x, y + 1, 12, '#fff', 'center'); });
+  });
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
+  PAPER = { mat: new THREE.MeshStandardMaterial({ map: tex, roughness: .88, metalness: 0, name: 'guardPapers10' }), rects };
+  return PAPER;
+}
+// 아틀라스 칸을 고른 판 (UV 를 칸 사각형으로 옮긴다)
+function paperPlane(G, plane, k, x, y, z, ry) {
+  const P = paperAtlas(), [, , w, h] = PAPER_CELL[k], [u0, v0, u1, v1] = P.rects[k], m = plane(G, P.mat, w, h, x, y, z, ry), uv = m.geometry.attributes.uv;
+  for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + uv.getX(j) * (u1 - u0), v0 + uv.getY(j) * (v1 - v0));
+  return m;
+}
+// 간판: 빛을 받는 칠한 판 (예전 MeshBasic — 밤에 혼자 빛났다)
+const signMat = (map, color) => new THREE.MeshStandardMaterial({ map, color, roughness: .7, metalness: 0 });
+
 export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, makeSign, mats, model }) {
   const A = ANNEX, G = new THREE.Group(); G.name = 'GUARD_ANNEX'; G.userData.dynamic = true; OUT.add(G);
   const wall = mats.facade, inner = mats.wall || mats.white, Y0 = .02;
@@ -65,9 +134,9 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   W(px1, px2, A.z1, A.innerZ1, 0, A.h, inner); W(px1, px2, A.innerZ2, A.z2, 0, A.h, inner); W(px1, px2, A.innerZ1, A.innerZ2, 2.15, A.h, inner, false);
   // 출입문 (바깥으로 열린 철문 짝) · 간판
   G.add(boxMesh(A.x1 - .95, A.x1, 0, 2.1, A.doorZ1 - .02, A.doorZ1 + .04, mats.metal, 1));
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('경비동 관제실 · 열쇠보관실', '#1e2a2e', '#d9e4d0', 22), color: 0x9aa59a }), 2.2, .32, A.x1 - .01, 2.42, (A.doorZ1 + A.doorZ2) / 2, -Math.PI / 2);
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('관제실', '#20302a', '#cfe8d4', 30), color: 0xaab5aa }), .7, .2, A.xp - .07, 2.3, (A.innerZ1 + A.innerZ2) / 2, -Math.PI / 2);
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('열쇠보관실', '#302820', '#e8dcc8', 30), color: 0xaab5aa }), .7, .2, A.xp + .07, 2.3, (A.innerZ1 + A.innerZ2) / 2, Math.PI / 2);
+  plane(G, signMat(makeSign('경비동 관제실 · 열쇠보관실', '#1e2a2e', '#d9e4d0', 22), 0x9aa59a), 2.2, .32, A.x1 - .01, 2.42, (A.doorZ1 + A.doorZ2) / 2, -Math.PI / 2);
+  plane(G, signMat(makeSign('관제실', '#20302a', '#cfe8d4', 30), 0xaab5aa), .7, .2, A.xp - .07, 2.3, (A.innerZ1 + A.innerZ2) / 2, -Math.PI / 2);
+  plane(G, signMat(makeSign('열쇠보관실', '#302820', '#e8dcc8', 30), 0xaab5aa), .7, .2, A.xp + .07, 2.3, (A.innerZ1 + A.innerZ2) / 2, Math.PI / 2);
 
   // 실내 벽 마감 (관제실 · 보관실 각 면)
   { const T = A.t, H = A.h;
@@ -95,7 +164,7 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   
   officeChair(G, boxMesh, S, 6.45, 63.4, 0); col(6.2, 6.7, 63.1, 63.65, false, .48);
   if (model) model('drawer_cabinet', 5.2, 0, 60.35, Math.PI / 2); else G.add(boxMesh(4.97, 5.45, 0, 1.32, 59.78, 60.6, mats.metal, 1)); col(4.95, 5.45, 59.75, 60.95, false, 1.9);   // 서류 캐비닛 (실사)
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('정문 · 본관 · 체육관 · B1 순찰 경로', '#e8e8e0', '#2a3a4a', 16), color: 0xcfcfc4 }), 1.6, .9, 6.6, 1.6, A.z1 + .16, 0);
+  paperPlane(G, plane, 'patrol', 6.6, 1.6, A.z1 + .178, 0);   // 벽 마감(finishWall, A.z1+.162)보다 앞 — 예전엔 2mm 뒤에 묻혀 안 보였다
 
   // ── 열쇠보관실 (x 8.0 ~ 11.4) ──
   // 벽걸이 열쇠보관함 (H400 × W350 × D71 · 아이보리 철제 양문형 · 상단 손잡이 · 전자식 자동 잠금) — 문은 [E] 로 비밀번호를 넣으면 열리고, 창을 닫으면 저절로 닫혀 잠긴다
@@ -165,13 +234,13 @@ export function buildDutyRoom({ G, props, boxMesh, plane, flat, col, S, makeSign
   plane(G, mats.glass, 1.2, 1.1, D.x1 + .075, 1.55, 66.3, Math.PI / 2);
   W(D.x2 - D.t, D.x2, D.z1, D.z2);
   W(D.x1, D.doorX1, D.z2 - .11, D.z2); W(D.doorX2, D.x2, D.z2 - .11, D.z2); W(D.doorX1, D.doorX2, D.z2 - .11, D.z2, 2.1, D.h, false);
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('경비실 · 당직실', '#1e2a2e', '#d9e4d0', 28), color: 0x9aa59a }), 1.4, .3, 6.0, 2.4, D.z2 + .01, 0);
+  plane(G, signMat(makeSign('경비실 · 당직실', '#1e2a2e', '#d9e4d0', 28), 0x9aa59a), 1.4, .3, 6.0, 2.4, D.z2 + .01, 0);
   { const T = D.t, H = D.h; finishWall(G, boxMesh, D.z1, D.z2 - .11, D.x1 + T, 'x+', H, [[65.7, 66.9, 1.0, 2.1]]); finishWall(G, boxMesh, D.z1, D.z2 - .11, D.x2 - T, 'x-', H); finishWall(G, boxMesh, D.x1 + T, D.x2 - T, D.z2 - .11, 'z-', H, [[D.doorX1, D.doorX2, 0, 2.1]]); finishWall(G, boxMesh, D.x1 + T, D.x2 - T, D.z1 + .005, 'z+', H, [[7.05, 7.9, 0, 2.1]]); }
   const wood = mats.wood, dark = S(null, { color: 0x1c1f22, roughness: .5, metalness: .3 }), metal = mats.metal;
   // 근무 책상 (예전 책상 자리 · 일지 · 모자 · 녹음기가 그 위에 놓인다) + CRT 모니터 · 전화 · 스탠드
   G.add(boxMesh(4.95, 6.45, .74, .79, 66.55, 67.6, wood, 1)); G.add(boxMesh(4.98, 5.4, 0, .74, 66.6, 67.55, wood, 1)); G.add(boxMesh(6.38, 6.43, 0, .74, 66.6, 67.55, wood, 1)); col(4.95, 6.45, 66.55, 67.6, false, .79);
   const crt = S(null, { color: 0xbdb8a8, roughness: .6 }); G.add(boxMesh(5.35, 5.95, .79, 1.25, 67.05, 67.55, crt, 1));
-  plane(G, new THREE.MeshBasicMaterial({ color: 0x18301e, toneMapped: false }), .46, .34, 5.65, 1.03, 67.04, Math.PI);
+  plane(G, new THREE.MeshStandardMaterial({ color: 0x16201c, roughness: .18, metalness: .2 }), .46, .34, 5.65, 1.03, 67.04, Math.PI);   // 꺼진 CRT 유리 (예전 MeshBasic 녹색 — 꺼진 화면이 밤에 혼자 빛났다)
   G.add(boxMesh(5.0, 5.25, .79, .86, 66.65, 66.9, S(null, { color: 0x8a2020, roughness: .5 }), 1));
   G.add(boxMesh(6.2, 6.28, .79, 1.15, 67.35, 67.43, dark, 1));
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.11, .12, .07, 16), S(null, { color: 0x222c44, roughness: .7 })); cap.position.set(6.23, .83, 67.01); G.add(cap);
@@ -190,9 +259,9 @@ export function buildDutyRoom({ G, props, boxMesh, plane, flat, col, S, makeSign
   if (model) { model('wall_clock', 6.9, 2.15, D.z1 + .05, 0); model('ceiling_fan', 6.5, D.h - .02, 66.4, 0, { s: .7 }); model('potted_plant_04', 5.85, 0, 65.25, 0, { s: 2.2 }); model('fire_alarm', 6.5, 2.0, D.z1 + .03, 0); }
   else { const clock = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .04, 24), S(null, { color: 0xf0ece0, roughness: .5 })); clock.rotation.x = Math.PI / 2; clock.position.set(6.9, 2.15, D.z1 + .03); G.add(clock); }
   { const bin = new THREE.Mesh(new THREE.CylinderGeometry(.14, .11, .34, 14, 1, true), S(null, { color: 0x6a6a5a, roughness: .5, side: THREE.DoubleSide })); bin.position.set(6.62, .17, 67.55); G.add(bin); }   // 휴지통
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('1998 · 10月', '#f4efe2', '#902020', 26), color: 0xe0dbcc }), .5, .62, 6.0, 1.55, D.z1 + .02, 0);
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('근무 교대표', '#e8e8dc', '#1a2a3a', 22), color: 0xd8d8cc }), .7, .9, D.x2 - D.t - .01, 1.55, 66.3, -Math.PI / 2);
-  plane(G, new THREE.MeshBasicMaterial({ map: makeSign('비상연락망', '#f0e8c8', '#3a2a1a', 22), color: 0xd8d0b4 }), .45, .6, D.x1 + D.t + .01, 1.5, 65.25, Math.PI / 2);
+  paperPlane(G, plane, 'calendar', 6.0, 1.55, D.z1 + .033, 0);   // 벽 마감보다 1.5cm 앞 (예전 3mm — 깜빡임)
+  paperPlane(G, plane, 'roster', D.x2 - D.t - .028, 1.3, 66.3, -Math.PI / 2);   // 예전엔 벽 마감 2mm 뒤에 묻혀 안 보였다 · 확성기 아래로
+  paperPlane(G, plane, 'contacts', 6.62, 1.5, D.z1 + .033, 0);   // 예전: 서벽 마감 2mm 뒤 + 철제 사물함(z 65.0~65.5) 뒤에 가려 안 보였다 → 북벽 달력 옆 (보관실 문 사이)
   // 조명
   const panelM = new THREE.MeshBasicMaterial({ color: 0x9a9890 });
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(.9, .3), panelM); panel.rotation.x = Math.PI / 2; panel.position.set(6.5, D.h - .02, 66.4); G.add(panel);
@@ -201,7 +270,7 @@ export function buildDutyRoom({ G, props, boxMesh, plane, flat, col, S, makeSign
   props.push({ kind: 'ganx', k: 'calendar', floor: 0, x: 6.0, z: 65.25, y: 1.5, r: 1.4, label: '1998년 10월 달력 보기' });
   props.push({ kind: 'ganx', k: 'glocker', floor: 0, x: 5.24, z: 65.75, y: 1.0, r: 1.4, label: '경비원 사물함 열기' });
   props.push({ kind: 'ganx', k: 'kettle', floor: 0, x: 7.65, z: 66.55, y: .9, r: 1.3, label: '보온 주전자 만져 보기' });
-  props.push({ kind: 'ganx', k: 'contacts', floor: 0, x: 5.15, z: 65.25, y: 1.5, r: 1.3, label: '비상연락망 읽기' });
+  props.push({ kind: 'ganx', k: 'contacts', floor: 0, x: 6.62, z: 65.25, y: 1.5, r: 1.3, label: '비상연락망 읽기' });
   const API = { light, panelM };
   { const refs = collectRefs({ ...API, props, mats }), keep = KEEP.get(G); if (keep) { keep.objs.forEach(o => refs.objs.add(o)); keep.mats.forEach(m => refs.mats.add(m)); } dedupeMaterials(G, refs); batchStaticChildren(G, { objs: refs.objs, band: 10 }); }
   return API;

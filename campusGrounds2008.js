@@ -137,7 +137,20 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     { const x0 = 47.2, z0 = 66.6; if (!hitCol(x0, z0, 1.6) && !onPath(x0, z0, 1.8) && !nearSpot(x0, z0, 2.5)) {
         const fr = [new THREE.BoxGeometry(4.2, .1, 2.2).translate(x0, .05, z0)]; for (const dx of [-2, 2]) for (const dz of [-1, 1]) fr.push(new THREE.BoxGeometry(.07, 2.3, .07).translate(x0 + dx, 1.15, z0 + dz));
         fr.push(new THREE.BoxGeometry(4.5, .05, 2.5).rotateX(.08).translate(x0, 2.35, z0)); add(mergeGeometries(fr), S(0x5c6a60, .6, .4), true);
-        const binC = [0xd8b020, 0x2a6a9a, 0x3a7a3a, 0x6a6a6a]; const bins = []; binC.forEach((c, i) => { const b = new THREE.Mesh(new THREE.BoxGeometry(.85, 1.0, .75), S(c, .55)); b.position.set(x0 - 1.4 + i * .93, .6, z0 + .4); root.add(b); bins.push(b); });
+        // 수거함 4 (11차 · 예전: 색만 다른 민 상자 4메시): 아틀라스 한 장(512 × 256 · 칸마다 앞면 라벨 · 투입구 · 몸통 · 뚜껑 색) + 한 메시
+        const binC = ['#c8a020', '#2a6a9a', '#3a7a3a', '#5e6062'], binN = [['캔 · 병', 'CAN · BOTTLE'], ['플라스틱', 'PLASTIC'], ['종이', 'PAPER'], ['일반쓰레기', '종량제 봉투']];
+        const binT = signTex((g, w, h) => { binC.forEach((c, i) => { const x = i * 128; g.fillStyle = c; g.fillRect(x, 0, 128, 224);
+            g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, 224, 128, 32); g.fillStyle = c; g.fillRect(x, 226, 128, 28); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, 226, 128, 28);   // 뚜껑 (조금 어둡게)
+            g.fillStyle = '#141414'; g.fillRect(x + 18, 18, 92, 26); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(x + 18, 18, 92, 3);   // 투입구
+            g.fillStyle = '#f2f0e8'; g.fillRect(x + 12, 64, 104, 70); g.fillStyle = '#1a1a1a'; g.textAlign = 'center'; g.font = 'bold 22px "Noto Sans KR", sans-serif'; g.fillText(binN[i][0], x + 64, 98, 96); g.font = '12px "Noto Sans KR", sans-serif'; g.fillText(binN[i][1], x + 64, 120, 96);
+            g.fillStyle = 'rgba(30,25,20,.22)'; for (let k = 0; k < 5; k++) g.fillRect(x + 8 + k * 23, 150 + (k % 3) * 9, 2, 60 - (k % 2) * 20);   // 빗물 자국
+            g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 212, 128, 12); }); }, 512, 256);
+        const bG = [], uvR = (G, f, u0, v0, u1, v1) => { const U = G.attributes.uv; for (let k = f * 4; k < f * 4 + 4; k++) U.setXY(k, u0 + U.getX(k) * (u1 - u0), v0 + U.getY(k) * (v1 - v0)); };
+        binC.forEach((c, i) => { const u0 = i / 4 + .004, u1 = (i + 1) / 4 - .004, bx0 = x0 - 1.4 + i * .93;
+          const body = new THREE.BoxGeometry(.82, .95, .72); for (let f = 0; f < 6; f++) f === 5 ? uvR(body, f, u0, .25, u1, 1) : uvR(body, f, u0, .14, u1, .16); bG.push(body.translate(bx0, .575, z0 + .4));
+          const lid = new THREE.BoxGeometry(.88, .07, .78); for (let f = 0; f < 6; f++) uvR(lid, f, u0, .03, u1, .07); bG.push(lid.rotateX(-.04).translate(bx0, 1.085, z0 + .41));
+          const hnd = new THREE.BoxGeometry(.3, .03, .04); for (let f = 0; f < 6; f++) uvR(hnd, f, u0, .03, u1, .07); bG.push(hnd.translate(bx0, 1.05, z0 + .015)); });
+        add(mergeGeometries(bG), new THREE.MeshStandardMaterial({ map: binT, roughness: .6 }), true);
         const st = signTex((g, w, h) => { g.fillStyle = '#2a5a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 60px sans-serif'; g.fillText('분리수거장', w / 2, 70); g.font = '34px sans-serif'; g.fillText('캔·병   플라스틱   종이   일반', w / 2, 128); }, 512, 160);
         const sm = add(new THREE.PlaneGeometry(1.8, .56), new THREE.MeshStandardMaterial({ map: st, roughness: .7 })); sm.position.set(x0, 1.9, z0 - 1.06); sm.rotation.y = Math.PI;
         // 수거함 앞 (슬래브 안쪽): 노끈으로 묶은 폐신문 더미 · 흰 종량제 봉투 · 페트병 그물 자루 — 수거 전날 밤 모습 (상표 없음)

@@ -58,14 +58,15 @@ class Buf {
 // AABB 네 옆면: [L, R, n] (바깥에서 볼 때 왼쪽 → 오른쪽)
 const faces = (x1, x2, z1, z2) => [[[x2, z1], [x1, z1], [0, -1]], [[x1, z2], [x2, z2], [0, 1]], [[x1, z1], [x1, z2], [-1, 0]], [[x2, z2], [x2, z1], [1, 0]]];
 
-// 나트륨 빛 굽기: 정점의 aGlow 만큼 주황빛을 스스로 낸다 (+ 아주 약한 바탕 빛)
-function glowPatch(m, amb) {
+// 나트륨 빛 굽기: 정점의 aGlow 만큼 주황빛을 스스로 낸다 (+ 아주 약한 바탕 빛 — 11차: 외벽 .1 → .035, 가게 .05 → .02. 밤에 벽이 낮처럼 밝았다)
+function glowPatch(m, amb, dim = 1) {
   m.onBeforeCompile = s => {
+    if (dim !== 1) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= ${dim.toFixed(3)};`);   // 11차: 반사광만 줄인다 (발광 맵 · 불 켜진 창은 그대로)
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow;\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (${amb.toFixed(3)} + vGlow * vec3(.8, .45, .18));`);
   };
-  m.customProgramCacheKey = () => 'hood08_' + amb;
+  m.customProgramCacheKey = () => 'hood08_' + amb + '_' + dim;
   return m;
 }
 // 먼 배경: 안개를 일부만 먹인다 (완전히 지워지지 않게 · 실루엣에 공기 원근)
@@ -125,7 +126,7 @@ function shopTextures() {
   const text = (g, t, x, y, px, col, w) => { g.font = `bold ${px}px ${FONT}`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; const m = g.measureText(t).width; g.save(); g.translate(x, y); if (m > w) g.scale(w / m, 1); g.fillText(t, 0, 0); g.restore(); };
   SHOPS.forEach(([name, sub, bg, fg, open], k) => cell(CELL.shop0 + k, (g, em) => {
     g.fillStyle = bg; g.fillRect(0, 0, CW, 50); text(g, name, CW / 2, sub ? 21 : 26, 30, fg, CW - 20); if (sub) text(g, sub, CW / 2, 42, 13, fg, CW - 30);
-    if (!open) { g.fillStyle = em ? 'rgba(0,0,0,.72)' : 'rgba(0,0,0,.25)'; g.fillRect(0, 0, CW, 50); }
+    if (!open) { g.fillStyle = em ? 'rgba(0,0,0,.9)' : 'rgba(0,0,0,.25)'; g.fillRect(0, 0, CW, 50); }
     if (open) {
       const gr = g.createLinearGradient(0, 50, 0, CH); gr.addColorStop(0, '#fff2c8'); gr.addColorStop(1, '#d8b070'); g.fillStyle = gr; g.fillRect(0, 50, CW, CH - 50);
       g.fillStyle = 'rgba(80,50,30,.55)'; for (let s = 0; s < 4; s++) g.fillRect(10 + s * 60 + rnd() * 10, 64 + rnd() * 20, 30 + rnd() * 18, 40 + rnd() * 20);   // 진열대 · 손님 그림자
@@ -163,8 +164,8 @@ export function installNeighborhood({ scene, camera, colliders }) {
   const [fMap, fEm] = facadeTextures(false), [farMap] = facadeTextures(true), [sMap, sEm] = shopTextures(), poolTex = radialTex(), haloTex = radialTex();
   const M = {
     props: glowPatch(new THREE.MeshLambertMaterial({ vertexColors: true, userData: { surface: 'asphalt' } }), .1),   // 발소리: 담장 너머 차도 · 보도
-    facade: glowPatch(new THREE.MeshLambertMaterial({ vertexColors: true, map: fMap, emissiveMap: fEm, emissive: 0xffffff, emissiveIntensity: .95 }), .1),
-    shop: glowPatch(new THREE.MeshLambertMaterial({ vertexColors: true, map: sMap, emissiveMap: sEm, emissive: 0xffffff, emissiveIntensity: .9 }), .05),
+    facade: glowPatch(new THREE.MeshLambertMaterial({ vertexColors: true, map: fMap, emissiveMap: fEm, emissive: 0xffffff, emissiveIntensity: .95 }), .035, .45),
+    shop: glowPatch(new THREE.MeshLambertMaterial({ vertexColors: true, map: sMap, emissiveMap: sEm, emissive: 0xffffff, emissiveIntensity: .9 }), .02, .55),
     pool: new THREE.MeshBasicMaterial({ map: poolTex, color: 0x8a5420, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     halo: new THREE.PointsMaterial({ map: haloTex, color: 0xffa040, size: 3.2, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55 }),
     wire: new THREE.LineBasicMaterial({ color: 0x0c0c0e }),
@@ -242,7 +243,23 @@ export function installNeighborhood({ scene, camera, colliders }) {
     if (kind < .62) { const K = KIT[kind < .3 ? 'sedan' : kind < .5 ? 'mini' : 'suv'], m = tr(x, 0, z, ry), pr = plateUV(plateK++); for (const p in K) p === 'plate' ? ch.shop.geoUV(K[p], m, [1, 1, 1], pr) : P.geo(K[p], m, p === 'paint' ? c : KITC[p]); }   // carKit (세단 · 해치백 · SUV) — 번호판은 가게 아틀라스의 번호 칸
     else if (kind < .78) { P.geo(G.box, tr(x, .3, z, ry, 1.45, 1.55, 3.4), c); const [fx, fz] = at(1.55, 0); P.geo(G.box, tr(fx, 1.0, fz, ry, 1.35, .55, .32), C.glass); wheels(1.1, .66, .28); rearPlate(-1.715, .62); }
     else if (kind < .9) { const blue = hex(0x2a4a8a); const [fx, fz] = at(1.7, 0); P.geo(G.box, tr(fx, .35, fz, ry, 1.7, 1.6, 1.5), blue); const [gx, gz] = at(2.3, 0); P.geo(G.box, tr(gx, 1.1, gz, ry, 1.55, .6, .25), C.glass); const [bx, bz] = at(-.9, 0); P.geo(G.box, tr(bx, .7, bz, ry, 1.7, .35, 3.0), C.steel); wheels(1.5, .75, .33); rearPlate(-2.415, .85); }
-    else { P.geo(G.box, tr(x, .3, z, ry, .35, .45, 1.5), pick([hex(0xa82a20), hex(0x2a2a2a), hex(0xd8d4c8)])); const [bx, bz] = at(-.55, 0); P.geo(G.box, tr(bx, .75, bz, ry, .5, .45, .5), hex(0xb02018)); const [hx, hz] = at(.6, 0); P.geo(G.box, tr(hx, .95, hz, ry, .6, .06, .06), C.arm); wheels(.55, 0, .22); }
+    else {   // 배달 스쿠터 (11차 · 예전: 상자 3개) — 2008년 동네 중국집 · 치킨집 100cc 언더본: 앞 다리 가리개 · 낮은 발판 · 시트 · 핸들 · 뒤 짐받이 위 배달통
+      const body = pick([hex(0xa82a20), hex(0xd8d4c8), hex(0x26386a)]), blk = hex(0x1c1c1e), q = (f, y, sx, sy, sz, col, rx = 0, s = 0) => { const [px, pz] = at(f, s); P.geo(G.box, tr(px, y, pz, ry, sx, sy, sz, rx), col); };
+      [[.6, .25], [-.58, .25]].forEach(([f, r]) => { const [wx, wz] = at(f, 0); P.geo(G.wheel, tr(wx, r, wz, ry, .1, r, r), C.tire); P.geo(G.wheel, tr(wx, r, wz, ry, .11, r * .5, r * .5), KITC.chrome); });
+      q(0, .2, .28, .1, .62, blk);                       // 발판 (낮은 언더본)
+      q(-.38, .28, .32, .4, .56, body);                  // 뒤 몸통 (엔진 덮개)
+      q(-.34, .68, .3, .09, .56, blk);                   // 시트
+      q(.36, .24, .4, .6, .07, body, -.2);            // 앞 다리 가리개 (뒤로 살짝 누움)
+      q(.6, .52, .13, .05, .42, body);                   // 앞 펜더
+      q(.47, .55, .05, .5, .05, KITC.chrome, -.38);      // 핸들 축 (포크)
+      q(.38, 1.0, .62, .035, .035, blk); q(.43, .96, .2, .12, .12, body);   // 핸들바 · 핸들 덮개
+      q(.53, .98, .13, .08, .04, KITC.head);             // 전조등
+      [-1, 1].forEach(sd => q(.36, 1.04, .02, .2, .02, blk, 0, sd * .24));   // 거울 대
+      [-1, 1].forEach(sd => q(.36, 1.24, .06, .07, .03, KITC.chrome, 0, sd * .25));
+      q(-.68, .74, .38, .03, .4, KITC.chrome); q(-.86, .62, .04, .12, .3, KITC.tail);   // 짐받이 · 미등
+      q(-.7, .77, .46, .42, .44, hex(0xb02018)); q(-.7, 1.19, .48, .04, .46, hex(0xe8e4d8));   // 배달통 (빨강 · 흰 뚜껑)
+      q(-.47, .86, .015, .12, .22, hex(0xe8e4d8));       // 배달통 앞 흰 띠 (가게 이름 자리)
+    }
   };
 
   // ── 건물 ──
@@ -330,7 +347,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
     P.box(15.2, 15.3, .14, 3.0, 82.55, 82.65, C.steel);   // 정류장 표지 기둥
     ch.shop.wall([15.65, 82.52], [14.85, 82.52], 2.35, 2.75, [0, -1], cellUV(CELL.bus), [1, 1, 1]); ch.shop.wall([14.85, 82.68], [15.65, 82.68], 2.35, 2.75, [0, 1], cellUV(CELL.bus), [1, 1, 1]);
     lamps.push([11, 2.5, 84.6]); ch.halos.push(11, 2.55, 84.6);
-    vehicle(ch, 22, 84.6, Math.PI / 2, .95); vehicle(ch, 23, 84.9, Math.PI / 2, .95);   // 정류장 옆 배달 오토바이
+    vehicle(ch, 21.4, 84.6, Math.PI / 2, .95); vehicle(ch, 23.5, 84.9, Math.PI / 2, .95);   // 정류장 옆 배달 오토바이
   }
   { // 놀이터 (상가 사이 작은 어린이공원 x -38 ~ -24)
     const ch = chunks.find(c => c.name === 'S0'), P = ch.props;

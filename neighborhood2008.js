@@ -4,8 +4,8 @@
 //   ── 상호작용 없는 배경: 충돌 상자 없음(플레이어는 기존 보이지 않는 벽 안) · 진짜 조명 없음(나트륨 빛은 정점 속성으로 구움 + 가산 바닥 웅덩이) ·
 //      구역(동서남북 × 앞줄/뒷줄)마다 재질별로 합친 메시 몇 개 · 거리 컬링 · 저사양(low/igpu)은 뒷줄 빌라를 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
-import { SET } from './settings.js?v=479';
-import { carParts } from './carKit.js?v=479';
+import { SET } from './settings.js?v=480';
+import { carParts, carPlateNumber } from './carKit.js?v=480';
 let KIT_GEO = null;
 
 let seed = 20081012 ^ 0x5e11;
@@ -32,6 +32,12 @@ class Buf {
   geo(g, m, col, uv = BLANK) {
     const G = (g.index ? g.toNonIndexed() : g.clone()).applyMatrix4(m), P = G.attributes.position, N = G.attributes.normal, b = this.p.length / 3;
     for (let k = 0; k < P.count; k++) { this.p.push(P.getX(k), P.getY(k), P.getZ(k)); this.n.push(N.getX(k), N.getY(k), N.getZ(k)); this.u.push(uv[0], uv[1]); this.c.push(...col); this.i.push(b + k); }
+    G.dispose();
+  }
+  // 지오메트리 자체 UV(0~1)를 아틀라스 사각형 r = [u0,v0,u1,v1] 로 옮겨 담는다 (번호판 등)
+  geoUV(g, m, col, r) {
+    const G = (g.index ? g.toNonIndexed() : g.clone()).applyMatrix4(m), P = G.attributes.position, N = G.attributes.normal, U = G.attributes.uv, b = this.p.length / 3;
+    for (let k = 0; k < P.count; k++) { this.p.push(P.getX(k), P.getY(k), P.getZ(k)); this.n.push(N.getX(k), N.getY(k), N.getZ(k)); this.u.push(r[0] + U.getX(k) * (r[2] - r[0]), r[1] + U.getY(k) * (r[3] - r[1])); this.c.push(...col); this.i.push(b + k); }
     G.dispose();
   }
   build(lamps) {
@@ -112,7 +118,7 @@ const SHOPS = [
 ];
 const UPPER = [['한빛 수학학원', '#0d3c8a', '#ffffff'], ['영어 전문학원', '#b0181c', '#ffffff'], ['태권도장', '#1a1a1a', '#ffd040'], ['피아노 교습소', '#f2efe6', '#1a2a6a'], ['독서실', '#2a6a3a', '#ffffff'],
   ['서린 치과', '#ffffff', '#0a5aa0'], ['당구장', '#1a5a2a', '#ffffff'], ['컴퓨터 학원', '#20306a', '#7ff0ff'], ['내과 의원', '#ffffff', '#1a7a3a'], ['보습학원', '#e86a10', '#ffffff']];
-const CELL = { shop0: 0, upper0: 16, bus: 26, ad: 27, sodium: 28, glass: 29, sign: 30 };
+const CELL = { shop0: 0, upper0: 16, bus: 26, ad: 27, sodium: 28, glass: 29, sign: 30, plates: 31 };
 function shopTextures() {
   const CW = 256, CH = 128, [cm, gm] = canvas(CW * 4, CH * 8), [ce, ge] = canvas(CW * 4, CH * 8);
   const cell = (k, fn) => { const x = (k % 4) * CW, y = (k / 4 | 0) * CH; [[gm, 0], [ge, 1]].forEach(([g, em]) => { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, CW, CH); g.clip(); fn(g, em); g.restore(); }); };
@@ -135,9 +141,15 @@ function shopTextures() {
   cell(CELL.sodium, (g) => { g.fillStyle = '#ffc070'; g.fillRect(0, 0, CW, CH); });
   cell(CELL.glass, (g, em) => { g.fillStyle = em ? '#000' : '#2a3440'; g.fillRect(0, 0, CW, CH); });
   cell(CELL.sign, (g) => { g.fillStyle = '#f2f0e8'; g.fillRect(0, 0, CW, CH); });
+  // 번호판 8장 (2 × 4, 칸 128 × 32) — 예전: 정적 합본 재질에 UV 가 없어 글씨 없는 흰 판. 번호 규칙은 carKit 과 같다 (자가용 기호만)
+  cell(CELL.plates, (g, em) => { g.fillStyle = em ? '#000' : '#3a3a3a'; g.fillRect(0, 0, CW, CH); if (em) return;
+    for (let i = 0; i < 8; i++) { const x = (i % 2) * 128, y = (i >> 1) * 32;
+      g.fillStyle = i % 3 === 2 ? '#d8d6cc' : '#eeeee6'; g.fillRect(x + 1, y + 1, 126, 30); g.strokeStyle = '#1a1a1a'; g.lineWidth = 1.5; g.strokeRect(x + 3, y + 3, 122, 26);
+      text(g, carPlateNumber(40 + i), x + 64, y + 17, 20, '#111', 104); } });
   return [ctex(cm), ctex(ce)];
 }
 const cellUV = k => { const c = k % 4, r = k / 4 | 0, e = .002; return [c / 4 + e, 1 - (r + 1) / 8 + e, (c + 1) / 4 - e, 1 - r / 8 - e]; };
+const plateUV = i => { const k = CELL.plates, u0 = (k % 4) / 4 + (i % 2) / 8, top = 1 - (k / 4 | 0) / 8, r = (i % 8) >> 1, h = 1 / 32; return [u0 + .002, top - (r + 1) * h + .002, u0 + 1 / 8 - .002, top - r * h - .002]; };   // 번호 칸 i (0~7)
 const cellPt = k => { const [a, b, c, d] = cellUV(k), u = (a + c) / 2, v = (b + d) / 2; return [u, v, u, v]; };
 
 // 둥근 빛 웅덩이 · 후광
@@ -166,7 +178,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
   const G = {
     cyl: new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, .5, 0), cyl12: new THREE.CylinderGeometry(1, 1, 1, 12).translate(0, .5, 0), pole: new THREE.CylinderGeometry(.14, .2, 1, 8).translate(0, .5, 0),
     box: new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), wheel: new THREE.CylinderGeometry(1, 1, 1, 10).rotateZ(Math.PI / 2),
-    crown: new THREE.IcosahedronGeometry(1, 0), dish: new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, 0, .6),
+    crown: new THREE.IcosahedronGeometry(1, 0), plate: new THREE.PlaneGeometry(.52, .11), dish: new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, 0, .6),
   };
 
   // ── 공용 색 ──
@@ -220,14 +232,16 @@ export function installNeighborhood({ scene, camera, colliders }) {
       ch.props.geo(G.crown, tr(x + Math.cos(a) * r * (k ? 1 : .3), y, z + Math.sin(a) * r * (k ? 1 : .3), rnd() * 6, sc, sc * (ginkgo ? 1.0 : .8), sc), jit(base, .14)); }
   };
   const KIT = KIT_GEO || (KIT_GEO = Object.fromEntries(['sedan', 'mini', 'suv'].map(k => { const q = carParts(k); for (const p in q) q[p].rotateY(-Math.PI / 2); return [k, q]; })));
+  let plateK = 0;
   const KITC = { glass: C.glass, dark: C.tire, chrome: hex(0xa8acb0), head: hex(0xc8ccd0), tail: hex(0x5a0c0c), plate: hex(0xe8e8e2) };
   // 2008년식 승용차 · 승합차 · 1톤 트럭 · 배달 오토바이 (길 방향 ry)
   const vehicle = (ch, x, z, ry, kind = rnd()) => {
     const P = ch.props, c = pick(CAR), cs = Math.cos(ry), sn = Math.sin(ry), at = (f, s) => [x + sn * f + cs * s, z + cs * f - sn * s];
     const wheels = (fb, sw, r) => [[fb, sw], [fb, -sw], [-fb, sw], [-fb, -sw]].forEach(([f, s]) => { const [wx, wz] = at(f, s); P.geo(G.wheel, tr(wx, r, wz, ry, .22, r, r), C.tire); });
-    if (kind < .62) { const K = KIT[kind < .3 ? 'sedan' : kind < .5 ? 'mini' : 'suv'], m = tr(x, 0, z, ry); for (const p in K) P.geo(K[p], m, p === 'paint' ? c : KITC[p]); }   // carKit (세단 · 해치백 · SUV)
-    else if (kind < .78) { P.geo(G.box, tr(x, .3, z, ry, 1.45, 1.55, 3.4), c); const [fx, fz] = at(1.55, 0); P.geo(G.box, tr(fx, 1.0, fz, ry, 1.35, .55, .32), C.glass); wheels(1.1, .66, .28); }
-    else if (kind < .9) { const blue = hex(0x2a4a8a); const [fx, fz] = at(1.7, 0); P.geo(G.box, tr(fx, .35, fz, ry, 1.7, 1.6, 1.5), blue); const [gx, gz] = at(2.3, 0); P.geo(G.box, tr(gx, 1.1, gz, ry, 1.55, .6, .25), C.glass); const [bx, bz] = at(-.9, 0); P.geo(G.box, tr(bx, .7, bz, ry, 1.7, .35, 3.0), C.steel); wheels(1.5, .75, .33); }
+    const rearPlate = (f, y) => { const [px, pz] = at(f, 0); ch.shop.geoUV(G.plate, tr(px, y, pz, ry + Math.PI), [1, 1, 1], plateUV(plateK++)); };   // 뒤 번호판 (승합 · 트럭)
+    if (kind < .62) { const K = KIT[kind < .3 ? 'sedan' : kind < .5 ? 'mini' : 'suv'], m = tr(x, 0, z, ry), pr = plateUV(plateK++); for (const p in K) p === 'plate' ? ch.shop.geoUV(K[p], m, [1, 1, 1], pr) : P.geo(K[p], m, p === 'paint' ? c : KITC[p]); }   // carKit (세단 · 해치백 · SUV) — 번호판은 가게 아틀라스의 번호 칸
+    else if (kind < .78) { P.geo(G.box, tr(x, .3, z, ry, 1.45, 1.55, 3.4), c); const [fx, fz] = at(1.55, 0); P.geo(G.box, tr(fx, 1.0, fz, ry, 1.35, .55, .32), C.glass); wheels(1.1, .66, .28); rearPlate(-1.715, .62); }
+    else if (kind < .9) { const blue = hex(0x2a4a8a); const [fx, fz] = at(1.7, 0); P.geo(G.box, tr(fx, .35, fz, ry, 1.7, 1.6, 1.5), blue); const [gx, gz] = at(2.3, 0); P.geo(G.box, tr(gx, 1.1, gz, ry, 1.55, .6, .25), C.glass); const [bx, bz] = at(-.9, 0); P.geo(G.box, tr(bx, .7, bz, ry, 1.7, .35, 3.0), C.steel); wheels(1.5, .75, .33); rearPlate(-2.415, .85); }
     else { P.geo(G.box, tr(x, .3, z, ry, .35, .45, 1.5), pick([hex(0xa82a20), hex(0x2a2a2a), hex(0xd8d4c8)])); const [bx, bz] = at(-.55, 0); P.geo(G.box, tr(bx, .75, bz, ry, .5, .45, .5), hex(0xb02018)); const [hx, hz] = at(.6, 0); P.geo(G.box, tr(hx, .95, hz, ry, .6, .06, .06), C.arm); wheels(.55, 0, .22); }
   };
 

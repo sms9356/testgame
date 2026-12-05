@@ -1,0 +1,16 @@
+{
+  "name": "서린고 : 잊혀진 시간",
+  "short_name": "서린고",
+  "description": "2008년 10월 12일 밤, 서린고등학교에서 벌어진 일을 추적하는 미스터리 게임",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "icons": [
+    { "src": "assets/ui/icon_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/ui/icon_512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

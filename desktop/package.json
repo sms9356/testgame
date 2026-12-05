@@ -20,7 +20,7 @@
   },
   "build": {
     "appId": "com.sms9356.haegyo",
-    "productName": "Haegyo",
+    "productName": "Seorin High - Forgotten Time",
     "asar": false,
     "files": ["main.cjs", "preload.cjs", "icon.png", "steam/**/*", "game/**/*", "node_modules/steamworks.js/**/*"],
     "extraFiles": [{ "from": "game/vendor/fonts/OFL.txt", "to": "licenses/fonts-OFL.txt" }, { "from": "game/vendor/THREE_LICENSE", "to": "licenses/three.js-MIT.txt" }],

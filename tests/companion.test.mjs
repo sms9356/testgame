@@ -73,3 +73,36 @@ test('insideBoxes ignores low steps, open doors and high boxes', () => {
   const cols = [{ x1: 0, x2: 2, z1: 0, z2: 2 }, { x1: 5, x2: 6, z1: 5, z2: 6, h: .2 }, { x1: 8, x2: 9, z1: 8, z2: 9, off: true }];
   assert.equal(insideBoxes(cols, 1, 1), true); assert.equal(insideBoxes(cols, 5.5, 5.5), false); assert.equal(insideBoxes(cols, 8.5, 8.5), false); assert.equal(insideBoxes(cols, 3, 3), false);
 });
+
+// ── 동행 모드의 무전 장면 (partnerRadio.js PARTNER_SCENES_IP) · 엔딩 문장 (story.js COMP_TEXT) · 설정 ──
+test('companion mode: radio scenes become in-person lines with the same shape, no radio framing', async () => {
+  const { PARTNER_SCENES, PARTNER_SCENES_IP, IP_LINES, inPersonReply, partnerIPStrings, RADIO_L } = await import('../partnerRadio.js');
+  const { MINA_LINES } = await import('../npcMind.js');
+  assert.deepEqual(Object.keys(PARTNER_SCENES_IP).sort(), Object.keys(PARTNER_SCENES).sort(), 'same scenes (FL.prDone names unchanged)');
+  for (const [sc, v] of Object.entries(PARTNER_SCENES_IP)) for (const p of ['s', 'j']) {
+    assert.equal(v[p].length, PARTNER_SCENES[sc][p].length, sc + p + ' same line count (pr_ ids unchanged)');
+    v[p].forEach(([who, t], i) => { assert.equal(who, PARTNER_SCENES[sc][p][i][0], 'same speaker'); assert.ok(!/무전|들려\?|바깥에서 망|금방 갈게|십 분마다 연락/.test(t), sc + ': ' + t); });
+  }
+  assert.ok(PARTNER_SCENES.start.s[0][1].includes('무전기'), 'radio original untouched');
+  const g = inPersonReply({ key: 'g', text: MINA_LINES.radio_open_2[0], topic: 'greet' }); assert.equal(g.text, IP_LINES.open2);
+  const w = inPersonReply({ key: 'p:교무실', text: 'x' }, '교무실'); assert.equal(w.text, '여기 교무실잖아. 여기선 서두르지 말자.');
+  const h = inPersonReply({ key: 'h', text: RADIO_L.ch[1][1], intro: MINA_LINES.radio_stuck[0], tier: 2 }); assert.equal(h.text, RADIO_L.ch[1][1], 'hint text kept'); assert.equal(h.intro, IP_LINES.stuck); assert.equal(h.tier, 2);
+  const L = Object.fromEntries(['en', 'ja', 'zh'].map(l => [l, JSON.parse(fs.readFileSync(new URL(`../lang/${l}.json`, import.meta.url), 'utf8'))]));
+  const miss = []; for (const s of partnerIPStrings()) for (const l of ['en', 'ja', 'zh']) if (!L[l][s]) miss.push(l + ': ' + s);
+  assert.deepEqual(miss, []);
+});
+
+test('companion mode: ending / gate texts swap only when on, all translated', async () => {
+  const { COMP_TEXT, compText, FINAL_EPI } = await import('../story.js');
+  assert.equal(compText(FINAL_EPI.B, false), FINAL_EPI.B); assert.notEqual(compText(FINAL_EPI.B, true), FINAL_EPI.B); assert.equal(compText('아무 문장', true), '아무 문장');
+  const L = Object.fromEntries(['en', 'ja', 'zh'].map(l => [l, JSON.parse(fs.readFileSync(new URL(`../lang/${l}.json`, import.meta.url), 'utf8'))]));
+  const miss = []; for (const s of Object.values(COMP_TEXT)) for (const l of ['en', 'ja', 'zh']) if (!L[l][s]) miss.push(l + ': ' + s);
+  assert.deepEqual(miss, []);
+});
+
+test('setting: companion defaults on, persisted as boolean', async () => {
+  globalThis.localStorage ||= { getItem: () => null, setItem() {} };
+  const { DEF, parseSET } = await import('../settings.js');
+  assert.equal(DEF.companion, true);
+  assert.equal(parseSET('{}').companion, true); assert.equal(parseSET('{"companion":false}').companion, false); assert.equal(parseSET('{"companion":"x"}').companion, true);
+});

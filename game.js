@@ -71,14 +71,14 @@ import './new37UniquePatch.js?v=482';     // 37개 구역 신규 특수 설비 �
 import './megaExpansionPatch.js?v=482';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
 import './poolMachineryPatch.js?v=482';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
 import { setVoiceSpot } from './audio.js?v=482';
-import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=482'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=482'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=482'; import { dropTransmission } from './rebuild/modelRetex.js?v=482'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=482'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=482'; import { installStreetscape } from './streetV2.js?v=482'; import { installCampusGrounds } from './campusGrounds2008.js?v=482'; import { installHudV2, tickHudV2 } from './hudV2.js?v=482'; import { installPartnerRadio, tickPartnerRadio, callPartner } from './partnerRadio.js?v=482';
+import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=482'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=482'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=482'; import { dropTransmission } from './rebuild/modelRetex.js?v=482'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=482'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=482'; import { installStreetscape } from './streetV2.js?v=482'; import { installCampusGrounds } from './campusGrounds2008.js?v=482'; import { installHudV2, tickHudV2 } from './hudV2.js?v=482'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=482';
 import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=482';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
 import { installRoomUI } from './roomUI.js?v=482';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
 import { furnishRooms } from './furnishV2.js?v=482';
 import { installMinaChat } from './minaChat.js?v=482';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
 import { installInteractionsPlus } from './interactionsPlus.js?v=482';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
 import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine } from './voice.js?v=482';
-import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=482';
+import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=482';
 import { isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=482';
 import { createSmart, tagName as smartTagName } from './smartObjects.js?v=482';
 import { hintDirector } from './minaDirector.js?v=482';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
@@ -1077,7 +1077,7 @@ function renderInv() {
     if (!it) { det.innerHTML = invTab === 'keys' ? keyPieceHTML() : '<p>비어 있다.</p>'; return; }
     newItems.delete(it.id);
     det.innerHTML = `<div class="big">${iconHTML(it.icon)}</div><h3>${it.name}${it.n > 1 ? ` <small style="color:var(--dim)">×${it.n}</small>` : ''}</h3><div class="cat">${it.cat === 'key' ? '열쇠 아이템' : '아이템'}</div><div>${itemDesc(it)}</div>${recipeHTML(it.id)}${invTab === 'keys' ? keyPieceHTML() : ''}` +
-      actBtns([['사용', 'Enter'], ['조합', 'C', !canCombine(it.id)], ['민아에게 보여주기', 'R', !minaCanSee()], ['무전으로 묻기', 'B', !introDone], ['자세히', 'Z']]);
+      actBtns([['사용', 'Enter'], ['조합', 'C', !canCombine(it.id)], ['민아에게 보여주기', 'R', !minaCanSee()], [partnerAskLabel(), 'B', !introDone], ['자세히', 'Z']]);
     bindActs([() => invUse(it), () => startCombine(it.id), () => showToMina(it), () => askRadioItem(it), () => zoom(it.name, iconHTML(it.icon), itemDesc(it))]);
   } else if (invTab === 'craft') {   // 조합 — CraftingSystem 레시피 목록 (재료 개수 · 클릭 / Enter 로 제작)
     grid.className = 'craftList'; const rs = craftingSystem.recipes; invSel = clamp(invSel, 0, rs.length - 1);
@@ -2428,7 +2428,7 @@ function creditsHtml() {
 function playOutro(fin, endId = "normal") {
   const base = ENDING_OUTRO[fin]; if (!base) return Promise.resolve();
   const sh = ENDING_SHOT[endId];
-  const cards = [...base, ...(ENDING_EPILOGUE[endId] || []), ...(sh ? [{ t: 'shot', meta: sh.meta, head: '', body: sh.body, d: 8000 }] : []), { t: 'credits', meta: '', head: '', body: creditsHtml(), d: 16000 }, ...(ENDING_STINGER[endId] ? [{ ...ENDING_STINGER[endId], t: 'stinger' }] : [])];
+  const cards = [...base.map(c => compOn() && COMP_TEXT[c.body] ? { ...c, body: COMP_TEXT[c.body] } : c), ...(ENDING_EPILOGUE[endId] || []), ...(sh ? [{ t: 'shot', meta: sh.meta, head: '', body: sh.body, d: 8000 }] : []), { t: 'credits', meta: '', head: '', body: creditsHtml(), d: 16000 }, ...(ENDING_STINGER[endId] ? [{ ...ENDING_STINGER[endId], t: 'stinger' }] : [])];
   return new Promise(res => {
     const box = $('outro'), card = box.querySelector('.card'), dots = box.querySelector('.dots');
     state = 'ui'; $('hud').classList.remove('show'); document.exitPointerLock?.();
@@ -2478,7 +2478,7 @@ async function winGame() {
     try { const e = new Set(JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]')); e.add(end); e.add('final' + fin[0]); localStorage.setItem(ENDINGS_KEY, JSON.stringify([...e])); clearSlot(localStorage, SKEYS); } catch (err) { /* ignore */ }
     if (end === 'cover') {
       $('endTag').textContent = 'COVER-UP END'; $('endTag').className = end; $('endTitle').textContent = COVER_END.title[cover];
-      $('winText').innerHTML = COVER_END.text + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${FINAL_EPI[fin]}</span><br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
+      $('winText').innerHTML = COVER_END.text + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span><br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
       const rec = statClear(end, fin);
       $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : ''}</b><span>찾은 기록</span><b>${docs.length} / ${DOC_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
       $('win').classList.add('show'); document.exitPointerLock?.(); return;
@@ -2487,7 +2487,7 @@ async function winGame() {
     $('endTag').textContent = end === 'true' ? 'TRUE END' : 'NORMAL END'; $('endTag').className = end;
     $('endTitle').textContent = sosOnly ? '옥상의 구조 신호' : allTags ? '열두 개의 이름' : minaNoAir ? '두 사람의 증언' : end === 'true' ? '폭로 방송' : '다시 닫힌 문';
     if (allTags) setTimeout(() => toast('TRUE END — 열두 개의 이름', '열두 개의 명찰이 경찰에 넘겨졌다. 그날 밤 학교에 있었던 열두 명의 증언으로 1998년의 진실이 공식 기록이 되었다', 'opt'), 2500);
-    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${FINAL_EPI[fin]}</span>` + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
+    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
     if (end === 'normal') setTimeout(() => line('pa1', 'pa'), 9000);
     const nd = docs.length, tot = DOC_TOTAL(), rec = statClear(end, fin);
     $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : rec.best ? ` <small style="color:#8a8678">(최단 ${fmtPT(rec.best, true, true)})</small>` : ''}</b><span>찾은 기록</span><b>${nd} / ${tot}</b><span>교실의 기억</span><b>${memCount()} / ${MEM_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
@@ -2608,8 +2608,11 @@ function pauseGame() {
   const o = objective(); $('pauseInfo').textContent = `${CHAPTERS[o.ch - 1].title}  ·  ${CH().name}  ·  ⏱ ${fmtPT(playTime, true, true)}`;
   $('loadBtn2').disabled = !hasSave(); $('bakBtn').disabled = !hasSave();
   $('saveInfo').textContent = lastSave ? `마지막 저장: ${fmtAgo(lastSave.savedAt)} · ${lastSave.where || ''}` : '아직 저장하지 않았습니다';
+  $('radioBtn2').textContent = compOn() ? partnerAskLabel() : '무전 호출';
   $('pause').classList.add('show');
 }
+// 소지품 · 일시정지의 '상대에게 묻기' 이름: 동행 모드면 옆에 있는 사람에게 직접 (예: '서연에게 묻기') · 끄면 예전 무전
+function partnerAskLabel() { return compOn() ? (CHAR === 'jihun' ? '서연에게 묻기' : '지훈에게 묻기') : '무전으로 묻기'; }
 function lock() {
   try { const r = canvas.requestPointerLock({ unadjustedMovement: true }); if (r && r.catch) r.catch(() => { try { const r2 = canvas.requestPointerLock(); if (r2 && r2.catch) r2.catch(() => {}); } catch (e) { /* ignore */ } }); }
   catch (e) { try { canvas.requestPointerLock(); } catch (e2) { /* ignore */ } }
@@ -3327,7 +3330,7 @@ function updatePlayer(dt) {
   // 아직 정문이 열려 있을 때(경비원 퇴근 전) 플레이어가 민아와 비밀 증거를 두고 정문 밖(z > GATE_Z + 0.6)으로 나가려 하면 발걸음을 멈춘다
   if (!gateClosed && !FL.gatekey && state === 'playing' && P.floor === 0 && P.z > GATE_Z + 0.6 && DAY.start >= 0) {
     P.z = GATE_Z + 0.55;
-    say(CHAR === 'jihun' ? '아직 자동 잠금 전이라 정문이 열려 있지만… 민아를 두고 나 혼자 돌아갈 순 없어.' : '아직 정문이 잠기기 전이지만… 민아 선배를 두고 혼자 갈 순 없어!', 3200);
+    say(compText(CHAR === 'jihun' ? '아직 자동 잠금 전이라 정문이 열려 있지만… 민아를 두고 나 혼자 돌아갈 순 없어.' : '아직 정문이 잠기기 전이지만… 민아 선배를 두고 혼자 갈 순 없어!', compOn()), 3200);
   }
   if (!introDone && P.floor === 0 && P.z < MAIN_ZS - .5) { introDone = true; talk('inside', 3500); refreshHud(); setTimeout(() => toast('팁', '쪽지를 읽고, 사물함을 파밍해 아이템과 단서를 모으세요. (Tab 소지품 · P 휴대폰 · M 지도)', 'info'), 1500); }
 
@@ -7883,7 +7886,7 @@ const BC_SCRIPT = '<b>[서린고 방송부 · 하교 방송 원고]</b><br><br>�
 async function useBcRead() {
   if (FL.calm) { showNote({ title: '하교 방송 원고 (낭독 완료)', text: BC_SCRIPT }); return; }
   if (!(FL.tag && power)) { showNote({ title: '앵커석 위의 하교 방송 원고', text: BC_SCRIPT + '<br><br><span style="color:#9a9488">(아직 읽을 때가 아니다 — ' + (power ? '그 아이의 이름을 증명할 무언가가 필요하다' : '먼저 전력을 복구하고 조정실 콘솔을 켜야 한다') + ')</span>' }); return; }
-  if (!FL.mina) { showNote({ title: '앵커석 위의 하교 방송 원고', text: BC_SCRIPT + '<br><br><span style="color:#9a9488">(혼자서는 송출할 수 없다 — 조정실 콘솔을 맡아 줄 사람이 필요하다. 장비실의 민아 선배를 먼저 찾자)</span>' }); return; }
+  if (!FL.mina) { showNote({ title: '앵커석 위의 하교 방송 원고', text: BC_SCRIPT + '<br><br><span style="color:#9a9488">' + compText('(혼자서는 송출할 수 없다 — 조정실 콘솔을 맡아 줄 사람이 필요하다. 장비실의 민아 선배를 먼저 찾자)', compOn()) + '</span>' }); return; }
   if (MINA_F.hold) return;
   // 민아: 조정실 콘솔 의자로 — 유리벽 너머에서 큐 사인
   MINA_F.hold = true; if (mina) { mina.position.set(-36.9, 10.8, 3.9); mina.rotation.y = Math.PI / 2; minaPlay('Idle'); MINA_F.lastFloor = P.floor; }
@@ -9932,9 +9935,10 @@ function devRadio(st, who) { const w = $('dvWt'); if (!w) return; w.classList.to
 setInterval(() => { if (document.hidden || !$('hud').classList.contains('show')) return; try {
   $('dvClock').textContent = clockText(); $('dvBat').textContent = `🔋 ${Math.round(P.pbat ?? 100)}%`; $('dvPKey').textContent = (K().phone || 'KeyP').replace('Key', '');
   const sig = P.floor === 4 ? 0 : (RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)) ? 2 : 4; [...$('dvSig').children].forEach((b, i) => b.classList.toggle('on', i < sig)); } catch (e) {} }, 500);
-try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: isDialogueActive, speak, subtitle, sfx, now: () => playTime, toast: t => toast('무전', t, 'info'),
+try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: isDialogueActive, speak, subtitle, sfx, now: () => playTime, toast: (t, ttl) => toast(ttl || '무전', t, 'info'),
+   companion: () => !!(COMP && compOn() && COMP.enabled()), compNear: () => !!(COMP && COMP.near(8)), compFace: sec => { if (COMP) COMP.waitFor(sec); },   // 동행 모드: 무전 장면 → 옆에서 하는 말 (partnerRadio.js PARTNER_SCENES_IP)
    mind: () => { const o = objective(), c = NPCAI ? NPCAI.context() : { ch: o.ch, main: o.main, where: o.loc && o.loc.where, keys: P.keys | 0, late: !!FL.night && playTime > 900 }; c.room = rbHere(); return c; },   // 무전 상대의 답: 장 · 목표 · 소지품 · 정전 · 지금 있는 곳
-   chapter: () => objective().ch, introDone: () => introDone, inside: () => !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), radio: devRadio }); } catch (e) { console.warn('[partner radio]', e); }
+   chapter: () => objective().ch, introDone: () => introDone, inside: () => !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), radio: devRadio }); if (DEBUG) window.__pr = { play: playPartnerScene, last: lastPartnerScene, compMode: partnerCompMode, call: callPartner }; } catch (e) { console.warn('[partner radio]', e); }
 try {   // 민아와 자유 대화 (AI): 민아가 동행 중이고 가까이(4m · 같은 높이) 있을 때만. 실패하면 규칙 기반 대사(MINA_TALK)로
   const _mp = new THREE.Vector3();
   installMinaChat({ SET, saveSET, lang: () => SET.lang || 'ko', playing: () => state === 'playing',

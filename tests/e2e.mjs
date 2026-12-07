@@ -394,6 +394,8 @@ async function boardRun() {
   await E(p, () => { delete __g.FL.board; __g.state = 'playing'; __g.save(); });
   await reloadP(p); await ready(p); await E(p, () => __g.continueGame()); await started(p); await E(p, () => { __g.state = 'playing'; __g.openBoard(); }); restores++; await W(p, 600);
   ok(await E(p, () => __g.state === 'ui' && document.querySelectorAll('#bdStr path.bdS').length === 0 && document.querySelectorAll('#boardOv .bdCard').length > 0), '옛 세이브(보드 없음) 호환: 빈 실 · 카드는 그대로');
+  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
+}
 // 동행 주인공(companion.js): 긴 길(층 · 별관 · 바깥)을 플레이어가 걸을 때 동행이 벽 · 가구 속에 들어가는지 · 멀어지는지 · 보이는 순간이동 · 대화하기
 async function companionRun() {
   sec('동행 주인공 — 충돌 · 따라가기 · 대화하기');

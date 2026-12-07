@@ -1,0 +1,161 @@
+// 추리 보드 — 순수 로직 (DOM 없음, node 테스트 대상)
+// 찾은 문서 · 단서 · 증거 · 진행 플래그로 코르크 보드 카드를 만들고, 빨간 실 연결과 추리 질문을 판정한다.
+//   · 카드는 찾은 것만 보인다 (need 중 하나라도 만족)
+//   · 추리 질문은 장(ch)과 카드로 잠근다 — 잠긴 질문은 질문 문장도 보여 주지 않는다 (스포일러 방지)
+//   · 상태는 세이브의 FL.board 에 저장 (버전 · 손상 허용, 옛 세이브엔 없음 → 빈 보드)
+// 판정 문맥 ctx = { docs: Set|Array(문서 id), clues: Set|Array, flags: FL, got: [bool×5] }
+
+// kind: photo(폴라로이드) · doc(문서 쪽지) · person(인물 포스트잇) · place(장소 메모) · item(증거물)
+// icon: assets/ui/<이름>.webp 가 있으면 그 이미지, 아니면 이모지
+// need: 'doc:id' · 'clue:id' · 'flag:name' · 'got:i' · 'gotAny'  (하나라도 참이면 발견)
+export const CARDS = [
+  { id: 'cam', kind: 'photo', icon: '📹', title: '민아의 캠코더', sub: '1학년 1반 · 마지막 녹화', need: ['flag:cam'] },
+  { id: 'ev', kind: 'item', icon: 'it_keypiece', title: '비밀 증거 조각', sub: '다섯 사람이 나눠 숨긴 조각', need: ['gotAny'] },
+  { id: 'core', kind: 'item', icon: '🔏', title: '교장 직인 코어', sub: '“개교 기념 인장”', need: ['flag:keyhead'] },
+  { id: 'record', kind: 'item', icon: '📕', title: '진상 규명 기록부', sub: '증거 다섯 + 직인 코어', need: ['flag:gatekey'] },
+  { id: 'n21', kind: 'doc', icon: '📄', title: '기념 방송 안내문', sub: '22:00 리허설 · 23:40 하교 방송', need: ['doc:n21'] },
+  { id: 'n7', kind: 'doc', icon: '📄', title: '옥상 일지', sub: '담력 체험 — 펌프실에 가둠', need: ['doc:n7'] },
+  { id: 'nx_diary98', kind: 'doc', icon: '📓', title: '수아의 일기', sub: '“겁만 주자고 한 건 나였다”', need: ['doc:nx_diary98'] },
+  { id: 'nx_slip', kind: 'doc', icon: '📝', title: '문틈의 쪽지', sub: '“수아야 무서워 불 꺼졌어”', need: ['doc:nx_slip'] },
+  { id: 'n23', kind: 'doc', icon: '📄', title: '방송부원 진술서', sub: '“문은 이미 열려 있었다”', need: ['doc:n23'] },
+  { id: 'n24', kind: 'doc', icon: '📄', title: '경비 일지', sub: '23:30 밖에서 잠긴 문', need: ['doc:n24'] },
+  { id: 'nx_guard98', kind: 'doc', icon: '📻', title: '경비 무전 수첩', sub: '“기다리라는 말을 들었다”', need: ['doc:nx_guard98'] },
+  { id: 'n2', kind: 'doc', icon: '📄', title: '보건 일지', sub: '23:20 정전 · 펌프 멈춤', need: ['doc:n2'] },
+  { id: 'n8', kind: 'doc', icon: '📄', title: '하교 방송 원고', sub: '끝내 나가지 못한 방송', need: ['doc:n8'] },
+  { id: 'n3', kind: 'doc', icon: '📄', title: '교무회의록', sub: '“하교 후 단순 실종”', need: ['doc:n3'] },
+  { id: 'n22', kind: 'doc', icon: '📜', title: '은폐 봉인 서약서', sub: '다섯 명의 서명', need: ['doc:n22'] },
+  { id: 'n25', kind: 'doc', icon: '📄', title: '사서의 메모', sub: '대출 기록은 나중에 적었다', need: ['doc:n25'] },
+  { id: 'h1', kind: 'doc', icon: '📒', title: '교장 비밀 수첩', sub: '직인 마스터 코어', need: ['doc:h1'] },
+  { id: 'h4', kind: 'photo', icon: '📼', title: '진열장 CCTV 기록', sub: '23:34 교장의 통화', need: ['doc:h4'] },
+  { id: 'n11', kind: 'doc', icon: '📄', title: '보일러실 점검표', sub: '기록부가 완성되면 봉인이 풀린다', need: ['doc:n11'] },
+  { id: 'n5', kind: 'doc', icon: '📄', title: '방송 장비 점검 기록', sub: '축전지 배선 · 예약 타이머', need: ['doc:n5'] },
+  { id: 'n_timer', kind: 'photo', icon: '⏲', title: '장비실의 카세트 타이머', sub: '23:40 · “하늘아, 올해도”', need: ['doc:n_timer'] },
+  { id: 'p_haneul', kind: 'person', icon: '👤', title: '윤하늘', sub: '3학년 2반 · 방송부', need: ['doc:n7', 'doc:n8', 'doc:n12', 'doc:n4', 'doc:n1', 'doc:nx_slip'] },
+  { id: 'p_junho', kind: 'person', icon: '👤', title: '이준호', sub: '1998 방송부장', need: ['doc:nx_diary98', 'doc:n_timer', 'doc:q4b', 'doc:ts_junho'] },
+  { id: 'p_dean', kind: 'person', icon: '👤', title: '교무부장', sub: '1998 교무실', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary', 'doc:n22'] },
+  { id: 'p_principal', kind: 'person', icon: '👤', title: '제9대 교장', sub: '1998 교장', need: ['doc:h1', 'doc:h4', 'doc:n_principal_tape'] },
+  { id: 'p_guard', kind: 'person', icon: '👤', title: '야간 경비원', sub: '1998 당직', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary'] },
+  { id: 'p_mina', kind: 'person', icon: '👤', title: '박민아', sub: '방송부 · 연락 두절', need: ['flag:cam'] },
+  { id: 'l_pump', kind: 'place', icon: '📍', title: '지하 B1 펌프실', sub: '밖에서 잠기는 철문', need: ['doc:n7', 'doc:n10', 'doc:n24', 'doc:nx_slip'] },
+  { id: 'l_office', kind: 'place', icon: '📍', title: '본관 교무실', sub: '열쇠가 모이는 곳', need: ['doc:n3', 'doc:n24', 'doc:n_guard_diary'] },
+  { id: 'l_annex', kind: 'place', icon: '📍', title: '불 켜진 별관', sub: '본관 정전에도 조명 정상', need: ['doc:h3', 'doc:h4'] },
+  { id: 'l_bcast', kind: 'place', icon: '📍', title: '본관 4층 방송실', sub: '하교 방송 · 장비실', need: ['doc:n5', 'doc:n21', 'doc:n_timer'] },
+];
+const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
+export const cardById = id => CARD[id] || null;
+
+// 빨간 실: 맞는 연결 (방향 없음) — 맞히면 깨달음 문장
+export const LINKS = [
+  { a: 'n7', b: 'l_pump', t: '하늘이는 장난으로 지하 펌프실에 갇혔다.' },
+  { a: 'nx_slip', b: 'l_pump', t: '쪽지는 펌프실 철문 안쪽에 떨어져 있었다 — 불이 꺼질 때 하늘이는 아직 그 안에 있었다.' },
+  { a: 'nx_diary98', b: 'p_junho', t: '문을 잠그고 열쇠를 들고 교무실 쪽으로 간 사람은 준호 선배였다.' },
+  { a: 'n24', b: 'p_dean', t: '경비원이 열쇠를 찾으러 갔을 때, 교무부장이 “내가 처리한다”며 가져갔다.' },
+  { a: 'nx_guard98', b: 'p_guard', t: '경비원은 무전으로 몇 번이나 보고했지만 “기다리라”는 답만 들었다.' },
+  { a: 'n23', b: 'n24', t: '두 진술이 어긋난다 — 아이들은 열린 문을 봤다는데, 경비 일지의 펌프실 문은 밖에서 잠겨 있었다.' },
+  { a: 'n2', b: 'n8', t: '23:20 정전 — 그래서 23:40 하교 방송은 끝내 나가지 못했다.' },
+  { a: 'n8', b: 'p_haneul', t: '기념 방송 날 하교 방송은 하늘이가 자기 목소리로 읽을 예정이었다.' },
+  { a: 'n21', b: 'l_bcast', t: '그날 밤 방송부는 22:00부터 방송실에서 리허설을 했다.' },
+  { a: 'h4', b: 'p_principal', t: '23:34 교장은 통화로 “펌프실 열쇠는 자네가 갖고 있게”라고 했다.' },
+  { a: 'h4', b: 'l_annex', t: '교장은 불 켜진 별관에서 꺼진 본관 쪽을 바라보고만 있었다.' },
+  { a: 'h1', b: 'core', t: '직인 코어는 교장이 진열장에 “개교 기념 인장”으로 숨긴 것이다.' },
+  { a: 'h1', b: 'p_principal', t: '교장은 그 자리에 없었던 사람으로 남기로 했다.' },
+  { a: 'n3', b: 'ev', t: '다섯 책임자가 원본 기록과 인장을 다섯 조각으로 나눠 숨겼다.' },
+  { a: 'n22', b: 'ev', t: '서약서의 다섯 서명 — 조각 하나에 사람 하나.' },
+  { a: 'n25', b: 'n3', t: '“하교 후 실종”에 맞추려고 대출 기록까지 꾸며졌다.' },
+  { a: 'n11', b: 'record', t: '증거 다섯과 직인 코어를 묶은 기록부가 봉인을 푼다.' },
+  { a: 'n_timer', b: 'p_junho', t: '해마다 23:40의 방송은 준호가 맞춰 둔 예약 타이머였다.' },
+  { a: 'n5', b: 'l_bcast', t: '방송실 앰프에 물린 축전지 배선과 예약 타이머 — 사람이 남긴 장치다.' },
+  { a: 'cam', b: 'p_mina', t: '민아는 그날 밤을 취재하러 혼자 이 학교에 들어왔다.' },
+];
+const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
+const LINK = Object.fromEntries(LINKS.map(l => [pairKey(l.a, l.b), l]));
+export const linkOf = (a, b) => (a && b && a !== b ? LINK[pairKey(a, b)] || null : null);
+
+// 추리 질문 — slots: 카드를 하나씩 고른다 (ans 중 하나면 정답). ch: 이 장부터 · 모든 칸에 정답 후보 카드가 하나라도 있어야 열린다
+export const DEDUCTIONS = [
+  { id: 'night', ch: 2, q: '그날 밤의 순서 — 시각에 맞는 카드를 놓아라', slots: [
+    { label: '22:00', ans: ['n21'] }, { label: '22:40', ans: ['n7', 'nx_diary98'] }, { label: '23:20', ans: ['n2', 'nx_slip'] }, { label: '23:40', ans: ['n8'] }],
+    reward: { medkit: 1 }, end: '리허설 → 펌프실 감금 → 정전 → 나가지 못한 방송. 장난은 10분짜리였지만, 불이 꺼졌다.' },
+  { id: 'key', ch: 3, q: '펌프실 열쇠는 결국 누구 손에 있었고, 그 사람은 어디로 갔나?', slots: [
+    { label: '열쇠를 가진 사람', ans: ['p_dean'] }, { label: '열쇠가 간 곳', ans: ['l_office'] }],
+    reward: { battery: 1 }, end: '열쇠는 교무실로 갔다. 문을 열 수 있던 어른이 열지 않았다.' },
+  { id: 'broadcast', ch: 3, q: '해마다 23:40에 들리던 “하늘의 방송”의 정체는?', slots: [
+    { label: '장치', ans: ['n_timer', 'n5'] }, { label: '그것을 맞춘 사람', ans: ['p_junho'] }],
+    reward: { battery: 1 }, end: '귀신이 아니었다 — 매년 같은 밤, 같은 테이프를 튼 사람이 있었다.' },
+  { id: 'principal', ch: 4, q: '23:34, 교장은 어디에 있었나?', slots: [
+    { label: '인물', ans: ['p_principal'] }, { label: '장소', ans: ['l_annex'] }],
+    reward: { battery: 1 }, end: '교장은 불 켜진 별관에 있었다. 내려가지 않았다.' },
+  { id: 'core', ch: 4, q: '직인 코어는 무엇을 위한 것인가?', slots: [
+    { label: '코어를 숨긴 사람', ans: ['p_principal'] }, { label: '코어와 함께 묶을 것', ans: ['ev'] }],
+    reward: { medkit: 1 }, end: '증거 다섯과 직인 코어가 모여야 진상 규명 기록부가 완성된다 — 그날 밤을 세상에 꺼낼 열쇠다.' },
+];
+const DED = Object.fromEntries(DEDUCTIONS.map(d => [d.id, d]));
+export const LINK_REWARD_EVERY = 4;   // 맞는 연결 4개마다 건전지 1
+
+const toSet = v => (v instanceof Set ? v : new Set(Array.isArray(v) ? v : []));
+export function makeCtx({ docs = [], clues = [], flags = {}, got = [] } = {}) {
+  return { docs: toSet(docs.map ? docs.map(d => (typeof d === 'string' ? d : d && d.id)) : docs), clues: toSet(clues), flags: flags || {}, got: Array.isArray(got) ? got : [] };
+}
+function cond(s, ctx) {
+  if (s === 'gotAny') return ctx.got.some(Boolean);
+  const i = s.indexOf(':'), k = s.slice(0, i), v = s.slice(i + 1);
+  if (k === 'doc') return ctx.docs.has(v);
+  if (k === 'clue') return ctx.clues.has(v);
+  if (k === 'flag') return !!ctx.flags[v];
+  if (k === 'got') return !!ctx.got[+v];
+  return false;
+}
+export const isFound = (card, ctx) => !!card && card.need.some(s => cond(s, ctx));
+export const foundCards = ctx => CARDS.filter(c => isFound(c, ctx));
+
+export const BOARD_V = 1;
+const ids = (a, ok, max) => (Array.isArray(a) ? [...new Set(a.filter(x => typeof x === 'string' && ok(x)))].slice(-max) : []);
+export function normalizeBoard(v) {
+  const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const links = ids((Array.isArray(o.links) ? o.links : []).map(x => (typeof x === 'string' && x.includes('|') ? pairKey(...x.split('|')) : x)), x => { const [a, b] = x.split('|'); return !!linkOf(a, b); }, 64);
+  return { v: BOARD_V, links, solved: ids(o.solved, x => !!DED[x], 32), seen: ids(o.seen, x => !!CARD[x], 64), lr: Math.max(0, Math.min(99, Math.floor(Number(o.lr) || 0))) };
+}
+
+// 두 카드를 실로 잇기 → { ok, first, link, reward, state, why }
+export function tryLink(state, a, b, ctx) {
+  const s = normalizeBoard(state);
+  if (!a || !b || a === b) return { ok: false, why: 'same', state: s };
+  if (!isFound(CARD[a], ctx) || !isFound(CARD[b], ctx)) return { ok: false, why: 'unknown', state: s };
+  const l = linkOf(a, b); if (!l) return { ok: false, why: 'wrong', state: s };
+  const k = pairKey(a, b), first = !s.links.includes(k);
+  let reward = null;
+  if (first) { s.links.push(k); const due = Math.floor(s.links.length / LINK_REWARD_EVERY); if (due > s.lr) { s.lr = due; reward = { battery: 1 }; } }
+  return { ok: true, first, link: l, reward, state: s };
+}
+export const linkedPairs = state => normalizeBoard(state).links.map(k => k.split('|'));
+
+// 추리 질문 상태 — locked(장/카드 부족: 질문 문장을 보여 주지 않는다) · open · solved
+export function deductionStatus(d, state, ctx, ch) {
+  const s = normalizeBoard(state);
+  if (s.solved.includes(d.id)) return { st: 'solved', have: d.slots.length, total: d.slots.length };
+  const have = d.slots.filter(sl => sl.ans.some(id => isFound(CARD[id], ctx))).length;
+  if ((ch || 1) < d.ch) return { st: 'locked', why: 'ch', have, total: d.slots.length };
+  return { st: have >= d.slots.length ? 'open' : 'locked', why: 'cards', have, total: d.slots.length };
+}
+export function deductionList(state, ctx, ch) { return DEDUCTIONS.map(d => ({ d, ...deductionStatus(d, state, ctx, ch) })); }
+
+// 답하기: picks = [카드 id × 칸 수] → { ok, right:[bool], first, reward, state, why }
+export function answerDeduction(state, id, picks, ctx, ch) {
+  const s = normalizeBoard(state), d = DED[id];
+  if (!d) return { ok: false, why: 'none', state: s };
+  const st = deductionStatus(d, s, ctx, ch).st;
+  if (st === 'locked') return { ok: false, why: 'locked', state: s };
+  const P = Array.isArray(picks) ? picks : [];
+  if (d.slots.some((_, i) => !P[i])) return { ok: false, why: 'empty', right: d.slots.map((sl, i) => !!P[i] && sl.ans.includes(P[i])), state: s };
+  const right = d.slots.map((sl, i) => sl.ans.includes(P[i]) && isFound(CARD[P[i]], ctx));
+  if (!right.every(Boolean)) return { ok: false, why: 'wrong', right, state: s };
+  const first = !s.solved.includes(d.id); if (first) s.solved.push(d.id);
+  return { ok: true, right, first, reward: first ? { ...d.reward } : null, end: d.end, state: s };
+}
+
+export function markCardsSeen(state, cards) { const s = normalizeBoard(state); s.seen = [...new Set([...s.seen, ...cards.map(c => (typeof c === 'string' ? c : c.id))])].filter(x => CARD[x]).slice(-64); return s; }
+export function newCardIds(state, ctx) { const seen = new Set(normalizeBoard(state).seen); return foundCards(ctx).filter(c => !seen.has(c.id)).map(c => c.id); }
+export function boardSummary(state, ctx, ch) {
+  const s = normalizeBoard(state), L = deductionList(s, ctx, ch);
+  return { cards: foundCards(ctx).length, total: CARDS.length, links: s.links.length, linkTotal: LINKS.length, solved: s.solved.length, open: L.filter(x => x.st === 'open').length, fresh: newCardIds(s, ctx).length };
+}

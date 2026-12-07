@@ -172,3 +172,55 @@ body.contrast #qTrack{background:rgba(0,0,0,.92);border-left-color:#ffd27a;color
 body.contrast #qTrack.dim{opacity:.85}
 body.contrast .qtStep,body.contrast .qtWhere,body.contrast .qtDir,body.contrast .qjDesc,body.contrast .qjStep{color:#fff}
 body.contrast .qToast,body.contrast #qjDetail,body.contrast .qjItem{background:#000;border-color:#ddd}
+
+/* 추리 보드 — 코르크 보드 · 폴라로이드 · 포스트잇 · 빨간 실 (boardUI.js). 이미지 파일 없이 CSS 그라데이션으로만 */
+#boardWin{width:min(1120px,96vw);height:min(700px,90vh);display:flex;flex-direction:column}
+#boardWin .head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#boardWin .head .x{margin-left:auto}
+#boardWin .bdHelp{opacity:.8}
+#bdCount b{color:#e8b860;font-weight:600}
+#bdBody{flex:1;min-height:0;display:grid;grid-template-columns:1fr minmax(250px,30%);gap:12px}
+#bdCork{position:relative;overflow:auto;min-height:0;border-radius:4px;border:10px solid #4a3220;box-shadow:inset 0 0 40px rgba(0,0,0,.55),0 2px 0 #2a1c10;touch-action:pan-y;scrollbar-width:thin;
+  background-color:#a9784a;background-image:radial-gradient(rgba(60,34,14,.35) 1px,transparent 1.4px),radial-gradient(rgba(255,226,180,.18) 1px,transparent 1.6px),radial-gradient(rgba(70,40,16,.25) 1.5px,transparent 2px);background-size:7px 7px,11px 11px,17px 17px;background-position:0 0,3px 5px,8px 2px}
+#bdCards{position:relative;min-height:100%}
+#bdStr{position:absolute;left:0;top:0;pointer-events:none;z-index:5;overflow:visible}
+#bdStr .bdS{fill:none;stroke:#b3141b;stroke-width:2.4;stroke-linecap:round;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.45))}
+#bdStr .bdS.new{stroke:#ff3b3b;stroke-width:3.2}
+#bdStr .bdS.tmp{stroke-dasharray:6 5;opacity:.85}
+.bdCard{position:absolute;width:118px;height:132px;box-sizing:border-box;padding:12px 8px 6px;transform:rotate(var(--r,0deg));cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:#2a2622;box-shadow:2px 4px 7px rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s;font-family:'Noto Serif KR',serif}
+.bdCard:hover,.bdCard:focus-visible{transform:rotate(0deg) scale(1.05);z-index:4;outline:none;box-shadow:3px 8px 14px rgba(0,0,0,.55)}
+.bdCard.sel{outline:3px solid #e8b860;outline-offset:2px;z-index:4}
+.bdCard b{font-size:12.5px;line-height:1.2;font-weight:700}
+.bdCard small{font-size:10.5px;line-height:1.25;color:#5a524a;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.bdPic{width:100%;height:46px;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px}
+.bdPic img{max-width:56px;max-height:44px;object-fit:contain;pointer-events:none;filter:sepia(.25)}
+.bdPic i{font-style:normal}
+.bdCard.k-photo,.bdCard.k-item{background:#f4f1ea;padding-bottom:10px}
+.bdCard.k-photo .bdPic,.bdCard.k-item .bdPic{height:56px;background:linear-gradient(160deg,#2b2f33,#14171a);border-radius:1px;filter:sepia(.35)}
+.bdCard.k-doc{background:#efe5cc repeating-linear-gradient(transparent 0 15px,rgba(80,110,160,.22) 15px 16px);border-top:2px solid #d9c9a2}
+.bdCard.k-person{background:#f6e27a;font-family:'East Sea Dokdo','Noto Serif KR',serif;box-shadow:2px 5px 6px rgba(0,0,0,.4)}
+.bdCard.k-person b{font-size:19px;font-weight:400}.bdCard.k-person small{font-size:15px;color:#4a4020}
+.bdCard.k-place{background:#dfe9ef;border-top:6px solid #c74848}
+.bdPin{position:absolute;left:50%;top:2px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8c8c,#c11d1d 55%,#6d0b0b);box-shadow:1px 2px 2px rgba(0,0,0,.5)}
+.bdCard.tied .bdPin{background:radial-gradient(circle at 35% 30%,#ffd28c,#d89a1d 55%,#6d4a0b)}
+.bdNew{position:absolute;right:-6px;top:-8px;background:#b8434c;color:#fff;font:700 10px/1 sans-serif;padding:3px 5px;border-radius:8px;transform:rotate(8deg)}
+.bdEmpty{color:#2a1c10;background:#efe5cc;margin:24px;padding:14px;max-width:340px;transform:rotate(-1.5deg);box-shadow:2px 4px 7px rgba(0,0,0,.45)}
+#bdSide{overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}#bdSide>*{flex:none}
+#bdSide h4{margin:4px 0 0;font-size:13px;letter-spacing:.08em;color:#b9c2cc}
+#bdMsg{min-height:58px;background:#efe5cc;color:#2a2622;padding:9px 11px;border-radius:2px;font-size:13px;line-height:1.45;font-family:'Noto Serif KR',serif;box-shadow:2px 3px 6px rgba(0,0,0,.4)}
+#bdMsg:empty{display:none}
+#bdMsg p{margin:3px 0}#bdMsg.good{border-left:4px solid #3f8f4f}#bdMsg.soft{border-left:4px solid #b88a3a}
+#bdMsg .bdHint{color:#5a3f12}#bdMsg .bdHint span,#bdMsg .bdRw span{font-weight:700}
+#bdMsg .bdRw{display:inline-block;margin-top:4px;background:#2f5a38;color:#f1f1e6;padding:2px 8px;border-radius:9px;font-size:12px;margin-right:4px}
+#bdMsg .bdTip{color:#6a6258;font-size:12px}#bdMsg .bdTie{font-size:12px;color:#7a1515}
+.bdQ{background:#12171c;border:1px solid #27313a;border-left:3px solid #b3141b;border-radius:5px;padding:8px 10px;font-size:13px}
+.bdQ.lock{border-left-color:#3a4652;color:#8a949e}.bdQ.lock em{font-style:normal;color:#e8b860}
+.bdQ.done{border-left-color:#3f8f4f}.bdQ .q{margin:0 0 6px;color:#e8e4d8;line-height:1.4}.bdQ .end{margin:0;color:#9fb5a0;font-size:12px;line-height:1.4}
+.bdQ .slots{display:flex;flex-direction:column;gap:4px}
+.bdSlot{display:flex;gap:8px;align-items:center;text-align:left;background:#1d232b;border:1px dashed #4a5563;color:#dde2e7;border-radius:4px;padding:6px 8px;font:inherit;font-size:12.5px;cursor:pointer}
+.bdSlot em{font-style:normal;color:#e8b860;min-width:58px;flex:none}.bdSlot.full{border-style:solid;background:#2a2620}.bdSlot.arm{outline:2px solid #e8b860}
+.bdGo{margin-top:6px;background:#5a1d1f;color:#f3e6d8;border:1px solid #8a2c2f;border-radius:4px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.bdGo:hover,.bdSlot:hover,.bdGo.gpFocus,.bdSlot.gpFocus{filter:brightness(1.2)}
+#qjBoard{background:#2a1f1a;color:#f0dcc0;border:1px solid #6b4a32;border-radius:5px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+@media (max-width:760px){#bdBody{grid-template-columns:1fr;grid-template-rows:minmax(0,1.4fr) minmax(0,1fr)}#boardWin .bdHelp{display:none}}
+@media (prefers-reduced-motion:reduce){.bdCard{transition:none}}

@@ -376,11 +376,12 @@ async function companionRun() {
       const s = c.state; n++; if (c.violation()) viol++; const d = s.f === P.floor ? Math.hypot(s.x - P.x, s.z - P.z) : 99; if (d > 12) far++;
       if (lx != null && s.vis && Math.hypot(s.x - lx, s.z - lz) > 2.5) seen++; lx = s.x; lz = s.z; }, 66); });
     await new Promise(r => setTimeout(r, 4000));
-    return { viol, far, n, seen, avg: (c.stats.ms - m0) / Math.max(1, c.stats.frames - f0), mode: c.stats.mode };
+    return { log: (c.stats.violLog || []).slice(-6), viol, far, n, seen, avg: (c.stats.ms - m0) / Math.max(1, c.stats.frames - f0), mode: c.stats.mode };
   }, [route.pts, naive]);
   const before = await drive(true), after = await drive(false);
   out(`   예전 방식: 벽 · 가구 속 ${before.viol}/${before.n} · 12m 넘게 떨어짐 ${before.far} · 보이는 순간이동 ${before.seen}`);
   out(`   새 동행:   벽 · 가구 속 ${after.viol}/${after.n} · 12m 넘게 떨어짐 ${after.far} · 보이는 순간이동 ${after.seen} · 평균 ${after.avg.toFixed(3)}ms/프레임`);
+  if (after.viol) out('   위반 자리: ' + JSON.stringify(after.log));
   ok(after.viol === 0, `새 동행은 벽 · 가구 속에 들어가지 않는다 (${after.viol})`);
   ok(after.viol <= before.viol, `예전 방식보다 위반이 적다 (${before.viol} → ${after.viol})`);
   ok(after.far <= after.n * .1, `따라가기 범위 유지 (12m 넘게 떨어진 표본 ${after.far}/${after.n})`);

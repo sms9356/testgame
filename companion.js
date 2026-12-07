@@ -360,8 +360,9 @@ export function installCompanion(ctx) {
   // 판정 (점검 · 테스트): 지금 자리가 벽 · 가구 속인가
   function violation() {
     if (C.mode === 'off' || !C.vis) return false;
-    if (C.mode === 'nav') { if (C.stair) return false; return !!R.blocked(C.x, C.z, C.y, .12); }
-    const F = floors[C.f]; if (!F) return false; if (C.f === 0 && R.inBuilding && R.inBuilding(C.x, C.z)) return !!R.blocked(C.x, C.z, C.y, .12);
+    if (C.mode === 'nav') { if (C.stair) return false; const b = !!R.blocked(C.x, C.z, C.y, .12); if (b) { const d = R.nearDoor(C.x, C.z, C.y); (stats.violLog ||= []).push({ x: +C.x.toFixed(2), z: +C.z.toFixed(2), y: C.y, st: n.state, f: n.f, door: d ? [+Math.hypot(d.mx - C.x, d.mz - C.z).toFixed(2), d.target, d.col && d.col.off] : null }); } return b; }
+    const F = floors[C.f]; if (!F) return false; if (C.f === 0 && R.inBuilding && R.inBuilding(C.x, C.z)) { if (Math.abs(C.y - Math.round(C.y / FH) * FH) > .2) return false;   // 계단 위(디딤판 상자 사이 높이): 격자 모드의 계단처럼 판정하지 않는다
+      const b = !!R.blocked(C.x, C.z, C.y, .12); if (b) (stats.violLog ||= []).push({ trail: 1, x: +C.x.toFixed(2), z: +C.z.toFixed(2), y: +C.y.toFixed(2) }); return b; }
     return insideBoxes(F.col || [], C.x, C.z, .12, 0);
   }
   // ── 대화하기 ──

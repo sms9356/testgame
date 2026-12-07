@@ -347,6 +347,56 @@ async function coverRun() {
   }
 }
 
+// 추리 보드 (E2E_ONLY=board): 단서 수집 → L 키로 열기(일시정지) → 틀린 실 · 맞는 실(탭-탭 · 끌기) → 추리 질문(틀림 · 맞음 → 보답) → 저장/복원
+async function boardRun() {
+  sec('추리 보드 — 단서 카드 · 빨간 실 · 추리 질문 · 보답 · 저장/복원');
+  const p = await newRun('jihun');
+  await p.setViewportSize({ width: 1280, height: 720 });
+  await E(p, () => { __g.P.z = -1; }); ok(await take(p, 'camcorder') === 'ok', '캠코더 획득 (제2장)');
+  const got = [];
+  for (const id of ['n3', 'n21', 'n7', 'n2', 'n8', 'n24']) { if (await take(p, 'note', id) === 'ok') got.push(id); await closeNote(p); }
+  out('   주운 문서: ' + got.join(' '));
+  // 아직 못 찾은 시간표 문서는 문서 목록에 직접 넣는다 (배치가 바뀌어도 이 구역은 보드만 검사)
+  await E(p, ids => { for (const id of ids) if (!__g.docs.some(d => d.id === id)) __g.docs.push({ id, kind: 'note', title: id }); __g.ghost.active = false; __g.state = 'playing'; }, ['n21', 'n7', 'n2', 'n8']);
+  await p.keyboard.press('KeyL'); await W(p, 1500);
+  ok(await E(p, () => __g.state === 'ui' && document.getElementById('boardOv').classList.contains('show')), 'L 키로 추리 보드 열림 · 게임 일시정지(ui)');
+  const cards = await E(p, () => [...document.querySelectorAll('#boardOv .bdCard')].map(e => e.dataset.c));
+  ok(cards.includes('cam') && cards.includes('n7') && cards.includes('l_pump') && !cards.includes('h1') && !cards.includes('core'), `찾은 것만 카드 (${cards.length}장 · 교장 수첩 · 직인 코어 없음)`);
+  ok(await E(p, () => !document.getElementById('bdDed').textContent.includes('직인 코어') && document.getElementById('bdDed').textContent.includes('그날 밤의 순서')), '추리 질문: 열린 것만 질문이 보이고 뒤 장 질문은 가려짐');
+  const click = (id) => p.locator(`#boardOv .bdCard[data-c="${id}"]`).click();
+  await click('n7'); await click('n2'); await W(p, 200);
+  ok(await E(p, () => (__g.FL.board.links || []).length === 0 && document.getElementById('bdMsg').classList.contains('soft')), '틀린 실: 저장 안 됨 · 부드러운 안내 (벌칙 없음)');
+  const inv0 = await E(p, () => ({ b: __g.inv.battery, m: __g.inv.medkit }));
+  await click('n7'); await click('l_pump'); await W(p, 200);
+  ok(await E(p, () => __g.FL.board.links.includes('l_pump|n7') && document.getElementById('bdMsg').textContent.includes('지금 할 일')), '맞는 실 (탭-탭): 저장 · 지금 목표 힌트');
+  // 끌기: 카드 → 카드
+  const bx = id => p.locator(`#boardOv .bdCard[data-c="${id}"]`).boundingBox();
+  await p.locator('#boardOv .bdCard[data-c="n8"]').scrollIntoViewIfNeeded();
+  const A = await bx('n2'), B = await bx('n8');
+  await p.mouse.move(A.x + 50, A.y + 70); await p.mouse.down(); await p.mouse.move(A.x + 90, A.y + 90, { steps: 4 }); await p.mouse.move(B.x + 50, B.y + 70, { steps: 6 }); await p.mouse.up(); await W(p, 200);
+  ok(await E(p, () => __g.FL.board.links.includes('n2|n8')), '맞는 실 (끌어서 놓기)');
+  ok(await E(p, () => document.querySelectorAll('#bdStr path.bdS').length) === 2, '빨간 실 2가닥이 SVG 로 그려짐');
+  // 추리 질문 '그날 밤의 순서': 먼저 틀리게 → 보답 없음, 다음 맞게 → 응급 밴드 +1
+  const fill = async ids => { for (let i = 0; i < ids.length; i++) { await p.locator(`#bdDed .bdSlot[data-d="night"][data-i="${i}"]`).click(); await click(ids[i]); } await p.locator('#bdDed .bdGo[data-go="night"]').click(); await W(p, 200); };
+  await fill(['n21', 'n2', 'n7', 'n8']);
+  ok(await E(p, inv0 => !(__g.FL.board.solved || []).length && __g.inv.medkit === inv0.m && document.getElementById('bdMsg').textContent.includes('2/4'), inv0), '틀린 추리: 맞은 칸 2/4 안내 · 보답 없음');
+  await fill(['n21', 'n7', 'n2', 'n8']);
+  ok(await E(p, inv0 => __g.FL.board.solved.includes('night') && __g.inv.medkit === inv0.m + 1 && document.querySelector('#bdDed .bdQ.done') != null, inv0), '맞는 추리: 해결 · 보답 응급 밴드 +1');
+  await W(p, 300); await p.screenshot({ path: (process.env.SHOT_DIR || '/tmp') + '/board_e2e.png' }).catch(() => {});
+  await p.keyboard.press('KeyL'); await W(p, 400);
+  ok(await E(p, () => __g.state === 'playing' && !document.getElementById('boardOv').classList.contains('show')), 'L 키로 닫기 → 게임 재개');
+  await saveReload(p, '추리 보드 후');
+  ok(await E(p, () => __g.FL.board && __g.FL.board.links.length === 2 && __g.FL.board.solved.includes('night')), '복원: 실 2가닥 · 해결한 추리');
+  await E(p, () => __g.openBoard()); await W(p, 800);
+  ok(await E(p, () => document.querySelectorAll('#bdStr path.bdS').length === 2 && !!document.querySelector('#bdDed .bdQ.done') && !document.querySelector('#boardOv .bdNew')), '복원 뒤 보드: 실 · 해결 표시 · 새 카드 표시 없음');
+  await E(p, () => __g.closeUI());
+  // 옛 세이브(FL.board 없음)도 빈 보드로 열린다
+  await E(p, () => { delete __g.FL.board; __g.state = 'playing'; __g.save(); });
+  await reloadP(p); await ready(p); await E(p, () => __g.continueGame()); await started(p); await E(p, () => { __g.state = 'playing'; __g.openBoard(); }); restores++; await W(p, 600);
+  ok(await E(p, () => __g.state === 'ui' && document.querySelectorAll('#bdStr path.bdS').length === 0 && document.querySelectorAll('#boardOv .bdCard').length > 0), '옛 세이브(보드 없음) 호환: 빈 실 · 카드는 그대로');
+  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
+}
+
 // E2E_ONLY=reach,extras … 처럼 일부만 돌릴 수 있다
 const ONLY = (process.env.E2E_ONLY || '').split(',').filter(Boolean);
 // 구역 이름은 여러 개일 수 있다: 'true' 는 TRUE 세 갈래(민아 · 구조 문자 · 명찰) 전부, 'truesos' · 'truetags' 는 하나만. 'coverup' 은 'cover' 와 같다
@@ -360,6 +410,7 @@ await run(['cover', 'coverup'], coverRun);
 await run('extras', extrasRun);
 await run('reach', reachAudit);
 await run('save', saveEdgeCases);
+await run('board', boardRun);
 for (const S of SEC) console.log(`  ${S.f ? '✘' : '✔'} ${S.p + S.f}건 (실패 ${S.f}) — ${S.t}`);
 console.log(`\n결과: 통과 ${pass} · 실패 ${fail} · 저장/복원 ${restores}회`);
 await b.close();

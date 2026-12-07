@@ -1,0 +1,377 @@
+// 서린고 : 잊혀진 시간 — 동행 주인공 (플레이어가 고르지 않은 쪽: 지훈을 고르면 서연, 서연을 고르면 지훈)
+//   · 이동: 플레이어와 같은 충돌(재건축 본관 · 별관 · 바깥 = npcAI 걷기 격자(RBG.groundAt / RBG.blocked) + A* + 계단 길 · 문 열고 닫기)
+//           격자가 없는 곳(지하 · 체육관 · 수영장 · 급식실 · 예전 층)은 플레이어가 실제로 걸은 발자취(브레드크럼)를 그대로 밟는다 — 벽을 뚫을 수 없다
+//           떨어지면 길을 다시 찾고, 그래도 안 되면 '플레이어가 보지 않을 때만' 뒤쪽으로 옮긴다 (보이는 순간이동 없음)
+//   · 행동: 주인공과 같은 걷기 · 달리기 속도(moveFeel.SPEED) · 가감속 · 회전, Walk/Run/Idle 애니메이션, 플레이어가 손전등을 켜면 같이 켠다,
+//           단서 · 문 · 플레이어 쪽을 바라본다, 플레이어가 조사(UI) 중이면 멈춰 기다린다
+//   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
+//   · 끄기: ?nocomp
+// 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
+import { createNPC, stepNPC, startTask, walkableAt, nearestFree, gridLOS, followGoal } from './npcAI.js?v=481';
+import { SPEED } from './moveFeel.js?v=481';
+
+// ───────────────────────── 1. 대사 (한국어 원문 = 번역 사전 키 · lang/*.json) ─────────────────────────
+// s: 서연이 지훈에게 · j: 지훈이 서연에게 (둘 다 반말 — partnerRadio · story.js 말투)
+export const COMP_NAME = { seoyeon: '서연', jihun: '지훈' };
+export const otherChar = c => (c === 'jihun' ? 'seoyeon' : 'jihun');
+// 혼잣말: when(ctx) 가 참이면 후보. once: 한 게임에 한 번 · cd: 같은 줄 다시 하기까지(초)
+export const REMARKS = [
+  { id: 'mina_found', once: true, when: c => c.minaFound,
+    s: '선배… 진짜 다행이다. 이제 같이 나가자.', j: '민아야… 이제 됐어. 같이 나가자.' },
+  { id: 'cam', once: true, when: c => c.cam,
+    s: '선배 캠코더… 선배가 여기까지 왔었다는 거잖아.', j: '민아 캠코더야… 여기까지 왔었던 거야.' },
+  { id: 'key', cd: 120, when: c => c.newKey,
+    s: '열쇠다! 어디 맞는지 하나씩 대 보자.', j: '열쇠네. 어느 문인지 기억해 두자.' },
+  { id: 'clue', cd: 90, when: c => c.newClue,
+    s: '그거 뭐야? 나도 보여 줘… 잘 챙겨 두자.', j: '좋아, 하나 더 찾았어. 잘 챙겨 둬.' },
+  { id: 'run', cd: 90, when: c => c.playerRanAhead,
+    s: '같이 가! 혼자 뛰어가지 마!', j: '서연아, 혼자 앞서가지 마!' },
+  { id: 'dark', cd: 240, when: c => c.inside && !c.light,
+    s: '지훈아, 손전등 켜. 아무것도 안 보여.', j: '서연아, 손전등 켜. 너무 어두워.' },
+  { id: 'lowbat', cd: 300, when: c => c.light && c.battery < 20,
+    s: '배터리 얼마 안 남았지? 아껴 써.', j: '배터리 아껴. 꼭 필요할 때만 켜자.' },
+  { id: 'enter', once: true, when: c => c.inside,
+    s: '안은 완전 깜깜하네… 지훈아, 천천히 가자.', j: '안이 생각보다 더 어둡다. 서연아, 내 뒤에 바짝 붙어.' },
+  { id: 'p_bcast', place: 'bcast', s: '방송실… 민아 선배랑 매일 오던 곳인데, 밤에 오니까 낯설다.', j: '방송실이다. 서연아, 여긴 네가 더 잘 알지?' },
+  { id: 'p_office', place: 'office', s: '교무실 서류는 함부로 섞지 말자. 순서도 단서일 수 있어.', j: '교무실이야. 서랍 하나하나 다 봐야 할 것 같아.' },
+  { id: 'p_guard', place: 'guard', s: '경비실… 근무 일지가 여기 있을 거야.', j: '경비실이다. 근무 일지부터 찾아보자.' },
+  { id: 'p_basement', place: 'basement', s: '지하는… 숨이 막혀. 오래 있고 싶지 않아.', j: '지하다. 물 냄새가 나. 빨리 둘러보고 나가자.' },
+  { id: 'p_annex', place: 'annex', s: '별관은 공기부터 다르네… 오래된 종이 냄새.', j: '별관은 더 오래된 냄새가 나. 조심하자.' },
+  { id: 'p_stairs', place: 'stairs', s: '계단 조심해. 난간 잡고.', j: '계단이야. 발밑 잘 봐.' },
+  { id: 'p_class', place: 'classroom', s: '책상이 그대로야… 다들 급하게 나간 것 같아.', j: '교실은 그대로네. 누가 막 나간 것처럼.' },
+  { id: 'p_corridor', place: 'corridor', s: '복도가 이렇게 길었나… 발소리가 끝까지 울려.', j: '복도 끝까지 아무것도 안 보여. 천천히 가자.' },
+  { id: 'p_outside', place: 'outside', s: '밖은 바람이 차다. 빨리 안으로 들어가자.', j: '밖이 더 조용하네. 오히려 그게 더 신경 쓰여.' },
+  { id: 'late', cd: 600, when: c => c.late,
+    s: '벌써 시간이 이렇게 됐네… 서두르자.', j: '밤이 깊어지고 있어. 서두르자.' },
+  { id: 'idle', cd: 180, when: c => c.idle > 25,
+    s: '…지훈아? 괜찮아? 잠깐 쉬었다 가도 돼.', j: '서연아, 괜찮아? 숨 좀 돌리고 가자.' },
+];
+// 장소 이름(RBG.where · whereText) → 종류
+export function placeKind(w) {
+  w = String(w || '');
+  if (!w) return '';
+  if (/방송/.test(w)) return 'bcast';
+  if (/교무|교장|행정|상담/.test(w)) return 'office';
+  if (/경비/.test(w)) return 'guard';
+  if (/지하|B1|펌프|보일러/.test(w)) return 'basement';
+  if (/별관/.test(w)) return 'annex';
+  if (/계단/.test(w)) return 'stairs';
+  if (/\d-\d|반|교실/.test(w)) return 'classroom';
+  if (/복도|현관|로비/.test(w)) return 'corridor';
+  if (/학교 밖|운동장|정문|바깥|교정|주차/.test(w)) return 'outside';
+  return 'other';
+}
+// 혼잣말 고르기 (순수 함수): mem { said: {id: t}, last: t, places: Set } · gap: 혼잣말 사이 최소 간격(초)
+export function pickRemark(ctx, mem, t, who, gap = 35) {
+  if (t - (mem.last ?? -1e9) < gap) return null;
+  const pk = placeKind(ctx.where);
+  for (const r of REMARKS) {
+    const prev = mem.said[r.id];
+    if (r.once && prev != null) continue;
+    if (r.place) { if (r.place !== pk || mem.places.has(ctx.where)) continue; }
+    else { if (prev != null && t - prev < (r.cd ?? 1e9)) continue; if (!r.when(ctx)) continue; }
+    const text = r[who === 'jihun' ? 'j' : 's']; if (!text) continue;
+    mem.said[r.id] = t; mem.last = t; if (r.place) mem.places.add(ctx.where);
+    return { id: r.id, text };
+  }
+  if (pk && ctx.where) mem.places.add(ctx.where);   // 이 방은 말할 거리가 없다 — 다음에 다시 보지 않는다
+  return null;
+}
+export const newRemarkMem = () => ({ said: {}, last: -1e9, places: new Set() });
+
+// 대화하기: 선택지 · 대답 (진행 단계에 맞춰 — 지금 장보다 앞선 내용은 말하지 않는다)
+export const TALK_TITLE = { seoyeon: '서연과 대화', jihun: '지훈과 대화' };
+export const TALK_LABEL = { seoyeon: '서연과 대화하기', jihun: '지훈과 대화하기' };
+export const TALK_OPEN = { seoyeon: '응, 왜?', jihun: '응, 말해.' };
+export const TALK_TOPICS = [
+  { id: 'hint', label: '지금 뭘 해야 하지?' },
+  { id: 'place', label: '여긴 어떤 곳이야?' },
+  { id: 'clues', label: '지금까지 찾은 단서 얘기' },
+  { id: 'mina', label: '민아 얘기' },
+  { id: 'small', label: '그냥 얘기하자' },
+  { id: 'bye', label: '됐어, 가자' },
+];
+const PLACE_TALK = {
+  bcast: { s: '방송실이야. 선배가 제일 아끼던 곳. 콘솔 위치는 내가 다 알아.', j: '방송실. 서연이 너희 방송부 동아리방이잖아. 장비는 네가 봐 줘.' },
+  office: { s: '교무실 쪽이야. 학교가 숨긴 게 있다면 서류로 남아 있을 거야.', j: '교무실 쪽이야. 학교가 뭘 숨겼다면 여기 서류에 흔적이 있을 거야.' },
+  guard: { s: '경비실이야. 그날 밤 누가 드나들었는지는 여기 기록에 남았겠지.', j: '경비실. 출입 기록이랑 근무 일지가 있는 곳이야.' },
+  basement: { s: '지하야. 학생들은 원래 못 내려오는 곳이야… 왠지 그 이유를 알 것 같아.', j: '지하야. 원래 학생 출입 금지 구역이고. 발밑 조심해.' },
+  annex: { s: '별관이야. 본관보다 오래된 건물이라 옛날 자료가 많을 거야.', j: '별관. 본관보다 오래됐어. 옛날 기록은 이쪽에 몰려 있을 거야.' },
+  stairs: { s: '계단이야. 층마다 구조가 조금씩 달라서 헷갈리기 쉬워.', j: '계단이야. 위아래로 소리가 잘 울리니까 조용히 다니자.' },
+  classroom: { s: '교실이야. 책상 서랍이나 사물함에 뭐가 남아 있을지도 몰라.', j: '교실이야. 서랍이랑 사물함부터 보자.' },
+  corridor: { s: '복도야. 여기서 길 잃으면 곤란하니까, 지도 자주 확인하자.', j: '복도야. 방 번호 보면서 가면 길은 안 잃어.' },
+  outside: { s: '바깥이야. 정문은 잠겼고… 안으로 들어갈 길을 찾아야 해.', j: '바깥이야. 정문은 잠겼어. 들어갈 수 있는 곳부터 찾자.' },
+  other: { s: '나도 처음 와 보는 곳이야. 천천히 둘러보자.', j: '나도 잘 모르는 곳이야. 같이 천천히 보자.' },
+};
+const MINA_TALK = [   // [조건, s, j] — 앞에서부터 처음 맞는 것 (높은 단계가 먼저)
+  [c => c.minaFound, '선배를 찾았어. 이제 남은 건, 하늘 선배 이야기를 제대로 세상에 알리는 거야.', '민아를 찾았어. 이제 하늘이 이름을 제대로 불러 줄 차례야.'],
+  [c => c.ch >= 4, '선배가 왜 혼자 왔는지 알 것 같아. 방송부 일이니까… 우리 손으로 끝내고 싶었던 거야.', '민아는 방송부 일이라서 혼자 끝내려 했던 것 같아. 고집은 그대로네.'],
+  [c => c.ch >= 3, '선생님들 다섯 명이 다 뭔가 알고 있었어. 민아 선배도 그걸 알아낸 거야.', '교직원 다섯 명. 다들 입을 다물었어. 민아는 그걸 건드린 거고.'],
+  [c => c.ch >= 2, '1998년 10월 12일. 윤하늘 선배가 사라진 날이야. 학교는 그걸 \'실종\'으로 정리했고.', '10년 전 오늘, 윤하늘이라는 학생이 사라졌어. 경비 일지는 그날 밤만 찢겨 있고.'],
+  [c => c.cam, '선배는 혼자 그날 밤 일을 캐고 있었던 거야. 영상 속 목소리… 끝까지 들어 봐야 해.', '민아는 혼자 10년 전 일을 쫓고 있었어. 왜 나한테 말 안 했을까.'],
+  [() => true, '민아 선배는 방송부 3학년이야. 사흘 전에 \'1학년 1반\'이라는 메시지 하나 남기고 연락이 끊겼어.', '민아랑은 초등학교 때부터 친구야. 사흘 전 \'1학년 1반\'이라는 메시지가 마지막이었어.'],
+];
+const SMALL_TALK = {
+  s: ['방송부에선 밤에 녹음한 적도 많았는데… 이렇게 무서운 적은 처음이야.', '지훈아, 이거 끝나면 떡볶이 사. 약속했다?', '중간고사 끝나자마자 이러고 있을 줄 누가 알았겠어.', '선배가 그랬어. 방송은 듣는 사람이 한 명이라도 있으면 끝까지 하는 거라고.'],
+  j: ['솔직히 나도 무서워. 그래도 너 혼자 보내는 것보단 낫잖아.', '휴대폰 배터리 아껴 둬. 나중에 민아한테 연락할 때 필요할 거야.', '어릴 때 민아랑 이 학교 담 넘어서 놀던 적 있어. 그땐 이렇게 넓은 줄 몰랐는데.', '나가면 제일 먼저 뭐 할 거야? …난 그냥 잠부터 자고 싶다.'],
+};
+export const TALK_SHARED = {
+  hintMain: '지금 할 일은 이거야. {}',
+  hintWhere: '{} 쪽으로 가 보자.',
+  hintNone: '일단 주변부터 꼼꼼히 살펴보자.',
+  placeName: '여긴 {}.',
+  cluesN: '지금까지 단서 {}개. 하나씩 이어 보면 그날 밤이 보일 거야.',
+  cluesLast: '제일 최근에 찾은 건 「{}」. 그게 마음에 걸려.',
+};
+const CLUES_NONE = { s: '아직 이렇다 할 건 없어. 쪽지든 사진이든, 보이는 건 다 챙기자.', j: '아직 별거 없어. 쪽지든 사진이든 보이는 건 다 챙기자.' };
+const CLUES_CAM = { s: '선배 캠코더 영상이 제일 커. 선배는 누군가랑 얘기하고 있었어.', j: '민아 캠코더 영상. 그게 지금 제일 확실한 단서야.' };
+const fill = (tpl, v) => tpl.replace('{}', v);
+// 대답 (순수 함수): ctx { ch, main, where, loc, clues: [제목…], cam, minaFound } · k: 잡담 순번 → 문장 배열
+export function talkAnswer(topic, ctx, who, k = 0) {
+  const w = who === 'jihun' ? 'j' : 's';
+  if (topic === 'hint') { const out = []; if (ctx.main) out.push(fill(TALK_SHARED.hintMain, ctx.main)); else out.push(TALK_SHARED.hintNone); if (ctx.loc) out.push(fill(TALK_SHARED.hintWhere, ctx.loc)); return out; }
+  if (topic === 'place') { const pk = placeKind(ctx.where) || 'other'; const out = []; if (ctx.where) out.push(fill(TALK_SHARED.placeName, ctx.where)); out.push((PLACE_TALK[pk] || PLACE_TALK.other)[w]); return out; }
+  if (topic === 'clues') { const L = ctx.clues || []; if (!L.length && !ctx.cam) return [CLUES_NONE[w]]; const out = []; if (L.length) out.push(fill(TALK_SHARED.cluesN, String(L.length))); if (ctx.cam) out.push(CLUES_CAM[w]); if (L.length) out.push(fill(TALK_SHARED.cluesLast, L[L.length - 1])); return out; }
+  if (topic === 'mina') { const r = MINA_TALK.find(q => q[0](ctx)); return [r[w === 'j' ? 2 : 1]]; }
+  if (topic === 'small') { const L = SMALL_TALK[w]; return [L[((k % L.length) + L.length) % L.length]]; }
+  return [];
+}
+// 번역 사전에 넣어야 할 모든 원문 (tests · tools)
+export function allCompanionStrings() {
+  const out = new Set();
+  for (const r of REMARKS) { out.add(r.s); out.add(r.j); }
+  for (const v of Object.values(PLACE_TALK)) { out.add(v.s); out.add(v.j); }
+  for (const r of MINA_TALK) { out.add(r[1]); out.add(r[2]); }
+  for (const L of Object.values(SMALL_TALK)) L.forEach(x => out.add(x));
+  Object.values(TALK_SHARED).forEach(x => out.add(x));
+  [CLUES_NONE, CLUES_CAM].forEach(v => { out.add(v.s); out.add(v.j); });
+  [TALK_TITLE, TALK_LABEL, TALK_OPEN, COMP_NAME].forEach(o => Object.values(o).forEach(x => out.add(x)));
+  TALK_TOPICS.forEach(t => out.add(t.label));
+  return [...out];
+}
+
+// ───────────────────────── 2. 발자취 (격자가 없는 곳에서 따라가기) ─────────────────────────
+// 플레이어가 실제로 지나간 자리만 밟는다 → 벽 · 가구를 뚫을 수 없다. 점: { f(게임 층), x, z, y(층 안 높이), s(누적 거리) }
+export function createTrail(max = 600) { return { pts: [], max, s: 0, base: 0 }; }
+export function trailPush(T, f, x, z, y, minD = .3) {
+  const L = T.pts, p = L[L.length - 1];
+  if (p && p.f === f) { const d = Math.hypot(x - p.x, z - p.z); if (d < minD && Math.abs(y - p.y) < .3) return false; T.s += Math.min(d, 3); }
+  L.push({ f, x, z, y, s: T.s, jump: !p || p.f !== f || Math.hypot(x - p.x, z - p.z) > 3 });   // jump: 층이 바뀌거나 3m 넘게 튄 곳(엘리베이터 · 순간 이동) — 보이지 않을 때만 건넌다
+  if (L.length > T.max) { L.shift(); T.base++; }
+  return true;
+}
+// 발자취 위 i 번째 점에서 앞으로 dist 만큼 → 새 위치 · 다음 점 번호 (o 를 채워 돌려준다)
+export function trailAdvance(T, o, dist) {
+  const L = T.pts;
+  while (dist > 1e-4 && o.i < L.length) {
+    const p = L[o.i];
+    if (p.f !== o.f || p.jump && Math.hypot(p.x - o.x, p.z - o.z) > 3) { o.blockedJump = true; return o; }   // 건너뛰기 지점: 부른 쪽이 '보이지 않을 때' 옮긴다
+    const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz);
+    if (d <= dist) { o.x = p.x; o.z = p.z; o.y = p.y; o.i++; dist -= d; continue; }
+    const k = dist / d; o.x += dx * k; o.z += dz * k; o.y += (p.y - o.y) * k; dist = 0;
+  }
+  o.blockedJump = false; return o;
+}
+// 발자취에서 (f, x, z) 에 가장 가까운 점 번호 (r m 안 · 없으면 -1)
+export function trailNearest(T, f, x, z, r = 2.5) {
+  let best = -1, bd = r * r; const L = T.pts;
+  for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; if (p.f !== f) continue; const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = i; } }
+  return best;
+}
+// 따라가기 속도: 주인공과 같은 걷기 · 달리기 (가까우면 멈춤)
+export function compSpeed(d, stop = 2.0) { if (d < stop) return 0; if (d > 7) return SPEED.run; if (d > 4.5) return (SPEED.walk + SPEED.run) / 2; return SPEED.walk; }
+// 플레이어 시야 밖인가: 카메라 앞 방향(fx, fz)과 이루는 각이 넓거나 멀거나 가려졌으면
+export function unseenFrom(cx, cz, fx, fz, x, z, los = true, fov = 1.15) {
+  const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz); if (d < 1.2) return false; if (!los || d > 22) return true;
+  const fl = Math.hypot(fx, fz) || 1, c = (dx * fx + dz * fz) / (d * fl); return c < Math.cos(fov);
+}
+// 상자 충돌체 안에 들어가 있나 (판정용 · 반경 r 만큼 안쪽)
+export function insideBoxes(cols, x, z, r = .05, foot = 0) {
+  for (const c of cols) { if (c.off || (c.h != null && c.h <= foot + .34) || (c.y0 != null && c.y0 > 1.5)) continue; if (x > c.x1 + r && x < c.x2 - r && z > c.z1 + r && z < c.z2 - r) return true; }
+  return false;
+}
+
+// ───────────────────────── 3. 게임 연결 ─────────────────────────
+export function installCompanion(ctx) {
+  const { THREE, scene, P, R, nav, floors, npcLoad, npcVisuals, char, isPlaying, subtitle, info, camera, colsAt, busy, debug } = ctx;
+  const who = () => otherChar(char()), name = () => COMP_NAME[who()];
+  const clock = ctx.now || (() => performance.now() / 1000);
+  const stats = { frames: 0, ms: 0, msMax: 0, navFrames: 0, trailFrames: 0, teleports: 0, seenTeleports: 0, jumps: 0, remarks: 0, talks: 0, replans: 0, violations: 0, doorsOpened: 0, doorsClosed: 0, mode: 'off' };
+  const holder = new THREE.Group(); holder.name = 'COMPANION'; holder.visible = false; scene.add(holder);
+  // 손전등: 처음부터 장면에 두고(셰이더 다시 만들기 없음) 세기만 바꾼다 · 그림자 없음
+  const torch = new THREE.SpotLight(0xfff0d0, 0, 16, .5, .9, 1.4); torch.position.set(.18, 1.15, .25); torch.target.position.set(0, .3, 6); holder.add(torch, torch.target);
+  let loadedFor = '', anim = '';
+  function ensureModel() { const c = who(); if (loadedFor === c) return; loadedFor = c; for (const ch of [...holder.children]) if (ch !== torch && ch !== torch.target) holder.remove(ch); delete holder.userData.characterModel; anim = '';
+    npcLoad(c, holder, { url: `assets/characters/${c}.glb`, height: c === 'jihun' ? 1.75 : 1.62, native: true, yawDegrees: 180, clipNames: ['idle'] }); }
+  function play(n) { if (anim === n || !holder.userData.characterModel) return; anim = n; try { npcVisuals.play(holder, n, { fade: n === 'Idle' ? .4 : .25, speed: 1 }); } catch (e) { /* */ } }
+  // 상태: mode 'nav'(격자) · 'trail'(발자취) · 'off'
+  const C = { mode: 'off', f: 0, x: 0, z: 0, y: 0, yaw: 0, v: 0, vis: false, ti: 0, lookT: 0, lx: 0, lz: 0, placed: false, wait: 0, sepT: 0 };
+  const trail = createTrail(), TO = { i: 0, f: 0, x: 0, z: 0, y: 0, blockedJump: false };
+  const n = createNPC({ id: 'companion', tasks: [{ f: 0, x: 0, z: 0, act: 'wait', dur: .2 }], speed: SPEED.walk }); n.opened = [];
+  const TASK = { f: 0, x: 0, z: 0, act: 'wait', dur: .2 }, GOAL = { x: 0, z: 0 };
+  let N = null, env = null, FH = 4;
+  function navReady() {
+    N = nav(); if (!N) return false; if (!N.buildTick(3)) return false;
+    if (!env) { FH = R.MAIN.spec.FH; env = Object.assign(Object.create(null), N.env, { player: N.env.player, event(m, type) { if (type === 'stuck') stats.replans++; } }); }
+    return true;
+  }
+  const layerY = f => N.layerY(f);
+  // 동행이 서 있는 곳의 걷기 층 (격자 · 바깥) — 없으면 -9
+  function layerOf(f, x, z, y) {
+    if (f !== 0 || !N) return -9; const k = Math.round(y / FH);
+    if (Math.abs(y - k * FH) < .3 && N.grids[k] && N.layers[k] && !N.layers[k].out && walkableAt(N.grids[k], x, z)) return k;
+    if (y < 1 && N.grids[N.OUT] && walkableAt(N.grids[N.OUT], x, z)) return N.OUT;
+    return -9;
+  }
+  // 시야
+  const _d = new THREE.Vector3();
+  function unseen(f, x, z) {
+    if (f !== P.floor) return true; camera.getWorldDirection(_d);
+    let los = true; if (C.mode === 'nav' && N) { const pf = N.playerLayer(), G = N.grids[pf]; los = !!(G && gridLOS(G, P.x, P.z, x, z)); }
+    return unseenFrom(camera.position.x, camera.position.z, _d.x, _d.z, x, z, los);
+  }
+  // ── 격자 모드 ──
+  function navPlace(f, x, z, r = .6) { const G = N.grids[f]; if (!G) return false; const c = nearestFree(G, x, z, r); if (c < 0) return false;
+    n.f = f; n.x = G.x0 + (c % G.nx + .5) * G.cell; n.z = G.z0 + (((c / G.nx) | 0) + .5) * G.cell; n.state = 'idle'; n.t = 1e9; n.hop = null; n.toF = -1; n.pn = 0; n.stuckN = 0; n.fails = 0; n.cv = 0; return true; }
+  function navBehind(pf, mustHide) {   // 플레이어 뒤쪽 걸을 수 있는 자리 (가려진 자리 우선)
+    const G = N.grids[pf]; if (!G) return false;
+    for (const d of [2.6, 3.6, 1.8, 5]) { followGoal(P.x, P.z, P.yaw + Math.PI, (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z) && (!mustHide || unseen(P.floor, x, z)), d, GOAL); if (GOAL.x !== P.x || GOAL.z !== P.z) return navPlace(pf, GOAL.x, GOAL.z, .3); }
+    return false;
+  }
+  let goalT = 0;
+  function navTick(dt, pf) {
+    const pl = env.player; pl.x = P.x; pl.z = P.z; pl.f = pf; pl.y = P.sh || 0; pl.on = isPlaying();
+    const onStairs = pf !== N.OUT && Math.abs((P.sh || 0) - pf * FH) > .25;
+    let same = n.f === pf && n.state !== 'stair'; const dp = Math.hypot(P.x - n.x, P.z - n.z);
+    // 떨어짐 · 길이 계속 끊김 → 보이지 않을 때만 뒤로 옮긴다
+    if ((dp > 35 || n.fails >= 3 || n.stuckN >= 3) && n.state !== 'stair' && !onStairs) {
+      C.sepT += dt; const hid = !same || unseen(0, n.x, n.z);
+      if (hid && navBehind(pf, true)) { stats.teleports++; C.sepT = 0; same = true; }
+      else if (C.sepT > 20 && !same && navBehind(pf, false)) { stats.teleports++; C.sepT = 0; same = true; }   // 다른 층에 오래 막혔을 때만 (그 층은 보이지 않는다)
+    } else if (dp < 6 && same) C.sepT = 0;
+    const waitHere = !isPlaying() || C.wait > 0;
+    if ((goalT -= dt) <= 0 && !onStairs && n.state !== 'stair' && n.state !== 'yield') {
+      goalT = .3; const sp = waitHere && same && dp < 6 ? 0 : compSpeed(same ? dp : 99);
+      if (sp === 0) { if (n.state === 'walk' && !(n.pn && n.pi >= n.pn - 1 && Math.hypot(n.path[n.pn * 2 - 2] - n.x, n.path[n.pn * 2 - 1] - n.z) < 1.2)) { n.state = 'idle'; n.t = 1e9; n.pn = 0; } }
+      else { n.speed = sp; const G = N.grids[pf]; followGoal(P.x, P.z, P.yaw + Math.PI, (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z), 1.7, GOAL);   // 플레이어 yaw 는 -z 가 앞 → +π 로 '뒤쪽'
+        const moved = TASK.f !== pf || Math.hypot(GOAL.x - TASK.x, GOAL.z - TASK.z) > .9;
+        if (moved || n.state === 'idle' || n.state === 'act') { TASK.f = pf; TASK.x = GOAL.x; TASK.z = GOAL.z; startTask(n, TASK, env); if (n.state === 'idle') { n.fails = (n.fails || 0) + 1; n.t = 1e9; } else n.fails = 0; } }
+    }
+    stepNPC(n, Math.min(dt, .1), env);
+    if (n.state === 'act' || (n.state === 'idle' && n.t < 1e8)) { n.state = 'idle'; n.t = 1e9; }
+    closeDoors();
+    C.f = 0; C.x = n.x; C.z = n.z; C.y = n.state === 'stair' && n.hop ? n.y : layerY(n.f); C.v = n.v; C.yaw = n.yaw; C.stair = n.state === 'stair';
+  }
+  function closeDoors() {   // 지나온 문: 1.6m 지나갔고 플레이어가 6m 안에 없으면 닫는다 (플레이어가 열어 둔 문은 건드리지 않는다 — n.opened 는 동행이 연 문만)
+    if (n.opened.length !== stats._op) { stats.doorsOpened += Math.max(0, n.opened.length - (stats._op || 0)); }
+    for (let i = n.opened.length - 1; i >= 0; i--) { const d = n.opened[i], y = C.y;
+      if (Math.abs(d.py - y) > 1.2) { n.opened.splice(i, 1); continue; }
+      if (Math.hypot(d.mx - n.x, d.mz - n.z) > 1.6 && Math.hypot(d.mx - P.x, d.mz - P.z) > 6) { if (d.target > .5) { R.toggleDoor(d); stats.doorsClosed++; } n.opened.splice(i, 1); } }
+    stats._op = n.opened.length;
+  }
+  // ── 발자취 모드 ──
+  function trailTick(dt) {
+    const L = trail.pts; if (!L.length) return;
+    // 따라갈 끝: 플레이어로부터 발자취를 따라 1.8m 뒤
+    const end = trail.s - 1.8; let gi = L.length - 1; while (gi > 0 && L[gi].s > end && L[gi - 1].f === L[gi].f) gi--;
+    if (TO.i > L.length || TO.i < 0) TO.i = Math.max(0, L.length - 1);
+    const dp = C.f === P.floor ? Math.hypot(P.x - C.x, P.z - C.z) : 99;
+    const ahead = TO.i < L.length ? L.length - 1 - TO.i : 0;
+    const want = !isPlaying() || C.wait > 0 ? (dp < 5 ? 0 : SPEED.walk) : TO.i >= gi ? 0 : (dp > 7 || ahead > 25 ? SPEED.run : SPEED.walk);
+    C.v += (want - C.v) * Math.min(1, dt * (want > C.v ? 4 : 7));   // 가감속
+    if (C.v > .05 && TO.i <= gi) {
+      TO.f = C.f; TO.x = C.x; TO.z = C.z; TO.y = C.y; const ox = C.x, oz = C.z;
+      trailAdvance(trail, TO, C.v * dt);
+      if (TO.blockedJump) { const p = L[TO.i], hereHid = C.f !== P.floor || unseen(C.f, C.x, C.z), thereHid = p && (p.f !== P.floor || unseen(p.f, p.x, p.z));
+        C.jumpWait = (C.jumpWait || 0) + dt;
+        if (p && hereHid && (thereHid || (C.jumpWait > 6 && Math.hypot(p.x - P.x, p.z - P.z) > 12))) { C.f = p.f; C.x = p.x; C.z = p.z; C.y = p.y; TO.i++; stats.jumps++; C.jumpWait = 0; } else C.v = Math.min(C.v, .3); }
+      else { C.x = TO.x; C.z = TO.z; C.y = TO.y; const mx = C.x - ox, mz = C.z - oz; if (mx * mx + mz * mz > 1e-6) { const ty = Math.atan2(mx, mz), e = Math.atan2(Math.sin(ty - C.yaw), Math.cos(ty - C.yaw)); C.yaw += Math.sign(e) * Math.min(Math.abs(e), dt * 6); } C.v = Math.hypot(mx, mz) / Math.max(dt, 1e-4); }
+    } else C.v = 0;
+    C.stair = false;
+  }
+  function trailBack(d) { const L = trail.pts; if (!L.length) return -1; let k = L.length - 1; while (k > 0 && L[k].s > trail.s - d && L[k - 1].f === L[k].f && !L[k].jump) k--; return L[k].s <= trail.s - d * .8 ? k : -1; }
+  function trailRejoin() {   // 발자취 위 가까운 점에 서 있으면 거기서부터, 아니면 보이지 않을 때 플레이어 뒤 발자취로
+    const i = trailNearest(trail, C.f, C.x, C.z, 2.5); if (i >= 0) { TO.i = i; return true; }
+    const L = trail.pts; if (!L.length) return false; let k = L.length - 1; while (k > 0 && L[k].s > trail.s - 2.6 && L[k - 1].f === L[k].f && !L[k].jump) k--;
+    const p = L[k]; if (!C.vis || unseen(p.f, p.x, p.z) && unseen(C.f, C.x, C.z)) { C.f = p.f; C.x = p.x; C.z = p.z; C.y = p.y; TO.i = k; stats.teleports++; return true; }
+    return false;
+  }
+  // ── 시선 · 말 ──
+  const mem = newRemarkMem(); let remarkT = 6, lastDocs = -1, lastKeys = -1, idleT = 0, lpx = 0, lpz = 0, ranT = 0;
+  const _lt = new THREE.Vector3();
+  function lookTick(dt, I) {
+    C.lookT -= dt; const fy = holder.position.y;
+    if (C.lookT <= 0 && I && I.poi && Math.random() < dt * .5) { const q = I.poi(C.x, C.z); if (q) { C.lx = q.x; C.lz = q.z; C.lookT = 2.2; } }
+    if (C.lookT > 0) _lt.set(C.lx, fy + 1.0, C.lz); else _lt.set(P.x, (floors[P.floor]?.y0 || 0) + (P.sh || 0) + 1.55, P.z);
+    holder.userData.lookTarget = _lt;
+  }
+  function remarkTick(dt, I) {
+    const moved = Math.hypot(P.x - lpx, P.z - lpz); lpx = P.x; lpz = P.z; idleT = moved < .02 ? idleT + dt : 0;
+    if (P.sprinting && C.mode !== 'off' && Math.hypot(P.x - C.x, P.z - C.z) > 7) ranT += dt; else ranT = 0;
+    if ((remarkT -= dt) > 0) return; remarkT = 1.5;
+    if (!isPlaying() || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 9 || (busy && busy())) return;
+    const c = I ? I.ctx() : {}; const nd = (c.clues || []).length, nk = c.keys | 0;
+    c.newClue = lastDocs >= 0 && nd > lastDocs; c.newKey = lastKeys >= 0 && nk > lastKeys; lastDocs = nd; lastKeys = nk; c.idle = idleT; c.playerRanAhead = ranT > .8;
+    const r = pickRemark(c, mem, clock(), who()); if (!r) return;
+    subtitle(name(), r.text, 3.6, who()); stats.remarks++; C.lastRemark = r;
+    if (r.id === 'clue' || r.id === 'key') { C.lx = P.x; C.lz = P.z; C.lookT = 1.5; }
+  }
+  // ── 매 프레임 ──
+  let enabled = true;
+  function tick(dt) {
+    const t0 = performance.now(); stats.frames++;
+    const I = info && info();
+    if (!enabled || !I || !I.active()) { holder.visible = false; C.vis = false; stats.mode = C.mode = 'off'; return; }
+    ensureModel();
+    trailPush(trail, P.floor, P.x, P.z, P.sh || 0);
+    if (C.wait > 0) C.wait -= dt;
+    if (!C.placed) { C.placed = true; C.mode = 'off'; C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; C.vis = false; TO.i = Math.max(0, trail.pts.length - 1); }
+    const ready = navReady(), pf = ready ? N.playerLayer() : -9;
+    if (ready && pf !== -9) {
+      if (C.mode === 'off') { if (navBehind(pf, false)) C.mode = 'nav'; }   // 처음 나타남 (게임 시작 · 이어하기)
+      else if (C.mode === 'trail') { const cl = layerOf(C.f, C.x, C.z, C.y);
+        if (cl !== -9 && navPlace(cl, C.x, C.z, .45)) C.mode = 'nav';   // 발자취에서 격자로: 지금 선 자리 그대로
+        else if (!C.vis || unseen(C.f, C.x, C.z)) { if (navBehind(pf, true)) { C.mode = 'nav'; stats.teleports++; } } }
+    } else if (C.mode === 'nav') { C.f = 0; C.mode = 'trail'; trailRejoin(); }
+    else if (C.mode === 'off' && (!ready || pf === -9)) { if (ready || trail.s > 30) { const k = trailBack(2.2); if (k >= 0) { const q = trail.pts[k]; C.f = q.f; C.x = q.x; C.z = q.z; C.y = q.y; TO.i = k; C.mode = 'trail'; } } }
+    if (C.mode === 'off') { holder.visible = false; C.vis = false; stats.mode = 'off'; return; }
+    if (C.mode === 'nav') { stats.navFrames++; navTick(dt, pf); } else { stats.trailFrames++; trailTick(dt); }
+    stats.mode = C.mode;
+    // 보이기 · 자리
+    const F = floors[C.f]; C.vis = C.f === P.floor && !!F; holder.visible = C.vis && !!holder.userData.characterModel;
+    holder.position.set(C.x, (F ? F.y0 : 0) + C.y, C.z); holder.rotation.y = C.yaw + Math.PI;
+    // 서 있을 때는 플레이어(또는 볼 것) 쪽으로 돈다
+    if (C.v < .1 && !C.stair) { const tx = C.lookT > 0 ? C.lx : P.x, tz = C.lookT > 0 ? C.lz : P.z, ty = Math.atan2(tx - C.x, tz - C.z), e = Math.atan2(Math.sin(ty - C.yaw), Math.cos(ty - C.yaw)); if (Math.abs(e) > .35 || C.turning) { C.turning = Math.abs(e) > .1; C.yaw += Math.sign(e) * Math.min(Math.abs(e), dt * 3); if (C.mode === 'nav') n.yaw = C.yaw; } }
+    play(C.v > .15 || C.turning ? (C.v > 3.6 ? 'Run' : 'Walk') : 'Idle');
+    torch.intensity = C.vis && P.light && P.battery > 0 ? 22 : 0;
+    lookTick(dt, I); remarkTick(dt, I);
+    const ms = performance.now() - t0; stats.ms += ms; if (ms > stats.msMax) stats.msMax = ms;
+  }
+  // 판정 (점검 · 테스트): 지금 자리가 벽 · 가구 속인가
+  function violation() {
+    if (C.mode === 'off' || !C.vis) return false;
+    if (C.mode === 'nav') { if (C.stair) return false; return !!R.blocked(C.x, C.z, C.y, .12); }
+    const F = floors[C.f]; if (!F) return false; if (C.f === 0 && R.inBuilding && R.inBuilding(C.x, C.z)) return !!R.blocked(C.x, C.z, C.y, .12);
+    return insideBoxes(F.col || [], C.x, C.z, .12, 0);
+  }
+  // ── 대화하기 ──
+  function near(r = 2.4) { return C.vis && C.mode !== 'off' && Math.abs(((floors[C.f]?.y0 || 0) + C.y) - ((floors[P.floor]?.y0 || 0) + (P.sh || 0))) < 1.2 && Math.hypot(C.x - P.x, C.z - P.z) < r; }
+  function pick(fx, fz) { if (!near()) return null; const dx = C.x - P.x, dz = C.z - P.z, d = Math.hypot(dx, dz) || .01; return (dx * fx + dz * fz) / d > .55 ? { label: TALK_LABEL[who()] } : null; }
+  let smallK = 0;
+  async function talk(choose) {
+    stats.talks++; C.wait = 1e9; C.lookT = 0; if (C.mode === 'nav') { n.state = 'idle'; n.t = 1e9; n.pn = 0; }
+    const w = who(); let text = TALK_OPEN[w];
+    try {
+      for (let guard = 0; guard < 20; guard++) {
+        const i = await choose(TALK_TITLE[w], text, TALK_TOPICS.map(t => ({ label: t.label })));
+        const tp = TALK_TOPICS[i]; if (!tp || tp.id === 'bye') break;
+        const c = info().ctx(); const lines = talkAnswer(tp.id, c, w, tp.id === 'small' ? smallK++ : 0);
+        C.lastAnswer = { topic: tp.id, lines }; text = lines.map(s => `<p>${s}</p>`).join('');
+      }
+    } finally { C.wait = 1.2; }
+  }
+  function reset() { C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; }
+  const api = { holder, stats, tick, pick, talk, near, violation, reset, trail, state: C, npc: n, mem, setEnabled(v) { enabled = !!v; if (!enabled) { holder.visible = false; C.mode = 'off'; } }, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); } };
+  if (debug) window.__comp = api;
+  return api;
+}

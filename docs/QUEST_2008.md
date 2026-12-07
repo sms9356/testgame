@@ -14,6 +14,7 @@
 | 미션 탭 묶음(메인 · 서브 · 특별) | `mysteryMissions.js` `buildMissionGroups` |
 | 저널 · 추적기 · 스포일러 가림 · 핀 | `questJournal.js` (세이브 `FL.questUI`) |
 | 240초 막힘 힌트 | `game.js` `hintKey/hintT` (같은 목표가 4분 이상이면 `💡 힌트` 토스트) |
+| 추리 보드 (단서 카드 · 빨간 실 · 추리 질문, L 키) | `deductionBoard.js` · `boardUI.js` — `docs/BOARD_2008.md` (세이브 `FL.board`) |
 | 번역 | `lang/en.json` · `ja.json` · `zh.json` (한국어 원문이 키) |
 
 퀘스트 ID(`attend`·`trio`·`nurse`·`prank`·`letter`·`mina`·`light`·`book`·`head`)와 세이브 플래그 이름은 바꾸지 않았다 — 세이브 이전(migration) 불필요.

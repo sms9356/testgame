@@ -121,11 +121,11 @@ const compNear = () => !!(C.compNear && C.compNear());
 const textSec = t => Math.min(6, Math.max(2.4, String(t).length * .085));
 export async function play(scene, opt = {}) {   // 점검용으로도 쓴다 · opt.ip: 동행 모드 강제(점검)
   const p = C.char() === 'jihun' ? 'j' : 's', ip = opt.ip ?? companionMode(), lines = (ip ? PARTNER_SCENES_IP : PARTNER_SCENES)[scene][p], orig = PARTNER_SCENES[scene][p]; if (!done().includes(scene)) done().push(scene);
-  busyUntil = performance.now() + 60000; lastScene = { scene, ip, lines: [] };
+  busyUntil = performance.now() + 60000; const rec = lastScene = { scene, ip, lines: [] };
   for (let i = 0; i < lines.length; i++) {
     if (C.state() !== 'playing' && C.state() !== 'ui') break;
     const [who, text] = lines[i], id = `pr_${scene}_${p}_${i}`, radio = !ip && who !== p, name = (who === 'j' ? '지훈' : '서연') + (radio ? ' 📻' : '');
-    lastScene.lines.push({ who, text, radio });
+    rec.lines.push({ who, text, radio });
     if (ip) {   // 옆에서 하는 말: 무전 HUD · 잡음 없음 · 원문과 같은 줄만 녹음(무전 필터 없이)
       const sec = text === orig[i][1] ? await C.speak(id, 'none', true) : 0, d = Math.max(sec || 0, textSec(text));
       C.subtitle(who === 'j' ? '지훈' : '서연', text, d + .3, who === 'j' ? 'jihun' : 'seoyeon'); if (who !== p && C.compFace) C.compFace(d + .6);

@@ -449,6 +449,60 @@ async function companionRun() {
   ok(talk.answers && Object.values(talk.answers).every(a => a && a.length > 5), '선택지마다 대답이 나온다');
   ok(/1학년 1반/.test(talk.answers[3] || '') && !/다섯|1998/.test(talk.answers[3] || ''), '민아 얘기: 1장 내용만 (스포일러 없음)');
   ok(talk.closed && talk.state === 'playing', '대화 닫으면 게임으로 돌아온다');
+  // 동행 모드의 무전 장면: 옆에서 하는 말 (📻 · 무전 HUD 없음 · 같은 장면 이름)
+  const ipScene = await E(p, async () => { __g.state = 'playing'; __g.FL.prDone = ['start', 'inside', 'cam', 'mina', 'battery', 'ch3', 'ch4', 'ch5', 'ch6']; await __pr.play('ch2'); const L = __pr.last(); return { mode: __pr.compMode(), ip: L.ip, lines: L.lines, done: __g.FL.prDone.includes('ch2') }; });
+  ok(ipScene.mode && ipScene.ip && ipScene.lines.length === 2 && ipScene.lines.every(l => !l.radio && !/무전/.test(l.text)), `동행 켬: 무전 장면 → 옆에서 하는 말 (${ipScene.lines.map(l => l.text).join(' / ')})`);
+  ok(ipScene.done, '들은 장면 기록(FL.prDone)은 같은 이름');
+  // 민아: 격자 밖 따라가기(발자취) — 같은 긴 길에서 벽 · 가구 속 위반 (예전 방식 → 새 방식)
+  const minaDrive = naive => E(p, async ([pts, naive]) => {
+    const P = __g.P, M = __g.minaF, TR = __g.minaTR, m = __g.minaDbg.mina; __g.FL.mina = true; if (!M.on) __g.minaDbg.follow(); M.hold = false;
+    __g.npcAI().setEnabled(false); M.naive = naive; TR.on = false; TR.T.pts.length = 0; TR.T.s = 0;   // 격자 따라가기 끔 → 격자 밖 분기만
+    P.floor = 0; P.x = pts[0][1]; P.z = pts[0][2]; P.sh = pts[0][0]; TR.f = 0; TR.y = P.sh; m.position.set(P.x, P.sh, P.z + .01); await new Promise(r => setTimeout(r, 1500));
+    let viol = 0, far = 0, n = 0, seen = 0, lx = null, lz = null, lv = false, i = 0; const log = [];
+    await new Promise(res => { const iv = setInterval(() => { __g.state = 'playing'; i++; if (i >= pts.length) { clearInterval(iv); res(); return; }
+      const [y, x, z] = pts[i], dx = x - P.x, dz = z - P.z; if (dx * dx + dz * dz > 1e-6) P.yaw = Math.atan2(-dx, -dz); P.x = x; P.z = z; P.sh = y;
+      n++; if (__g.minaViol()) { viol++; if (log.length < 6) log.push([+m.position.x.toFixed(2), +m.position.z.toFixed(2), +m.position.y.toFixed(2)]); }
+      const d = m.visible ? Math.hypot(m.position.x - P.x, m.position.z - P.z) : 99; if (d > 12) far++;
+      if (lx != null && lv && m.visible && Math.hypot(m.position.x - lx, m.position.z - lz) > 2.5) seen++; lx = m.position.x; lz = m.position.z; lv = m.visible; }, 66); });
+    await new Promise(r => setTimeout(r, 3000));
+    return { viol, far, n, seen, log, st: { ...TR.stats } };
+  }, [route.pts, naive]);
+  const mBefore = await minaDrive(true), mAfter = await minaDrive(false);
+  out(`   민아 예전 방식(격자 밖 분기): 벽 · 가구 속 ${mBefore.viol}/${mBefore.n} · 12m 넘게 떨어짐 ${mBefore.far} · 보이는 순간이동 ${mBefore.seen}`);
+  out(`   민아 새 방식(발자취):        벽 · 가구 속 ${mAfter.viol}/${mAfter.n} · 12m 넘게 떨어짐 ${mAfter.far} · 보이는 순간이동 ${mAfter.seen} · ${JSON.stringify(mAfter.st)}`);
+  if (mAfter.viol) out('   민아 위반 자리: ' + JSON.stringify(mAfter.log));
+  ok(mAfter.viol === 0, `민아(격자 밖)는 벽 · 가구 속에 들어가지 않는다 (${mBefore.viol} → ${mAfter.viol})`);
+  ok(mAfter.seen <= 2, `민아 보이는 순간이동 거의 없음 (${mBefore.seen} → ${mAfter.seen})`);
+  ok(mAfter.far <= mAfter.n * .15, `민아 따라오기 범위 유지 (12m 넘게 떨어진 표본 ${mAfter.far}/${mAfter.n})`);
+  // 민아와 대화하기 (격자 밖)
+  const mtalk = await E(p, async () => {
+    const P = __g.P, m = __g.minaDbg.mina; P.x = m.position.x; P.z = m.position.z + 1.4; P.yaw = 0; __g.state = 'playing'; await new Promise(r => setTimeout(r, 300));
+    const t = __g.findInteract(); if (!t || t.type !== 'minaTalk') return { label: t && t.label, type: t && t.type };
+    __g.setTarget(t); __g.interact(); await new Promise(r => setTimeout(r, 400));
+    const res = { label: t.label, title: document.getElementById('choiceTitle').textContent, n: document.querySelectorAll('#choiceBtns button').length, answers: [] };
+    for (const k of [0, 1, 2]) { document.querySelectorAll('#choiceBtns button')[k].click(); await new Promise(r => setTimeout(r, 300)); res.answers.push(document.getElementById('choiceText').textContent); }
+    document.querySelectorAll('#choiceBtns button')[3].click(); await new Promise(r => setTimeout(r, 300)); res.closed = !document.getElementById('choice').classList.contains('show'); return res;
+  });
+  ok(mtalk.label === '민아와 대화하기' && mtalk.title === '민아와 대화' && mtalk.n === 4, `민아와 대화하기 (격자 밖): ${mtalk.label} · 선택지 ${mtalk.n}`);
+  ok(mtalk.answers && mtalk.answers.every(a => a && a.length > 5) && mtalk.closed, '민아 대답 · 닫기');
+  await E(p, () => { __g.minaF.naive = false; __g.npcAI().setEnabled(true); __g.state = 'playing'; });
+  // 설정 '동행 캐릭터' 끄기: 동행 사라짐 · 무전은 예전 그대로 · 다시 켜면 나타남
+  const off = await E(p, async () => {
+    const cb = document.getElementById('setCompanion'), was = cb.checked; cb.checked = false; cb.dispatchEvent(new Event('change')); __g.state = 'playing';
+    await new Promise(r => setTimeout(r, 1200)); const c = __g.comp();
+    const saved = JSON.parse(localStorage.getItem('haegyo_set') || '{}').companion;
+    __g.FL.prDone = (__g.FL.prDone || []).filter(s => s !== 'cam'); await __pr.play('cam'); const L = __pr.last();
+    return { was, mode: c.stats.mode, vis: c.holder.visible, saved, compMode: __pr.compMode(), ip: L.ip, lines: L.lines, label: document.getElementById('radioBtn2').textContent };
+  });
+  ok(off.was === true, '동행 캐릭터 기본값: 켬');
+  ok(off.mode === 'off' && !off.vis && off.saved === false, `끄면 동행이 사라지고 설정에 저장 (mode ${off.mode} · 저장 ${off.saved})`);
+  ok(!off.compMode && !off.ip && off.lines.some(l => l.radio) && off.lines[0].text.startsWith('지훈아! 민아 선배 캠코더 찾았어'), `동행 끔: 무전 장면은 예전 그대로 (${off.lines.map(l => (l.radio ? '📻 ' : '') + l.text).join(' / ')})`);
+  const on = await E(p, async () => {
+    const cb = document.getElementById('setCompanion'); cb.checked = true; cb.dispatchEvent(new Event('change')); __g.state = 'playing';
+    for (let i = 0; i < 40 && __g.comp().stats.mode === 'off'; i++) await new Promise(r => setTimeout(r, 250));
+    return { mode: __g.comp().stats.mode, compMode: __pr.compMode(), saved: JSON.parse(localStorage.getItem('haegyo_set') || '{}').companion };
+  });
+  ok(on.mode !== 'off' && on.compMode && on.saved === true, `다시 켜면 동행이 나타난다 (mode ${on.mode})`);
   ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
 }
 

@@ -416,17 +416,21 @@ async function companionRun() {
     return { pts, floors: floorsSeen.size };
   });
   ok(route.pts.length > 300 && route.floors >= 2, `긴 길: 점 ${route.pts.length}개 · 층(구역) ${route.floors}곳`);
-  const drive = naive => E(p, async ([pts, naive]) => {
+  // 길 위에서 플레이어 자신도 벽 판정인 자리(탐색용 길이 닫힌 문을 지나감): 발자취를 그대로 밟는 쪽은 이 자리를 위반으로 세지 않는다
+  const badSpots = await E(p, pts => { const R = __g.rbg(); return pts.filter(([y, x, z]) => R.inBuilding(x, z) && R.blocked(x, z, y, .12)).map(([y, x, z]) => [x, z]); }, route.pts);
+  out(`   (길 위 플레이어 자신도 벽 판정인 점 ${badSpots.length}개 — 그 0.4m 안의 위반은 제외)`);
+  const drive = naive => E(p, async ([pts, naive, bad]) => {
+    const atBad = (x, z) => bad.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < .4);
     const c = __g.comp(), P = __g.P; c.naive = naive; if (!naive) { c.state.mode = 'off'; c.state.placed = false; }
     P.floor = 0; P.x = pts[0][1]; P.z = pts[0][2]; P.sh = pts[0][0]; await new Promise(r => setTimeout(r, 2500));
     const f0 = c.stats.frames, m0 = c.stats.ms; let viol = 0, far = 0, n = 0, seen = 0, lx = null, lz = null, i = 0;
     await new Promise(res => { const iv = setInterval(() => { __g.state = 'playing'; i++; if (i >= pts.length) { clearInterval(iv); res(); return; }
       const [y, x, z] = pts[i], dx = x - P.x, dz = z - P.z; if (dx * dx + dz * dz > 1e-6) P.yaw = Math.atan2(-dx, -dz); P.x = x; P.z = z; P.sh = y;
-      const s = c.state; n++; if (c.violation()) viol++; const d = s.f === P.floor ? Math.hypot(s.x - P.x, s.z - P.z) : 99; if (d > 12) far++;
+      const s = c.state; n++; if (c.violation() && !atBad(s.x, s.z)) viol++; const d = s.f === P.floor ? Math.hypot(s.x - P.x, s.z - P.z) : 99; if (d > 12) far++;
       if (lx != null && s.vis && Math.hypot(s.x - lx, s.z - lz) > 2.5) seen++; lx = s.x; lz = s.z; }, 66); });
     await new Promise(r => setTimeout(r, 4000));
     return { log: (c.stats.violLog || []).slice(-6), viol, far, n, seen, avg: (c.stats.ms - m0) / Math.max(1, c.stats.frames - f0), mode: c.stats.mode };
-  }, [route.pts, naive]);
+  }, [route.pts, naive, badSpots]);
   const before = await drive(true), after = await drive(false);
   out(`   예전 방식: 벽 · 가구 속 ${before.viol}/${before.n} · 12m 넘게 떨어짐 ${before.far} · 보이는 순간이동 ${before.seen}`);
   out(`   새 동행:   벽 · 가구 속 ${after.viol}/${after.n} · 12m 넘게 떨어짐 ${after.far} · 보이는 순간이동 ${after.seen} · 평균 ${after.avg.toFixed(3)}ms/프레임`);
@@ -456,19 +460,20 @@ async function companionRun() {
   ok(ipScene.mode && ipScene.ip && ipScene.lines.length === 2 && ipScene.lines.every(l => !l.radio && !/무전/.test(l.text)), `동행 켬: 무전 장면 → 옆에서 하는 말 (${ipScene.lines.map(l => l.text).join(' / ')})`);
   ok(ipScene.done, '들은 장면 기록(FL.prDone)은 같은 이름');
   // 민아: 격자 밖 따라가기(발자취) — 같은 긴 길에서 벽 · 가구 속 위반 (예전 방식 → 새 방식)
-  const minaDrive = naive => E(p, async ([pts, naive]) => {
+  const minaDrive = naive => E(p, async ([pts, naive, bad]) => {
+    const atBad = (x, z) => bad.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < .4);
     const P = __g.P, M = __g.minaF, TR = __g.minaTR, m = __g.minaDbg.mina; __g.FL.mina = true; if (!M.on) __g.minaDbg.follow(); M.hold = false;
     __g.npcAI().setEnabled(false); M.naive = naive; TR.on = false; TR.T.pts.length = 0; TR.T.s = 0;   // 격자 따라가기 끔 → 격자 밖 분기만
     P.floor = 0; P.x = pts[0][1]; P.z = pts[0][2]; P.sh = pts[0][0]; TR.f = 0; TR.y = P.sh; m.position.set(P.x, P.sh, P.z + .01); await new Promise(r => setTimeout(r, 1500));
     let viol = 0, far = 0, n = 0, seen = 0, lx = null, lz = null, lv = false, i = 0; const log = [];
     await new Promise(res => { const iv = setInterval(() => { __g.state = 'playing'; i++; if (i >= pts.length) { clearInterval(iv); res(); return; }
       const [y, x, z] = pts[i], dx = x - P.x, dz = z - P.z; if (dx * dx + dz * dz > 1e-6) P.yaw = Math.atan2(-dx, -dz); P.x = x; P.z = z; P.sh = y;
-      n++; if (__g.minaViol()) { viol++; if (log.length < 6) log.push([+m.position.x.toFixed(2), +m.position.z.toFixed(2), +m.position.y.toFixed(2)]); }
+      n++; if (__g.minaViol() && !atBad(m.position.x, m.position.z)) { viol++; if (log.length < 6) log.push([+m.position.x.toFixed(2), +m.position.z.toFixed(2), +m.position.y.toFixed(2)]); }
       const d = m.visible ? Math.hypot(m.position.x - P.x, m.position.z - P.z) : 99; if (d > 12) far++;
       if (lx != null && lv && m.visible && Math.hypot(m.position.x - lx, m.position.z - lz) > 2.5) seen++; lx = m.position.x; lz = m.position.z; lv = m.visible; }, 66); });
     await new Promise(r => setTimeout(r, 3000));
     return { viol, far, n, seen, log, st: { ...TR.stats } };
-  }, [route.pts, naive]);
+  }, [route.pts, naive, badSpots]);
   const mBefore = await minaDrive(true), mAfter = await minaDrive(false);
   out(`   민아 예전 방식(격자 밖 분기): 벽 · 가구 속 ${mBefore.viol}/${mBefore.n} · 12m 넘게 떨어짐 ${mBefore.far} · 보이는 순간이동 ${mBefore.seen}`);
   out(`   민아 새 방식(발자취):        벽 · 가구 속 ${mAfter.viol}/${mAfter.n} · 12m 넘게 떨어짐 ${mAfter.far} · 보이는 순간이동 ${mAfter.seen} · ${JSON.stringify(mAfter.st)}`);
@@ -490,7 +495,7 @@ async function companionRun() {
   await E(p, () => { __g.minaF.naive = false; __g.npcAI().setEnabled(true); __g.state = 'playing'; });
   // 설정 '동행 캐릭터' 끄기: 동행 사라짐 · 무전은 예전 그대로 · 다시 켜면 나타남
   const off = await E(p, async () => {
-    const cb = document.getElementById('setCompanion'), was = cb.checked; cb.checked = false; cb.dispatchEvent(new Event('change')); __g.state = 'playing';
+    const cb = document.getElementById('setCompanion'), was = __g.compOn(); cb.checked = false; cb.dispatchEvent(new Event('change')); __g.state = 'playing';
     await new Promise(r => setTimeout(r, 1200)); const c = __g.comp();
     const saved = JSON.parse(localStorage.getItem('haegyo_set') || '{}').companion;
     __g.FL.prDone = (__g.FL.prDone || []).filter(s => s !== 'cam'); await __pr.play('cam'); const L = __pr.last();
@@ -498,7 +503,7 @@ async function companionRun() {
   });
   ok(off.was === true, '동행 캐릭터 기본값: 켬');
   ok(off.mode === 'off' && !off.vis && off.saved === false, `끄면 동행이 사라지고 설정에 저장 (mode ${off.mode} · 저장 ${off.saved})`);
-  ok(!off.compMode && !off.ip && off.lines.some(l => l.radio) && off.lines[0].text.startsWith('지훈아! 민아 선배 캠코더 찾았어'), `동행 끔: 무전 장면은 예전 그대로 (${off.lines.map(l => (l.radio ? '📻 ' : '') + l.text).join(' / ')})`);
+  ok(!off.compMode && !off.ip && off.lines.some(l => l.radio) && off.lines[0].text.startsWith('서연아, 민아 캠코더야. 1학년 1반에') && off.lines.find(l => l.radio).text === '선배가 그걸 두고 갔을 리가 없어… 영상 확인해 봐, 지훈아.', `동행 끔: 무전 장면은 예전 그대로 (${off.lines.map(l => (l.radio ? '📻 ' : '') + l.text).join(' / ')})`);
   const on = await E(p, async () => {
     const cb = document.getElementById('setCompanion'); cb.checked = true; cb.dispatchEvent(new Event('change')); __g.state = 'playing';
     for (let i = 0; i < 40 && __g.comp().stats.mode === 'off'; i++) await new Promise(r => setTimeout(r, 250));

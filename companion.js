@@ -136,6 +136,22 @@ export function talkAnswer(topic, ctx, who, k = 0) {
   if (topic === 'small') { const L = SMALL_TALK[w]; return [L[((k % L.length) + L.length) % L.length]]; }
   return [];
 }
+// 민아와 대화하기 (격자 밖에서 민아가 발자취로 따라올 때 — game.js minaFollowTick): 같은 선택지 창 · 글로만 · 진행에 맞춘 줄
+export const MINA_TALK_MENU = { title: '민아와 대화', label: '민아와 대화하기', open: '응, 왜?',
+  topics: [{ id: 'hint', label: '지금 뭘 해야 하지?' }, { id: 'night', label: '그날 밤 얘기' }, { id: 'ankle', label: '발목은 괜찮아?' }, { id: 'bye', label: '됐어, 가자' }] };
+const MINA_NIGHT = [   // [조건, 줄] — 앞에서부터 처음 맞는 것
+  [c => c.aired, '방송… 정말 나갔어. 하늘 언니도 어디선가 들었을까.'],
+  [c => c.ch >= 6, '방송실만 가면 돼. 하늘 언니가 못 한 방송, 이번엔 끝까지 하자.'],
+  [() => true, '10년 전 오늘 밤, 하늘 언니는 방송실에 가지 못했어. 나는 그 이유를 알고 싶었을 뿐이야.'],
+];
+const MINA_ANKLE = ['아직 좀 시큰거려. 그래도 걸을 만해. 천천히만 가 줘.', '괜찮아. 네가 와 줘서 버티는 거야.'];
+// 대답 (순수): ctx { ch, main, loc, aired } · k: 같은 주제 순번
+export function minaTalkAnswer(topic, ctx, k = 0) {
+  if (topic === 'hint') return talkAnswer('hint', ctx, 'seoyeon');
+  if (topic === 'night') return [MINA_NIGHT.find(q => q[0](ctx))[1]];
+  if (topic === 'ankle') return [MINA_ANKLE[((k % MINA_ANKLE.length) + MINA_ANKLE.length) % MINA_ANKLE.length]];
+  return [];
+}
 // 번역 사전에 넣어야 할 모든 원문 (tests · tools)
 export function allCompanionStrings() {
   const out = new Set();
@@ -147,6 +163,7 @@ export function allCompanionStrings() {
   [CLUES_NONE, CLUES_CAM].forEach(v => { out.add(v.s); out.add(v.j); });
   [TALK_TITLE, TALK_LABEL, TALK_OPEN, COMP_NAME].forEach(o => Object.values(o).forEach(x => out.add(x)));
   TALK_TOPICS.forEach(t => out.add(t.label));
+  out.add(MINA_TALK_MENU.title); out.add(MINA_TALK_MENU.label); out.add(MINA_TALK_MENU.open); MINA_TALK_MENU.topics.forEach(t => out.add(t.label)); MINA_NIGHT.forEach(q => out.add(q[1])); MINA_ANKLE.forEach(x => out.add(x));
   return [...out];
 }
 

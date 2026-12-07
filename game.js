@@ -33,7 +33,7 @@ import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 import { installElectrical } from './electrical.js?v=482';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
 import { createNPCVisuals } from './npcVisuals.js?v=482';
-import { installNPCAI } from './npcAI.js?v=482'; import { installCompanion } from './companion.js?v=482';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
+import { installNPCAI } from './npcAI.js?v=482'; import { installCompanion, createTrail, trailPush, trailAdvance, trailNearest, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer } from './companion.js?v=482';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
 import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=482';
 import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=482';
 import { GUARD_LAYOUT } from './guardRoomLayout.js?v=482';
@@ -1778,6 +1778,7 @@ function findInteract() {
     if (f > (p.kind === 'search' ? .6 : dd < .8 ? .2 : .55) && s > bs) { bs = s; best = { type: 'prop', p, label: p.label + needText(p) }; }   // 그 물건을 바라볼 때만 (약 ±55°)
   }
   if (!best && NPCAI && MINA_F.on && !MINA_F.hold && P.floor === 0) { const n = NPCAI.pick(P.x, P.z, fx, fz); if (n) best = { type: 'npc', n: n.n, label: n.label }; }
+  if (!best && MINA_F.on && !MINA_F.hold && MINA_TR.mode === 'trail' && mina && mina.visible && MINA_TR.f === P.floor) { const dx = mina.position.x - P.x, dz = mina.position.z - P.z, d = Math.hypot(dx, dz) || .01; if (d < 2.4 && Math.abs(mina.position.y - (floors[P.floor]?.y0 || 0) - (P.sh || 0)) < 1.2 && (dx * fx + dz * fz) / d > .55) best = { type: 'minaTalk', label: MINA_TALK_MENU.label }; }   // 격자 밖에서 따라오는 민아와 대화하기 (격자 안에선 npcAI '말 걸기')
   if (!best && COMP) { const c = COMP.pick(fx, fz); if (c) best = { type: 'comp', label: c.label }; }   // 동행 주인공(서연 · 지훈)과 대화하기: 다른 조사 대상이 없을 때만   // 동행 민아에게 말 걸기: 다른 조사 대상이 없을 때만 (진행 대상을 가로채지 않는다)
   if (!best) {
     const si = STAIRS[P.floor];
@@ -1802,6 +1803,7 @@ function interact() {
   if (!target) return;
   if (target.type === 'rbdoor') { RBG.toggleDoor(target.d); sfx.door && sfx.door(); return; }
   if (target.type === 'npc') { NPCAI.talk(target.n); return; }
+  if (target.type === 'minaTalk') { minaTalk().catch(e => console.warn('[mina talk]', e)); return; }
   if (target.type === 'comp') { COMP.talk(choose).catch(e => console.warn('[companion talk]', e)); return; }   // 동행 주인공과 대화 (글로만)
   if (target.type === 'rbelev') { rbElev(target.e, 1); return; }
   if (target.type === 'item') {
@@ -4265,12 +4267,14 @@ function setupCase5() {
 /* ----- 민아 동행: 방송실에서 깨운 뒤 사라지지 않고 플레이어를 따라다닌다 ----- */
 const MINA_NOTICE = new Set(['note', 'robj', 'tape', 'photo', 'look', 'search', 'case5', 'ganx', 'lock', 'safe', 'clue', 'board', 'cam', 'footprints', 'glog', 'gradio']);
 const MINA_F = { on: false, anim: '', talkT: 40, lastFloor: -1 };
+// 민아 격자 밖 따라가기 상태 (minaTrailTick): 플레이어 발자취 · 민아의 층(f) · 층 안 높이(y)
+const MINA_TR = { T: createTrail(600), o: { i: 0, f: 0, x: 0, z: 0, y: 0, blockedJump: false }, f: 0, y: 0, on: false, lb: 0, jw: 0, sepT: 0, stair: false, mode: 'off', stats: { frames: 0, jumps: 0, rejoins: 0, waits: 0 } }, _mtD = new THREE.Vector3();
 const MINA_VIEW = { on: false, cx: 0, cz: 0, tx: 0, tz: 0, third: false }, _mvDir = new THREE.Vector3();   // 민아가 플레이어 시야를 가리는지 (매 프레임 같은 객체)
 const MINA_TALK = ['…발소리, 우리 둘 것만 맞지?', '하늘 언니 방송 원고, 내가 아직 외우고 있어.', '여기 말고 B1… 거기가 끝이야. 알잖아.', '조금만 천천히 가. 숨이 차.', '정문 경비실 아저씨… 그날 밤 다 들었대.', '손전등 꺼지면 말해. 내 거 아직 남았어.', '증거 다 모이면, 방송실 콘솔 내가 같이 잡아 줄게.'];
 function minaFollowStart() {
   if (!mina) return; MINA_F.on = true; FL.minaFollow = true;
   scene.attach(mina); mina.visible = true; mina.traverse(o => { if (o.material && o.material.transparent && o.material.opacity < 1) { o.material.opacity = 1; o.material.transparent = false; } });
-  MINA_F.anim = ''; MINA_F.lastFloor = -1;
+  MINA_F.anim = ''; MINA_F.lastFloor = -1; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); MINA_TR.on = false;
   mina.userData.noBlink = false; mina.userData.showProp = true; mina.userData.workPose = false;   // 깨어난 뒤: 눈 깜빡임 · 손전등 소품
 }
 const MINA_FADE = { Idle: .45, ScaredIdle: .4, Walk: .3, Run: .25 };   // 걷기→멈춤은 길게, 걷기→달리기는 짧게 교차 페이드
@@ -4324,20 +4328,22 @@ function _mfTry(cs, q, mx, mz, a, st) {
 }
 function minaFollowTick(dt) {
   if (!MINA_F.on || !mina) return;
-  if (MINA_F.hold) { mina.userData.workPose = true; minaPlay('Idle'); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
+  trailPush(MINA_TR.T, P.floor, P.x, P.z, P.sh || 0);   // 플레이어 발자취 (격자 밖 따라가기용 · companion.js 와 같은 방식)
+  if (MINA_F.hold) { mina.userData.workPose = true; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
   mina.userData.workPose = false;
   if (!NPCAI || !NPCAI.mina.active) mina.userData.idlePose = 'none';
   // 새 길찾기(npcAI.js): 본관 · 별관 · 구름다리 · 현관 밖에서 격자 A* 로 따라오고 계단을 실제로 오르내린다 — 그 밖(예전 층 등)은 아래 예전 방식
   perfMark('mina.pre'); const ai = NPCAI ? NPCAI.follow(dt, mina) : null; perfMark('npcAI');
   if (ai) {
-    mina.position.set(ai.x, (floors[0]?.y0 || 0) + ai.y, ai.z); mina.rotation.y = ai.yaw; MINA_F.v = ai.v; MINA_F.turning = false; MINA_F.lastFloor = P.floor; MINA_F.stuck = 0;
+    mina.position.set(ai.x, (floors[0]?.y0 || 0) + ai.y, ai.z); mina.rotation.y = ai.yaw; MINA_TR.f = 0; MINA_TR.y = ai.y; MINA_TR.on = false; MINA_TR.stair = !!ai.stair; mina.visible = true; MINA_TR.mode = 'nav'; MINA_F.v = ai.v; MINA_F.turning = false; MINA_F.lastFloor = P.floor; MINA_F.stuck = 0;
     minaLookTick(dt, mina.position.y);
     if (ai.look) { _minaLT.set(ai.lx, mina.position.y + 1.1, ai.lz); mina.userData.lookTarget = _minaLT; }   // 단서를 알아채면 그쪽을 본다
     minaPointTick(dt, ai); minaEnvTick(dt);
     if (ai.v > .15) { minaPlay(ai.v > 2.6 ? 'Run' : 'Walk'); minaStepTick(ai.v > 2.6); } else minaPlay(ai.emotion === 'uneasy' || (ghost.active && ghost.floor === P.floor) ? 'ScaredIdle' : 'Idle');   // 불안: 움츠린 자세
     mina.userData.idlePose = ai.v > .15 && ai.pose !== 'chair' ? 'none' : ai.pose; mina.userData.seatH = ai.seatH; mina.userData.seatK = ai.seatK;   // chair: 진짜 의자(window.__seats) — 앉는 높이에 맞춰   // 대기 행동(npcVisuals 절차적 자세): 팔짱 · 휴대폰 · 벽 기대기 · 쪼그려 쉬기
     if (ai.pose === 'phone' && ai.v <= .15 && !ai.look) { const h = mina.userData.phoneTip; if (h) { h.getWorldPosition(_minaLT); mina.userData.lookTarget = _minaLT; } }   // 휴대폰을 내려다본다
-  } else {
+  } else if (MINA_F.naive) {   // 비교용(테스트 전용 · __g.minaF.naive): 예전 방식 — 층 상자 충돌만 · 멀어지면 그 자리로
+  MINA_TR.f = P.floor; MINA_TR.on = false; mina.visible = true;
   const fy = (floors[P.floor]?.y0 || 0) + (P.sh || 0), bx = P.x + Math.sin(P.yaw) * 1.5, bz = P.z + Math.cos(P.yaw) * 1.5;
   const dx = bx - mina.position.x, dz = bz - mina.position.z, d = Math.hypot(dx, dz), dp = Math.hypot(P.x - mina.position.x, P.z - mina.position.z);
   if (MINA_F.lastFloor !== P.floor || Math.abs(mina.position.y - fy) > 1.6 || dp > 14) { const q = minaSpot(fy); mina.position.set(q.x, fy, q.z); MINA_F.lastFloor = P.floor; minaPlay('Idle'); return; }
@@ -4360,7 +4366,7 @@ function minaFollowTick(dt) {
     if (MINA_F.turning) { minaPlay('Walk'); mina.rotation.y += Math.sign(err) * Math.min(Math.abs(err), dt * 2.6); }
     else { minaPlay(ghost.active && ghost.floor === P.floor ? 'ScaredIdle' : 'Idle'); mina.rotation.y += err * Math.min(1, dt * 3); }
   }
-  }
+  } else minaTrailTick(dt);   // 격자 밖: 발자취 따라가기 (벽을 뚫지 않음 · 보이지 않을 때만 옮김)
   // 동행 대화: 상황에 맞는 주고받기(더빙)를 한 번씩 — 다 쓰면 예전처럼 짧은 혼잣말 자막
   MINA_F.idleT = Math.hypot(P.x - (MINA_F.px ?? P.x), P.z - (MINA_F.pz ?? P.z)) < .05 ? (MINA_F.idleT || 0) + dt : 0; MINA_F.px = P.x; MINA_F.pz = P.z;
   if (state === 'playing' && !isSpeechBusy() && !MINA_F.chatting && (MINA_F.talkT -= dt) <= 0) {
@@ -4369,6 +4375,59 @@ function minaFollowTick(dt) {
       (async () => { try { const a1 = c.mFirst ? 'mc_' + c.id + '_m' : 'mc_' + c.id + '_' + CK(), a2 = c.mFirst ? 'mc_' + c.id + '_' + CK() : 'mc_' + c.id + '_m'; await line(a1); await wait(350); if (MINA_F.on) await line(a2); } catch (e) {} finally { MINA_F.chatting = false; } })(); }
     else { MINA_F.talkT = 70 + Math.random() * 60; if (NPCAI && NPCAI.mina.active) NPCAI.chatter(); else subtitle('민아', MINA_TALK[(Math.random() * MINA_TALK.length) | 0], 3.4); }   // 혼잣말: 10줄 · 5분 안에 같은 줄 없음 · 말 차례 큐
   }
+}
+// ── 민아 · 격자 밖 따라가기 (예전 floors[f].col 직선 걷기 대신): 동행 주인공(companion.js)과 같은 방식 ──
+//   npcAI 격자가 없는 곳(지하 · 체육관 · 수영장 · 급식실 · 예전 층) · 격자를 아직 만드는 중 · ?nonpc: 플레이어가 실제로 걸은 점만 밟는다 → 재건축 건물 벽(RBG.blocked) · 가구를 뚫을 수 없다
+//   층이 바뀌거나 크게 튄 곳(엘리베이터 · 순간 연결) · 따라잡기 · 다시 붙기는 민아 자리와 옮길 자리가 둘 다 플레이어 시야 밖일 때만 (보이는 순간이동 없음)
+function minaUnseen(f, x, z) { if (f !== P.floor) return true; camera.getWorldDirection(_mtD); return unseenFrom(camera.position.x, camera.position.z, _mtD.x, _mtD.z, x, z, true); }
+function minaTrailBack(d) { const L = MINA_TR.T.pts; if (!L.length) return -1; let k = L.length - 1; while (k > 0 && L[k].s > MINA_TR.T.s - d && L[k - 1].f === L[k].f && !L[k].jump) k--; return k; }
+function minaTrailTick(dt) {
+  const TR = MINA_TR, T = TR.T, L = T.pts, o = TR.o; TR.stats.frames++; TR.mode = 'trail'; TR.stair = false;
+  if (T.base !== TR.lb) { o.i -= T.base - TR.lb; TR.lb = T.base; if (o.i < 0) { o.i = 0; TR.on = false; } }   // 오래된 점이 지워지면 번호가 당겨진다
+  let mx = mina.position.x, mz = mina.position.z; const dp = TR.f === P.floor ? Math.hypot(P.x - mx, P.z - mz) : 99;
+  const hidNow = () => !mina.visible || minaUnseen(TR.f, mx, mz);
+  // 붙기: 지금 자리 근처 발자취에서 시작 · 없거나 너무 뒤처졌으면(30m) 보이지 않을 때만 플레이어 뒤 발자취로
+  { const q = L[o.i]; if (TR.on && (o.i > L.length || (q && !q.jump && q.f === TR.f && Math.hypot(q.x - mx, q.z - mz) > 3.2))) TR.on = false; }   // 발자취에서 벗어났으면(지워진 점 · 다른 길) 다시 붙는다
+  if (TR.on && dp > 30) { TR.sepT += dt; if (TR.sepT > 2) TR.on = false; } else TR.sepT = 0;
+  if (!TR.on && L.length) {
+    const i = dp <= 30 ? trailNearest(T, TR.f, mx, mz, 2.5) : -1;
+    if (i >= 0) { TR.on = true; o.i = i; }
+    else { const k = minaTrailBack(2.2), q = L[k]; if (q && hidNow() && minaUnseen(q.f, q.x, q.z)) { TR.f = q.f; TR.y = q.y; mx = q.x; mz = q.z; o.i = k; TR.on = true; TR.stats.rejoins++; } else TR.stats.waits++; }
+  }
+  const end = T.s - 1.5; let gi = L.length - 1; while (gi > 0 && L[gi].s > end && L[gi - 1].f === L[gi].f) gi--;
+  const ahead = L.length - 1 - o.i, wantV = !TR.on || state !== 'playing' || o.i >= gi ? 0 : (dp > 5 || ahead > 25 ? 3.8 : 1.6);
+  MINA_F.v = MINA_F.v ?? 0; MINA_F.v += (wantV - MINA_F.v) * Math.min(1, dt * (wantV > MINA_F.v ? 3.2 : 5.5));
+  if (TR.on && MINA_F.v > .12 && o.i <= gi) {
+    o.f = TR.f; o.x = mx; o.z = mz; o.y = TR.y; trailAdvance(T, o, MINA_F.v * dt);
+    if (o.blockedJump) { const q = L[o.i]; TR.jw += dt; MINA_F.v = Math.min(MINA_F.v, .3);
+      if (q && hidNow() && (minaUnseen(q.f, q.x, q.z) || (TR.jw > 6 && Math.hypot(q.x - P.x, q.z - P.z) > 12))) { TR.f = q.f; TR.y = q.y; mx = q.x; mz = q.z; o.i++; TR.stats.jumps++; TR.jw = 0; } }
+    else { const ddx = o.x - mx, ddz = o.z - mz; mx = o.x; mz = o.z; TR.y = o.y; TR.jw = 0;
+      if (ddx * ddx + ddz * ddz > 1e-6) { const ty = Math.atan2(ddx, ddz), e = Math.atan2(Math.sin(ty - mina.rotation.y), Math.cos(ty - mina.rotation.y)); mina.rotation.y += Math.sign(e) * Math.min(Math.abs(e), dt * 6); MINA_F.turning = false; minaPlay(MINA_F.v > 2.6 ? 'Run' : 'Walk'); minaStepTick(MINA_F.v > 2.6); } }
+  } else {   // 서서 플레이어 쪽으로 돈다 (크게 돌 땐 발을 옮기며)
+    MINA_F.v = 0; const ty = Math.atan2(P.x - mx, P.z - mz), err = Math.atan2(Math.sin(ty - mina.rotation.y), Math.cos(ty - mina.rotation.y));
+    MINA_F.turning = TR.f === P.floor && Math.abs(err) > (MINA_F.turning ? .18 : .7);
+    if (MINA_F.turning) { minaPlay('Walk'); mina.rotation.y += Math.sign(err) * Math.min(Math.abs(err), dt * 2.6); }
+    else { minaPlay(ghost.active && ghost.floor === P.floor ? 'ScaredIdle' : 'Idle'); if (TR.f === P.floor) mina.rotation.y += err * Math.min(1, dt * 3); }
+  }
+  mina.position.set(mx, (floors[TR.f]?.y0 || 0) + TR.y, mz); mina.visible = TR.f === P.floor; MINA_F.lastFloor = TR.f;
+  minaLookTick(dt, mina.position.y);
+}
+// 민아와 대화하기 (격자 밖): 동행 주인공과 같은 선택지 창 · 글로만 · 진행에 맞춘 줄 (companion.js minaTalkAnswer)
+let minaAnkleK = 0;
+async function minaTalk() {
+  MINA_F.talking = true; let text = MINA_TALK_MENU.open;
+  try { for (let g = 0; g < 20; g++) {
+    const i = await choose(MINA_TALK_MENU.title, text, MINA_TALK_MENU.topics.map(t => ({ label: t.label }))), tp = MINA_TALK_MENU.topics[i]; if (!tp || tp.id === 'bye') break;
+    const o = objective() || {}, lines = minaTalkAnswer(tp.id, { ch: o.ch || 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', aired: !!FL.calm }, tp.id === 'ankle' ? minaAnkleK++ : 0);
+    MINA_F.lastAnswer = { topic: tp.id, lines }; text = lines.map(x => `<p>${x}</p>`).join(''); } }
+  finally { MINA_F.talking = false; }
+}
+// 점검 · 테스트: 민아가 지금 벽 · 가구 속에 있나 (동행 주인공 violation() 과 같은 판정)
+function minaViolation() {
+  if (!MINA_F.on || !mina || !mina.visible || MINA_F.hold || MINA_TR.stair) return false;
+  const f = MINA_TR.f, F = floors[f]; if (!F) return false; const x = mina.position.x, z = mina.position.z, y = mina.position.y - (F.y0 || 0);
+  if (f === 0 && RBG && RBG.inBuilding && RBG.inBuilding(x, z)) { const FH = RBG.MAIN.spec.FH; if (Math.abs(y - Math.round(y / FH) * FH) > .2) return false; return !!RBG.blocked(x, z, y, .12); }
+  return insideBoxes(F.col || [], x, z, .12, 0);
 }
 // 민아 동행 대화 (우선순위 순) — mFirst: 민아가 먼저 말을 건다
 const MINA_CHAT = [
@@ -9957,7 +10016,7 @@ if (DEBUG) {
     flashNearProbe: () => { FN.t = 0; return flashNear(); }, agProbe: () => { const t = performance.now(); AG.t = 0; antiGlareTick(); return performance.now() - t; },
     bcAuto() { BC.power = true; BC.amp = 1; BC.ch = 'all'; BC.fader = 70; closeUI(); if (FL.tag && power && !FL.calm) useBcRead(); else bcOnAir(); },   // 진 엔딩 방송은 녹음실 앵커석에서 대본 낭독
     inv, fx, EQ, optLoc, liveLoc, get power() { return power; }, set power(v) { power = v; },
-    minaF: MINA_F, minaDbg: { mina, npcVisuals, follow() { FL.mina = true; minaFollowStart(); }, wake: () => minaWake() }, CONTACTS, CALL, callOut, bcOpen,
+    minaF: MINA_F, minaTR: MINA_TR, minaViol: minaViolation, compOn, minaDbg: { mina, npcVisuals, follow() { FL.mina = true; minaFollowStart(); }, wake: () => minaWake() }, CONTACTS, CALL, callOut, bcOpen,
     tp(x, z, f = 0, yaw = 0, pitch = 0) { P.x = x; P.z = z; P.floor = f; P.yaw = yaw; P.pitch = pitch; },
     give() { world.items.filter(i => i.kind === 'key').forEach(i => { i.taken = true; i.mesh.visible = false; got[i.idx] = true; }); P.keys = TOTAL; refreshHud(); },
     showNote, get state() { return state; }, set state(v) { state = v; }, get tNow() { return tNow; }, openTest, EV, appar, applyQuality, texWarm,

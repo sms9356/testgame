@@ -65,11 +65,15 @@ test('새 카드 표시 · 요약', () => {
 
 test('추리 보드 문구는 en · ja · zh 사전에 모두 있다', () => {
   const src = ['deductionBoard.js', 'boardUI.js'].map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8').split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n').replace(/\/\/[^\n'`]*$/gm, '')).join('\n');
-  const keys = new Set((src.match(/(['`])((?:(?!\1)[^\n\\$])*[가-힣](?:(?!\1)[^\n\\$])*)\1/g) || []).map(s => s.slice(1, -1)));
+  const lits = (src.match(/(['`])((?:(?!\1)[^\n\\$])*[가-힣](?:(?!\1)[^\n\\$])*)\1/g) || []).map(s => s.slice(1, -1));
+  // 화면에선 글자 조각(태그 사이) 단위로 번역된다 → 태그로 자르고 앞뒤 기호 · 이모지를 뗀 조각이 사전 키
+  for (const m of src.matchAll(/>([^<>$`'{}]*[가-힣][^<>$`'{}]*)</g)) lits.push(m[1]);   // 템플릿 안 태그 사이 글자
+  const keys = new Set(lits.flatMap(s => s.split(/<[^>]*>/)).map(s => s.trim()).filter(s => /[가-힣]/.test(s)));
   assert.ok(keys.size > 80, 'keys ' + keys.size);
   for (const lang of ['en', 'ja', 'zh']) {
     const d = JSON.parse(fs.readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), 'utf8'));
-    const miss = [...keys].filter(k => !d[k]);
+    const miss = [...keys].filter(k => !d[k] && !d[k.replace(/^[^\p{L}“"']+/u, '').trim()]);
+    if (process.env.BOARD_KEYS) fs.writeFileSync(process.env.BOARD_KEYS, JSON.stringify(miss, null, 1));
     assert.deepEqual(miss, [], lang);
   }
 });

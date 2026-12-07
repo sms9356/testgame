@@ -394,6 +394,61 @@ async function boardRun() {
   await E(p, () => { delete __g.FL.board; __g.state = 'playing'; __g.save(); });
   await reloadP(p); await ready(p); await E(p, () => __g.continueGame()); await started(p); await E(p, () => { __g.state = 'playing'; __g.openBoard(); }); restores++; await W(p, 600);
   ok(await E(p, () => __g.state === 'ui' && document.querySelectorAll('#bdStr path.bdS').length === 0 && document.querySelectorAll('#boardOv .bdCard').length > 0), '옛 세이브(보드 없음) 호환: 빈 실 · 카드는 그대로');
+// 동행 주인공(companion.js): 긴 길(층 · 별관 · 바깥)을 플레이어가 걸을 때 동행이 벽 · 가구 속에 들어가는지 · 멀어지는지 · 보이는 순간이동 · 대화하기
+async function companionRun() {
+  sec('동행 주인공 — 충돌 · 따라가기 · 대화하기');
+  const p = await page('?debug&norender');
+  await E(p, () => { localStorage.clear(); localStorage.setItem('haegyo_char', 'jihun'); }); await reloadP(p); await ready(p);
+  await E(p, () => __g.newGame()); await started(p); await skipIntro(p); await W(p, 800);
+  await E(p, () => { __g.closeUI(); __g.state = 'playing'; __g.ghost.active = false; __g.tp(0.8, 30, 0, 0); });
+  await p.waitForFunction(() => __g.comp() && __g.comp().stats.mode === 'nav', null, { timeout: 180000 });
+  ok(await E(p, () => __g.comp().who()) === 'seoyeon', '지훈 플레이 → 동행은 서연');
+  const route = await E(p, async () => {
+    const M = await import('./npcAI.js?v=481'); const A = __g.npcAI(), G = A.grids, env = Object.assign(Object.create(null), A.env, { player: { on: false, x: 0, z: 0, f: -9 }, event() {}, door() { return false; } });
+    const n = M.createNPC({ id: 'probe', tasks: [{ f: 0, x: 0, z: 0, act: 'wait', dur: .1 }], speed: 2.8 }); n.opened = [];
+    const st = A.playerLayer(), g0 = G[st], c0 = M.nearestFree(g0, __g.P.x, __g.P.z, 3); n.f = st; n.x = g0.x0 + (c0 % g0.nx + .5) * g0.cell; n.z = g0.z0 + (((c0 / g0.nx) | 0) + .5) * g0.cell;
+    const pick = (f, fx, fz) => { const g = G[f]; let b = -1, bs = -1e9; for (let c = 0; c < g.w.length; c += 7) { if (!g.w[c]) continue; const x = g.x0 + (c % g.nx + .5) * g.cell, z = g.z0 + (((c / g.nx) | 0) + .5) * g.cell, sc = x * fx + z * fz; if (sc > bs) { bs = sc; b = c; } } return { f, x: g.x0 + (b % g.nx + .5) * g.cell, z: g.z0 + (((b / g.nx) | 0) + .5) * g.cell }; };
+    const goals = [pick(0, 1, 0), pick(1, -1, 0), pick(2, 0, -1), pick(0, -1, 0)]; if (G[A.OUT]) goals.push(pick(A.OUT, 0, 1));
+    const pts = []; const floorsSeen = new Set();
+    for (const tk of goals) { M.startTask(n, { ...tk, act: 'wait', dur: .1 }, env); for (let i = 0; i < 4000 && /walk|stair|yield/.test(n.state); i++) { M.stepNPC(n, 1 / 30, env); floorsSeen.add(n.f); if (i % 2 === 0) pts.push([n.state === 'stair' && n.hop ? n.y : A.layerY(n.f), n.x, n.z]); } }
+    return { pts, floors: floorsSeen.size };
+  });
+  ok(route.pts.length > 300 && route.floors >= 2, `긴 길: 점 ${route.pts.length}개 · 층(구역) ${route.floors}곳`);
+  const drive = naive => E(p, async ([pts, naive]) => {
+    const c = __g.comp(), P = __g.P; c.naive = naive; if (!naive) { c.state.mode = 'off'; c.state.placed = false; }
+    P.floor = 0; P.x = pts[0][1]; P.z = pts[0][2]; P.sh = pts[0][0]; await new Promise(r => setTimeout(r, 2500));
+    const f0 = c.stats.frames, m0 = c.stats.ms; let viol = 0, far = 0, n = 0, seen = 0, lx = null, lz = null, i = 0;
+    await new Promise(res => { const iv = setInterval(() => { __g.state = 'playing'; i++; if (i >= pts.length) { clearInterval(iv); res(); return; }
+      const [y, x, z] = pts[i], dx = x - P.x, dz = z - P.z; if (dx * dx + dz * dz > 1e-6) P.yaw = Math.atan2(-dx, -dz); P.x = x; P.z = z; P.sh = y;
+      const s = c.state; n++; if (c.violation()) viol++; const d = s.f === P.floor ? Math.hypot(s.x - P.x, s.z - P.z) : 99; if (d > 12) far++;
+      if (lx != null && s.vis && Math.hypot(s.x - lx, s.z - lz) > 2.5) seen++; lx = s.x; lz = s.z; }, 66); });
+    await new Promise(r => setTimeout(r, 4000));
+    return { log: (c.stats.violLog || []).slice(-6), viol, far, n, seen, avg: (c.stats.ms - m0) / Math.max(1, c.stats.frames - f0), mode: c.stats.mode };
+  }, [route.pts, naive]);
+  const before = await drive(true), after = await drive(false);
+  out(`   예전 방식: 벽 · 가구 속 ${before.viol}/${before.n} · 12m 넘게 떨어짐 ${before.far} · 보이는 순간이동 ${before.seen}`);
+  out(`   새 동행:   벽 · 가구 속 ${after.viol}/${after.n} · 12m 넘게 떨어짐 ${after.far} · 보이는 순간이동 ${after.seen} · 평균 ${after.avg.toFixed(3)}ms/프레임`);
+  if (after.viol) out('   위반 자리: ' + JSON.stringify(after.log));
+  ok(after.viol === 0, `새 동행은 벽 · 가구 속에 들어가지 않는다 (${after.viol})`);
+  ok(after.viol <= before.viol, `예전 방식보다 위반이 적다 (${before.viol} → ${after.viol})`);
+  ok(after.far <= after.n * .1, `따라가기 범위 유지 (12m 넘게 떨어진 표본 ${after.far}/${after.n})`);
+  ok(after.seen <= 2, `보이는 순간이동 거의 없음 (${after.seen})`);
+  ok(after.avg < .5, `프레임당 평균 ${after.avg.toFixed(3)}ms < 0.5ms`);
+  // 대화하기
+  const talk = await E(p, async () => {
+    const c = __g.comp(), P = __g.P, s = c.state; P.x = s.x; P.z = s.z + 1.4; P.yaw = 0; __g.state = 'playing'; await new Promise(r => setTimeout(r, 600));
+    const t = __g.findInteract(); if (!t || t.type !== 'comp') return { label: t && t.label };
+    __g.setTarget(t); __g.interact(); await new Promise(r => setTimeout(r, 400));
+    const box = () => document.getElementById('choice'), btns = () => [...document.querySelectorAll('#choiceBtns button')].map(b => b.textContent);
+    const res = { label: t.label, open: box().classList.contains('show'), title: document.getElementById('choiceTitle').textContent, choices: btns(), answers: {} };
+    for (const k of [0, 1, 2, 3, 4]) { document.querySelectorAll('#choiceBtns button')[k].click(); await new Promise(r => setTimeout(r, 300)); res.answers[k] = document.getElementById('choiceText').textContent; }
+    document.querySelectorAll('#choiceBtns button')[5].click(); await new Promise(r => setTimeout(r, 300)); res.closed = !box().classList.contains('show'); res.state = __g.state; return res;
+  });
+  ok(talk.label === '서연과 대화하기', `[E] 프롬프트: ${talk.label}`);
+  ok(talk.open && talk.title === '서연과 대화' && talk.choices.length === 6, `대화 창 · 선택지 ${talk.choices && talk.choices.length}개`);
+  ok(talk.answers && Object.values(talk.answers).every(a => a && a.length > 5), '선택지마다 대답이 나온다');
+  ok(/1학년 1반/.test(talk.answers[3] || '') && !/다섯|1998/.test(talk.answers[3] || ''), '민아 얘기: 1장 내용만 (스포일러 없음)');
+  ok(talk.closed && talk.state === 'playing', '대화 닫으면 게임으로 돌아온다');
   ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
 }
 
@@ -411,6 +466,7 @@ await run('extras', extrasRun);
 await run('reach', reachAudit);
 await run('save', saveEdgeCases);
 await run('board', boardRun);
+await run('companion', companionRun);
 for (const S of SEC) console.log(`  ${S.f ? '✘' : '✔'} ${S.p + S.f}건 (실패 ${S.f}) — ${S.t}`);
 console.log(`\n결과: 통과 ${pass} · 실패 ${fail} · 저장/복원 ${restores}회`);
 await b.close();

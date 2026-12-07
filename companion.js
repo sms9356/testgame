@@ -5,7 +5,7 @@
 //   · 행동: 주인공과 같은 걷기 · 달리기 속도(moveFeel.SPEED) · 가감속 · 회전, Walk/Run/Idle 애니메이션, 플레이어가 손전등을 켜면 같이 켠다,
 //           단서 · 문 · 플레이어 쪽을 바라본다, 플레이어가 조사(UI) 중이면 멈춰 기다린다
 //   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
-//   · 끄기: ?nocomp
+//   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
 import { createNPC, stepNPC, startTask, walkableAt, nearestFree, gridLOS, followGoal } from './npcAI.js?v=482';
 import { SPEED } from './moveFeel.js?v=482';
@@ -328,7 +328,7 @@ export function installCompanion(ctx) {
     if (!C.placed) { C.placed = true; C.mode = 'off'; C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; C.vis = false; TO.i = Math.max(0, trail.pts.length - 1); }
     const ready = navReady(), pf = ready ? N.playerLayer() : -9;
     if (ready && pf !== -9) {
-      if (C.mode === 'off') { if (navBehind(pf, false)) C.mode = 'nav'; }   // 처음 나타남 (게임 시작 · 이어하기)
+      if (C.mode === 'off') { if (navBehind(pf, true) || navBehind(pf, false)) { C.mode = 'nav'; stats.spawns = (stats.spawns || 0) + 1; } }   // 처음 나타남 (게임 시작 · 이어하기 · 설정에서 다시 켬): 보이지 않는 뒤쪽 자리부터
       else if (C.mode === 'trail') { const cl = layerOf(C.f, C.x, C.z, C.y);
         if (cl !== -9 && navPlace(cl, C.x, C.z, .45)) C.mode = 'nav';   // 발자취에서 격자로: 지금 선 자리 그대로
         else if (!C.vis || unseen(C.f, C.x, C.z)) { if (navBehind(pf, true)) { C.mode = 'nav'; stats.teleports++; } } }
@@ -382,7 +382,7 @@ export function installCompanion(ctx) {
     } finally { C.wait = 1.2; }
   }
   function reset() { C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; }
-  const api = { naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, state: C, npc: n, mem, setEnabled(v) { enabled = !!v; if (!enabled) { holder.visible = false; C.mode = 'off'; } }, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); } };
+  const api = { naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, state: C, npc: n, mem, setEnabled(v) { const was = enabled; enabled = !!v; if (!enabled) { holder.visible = false; C.vis = false; C.mode = 'off'; stats.mode = 'off'; n.state = 'idle'; n.pn = 0; } else if (!was) { C.placed = false; C.mode = 'off'; } }, enabled: () => enabled, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); } };
   if (debug) window.__comp = api;
   return api;
 }

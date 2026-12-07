@@ -192,7 +192,7 @@ export const radioPending = () => !!pend;
 function blocked() { return performance.now() < busyUntil || C.busy(); }
 function enqueue(kind, arg) {
   if (pend) return pend.p; let res; const p = new Promise(r => { res = r; }); pend = { kind, arg, res, p, until: performance.now() + 30000 };
-  try { if (companionMode()) { const N = names(); if (C.toast) C.toast(IP_LINES.busy, N.paN); else C.subtitle(N.paN, IP_LINES.busy, 1.6); } else { const t = MINA_LINES.radio_busy[0]; if (C.toast) C.toast(t); else C.subtitle('📻', t, 1.6); } } catch (e) { /* */ }
+  try { if (companionMode() && compNear()) { const N = names(); if (C.toast) C.toast(IP_LINES.busy, N.paN); else C.subtitle(N.paN, IP_LINES.busy, 1.6); } else { const t = MINA_LINES.radio_busy[0]; if (C.toast) C.toast(t); else C.subtitle('📻', t, 1.6); } } catch (e) { /* */ }
   return p;
 }
 function pumpPending() {
@@ -212,7 +212,7 @@ export function askPartnerItem(id, name = '') {
   return doAskItem({ id, name });
 }
 async function doAskItem({ id, name }) {
-  if (companionMode()) return ipAskItem({ id, name });
+  if (companionMode() && compNear()) return ipAskItem({ id, name });   // 동행이 옆에 있으면 직접 묻고, 떨어져 있으면(다른 층 · 멀리) 그때만 무전으로
   const N = names(), line = RL(radioItemLine(id)), m = mem(); busyUntil = performance.now() + 12000; lastRadio = nowS(); m.told['ri:' + id] = (m.told['ri:' + id] || 0) + 1;
   try {
     C.radio && C.radio('tx', N.meN); fx('beep'); const q = name ? `${RL('radio_call')} ${name}…` : RL('radio_call'); say(N.me, RL('radio_call'), false); C.subtitle(N.meN, q, 1.8, N.meCls); await wait(1700);
@@ -239,7 +239,7 @@ async function ipCall() {
   return { ...r, inPerson: true };
 }
 async function doCall() {
-  if (companionMode()) return ipCall();
+  if (companionMode() && compNear()) return ipCall();
   const N = names(), c = ctxNow(), r = partnerReply(c, mem(), nowS(), HD); busyUntil = performance.now() + 15000; lastRadio = nowS();
   try {
     C.radio && C.radio('tx', N.meN); fx('beep'); say(N.me, RL('radio_call'), false); C.subtitle(N.meN, RL('radio_call'), 1.8, N.meCls); await wait(1700);

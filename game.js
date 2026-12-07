@@ -26,6 +26,7 @@ import { applyPropDetail } from './propTextureDetail.js?v=481';
   }; }
 import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=481';
 import { buildMissionGroups, recordCompleted, normalizeCompletedLog } from './mysteryMissions.js?v=481';
+import { installBoard } from './boardUI.js?v=481';
 import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=481';
 import { settleStoryGhost } from './storyGhost.js?v=481';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
@@ -827,6 +828,22 @@ function renderJournal(L = questList(), known = questKnown()) {
 document.querySelectorAll('#qjTabs button').forEach(b => { b.onclick = () => { QJ.tab = b.dataset.qt; QJ.sel = null; renderJournal(); }; });
 document.querySelectorAll('#qjFoot [data-qm]').forEach(b => { b.onclick = () => { SET.objMode = b.dataset.qm; saveSET(); objPeekT = 0; objApply(); renderJournal(); renderTracker(questList(), questKnown()); if ($('setObjMode')) $('setObjMode').value = SET.objMode; }; });
 $('qTab').onclick = e => { e.stopPropagation(); openJournal(); };
+/* ----- 추리 보드 (deductionBoard.js 판정 · boardUI.js 화면) — 열려 있을 때만 일한다 (프레임 루프 없음) ----- */
+// 상태는 FL.board (옛 세이브엔 없음 → 빈 보드). 맞는 연결 · 추리는 지금 목표를 알려 주고 작은 보답(건전지 · 응급 밴드)을 준다.
+let BOARD = null;
+function boardHint() { const o = objective(), k = questKnown(); let t = o.main + (o.loc && o.loc.where ? ' · ' + o.loc.where : ''); try { t = maskSpoilers(t, k); } catch (e) {} return t; }
+function boardInit() {
+  if (BOARD) return BOARD;
+  try {
+    BOARD = installBoard({ ctx: () => ({ docs, clues, flags: FL, got }), ch: () => objective().ch, getState: () => FL.board, setState: v => { FL.board = v; },
+      openUI: k => { if (state !== 'playing') return false; openUI(k); return state === 'ui'; }, closeUI, giveItem: (k, n) => { giveItem(k, n, true); refreshHud(); }, itemName: k => (ITEMS[k] ? ITEMS[k].name : k),
+      toast: (t, d) => toast('🧷 ' + t, d, 'opt'), hint: boardHint, sfx: k => { try { sfx[k] && sfx[k](); } catch (e) {} }, save: () => save(true), keyLabel: () => keyLabel(K().board) });
+  } catch (e) { console.warn('[추리 보드]', e); }
+  return BOARD;
+}
+function openBoard() { if (state !== 'playing') return; const b = boardInit(); if (b) b.open(); }
+boardInit();   // 숨겨진 패널 DOM 만 미리 만든다 (closeUI 가 UI_PANELS 를 훑는다)
+if ($('qjBoard')) $('qjBoard').onclick = () => { closeUI(); openBoard(); };
 function refreshHud() {
   const o = objective();
   if (o.ch !== chapterShown) { const prev = chapterShown; chapterShown = o.ch; if (prev && state === 'playing') { chapterBeat(prev, o.ch); sfx.alert && o.ch > 1 && toast('새로운 장', CHAPTERS[o.ch - 1].title, 'info'); } }
@@ -1166,7 +1183,8 @@ function renderPhone() {
     const observations='';
     B.innerHTML = observations + (clues.length || sp ? sp + clues.slice().reverse().map(c => `<div class="memo">${CLUES[c]}</div>`).join('') : '<div class="pEmpty">아직 기록한 단서가 없습니다.</div>');
   } else if (phoneTab === 'missions') {
-    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${qTxt(it.title,questKnown())}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
+    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button><button data-mission-board>🧷 추리 보드</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${qTxt(it.title,questKnown())}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
+    const mbb = B.querySelector('[data-mission-board]'); if (mbb) mbb.onclick = () => { closeUI(); openBoard(); };
     B.querySelectorAll('[data-mission-nav]').forEach(b=>{b.onclick=()=>B.querySelector('#mission-'+b.dataset.missionNav).scrollIntoView({block:'start',behavior:'smooth'});});
   } else if (phoneTab === 'gps') {
     // GPS: 게임 좌표 → 위경도(학교 원점 37.5145N 127.1059E, 1m ≈ 0.000009°) · 위성 수 · 오차 반경 (실내 · 지하일수록 나빠진다) · 나침반 방위 · 목표까지 거리
@@ -1283,7 +1301,7 @@ function objDir() {
 }
 
 /* ----- 열기 / 닫기 ----- */
-const UI_PANELS = ['questOv', 'inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
+const UI_PANELS = ['questOv', 'boardOv', 'inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
 const SMART = createSmart();   // 세이브 'smart' 키 — 설치(방 배치)는 월드가 생긴 뒤
 function openUI(kind) { if (state !== 'playing') return; $('chapterCard').classList.remove('show');$('dlg').classList.remove('show'); if (CAM.on) camMode(false); state = 'ui'; for (const k in keys) keys[k] = false; $('prompt').style.display = 'none'; $(kind).classList.add('show'); document.exitPointerLock?.(); }
 function closeUI() { if (state !== 'ui') return; try { if (cabIsOpen && anxView === 'keys' && $('annexOv').classList.contains('show')) setTimeout(() => cabSwing(false), 250); } catch (e) { /* 초기화 전 */ } if($('keypad').classList.contains('show')){++keypadSequence;kpOpening=false;} UI_PANELS.forEach(k => $(k).classList.remove('show')); combineFrom = null; invMsg = ''; state = 'playing'; refreshHud(); lock(); }
@@ -2527,6 +2545,7 @@ addEventListener('keydown', e => {
     if ($('phone').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { phoneTab = PTABS[(PTABS.indexOf(phoneTab) + (e.code === 'KeyE' ? 1 : PTABS.length - 1)) % PTABS.length]; renderPhone(); return; }
     if ($('mapOv').classList.contains('show') && (e.code === 'KeyZ' || e.code === 'KeyX')) { mapZoom = clamp(mapZoom * (e.code === 'KeyZ' ? 1.25 : .8), .5, 4); renderMap(); return; }
     if ($('questOv').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { const T = ['main', 'special', 'side', 'done']; QJ.tab = T[(T.indexOf(QJ.tab) + (e.code === 'KeyE' ? 1 : 3)) % 4]; QJ.sel = null; renderJournal(); return; }
+    if ($('boardOv') && $('boardOv').classList.contains('show') && e.code === K().board) { closeUI(); return; }
     if (['Tab', 'Escape', 'KeyI', 'KeyT', K().inv, K().map, K().phone].includes(e.code) || ($('questOv').classList.contains('show') && [K().quest, 'KeyK'].includes(e.code))) closeUI();
     return;
   }
@@ -2540,6 +2559,7 @@ addEventListener('keydown', e => {
   if (e.code === K().scan) { scanAround(); return; }
   if (e.code === K().quest) { openJournal(); return; }
   if (e.code === 'KeyK') { openJournal('done'); return; }
+  if (e.code === K().board) { openBoard(); return; }
   if (CALL.ring && (e.code === K().phone || e.code === 'Backspace')) { e.preventDefault(); e.code === 'Backspace' ? callDecline(false) : callAnswer(); return; }   // 걸려 온 전화: P 받기 · Backspace 끊기
   if (e.code === K().phone) { openPhone(msgs.some(m => !m.read) ? 'msg' : phoneTab); return; }
   if (TEST && e.code === 'KeyT') { openTest(); return; }
@@ -9804,7 +9824,7 @@ if (SET.mic) { SET.mic = false; saveSET(); }   // 마이크 소리 감지: 소�
 if (matchMedia('(pointer: coarse)').matches || !('exitPointerLock' in document)) $('mobileNote').style.display = 'block';
 $('setContrast').onchange = e => setS('contrast', e.target.checked); $('setCbSafe').onchange = e => setS('cbSafe', e.target.checked); $('setReduceMotion').onchange = e => setS('reduceMotion', e.target.checked); $('setIdleHint').onchange = e => setS('idleHint', e.target.checked); $('setIdleSec').onchange = e => setS('idleHintSec', +e.target.value); $('setHintFreq').onchange = e => { setS('hintFreq', e.target.value); hintDirector.setFreq(SET.hintFreq); }; $('setCrouch').onchange = e => { setS('crouchToggle', e.target.value === 'toggle'); P.crouch = false; }; $('setUi').oninput = e => setS('ui', e.target.value / 100);
 // 키 재지정
-const KEY_ACTIONS = [['radio', '무전기 호출'], ['camera', '휴대폰 야간 카메라'], ['crouch', '앉기 (웅크리기)'], ['jump', '점프'], ['interact', '조사 · 상호작용'], ['flash', '손전등'], ['inv', '소지품'], ['map', '지도'], ['phone', '휴대폰'], ['throwCan', '캔 던지기'], ['view', '시점 전환'], ['run', '달리기'], ['down', '계단 내려가기'], ['scan', '주변 살피기'], ['quest', '목표 바 펼치기 · 한 줄 · 숨기기'], ['quickSave', '빠른 저장'], ['quickLoad', '빠른 불러오기']];
+const KEY_ACTIONS = [['radio', '무전기 호출'], ['camera', '휴대폰 야간 카메라'], ['crouch', '앉기 (웅크리기)'], ['jump', '점프'], ['interact', '조사 · 상호작용'], ['flash', '손전등'], ['inv', '소지품'], ['map', '지도'], ['phone', '휴대폰'], ['throwCan', '캔 던지기'], ['view', '시점 전환'], ['run', '달리기'], ['down', '계단 내려가기'], ['scan', '주변 살피기'], ['quest', '목표 바 펼치기 · 한 줄 · 숨기기'], ['board', '추리 보드'], ['quickSave', '빠른 저장'], ['quickLoad', '빠른 불러오기']];
 let remapping = null;
 function renderKeys() {
   $('keyRemap').innerHTML = KEY_ACTIONS.map(([k, n]) => `<span>${n}</span><button data-k="${k}" class="${remapping === k ? 'wait' : ''}">${remapping === k ? '키를 누르세요…' : keyLabel(SET.keys[k])}</button>`).join('');
@@ -9815,7 +9835,7 @@ addEventListener('keydown', e => {
   if (e.code !== 'Escape') { const old = SET.keys[remapping], dup = Object.keys(SET.keys).find(k => k !== remapping && SET.keys[k] === e.code); if (dup) SET.keys[dup] = old; SET.keys[remapping] = e.code; saveSET(); }
   remapping = null; renderKeys(); refreshHints();
 }, true);
-function refreshHints() { const k = SET.keys; $('hints').innerHTML = `<div>이동 <kbd>WASD</kbd></div><div>달리기 <kbd>${keyLabel(k.run)}</kbd></div><div>손전등 <kbd>${keyLabel(k.flash)}</kbd></div><div>상호작용 <kbd>${keyLabel(k.interact)}</kbd></div><div>던지기 <kbd>${keyLabel(k.throwCan)}</kbd></div><div>앉기 <kbd>${keyLabel(k.crouch)}</kbd> · 점프 <kbd>${keyLabel(k.jump)}</kbd></div><div>시점 <kbd>${keyLabel(k.view)}</kbd></div><div>주변 살피기 <kbd>${keyLabel(k.scan)}</kbd> · 빠른 저장 <kbd>${keyLabel(k.quickSave)}</kbd> · 빠른 불러오기 <kbd>${keyLabel(k.quickLoad)}</kbd></div><div>일시정지 <kbd>Esc</kbd></div>`; }
+function refreshHints() { const k = SET.keys; $('hints').innerHTML = `<div>이동 <kbd>WASD</kbd></div><div>달리기 <kbd>${keyLabel(k.run)}</kbd></div><div>손전등 <kbd>${keyLabel(k.flash)}</kbd></div><div>상호작용 <kbd>${keyLabel(k.interact)}</kbd></div><div>던지기 <kbd>${keyLabel(k.throwCan)}</kbd></div><div>앉기 <kbd>${keyLabel(k.crouch)}</kbd> · 점프 <kbd>${keyLabel(k.jump)}</kbd></div><div>시점 <kbd>${keyLabel(k.view)}</kbd></div><div>추리 보드 <kbd>${keyLabel(k.board)}</kbd></div><div>주변 살피기 <kbd>${keyLabel(k.scan)}</kbd> · 빠른 저장 <kbd>${keyLabel(k.quickSave)}</kbd> · 빠른 불러오기 <kbd>${keyLabel(k.quickLoad)}</kbd></div><div>일시정지 <kbd>Esc</kbd></div>`; }
 refreshHints();
 $('setReset').onclick = () => { resetSET(); setVolumes({ master: 1, sfx: 1, voice: 1, amb: 1, music: 1 }); VS.dub = true; VS.engine = 'auto'; VS.subs = true; VS.readNotes = true; VS.subSize = 1; VS.skipSeen = false; saveVS(); applySettings(); applyQuality(SET.quality === 'auto' ? 'mid' : SET.quality); fillSettings(); refreshHints(); toast('설정', '기본값으로 되돌렸습니다', 'info'); };
 document.querySelectorAll('.btn').forEach(b => b.addEventListener('mouseenter', () => sfx.ui()));
@@ -9926,7 +9946,7 @@ if (DEBUG) {
     tp(x, z, f = 0, yaw = 0, pitch = 0) { P.x = x; P.z = z; P.floor = f; P.yaw = yaw; P.pitch = pitch; },
     give() { world.items.filter(i => i.kind === 'key').forEach(i => { i.taken = true; i.mesh.visible = false; got[i.idx] = true; }); P.keys = TOTAL; refreshHud(); },
     showNote, get state() { return state; }, set state(v) { state = v; }, get tNow() { return tNow; }, openTest, EV, appar, applyQuality, texWarm,
-    interact, findInteract, hit, die, activateGhost, enrage, FL, MG, throwCan, throws, set playTime(v) { playTime = v; }, toggleView, get view() { return view; }, useProp, SMART, docs, msgs, clues, objective, makeGateKey, openInv, openPhone, openMap, openCharsel, openSettings, refreshHud, save, load, inv, mina,
+    interact, findInteract, hit, die, activateGhost, enrage, FL, MG, throwCan, throws, set playTime(v) { playTime = v; }, toggleView, get view() { return view; }, useProp, SMART, openBoard, get BOARD() { return boardInit(); }, docs, msgs, clues, objective, makeGateKey, openInv, openPhone, openMap, openCharsel, openSettings, refreshHud, save, load, inv, mina,
     get power() { return power; }, set power(v) { power = v; }, get CHAR() { return CHAR; }, newGame, continueGame,
     ELV,elvCall,elvEnter,elvLeave,elvPress,elvTick,elvReset,setTarget(t) { target = t; }, DAY, GEN, SIDEQUESTS, sqStep, sqDoneCount, useSideQuest, HEADQUEST, useHead, COLLECT, tmpFx, roomAt, camMode, camShoot, CAM, MIC, SAN, BRK, setBreaker, schoolPower, craftingSystem, ghostCam, restroom, useSink, useFlush, placeAlarm, throwShock, useFirstAid, tryCombine, stunGhost, enterLocker, leaveLocker, startSearch, useMiniSpot, openChalk, chalkAsk, XT, winGame,
     choose, missionGroups, ghostTick, enrage, activateGhost, textureBudget, SG, sgTestSpawn, sgSpawn, SG_ZONES, PL, CALL, SIT, ZOOM, SHOT, closeUI, TP, whereText, FLOOR_LABEL, S37,

@@ -811,7 +811,7 @@
     <div class="slot" id="s4"><small>4</small><img src="assets/ui/it_keypiece.webp" alt=""><em id="c4">0/5</em></div>
     <div class="slot" id="s5"><small>G</small><img src="assets/ui/it_can.webp" alt=""><em id="c5">0</em></div>
   </div>
-  <div id="hints"><div>이동 <kbd>WASD</kbd></div><div>달리기 <kbd>Shift</kbd></div><div>손전등 <kbd>F</kbd></div><div>상호작용 <kbd>E</kbd></div><div>던지기 <kbd>G</kbd></div><div>시점 <kbd>V</kbd></div><div>목표 바 <kbd>O</kbd></div><div>사건 기록 <kbd>J</kbd></div><div>HUD 모드 <kbd>F1</kbd></div><div>일시정지 <kbd>Esc</kbd></div></div>
+  <div id="hints"><div>이동 <kbd>WASD</kbd></div><div>달리기 <kbd>Shift</kbd></div><div>손전등 <kbd>F</kbd></div><div>상호작용 <kbd>E</kbd></div><div>던지기 <kbd>G</kbd></div><div>시점 <kbd>V</kbd></div><div>목표 바 <kbd>O</kbd></div><div>추리 보드 <kbd>L</kbd></div><div>사건 기록 <kbd>J</kbd></div><div>HUD 모드 <kbd>F1</kbd></div><div>일시정지 <kbd>Esc</kbd></div></div>
   <div id="dlg"><img id="dlgFace" src="assets/ui/seoyeon_f1.webp" alt=""><div><span id="dlgName">서연</span><span id="dlgText"></span></div></div>
   <div id="cross"></div><div id="sense"><i></i></div><div id="prompt"></div><div id="msg"></div>
   <div id="viewTag"></div><div id="floorTag"></div><div id="tip"><small>도움말</small><span id="tipText"></span></div><div id="safeTag">안전 구역</div><div id="perkTag"></div>
@@ -845,7 +845,7 @@
   <div class="pHome"><span>메뉴</span><i></i><span>취소</span></div><div class="pHint">P / Esc 닫기 · Q / E 메뉴 전환</div></div></div>
 <!-- 지도 -->
 <div id="questOv" class="overlay"><div class="win" id="questWin">
-  <div class="head"><b>퀘스트 일지</b><span class="qjHint"><kbd>Q</kbd> <kbd>E</kbd> 탭 · <kbd>K</kbd> 완료</span><button class="x" data-close>닫기 <kbd>O</kbd></button></div>
+  <div class="head"><b>퀘스트 일지</b><span class="qjHint"><kbd>Q</kbd> <kbd>E</kbd> 탭 · <kbd>K</kbd> 완료</span><button id="qjBoard" title="추리 보드 (L)">🧷 <span>추리 보드</span> <kbd>L</kbd></button><button class="x" data-close>닫기 <kbd>O</kbd></button></div>
   <div class="tabs" id="qjTabs"><button data-qt="main">메인<i></i></button><button data-qt="special">특별<i></i></button><button data-qt="side">서브<i></i></button><button data-qt="done">완료<i></i></button></div>
   <div id="qjBody"><div id="qjList"></div><div id="qjDetail"></div></div>
   <div id="qjFoot"><span>추적기 표시</span><button data-qm="full">자세히</button><button data-qm="compact">간단히</button><button data-qm="hidden">숨김</button></div>

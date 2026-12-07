@@ -5439,9 +5439,13 @@ export function buildWorld(scene) {
   const lump = (r, x, y, z) => {
     const g = new THREE.IcosahedronGeometry(r, 2), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const k = Math.sin(p.getX(i) * 12.9 + p.getY(i) * 78.2 + p.getZ(i) * 37.7) * 43758.5; const n = 1 + (k - Math.floor(k) - .5) * .4; p.setXYZ(i, p.getX(i) * n, p.getY(i) * n * .85, p.getZ(i) * n); }
-    g.translate(x, y, z); const idx = []; for (let i = 0; i < p.count; i++) idx.push(i); g.setIndex(idx); g.computeVertexNormals(); return g;
+    // 수관 음영: 면마다 각진 저폴리 대신 덩어리 중심에서 바깥으로 향하는 법선(둥근 잎 뭉치처럼 부드럽게) + 아래쪽일수록 어두운 자기 그림자(정점색, 추가 비용 없음)
+    const nr = new Float32Array(p.count * 3), cl = new Float32Array(p.count * 3), v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.set(p.getX(i), p.getY(i) / .85, p.getZ(i)).normalize(); nr.set([v.x, v.y, v.z], i * 3); const k = .55 + .45 * THREE.MathUtils.smoothstep(p.getY(i) / r, -.9, .8); cl.set([k, k, k], i * 3); }
+    g.setAttribute('normal', new THREE.BufferAttribute(nr, 3)); g.userData.cl = cl; g.translate(x, y, z); const idx = []; for (let i = 0; i < p.count; i++) idx.push(i); g.setIndex(idx); return g;
   };
-  const crownG = merge([lump(1.7, 0, 4.3, 0), lump(1.3, .9, 5.2, .4), lump(1.2, -.8, 4.9, -.5), lump(.9, .1, 5.9, -.1)]);
+  const lumps = [lump(1.7, 0, 4.3, 0), lump(1.3, .9, 5.2, .4), lump(1.2, -.8, 4.9, -.5), lump(.9, .1, 5.9, -.1)], crownG = merge(lumps);
+  crownG.setAttribute('color', new THREE.Float32BufferAttribute(lumps.flatMap(g => [...g.userData.cl]), 3));
   const treeM = [], tpos = [[-6.2, 62.4, true, 1], [13.0, 54.6, true, 1], [-17.2, 59.2, true, 1], [12.0, 67.2, true, 1], [-11, 58.0, true, 1], [16.6, 54.6, true, 1]];   // 정문 옆 벚나무 (청운정 · 제1주차장을 비켜서)   // 정문 옆 벚나무
   for (let i = 0; i < 260 && tpos.length < 120; i++) {
     let x, z; const inside = tpos.length < 54;
@@ -5459,7 +5463,7 @@ export function buildWorld(scene) {
   tpos.forEach(([x, z, inside]) => { const s2 = rr(.8, 1.4), ry = rnd() * 6, sy = rr(.9, 1.25), hide = inMegaZone(x, z); _o.position.set(x, hide ? -500 : 0, z); _o.rotation.set(0, ry, 0); _o.scale.set(hide ? 0 : s2, hide ? 0 : s2 * sy, hide ? 0 : s2); _o.updateMatrix(); treeM.push(_o.matrix.clone()); if (inside && !hide) col(x - .35, x + .35, z - .35, z + .35); });
   _o.scale.set(1, 1, 1);
   inst(OUT, trunkG, S(T.makeWood([52, 38, 26])), treeM);
-  const crowns = inst(OUT, crownG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), treeM);
+  const crowns = inst(OUT, crownG, Object.assign(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true }), { userData: { campusCrown: true } }), treeM);
   const tc = new THREE.Color(); treeM.forEach((m, i) => { if (tpos[i][3]) tc.setHSL(rr(.9, .95), rr(.35, .5), rr(.32, .42)); else tc.setHSL(rr(.2, .3), rr(.2, .35), rr(.045, .085)); crowns.setColorAt(i, tc); }); crowns.instanceColor.needsUpdate = true;
   // 풀: 십자형 풀잎 카드 (알파 텍스처)
   const grassG = merge([new THREE.PlaneGeometry(.8, .55).translate(0, .27, 0), new THREE.PlaneGeometry(.8, .55).rotateY(Math.PI / 2).translate(0, .27, 0)]);

@@ -1,17 +1,17 @@
 // 서린고 : 잊혀진 시간 : 1인칭 학교 공포 게임 (Three.js)
 import * as THREE from './vendor/three.module.js';
-import './gltfSetup.js?v=481';
+import './gltfSetup.js?v=482';
 import { MeshBVH } from './vendor/addons/bvh/three-mesh-bvh.module.js';
-import { createRenderer, ENGINE } from './engine.js?v=481';
-import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=481';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=481';
-import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=481';
-import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=481';
-import { createFXWebGPU } from './fxWebGPU.js?v=481';
-import * as PT from './rebuild/periodTex.js?v=481';
-import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=481';
-import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=481';
-import { applyPropDetail } from './propTextureDetail.js?v=481';
+import { createRenderer, ENGINE } from './engine.js?v=482';
+import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=482';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=482';
+import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=482';
+import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=482';
+import { createFXWebGPU } from './fxWebGPU.js?v=482';
+import * as PT from './rebuild/periodTex.js?v=482';
+import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=482';
+import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=482';
+import { applyPropDetail } from './propTextureDetail.js?v=482';
 // 광선 검사 가속 (three-mesh-bvh, MIT): 건물 통짜 메시에 광선을 쏘는 배치 보정 · 상호작용 검사가 삼각형을 전부 훑느라
 //   로딩 중 수십 초 멈추던 것('응답 없는 페이지') → 큰 정적 메시는 처음 검사할 때 BVH 를 한 번 만들어 쓴다
 { const base = THREE.Mesh.prototype.raycast, R = new THREE.Ray(), M4 = new THREE.Matrix4(), S = new THREE.Sphere();
@@ -24,67 +24,68 @@ import { applyPropDetail } from './propTextureDetail.js?v=481';
     const side = this.material && this.material.side != null ? this.material.side : THREE.FrontSide, list = raycaster.firstHitOnly ? [g.boundsTree.raycastFirst(R, side)].filter(Boolean) : g.boundsTree.raycast(R, side);
     for (const h of list) { h.point.applyMatrix4(this.matrixWorld); h.distance = h.point.distanceTo(raycaster.ray.origin); h.object = this; if (h.distance >= raycaster.near && h.distance <= raycaster.far) hits.push(h); }
   }; }
-import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=481';
-import { buildMissionGroups, recordCompleted, normalizeCompletedLog } from './mysteryMissions.js?v=481';
-import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=481';
-import { settleStoryGhost } from './storyGhost.js?v=481';
+import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=482';
+import { buildMissionGroups, recordCompleted, normalizeCompletedLog } from './mysteryMissions.js?v=482';
+import { installBoard } from './boardUI.js?v=482';
+import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=482';
+import { settleStoryGhost } from './storyGhost.js?v=482';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { installElectrical } from './electrical.js?v=481';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
-import { createNPCVisuals } from './npcVisuals.js?v=481';
-import { installNPCAI } from './npcAI.js?v=481';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
-import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=481';
-import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=481';
-import { GUARD_LAYOUT } from './guardRoomLayout.js?v=481';
-import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=481';
-import { installGuardRoom } from './guardRoom.js?v=481';
-import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=481';
-import { prepareModelGeometry } from './modelGeometry.js?v=481';
-import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=481';
-import { turfMaterial } from './campusVisuals.js?v=481';
-import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=481';
-import { installRebuild } from './rebuildGame.js?v=481';
-import { installMoonShafts } from './moonShafts.js?v=481';
-import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=481'; import { updateWindowFakes } from './windowInteriors.js?v=481';
-import { drawMap } from './map.js?v=481';
-import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=481';
-import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=481';
-import { relayoutCampus } from './campusRelayout.js?v=481';
-import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, setPBRSwapHook, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=481';
-import { warmUp } from './bake.js?v=481';
-import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=481';
-import { createTextureBudget } from './textureBudget.js?v=481';
-import { createTexWarm } from './texWarm.js?v=481';
-import { createFX } from './fx.js?v=481';
-import { GhostCameraSystem } from './ghostCamera.js?v=481';   // 야간 카메라 엔진 (사용자 제공)
-import { CraftingSystem } from './craftingSystem.js?v=481';   // 조합 · 생존 도구 (사용자 제공)
-import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=481';   // 배전반 · 차임벨 (사용자 제공)
-import { RestroomSystem } from './restroomSystem.js?v=481';   // 화장실 세면대 · 변기 (사용자 제공)
-import './fiveZonesPatch.js?v=481';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
-import './indoorPassagePatch.js?v=481';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
-import './corridorLockerPatch.js?v=481';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
-import './basementRoomsPatch.js?v=481';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
-import './classroomRemodelPatch.js?v=481';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
-import './school37RoomsPatch.js?v=481';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
-import './new37UniquePatch.js?v=481';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
-import './megaExpansionPatch.js?v=481';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
-import './poolMachineryPatch.js?v=481';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
-import { setVoiceSpot } from './audio.js?v=481';
-import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=481'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=481'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=481'; import { dropTransmission } from './rebuild/modelRetex.js?v=481'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=481'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=481'; import { installStreetscape } from './streetV2.js?v=481'; import { installCampusGrounds } from './campusGrounds2008.js?v=481'; import { installHudV2, tickHudV2 } from './hudV2.js?v=481'; import { installPartnerRadio, tickPartnerRadio, callPartner } from './partnerRadio.js?v=481';
-import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=481';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
-import { installRoomUI } from './roomUI.js?v=481';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
-import { furnishRooms } from './furnishV2.js?v=481';
-import { installMinaChat } from './minaChat.js?v=481';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
-import { installInteractionsPlus } from './interactionsPlus.js?v=481';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
-import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine } from './voice.js?v=481';
-import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=481';
-import { isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=481';
-import { createSmart, tagName as smartTagName } from './smartObjects.js?v=481';
-import { hintDirector } from './minaDirector.js?v=481';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
-import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=481';
-import { detectIntegrated, createDynRes } from './igpu.js?v=481';
-import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=481';   // 언어 패치 (한국어 · English · 日本語 · 中文)
-import { lineId as mindLineId } from './npcMind.js?v=481';
+import { installElectrical } from './electrical.js?v=482';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
+import { createNPCVisuals } from './npcVisuals.js?v=482';
+import { installNPCAI } from './npcAI.js?v=482'; import { installCompanion, createTrail, trailPush, trailAdvance, trailNearest, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer } from './companion.js?v=482';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
+import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=482';
+import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=482';
+import { GUARD_LAYOUT } from './guardRoomLayout.js?v=482';
+import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=482';
+import { installGuardRoom } from './guardRoom.js?v=482';
+import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=482';
+import { prepareModelGeometry } from './modelGeometry.js?v=482';
+import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=482';
+import { turfMaterial } from './campusVisuals.js?v=482';
+import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=482';
+import { installRebuild } from './rebuildGame.js?v=482';
+import { installMoonShafts } from './moonShafts.js?v=482';
+import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=482'; import { updateWindowFakes } from './windowInteriors.js?v=482';
+import { drawMap } from './map.js?v=482';
+import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=482';
+import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=482';
+import { relayoutCampus } from './campusRelayout.js?v=482';
+import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, setPBRSwapHook, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=482';
+import { warmUp } from './bake.js?v=482';
+import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=482';
+import { createTextureBudget } from './textureBudget.js?v=482';
+import { createTexWarm } from './texWarm.js?v=482';
+import { createFX } from './fx.js?v=482';
+import { GhostCameraSystem } from './ghostCamera.js?v=482';   // 야간 카메라 엔진 (사용자 제공)
+import { CraftingSystem } from './craftingSystem.js?v=482';   // 조합 · 생존 도구 (사용자 제공)
+import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=482';   // 배전반 · 차임벨 (사용자 제공)
+import { RestroomSystem } from './restroomSystem.js?v=482';   // 화장실 세면대 · 변기 (사용자 제공)
+import './fiveZonesPatch.js?v=482';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
+import './indoorPassagePatch.js?v=482';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
+import './corridorLockerPatch.js?v=482';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
+import './basementRoomsPatch.js?v=482';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
+import './classroomRemodelPatch.js?v=482';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
+import './school37RoomsPatch.js?v=482';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
+import './new37UniquePatch.js?v=482';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
+import './megaExpansionPatch.js?v=482';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
+import './poolMachineryPatch.js?v=482';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
+import { setVoiceSpot } from './audio.js?v=482';
+import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=482'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=482'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=482'; import { dropTransmission } from './rebuild/modelRetex.js?v=482'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=482'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=482'; import { installStreetscape } from './streetV2.js?v=482'; import { installCampusGrounds } from './campusGrounds2008.js?v=482'; import { installHudV2, tickHudV2 } from './hudV2.js?v=482'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=482';
+import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=482';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
+import { installRoomUI } from './roomUI.js?v=482';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
+import { furnishRooms } from './furnishV2.js?v=482';
+import { installMinaChat } from './minaChat.js?v=482';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
+import { installInteractionsPlus } from './interactionsPlus.js?v=482';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
+import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine } from './voice.js?v=482';
+import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=482';
+import { isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=482';
+import { createSmart, tagName as smartTagName } from './smartObjects.js?v=482';
+import { hintDirector } from './minaDirector.js?v=482';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
+import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=482';
+import { detectIntegrated, createDynRes } from './igpu.js?v=482';
+import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=482';   // 언어 패치 (한국어 · English · 日本語 · 中文)
+import { lineId as mindLineId } from './npcMind.js?v=482';
 initI18n();
 // 민아 · 무전 대사 녹음(voice/mn_*.mp3): 한국어일 때 자막과 같은 줄이면 그 클립을 재생 (무전 상대는 'phone' 필터) · 없으면 자막만
 const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return; const id = mindLineId(text); if (!id) return; const k = id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id, info = lineInfo(k); if (info && !info.nofile) speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터
@@ -106,8 +107,8 @@ function syncGuardDevices() {
 function toggleGuardCCTV(persist = true) { FL.guardCctvOn = !(FL.guardCctvOn ?? true); sfx.click(); syncGuardDevices(); if (persist) save(true); return FL.guardCctvOn; }
 function toggleGuardLight() { FL.guardLightOn = !(FL.guardLightOn ?? false); sfx.click(); syncGuardDevices(); say(FL.guardLightOn ? '경비실 전등을 켰다' : '경비실 전등을 껐다', 1800); save(true); return FL.guardLightOn; }
 
-import { run as runMini, MG } from './minigames.js?v=481';
-import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=481';
+import { run as runMini, MG } from './minigames.js?v=482';
+import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=482';
 const NOTE_CAST = {
   n_seomun_ilbo: { spk: 'reporter', audioId: 'call_119', stage: '(📰 서린일보 사회부 한진우 기자의 긴급 특보 리포팅)' },
   n_guard_diary: { spk: 'guard', audioId: 'mtape_2', stage: '(🔦 당직 경비원 박종철 아저씨의 순찰 기록 증언)' },
@@ -197,6 +198,8 @@ const setTxt = (el, v, html) => { if (el._v === v) return; el._v = v; if (html) 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const params = new URLSearchParams(location.search);
+// 동행 캐릭터 켜짐: 설정 '동행 캐릭터'(SET.companion · 기본 켬) — ?nocomp 는 이번 실행에서만 끈다(설정에 저장하지 않음 · 설정에서 다시 켜면 풀린다)
+let compURLOff = params.has('nocomp'); const compOn = () => SET.companion !== false && !compURLOff;
 const DEBUG = params.has('debug'); perfProfInit(DEBUG);
 const NORENDER = params.has('norender') && DEBUG;   // 자동 점검용: 화면을 그리지 않고 게임 진행만 (느린 소프트웨어 렌더러에서도 실시간으로)
 const TEST = params.has('test');
@@ -317,7 +320,7 @@ const _t0 = performance.now();
 await Promise.race([loadPBR(), new Promise(r => setTimeout(r, 2500))]);   // 시작 지역 PBR 세트를 2.5초까지만 기다린다 — 늦게 오는 이미지도 자리표시 Texture 에 교체되어 쓰인다 (tex.js loadPBR)
 const _t1 = performance.now();
 const world = buildWorld(scene);
-let RBG = null, MOONFX = null, ELEC = null, NPCAI = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
+let RBG = null, MOONFX = null, ELEC = null, NPCAI = null, COMP = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
 const npcVisuals = createNPCVisuals({ THREE, GLTFLoader, prepare: async obj => {
   const tex = new Set(); obj.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'].forEach(k => m[k] && tex.add(m[k]))); });
   await textureBudget.prepareTextures(tex);
@@ -827,6 +830,22 @@ function renderJournal(L = questList(), known = questKnown()) {
 document.querySelectorAll('#qjTabs button').forEach(b => { b.onclick = () => { QJ.tab = b.dataset.qt; QJ.sel = null; renderJournal(); }; });
 document.querySelectorAll('#qjFoot [data-qm]').forEach(b => { b.onclick = () => { SET.objMode = b.dataset.qm; saveSET(); objPeekT = 0; objApply(); renderJournal(); renderTracker(questList(), questKnown()); if ($('setObjMode')) $('setObjMode').value = SET.objMode; }; });
 $('qTab').onclick = e => { e.stopPropagation(); openJournal(); };
+/* ----- 추리 보드 (deductionBoard.js 판정 · boardUI.js 화면) — 열려 있을 때만 일한다 (프레임 루프 없음) ----- */
+// 상태는 FL.board (옛 세이브엔 없음 → 빈 보드). 맞는 연결 · 추리는 지금 목표를 알려 주고 작은 보답(건전지 · 응급 밴드)을 준다.
+let BOARD = null;
+function boardHint() { const o = objective(), k = questKnown(); const T = x => { try { return trI18n(x); } catch (e) { return x; } }; let t = T(o.main) + (o.loc && o.loc.where ? ' · ' + T(o.loc.where) : ''); try { t = maskSpoilers(t, k); } catch (e) {} return t; }
+function boardInit() {
+  if (BOARD) return BOARD;
+  try {
+    BOARD = installBoard({ ctx: () => ({ docs, clues, flags: FL, got }), ch: () => objective().ch, getState: () => FL.board, setState: v => { FL.board = v; },
+      openUI: k => { if (state !== 'playing') return false; openUI(k); return state === 'ui'; }, closeUI, giveItem: (k, n) => { giveItem(k, n, true); refreshHud(); }, itemName: k => (ITEMS[k] ? ITEMS[k].name : k),
+      toast: (t, d) => toast('🧷 ' + t, d, 'opt'), hint: boardHint, sfx: k => { try { sfx[k] && sfx[k](); } catch (e) {} }, save: () => save(true), keyLabel: () => keyLabel(K().board) });
+  } catch (e) { console.warn('[추리 보드]', e); }
+  return BOARD;
+}
+function openBoard() { if (state !== 'playing') return; const b = boardInit(); if (b) b.open(); }
+boardInit();   // 숨겨진 패널 DOM 만 미리 만든다 (closeUI 가 UI_PANELS 를 훑는다)
+if ($('qjBoard')) $('qjBoard').onclick = () => { closeUI(); openBoard(); };
 function refreshHud() {
   const o = objective();
   if (o.ch !== chapterShown) { const prev = chapterShown; chapterShown = o.ch; if (prev && state === 'playing') { chapterBeat(prev, o.ch); sfx.alert && o.ch > 1 && toast('새로운 장', CHAPTERS[o.ch - 1].title, 'info'); } }
@@ -1058,7 +1077,7 @@ function renderInv() {
     if (!it) { det.innerHTML = invTab === 'keys' ? keyPieceHTML() : '<p>비어 있다.</p>'; return; }
     newItems.delete(it.id);
     det.innerHTML = `<div class="big">${iconHTML(it.icon)}</div><h3>${it.name}${it.n > 1 ? ` <small style="color:var(--dim)">×${it.n}</small>` : ''}</h3><div class="cat">${it.cat === 'key' ? '열쇠 아이템' : '아이템'}</div><div>${itemDesc(it)}</div>${recipeHTML(it.id)}${invTab === 'keys' ? keyPieceHTML() : ''}` +
-      actBtns([['사용', 'Enter'], ['조합', 'C', !canCombine(it.id)], ['민아에게 보여주기', 'R', !minaCanSee()], ['무전으로 묻기', 'B', !introDone], ['자세히', 'Z']]);
+      actBtns([['사용', 'Enter'], ['조합', 'C', !canCombine(it.id)], ['민아에게 보여주기', 'R', !minaCanSee()], [partnerAskLabel(), 'B', !introDone], ['자세히', 'Z']]);
     bindActs([() => invUse(it), () => startCombine(it.id), () => showToMina(it), () => askRadioItem(it), () => zoom(it.name, iconHTML(it.icon), itemDesc(it))]);
   } else if (invTab === 'craft') {   // 조합 — CraftingSystem 레시피 목록 (재료 개수 · 클릭 / Enter 로 제작)
     grid.className = 'craftList'; const rs = craftingSystem.recipes; invSel = clamp(invSel, 0, rs.length - 1);
@@ -1166,7 +1185,8 @@ function renderPhone() {
     const observations='';
     B.innerHTML = observations + (clues.length || sp ? sp + clues.slice().reverse().map(c => `<div class="memo">${CLUES[c]}</div>`).join('') : '<div class="pEmpty">아직 기록한 단서가 없습니다.</div>');
   } else if (phoneTab === 'missions') {
-    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${qTxt(it.title,questKnown())}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
+    B.innerHTML='<nav class="missionNav"><button data-mission-nav="main">메인</button><button data-mission-nav="side">서브</button><button data-mission-nav="special">특별</button><button data-mission-board>🧷 추리 보드</button></nav>'+missionGroups().map(g=>`<section class="missionGroup" data-mission="${g.id}" id="mission-${g.id}"><h3>${g.title}</h3><p>${g.purpose}</p>${g.items.map(it=>`<div class="memo${it.done?' missionDone':''}"><b>${it.done?'✓ ':''}${qTxt(it.title,questKnown())}</b>${it.progress?` · ${it.progress}`:''}${it.where?`<br><small>${it.where}</small>`:''}</div>`).join('')}</section>`).join('');
+    const mbb = B.querySelector('[data-mission-board]'); if (mbb) mbb.onclick = () => { closeUI(); openBoard(); };
     B.querySelectorAll('[data-mission-nav]').forEach(b=>{b.onclick=()=>B.querySelector('#mission-'+b.dataset.missionNav).scrollIntoView({block:'start',behavior:'smooth'});});
   } else if (phoneTab === 'gps') {
     // GPS: 게임 좌표 → 위경도(학교 원점 37.5145N 127.1059E, 1m ≈ 0.000009°) · 위성 수 · 오차 반경 (실내 · 지하일수록 나빠진다) · 나침반 방위 · 목표까지 거리
@@ -1283,7 +1303,7 @@ function objDir() {
 }
 
 /* ----- 열기 / 닫기 ----- */
-const UI_PANELS = ['questOv', 'inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
+const UI_PANELS = ['questOv', 'boardOv', 'inv', 'mapOv', 'testOv', 'keypad', 'phone', 'invZoom', 'chalk', 'annexOv', 'smartOv'];
 const SMART = createSmart();   // 세이브 'smart' 키 — 설치(방 배치)는 월드가 생긴 뒤
 function openUI(kind) { if (state !== 'playing') return; $('chapterCard').classList.remove('show');$('dlg').classList.remove('show'); if (CAM.on) camMode(false); state = 'ui'; for (const k in keys) keys[k] = false; $('prompt').style.display = 'none'; $(kind).classList.add('show'); document.exitPointerLock?.(); }
 function closeUI() { if (state !== 'ui') return; try { if (cabIsOpen && anxView === 'keys' && $('annexOv').classList.contains('show')) setTimeout(() => cabSwing(false), 250); } catch (e) { /* 초기화 전 */ } if($('keypad').classList.contains('show')){++keypadSequence;kpOpening=false;} UI_PANELS.forEach(k => $(k).classList.remove('show')); combineFrom = null; invMsg = ''; state = 'playing'; refreshHud(); lock(); }
@@ -1757,7 +1777,9 @@ function findInteract() {
     const f = (dx * fx + dz * fz) / Math.max(dd, .01), s = f - dd * .1 + (p.kind === 'search' ? -.05 : .1);   // 수색은 숨기(사물함)보다 뒤로 — 쫓길 때 숨는 게 먼저
     if (f > (p.kind === 'search' ? .6 : dd < .8 ? .2 : .55) && s > bs) { bs = s; best = { type: 'prop', p, label: p.label + needText(p) }; }   // 그 물건을 바라볼 때만 (약 ±55°)
   }
-  if (!best && NPCAI && MINA_F.on && !MINA_F.hold && P.floor === 0) { const n = NPCAI.pick(P.x, P.z, fx, fz); if (n) best = { type: 'npc', n: n.n, label: n.label }; }   // 동행 민아에게 말 걸기: 다른 조사 대상이 없을 때만 (진행 대상을 가로채지 않는다)
+  if (!best && NPCAI && MINA_F.on && !MINA_F.hold && P.floor === 0) { const n = NPCAI.pick(P.x, P.z, fx, fz); if (n) best = { type: 'npc', n: n.n, label: n.label }; }
+  if (!best && MINA_F.on && !MINA_F.hold && MINA_TR.mode === 'trail' && mina && mina.visible && MINA_TR.f === P.floor) { const dx = mina.position.x - P.x, dz = mina.position.z - P.z, d = Math.hypot(dx, dz) || .01; if (d < 2.4 && Math.abs(mina.position.y - (floors[P.floor]?.y0 || 0) - (P.sh || 0)) < 1.2 && (dx * fx + dz * fz) / d > .55) best = { type: 'minaTalk', label: MINA_TALK_MENU.label }; }   // 격자 밖에서 따라오는 민아와 대화하기 (격자 안에선 npcAI '말 걸기')
+  if (!best && COMP) { const c = COMP.pick(fx, fz); if (c) best = { type: 'comp', label: c.label }; }   // 동행 주인공(서연 · 지훈)과 대화하기: 다른 조사 대상이 없을 때만   // 동행 민아에게 말 걸기: 다른 조사 대상이 없을 때만 (진행 대상을 가로채지 않는다)
   if (!best) {
     const si = STAIRS[P.floor];
     const inStair = !si || (RBG && P.floor === 0) ? false : P.floor === 3 ? (Math.abs(P.x) < 4.5 && P.z < -4.35 && P.z > -9.5) : (() => { const z = floors[P.floor].stairZone || { x1: -1, x2: 4, z1: -9.3, z2: -2 }; return P.x > z.x1 && P.x < z.x2 && P.z > z.z1 && P.z < z.z2; })();
@@ -1781,6 +1803,8 @@ function interact() {
   if (!target) return;
   if (target.type === 'rbdoor') { RBG.toggleDoor(target.d); sfx.door && sfx.door(); return; }
   if (target.type === 'npc') { NPCAI.talk(target.n); return; }
+  if (target.type === 'minaTalk') { minaTalk().catch(e => console.warn('[mina talk]', e)); return; }
+  if (target.type === 'comp') { COMP.talk(choose).catch(e => console.warn('[companion talk]', e)); return; }   // 동행 주인공과 대화 (글로만)
   if (target.type === 'rbelev') { rbElev(target.e, 1); return; }
   if (target.type === 'item') {
     triggerInteractAnim('low');
@@ -2391,7 +2415,7 @@ function choose(title, text, opts) {
     const box = $('choiceBtns'); box.innerHTML = '';
     let settled=false;
     const done = i => { if(settled)return;settled=true; removeEventListener('keydown', kd, true); $('choice').classList.remove('show'); if (hudOn) $('hud').classList.add('show'); sfx.ui(); if (state === 'ui') { state = prev === 'ui' ? 'playing' : prev; if (state === 'playing') lock(); } res(i); };
-    const kd = e => { const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code); if (i >= 0 && i < opts.length) { e.preventDefault(); e.stopPropagation(); done(i); } };
+    const kd = e => { const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].indexOf(e.code); if (i >= 0 && i < opts.length) { e.preventDefault(); e.stopPropagation(); done(i); } };
     opts.forEach((o, i) => { const b = document.createElement('button'); b.innerHTML = `${i + 1}. ${o.label}${o.sub ? `<small>${o.sub}</small>` : ''}`; b.onclick = () => done(i); box.appendChild(b); });
     addEventListener('keydown', kd, true);
     $('choice').classList.add('show'); sfx.beep();
@@ -2406,7 +2430,7 @@ function creditsHtml() {
 function playOutro(fin, endId = "normal") {
   const base = ENDING_OUTRO[fin]; if (!base) return Promise.resolve();
   const sh = ENDING_SHOT[endId];
-  const cards = [...base, ...(ENDING_EPILOGUE[endId] || []), ...(sh ? [{ t: 'shot', meta: sh.meta, head: '', body: sh.body, d: 8000 }] : []), { t: 'credits', meta: '', head: '', body: creditsHtml(), d: 16000 }, ...(ENDING_STINGER[endId] ? [{ ...ENDING_STINGER[endId], t: 'stinger' }] : [])];
+  const cards = [...base.map(c => compOn() && COMP_TEXT[c.body] ? { ...c, body: COMP_TEXT[c.body] } : c), ...(ENDING_EPILOGUE[endId] || []), ...(sh ? [{ t: 'shot', meta: sh.meta, head: '', body: sh.body, d: 8000 }] : []), { t: 'credits', meta: '', head: '', body: creditsHtml(), d: 16000 }, ...(ENDING_STINGER[endId] ? [{ ...ENDING_STINGER[endId], t: 'stinger' }] : [])];
   return new Promise(res => {
     const box = $('outro'), card = box.querySelector('.card'), dots = box.querySelector('.dots');
     state = 'ui'; $('hud').classList.remove('show'); document.exitPointerLock?.();
@@ -2456,7 +2480,7 @@ async function winGame() {
     try { const e = new Set(JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]')); e.add(end); e.add('final' + fin[0]); localStorage.setItem(ENDINGS_KEY, JSON.stringify([...e])); clearSlot(localStorage, SKEYS); } catch (err) { /* ignore */ }
     if (end === 'cover') {
       $('endTag').textContent = 'COVER-UP END'; $('endTag').className = end; $('endTitle').textContent = COVER_END.title[cover];
-      $('winText').innerHTML = COVER_END.text + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${FINAL_EPI[fin]}</span><br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
+      $('winText').innerHTML = COVER_END.text + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span><br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
       const rec = statClear(end, fin);
       $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : ''}</b><span>찾은 기록</span><b>${docs.length} / ${DOC_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
       $('win').classList.add('show'); document.exitPointerLock?.(); return;
@@ -2465,7 +2489,7 @@ async function winGame() {
     $('endTag').textContent = end === 'true' ? 'TRUE END' : 'NORMAL END'; $('endTag').className = end;
     $('endTitle').textContent = sosOnly ? '옥상의 구조 신호' : allTags ? '열두 개의 이름' : minaNoAir ? '두 사람의 증언' : end === 'true' ? '폭로 방송' : '다시 닫힌 문';
     if (allTags) setTimeout(() => toast('TRUE END — 열두 개의 이름', '열두 개의 명찰이 경찰에 넘겨졌다. 그날 밤 학교에 있었던 열두 명의 증언으로 1998년의 진실이 공식 기록이 되었다', 'opt'), 2500);
-    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${FINAL_EPI[fin]}</span>` + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
+    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
     if (end === 'normal') setTimeout(() => line('pa1', 'pa'), 9000);
     const nd = docs.length, tot = DOC_TOTAL(), rec = statClear(end, fin);
     $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : rec.best ? ` <small style="color:#8a8678">(최단 ${fmtPT(rec.best, true, true)})</small>` : ''}</b><span>찾은 기록</span><b>${nd} / ${tot}</b><span>교실의 기억</span><b>${memCount()} / ${MEM_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
@@ -2527,6 +2551,7 @@ addEventListener('keydown', e => {
     if ($('phone').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { phoneTab = PTABS[(PTABS.indexOf(phoneTab) + (e.code === 'KeyE' ? 1 : PTABS.length - 1)) % PTABS.length]; renderPhone(); return; }
     if ($('mapOv').classList.contains('show') && (e.code === 'KeyZ' || e.code === 'KeyX')) { mapZoom = clamp(mapZoom * (e.code === 'KeyZ' ? 1.25 : .8), .5, 4); renderMap(); return; }
     if ($('questOv').classList.contains('show') && (e.code === 'KeyQ' || e.code === 'KeyE')) { const T = ['main', 'special', 'side', 'done']; QJ.tab = T[(T.indexOf(QJ.tab) + (e.code === 'KeyE' ? 1 : 3)) % 4]; QJ.sel = null; renderJournal(); return; }
+    if ($('boardOv') && $('boardOv').classList.contains('show') && e.code === K().board) { closeUI(); return; }
     if (['Tab', 'Escape', 'KeyI', 'KeyT', K().inv, K().map, K().phone].includes(e.code) || ($('questOv').classList.contains('show') && [K().quest, 'KeyK'].includes(e.code))) closeUI();
     return;
   }
@@ -2540,6 +2565,7 @@ addEventListener('keydown', e => {
   if (e.code === K().scan) { scanAround(); return; }
   if (e.code === K().quest) { openJournal(); return; }
   if (e.code === 'KeyK') { openJournal('done'); return; }
+  if (e.code === K().board) { openBoard(); return; }
   if (CALL.ring && (e.code === K().phone || e.code === 'Backspace')) { e.preventDefault(); e.code === 'Backspace' ? callDecline(false) : callAnswer(); return; }   // 걸려 온 전화: P 받기 · Backspace 끊기
   if (e.code === K().phone) { openPhone(msgs.some(m => !m.read) ? 'msg' : phoneTab); return; }
   if (TEST && e.code === 'KeyT') { openTest(); return; }
@@ -2584,8 +2610,11 @@ function pauseGame() {
   const o = objective(); $('pauseInfo').textContent = `${CHAPTERS[o.ch - 1].title}  ·  ${CH().name}  ·  ⏱ ${fmtPT(playTime, true, true)}`;
   $('loadBtn2').disabled = !hasSave(); $('bakBtn').disabled = !hasSave();
   $('saveInfo').textContent = lastSave ? `마지막 저장: ${fmtAgo(lastSave.savedAt)} · ${lastSave.where || ''}` : '아직 저장하지 않았습니다';
+  $('radioBtn2').textContent = compOn() ? partnerAskLabel() : '무전 호출';
   $('pause').classList.add('show');
 }
+// 소지품 · 일시정지의 '상대에게 묻기' 이름: 동행 모드면 옆에 있는 사람에게 직접 (예: '서연에게 묻기') · 끄면 예전 무전
+function partnerAskLabel() { return compOn() ? (CHAR === 'jihun' ? '서연에게 묻기' : '지훈에게 묻기') : '무전으로 묻기'; }
 function lock() {
   try { const r = canvas.requestPointerLock({ unadjustedMovement: true }); if (r && r.catch) r.catch(() => { try { const r2 = canvas.requestPointerLock(); if (r2 && r2.catch) r2.catch(() => {}); } catch (e) { /* ignore */ } }); }
   catch (e) { try { canvas.requestPointerLock(); } catch (e2) { /* ignore */ } }
@@ -3303,7 +3332,7 @@ function updatePlayer(dt) {
   // 아직 정문이 열려 있을 때(경비원 퇴근 전) 플레이어가 민아와 비밀 증거를 두고 정문 밖(z > GATE_Z + 0.6)으로 나가려 하면 발걸음을 멈춘다
   if (!gateClosed && !FL.gatekey && state === 'playing' && P.floor === 0 && P.z > GATE_Z + 0.6 && DAY.start >= 0) {
     P.z = GATE_Z + 0.55;
-    say(CHAR === 'jihun' ? '아직 자동 잠금 전이라 정문이 열려 있지만… 민아를 두고 나 혼자 돌아갈 순 없어.' : '아직 정문이 잠기기 전이지만… 민아 선배를 두고 혼자 갈 순 없어!', 3200);
+    say(compText(CHAR === 'jihun' ? '아직 자동 잠금 전이라 정문이 열려 있지만… 민아를 두고 나 혼자 돌아갈 순 없어.' : '아직 정문이 잠기기 전이지만… 민아 선배를 두고 혼자 갈 순 없어!', compOn()), 3200);
   }
   if (!introDone && P.floor === 0 && P.z < MAIN_ZS - .5) { introDone = true; talk('inside', 3500); refreshHud(); setTimeout(() => toast('팁', '쪽지를 읽고, 사물함을 파밍해 아이템과 단서를 모으세요. (Tab 소지품 · P 휴대폰 · M 지도)', 'info'), 1500); }
 
@@ -3812,7 +3841,7 @@ function frameBody(now) {
   const dt = Math.min(.066, Math.max(0, raw / 1000)); tNow += dt;
   perfTick(dt); perfMark('quality');
   if (RBG) RBG.cull(dt, P); perfMark('rbg.cull');
-  minaFollowTick(dt); perfMark('mina');   // 새 건물 실내 소품: 지금 층만 (인트로 · 메뉴 중에도)
+  minaFollowTick(dt); perfMark('mina'); if (COMP) { COMP.tick(dt); perfMark('companion'); }   // 새 건물 실내 소품: 지금 층만 (인트로 · 메뉴 중에도)
   npcVisuals.update(dt); perfMark('pre');
   if (state === 'ui') { updateSound(dt); return; }
   { const ch = state === 'playing' && !document.pointerLockElement && !DEBUG && !TEST_NOLOCK && !padActive(); if (ch !== clickHintOn) { clickHintOn = ch; $('clickHint').classList.toggle('show', ch); } }   // 소지품 · 지도 · 미니게임 중에는 3D를 다시 그리지 않는다 (마지막 화면 유지)
@@ -4238,12 +4267,14 @@ function setupCase5() {
 /* ----- 민아 동행: 방송실에서 깨운 뒤 사라지지 않고 플레이어를 따라다닌다 ----- */
 const MINA_NOTICE = new Set(['note', 'robj', 'tape', 'photo', 'look', 'search', 'case5', 'ganx', 'lock', 'safe', 'clue', 'board', 'cam', 'footprints', 'glog', 'gradio']);
 const MINA_F = { on: false, anim: '', talkT: 40, lastFloor: -1 };
+// 민아 격자 밖 따라가기 상태 (minaTrailTick): 플레이어 발자취 · 민아의 층(f) · 층 안 높이(y)
+const MINA_TR = { T: createTrail(600), o: { i: 0, f: 0, x: 0, z: 0, y: 0, blockedJump: false }, f: 0, y: 0, on: false, lb: 0, jw: 0, sepT: 0, stair: false, mode: 'off', stats: { frames: 0, jumps: 0, rejoins: 0, waits: 0 } }, _mtD = new THREE.Vector3();
 const MINA_VIEW = { on: false, cx: 0, cz: 0, tx: 0, tz: 0, third: false }, _mvDir = new THREE.Vector3();   // 민아가 플레이어 시야를 가리는지 (매 프레임 같은 객체)
 const MINA_TALK = ['…발소리, 우리 둘 것만 맞지?', '하늘 언니 방송 원고, 내가 아직 외우고 있어.', '여기 말고 B1… 거기가 끝이야. 알잖아.', '조금만 천천히 가. 숨이 차.', '정문 경비실 아저씨… 그날 밤 다 들었대.', '손전등 꺼지면 말해. 내 거 아직 남았어.', '증거 다 모이면, 방송실 콘솔 내가 같이 잡아 줄게.'];
 function minaFollowStart() {
   if (!mina) return; MINA_F.on = true; FL.minaFollow = true;
   scene.attach(mina); mina.visible = true; mina.traverse(o => { if (o.material && o.material.transparent && o.material.opacity < 1) { o.material.opacity = 1; o.material.transparent = false; } });
-  MINA_F.anim = ''; MINA_F.lastFloor = -1;
+  MINA_F.anim = ''; MINA_F.lastFloor = -1; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); MINA_TR.on = false;
   mina.userData.noBlink = false; mina.userData.showProp = true; mina.userData.workPose = false;   // 깨어난 뒤: 눈 깜빡임 · 손전등 소품
 }
 const MINA_FADE = { Idle: .45, ScaredIdle: .4, Walk: .3, Run: .25 };   // 걷기→멈춤은 길게, 걷기→달리기는 짧게 교차 페이드
@@ -4297,20 +4328,22 @@ function _mfTry(cs, q, mx, mz, a, st) {
 }
 function minaFollowTick(dt) {
   if (!MINA_F.on || !mina) return;
-  if (MINA_F.hold) { mina.userData.workPose = true; minaPlay('Idle'); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
+  trailPush(MINA_TR.T, P.floor, P.x, P.z, P.sh || 0);   // 플레이어 발자취 (격자 밖 따라가기용 · companion.js 와 같은 방식)
+  if (MINA_F.hold) { mina.userData.workPose = true; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
   mina.userData.workPose = false;
   if (!NPCAI || !NPCAI.mina.active) mina.userData.idlePose = 'none';
   // 새 길찾기(npcAI.js): 본관 · 별관 · 구름다리 · 현관 밖에서 격자 A* 로 따라오고 계단을 실제로 오르내린다 — 그 밖(예전 층 등)은 아래 예전 방식
   perfMark('mina.pre'); const ai = NPCAI ? NPCAI.follow(dt, mina) : null; perfMark('npcAI');
   if (ai) {
-    mina.position.set(ai.x, (floors[0]?.y0 || 0) + ai.y, ai.z); mina.rotation.y = ai.yaw; MINA_F.v = ai.v; MINA_F.turning = false; MINA_F.lastFloor = P.floor; MINA_F.stuck = 0;
+    mina.position.set(ai.x, (floors[0]?.y0 || 0) + ai.y, ai.z); mina.rotation.y = ai.yaw; MINA_TR.f = 0; MINA_TR.y = ai.y; MINA_TR.on = false; MINA_TR.stair = !!ai.stair; mina.visible = true; MINA_TR.mode = 'nav'; MINA_F.v = ai.v; MINA_F.turning = false; MINA_F.lastFloor = P.floor; MINA_F.stuck = 0;
     minaLookTick(dt, mina.position.y);
     if (ai.look) { _minaLT.set(ai.lx, mina.position.y + 1.1, ai.lz); mina.userData.lookTarget = _minaLT; }   // 단서를 알아채면 그쪽을 본다
     minaPointTick(dt, ai); minaEnvTick(dt);
     if (ai.v > .15) { minaPlay(ai.v > 2.6 ? 'Run' : 'Walk'); minaStepTick(ai.v > 2.6); } else minaPlay(ai.emotion === 'uneasy' || (ghost.active && ghost.floor === P.floor) ? 'ScaredIdle' : 'Idle');   // 불안: 움츠린 자세
     mina.userData.idlePose = ai.v > .15 && ai.pose !== 'chair' ? 'none' : ai.pose; mina.userData.seatH = ai.seatH; mina.userData.seatK = ai.seatK;   // chair: 진짜 의자(window.__seats) — 앉는 높이에 맞춰   // 대기 행동(npcVisuals 절차적 자세): 팔짱 · 휴대폰 · 벽 기대기 · 쪼그려 쉬기
     if (ai.pose === 'phone' && ai.v <= .15 && !ai.look) { const h = mina.userData.phoneTip; if (h) { h.getWorldPosition(_minaLT); mina.userData.lookTarget = _minaLT; } }   // 휴대폰을 내려다본다
-  } else {
+  } else if (MINA_F.naive) {   // 비교용(테스트 전용 · __g.minaF.naive): 예전 방식 — 층 상자 충돌만 · 멀어지면 그 자리로
+  MINA_TR.f = P.floor; MINA_TR.on = false; mina.visible = true;
   const fy = (floors[P.floor]?.y0 || 0) + (P.sh || 0), bx = P.x + Math.sin(P.yaw) * 1.5, bz = P.z + Math.cos(P.yaw) * 1.5;
   const dx = bx - mina.position.x, dz = bz - mina.position.z, d = Math.hypot(dx, dz), dp = Math.hypot(P.x - mina.position.x, P.z - mina.position.z);
   if (MINA_F.lastFloor !== P.floor || Math.abs(mina.position.y - fy) > 1.6 || dp > 14) { const q = minaSpot(fy); mina.position.set(q.x, fy, q.z); MINA_F.lastFloor = P.floor; minaPlay('Idle'); return; }
@@ -4333,7 +4366,7 @@ function minaFollowTick(dt) {
     if (MINA_F.turning) { minaPlay('Walk'); mina.rotation.y += Math.sign(err) * Math.min(Math.abs(err), dt * 2.6); }
     else { minaPlay(ghost.active && ghost.floor === P.floor ? 'ScaredIdle' : 'Idle'); mina.rotation.y += err * Math.min(1, dt * 3); }
   }
-  }
+  } else minaTrailTick(dt);   // 격자 밖: 발자취 따라가기 (벽을 뚫지 않음 · 보이지 않을 때만 옮김)
   // 동행 대화: 상황에 맞는 주고받기(더빙)를 한 번씩 — 다 쓰면 예전처럼 짧은 혼잣말 자막
   MINA_F.idleT = Math.hypot(P.x - (MINA_F.px ?? P.x), P.z - (MINA_F.pz ?? P.z)) < .05 ? (MINA_F.idleT || 0) + dt : 0; MINA_F.px = P.x; MINA_F.pz = P.z;
   if (state === 'playing' && !isSpeechBusy() && !MINA_F.chatting && (MINA_F.talkT -= dt) <= 0) {
@@ -4342,6 +4375,59 @@ function minaFollowTick(dt) {
       (async () => { try { const a1 = c.mFirst ? 'mc_' + c.id + '_m' : 'mc_' + c.id + '_' + CK(), a2 = c.mFirst ? 'mc_' + c.id + '_' + CK() : 'mc_' + c.id + '_m'; await line(a1); await wait(350); if (MINA_F.on) await line(a2); } catch (e) {} finally { MINA_F.chatting = false; } })(); }
     else { MINA_F.talkT = 70 + Math.random() * 60; if (NPCAI && NPCAI.mina.active) NPCAI.chatter(); else subtitle('민아', MINA_TALK[(Math.random() * MINA_TALK.length) | 0], 3.4); }   // 혼잣말: 10줄 · 5분 안에 같은 줄 없음 · 말 차례 큐
   }
+}
+// ── 민아 · 격자 밖 따라가기 (예전 floors[f].col 직선 걷기 대신): 동행 주인공(companion.js)과 같은 방식 ──
+//   npcAI 격자가 없는 곳(지하 · 체육관 · 수영장 · 급식실 · 예전 층) · 격자를 아직 만드는 중 · ?nonpc: 플레이어가 실제로 걸은 점만 밟는다 → 재건축 건물 벽(RBG.blocked) · 가구를 뚫을 수 없다
+//   층이 바뀌거나 크게 튄 곳(엘리베이터 · 순간 연결) · 따라잡기 · 다시 붙기는 민아 자리와 옮길 자리가 둘 다 플레이어 시야 밖일 때만 (보이는 순간이동 없음)
+function minaUnseen(f, x, z) { if (f !== P.floor) return true; camera.getWorldDirection(_mtD); return unseenFrom(camera.position.x, camera.position.z, _mtD.x, _mtD.z, x, z, true); }
+function minaTrailBack(d) { const L = MINA_TR.T.pts; if (!L.length) return -1; let k = L.length - 1; while (k > 0 && L[k].s > MINA_TR.T.s - d && L[k - 1].f === L[k].f && !L[k].jump) k--; return k; }
+function minaTrailTick(dt) {
+  const TR = MINA_TR, T = TR.T, L = T.pts, o = TR.o; TR.stats.frames++; TR.mode = 'trail'; TR.stair = false;
+  if (T.base !== TR.lb) { o.i -= T.base - TR.lb; TR.lb = T.base; if (o.i < 0) { o.i = 0; TR.on = false; } }   // 오래된 점이 지워지면 번호가 당겨진다
+  let mx = mina.position.x, mz = mina.position.z; const dp = TR.f === P.floor ? Math.hypot(P.x - mx, P.z - mz) : 99;
+  const hidNow = () => !mina.visible || minaUnseen(TR.f, mx, mz);
+  // 붙기: 지금 자리 근처 발자취에서 시작 · 없거나 너무 뒤처졌으면(30m) 보이지 않을 때만 플레이어 뒤 발자취로
+  { const q = L[o.i]; if (TR.on && (o.i > L.length || (q && !q.jump && q.f === TR.f && Math.hypot(q.x - mx, q.z - mz) > 3.2))) TR.on = false; }   // 발자취에서 벗어났으면(지워진 점 · 다른 길) 다시 붙는다
+  if (TR.on && dp > 30) { TR.sepT += dt; if (TR.sepT > 2) TR.on = false; } else TR.sepT = 0;
+  if (!TR.on && L.length) {
+    const i = dp <= 30 ? trailNearest(T, TR.f, mx, mz, 2.5) : -1;
+    if (i >= 0) { TR.on = true; o.i = i; }
+    else { const k = minaTrailBack(2.2), q = L[k]; if (q && hidNow() && minaUnseen(q.f, q.x, q.z)) { TR.f = q.f; TR.y = q.y; mx = q.x; mz = q.z; o.i = k; TR.on = true; TR.stats.rejoins++; } else TR.stats.waits++; }
+  }
+  const end = T.s - 1.5; let gi = L.length - 1; while (gi > 0 && L[gi].s > end && L[gi - 1].f === L[gi].f) gi--;
+  const ahead = L.length - 1 - o.i, wantV = !TR.on || state !== 'playing' || o.i >= gi ? 0 : (dp > 5 || ahead > 25 ? 3.8 : 1.6);
+  MINA_F.v = MINA_F.v ?? 0; MINA_F.v += (wantV - MINA_F.v) * Math.min(1, dt * (wantV > MINA_F.v ? 3.2 : 5.5));
+  if (TR.on && MINA_F.v > .12 && o.i <= gi) {
+    o.f = TR.f; o.x = mx; o.z = mz; o.y = TR.y; trailAdvance(T, o, MINA_F.v * dt);
+    if (o.blockedJump) { const q = L[o.i]; TR.jw += dt; MINA_F.v = Math.min(MINA_F.v, .3);
+      if (q && hidNow() && (minaUnseen(q.f, q.x, q.z) || (TR.jw > 6 && Math.hypot(q.x - P.x, q.z - P.z) > 12))) { TR.f = q.f; TR.y = q.y; mx = q.x; mz = q.z; o.i++; TR.stats.jumps++; TR.jw = 0; } }
+    else { const ddx = o.x - mx, ddz = o.z - mz; mx = o.x; mz = o.z; TR.y = o.y; TR.jw = 0;
+      if (ddx * ddx + ddz * ddz > 1e-6) { const ty = Math.atan2(ddx, ddz), e = Math.atan2(Math.sin(ty - mina.rotation.y), Math.cos(ty - mina.rotation.y)); mina.rotation.y += Math.sign(e) * Math.min(Math.abs(e), dt * 6); MINA_F.turning = false; minaPlay(MINA_F.v > 2.6 ? 'Run' : 'Walk'); minaStepTick(MINA_F.v > 2.6); } }
+  } else {   // 서서 플레이어 쪽으로 돈다 (크게 돌 땐 발을 옮기며)
+    MINA_F.v = 0; const ty = Math.atan2(P.x - mx, P.z - mz), err = Math.atan2(Math.sin(ty - mina.rotation.y), Math.cos(ty - mina.rotation.y));
+    MINA_F.turning = TR.f === P.floor && Math.abs(err) > (MINA_F.turning ? .18 : .7);
+    if (MINA_F.turning) { minaPlay('Walk'); mina.rotation.y += Math.sign(err) * Math.min(Math.abs(err), dt * 2.6); }
+    else { minaPlay(ghost.active && ghost.floor === P.floor ? 'ScaredIdle' : 'Idle'); if (TR.f === P.floor) mina.rotation.y += err * Math.min(1, dt * 3); }
+  }
+  mina.position.set(mx, (floors[TR.f]?.y0 || 0) + TR.y, mz); mina.visible = TR.f === P.floor; MINA_F.lastFloor = TR.f;
+  minaLookTick(dt, mina.position.y);
+}
+// 민아와 대화하기 (격자 밖): 동행 주인공과 같은 선택지 창 · 글로만 · 진행에 맞춘 줄 (companion.js minaTalkAnswer)
+let minaAnkleK = 0;
+async function minaTalk() {
+  MINA_F.talking = true; let text = MINA_TALK_MENU.open;
+  try { for (let g = 0; g < 20; g++) {
+    const i = await choose(MINA_TALK_MENU.title, text, MINA_TALK_MENU.topics.map(t => ({ label: t.label }))), tp = MINA_TALK_MENU.topics[i]; if (!tp || tp.id === 'bye') break;
+    const o = objective() || {}, lines = minaTalkAnswer(tp.id, { ch: o.ch || 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', aired: !!FL.calm }, tp.id === 'ankle' ? minaAnkleK++ : 0);
+    MINA_F.lastAnswer = { topic: tp.id, lines }; text = lines.map(x => `<p>${x}</p>`).join(''); } }
+  finally { MINA_F.talking = false; }
+}
+// 점검 · 테스트: 민아가 지금 벽 · 가구 속에 있나 (동행 주인공 violation() 과 같은 판정)
+function minaViolation() {
+  if (!MINA_F.on || !mina || !mina.visible || MINA_F.hold || MINA_TR.stair) return false;
+  const f = MINA_TR.f, F = floors[f]; if (!F) return false; const x = mina.position.x, z = mina.position.z, y = mina.position.y - (F.y0 || 0);
+  if (f === 0 && RBG && RBG.inBuilding && RBG.inBuilding(x, z)) { const FH = RBG.MAIN.spec.FH; if (Math.abs(y - Math.round(y / FH) * FH) > .2) return false; return !!RBG.blocked(x, z, y, .12); }
+  return insideBoxes(F.col || [], x, z, .12, 0);
 }
 // 민아 동행 대화 (우선순위 순) — mFirst: 민아가 먼저 말을 건다
 const MINA_CHAT = [
@@ -7859,7 +7945,7 @@ const BC_SCRIPT = '<b>[서린고 방송부 · 하교 방송 원고]</b><br><br>�
 async function useBcRead() {
   if (FL.calm) { showNote({ title: '하교 방송 원고 (낭독 완료)', text: BC_SCRIPT }); return; }
   if (!(FL.tag && power)) { showNote({ title: '앵커석 위의 하교 방송 원고', text: BC_SCRIPT + '<br><br><span style="color:#9a9488">(아직 읽을 때가 아니다 — ' + (power ? '그 아이의 이름을 증명할 무언가가 필요하다' : '먼저 전력을 복구하고 조정실 콘솔을 켜야 한다') + ')</span>' }); return; }
-  if (!FL.mina) { showNote({ title: '앵커석 위의 하교 방송 원고', text: BC_SCRIPT + '<br><br><span style="color:#9a9488">(혼자서는 송출할 수 없다 — 조정실 콘솔을 맡아 줄 사람이 필요하다. 장비실의 민아 선배를 먼저 찾자)</span>' }); return; }
+  if (!FL.mina) { showNote({ title: '앵커석 위의 하교 방송 원고', text: BC_SCRIPT + '<br><br><span style="color:#9a9488">' + compText('(혼자서는 송출할 수 없다 — 조정실 콘솔을 맡아 줄 사람이 필요하다. 장비실의 민아 선배를 먼저 찾자)', compOn()) + '</span>' }); return; }
   if (MINA_F.hold) return;
   // 민아: 조정실 콘솔 의자로 — 유리벽 너머에서 큐 사인
   MINA_F.hold = true; if (mina) { mina.position.set(-36.9, 10.8, 3.9); mina.rotation.y = Math.PI / 2; minaPlay('Idle'); MINA_F.lastFloor = P.floor; }
@@ -9681,6 +9767,12 @@ hintDirector.setFreq(SET.hintFreq);   // 힌트 빈도: 적게 · 보통 · 많�
    fails: () => { let s = 0; for (const q of world.props) s += q.fails || 0; return s; },
    mind: () => { const o = objective(); return { ch: (o && o.ch) || 1, main: o && o.main, where: o && o.loc && o.loc.where, keys: P.keys | 0, cam: !!FL.cam, lowBattery: !!P.light && P.battery < 25, late: !!FL.night && playTime > 900 }; },   // 대사 고르기: 장 · 목표 · 소지품 · 시간
    outdoor: { gateZ: GATE_Z, door: { x: GUARD_LAYOUT.doorX, z: GUARD_LAYOUT.doorZ }, cols: () => floors[0].col } }); } catch (e) { console.warn('[npcAI]', e); NPCAI = null; }
+ try { COMP = installCompanion({ THREE, scene, P, R: RBG, nav: () => NPCAI, floors, npcLoad, npcVisuals, camera, collide, char: () => CHAR, now: () => playTime, debug: DEBUG,   // 동행 주인공: 고르지 않은 쪽(서연 ↔ 지훈)이 같이 다닌다 — companion.js
+   isPlaying: () => state === 'playing', subtitle, busy: () => isSpeechBusy() || subtitleBusy() || !!MINA_F.chatting,
+   info: () => ({ active: () => (introDone || gateClosed || (P.floor === 0 && P.z < GATE_Z - 3)) && (state === 'playing' || state === 'ui') && compOn(),
+     ctx: () => { const o = objective() || {}; return { ch: o.ch || 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', where: whereText(), clues: docs.map(d => d.title).filter(Boolean), cam: !!FL.cam, minaFound: !!FL.mina, keys: P.keys | 0,
+       inside: P.floor !== 0 || !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), light: !!P.light, battery: P.battery ?? 100, late: !!FL.night && playTime > 900 }; },
+     poi: (x, z) => { let b = null, bd = 5; for (const it of world.items) { if (it.taken || it.locked || it.floor !== P.floor || !it.pos) continue; const d = Math.hypot(it.pos.x - x, it.pos.z - z); if (d < bd) { bd = d; b = { x: it.pos.x, z: it.pos.z }; } } return b; } }) }); } catch (e) { console.warn('[companion]', e); COMP = null; }
  (RBG.wallDeco ||= []).push(...FAC_WALL_DECO);   // 시설(청운학사 · 학생회관 …) 벽시계 · 달력도 벽 장식으로
  try { MOONFX = installMoonShafts({ scene, blds: [RBG.MAIN, RBG.ANX], moonPos: MOON_POS }); MOONFX.setQuality(qCur); window.__moon = MOONFX; } catch (e) { console.warn('[moon shafts]', e); } idleTimeout(() => { try { refinishB1(); } catch (e) { console.warn('[B1 refinish]', e); } }, 12000); setTimeout(() => { for (const [nm, fn] of [['수영장 디테일', installPoolDetail], ['방송실 디테일', installBcastDetail], ['장비실 철문', installEqDoor]]) { try { const n = fn(); if (n) console.info('[' + nm + ']', n); } catch (e) { console.warn('[' + nm + ']', e); } } try { } catch (e) { console.warn('[pool detail]', e); } }, 13000); setTimeout(() => { try { (RBG.beds ? RBG.beds() : []).forEach((b, i) => world.props.push({ kind: 'bed', floor: 0, rbY: b.y, x: b.x, z: b.z, y: b.y + .7, r: 1.4, label: '침대에 눕기 — 잠시 숨 고르기', bed: b, _rb: true })); nurseChairFix(); } catch (e) { console.warn('[bed]', e); } }, 3500); try { RBG.allOff(); } catch (e) { console.warn('[all off]', e); } try { ELEC = installElectrical({ THREE, scene, world, floors, mergeGeometries, RBG, FL, audit: {}, blackout: () => blackout, tNow: () => tNow, genGain: () => GEN.gain, power: () => power, dayK: () => DAY.k, sfx, at, say: (t, ms) => say(t, ms), noise: v => { P.noiseT = Math.max(P.noiseT || 0, v); },
     enterUI: () => { state = 'ui'; for (const k in keys) keys[k] = false; document.exitPointerLock?.(); $('prompt').style.display = 'none'; }, exitUI: () => { if (state === 'ui') { state = 'playing'; refreshHud(); lock(); } } }); window.__elec = ELEC; } catch (e) { console.warn('[electrical]', e); } renderer.localClippingEnabled = true; setTimeout(() => { installInvestigationBoards().catch(e => console.warn('[조사 게시물]', e)); }, 2500); setTimeout(() => { furnishRooms({ scene, RBG, world, getP: () => P }).then(n => n && console.info('[가구 보강]', n)).catch(e => console.warn('[furnish v2]', e)); }, 4000); [20000, 45000].forEach(t => idleTimeout(() => { try { if (RBG && RBG.deskGraffiti && !RBG._graf) { const n = RBG.deskGraffiti(); if (n) console.info('[책상 낙서]', n); } } catch (e) { console.warn('[graffiti]', e); } }, t)); [6000, 16000, 32000].forEach(t => idleTimeout(() => { try { const n = repairStrayInteractables(); if (n) console.info('[상호작용 위치 보정]', n); } catch (e) { console.warn('[stray fix]', e); } }, t)); try { installRoomUI({ P, world, getRBG: () => RBG, getState: () => state, getTarget: () => target, keyInteract: () => (K().interact || 'KeyE') }); } catch (e) { console.warn('[room ui]', e); }
@@ -9695,7 +9787,7 @@ if (RBG) setTimeout(() => { try { const n = SMART.install({ THREE, scene, world,
     const pump = async () => { if (busy) return; busy = true; while (Q.length) { const id = Q.shift(); if (state !== 'playing' || isSpeechBusy()) continue; try { await elvAnnounce(id); } catch (e) {} } busy = false; };
     RBG.onElev = (ev, E, near) => { if (!near) return; if (ev === 'open' || ev === 'close') sfx.doorSlide(.7); if (!AV.has(ev)) return; if (ev.startsWith('floor_')) Q.length = 0; if (Q[Q.length - 1] !== ev) Q.push(ev); pump(); }; }
   try { const pr = relayCampusPaths({ world, footprints: RBG.footprints }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
-  import('./neighborhood2008.js?v=481').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
+  import('./neighborhood2008.js?v=482').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
   { const cl = () => { try { const r = cleanupCampus({ scene, floors }); if (r.hid || r.inst) console.info('[캠퍼스 정리]', r); settleOutdoorProps(); try { setupEnv(renderer, scene); } catch (e) { console.warn('[env]', e); } if (RBG && campusCctv && RBG.cctvFeeds && !RBG._cctvSet) { RBG._cctvSet = true; const keep = collectCampusCctvFeeds(world.CCTV_CAMERAS).filter(f => !(f.floor >= 1 && f.floor <= 2) && !(f.floor >= 8) && !(f.floor === 0 && RBG.inside(f.position[0], f.position[2]))); campusCctv.setFeeds([...RBG.cctvFeeds(), ...keep]); if (RBG.oldFloors) campusCctv.setFloorRoots(floors.filter(F => F && !RBG.oldFloors.has(F)).map(F => ({ floor: F.f, interior: F.interior, shell: F.shell, windowFake: F.winFake }))); /* 옛 본관 · 별관 층 껍데기가 CCTV 바깥 화면에서 새 건물 · 마당에 겹쳐 보이던 것 */ campusCctv.restoreChannels(FL.guardCctvChannels || []); }   // CCTV: 옛 본관 · 별관 카메라 → 새 건물 복도 · 현관 · 구름다리
     const nd = autoDetail(scene); try { if (!IGPU && !ENGINE.webgpu && !/[?&]nomacro\b/.test(location.search)) { const mc = applyMacroDetail(scene, { renderer, level: macroLevel() }); if (mc.n) console.info('[표면 거시 변이]', mc); } } catch (e) { console.warn('[macro]', e); } try { if (!IGPU && !ENGINE.webgpu && !/[?&]noprop\b/.test(location.search)) { const pd = applyPropDetail(scene, { items: world.items }); if (pd.n) console.info('[소품 마모 질감]', pd); } } catch (e) { console.warn('[propDetail]', e); } try { sharpenTextures(scene, renderer); const sl = slimHeavyProps(scene); if (sl.n) console.info('[경량화]', sl); } catch (e) {} if (nd) console.info('[표면 디테일]', nd); } catch (e) { console.warn('[cleanup]', e); } }; cl(); [8000, 30000, 80000, 200000].forEach(ms => idleTimeout(cl, ms)); }   // 재배치 잔재 · 인도 위 소품 (늦게 오는 모델 포함)
   case5Place();   rel(); window.__rbRel = rel;
@@ -9747,7 +9839,7 @@ function fillSettings() {
   $('setSens').value = SET.sens * 100; $('setInvY').checked = SET.invertY; $('setRun').value = SET.runToggle ? 'toggle' : 'hold'; $('setCrouch').value = SET.crouchToggle === false ? 'hold' : 'toggle'; $('setHints').checked = SET.hints;
   $('setDub').checked = VS.dub; $('setVoice').value = VS.engine; $('setVoice').querySelector('[value=browser]').disabled = !hasBrowserVoice(); $('vEngine').textContent = '현재: ' + engineLabel() + (hasNaturalVoice() ? '' : ' · 이 브라우저에는 자연스러운 한국어 음성이 없습니다 (Edge 권장)');
   $('setSubs').checked = VS.subs; $('setNotes').checked = VS.readNotes; $('setSkipSeen').checked = !!VS.skipSeen; $('setSubSize').value = String(VS.subSize); $('setNames').checked = SET.subNames; $('setSubBg').value = SET.subBg * 100;
-  $('setCaps').checked = SET.captions; $('setTips').checked = SET.tips; $('setPhotos').checked = SET.areaPhotos; $('setMic').checked = !!SET.mic; $('setContrast').checked = SET.contrast; $('setCbSafe').checked = !!SET.cbSafe; $('setReduceMotion').checked = !!SET.reduceMotion; $('setIdleHint').checked = SET.idleHint !== false; $('setIdleSec').value = String([120, 240, 420].includes(SET.idleHintSec) ? SET.idleHintSec : 240); $('setHintFreq').value = SET.hintFreq || 'normal'; $('setUi').value = Math.round(SET.ui * 100); renderKeys();
+  $('setCaps').checked = SET.captions; $('setTips').checked = SET.tips; $('setPhotos').checked = SET.areaPhotos; $('setMic').checked = !!SET.mic; $('setContrast').checked = SET.contrast; $('setCbSafe').checked = !!SET.cbSafe; $('setReduceMotion').checked = !!SET.reduceMotion; $('setIdleHint').checked = SET.idleHint !== false; $('setIdleSec').value = String([120, 240, 420].includes(SET.idleHintSec) ? SET.idleHintSec : 240); $('setHintFreq').value = SET.hintFreq || 'normal'; $('setCompanion').checked = compOn(); $('setUi').value = Math.round(SET.ui * 100); renderKeys();
   $('setDiff').value = SET.diff; $('setLang').value = curLang(); $('setJump').value = SET.jump; $('setFlash').checked = SET.flashReduce; $('setFearFx').checked = SET.fearFx; $('setMBlur').checked = !!SET.motionBlur; $('setClassicBars').checked = !!SET.classicBars; $('setMinimap').checked = SET.minimap !== false; $('setPaperMap').checked = !!SET.paperMap;
   vals();
 }
@@ -9802,9 +9894,10 @@ $('setMic').onchange = async e => { setS('mic', e.target.checked); if (e.target.
 if (SET.mic) { SET.mic = false; saveSET(); }   // 마이크 소리 감지: 소리를 듣고 오는 존재가 없어져 게임에 쓸모가 없다 → 끔 (권한 요청도 하지 않는다)
 { const row = $('setMic') && $('setMic').closest('label, .row, div'); if (row) row.style.display = 'none'; }
 if (matchMedia('(pointer: coarse)').matches || !('exitPointerLock' in document)) $('mobileNote').style.display = 'block';
-$('setContrast').onchange = e => setS('contrast', e.target.checked); $('setCbSafe').onchange = e => setS('cbSafe', e.target.checked); $('setReduceMotion').onchange = e => setS('reduceMotion', e.target.checked); $('setIdleHint').onchange = e => setS('idleHint', e.target.checked); $('setIdleSec').onchange = e => setS('idleHintSec', +e.target.value); $('setHintFreq').onchange = e => { setS('hintFreq', e.target.value); hintDirector.setFreq(SET.hintFreq); }; $('setCrouch').onchange = e => { setS('crouchToggle', e.target.value === 'toggle'); P.crouch = false; }; $('setUi').oninput = e => setS('ui', e.target.value / 100);
+$('setContrast').onchange = e => setS('contrast', e.target.checked); $('setCbSafe').onchange = e => setS('cbSafe', e.target.checked); $('setReduceMotion').onchange = e => setS('reduceMotion', e.target.checked); $('setIdleHint').onchange = e => setS('idleHint', e.target.checked); $('setIdleSec').onchange = e => setS('idleHintSec', +e.target.value); $('setCompanion').onchange = e => { compURLOff = false; setS('companion', e.target.checked); if (COMP) COMP.setEnabled(e.target.checked); };   // 동행 캐릭터 켜기 · 끄기: 게임 중에도 바로 (보이지 않는 자리에서 나타남 · 사라짐)
+$('setHintFreq').onchange = e => { setS('hintFreq', e.target.value); hintDirector.setFreq(SET.hintFreq); }; $('setCrouch').onchange = e => { setS('crouchToggle', e.target.value === 'toggle'); P.crouch = false; }; $('setUi').oninput = e => setS('ui', e.target.value / 100);
 // 키 재지정
-const KEY_ACTIONS = [['radio', '무전기 호출'], ['camera', '휴대폰 야간 카메라'], ['crouch', '앉기 (웅크리기)'], ['jump', '점프'], ['interact', '조사 · 상호작용'], ['flash', '손전등'], ['inv', '소지품'], ['map', '지도'], ['phone', '휴대폰'], ['throwCan', '캔 던지기'], ['view', '시점 전환'], ['run', '달리기'], ['down', '계단 내려가기'], ['scan', '주변 살피기'], ['quest', '목표 바 펼치기 · 한 줄 · 숨기기'], ['quickSave', '빠른 저장'], ['quickLoad', '빠른 불러오기']];
+const KEY_ACTIONS = [['radio', '무전기 호출'], ['camera', '휴대폰 야간 카메라'], ['crouch', '앉기 (웅크리기)'], ['jump', '점프'], ['interact', '조사 · 상호작용'], ['flash', '손전등'], ['inv', '소지품'], ['map', '지도'], ['phone', '휴대폰'], ['throwCan', '캔 던지기'], ['view', '시점 전환'], ['run', '달리기'], ['down', '계단 내려가기'], ['scan', '주변 살피기'], ['quest', '목표 바 펼치기 · 한 줄 · 숨기기'], ['board', '추리 보드'], ['quickSave', '빠른 저장'], ['quickLoad', '빠른 불러오기']];
 let remapping = null;
 function renderKeys() {
   $('keyRemap').innerHTML = KEY_ACTIONS.map(([k, n]) => `<span>${n}</span><button data-k="${k}" class="${remapping === k ? 'wait' : ''}">${remapping === k ? '키를 누르세요…' : keyLabel(SET.keys[k])}</button>`).join('');
@@ -9815,9 +9908,9 @@ addEventListener('keydown', e => {
   if (e.code !== 'Escape') { const old = SET.keys[remapping], dup = Object.keys(SET.keys).find(k => k !== remapping && SET.keys[k] === e.code); if (dup) SET.keys[dup] = old; SET.keys[remapping] = e.code; saveSET(); }
   remapping = null; renderKeys(); refreshHints();
 }, true);
-function refreshHints() { const k = SET.keys; $('hints').innerHTML = `<div>이동 <kbd>WASD</kbd></div><div>달리기 <kbd>${keyLabel(k.run)}</kbd></div><div>손전등 <kbd>${keyLabel(k.flash)}</kbd></div><div>상호작용 <kbd>${keyLabel(k.interact)}</kbd></div><div>던지기 <kbd>${keyLabel(k.throwCan)}</kbd></div><div>앉기 <kbd>${keyLabel(k.crouch)}</kbd> · 점프 <kbd>${keyLabel(k.jump)}</kbd></div><div>시점 <kbd>${keyLabel(k.view)}</kbd></div><div>주변 살피기 <kbd>${keyLabel(k.scan)}</kbd> · 빠른 저장 <kbd>${keyLabel(k.quickSave)}</kbd> · 빠른 불러오기 <kbd>${keyLabel(k.quickLoad)}</kbd></div><div>일시정지 <kbd>Esc</kbd></div>`; }
+function refreshHints() { const k = SET.keys; $('hints').innerHTML = `<div>이동 <kbd>WASD</kbd></div><div>달리기 <kbd>${keyLabel(k.run)}</kbd></div><div>손전등 <kbd>${keyLabel(k.flash)}</kbd></div><div>상호작용 <kbd>${keyLabel(k.interact)}</kbd></div><div>던지기 <kbd>${keyLabel(k.throwCan)}</kbd></div><div>앉기 <kbd>${keyLabel(k.crouch)}</kbd> · 점프 <kbd>${keyLabel(k.jump)}</kbd></div><div>시점 <kbd>${keyLabel(k.view)}</kbd></div><div>추리 보드 <kbd>${keyLabel(k.board)}</kbd></div><div>주변 살피기 <kbd>${keyLabel(k.scan)}</kbd> · 빠른 저장 <kbd>${keyLabel(k.quickSave)}</kbd> · 빠른 불러오기 <kbd>${keyLabel(k.quickLoad)}</kbd></div><div>일시정지 <kbd>Esc</kbd></div>`; }
 refreshHints();
-$('setReset').onclick = () => { resetSET(); setVolumes({ master: 1, sfx: 1, voice: 1, amb: 1, music: 1 }); VS.dub = true; VS.engine = 'auto'; VS.subs = true; VS.readNotes = true; VS.subSize = 1; VS.skipSeen = false; saveVS(); applySettings(); applyQuality(SET.quality === 'auto' ? 'mid' : SET.quality); fillSettings(); refreshHints(); toast('설정', '기본값으로 되돌렸습니다', 'info'); };
+$('setReset').onclick = () => { resetSET(); compURLOff = false; if (COMP) COMP.setEnabled(true); setVolumes({ master: 1, sfx: 1, voice: 1, amb: 1, music: 1 }); VS.dub = true; VS.engine = 'auto'; VS.subs = true; VS.readNotes = true; VS.subSize = 1; VS.skipSeen = false; saveVS(); applySettings(); applyQuality(SET.quality === 'auto' ? 'mid' : SET.quality); fillSettings(); refreshHints(); toast('설정', '기본값으로 되돌렸습니다', 'info'); };
 document.querySelectorAll('.btn').forEach(b => b.addEventListener('mouseenter', () => sfx.ui()));
 
 /* ---------- 테스트 모드 (?test) ---------- */
@@ -9901,9 +9994,10 @@ function devRadio(st, who) { const w = $('dvWt'); if (!w) return; w.classList.to
 setInterval(() => { if (document.hidden || !$('hud').classList.contains('show')) return; try {
   $('dvClock').textContent = clockText(); $('dvBat').textContent = `🔋 ${Math.round(P.pbat ?? 100)}%`; $('dvPKey').textContent = (K().phone || 'KeyP').replace('Key', '');
   const sig = P.floor === 4 ? 0 : (RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)) ? 2 : 4; [...$('dvSig').children].forEach((b, i) => b.classList.toggle('on', i < sig)); } catch (e) {} }, 500);
-try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: isDialogueActive, speak, subtitle, sfx, now: () => playTime, toast: t => toast('무전', t, 'info'),
+try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: isDialogueActive, speak, subtitle, sfx, now: () => playTime, toast: (t, ttl) => toast(ttl || '무전', t, 'info'),
+   companion: () => !!(COMP && compOn() && COMP.enabled()), compNear: () => !!(COMP && COMP.near(8)), compFace: sec => { if (COMP) COMP.waitFor(sec); },   // 동행 모드: 무전 장면 → 옆에서 하는 말 (partnerRadio.js PARTNER_SCENES_IP)
    mind: () => { const o = objective(), c = NPCAI ? NPCAI.context() : { ch: o.ch, main: o.main, where: o.loc && o.loc.where, keys: P.keys | 0, late: !!FL.night && playTime > 900 }; c.room = rbHere(); return c; },   // 무전 상대의 답: 장 · 목표 · 소지품 · 정전 · 지금 있는 곳
-   chapter: () => objective().ch, introDone: () => introDone, inside: () => !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), radio: devRadio }); } catch (e) { console.warn('[partner radio]', e); }
+   chapter: () => objective().ch, introDone: () => introDone, inside: () => !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), radio: devRadio }); if (DEBUG) window.__pr = { play: playPartnerScene, last: lastPartnerScene, compMode: partnerCompMode, call: callPartner }; } catch (e) { console.warn('[partner radio]', e); }
 try {   // 민아와 자유 대화 (AI): 민아가 동행 중이고 가까이(4m · 같은 높이) 있을 때만. 실패하면 규칙 기반 대사(MINA_TALK)로
   const _mp = new THREE.Vector3();
   installMinaChat({ SET, saveSET, lang: () => SET.lang || 'ko', playing: () => state === 'playing',
@@ -9916,17 +10010,17 @@ try {   // 민아와 자유 대화 (AI): 민아가 동행 중이고 가까이(4m
 try { installHudV2({ THREE, P, camera, objDir, getState: () => state, objArrow: () => SET.objArrow !== false }); } catch (e) { console.warn('[hud v2]', e); }
 if (DEBUG) {
   window.__g = {
-    P, ghost, floors, world, scene, camera, renderer, THREE, start: () => start(true), npcAI: () => NPCAI,
+    P, ghost, floors, world, scene, camera, renderer, THREE, start: () => start(true), npcAI: () => NPCAI, comp: () => COMP,
     setIntroT(t) { introText = false; introT = t; }, introSkippable, introInfo: () => ({ state, introT: +introT.toFixed(1), cue: introCue, cam: camera.position.toArray().map(v => +v.toFixed(1)) }),
     photoCheck, PHOTOQ,
     flashNearProbe: () => { FN.t = 0; return flashNear(); }, agProbe: () => { const t = performance.now(); AG.t = 0; antiGlareTick(); return performance.now() - t; },
     bcAuto() { BC.power = true; BC.amp = 1; BC.ch = 'all'; BC.fader = 70; closeUI(); if (FL.tag && power && !FL.calm) useBcRead(); else bcOnAir(); },   // 진 엔딩 방송은 녹음실 앵커석에서 대본 낭독
     inv, fx, EQ, optLoc, liveLoc, get power() { return power; }, set power(v) { power = v; },
-    minaF: MINA_F, minaDbg: { mina, npcVisuals, follow() { FL.mina = true; minaFollowStart(); }, wake: () => minaWake() }, CONTACTS, CALL, callOut, bcOpen,
+    minaF: MINA_F, minaTR: MINA_TR, minaViol: minaViolation, compOn, rbg: () => RBG, minaDbg: { mina, npcVisuals, follow() { FL.mina = true; minaFollowStart(); }, wake: () => minaWake() }, CONTACTS, CALL, callOut, bcOpen,
     tp(x, z, f = 0, yaw = 0, pitch = 0) { P.x = x; P.z = z; P.floor = f; P.yaw = yaw; P.pitch = pitch; },
     give() { world.items.filter(i => i.kind === 'key').forEach(i => { i.taken = true; i.mesh.visible = false; got[i.idx] = true; }); P.keys = TOTAL; refreshHud(); },
     showNote, get state() { return state; }, set state(v) { state = v; }, get tNow() { return tNow; }, openTest, EV, appar, applyQuality, texWarm,
-    interact, findInteract, hit, die, activateGhost, enrage, FL, MG, throwCan, throws, set playTime(v) { playTime = v; }, toggleView, get view() { return view; }, useProp, SMART, docs, msgs, clues, objective, makeGateKey, openInv, openPhone, openMap, openCharsel, openSettings, refreshHud, save, load, inv, mina,
+    interact, findInteract, hit, die, activateGhost, enrage, FL, MG, throwCan, throws, set playTime(v) { playTime = v; }, toggleView, get view() { return view; }, useProp, SMART, openBoard, get BOARD() { return boardInit(); }, docs, msgs, clues, objective, makeGateKey, openInv, openPhone, openMap, openCharsel, openSettings, refreshHud, save, load, inv, mina,
     get power() { return power; }, set power(v) { power = v; }, get CHAR() { return CHAR; }, newGame, continueGame,
     ELV,elvCall,elvEnter,elvLeave,elvPress,elvTick,elvReset,setTarget(t) { target = t; }, DAY, GEN, SIDEQUESTS, sqStep, sqDoneCount, useSideQuest, HEADQUEST, useHead, COLLECT, tmpFx, roomAt, camMode, camShoot, CAM, MIC, SAN, BRK, setBreaker, schoolPower, craftingSystem, ghostCam, restroom, useSink, useFlush, placeAlarm, throwShock, useFirstAid, tryCombine, stunGhost, enterLocker, leaveLocker, startSearch, useMiniSpot, openChalk, chalkAsk, XT, winGame,
     choose, missionGroups, ghostTick, enrage, activateGhost, textureBudget, SG, sgTestSpawn, sgSpawn, SG_ZONES, PL, CALL, SIT, ZOOM, SHOT, closeUI, TP, whereText, FLOOR_LABEL, S37,

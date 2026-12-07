@@ -7,9 +7,9 @@
 //   · 대사: npcMind.js — 장 · 소지품 · 시간 · 차단기 상태로 고르고, 한 말을 기억하며 힌트를 막연 → 구체로 · 사건 반응(정전 · 처음 온 방 · 증거 · 계단)
 //   · 끄기: ?nonpc (민아는 예전 따라가기로)
 // 앞부분(격자 · A* · 상태 기계)은 THREE 없이 동작한다 (tests/npcAI.test.mjs)
-import { approach, turnSpeed, createLineGate, createSpeechQueue, PRIO, hintDirector as HD, idleBehavior, occludes, canTeleportUnseen, MUTTER_IDS, EXAM_IDS } from './minaDirector.js?v=481';
-import { pickSeat, seatAcross, seatHeight, seatFront, itemComment, decorFor } from './minaInteract.js?v=481';
-import { MIND_VER, MINA_LINES, newMemory, sanitizeMemory, pickLine, reactLine, canReact, markReact, EMO_LINE, EMO_FOLLOW, emotionOf, hintLine, EMOTIONS, CH_HINT as CH_HINT_ } from './npcMind.js?v=481';
+import { approach, turnSpeed, createLineGate, createSpeechQueue, PRIO, hintDirector as HD, idleBehavior, occludes, canTeleportUnseen, MUTTER_IDS, EXAM_IDS } from './minaDirector.js?v=482';
+import { pickSeat, seatAcross, seatHeight, seatFront, itemComment, decorFor } from './minaInteract.js?v=482';
+import { MIND_VER, MINA_LINES, newMemory, sanitizeMemory, pickLine, reactLine, canReact, markReact, EMO_LINE, EMO_FOLLOW, emotionOf, hintLine, EMOTIONS, CH_HINT as CH_HINT_ } from './npcMind.js?v=482';
 
 // ───────────────────────── 1. 걷기 격자 ─────────────────────────
 export function createNavGrid({ x0, z0, x1, z1, cell = .3 }) {
@@ -161,7 +161,7 @@ export function createNPC(def) {
 export function resetNPC(n) { const t0 = n.def.tasks[0]; Object.assign(n, { f: n.def.f ?? t0.f, x: n.def.x ?? t0.x, z: n.def.z ?? t0.z, yaw: n.def.yaw || 0, state: 'idle', t: n.def.delay || .5, ti: -1, task: null, pn: 0, pi: 0, v: 0, blockT: 0, stuckT: 0, stuckN: 0, interrupt: null, toF: -1, sitting: false, hop: null, sd: 0, faceT: null }); }
 const angTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 function turn(n, ty, dt, rate = 4) { const e = angTo(n.yaw, ty); n.yaw += Math.sign(e) * Math.min(Math.abs(e), rate * dt); }
-function startTask(n, task, env) {
+export function startTask(n, task, env) {
   n.task = task; n.sitting = false; n.hop = null;
   if (env.route) {   // 층 · 건물 · 바깥 사이 길: 첫 계단(portal)까지 걸어간 뒤 계단을 실제로 오르내린다
     const h = env.route(n, task);
@@ -748,7 +748,9 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     remember, chatter, errand, showItem, decorNotice, seat: () => ({ on: SE.on, ph: SE.ph, uses: SE.uses, tries: SE.tries, across: SE.across, why: SE.why || '' }), seatTry: across => seatTry(clock(), !!across), standUp: () => seatLeave(true), errandBusy: () => ER.on, hearOcc, say: (id, prio = PRIO.comment) => !!MINA_LINES[id] && say(id, ML(id), prio), queue: Q, gate: GATE, lineStats: () => ({ said: LS.said, repeats: LS.repeats, distinct: LS.byText.size, gate: { ...GATE.stats }, queue: { ...Q.stats } }),
     quiet: sec => Q.size === 0 && clock() - Math.max(anyCd, -1e9) > sec, pose: () => IB.pose, hint: HD,
     emotion: () => EMO.cur, setEmotion: setEmo,
-    buildAll() { while (!buildStep(1e9)); buildDone = true; stats.built = true; }, playerLayer, layerY, igpu };
+    buildAll() { while (!buildStep(1e9)); buildDone = true; stats.built = true; },
+    buildTick(ms = 4) { if (!buildDone) { buildDone = buildStep(ms); stats.built = buildDone; } return buildDone; },   // 동행 주인공(companion.js)도 같은 격자를 쓴다 — 민아가 아직 깨어나지 않았어도 조금씩 만든다
+    playerLayer, layerY, igpu };
   if (debug) window.__npc = api;
   // 읽기 전용 상태 (선택 기능 · 자유 대화 등이 읽는다): 읽을 때마다 새 사본 — 바꿔도 민아에겐 영향 없음
   const snapshot = () => { let c = null; try { c = context(); } catch (e) { c = null; } const m = n.mem;

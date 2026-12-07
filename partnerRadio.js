@@ -1,9 +1,9 @@
 // 2인 1조 무전: 고른 주인공은 학교 안을 직접 수색하고, 다른 한 명은 바깥 · 별관 쪽을 맡아 무전기로 이어진다.
 //   이야기 고비마다 두 사람이 주고받는 대화 (주인공별로 대사가 다르다 — 서연은 민아의 방송부 후배, 지훈은 민아의 어릴 적 친구)
 //   대사 id: pr_<장면>_<s|j 주인공>_<순번> · 화자 spk: seoyeon / jihun · 무전 쪽은 'phone' 필터로 들린다
-import { MINA_LINES, pickLine, hintLine, newMemory, sanitizeMemory, canReact, markReact } from './npcMind.js?v=481';
-import { hintDirector as HD, BANTER_N } from './minaDirector.js?v=481';
-import { radioItemLine } from './minaInteract.js?v=481';
+import { MINA_LINES, pickLine, hintLine, newMemory, sanitizeMemory, canReact, markReact } from './npcMind.js?v=482';
+import { hintDirector as HD, BANTER_N } from './minaDirector.js?v=482';
+import { radioItemLine } from './minaInteract.js?v=482';
 export const PARTNER_SCENES = {
   start: {   // 정문이 잠긴 뒤 첫 무전
     s: [['j', '서연아, 들려? 정문 쪽은 내가 볼게. 넌 본관부터 가 봐. 무전기 절대 끄지 마.'], ['s', '응, 잘 들려. 지훈아… 너도 혼자 무리하지 마.'], ['j', '십 분마다 연락하자. 대답 없으면 바로 갈게.']],
@@ -47,18 +47,90 @@ export const PARTNER_SCENES = {
   },
 };
 
+// 동행 모드(설정 '동행 캐릭터' 켬 · companion.js): 상대 주인공이 무전 너머가 아니라 바로 옆에 있다 → 같은 장면 · 같은 정보를 마주 보고 하는 말로.
+//   PARTNER_SCENES 와 줄 수 · 화자 · 순서가 같다 (대사 id pr_<장면>_<s|j>_<순번> 그대로 — 세이브의 FL.prDone 도 같은 장면 이름)
+//   원문과 글자가 같은 줄만 녹음(VO)을 무전 필터 없이 튼다 · 바뀐 줄은 글로만 (녹음과 어긋난 목소리 없음)
+export const PARTNER_SCENES_IP = {
+  start: {
+    s: [['j', '서연아, 정문이 완전히 잠겼어. 이제 안에서 길을 찾는 수밖에 없어. 본관부터 가 보자.'], ['s', '응. 지훈아… 우리 절대 떨어지지 말자.'], ['j', '걱정 마. 바로 뒤에 붙어 있을게.']],
+    j: [['s', '지훈아, 정문이 잠겼어. 별관 쪽 창문도 보면서 본관으로 들어가자.'], ['j', '알았어. 서연아, 무서우면 바로 말해. 혼자 버티지 말고.'], ['s', '그 말, 그대로 돌려줄게. 민아 선배 꼭 찾자.']],
+  },
+  inside: {
+    s: [['s', '불이 하나도 안 켜져 있네… 손전등 하나로 버텨야겠어.'], ['j', '천천히 가. 발소리 줄이고. 이상한 소리 들리면 바로 말해.']],
+    j: [['j', '안이 완전히 깜깜해. 숨소리까지 울려.'], ['s', '조심해… 민아 선배 마지막 메시지에 1학년 1반 얘기가 있었어. 거기부터 보자.']],
+  },
+  cam: {
+    s: [['s', '지훈아! 민아 선배 캠코더야. 1학년 1반 책상 밑에 떨어져 있었어.'], ['j', '영상 남아 있어? …선배가 마지막으로 뭘 찍었는지 같이 보자.'], ['s', '응… 화면이 흔들려. 선배가 누군가랑 얘기하고 있어.']],
+    j: [['j', '서연아, 이거 민아 캠코더야. 책상 밑에 떨어져 있었어.'], ['s', '선배가 그걸 두고 갔을 리가 없어… 영상 같이 확인해 보자, 지훈아.'], ['j', '배터리가 아직 남아 있어. 민아 목소리가… 들려.']],
+  },
+  ch2: {
+    s: [['j', '서연아, 이 경비실 일지 봐. 1998년 10월 12일 밤 기록만 찢겨 나가 있어.'], ['s', '누가 일부러 지운 거야. 학교가 그날 밤을 숨기고 있는 거지.']],
+    j: [['s', '지훈아, 여기 봐. 경비실 일지에 그날 밤 기록만 없어. 누가 찢어 갔어.'], ['j', '십 년 동안 아무도 몰랐던 게 아니야. 다들 알고 입을 다문 거야.']],
+  },
+  ch3: PARTNER_SCENES.ch3,   // 원래부터 마주 보고 해도 되는 말 (무전 표현 없음)
+  ch4: {
+    s: [['j', '서연아, 저기 별관 창 하나가 열려 있어. 교장 서고 얘기, 거기서 확인할 수 있을 것 같아.'], ['s', '같이 가 보자. 지훈아, 넌 뒤쪽 좀 살펴 줘.']],
+    j: [['s', '지훈아, 방금 별관 2층에 불빛이 한 번 깜빡였어. 교장 서고가 그쪽이야.'], ['j', '같이 가 보자. 서연아, 내 뒤에 바짝 붙어.']],
+  },
+  ch5: PARTNER_SCENES.ch5,
+  ch6: {
+    s: [['j', '서연아, 방송실 전원 살아 있어. 네 목소리로 해. 방송부잖아.'], ['s', '…응. 떨리지만, 내가 할게. 지훈아, 옆에서 끝까지 들어 줘.']],
+    j: [['s', '지훈아, 방송실 전원 들어왔어. 원고는 내가 옆에서 불러 줄게.'], ['j', '좋아. 이번엔 아무도 이 방송 못 끊어.']],
+  },
+  mina: {
+    s: [['s', '지훈아! 민아 선배야… 숨은 쉬어. 살아 있어.'], ['j', '다행이다… 정말 다행이다. 선배 옆에 꼭 붙어 있자. 이제 셋이 같이 나가는 거야.']],
+    j: [['j', '서연아… 민아야. 의식은 없는데, 숨은 쉬어.'], ['s', '정말…? 다행이다. 지훈아, 이제 민아 선배 절대 혼자 두지 말자.']],
+  },
+  battery: {
+    s: [['s', '지훈아, 손전등이 깜빡거려… 배터리가 얼마 안 남았어.'], ['j', '교실 사물함이나 교무실 서랍 같이 뒤져 보자. 건전지 하나쯤은 있을 거야.']],
+    j: [['j', '서연아, 손전등 배터리가 거의 바닥이야.'], ['s', '사물함이랑 서랍부터 찾아봐. 어둠 속에선 절대 오래 있지 마.']],
+  },
+};
+// 동행 모드에서 무전 말투가 남는 답(인사 · 장소 · 막힘 · 소지품) → 마주 보고 하는 말 (나머지 힌트 줄은 원래 그대로 — 무전 표현 없음)
+export const IP_LINES = {
+  call: '저기, 잠깐만.',
+  busy: '(지금은 얘기 중 — 끝나면 바로 물어본다)',
+  open2: '응, 왜? 뭐 찾았어?',
+  where: '여기 {}잖아. 여기선 서두르지 말자.',
+  stuck: '우리 한참 같은 데만 맴돈 것 같아. 내가 아는 거 하나 말해 줄게.',
+  item_key: '열쇠네? 고리에 적힌 거 같이 보자. 어디 문인지 같이 생각해 보자.',
+  item_doc: '기록이면 날짜부터 보자. 다른 데서 본 거랑 맞을지도 몰라.',
+};
+// 무전 답 → 동행 모드의 답 (순수 — 테스트에서도 쓴다): 같은 key · topic · tier 를 유지하고 글만 바꾼다
+export function inPersonReply(r, room = '') {
+  if (!r) return r; const o = { ...r };
+  if (o.text === RL('radio_open_2')) o.text = IP_LINES.open2;
+  if (o.key && o.key.startsWith('p:')) o.text = IP_LINES.where.replace('{}', room || o.key.slice(2));
+  if (o.intro === RL('radio_stuck')) o.intro = IP_LINES.stuck;
+  if (o.text === RL('radio_item_key')) o.text = IP_LINES.item_key;
+  if (o.text === RL('radio_item_doc')) o.text = IP_LINES.item_doc;
+  return o;
+}
+export const partnerIPStrings = () => { const out = new Set(Object.values(IP_LINES)); for (const v of Object.values(PARTNER_SCENES_IP)) for (const p of ['s', 'j']) for (const [, t] of v[p]) out.add(t); return [...out]; };
+
 let C = null, busyUntil = 0;
 
 export function installPartnerRadio(ctx) { C = { ...ctx, t: 0 }; return C; }
 const done = () => (C.FL.prDone ||= []);   // 들은 장면 (FL 에 넣어 세이브와 함께 저장)
 export const partnerLineIds = () => Object.entries(PARTNER_SCENES).flatMap(([sc, v]) => ['s', 'j'].flatMap(p => v[p].map((_, i) => `pr_${sc}_${p}_${i}`)));
 
-export async function play(scene) {   // 점검용으로도 쓴다
-  const p = C.char() === 'jihun' ? 'j' : 's', lines = PARTNER_SCENES[scene][p]; if (!done().includes(scene)) done().push(scene);
-  busyUntil = performance.now() + 60000;
+// 동행 모드인가: 설정 '동행 캐릭터' 켬 + 동행이 실제로 나와 있음 (game.js 가 companion() 으로 알려 준다) — 꺼져 있으면 예전 무전 그대로
+export const companionMode = () => !!(C && C.companion && C.companion());
+const compNear = () => !!(C.compNear && C.compNear());
+// 대사 길이로 자막 시간 (녹음을 틀지 않는 줄)
+const textSec = t => Math.min(6, Math.max(2.4, String(t).length * .085));
+export async function play(scene, opt = {}) {   // 점검용으로도 쓴다 · opt.ip: 동행 모드 강제(점검)
+  const p = C.char() === 'jihun' ? 'j' : 's', ip = opt.ip ?? companionMode(), lines = (ip ? PARTNER_SCENES_IP : PARTNER_SCENES)[scene][p], orig = PARTNER_SCENES[scene][p]; if (!done().includes(scene)) done().push(scene);
+  busyUntil = performance.now() + 60000; const rec = lastScene = { scene, ip, lines: [] };
   for (let i = 0; i < lines.length; i++) {
     if (C.state() !== 'playing' && C.state() !== 'ui') break;
-    const [who, text] = lines[i], id = `pr_${scene}_${p}_${i}`, radio = who !== p, name = (who === 'j' ? '지훈' : '서연') + (radio ? ' 📻' : '');
+    const [who, text] = lines[i], id = `pr_${scene}_${p}_${i}`, radio = !ip && who !== p, name = (who === 'j' ? '지훈' : '서연') + (radio ? ' 📻' : '');
+    rec.lines.push({ who, text, radio });
+    if (ip) {   // 옆에서 하는 말: 무전 HUD · 잡음 없음 · 원문과 같은 줄만 녹음(무전 필터 없이)
+      const sec = text === orig[i][1] ? await C.speak(id, 'none', true) : 0, d = Math.max(sec || 0, textSec(text));
+      C.subtitle(who === 'j' ? '지훈' : '서연', text, d + .3, who === 'j' ? 'jihun' : 'seoyeon'); if (who !== p && C.compFace) C.compFace(d + .6);
+      await new Promise(r => setTimeout(r, (d + .5) * 1000)); continue;
+    }
     C.radio && C.radio(radio ? 'rx' : 'tx', who === 'j' ? '지훈' : '서연');   // 무전기 HUD: 상대 목소리는 수신 · 내 목소리는 송신 (PTT)
     const sec = await C.speak(id, radio ? 'phone' : 'none', true);
     C.subtitle(name, text, Math.max(sec, 2.4) + .3, who === 'j' ? 'jihun' : 'seoyeon');
@@ -68,6 +140,8 @@ export async function play(scene) {   // 점검용으로도 쓴다
   busyUntil = performance.now() + 4000;
 }
 
+let lastScene = null, sceneWait = 0;
+export const lastPartnerScene = () => lastScene;
 export function tickPartnerRadio(dt) {
   if (C && pumpPending()) return;
   if (!C || C.state() !== 'playing' || performance.now() < busyUntil || C.busy()) return;
@@ -80,7 +154,11 @@ export function tickPartnerRadio(dt) {
   if (P.light && P.battery < 15) want.push('battery');
   for (let k = 2; k <= ch && k <= 6; k++) want.push('ch' + k);
   const next = want.find(s => !done().includes(s));
-  if (next) { play(next).catch(() => { busyUntil = 0; }); return; }
+  if (next) {
+    // 동행 모드: 동행이 옆(같은 층 8m 안)에 올 때까지 기다렸다가 (25초 넘으면 그냥) — 멀리 있는 사람과 마주 보고 말하지 않게
+    if (companionMode() && !compNear() && (sceneWait += .5) < 25) return;
+    sceneWait = 0; play(next).catch(() => { busyUntil = 0; }); return; }
+  if (companionMode()) return;   // 동행 모드: 무전 잡담 · 확인 무전 없음 (옆에 있는 동행은 companion.js 의 혼잣말로 말한다)
   if (banterReady()) { banter().catch(() => { busyUntil = 0; }); return; }
   checkIn().catch(() => { busyUntil = 0; });
 }
@@ -114,7 +192,7 @@ export const radioPending = () => !!pend;
 function blocked() { return performance.now() < busyUntil || C.busy(); }
 function enqueue(kind, arg) {
   if (pend) return pend.p; let res; const p = new Promise(r => { res = r; }); pend = { kind, arg, res, p, until: performance.now() + 30000 };
-  try { const t = MINA_LINES.radio_busy[0]; if (C.toast) C.toast(t); else C.subtitle('📻', t, 1.6); } catch (e) { /* */ }
+  try { if (companionMode() && compNear()) { const N = names(); if (C.toast) C.toast(IP_LINES.busy, N.paN); else C.subtitle(N.paN, IP_LINES.busy, 1.6); } else { const t = MINA_LINES.radio_busy[0]; if (C.toast) C.toast(t); else C.subtitle('📻', t, 1.6); } } catch (e) { /* */ }
   return p;
 }
 function pumpPending() {
@@ -134,6 +212,7 @@ export function askPartnerItem(id, name = '') {
   return doAskItem({ id, name });
 }
 async function doAskItem({ id, name }) {
+  if (companionMode() && compNear()) return ipAskItem({ id, name });   // 동행이 옆에 있으면 직접 묻고, 떨어져 있으면(다른 층 · 멀리) 그때만 무전으로
   const N = names(), line = RL(radioItemLine(id)), m = mem(); busyUntil = performance.now() + 12000; lastRadio = nowS(); m.told['ri:' + id] = (m.told['ri:' + id] || 0) + 1;
   try {
     C.radio && C.radio('tx', N.meN); fx('beep'); const q = name ? `${RL('radio_call')} ${name}…` : RL('radio_call'); say(N.me, RL('radio_call'), false); C.subtitle(N.meN, q, 1.8, N.meCls); await wait(1700);
@@ -141,7 +220,26 @@ async function doAskItem({ id, name }) {
   } finally { C.radio && C.radio('idle'); busyUntil = performance.now() + 2500; }
   return { key: 'ri:' + id, text: line, topic: 'item' };
 }
+// 동행 모드: 같은 답(힌트 단계 · 기억 · 공용 힌트 감독 그대로)을 옆에서 — 삑 · 잡음 · 무전 HUD 없음 · 바뀐 줄은 글로만
+async function ipAskItem({ id, name }) {
+  const N = names(), line = inPersonReply({ text: RL(radioItemLine(id)) }).text, m = mem(); busyUntil = performance.now() + 12000; lastRadio = nowS(); m.told['ri:' + id] = (m.told['ri:' + id] || 0) + 1;
+  try {
+    const q = name ? `${IP_LINES.call} ${name}…` : IP_LINES.call; C.subtitle(N.meN, q, 1.6, N.meCls); await wait(1500);
+    if (C.compFace) C.compFace(4.5); say(N.pa, line, false); C.subtitle(N.paN, line, 4.2, N.paCls); await wait(4300);
+  } finally { busyUntil = performance.now() + 2500; }
+  return { key: 'ri:' + id, text: line, topic: 'item', inPerson: true };
+}
+async function ipCall() {
+  const N = names(), c = ctxNow(), r = inPersonReply(partnerReply(c, mem(), nowS(), HD), c.room); busyUntil = performance.now() + 15000; lastRadio = nowS();
+  try {
+    C.subtitle(N.meN, IP_LINES.call, 1.6, N.meCls); await wait(1500); if (C.compFace) C.compFace(9);
+    if (r.intro) { say(N.pa, r.intro, false); C.subtitle(N.paN, r.intro, 3, N.paCls); await wait(3100); }
+    say(N.pa, r.text, false); C.subtitle(N.paN, r.text, 5, N.paCls); await wait(5000);
+  } finally { busyUntil = performance.now() + 2500; }
+  return { ...r, inPerson: true };
+}
 async function doCall() {
+  if (companionMode() && compNear()) return ipCall();
   const N = names(), c = ctxNow(), r = partnerReply(c, mem(), nowS(), HD); busyUntil = performance.now() + 15000; lastRadio = nowS();
   try {
     C.radio && C.radio('tx', N.meN); fx('beep'); say(N.me, RL('radio_call'), false); C.subtitle(N.meN, RL('radio_call'), 1.8, N.meCls); await wait(1700);

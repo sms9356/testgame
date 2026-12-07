@@ -3,8 +3,8 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=481';
-import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=481';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import * as PT from './rebuild/periodTex.js?v=482';
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=482';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -177,7 +177,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       L.forEach(([x, z], i) => { const s = .85 + rnd() * .35; Q.setFromAxisAngle(Yv, rnd() * 6.28); P.set(x, 0, z); Sc.set(s, s, s); M.compose(P, Q, Sc); im.setMatrixAt(i, M); if (color) im.setColorAt(i, cc.setHSL(color[0] + rnd() * color[1], color[2], color[3] + rnd() * .08)); });
       im.computeBoundingSphere(); root.add(im); };
     // 잎 덩어리: 달빛(푸른 방향광 · 반구광)만 받으면 노랑의 파랑 성분이 없어 보랏빛 회색으로 죽는다 → 약한 주황 자체광으로 10월 은행잎 색을 지킨다
-    const fol = PT.shared('ginkgoFoliage', PT.ginkgoFoliage), mCrown = S(0xf0b020, .9, 0, { flatShading: true, emissive: 0xa86a10, emissiveIntensity: .42, map: fol, emissiveMap: fol });   // 부채꼴 잎 무더기 · 그늘 틈 (예전 민무늬 노랑 덩어리) mCrown.userData.noDetail = true; mCrown.name = 'ginkgo-crown-2008';
+    const fol = PT.shared('ginkgoFoliage', PT.ginkgoFoliage), mCrown = S(0xf0b020, .9, 0, { emissive: 0xa86a10, emissiveIntensity: .42, map: fol, emissiveMap: fol });   // 부채꼴 잎 무더기 · 그늘 틈 (예전 민무늬 노랑 덩어리) mCrown.userData.noDetail = true; mCrown.name = 'ginkgo-crown-2008';
     inst(trunkG, S(0x4a3c30, .95, 0, { map: PT.shared('barkTex', PT.barkTex) }), ginkgo, true, null, 1.2); inst(crown, mCrown, ginkgo, true, null, 1.6);
     inst(juniper, S(0x1f3a24, .9, 0, { flatShading: true, map: PT.shared('needleFoliage', PT.needleFoliage) }), jun, true, null, .8);
     // 낙엽: 은행잎 · 마른 잎 — 나무 밑에 많이, 인도 위로도 조금 날린다 (평평한 작은 판 한 벌)
@@ -190,7 +190,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       im.computeBoundingSphere(); root.add(im); }
     // 원래 캠퍼스 나무(world: 120그루 한 벌)의 수관 색 — 정문 옆 벚나무가 10월에 분홍 꽃빛(H .9~.95)이라 안개 속에서 보랏빛 회색으로 보였다
     //   → 벚나무는 붉은 단풍, 나머지는 은행 · 느티 가을빛(호박색 · 마른 올리브)으로. 개체 색만 바꾼다 (형상 · 충돌 그대로)
-    { let n = 0; const hc = { h: 0, s: 0, l: 0 }; scene.traverse(o => { if (!o.isInstancedMesh || !o.instanceColor || o.parent === root || o.count < 60 || o.count > 200 || !o.material || !o.material.flatShading) return;
+    { let n = 0; const hc = { h: 0, s: 0, l: 0 }; scene.traverse(o => { if (!o.isInstancedMesh || !o.instanceColor || o.parent === root || o.count < 60 || o.count > 200 || !o.material || !(o.material.flatShading || o.material.userData.campusCrown)) return;
         if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.y < 5.5) return;
         for (let i = 0; i < o.count; i++) { o.getColorAt(i, cc); cc.getHSL(hc);
           if (hc.h > .8) cc.setHSL(.03 + rnd() * .04, .62, .26 + rnd() * .08);                       // 벚나무 단풍

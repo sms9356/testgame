@@ -347,6 +347,172 @@ async function coverRun() {
   }
 }
 
+// 추리 보드 (E2E_ONLY=board): 단서 수집 → L 키로 열기(일시정지) → 틀린 실 · 맞는 실(탭-탭 · 끌기) → 추리 질문(틀림 · 맞음 → 보답) → 저장/복원
+async function boardRun() {
+  sec('추리 보드 — 단서 카드 · 빨간 실 · 추리 질문 · 보답 · 저장/복원');
+  const p = await newRun('jihun');
+  await p.setViewportSize({ width: 1280, height: 720 });
+  await E(p, () => { __g.P.z = -1; }); ok(await take(p, 'camcorder') === 'ok', '캠코더 획득 (제2장)');
+  const got = [];
+  for (const id of ['n3', 'n21', 'n7', 'n2', 'n8', 'n24']) { if (await take(p, 'note', id) === 'ok') got.push(id); await closeNote(p); }
+  out('   주운 문서: ' + got.join(' '));
+  // 아직 못 찾은 시간표 문서는 문서 목록에 직접 넣는다 (배치가 바뀌어도 이 구역은 보드만 검사)
+  await E(p, ids => { for (const id of ids) if (!__g.docs.some(d => d.id === id)) __g.docs.push({ id, kind: 'note', title: id }); __g.ghost.active = false; __g.state = 'playing'; }, ['n21', 'n7', 'n2', 'n8']);
+  await p.keyboard.press('KeyL'); await W(p, 1500);
+  ok(await E(p, () => __g.state === 'ui' && document.getElementById('boardOv').classList.contains('show')), 'L 키로 추리 보드 열림 · 게임 일시정지(ui)');
+  const cards = await E(p, () => [...document.querySelectorAll('#boardOv .bdCard')].map(e => e.dataset.c));
+  ok(cards.includes('cam') && cards.includes('n7') && cards.includes('l_pump') && !cards.includes('h1') && !cards.includes('core'), `찾은 것만 카드 (${cards.length}장 · 교장 수첩 · 직인 코어 없음)`);
+  ok(await E(p, () => !document.getElementById('bdDed').textContent.includes('직인 코어') && document.getElementById('bdDed').textContent.includes('그날 밤의 순서')), '추리 질문: 열린 것만 질문이 보이고 뒤 장 질문은 가려짐');
+  const click = (id) => p.locator(`#boardOv .bdCard[data-c="${id}"]`).click();
+  await click('n7'); await click('n2'); await W(p, 200);
+  ok(await E(p, () => (__g.FL.board.links || []).length === 0 && document.getElementById('bdMsg').classList.contains('soft')), '틀린 실: 저장 안 됨 · 부드러운 안내 (벌칙 없음)');
+  const inv0 = await E(p, () => ({ b: __g.inv.battery, m: __g.inv.medkit }));
+  await click('n7'); await click('l_pump'); await W(p, 200);
+  ok(await E(p, () => __g.FL.board.links.includes('l_pump|n7') && document.getElementById('bdMsg').textContent.includes('지금 할 일')), '맞는 실 (탭-탭): 저장 · 지금 목표 힌트');
+  // 끌기: 카드 → 카드
+  const bx = id => p.locator(`#boardOv .bdCard[data-c="${id}"]`).boundingBox();
+  await p.locator('#boardOv .bdCard[data-c="n8"]').scrollIntoViewIfNeeded();
+  const A = await bx('n2'), B = await bx('n8');
+  await p.mouse.move(A.x + 50, A.y + 70); await p.mouse.down(); await p.mouse.move(A.x + 90, A.y + 90, { steps: 4 }); await p.mouse.move(B.x + 50, B.y + 70, { steps: 6 }); await p.mouse.up(); await W(p, 200);
+  ok(await E(p, () => __g.FL.board.links.includes('n2|n8')), '맞는 실 (끌어서 놓기)');
+  ok(await E(p, () => document.querySelectorAll('#bdStr path.bdS').length) === 2, '빨간 실 2가닥이 SVG 로 그려짐');
+  // 추리 질문 '그날 밤의 순서': 먼저 틀리게 → 보답 없음, 다음 맞게 → 응급 밴드 +1
+  const fill = async ids => { for (let i = 0; i < ids.length; i++) { await p.locator(`#bdDed .bdSlot[data-d="night"][data-i="${i}"]`).click(); await click(ids[i]); } await p.locator('#bdDed .bdGo[data-go="night"]').click(); await W(p, 200); };
+  await fill(['n21', 'n2', 'n7', 'n8']);
+  ok(await E(p, inv0 => !(__g.FL.board.solved || []).length && __g.inv.medkit === inv0.m && document.getElementById('bdMsg').textContent.includes('2/4'), inv0), '틀린 추리: 맞은 칸 2/4 안내 · 보답 없음');
+  await fill(['n21', 'n7', 'n2', 'n8']);
+  ok(await E(p, inv0 => __g.FL.board.solved.includes('night') && __g.inv.medkit === inv0.m + 1 && document.querySelector('#bdDed .bdQ.done') != null, inv0), '맞는 추리: 해결 · 보답 응급 밴드 +1');
+  await W(p, 300); await p.screenshot({ path: (process.env.SHOT_DIR || '/tmp') + '/board_e2e.png' }).catch(() => {});
+  await p.keyboard.press('KeyL'); await W(p, 400);
+  ok(await E(p, () => __g.state === 'playing' && !document.getElementById('boardOv').classList.contains('show')), 'L 키로 닫기 → 게임 재개');
+  await saveReload(p, '추리 보드 후');
+  ok(await E(p, () => __g.FL.board && __g.FL.board.links.length === 2 && __g.FL.board.solved.includes('night')), '복원: 실 2가닥 · 해결한 추리');
+  await E(p, () => __g.openBoard()); await W(p, 800);
+  ok(await E(p, () => document.querySelectorAll('#bdStr path.bdS').length === 2 && !!document.querySelector('#bdDed .bdQ.done') && !document.querySelector('#boardOv .bdNew')), '복원 뒤 보드: 실 · 해결 표시 · 새 카드 표시 없음');
+  await E(p, () => __g.closeUI());
+  // 옛 세이브(FL.board 없음)도 빈 보드로 열린다
+  await E(p, () => { delete __g.FL.board; __g.state = 'playing'; __g.save(); });
+  await reloadP(p); await ready(p); await E(p, () => __g.continueGame()); await started(p); await E(p, () => { __g.state = 'playing'; __g.openBoard(); }); restores++; await W(p, 600);
+  ok(await E(p, () => __g.state === 'ui' && document.querySelectorAll('#bdStr path.bdS').length === 0 && document.querySelectorAll('#boardOv .bdCard').length > 0), '옛 세이브(보드 없음) 호환: 빈 실 · 카드는 그대로');
+  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
+}
+// 동행 주인공(companion.js): 긴 길(층 · 별관 · 바깥)을 플레이어가 걸을 때 동행이 벽 · 가구 속에 들어가는지 · 멀어지는지 · 보이는 순간이동 · 대화하기
+async function companionRun() {
+  sec('동행 주인공 — 충돌 · 따라가기 · 대화하기');
+  const p = await page('?debug&norender');
+  await E(p, () => { localStorage.clear(); localStorage.setItem('haegyo_char', 'jihun'); }); await reloadP(p); await ready(p);
+  await E(p, () => __g.newGame()); await started(p); await skipIntro(p); await W(p, 800);
+  await E(p, () => { __g.closeUI(); __g.state = 'playing'; __g.ghost.active = false; __g.tp(0.8, 30, 0, 0); });
+  await p.waitForFunction(() => __g.comp() && __g.comp().stats.mode === 'nav', null, { timeout: 180000 });
+  ok(await E(p, () => __g.comp().who()) === 'seoyeon', '지훈 플레이 → 동행은 서연');
+  const route = await E(p, async () => {
+    const M = await import('./npcAI.js?v=481'); const A = __g.npcAI(), G = A.grids, env = Object.assign(Object.create(null), A.env, { player: { on: false, x: 0, z: 0, f: -9 }, event() {}, door() { return false; } });
+    const n = M.createNPC({ id: 'probe', tasks: [{ f: 0, x: 0, z: 0, act: 'wait', dur: .1 }], speed: 2.8 }); n.opened = [];
+    const st = A.playerLayer(), g0 = G[st], c0 = M.nearestFree(g0, __g.P.x, __g.P.z, 3); n.f = st; n.x = g0.x0 + (c0 % g0.nx + .5) * g0.cell; n.z = g0.z0 + (((c0 / g0.nx) | 0) + .5) * g0.cell;
+    const pick = (f, fx, fz) => { const g = G[f]; let b = -1, bs = -1e9; for (let c = 0; c < g.w.length; c += 7) { if (!g.w[c]) continue; const x = g.x0 + (c % g.nx + .5) * g.cell, z = g.z0 + (((c / g.nx) | 0) + .5) * g.cell, sc = x * fx + z * fz; if (sc > bs) { bs = sc; b = c; } } return { f, x: g.x0 + (b % g.nx + .5) * g.cell, z: g.z0 + (((b / g.nx) | 0) + .5) * g.cell }; };
+    const goals = [pick(0, 1, 0), pick(1, -1, 0), pick(2, 0, -1), pick(0, -1, 0)]; if (G[A.OUT]) goals.push(pick(A.OUT, 0, 1));
+    const pts = []; const floorsSeen = new Set();
+    for (const tk of goals) { M.startTask(n, { ...tk, act: 'wait', dur: .1 }, env); for (let i = 0; i < 4000 && /walk|stair|yield/.test(n.state); i++) { M.stepNPC(n, 1 / 30, env); floorsSeen.add(n.f); if (i % 2 === 0) pts.push([n.state === 'stair' && n.hop ? n.y : A.layerY(n.f), n.x, n.z]); } }
+    return { pts, floors: floorsSeen.size };
+  });
+  ok(route.pts.length > 300 && route.floors >= 2, `긴 길: 점 ${route.pts.length}개 · 층(구역) ${route.floors}곳`);
+  // 길 위에서 플레이어 자신도 벽 판정인 자리(탐색용 길이 닫힌 문을 지나감): 발자취를 그대로 밟는 쪽은 이 자리를 위반으로 세지 않는다
+  const badSpots = await E(p, pts => { const R = __g.rbg(); return pts.filter(([y, x, z]) => R.inBuilding(x, z) && R.blocked(x, z, y, .12)).map(([y, x, z]) => [x, z]); }, route.pts);
+  out(`   (길 위 플레이어 자신도 벽 판정인 점 ${badSpots.length}개 — 그 0.4m 안의 위반은 제외)`);
+  const drive = naive => E(p, async ([pts, naive, bad]) => {
+    const atBad = (x, z) => bad.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < .4);
+    const c = __g.comp(), P = __g.P; c.naive = naive; if (!naive) { c.state.mode = 'off'; c.state.placed = false; }
+    P.floor = 0; P.x = pts[0][1]; P.z = pts[0][2]; P.sh = pts[0][0]; await new Promise(r => setTimeout(r, 2500));
+    const f0 = c.stats.frames, m0 = c.stats.ms; let viol = 0, far = 0, n = 0, seen = 0, lx = null, lz = null, i = 0;
+    await new Promise(res => { const iv = setInterval(() => { __g.state = 'playing'; i++; if (i >= pts.length) { clearInterval(iv); res(); return; }
+      const [y, x, z] = pts[i], dx = x - P.x, dz = z - P.z; if (dx * dx + dz * dz > 1e-6) P.yaw = Math.atan2(-dx, -dz); P.x = x; P.z = z; P.sh = y;
+      const s = c.state; n++; if (c.violation() && !atBad(s.x, s.z)) viol++; const d = s.f === P.floor ? Math.hypot(s.x - P.x, s.z - P.z) : 99; if (d > 12) far++;
+      if (lx != null && s.vis && Math.hypot(s.x - lx, s.z - lz) > 2.5) seen++; lx = s.x; lz = s.z; }, 66); });
+    await new Promise(r => setTimeout(r, 4000));
+    return { log: (c.stats.violLog || []).slice(-6), viol, far, n, seen, avg: (c.stats.ms - m0) / Math.max(1, c.stats.frames - f0), mode: c.stats.mode };
+  }, [route.pts, naive, badSpots]);
+  const before = await drive(true), after = await drive(false);
+  out(`   예전 방식: 벽 · 가구 속 ${before.viol}/${before.n} · 12m 넘게 떨어짐 ${before.far} · 보이는 순간이동 ${before.seen}`);
+  out(`   새 동행:   벽 · 가구 속 ${after.viol}/${after.n} · 12m 넘게 떨어짐 ${after.far} · 보이는 순간이동 ${after.seen} · 평균 ${after.avg.toFixed(3)}ms/프레임`);
+  if (after.viol) out('   위반 자리: ' + JSON.stringify(after.log));
+  ok(after.viol === 0, `새 동행은 벽 · 가구 속에 들어가지 않는다 (${after.viol})`);
+  ok(after.viol <= before.viol, `예전 방식보다 위반이 적다 (${before.viol} → ${after.viol})`);
+  ok(after.far <= after.n * .1, `따라가기 범위 유지 (12m 넘게 떨어진 표본 ${after.far}/${after.n})`);
+  ok(after.seen <= 2, `보이는 순간이동 거의 없음 (${after.seen})`);
+  ok(after.avg < .5, `프레임당 평균 ${after.avg.toFixed(3)}ms < 0.5ms`);
+  // 대화하기
+  const talk = await E(p, async () => {
+    const c = __g.comp(), P = __g.P, s = c.state; P.x = s.x; P.z = s.z + 1.4; P.yaw = 0; __g.state = 'playing'; await new Promise(r => setTimeout(r, 600));
+    const t = __g.findInteract(); if (!t || t.type !== 'comp') return { label: t && t.label };
+    __g.setTarget(t); __g.interact(); await new Promise(r => setTimeout(r, 400));
+    const box = () => document.getElementById('choice'), btns = () => [...document.querySelectorAll('#choiceBtns button')].map(b => b.textContent);
+    const res = { label: t.label, open: box().classList.contains('show'), title: document.getElementById('choiceTitle').textContent, choices: btns(), answers: {} };
+    for (const k of [0, 1, 2, 3, 4]) { document.querySelectorAll('#choiceBtns button')[k].click(); await new Promise(r => setTimeout(r, 300)); res.answers[k] = document.getElementById('choiceText').textContent; }
+    document.querySelectorAll('#choiceBtns button')[5].click(); await new Promise(r => setTimeout(r, 300)); res.closed = !box().classList.contains('show'); res.state = __g.state; return res;
+  });
+  ok(talk.label === '서연과 대화하기', `[E] 프롬프트: ${talk.label}`);
+  ok(talk.open && talk.title === '서연과 대화' && talk.choices.length === 6, `대화 창 · 선택지 ${talk.choices && talk.choices.length}개`);
+  ok(talk.answers && Object.values(talk.answers).every(a => a && a.length > 5), '선택지마다 대답이 나온다');
+  ok(/1학년 1반/.test(talk.answers[3] || '') && !/다섯|1998/.test(talk.answers[3] || ''), '민아 얘기: 1장 내용만 (스포일러 없음)');
+  ok(talk.closed && talk.state === 'playing', '대화 닫으면 게임으로 돌아온다');
+  // 동행 모드의 무전 장면: 옆에서 하는 말 (📻 · 무전 HUD 없음 · 같은 장면 이름)
+  const ipScene = await E(p, async () => { __g.state = 'playing'; __g.FL.prDone = ['start', 'inside', 'cam', 'mina', 'battery', 'ch3', 'ch4', 'ch5', 'ch6']; await __pr.play('ch2'); const L = __pr.last(); return { mode: __pr.compMode(), ip: L.ip, lines: L.lines, done: __g.FL.prDone.includes('ch2') }; });
+  ok(ipScene.mode && ipScene.ip && ipScene.lines.length === 2 && ipScene.lines.every(l => !l.radio && !/무전/.test(l.text)), `동행 켬: 무전 장면 → 옆에서 하는 말 (${ipScene.lines.map(l => l.text).join(' / ')})`);
+  ok(ipScene.done, '들은 장면 기록(FL.prDone)은 같은 이름');
+  // 민아: 격자 밖 따라가기(발자취) — 같은 긴 길에서 벽 · 가구 속 위반 (예전 방식 → 새 방식)
+  const minaDrive = naive => E(p, async ([pts, naive, bad]) => {
+    const atBad = (x, z) => bad.some(([bx, bz]) => Math.hypot(bx - x, bz - z) < .4);
+    const P = __g.P, M = __g.minaF, TR = __g.minaTR, m = __g.minaDbg.mina; __g.FL.mina = true; if (!M.on) __g.minaDbg.follow(); M.hold = false;
+    __g.npcAI().setEnabled(false); M.naive = naive; TR.on = false; TR.T.pts.length = 0; TR.T.s = 0;   // 격자 따라가기 끔 → 격자 밖 분기만
+    P.floor = 0; P.x = pts[0][1]; P.z = pts[0][2]; P.sh = pts[0][0]; TR.f = 0; TR.y = P.sh; m.position.set(P.x, P.sh, P.z + .01); await new Promise(r => setTimeout(r, 1500));
+    let viol = 0, far = 0, n = 0, seen = 0, lx = null, lz = null, lv = false, i = 0; const log = [];
+    await new Promise(res => { const iv = setInterval(() => { __g.state = 'playing'; i++; if (i >= pts.length) { clearInterval(iv); res(); return; }
+      const [y, x, z] = pts[i], dx = x - P.x, dz = z - P.z; if (dx * dx + dz * dz > 1e-6) P.yaw = Math.atan2(-dx, -dz); P.x = x; P.z = z; P.sh = y;
+      n++; if (__g.minaViol() && !atBad(m.position.x, m.position.z)) { viol++; if (log.length < 6) log.push([+m.position.x.toFixed(2), +m.position.z.toFixed(2), +m.position.y.toFixed(2)]); }
+      const d = m.visible ? Math.hypot(m.position.x - P.x, m.position.z - P.z) : 99; if (d > 12) far++;
+      if (lx != null && lv && m.visible && Math.hypot(m.position.x - lx, m.position.z - lz) > 2.5) seen++; lx = m.position.x; lz = m.position.z; lv = m.visible; }, 66); });
+    await new Promise(r => setTimeout(r, 3000));
+    return { viol, far, n, seen, log, st: { ...TR.stats } };
+  }, [route.pts, naive, badSpots]);
+  const mBefore = await minaDrive(true), mAfter = await minaDrive(false);
+  out(`   민아 예전 방식(격자 밖 분기): 벽 · 가구 속 ${mBefore.viol}/${mBefore.n} · 12m 넘게 떨어짐 ${mBefore.far} · 보이는 순간이동 ${mBefore.seen}`);
+  out(`   민아 새 방식(발자취):        벽 · 가구 속 ${mAfter.viol}/${mAfter.n} · 12m 넘게 떨어짐 ${mAfter.far} · 보이는 순간이동 ${mAfter.seen} · ${JSON.stringify(mAfter.st)}`);
+  if (mAfter.viol) out('   민아 위반 자리: ' + JSON.stringify(mAfter.log));
+  ok(mAfter.viol === 0, `민아(격자 밖)는 벽 · 가구 속에 들어가지 않는다 (${mBefore.viol} → ${mAfter.viol})`);
+  ok(mAfter.seen <= 2, `민아 보이는 순간이동 거의 없음 (${mBefore.seen} → ${mAfter.seen})`);
+  ok(mAfter.far <= mAfter.n * .15, `민아 따라오기 범위 유지 (12m 넘게 떨어진 표본 ${mAfter.far}/${mAfter.n})`);
+  // 민아와 대화하기 (격자 밖)
+  const mtalk = await E(p, async () => {
+    const P = __g.P, m = __g.minaDbg.mina; P.x = m.position.x; P.z = m.position.z + 1.4; P.yaw = 0; __g.state = 'playing'; await new Promise(r => setTimeout(r, 300));
+    const t = __g.findInteract(); if (!t || t.type !== 'minaTalk') return { label: t && t.label, type: t && t.type };
+    __g.setTarget(t); __g.interact(); await new Promise(r => setTimeout(r, 400));
+    const res = { label: t.label, title: document.getElementById('choiceTitle').textContent, n: document.querySelectorAll('#choiceBtns button').length, answers: [] };
+    for (const k of [0, 1, 2]) { document.querySelectorAll('#choiceBtns button')[k].click(); await new Promise(r => setTimeout(r, 300)); res.answers.push(document.getElementById('choiceText').textContent); }
+    document.querySelectorAll('#choiceBtns button')[3].click(); await new Promise(r => setTimeout(r, 300)); res.closed = !document.getElementById('choice').classList.contains('show'); return res;
+  });
+  ok(mtalk.label === '민아와 대화하기' && mtalk.title === '민아와 대화' && mtalk.n === 4, `민아와 대화하기 (격자 밖): ${mtalk.label} · 선택지 ${mtalk.n}`);
+  ok(mtalk.answers && mtalk.answers.every(a => a && a.length > 5) && mtalk.closed, '민아 대답 · 닫기');
+  await E(p, () => { __g.minaF.naive = false; __g.npcAI().setEnabled(true); __g.state = 'playing'; });
+  // 설정 '동행 캐릭터' 끄기: 동행 사라짐 · 무전은 예전 그대로 · 다시 켜면 나타남
+  const off = await E(p, async () => {
+    const cb = document.getElementById('setCompanion'), was = __g.compOn(); cb.checked = false; cb.dispatchEvent(new Event('change')); __g.state = 'playing';
+    await new Promise(r => setTimeout(r, 1200)); const c = __g.comp();
+    const saved = JSON.parse(localStorage.getItem('haegyo_set') || '{}').companion;
+    __g.FL.prDone = (__g.FL.prDone || []).filter(s => s !== 'cam'); await __pr.play('cam'); const L = __pr.last();
+    return { was, mode: c.stats.mode, vis: c.holder.visible, saved, compMode: __pr.compMode(), ip: L.ip, lines: L.lines, label: document.getElementById('radioBtn2').textContent };
+  });
+  ok(off.was === true, '동행 캐릭터 기본값: 켬');
+  ok(off.mode === 'off' && !off.vis && off.saved === false, `끄면 동행이 사라지고 설정에 저장 (mode ${off.mode} · 저장 ${off.saved})`);
+  ok(!off.compMode && !off.ip && off.lines.some(l => l.radio) && off.lines[0].text.startsWith('서연아, 민아 캠코더야. 1학년 1반에') && off.lines.find(l => l.radio).text === '선배가 그걸 두고 갔을 리가 없어… 영상 확인해 봐, 지훈아.', `동행 끔: 무전 장면은 예전 그대로 (${off.lines.map(l => (l.radio ? '📻 ' : '') + l.text).join(' / ')})`);
+  const on = await E(p, async () => {
+    const cb = document.getElementById('setCompanion'); cb.checked = true; cb.dispatchEvent(new Event('change')); __g.state = 'playing';
+    for (let i = 0; i < 40 && __g.comp().stats.mode === 'off'; i++) await new Promise(r => setTimeout(r, 250));
+    return { mode: __g.comp().stats.mode, compMode: __pr.compMode(), saved: JSON.parse(localStorage.getItem('haegyo_set') || '{}').companion };
+  });
+  ok(on.mode !== 'off' && on.compMode && on.saved === true, `다시 켜면 동행이 나타난다 (mode ${on.mode})`);
+  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
+}
+
 // E2E_ONLY=reach,extras … 처럼 일부만 돌릴 수 있다
 const ONLY = (process.env.E2E_ONLY || '').split(',').filter(Boolean);
 // 구역 이름은 여러 개일 수 있다: 'true' 는 TRUE 세 갈래(민아 · 구조 문자 · 명찰) 전부, 'truesos' · 'truetags' 는 하나만. 'coverup' 은 'cover' 와 같다
@@ -360,6 +526,8 @@ await run(['cover', 'coverup'], coverRun);
 await run('extras', extrasRun);
 await run('reach', reachAudit);
 await run('save', saveEdgeCases);
+await run('board', boardRun);
+await run('companion', companionRun);
 for (const S of SEC) console.log(`  ${S.f ? '✘' : '✔'} ${S.p + S.f}건 (실패 ${S.f}) — ${S.t}`);
 console.log(`\n결과: 통과 ${pass} · 실패 ${fail} · 저장/복원 ${restores}회`);
 await b.close();

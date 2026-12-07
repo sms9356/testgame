@@ -101,6 +101,9 @@ export function createFX(renderer, scene, camera) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), .5, .5, .86);   // 형광등 · 비상구 표지처럼 아주 밝은 곳만 번지게 (문턱 .86)
   const final = new ShaderPass(FinalShader);
   const output = new OutputPass();
+  // 8비트 띠 제거: 톤매핑 · sRGB 변환이 끝난 최종 값에 ±0.5/255 IGN 디더 — 안개 · 비네팅 · 어두운 하늘의 계단 줄무늬를 없앤다 (그레인을 꺼도 유지, 텍스처 샘플 없음)
+  { const fs = output.material.fragmentShader, e = fs.lastIndexOf('}');
+    output.material.fragmentShader = fs.slice(0, e) + '\tgl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.0;\n' + fs.slice(e); }
   const safe = new ShaderPass(SafeShader);
   composer.addPass(renderPass); composer.addPass(safe); composer.addPass(bloom); composer.addPass(final); composer.addPass(output);
   let mode = 'high';

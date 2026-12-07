@@ -335,6 +335,7 @@ export function installCompanion(ctx) {
     } else if (C.mode === 'nav') { C.f = 0; C.mode = 'trail'; trailRejoin(); }
     else if (C.mode === 'off' && (!ready || pf === -9)) { if (ready || trail.s > 30) { const k = trailBack(2.2); if (k >= 0) { const q = trail.pts[k]; C.f = q.f; C.x = q.x; C.z = q.z; C.y = q.y; TO.i = k; C.mode = 'trail'; } } }
     if (C.mode === 'off') { holder.visible = false; C.vis = false; stats.mode = 'off'; return; }
+    if (api.naive) { naiveTick(dt); C.mode = 'naive'; } else
     if (C.mode === 'nav') { stats.navFrames++; navTick(dt, pf); } else { stats.trailFrames++; trailTick(dt); }
     stats.mode = C.mode;
     // 보이기 · 자리
@@ -346,6 +347,15 @@ export function installCompanion(ctx) {
     torch.intensity = C.vis && P.light && P.battery > 0 ? 22 : 0;
     lookTick(dt, I); remarkTick(dt, I);
     const ms = performance.now() - t0; stats.ms += ms; if (ms > stats.msMax) stats.msMax = ms;
+  }
+  // 비교용(예전 방식 · 테스트 전용 api.naive): 플레이어 뒤 1.5m 로 곧장 · 층 상자 충돌만 (재건축 건물 벽은 모른다) · 멀어지면 그 자리로 — 예전 민아 따라가기와 같은 방식
+  function naiveTick(dt) {
+    const bx = P.x + Math.sin(P.yaw) * 1.5, bz = P.z + Math.cos(P.yaw) * 1.5, dp = Math.hypot(P.x - C.x, P.z - C.z);
+    if (C.f !== P.floor || dp > 14 || Math.abs(C.y - (P.sh || 0)) > 1.6) { C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; stats.teleports++; C.v = 0; return; }
+    C.y += ((P.sh || 0) - C.y) * Math.min(1, dt * 8); const dx = bx - C.x, dz = bz - C.z, d = Math.hypot(dx, dz), want = dp > 1.9 && d > .25 ? (dp > 5 ? 3.8 : 1.6) : 0;
+    C.v += (want - C.v) * Math.min(1, dt * 4); if (C.v < .1 || d < .05) return; const st = Math.min(d, C.v * dt), q = { x: C.x + dx / d * st, z: C.z + dz / d * st };
+    if (ctx.collide) ctx.collide((floors[C.f].col || []).filter(c => !c.off && !(c.h != null && c.h <= .34) && Math.abs(c.x1 - q.x) < 30 && Math.abs(c.z1 - q.z) < 30), q, .22);
+    C.x = q.x; C.z = q.z; C.yaw = Math.atan2(dx, dz);
   }
   // 판정 (점검 · 테스트): 지금 자리가 벽 · 가구 속인가
   function violation() {
@@ -371,7 +381,7 @@ export function installCompanion(ctx) {
     } finally { C.wait = 1.2; }
   }
   function reset() { C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; }
-  const api = { holder, stats, tick, pick, talk, near, violation, reset, trail, state: C, npc: n, mem, setEnabled(v) { enabled = !!v; if (!enabled) { holder.visible = false; C.mode = 'off'; } }, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); } };
+  const api = { naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, state: C, npc: n, mem, setEnabled(v) { enabled = !!v; if (!enabled) { holder.visible = false; C.mode = 'off'; } }, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); } };
   if (debug) window.__comp = api;
   return api;
 }

@@ -831,7 +831,7 @@ $('qTab').onclick = e => { e.stopPropagation(); openJournal(); };
 /* ----- 추리 보드 (deductionBoard.js 판정 · boardUI.js 화면) — 열려 있을 때만 일한다 (프레임 루프 없음) ----- */
 // 상태는 FL.board (옛 세이브엔 없음 → 빈 보드). 맞는 연결 · 추리는 지금 목표를 알려 주고 작은 보답(건전지 · 응급 밴드)을 준다.
 let BOARD = null;
-function boardHint() { const o = objective(), k = questKnown(); let t = o.main + (o.loc && o.loc.where ? ' · ' + o.loc.where : ''); try { t = maskSpoilers(t, k); } catch (e) {} return t; }
+function boardHint() { const o = objective(), k = questKnown(); const T = x => { try { return trI18n(x); } catch (e) { return x; } }; let t = T(o.main) + (o.loc && o.loc.where ? ' · ' + T(o.loc.where) : ''); try { t = maskSpoilers(t, k); } catch (e) {} return t; }
 function boardInit() {
   if (BOARD) return BOARD;
   try {

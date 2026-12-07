@@ -27,7 +27,7 @@ export function installBoard(g) {
   function layout(list) {
     const w = Math.max(CW + GAP * 2, cork.clientWidth - 8), cols = Math.max(1, Math.floor((w - GAP) / (CW + GAP)));
     const ox = Math.max(GAP, (w - cols * (CW + GAP) + GAP) / 2);
-    pos = {}; list.forEach((c, i) => { const h = hash(c.id); pos[c.id] = { x: ox + (i % cols) * (CW + GAP) + (h % 7), y: GAP + Math.floor(i / cols) * (CH + GAP) + ((h >> 3) % 9), r: ((h >> 5) % 9) - 4 }; });
+    pos = {}; list.forEach((c, i) => { const h = hash(c.id); pos[c.id] = { x: ox + (i % cols) * (CW + GAP) + (h % 7), y: GAP + Math.floor(i / cols) * (CH + GAP) + ((h >> 3) % 9), r: (Math.abs(h >> 5) % 7) - 3 }; });
     const rows = Math.ceil(list.length / cols);
     return { w, h: GAP * 2 + rows * (CH + GAP) + 10 };
   }

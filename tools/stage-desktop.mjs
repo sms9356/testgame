@@ -1,7 +1,7 @@
 // 데스크톱(Electron/Steam) 패키지용 게임 파일을 desktop/game/ 으로 복사한다
 // 사용: node tools/stage-desktop.mjs   (npm run desktop:stage)
-import fs from 'node:fs'; import path from 'node:path';
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'desktop', 'game');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 const TOP = fs.readdirSync(ROOT).filter(f => /\.(js|css|html)$/.test(f) && !/^start\b/.test(f)   /* bake.js 는 world.js · game.js 가 import 하는 런타임 모듈 — 빼면 패키지판이 뜨지 않는다 */);

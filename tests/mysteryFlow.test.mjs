@@ -11,7 +11,10 @@ test('missions distinguish missing senior search, independent side cases and evi
 test('restored flags derive special completion and tolerate malformed optional collections',()=>{
  const groups=buildMissionGroups({flags:{mega:{tags:{},tapes:null},sq:{book:-2}},quests:SIDEQUESTS,documents:[],objective});assert.equal(groups[2].items[1].progress,'0/6');
  const fractional=buildMissionGroups({flags:{sq:{book:1.5}},quests:SIDEQUESTS,documents:[],objective});assert.equal(fractional[1].items.find(x=>x.id==='book').progress,'1/2');
- const done=buildMissionGroups({flags:{mega:{tags:Array.from({length:12},(_,i)=>''+i),tapes:Array.from({length:6},(_,i)=>''+i)}},documents:[{id:'n23'},{id:'n24'}],objective});assert.ok(done[2].items.every(x=>x.done));
+ // 진술 대조는 문서를 읽기만 해서는 끝나지 않는다: 보드에서 모순 지적(n23|n24) + 추리 'doors' · 다섯 책임자 장부는 증거 5 + 진술 5
+ const docs5=['n23','n24','tape5','n25','q7a','ts_pe2','q3a'].map(id=>({id}));
+ const half=buildMissionGroups({flags:{mega:{tags:Array.from({length:12},(_,i)=>''+i),tapes:Array.from({length:6},(_,i)=>''+i)}},documents:docs5,objective,got:[true,true,true,true,true]});assert.deepEqual(half[2].items.filter(x=>!x.done).map(x=>x.id),['contradiction']);
+ const done=buildMissionGroups({flags:{board:{links:['n23|n24'],solved:['doors']},mega:{tags:Array.from({length:12},(_,i)=>''+i),tapes:Array.from({length:6},(_,i)=>''+i)}},documents:docs5,objective,got:[true,true,true,true,true]});assert.ok(done[2].items.every(x=>x.done));
 });
 test('identical completion wording in different mission types is retained once per type',()=>{
  const log=[];recordCompleted(log,'main','기록 확인',1);recordCompleted(log,'special','기록 확인',2);recordCompleted(log,'main','기록 확인',3);assert.equal(log.length,2);

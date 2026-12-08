@@ -25,8 +25,9 @@ import { applyPropDetail } from './propTextureDetail.js?v=482';
     for (const h of list) { h.point.applyMatrix4(this.matrixWorld); h.distance = h.point.distanceTo(raycaster.ray.origin); h.object = this; if (h.distance >= raycaster.near && h.distance <= raycaster.far) hits.push(h); }
   }; }
 import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=482';
-import { buildMissionGroups, recordCompleted, normalizeCompletedLog } from './mysteryMissions.js?v=482';
+import { buildMissionGroups, recordCompleted, normalizeCompletedLog, CULPRITS, evidenceLedger } from './mysteryMissions.js?v=482';
 import { installBoard } from './boardUI.js?v=482';
+import { boardEpilogue } from './deductionBoard.js?v=482';
 import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=482';
 import { settleStoryGhost } from './storyGhost.js?v=482';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
@@ -674,7 +675,7 @@ function objective0() {
   }
   return {ch:6,main:'학교의 모든 비밀을 규명했다 — 민아 선배와 함께 정문 밖으로 나가 세상에 진실을 폭로하라',loc:LOC.gate,subs:[['진상 규명 기록부 완성 및 민아 구출',true],['정문을 열고 세상에 학교의 비밀 폭로하기',false]]};
 }
-function missionGroups() { return buildMissionGroups({flags:FL,documents:docs,quests:SIDEQUESTS,objective:objective()}); }
+function missionGroups() { return buildMissionGroups({flags:FL,documents:docs,quests:SIDEQUESTS,objective:objective(),got}); }
 function optSteps() { return [!!FL.tag, !!power, !!FL.mina, !!FL.calm]; }   // 옛 세이브에 빠진 값(undefined)도 '아직'으로 — indexOf(false) 가 건너뛰어 목표가 엉뚱한 단계를 가리키지 않게   // 민아를 먼저 구출 → 민아가 조정실에서 송출, 주인공은 녹음실에서 대본 낭독
 function optLoc() { const s = optSteps(), i = s.indexOf(false); if (i < 0) return null;
   if (i <= 1 && !FL.b1Open) { if (!got[0]) return { ...LOC.office, where: '본관 1층 · 교무실 금고 — 지하 B1 철문 열쇠 꾸러미 (번호: 참사 당일 날짜)' }; const d = world.props.find(q => q.kind === 'b1door'); if (d) return { f: d.floor, x: d.x, z: d.z, ...(d.rbY != null ? { rbY: d.rbY } : {}), where: '지하 B1 · 쇠사슬 철문 — 금고에서 나온 열쇠로 열기' }; }
@@ -752,7 +753,7 @@ function questPrefs() { return (FL.questUI = normalizeQuestPrefs(FL.questUI)); }
 function questList() {
   const o = objective(), G = missionGroups(), L = [], ch = o.ch;
   L.push({ id: 'main', cat: 'main', sec: G[0].title, title: o.main, desc: G[0].purpose, where: o.loc && o.loc.where, loc: o.loc, steps: o.subs.map(([t, d]) => ({ t, done: !!d })), started: true, done: false });
-  G[2].items.forEach(it => { const m = /^(\d+)\/(\d+)$/.exec(it.progress || ''); L.push({ id: 'sp:' + it.id, cat: 'special', sec: G[2].title, title: it.title, desc: G[2].purpose, steps: [], progress: m ? { n: +m[1], total: +m[2] } : { n: it.done ? 1 : 0, total: 1 }, started: !!FL.opt, done: !!it.done, loc: FL.opt ? optLoc() : null }); });
+  G[2].items.forEach(it => { const m = /^(\d+)\/(\d+)$/.exec(it.progress || ''), st = it.started != null ? !!it.started || !!FL.opt : !!FL.opt; L.push({ id: 'sp:' + it.id, cat: 'special', sec: G[2].title, title: it.title, desc: G[2].purpose, where: it.where || '', steps: it.steps || [], progress: m ? { n: +m[1], total: +m[2] } : { n: it.done ? 1 : 0, total: 1 }, started: st, done: !!it.done, loc: st && it.id !== 'five' ? optLoc() : null }); });   // 모순 지적 · 다섯 책임자 장부는 단계(steps)를 함께 보인다
   SIDEQUESTS.forEach(q => { const n = Math.min(q.steps.length, sqStep(q.id)); L.push({ id: 'sq:' + q.id, cat: 'side', sec: '서브 미션 · 남겨진 부탁', title: q.title, desc: '학교의 일상과 증언을 복원한다. 진행 중인 메인 미션과 별개로 조사할 수 있다.', where: n < q.steps.length ? q.steps[n].goal : '', steps: q.steps.slice(0, n + 1).map((s, i) => ({ t: s.label || s.goal, done: i < n })), hidden: q.steps.length - Math.min(q.steps.length, n + 1), progress: { n, total: q.steps.length }, started: n > 0, done: n >= q.steps.length }); });
   G[1].items.filter(it => it.id === 'keybox' || it.id === 'b1gate').forEach(it => { const m = /^(\d+)\/(\d+)$/.exec(it.progress || ''); L.push({ id: 'sd:' + it.id, cat: 'side', sec: G[1].title, title: it.title, desc: '', steps: [], progress: m ? { n: +m[1], total: +m[2] } : { n: it.done ? 1 : 0, total: 1 }, started: ch >= 2, done: !!it.done }); });
   try { const zs = FL.fzSeen || Object.values(fzP.missions).some(Boolean); zoneMissions().forEach(([t, s], i) => L.push({ id: 'zone:' + i, cat: 'side', sec: '서브 미션 · 구역 조사', title: t, desc: '남겨진 설비와 기록을 조사할 수 있다', steps: s.map(([x, d]) => ({ t: x, done: !!d })), started: !!zs, done: s.every(([, d]) => d) })); } catch (e) { /* 구역 초기화 전 */ }
@@ -1816,10 +1817,9 @@ function interact() {
     setTimeout(() => mono(it.kind === 'key' ? 'm_evidence' : it.kind === 'battery' ? 'm_battery' : it.kind === 'medkit' ? 'm_medkit' : null), 900);
     if (it.kind === 'key') {
       got[it.idx] = true; P.keys++; sfx.key(); if (it.idx === 0 && !FL.b1Open) setTimeout(() => toast('🔑 열쇠 꾸러미', '금고 안 증거 봉투에 녹슨 열쇠 꾸러미가 함께 있다 — 꼬리표 「B1 철문 · B-07」. 지하 B1 철문(본관 중앙 계단 아래)을 열 수 있다.', 'info'), 1600); newItems.add('keypiece'); setFace(P.keys < TOTAL ? 'resolve' : 'relief', 3);
-      toast('학교 비밀 증거를 확보했습니다', `${KEY_NAMES[it.idx]} 은폐 비밀 증거 (${P.keys}/${TOTAL})`);
+      toast('학교 비밀 증거를 확보했습니다', `${KEY_NAMES[it.idx]} 은폐 비밀 증거 — ${CULPRITS[it.idx] ? CULPRITS[it.idx].who + '의 몫 ' : ''}(${P.keys}/${TOTAL})`);   // 다섯 책임자 장부(특별 미션)와 같은 이름
       talk(P.keys < TOTAL ? 'key' : 'keyLast', 3000);
       if (P.keys === 1) setTimeout(() => phoneMessage(1), 9000);
-      if (P.keys === 1) activateGhost();
       if (P.keys === 3) setTimeout(() => phoneMessage(2), 14000);
       if (P.keys === TOTAL && !FL.keyhead) setTimeout(() => { toast('학교의 5대 비밀 증거를 모두 모았습니다', '…이를 하나로 결속할 교장 직인 마스터 코어를 교장실과 별관에서 찾아내자', 'opt'); talk('headMissing', 3400); }, 3200);
       refreshHud(); save(true);
@@ -2456,6 +2456,16 @@ function playOutro(fin, endId = "normal") {
     box.classList.add('show'); next();
   });
 }
+// 엔딩 후일담에 추리 보드 결론 · 다섯 책임자 장부를 덧붙인다 (deductionBoard.boardEpilogue · mysteryMissions.evidenceLedger)
+function endBoardHTML(end) {
+  try {
+    const e = boardEpilogue(FL.board, end), L = evidenceLedger({ got, documents: docs });
+    return `<div class="endBoard" style="margin-top:14px;padding:10px 14px;border-left:3px solid var(--v3-amber,#e2b35a);background:rgba(8,10,12,.45);text-align:left;font-size:.92em;line-height:1.6">`
+      + `<b style="color:var(--v3-amber,#e2b35a);letter-spacing:.08em">${e.head}</b> <small style="color:var(--v3-dim,#9aa3a8)">${e.solved} / ${e.total}</small>`
+      + e.lines.map(t => `<div class="epi">· ${t}</div>`).join('')
+      + `<div style="color:var(--v3-dim,#9aa3a8);margin-top:4px">다섯 책임자 중 ${L.done}명의 몫이 증거와 진술로 맞물렸다.</div></div>`;
+  } catch (er) { return ''; }
+}
 async function winGame() {
   const allTags = !!(FL.mega && FL.mega.tags && FL.mega.tags.length >= megaP.storyState.totalNametags);   // 1998 실종 학생 명찰 12개(그 밤 지하로 불려 간 학생들) → TRUE END「열두 개의 이름」
   // aired: 실제로 폭로 방송을 내보냈나 — 구조 문자 · 명찰만으로 TRUE 가 되거나 민아만 구한 경우엔 방송이 없다 (예전엔 TRUE 면 늘 '방송됨'으로 적었다)
@@ -2480,7 +2490,7 @@ async function winGame() {
     try { const e = new Set(JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]')); e.add(end); e.add('final' + fin[0]); localStorage.setItem(ENDINGS_KEY, JSON.stringify([...e])); clearSlot(localStorage, SKEYS); } catch (err) { /* ignore */ }
     if (end === 'cover') {
       $('endTag').textContent = 'COVER-UP END'; $('endTag').className = end; $('endTitle').textContent = COVER_END.title[cover];
-      $('winText').innerHTML = COVER_END.text + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span><br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
+      $('winText').innerHTML = COVER_END.text + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + `<br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
       const rec = statClear(end, fin);
       $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : ''}</b><span>찾은 기록</span><b>${docs.length} / ${DOC_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
       $('win').classList.add('show'); document.exitPointerLock?.(); return;
@@ -2489,7 +2499,7 @@ async function winGame() {
     $('endTag').textContent = end === 'true' ? 'TRUE END' : 'NORMAL END'; $('endTag').className = end;
     $('endTitle').textContent = sosOnly ? '옥상의 구조 신호' : allTags ? '열두 개의 이름' : minaNoAir ? '두 사람의 증언' : end === 'true' ? '폭로 방송' : '다시 닫힌 문';
     if (allTags) setTimeout(() => toast('TRUE END — 열두 개의 이름', '열두 개의 명찰이 경찰에 넘겨졌다. 그날 밤 학교에 있었던 열두 명의 증언으로 1998년의 진실이 공식 기록이 되었다', 'opt'), 2500);
-    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
+    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
     if (end === 'normal') setTimeout(() => line('pa1', 'pa'), 9000);
     const nd = docs.length, tot = DOC_TOTAL(), rec = statClear(end, fin);
     $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : rec.best ? ` <small style="color:#8a8678">(최단 ${fmtPT(rec.best, true, true)})</small>` : ''}</b><span>찾은 기록</span><b>${nd} / ${tot}</b><span>교실의 기억</span><b>${memCount()} / ${MEM_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;

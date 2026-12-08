@@ -19,6 +19,7 @@ export const CARDS = [
   { id: 'nx_slip', kind: 'doc', icon: '📝', title: '문틈의 쪽지', sub: '“수아야 무서워 불 꺼졌어”', need: ['doc:nx_slip'] },
   { id: 'n23', kind: 'doc', icon: '📄', title: '방송부원 진술서', sub: '“문은 이미 열려 있었다”', need: ['doc:n23'] },
   { id: 'n24', kind: 'doc', icon: '📄', title: '경비 일지', sub: '23:30 밖에서 잠긴 문', need: ['doc:n24'] },
+  { id: 'q4c', kind: 'doc', icon: '📐', title: '두 개의 문', sub: '큐시트 뒷면의 펌프실 도면', need: ['doc:q4c'] },
   { id: 'nx_guard98', kind: 'doc', icon: '📻', title: '경비 무전 수첩', sub: '“기다리라는 말을 들었다”', need: ['doc:nx_guard98'] },
   { id: 'n2', kind: 'doc', icon: '📄', title: '보건 일지', sub: '23:20 정전 · 펌프 멈춤', need: ['doc:n2'] },
   { id: 'n8', kind: 'doc', icon: '📄', title: '하교 방송 원고', sub: '끝내 나가지 못한 방송', need: ['doc:n8'] },
@@ -52,7 +53,8 @@ export const LINKS = [
   { a: 'n24', b: 'p_dean', t: '경비원이 열쇠를 찾으러 갔을 때, 교무부장이 “내가 처리한다”며 가져갔다.' },
   { a: 'nx_guard98', b: 'p_guard', t: '경비원은 무전으로 몇 번이나 보고했지만 “기다리라”는 답만 들었다.' },
   { a: 'n23', b: 'n24', t: '두 진술이 어긋난다 — 아이들은 열린 문을 봤다는데, 경비 일지의 펌프실 문은 밖에서 잠겨 있었다.' },
-  { a: 'n2', b: 'n8', t: '23:20 정전 — 그래서 23:40 하교 방송은 끝내 나가지 못했다.' },
+  { a: 'q4c', b: 'l_pump', t: '펌프실 문은 두 개 — 아이들이 본 건 늘 열려 있는 수영장 쪽 점검문이었다.' },
+  { a: 'n2', b: 'n8', t:'23:20 정전 — 그래서 23:40 하교 방송은 끝내 나가지 못했다.' },
   { a: 'n8', b: 'p_haneul', t: '기념 방송 날 하교 방송은 하늘이가 자기 목소리로 읽을 예정이었다.' },
   { a: 'n21', b: 'l_bcast', t: '그날 밤 방송부는 22:00부터 방송실에서 리허설을 했다.' },
   { a: 'h4', b: 'p_principal', t: '23:34 교장은 통화로 “펌프실 열쇠는 자네가 갖고 있게”라고 했다.' },
@@ -75,19 +77,29 @@ export const linkOf = (a, b) => (a && b && a !== b ? LINK[pairKey(a, b)] || null
 export const DEDUCTIONS = [
   { id: 'night', ch: 2, q: '그날 밤의 순서 — 시각에 맞는 카드를 놓아라', slots: [
     { label: '22:00', ans: ['n21'] }, { label: '22:40', ans: ['n7', 'nx_diary98'] }, { label: '23:20', ans: ['n2', 'nx_slip'] }, { label: '23:40', ans: ['n8'] }],
-    reward: { medkit: 1 }, end: '리허설 → 펌프실 감금 → 정전 → 나가지 못한 방송. 장난은 10분짜리였지만, 불이 꺼졌다.' },
+    reward: { medkit: 1 }, end: '리허설 → 펌프실 감금 → 정전 → 나가지 못한 방송. 장난은 10분짜리였지만, 불이 꺼졌다.',
+    epi: '그날 밤은 10분짜리 장난과 한 번의 정전으로 무너졌다.' },
+  // 모순 지적: 방송부원 진술(열린 문)과 경비 일지(잠긴 문)가 어긋난다 → 둘 다 사실인 이유를 도면(q4c)으로 밝힌다
+  { id: 'doors', ch: 3, q: '“문은 열려 있었다”와 “밖에서 잠겨 있었다” — 어떻게 둘 다 사실일 수 있나?', slots: [
+    { label: '열려 있었다는 진술', ans: ['n23'] }, { label: '잠겨 있었다는 기록', ans: ['n24'] }, { label: '두 말을 잇는 단서', ans: ['q4c'] }],
+    reward: { battery: 1 }, end: '펌프실 문은 두 개였다. 아이들은 열린 점검문을 봤고, 하늘이 갇힌 철문은 끝까지 잠겨 있었다.',
+    epi: '문은 둘이었다 — 아이들의 “열려 있었다”도, 경비의 “잠겨 있었다”도 사실이었다.' },
   { id: 'key', ch: 3, q: '펌프실 열쇠는 결국 누구 손에 있었고, 그 사람은 어디로 갔나?', slots: [
     { label: '열쇠를 가진 사람', ans: ['p_dean'] }, { label: '열쇠가 간 곳', ans: ['l_office'] }],
-    reward: { battery: 1 }, end: '열쇠는 교무실로 갔다. 문을 열 수 있던 어른이 열지 않았다.' },
+    reward: { battery: 1 }, end: '열쇠는 교무실로 갔다. 문을 열 수 있던 어른이 열지 않았다.',
+    epi: '펌프실 열쇠는 교무실에 있었다 — 문을 열 수 있던 어른이 열지 않았다.' },
   { id: 'broadcast', ch: 3, q: '해마다 23:40에 들리던 “하늘의 방송”의 정체는?', slots: [
     { label: '장치', ans: ['n_timer', 'n5'] }, { label: '그것을 맞춘 사람', ans: ['p_junho'] }],
-    reward: { battery: 1 }, end: '귀신이 아니었다 — 매년 같은 밤, 같은 테이프를 튼 사람이 있었다.' },
+    reward: { battery: 1 }, end: '귀신이 아니었다 — 매년 같은 밤, 같은 테이프를 튼 사람이 있었다.',
+    epi: '23:40의 방송은 귀신이 아니라 이준호가 맞춰 둔 예약 타이머였다.' },
   { id: 'principal', ch: 4, q: '23:34, 교장은 어디에 있었나?', slots: [
     { label: '인물', ans: ['p_principal'] }, { label: '장소', ans: ['l_annex'] }],
-    reward: { battery: 1 }, end: '교장은 불 켜진 별관에 있었다. 내려가지 않았다.' },
+    reward: { battery: 1 }, end: '교장은 불 켜진 별관에 있었다. 내려가지 않았다.',
+    epi: '23:34, 교장은 불 켜진 별관에 있었고 끝내 내려가지 않았다.' },
   { id: 'core', ch: 4, q: '직인 코어는 무엇을 위한 것인가?', slots: [
     { label: '코어를 숨긴 사람', ans: ['p_principal'] }, { label: '코어와 함께 묶을 것', ans: ['ev'] }],
-    reward: { medkit: 1 }, end: '증거 다섯과 직인 코어가 모여야 진상 규명 기록부가 완성된다 — 그날 밤을 세상에 꺼낼 열쇠다.' },
+    reward: { medkit: 1 }, end: '증거 다섯과 직인 코어가 모여야 진상 규명 기록부가 완성된다 — 그날 밤을 세상에 꺼낼 열쇠다.',
+    epi: '교장의 직인 코어는 다섯 조각을 하나로 묶는 마지막 증거였다.' },
 ];
 const DED = Object.fromEntries(DEDUCTIONS.map(d => [d.id, d]));
 export const LINK_REWARD_EVERY = 4;   // 맞는 연결 4개마다 건전지 1
@@ -155,6 +167,19 @@ export function answerDeduction(state, id, picks, ctx, ch) {
 
 export function markCardsSeen(state, cards) { const s = normalizeBoard(state); s.seen = [...new Set([...s.seen, ...cards.map(c => (typeof c === 'string' ? c : c.id))])].filter(x => CARD[x]).slice(-64); return s; }
 export function newCardIds(state, ctx) { const seen = new Set(normalizeBoard(state).seen); return foundCards(ctx).filter(c => !seen.has(c.id)).map(c => c.id); }
+// 엔딩 후일담: 풀어 낸 추리 결론을 결말 화면에 남긴다 (end: 'true' | 'normal' | 'cover')
+//   · 머리말은 결말마다 다르다 (기사에 실림 / 수첩에만 남음 / 서랍에 묻힘) · 결론 문장은 DEDUCTIONS 순서대로
+//   · 하나도 풀지 않았으면 빈 보드 문장 하나
+export const EPI_HEAD = {
+  true: '기사에 실린 그날 밤의 추리',
+  normal: '아무도 읽지 않은 수첩 속 추리',
+  cover: '전화 한 통과 함께 서랍에 묻힌 추리',
+};
+export const EPI_NONE = '추리 보드는 비어 있었다. 기록은 남았지만, 그 기록들을 하나로 잇는 사람은 없었다.';
+export function boardEpilogue(state, end) {
+  const s = normalizeBoard(state), done = DEDUCTIONS.filter(d => s.solved.includes(d.id));
+  return { head: EPI_HEAD[end] || EPI_HEAD.normal, lines: done.length ? done.map(d => d.epi) : [EPI_NONE], solved: done.length, total: DEDUCTIONS.length, links: s.links.length };
+}
 export function boardSummary(state, ctx, ch) {
   const s = normalizeBoard(state), L = deductionList(s, ctx, ch);
   return { cards: foundCards(ctx).length, total: CARDS.length, links: s.links.length, linkTotal: LINKS.length, solved: s.solved.length, open: L.filter(x => x.st === 'open').length, fresh: newCardIds(s, ctx).length };

@@ -1240,6 +1240,14 @@ export const MODEL_BOUNDS = {
     0.9813,
     0.2781
   ],
+  "milk_crate": [
+    -0.18,
+    0,
+    -0.135,
+    0.18,
+    0.15,
+    0.135
+  ],
   "multi_cleaner_bottle": [
     -0.0442,
     0,
@@ -1553,6 +1561,14 @@ export const MODEL_BOUNDS = {
     0.1602,
     0.1602,
     0.0472
+  ],
+  "wall_speaker": [
+    -0.15,
+    -0.15,
+    -0.005,
+    0.15,
+    0.21,
+    0.1553
   ],
   "wheelchair_01": [
     -0.4137,

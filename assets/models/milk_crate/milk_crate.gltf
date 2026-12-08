@@ -1,0 +1,227 @@
+{
+  "asset": {
+    "generator": "glTF-Transform v4.5.1",
+    "version": "2.0"
+  },
+  "accessors": [
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 880,
+      "max": [
+        0.18000000715255737,
+        0.15000000596046448,
+        0.13500000536441803
+      ],
+      "min": [
+        -0.18000000715255737,
+        0,
+        -0.13500000536441803
+      ],
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 0
+    },
+    {
+      "type": "VEC3",
+      "componentType": 5126,
+      "count": 880,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 1
+    },
+    {
+      "type": "VEC2",
+      "componentType": 5126,
+      "count": 880,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 2
+    },
+    {
+      "type": "SCALAR",
+      "componentType": 5123,
+      "count": 1320,
+      "normalized": false,
+      "byteOffset": 0,
+      "bufferView": 3
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 1,
+      "byteOffset": 0,
+      "byteLength": 10560,
+      "target": 34962,
+      "byteStride": 12,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 0,
+          "byteLength": 4273,
+          "mode": "ATTRIBUTES",
+          "byteStride": 12,
+          "count": 880
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 10560,
+      "byteLength": 10560,
+      "target": 34962,
+      "byteStride": 12,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 4276,
+          "byteLength": 9982,
+          "mode": "ATTRIBUTES",
+          "byteStride": 12,
+          "count": 880
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 21120,
+      "byteLength": 7040,
+      "target": 34962,
+      "byteStride": 8,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 14260,
+          "byteLength": 5617,
+          "mode": "ATTRIBUTES",
+          "byteStride": 8,
+          "count": 880
+        }
+      }
+    },
+    {
+      "buffer": 1,
+      "byteOffset": 28160,
+      "byteLength": 2640,
+      "target": 34963,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "buffer": 0,
+          "byteOffset": 19880,
+          "byteLength": 1629,
+          "mode": "TRIANGLES",
+          "byteStride": 2,
+          "count": 1320
+        }
+      }
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987,
+      "wrapS": 10497,
+      "wrapT": 10497
+    }
+  ],
+  "textures": [
+    {
+      "source": 1,
+      "sampler": 0
+    },
+    {
+      "source": 0,
+      "sampler": 0
+    },
+    {
+      "source": 2,
+      "sampler": 0
+    }
+  ],
+  "images": [
+    {
+      "name": "milk_crate_nor_gl_1k",
+      "mimeType": "image/jpeg",
+      "uri": "textures/milk_crate_nor_gl_1k.jpg"
+    },
+    {
+      "name": "milk_crate_diff_1k",
+      "mimeType": "image/jpeg",
+      "uri": "textures/milk_crate_diff_1k.jpg"
+    },
+    {
+      "name": "milk_crate_arm_1k",
+      "mimeType": "image/jpeg",
+      "uri": "textures/milk_crate_arm_1k.jpg"
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "milk_crate.bin",
+      "byteLength": 21512
+    },
+    {
+      "byteLength": 30800,
+      "extensions": {
+        "EXT_meshopt_compression": {
+          "fallback": true
+        }
+      }
+    }
+  ],
+  "materials": [
+    {
+      "name": "milk_crate",
+      "doubleSided": true,
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 0
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      },
+      "normalTexture": {
+        "index": 1
+      }
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cube",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "mode": 4,
+          "material": 0,
+          "indices": 3
+        }
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "milk_crate",
+      "mesh": 0
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "scene": 0,
+  "extensionsUsed": [
+    "EXT_meshopt_compression"
+  ],
+  "extensionsRequired": [
+    "EXT_meshopt_compression"
+  ]
+}

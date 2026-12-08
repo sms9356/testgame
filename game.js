@@ -71,16 +71,14 @@ import './school37RoomsPatch.js?v=482';    // 본관 · 별관 37개 특별실 �
 import './new37UniquePatch.js?v=482';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
 import './megaExpansionPatch.js?v=482';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
 import './poolMachineryPatch.js?v=482';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
-import { setVoiceSpot } from './audio.js?v=482';
-import { initAudio, sfx, at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=482'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=482'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=482'; import { dropTransmission } from './rebuild/modelRetex.js?v=482'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=482'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=482'; import { installStreetscape } from './streetV2.js?v=482'; import { installCampusGrounds } from './campusGrounds2008.js?v=482'; import { installHudV2, tickHudV2 } from './hudV2.js?v=482'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=482';
+import { initAudio, setVoiceSpot, sfx,at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=482'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=482'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=482'; import { dropTransmission } from './rebuild/modelRetex.js?v=482'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=482'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=482'; import { installStreetscape } from './streetV2.js?v=482'; import { installCampusGrounds } from './campusGrounds2008.js?v=482'; import { installHudV2, tickHudV2 } from './hudV2.js?v=482'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=482';
 import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=482';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
 import { installRoomUI } from './roomUI.js?v=482';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
 import { furnishRooms } from './furnishV2.js?v=482';
 import { installMinaChat } from './minaChat.js?v=482';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
 import { installInteractionsPlus } from './interactionsPlus.js?v=482';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
-import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine } from './voice.js?v=482';
+import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=482';
 import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=482';
-import { isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=482';
 import { createSmart, tagName as smartTagName } from './smartObjects.js?v=482';
 import { hintDirector } from './minaDirector.js?v=482';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
 import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=482';
@@ -550,9 +548,6 @@ function ghostLeave() {
   const n = floors[G.floor].nodes[0]; if (n) { G.x = n.x; G.z = n.z; }
   if (state === 'playing') { sfx.stairs(); caption('발소리가 계단 쪽으로 멀어진다'); }
 }
-function ghostRelocate() {}   // 귀신 삭제: 아무것도 나타나지 않는다
-
-function ghostTick(dt, t) {}
 
 scene.traverse(o => {
   if (!o.isMesh) return;
@@ -1889,12 +1884,11 @@ function readNote(it) {
     if (CLUES[it.id]) addClue(it.id);
     if (['n7', 'n8', 'n12', 'n14', 'n22', 'n23', 'n24', 'nC'].includes(it.id)) unlockOptional();
     if (it.id === 'n27' && !VS.readNotes) setTimeout(() => line('teacher2'), 1800);
-    if (it.id === 'n24' && docs.some(d => d.id === 'n23') || it.id === 'n23' && docs.some(d => d.id === 'n24')) setTimeout(() => toast('⚠ 증언 불일치', '방송부원과 경비의 말이 다르다 — 휴대폰 › 사건 연표', 'opt'), 1600);
+    if (it.id === 'n24' && docs.some(d => d.id === 'n23') || it.id === 'n23' && docs.some(d => d.id === 'n24')) setTimeout(() => toast('⚠ 증언 불일치', `방송부원과 경비의 말이 다르다 — 추리 보드(${keyLabel(K().board)})에서 두 기록을 실로 이어 모순을 지적하자`, 'opt'), 1600);   // 특별 미션 '진술 대조'는 보드에서 지적해야 끝난다
     refreshHud();
   }
   showNote(it);
 }
-function activateGhost() {}   // 귀신 삭제
 function enrage() {
   if (TEST && TST.noGhost) return;
   caption('이제 정문으로 돌아가자');
@@ -3863,7 +3857,7 @@ function frameBody(now) {
     updateGateAutoLock();
     if (blackout > 0) blackout -= dt;
     if (state === 'playing') {
-      ghostTick(dt, tNow); perfMark('ghost');
+      perfMark('ghost');
       // 랜덤 이벤트
       updatePrompt(); perfMark('prompt');
       updateEvents(dt); perfMark('events');
@@ -3970,7 +3964,6 @@ async function poolFlashback() {
   try {
   storyCalm(120); $('memTint').classList.add('on'); fx.glitch(.5); sfx.drip(); setFace('fear', 3);
   caption('…타일 틈의 물때. 물이 가득하던 그날의 수영장을 떠올린다');
-  if (false) for (let k = 0; k < 40; k++) fx.emit(-46 + Math.random() * 8, floors[6].y0 - 1.3, 33 + Math.random() * 12, 0, 1.5 + Math.random(), 0, 1.6, [.6, .9, .95], .3, .03, -2);
   const e1=await line('echo1');await wait((e1+.4)*1000);if(!current())return;const e2=await line('echo2');await wait((e2+.4)*1000);if(!current())return;
   $('memTint').classList.remove('on'); addClue('pool3'); FL.mem3 = true;
   toast('기억 조각을 얻었다', '물이 가득하던 수영장 — 관람석 난간에 낡은 명찰 끈이 걸려 있다', 'opt');
@@ -4802,7 +4795,6 @@ function kpDialSync() {
 // 환영: 유령과 같은 모델이지만 해치지 않는다. 잠깐 보였다 사라진다.
 const appar = ghost.group.clone(true); appar.visible = false; scene.add(appar);
 let apparT = 0, apparWatch = null;
-function showApparition() {}   // 귀신 삭제: 환영도 나타나지 않는다
 const EV = { done: new Set(), t: 0, inRoom: null, roomT: 0, slamCD: 60, b33T: 0, b33: 0, corrT: 0 };
 const evOnce = (id, fn) => { if (EV.done.has(id)) return false; EV.done.add(id); fn(); return true; };
 function roomAt(f, x, z) {
@@ -6132,7 +6124,7 @@ function headAdvance(p) {
 // 그것이 플레이어가 있는 층(별관)으로 온다 — 방송 뒤(고요)엔 오지 않는다
 function headLure(sec) {
   if (!ghost.active || FL.calm || ghost.enraged) return;
-  if (ghost.floor !== P.floor) { ghostRelocate(); ghost.spawnGrace = 4; }
+  if (ghost.floor !== P.floor) ghost.spawnGrace = 4;
   ghost.state = 'search'; ghost.target = { x: P.x, z: P.z }; ghost.path = []; ghost.replan = 0; ghost.wait = 0; ghost.lureT = sec; ghost.hunt = null;
 }
 function headEvent(ev, p) {
@@ -6470,7 +6462,7 @@ async function useMiniSpot(p) {
     say('체육관 서쪽 「체육교사실」 사물함에서 방송부스 열쇠를 먼저 찾아도 좋고, 지금 바로 수동 동조를 시도할 수도 있다', 2400);
   }
   if (m.id === 'poolValve' && sfx.waterDrain) sfx.waterDrain();
-  const r = await mini(m.game, m.opts || {}); if (!r.ok) { if (false) {} return; }
+  const r = await mini(m.game, m.opts || {}); if (!r.ok) return;
   const first = !FL.ms[m.id]; FL.ms[m.id] = (FL.ms[m.id] || 0) + 1;
   if (m.id === 'poolValve' && !FL.poolDrained) { FL.poolDrained = true; sfx.gurgle && sfx.gurgle(9); shake = .25; setTimeout(() => caption('쿠르르릉— 배수 펌프가 돌기 시작한다. 수조의 물이 소용돌이치며 빠져나간다'), 400); setTimeout(() => { toast('수영장 배수 완료', '수조 바닥 배수구까지 내려갈 수 있다', 'info'); }, 9000); }
   if (m.cap) setTimeout(() => caption(m.cap), 500);
@@ -10032,10 +10024,10 @@ if (DEBUG) {
     tp(x, z, f = 0, yaw = 0, pitch = 0) { P.x = x; P.z = z; P.floor = f; P.yaw = yaw; P.pitch = pitch; },
     give() { world.items.filter(i => i.kind === 'key').forEach(i => { i.taken = true; i.mesh.visible = false; got[i.idx] = true; }); P.keys = TOTAL; refreshHud(); },
     showNote, get state() { return state; }, set state(v) { state = v; }, get tNow() { return tNow; }, openTest, EV, appar, applyQuality, texWarm,
-    interact, findInteract, hit, die, activateGhost, enrage, FL, MG, throwCan, throws, set playTime(v) { playTime = v; }, toggleView, get view() { return view; }, useProp, SMART, openBoard, get BOARD() { return boardInit(); }, docs, msgs, clues, objective, makeGateKey, openInv, openPhone, openMap, openCharsel, openSettings, refreshHud, save, load, inv, mina,
+    interact, findInteract, hit, die, enrage, FL, MG, throwCan, throws, set playTime(v) { playTime = v; }, toggleView, get view() { return view; }, useProp, SMART, openBoard, get BOARD() { return boardInit(); }, docs, msgs, clues, objective, makeGateKey, openInv, openPhone, openMap, openCharsel, openSettings, refreshHud, save, load, inv, mina,
     get power() { return power; }, set power(v) { power = v; }, get CHAR() { return CHAR; }, newGame, continueGame,
     ELV,elvCall,elvEnter,elvLeave,elvPress,elvTick,elvReset,setTarget(t) { target = t; }, DAY, GEN, SIDEQUESTS, sqStep, sqDoneCount, useSideQuest, HEADQUEST, useHead, COLLECT, tmpFx, roomAt, camMode, camShoot, CAM, MIC, SAN, BRK, setBreaker, schoolPower, craftingSystem, ghostCam, restroom, useSink, useFlush, placeAlarm, throwShock, useFirstAid, tryCombine, stunGhost, enterLocker, leaveLocker, startSearch, useMiniSpot, openChalk, chalkAsk, XT, winGame,
-    choose, missionGroups, ghostTick, enrage, activateGhost, textureBudget, SG, sgTestSpawn, sgSpawn, SG_ZONES, PL, CALL, SIT, ZOOM, SHOT, closeUI, TP, whereText, FLOOR_LABEL, S37,
+    choose, missionGroups, textureBudget, SG, sgTestSpawn, sgSpawn, SG_ZONES, PL, SIT, ZOOM, SHOT, closeUI, TP, whereText, FLOOR_LABEL, S37,
     get target() { return target; }, teleport, runMini, get RBG() { return RBG; }, surfaceInfo, playerStep, updatePlayer, FS, sfx,
   };
 }

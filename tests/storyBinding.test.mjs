@@ -71,6 +71,7 @@ test('game.js 연결: 결말 화면 · 퀘스트 일지 · 증거 획득 알림�
   assert.equal((win.match(/endBoardHTML\(end\)/g) || []).length, 2);   // COVER-UP · TRUE/NORMAL 모두
   assert.match(src, /buildMissionGroups\(\{[^}]*got\}\)/);
   assert.match(src, /CULPRITS\[it\.idx\]/);
+  assert.match(src, /'⚠ 증언 불일치', `[^`]*추리 보드/);   // 진술이 어긋나면 보드에서 지적하라고 안내
   // endBoardHTML 은 저장 상태만 읽어 HTML 을 만든다 (vm 으로 실행)
   const fn = src.slice(src.indexOf('function endBoardHTML(end) {'), src.indexOf('async function winGame() {'));
   const ctx = { FL: { board: { solved: ['doors'] } }, got: [true, false, false, false, false], docs: [{ id: 'tape5' }], boardEpilogue, evidenceLedger };
@@ -81,3 +82,9 @@ test('game.js 연결: 결말 화면 · 퀘스트 일지 · 증거 획득 알림�
   assert.equal(vm.runInContext('FL = null; endBoardHTML("normal")', ctx), '');   // 망가진 상태에서도 결말 화면을 막지 않는다
 });
 
+test('정리: 삭제한 귀신 빈 함수 · 죽은 분기 · 중복 import 가 다시 생기지 않는다', () => {
+  for (const n of ['ghostRelocate', 'ghostTick', 'activateGhost', 'showApparition']) assert.ok(!new RegExp(`\\b${n}\\b`).test(src), n);
+  assert.ok(!/if \(false\)/.test(src));
+  assert.equal((src.match(/from '\.\/voice\.js\?v=\d+'/g) || []).length, 1);
+  assert.equal((src.match(/from '\.\/audio\.js\?v=\d+'/g) || []).length, 1);
+});

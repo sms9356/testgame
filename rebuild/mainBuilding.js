@@ -1753,8 +1753,8 @@ export function buildMainBuilding(opt = {}) {
         cyl('rubber', dx - .1, y0 + .74, dz + .45, .07, .02); box('rubber', dx - .11, dx - .09, y0 + .76, y0 + 1.1, dz + .44, dz + .46); box('rubber', dx - .11, dx + .1, y0 + 1.08, y0 + 1.12, dz + .4, dz + .5);
         box('white', dx - .15, dx + .1, y0 + .74, y0 + .76, dz - .3, dz); }
       // 서쪽 창가: 이젤 보관 (600×1600 × 5, 접어 세움) · 미술 재료장 (1200×400×1800, 상부 유리)
-      [[z2 - .5, Math.PI / 2 - .25], [z2 - 1.0, Math.PI / 2 + .2]].forEach(([z, ry]) => mdl('h133/ART-001', x1 + .4, y0, z, ry, { s: .9 }));   // 실사 이젤 2 (예전: 납작한 판 5)
-      col.push({ x1: x1, x2: x1 + .7, z1: z2 - 1.25, z2: z2 - .1, y1: y0, y2: y0 + 1.6 });
+      [[z2 - .5, Math.PI / 2 - .25], [z2 - 1.0, Math.PI / 2 + .2]].forEach(([z, ry]) => mdl('h133/ART-001', x1 + .56, y0, z, ry, { s: .9 }));   // 실사 이젤 2 (예전: 납작한 판 5) — x1 + .4 일 때 비스듬히 돌린 다리가 서쪽 벽 속으로 10cm 박혀 있었다
+      col.push({ x1: x1, x2: x1 + .9, z1: z2 - 1.25, z2: z2 - .1, y1: y0, y2: y0 + 1.6 });
       cabinetD(x1 + .05, x1 + .45, z2 - 2.55, z2 - 1.35, y0, 1.8, 'wood', 'x+', true);
       // 창가: 낮은 오픈 선반 (4800×400×360) — 석고상 · 책 · 석고상 진열대 (1800×400×1000)
       { const sa = x1 + 1.0, sb = sa + 4.8; box('wood', sa, sb, y0, y0 + .36, z2 - .45, z2 - .05, { solid: true }); box('rubber', sa + .02, sb - .02, y0 + .04, y0 + .32, z2 - .44, z2 - .43);

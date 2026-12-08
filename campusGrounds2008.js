@@ -4,10 +4,17 @@
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 import * as PT from './rebuild/periodTex.js?v=482';
-import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=482';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=482';
+import { clutterKit } from './decorKit.js?v=482';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+// 옛 체육관(x 27.4~48.6, z 11.8~37.2) · 옛 야외농구장(z 37.6~54.2) 터: 건물 · 코트를 옮긴 뒤 인도 연석에 둘러싸인 빈 잔디만 남았다
+//   → 2008년 학교 숲 쉼터: 국화 화단 2 · 등나무 그늘막(퍼걸러) + 마주 보는 벤치 2 · 디딤돌 · 기증 표석 · 둘레 은행나무 · 향나무
+//   (메시 하나 · 정점 색 · 그림자 없음 — clutterKit, 나무는 기존 은행나무/향나무 인스턴스에 더한다)
+export const LAWN_GARDEN = { bedA: [40, 21.5], bedB: [40, 30.0], perg: [40, 41.5] };
+export const LAWN_TREES = [[34.0, 17.5], [46.5, 17.5], [34.0, 34.5], [46.5, 34.5], [34.5, 49.5], [43.5, 49.5]];
+export const LAWN_JUNIPER = [[35.6, 25.8], [44.4, 25.8]];
 let seed = 20081012; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 
 // 붉은 치장벽돌 (boxMesh UV: 1 = 4m) — 벽돌 0.2 × 0.06m · 줄눈 · 군데군데 그을음 · 이끼
@@ -161,6 +168,40 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
         col(x0 - 2.1, x0 + 2.1, z0 - 1.1, z0 + 1.1, 2.4); used.push([x0, z0, 2.6]); info.recycle = true; } }
   }
 
+  // ── 5b) 학교 숲 쉼터 (옛 체육관 · 농구장 터): 나무보다 먼저 자리를 잡는다 ──
+  { const K = clutterKit('grounds08_garden'); let parts = 0;
+    if (!K.lite) {
+      const brick = 0x8a4a38, cap = 0xa8a294, soil = 0x2e2218, wood = 0x7a5232, steel = 0x4a5056, stone = 0x8c887e, leaf = 0x2f4a26;
+      const MUMS = [0xd8a818, 0xe8e2cc, 0x8a1e28, 0x7a3a8a, 0xc86a18];   // 10월 국화: 노랑 · 흰 · 자주 · 보라 · 주황
+      // (1) 국화 화단 2: 붉은 벽돌 테두리(높이 .38) + 갓돌 + 흙 + 국화 포기
+      const bed = (cx, cz, W, D) => { if (!free(cx, cz, 1.2)) return;
+        K.box(W, .38, .2, brick, cx, 0, cz - D / 2 + .1); K.box(W, .38, .2, brick, cx, 0, cz + D / 2 - .1); K.box(.2, .38, D - .4, brick, cx - W / 2 + .1, 0, cz); K.box(.2, .38, D - .4, brick, cx + W / 2 - .1, 0, cz);
+        K.box(W + .06, .05, .26, cap, cx, .38, cz - D / 2 + .1); K.box(W + .06, .05, .26, cap, cx, .38, cz + D / 2 - .1); K.box(.26, .05, D - .46, cap, cx - W / 2 + .1, .38, cz); K.box(.26, .05, D - .46, cap, cx + W / 2 - .1, .38, cz);
+        K.box(W - .4, .3, D - .4, soil, cx, 0, cz);
+        for (let i = 0; i < Math.floor((W - .6) / .42); i++) for (let j = 0; j < Math.floor((D - .6) / .42); j++) { const x = cx - W / 2 + .5 + i * .42 + (rnd() - .5) * .1, z = cz - D / 2 + .5 + j * .42 + (rnd() - .5) * .1, c = MUMS[(i + j * 2 + (rnd() * 2 | 0)) % MUMS.length];
+          K.sph(.13, leaf, x, .38, z, 6, 4); K.sph(.1, c, x + .03, .47, z - .02, 6, 4); K.sph(.08, c, x - .06, .45, z + .05, 6, 4); }
+        col(cx - W / 2, cx + W / 2, cz - D / 2, cz + D / 2, .45); used.push([cx, cz, Math.max(W, D) / 2 + .6]); parts++; };
+      bed(LAWN_GARDEN.bedA[0], LAWN_GARDEN.bedA[1], 7.0, 2.2); bed(LAWN_GARDEN.bedB[0], LAWN_GARDEN.bedB[1], 5.0, 2.0);
+      // (2) 등나무 그늘막 5 × 3m: 각관 기둥 6 · 보 · 나무 살대 · 살대 위 마른 등나무 덩굴 · 아래 마주 보는 벤치 2 (가운데 통로 1.3m)
+      { const [cx, cz] = LAWN_GARDEN.perg, W = 5, D = 3, H = 2.5;
+        if (free(cx, cz, 2.4)) {
+          for (const dx of [-W / 2, 0, W / 2]) for (const dz of [-D / 2, D / 2]) { K.box(.12, H, .12, steel, cx + dx, 0, cz + dz); col(cx + dx - .08, cx + dx + .08, cz + dz - .08, cz + dz + .08); }
+          for (const dz of [-D / 2, D / 2]) K.box(W + .3, .14, .1, wood, cx, H, cz + dz);
+          for (let x = -W / 2; x <= W / 2 + .01; x += .42) K.box(.07, .09, D + .5, wood, cx + x, H + .14, cz);
+          for (let k = 0; k < 26; k++) K.sph(.22 + rnd() * .16, k % 3 ? leaf : 0x5a4a2a, cx + (rnd() - .5) * W, H + .3, cz + (rnd() - .5) * D, 6, 4);   // 마른 덩굴 덩어리
+          for (const s of [-1, 1]) { const bz = cz + s * .85;   // 벤치: 좌판 · 등받이(바깥쪽) · 다리
+            K.box(3.2, .05, .42, wood, cx, .42, bz); K.box(3.2, .32, .05, wood, cx, .5, bz + s * .2);
+            for (const lx of [-1.4, 0, 1.4]) K.box(.06, .42, .38, steel, cx + lx, 0, bz);
+            col(cx - 1.6, cx + 1.6, bz - .25, bz + .25, .8); }
+          // 디딤돌: 서쪽 산책로(x 30) → 그늘막 (나무가 디딤돌 위에 서지 않게 자리 잡아 둔다)
+          for (let x = 30.6; x < cx - W / 2 - .2; x += .75) { K.box(.55, .05, .45, stone, x, 0, cz + (rnd() - .5) * .12, rnd() * .3); used.push([x, cz, .4]); }
+          // 기증 표석 (화강석 · 글씨는 멀리서 안 보이니 판석만)
+          K.box(.9, .5, .3, stone, cx - W / 2 - .9, 0, cz - D / 2 - .4, .15); col(cx - W / 2 - 1.35, cx - W / 2 - .45, cz - D / 2 - .6, cz - D / 2 - .2, .5);
+          used.push([cx, cz, 3.2]); parts++; } }
+      if (parts) K.finish(root);
+    }
+    info.lawnGarden = parts; }
+
   // ── 6) 은행나무(노랗게 물든 10월) · 향나무 · 낙엽 ──
   { const trunkG = new THREE.CylinderGeometry(.13, .2, 3.2, 7).translate(0, 1.6, 0);
     const crown = mergeGeometries([new THREE.IcosahedronGeometry(1.5, 1).scale(1, 1.5, 1).translate(0, 4.6, 0), new THREE.IcosahedronGeometry(1.1, 1).translate(.5, 3.6, .3), new THREE.IcosahedronGeometry(1.0, 1).translate(-.5, 6.0, -.2)]);
@@ -169,8 +210,10 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     for (let x = -108; x <= 108; x += 7.5) cands.push([x + rnd() * 2, 68.0]);
     for (let z = 18; z <= 54; z += 6) { cands.push([-31.2, z]); cands.push([31.6, z]); }
     for (let x = -46; x <= 46; x += 8) cands.push([x + 2, 9.0]);
+    cands.push(...LAWN_TREES);   // 옛 체육관 · 농구장 터 (빈 잔디) → 학교 숲 쉼터 둘레
+
     const ginkgo = []; for (const [x, z] of cands) if (free(x, z, 1.6)) { ginkgo.push([x, z]); used.push([x, z, 1.6]); col(x - .22, x + .22, z - .22, z + .22); }
-    const jun = []; for (const [x, z] of [[-12, 68.4], [-6.5, 68.5], [-16, 67.6], [11.8, 68.3], [-38, 11.2], [38, 11.2]]) if (free(x, z, .8)) { jun.push([x, z]); used.push([x, z, .8]); col(x - .5, x + .5, z - .5, z + .5); }
+    const jun = []; for (const [x, z] of [[-12, 68.4], [-6.5, 68.5], [-16, 67.6], [11.8, 68.3], [-38, 11.2], [38, 11.2], ...LAWN_JUNIPER]) if (free(x, z, .8)) { jun.push([x, z]); used.push([x, z, .8]); col(x - .5, x + .5, z - .5, z + .5); }
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(), Yv = new THREE.Vector3(0, 1, 0), cc = new THREE.Color();
     const inst = (g, m, L, shadow, color, uvS = 0) => { if (!L.length) return; if (g.attributes.uv) g.deleteAttribute('uv'); if (uvS) g = PT.boxProjectUV(g, uvS);   // 알베도만 (노멀 맵 없음 → 달빛에 보랏빛으로 번지지 않는다)   // uv 없음 → 단색 보강(노멀 맵)이 덮지 않는다 (잎 덩어리가 하늘빛에 보랏빛으로 번졌다)
       const im = new THREE.InstancedMesh(g, m, L.length); im.castShadow = shadow; im.receiveShadow = true;

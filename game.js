@@ -658,6 +658,7 @@ function objective0() {
         return { ch: 3, main: '소지품(Tab) › 핵심 증거 탭에서 대걸레 자루와 철사를 조합하라', loc: null, subs };
       }
     }
+    if (k.i === 4 && FL.hook && !FL.poolDrained && !FL.poolValveKey) return { ch: 3, main: '수질관리실 배수 밸브에 핸들이 없다 — 수영장 탈의실 사물함에서 밸브 핸들을 찾아라', loc: { f: 6, x: -46.1, z: 25.4, where: '수영장 · 탈의실 사물함' }, subs };
     if (k.i === 4 && FL.hook && !FL.poolDrained) return { ch: 3, main: '수영장 수조에 물이 가득하다 — 수질관리실 제어반에서 배수 밸브를 동조해 물을 빼라', loc: { f: 6, x: -51.6, z: 33.3, where: '수영장 서쪽 · 수질관리실 제어반' }, subs };
     return { ch: 3, main: `다섯 교직원이 숨긴 학교의 5대 은폐 비밀 증거를 찾아내라 (${P.keys}/${TOTAL})`, loc: { ...keyLoc(k), where: `${KEY_WHERE[k.i]} — ${kh(k.i)}` }, subs };
   }
@@ -6460,9 +6461,11 @@ async function useMiniSpot(p) {
   const m = p.m; FL.ms = FL.ms || {};
   if (m.game === 'gacha') { gacha(p); return; }
   if (FL.ms[m.id] && !m.replay) { say('이미 끝냈다', 1200); return; }
-  if (m.id === 'gymBooth' && !FL.gymBoothKey) {
-    say('체육관 서쪽 「체육교사실」 사물함에서 방송부스 열쇠를 먼저 찾아도 좋고, 지금 바로 수동 동조를 시도할 수도 있다', 2400);
-  }
+  // 퀘스트 아이템의 실제 쓰임: 부스 열쇠 → 부스 문, 리허설 릴 → 콘솔에 걸 테이프, 밸브 핸들 → 제어반 밸브 축, 수질 기록표 → 목표 수압 (예전: 아이템이 있어도 없어도 똑같았다)
+  if (m.id === 'gymBooth' && !FL.gymBoothKey) { sfx.buzz && sfx.buzz(); say('방송부스 문이 잠겨 있다 — 체육관 서쪽 「체육교사실」 사물함에 부스 열쇠가 있을 것이다', 3000); return; }
+  if (m.id === 'gymBooth' && !FL.stageReel) { say('콘솔 릴 데크가 비어 있다 — 걸어 볼 리허설 릴테이프가 없다 (체육관 사물함을 뒤져 보자)', 3000); return; }
+  if (m.id === 'poolValve' && !FL.poolValveKey && !FL.poolDrained) { sfx.buzz && sfx.buzz(); say('제어반 배수 밸브 축에 핸들이 빠져 있다 — 수영장 탈의실 사물함에서 밸브 핸들을 찾아오자', 3200); return; }
+  if (m.id === 'poolValve' && FL.chlorineLog) caption('수질 점검 기록표: 「3연동 수압 50 PSI 동조」 — 세 밸브를 모두 50 근처로 맞추자');
   if (m.id === 'poolValve' && sfx.waterDrain) sfx.waterDrain();
   const r = await mini(m.game, m.opts || {}); if (!r.ok) { if (false) {} return; }
   const first = !FL.ms[m.id]; FL.ms[m.id] = (FL.ms[m.id] || 0) + 1;

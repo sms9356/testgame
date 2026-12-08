@@ -95,7 +95,7 @@ async function normalRun(char) {
   await p.keyboard.press('KeyC'); await E(p, () => { [...document.querySelectorAll('#invGrid .cell:not(.empty)')].find(c => c.innerHTML.includes('➰')).click(); }); await W(p, 300);
   ok(await E(p, () => __g.FL.hook), '조합: 갈고리 장대'); await p.keyboard.press('Tab'); await W(p, 200);
   // 수영장은 먼저 물을 빼야 한다 (수질관리실 밸브 → FL.poolDrained)
-  await E(p, () => { const s = __g.world.props.find(q => q.kind === 'mspot' && q.m && q.m.id === 'poolValve'); __g.state = 'playing'; __g.P.floor = s.floor; __g.P.x = s.x; __g.P.z = s.z + .9; __g.P.sh = s.rbY ?? __g.P.sh; __g.useProp(s); });
+  await E(p, () => { const s = __g.world.props.find(q => q.kind === 'mspot' && q.m && q.m.id === 'poolValve'); __g.FL.poolValveKey = true; __g.state = 'playing';   // 밸브 핸들(탈의실 사물함)이 있어야 제어반을 돌린다 __g.P.floor = s.floor; __g.P.x = s.x; __g.P.z = s.z + .9; __g.P.sh = s.rbY ?? __g.P.sh; __g.useProp(s); });
   await winMini(p); ok(await E(p, () => __g.FL.poolDrained), '수영장 배수 (수질관리실 밸브)');
   await use(p, 'drain'); await winMini(p); ok(await E(p, () => __g.P.keys) === 5, '수영장 조각 (낚기) — 5/5');
   await saveReload(p, '조각 5개'); ok(await E(p, () => __g.P.keys) === 5 && await E(p, () => __g.objective().ch) === 4, '복원: 조각 5 · 제4장');

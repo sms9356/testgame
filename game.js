@@ -86,6 +86,9 @@ import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=482';
 import { detectIntegrated, createDynRes } from './igpu.js?v=482';
 import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=482';   // 언어 패치 (한국어 · English · 日本語 · 中文)
 import { lineId as mindLineId } from './npcMind.js?v=482';
+// 로드 시간 분해: window.__boot = [[구역, ms]] (모듈 평가가 끝난 첫 줄부터 · 측정 도구가 읽는다, 비용 없음)
+function bootMark(k) { (window.__boot ||= []).push([k, Math.round(performance.now())]); }
+bootMark('game.js 시작 (import 평가 끝)');
 initI18n();
 // 민아 · 무전 대사 녹음(voice/mn_*.mp3): 한국어일 때 자막과 같은 줄이면 그 클립을 재생 (무전 상대는 'phone' 필터) · 없으면 자막만
 const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return; const id = mindLineId(text); if (!id) return; const k = id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id, info = lineInfo(k); if (info && !info.nofile) speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터
@@ -316,10 +319,10 @@ let IGPU = false; const IGPU_FAR = 170, BASE_FAR = 320;
 const dynRes = createDynRes({ apply: s => { if (!IGPU) return; perfNote('dynres ' + s); renderer.setPixelRatio(Math.min(devicePixelRatio, 1) * SET.scale * s); renderer.setSize(innerWidth, innerHeight); fx.resize(innerWidth, innerHeight, renderer.getPixelRatio()); } });
 const poolMax = () => IGPU ? 2 : 4;
 
-const _t0 = performance.now();
+const _t0 = performance.now(); bootMark('PBR 대기 시작');
 await Promise.race([loadPBR(), new Promise(r => setTimeout(r, 2500))]);   // 시작 지역 PBR 세트를 2.5초까지만 기다린다 — 늦게 오는 이미지도 자리표시 Texture 에 교체되어 쓰인다 (tex.js loadPBR)
-const _t1 = performance.now();
-const world = buildWorld(scene);
+const _t1 = performance.now(); bootMark('buildWorld 시작');
+const world = buildWorld(scene); bootMark('buildWorld 끝');
 let RBG = null, MOONFX = null, ELEC = null, NPCAI = null, COMP = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
 const npcVisuals = createNPCVisuals({ THREE, GLTFLoader, prepare: async obj => {
   const tex = new Set(); obj.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'].forEach(k => m[k] && tex.add(m[k]))); });
@@ -9761,7 +9764,8 @@ function declutterInteractables() {
   return n;
 }
 hintDirector.setFreq(SET.hintFreq);   // 힌트 빈도: 적게 · 보통 · 많이
-{ RBG = installRebuild({ THREE, scene, floors, world }); window.__rbg = RBG;
+bootMark('installRebuild 시작');
+{ RBG = installRebuild({ THREE, scene, floors, world }); window.__rbg = RBG; bootMark('installRebuild 끝');
  if (!params.has('nonpc')) try { NPCAI = installNPCAI({ voice: mindVoice, R: RBG, P, isPlaying: () => state === 'playing', subtitle, objective, at, igpu: () => IGPU, debug: DEBUG, elec: () => ELEC, now: () => playTime, busy: () => isSpeechBusy() || subtitleBusy() || !!MINA_F.chatting,
    board: () => SMART.infer(), tagName: smartTagName, seats: () => window.__seats, playerSeat: () => (SIT.chair && !SIT.chair.lie ? { x: P.x, z: P.z, yaw: SIT.chair.teacher ? Math.PI : 0 } : null),
    smart: { openObjects: () => SMART.openObjects(), close: id => SMART.close(id), noteItem: (a, b, c) => SMART.noteItem(a, b, c) }, view: () => { const V = MINA_VIEW; V.on = state === 'playing'; if (!V.on) return V; camera.getWorldDirection(_mvDir); const l = Math.hypot(_mvDir.x, _mvDir.z) || 1, d = Math.hypot(camera.position.x - P.x, camera.position.z - P.z) + 2.6;
@@ -9800,8 +9804,8 @@ if (RBG) setTimeout(() => { try { const n = SMART.install({ THREE, scene, world,
   // 끊김 방지: 예전엔 4초마다 무조건 전체 재배치·정착·가시성 검사를 돌렸다(떠다니는 물건의 흔들림 때문에 매번 '내려놓기'가 반복). 이제 조사 지점·물건 수가 바뀌었을 때만, 아니면 처음 2분은 20초·그 뒤 60초에 한 번
   { let sig = '', lastRun = performance.now(); const t0r = performance.now(); setInterval(() => { const s2 = world.props.length + ':' + world.items.length + ':' + (FL.b1Open ? 1 : 0); const now = performance.now(), gap = now - t0r < 120000 ? 20000 : 60000;
       if (s2 !== sig || now - lastRun > gap) { sig = s2; lastRun = now; whenIdle(rel, 30000); } }, 4000); } }   // 새 게임 · 이어하기 · 이벤트로 나중에 생기는 조사 지점도 계속 옮긴다 (이미 옮긴 것은 건너뜀)
-installPerf({ THREE, renderer, scene, camera, floors, world });
-const _t3 = performance.now();
+bootMark('rebuild 이후 설치 끝'); installPerf({ THREE, renderer, scene, camera, floors, world });
+const _t3 = performance.now(); bootMark('로딩 화면 닫음');
 window.__loadTimes = { textures: Math.round(_t1 - _t0), build: Math.round(_t2 - _t1), warmup: Math.round(_t3 - _t2) };
 $('loading').classList.remove('show');
 setTimeout(() => {

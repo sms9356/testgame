@@ -727,6 +727,7 @@ function fallBack(n) {   // 받지 못한 세트: 절차 생성 이미지로 채
 }
 async function runPool(jobs, n) { let i = 0; await Promise.all(Array.from({ length: Math.min(n, jobs.length) }, async () => { while (i < jobs.length) await jobs[i++](); })); }
 let _loading = null;
+export const D2_SAME = new Set(['varnish', 'locker', 'door']);   // assets/tex/d2_tex_<n>_* 가 <n>_* 와 같은 바이트 (tools 로 확인)
 export function loadPBR() {
   if (_loading) return _loading;
   const IL = new THREE.ImageLoader(), t0 = performance.now(), byFile = (globalThis.__texByFile ||= new Map());
@@ -736,7 +737,8 @@ export function loadPBR() {
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; if (m === 'map') t.colorSpace = THREE.SRGBColorSpace;   // 비스듬한 바닥도 선명하게 (GPU 최대값으로 자동 제한)
     t.userData.pbrState = 'placeholder'; t.userData.pbrFile = (bk || orig).split('/').pop(); t.needsUpdate = true; pbrStats.placeholder++;
     (_pbr[n] ||= {})[PBR_KEY[m]] = t;
-    byFile.set(t.userData.pbrFile, t);   // 같은 파일을 다른 모듈(본관 재건축)이 또 내려받지 않게 공유 — 자리표시 상태로 넘겨도 같은 객체라 교체를 따라간다
+    if (bk && D2_SAME.has(n)) byFile.set(orig.split('/').pop(), t);   // 트래픽: d2_ 판이 원본과 바이트까지 같은 세트 → 원본 이름으로 찾는 모듈(본관 재건축)도 이 텍스처를 쓴다 (0.5MB 중복 다운로드 · GPU 사본 제거)
+    byFile.set(t.userData.pbrFile, t);   //같은 파일을 다른 모듈(본관 재건축)이 또 내려받지 않게 공유 — 자리표시 상태로 넘겨도 같은 객체라 교체를 따라간다
     return async (waitSwap = true) => {
       let img = bk ? await IL.loadAsync(bk).catch(() => null) : null, ud = null;
       if (!img) {

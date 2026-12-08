@@ -37,7 +37,8 @@ export function initAudio() {
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   // 잔향 (효과음·음성에서 보냄)
-  rev = ac.createConvolver(); rev.buffer = makeIR(2.6, 3.2);
+  // 렉 개선: 잔향 IR(2.6초 × 2채널) 합성은 새 게임 시작 프레임을 1초 넘게 막았다 → 한가할 때 채운다 (그 전엔 잔향만 없음)
+  rev = ac.createConvolver(); { const r0 = rev, fill = () => { try { if (!r0.buffer) r0.buffer = makeIR(2.6, 3.2); } catch (e) { /* ignore */ } }; (window.requestIdleCallback || (f => setTimeout(f, 1500)))(fill, { timeout: 4000 }); }
   revSend = ac.createGain(); revSend.gain.value = .25;
   // 공간별 잔향: 두 슬롯(컨볼버) 사이 교차 페이드 — 플레이어가 있는 곳(복도·교실·화장실·계단·바깥)에 맞춘 합성 IR
   revSlots = [rev].map(c => { const g = ac.createGain(); g.gain.value = 1; revSend.connect(g); g.connect(c); c.connect(bus.sfx); return { c, g, key: 'default' }; });

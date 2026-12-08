@@ -9625,7 +9625,7 @@ function invSpot(b, r, y) {   // 방 벽에서 가구 · 칠판 · 창문에 가
   for (const t of [.5, .4, .6, .3, .7, .2, .8, .14, .86]) for (const wf of walls) {
     const [lx, lz, lnx, lnz] = wf(t), [x, z] = W(lx, lz), [ix, iz] = W(lx + lnx, lz + lnz), nx = ix - x, nz = iz - z, tx = -nz, tz = nx;   // 세계 좌표 법선 · 접선
     const cx1 = Math.min(lx + lnx * .14, lx + lnx * .5) - Math.abs(lnz) * .85, cx2 = Math.max(lx + lnx * .14, lx + lnx * .5) + Math.abs(lnz) * .85, cz1 = Math.min(lz + lnz * .14, lz + lnz * .5) - Math.abs(lnx) * .85, cz2 = Math.max(lz + lnz * .14, lz + lnz * .5) + Math.abs(lnx) * .85;
-    if ((b.col || []).some(c => c.x2 > cx1 && c.x1 < cx2 && c.z2 > cz1 && c.z1 < cz2 && (c.y1 == null || (c.y1 < y + 2.1 && c.y2 > y + .9)))) continue;   // 가구 · 기둥 충돌 상자와 겹치면 안 된다
+    if (!invSpot.noCol && (b.col || []).some(c => c.x2 > cx1 && c.x1 < cx2 && c.z2 > cz1 && c.z1 < cz2 && (c.y1 == null || (c.y1 < y + 2.1 && c.y2 > y + .9)))) continue;   // 가구 · 기둥 충돌 상자와 겹치면 안 된다
     let ok = true, wallD = null, dMin = 9, dMax = 0; const hitObjs = new Set();
     for (const s of [-.85, -.4, 0, .4, .85]) for (const h of [1.05, 1.55, 2.05]) { if (!ok) break;
       o.set(x + nx * 1.4 + tx * s, y + h, z + nz * 1.4 + tz * s); d.set(-nx, 0, -nz); rc.set(o, d); rc.far = 1.6;
@@ -9644,6 +9644,8 @@ async function installInvestigationBoards() {
     if (!sp) { invSpot.tol = .045; for (const r of b.props.filter(p => p.kind === 'room' && p.floor === B.f && [].concat(B.room).includes(p.label)).sort((a, c) => [].concat(B.room).indexOf(a.label) - [].concat(B.room).indexOf(c.label))) { sp = invSpot(b, r, y); if (sp) break; } invSpot.tol = 0; }
     if (!sp) { invSpot.tol = .045; invSpot.over = true; for (const r of rooms()) { sp = invSpot(b, r, y); if (sp) break; } invSpot.tol = 0; invSpot.over = false;   // 방 꾸미기 게시물(보건실 손 씻기 · 시력표 등)이 빈 벽을 다 차지했다 → 이야기 단서 게시판이 먼저: 겹치는 게시물을 걷어 낸다
       if (sp) { const hw = .8, ax = Math.abs(sp.nz) > .5, cx = sp.x, cz = sp.z, y1 = y + 1.55 - .55, y2 = y + 1.55 + .55; b.root.traverse(o => { if (!o.isMesh || !/^rp_/.test(o.name || '')) return; const bb = new THREE.Box3().setFromObject(o); if (bb.max.y > y1 && bb.min.y < y2 && (ax ? bb.max.x > cx - hw && bb.min.x < cx + hw && Math.abs((bb.min.z + bb.max.z) / 2 - cz) < .2 : bb.max.z > cz - hw && bb.min.z < cz + hw && Math.abs((bb.min.x + bb.max.x) / 2 - cx) < .2)) { o.visible = false; if (RBG.wallDeco) RBG.wallDeco = RBG.wallDeco.filter(d => !d.id.endsWith(':' + o.name)); } }); } }
+    // 마지막: 바닥 가구(침대 · 낮은 장) 충돌 상자는 보지 않는다 — 벽까지의 광선 검사(1.05~2.05m)가 높은 가구 · 창문은 그대로 걸러 낸다 (보건실: 침대 · 약장이 벽을 다 막아 보건일지가 안 걸렸다)
+    if (!sp) { invSpot.tol = .045; invSpot.over = true; invSpot.noCol = true; for (const r of rooms()) { sp = invSpot(b, r, y); if (sp) break; } invSpot.tol = 0; invSpot.over = false; invSpot.noCol = false; }
     if (!sp) { console.warn('[조사 게시물] 빈 벽 없음', B.id); continue; }
     const { x, z, ry, nx, nz } = sp;
     const grp = new THREE.Group(); grp.name = 'INV_BOARD_' + B.id;

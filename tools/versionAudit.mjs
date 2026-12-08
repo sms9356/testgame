@@ -7,8 +7,8 @@
 //  4) 에셋(그림 · 모델 · 소리)의 ?v= 는 게임 버전이 아니라 파일 내용 해시(sha256 앞 10자리)다 — 버전을 올릴 때마다 바뀌지 않은
 //     큰 파일까지 새 주소가 되어 브라우저 캐시를 버리고 다시 받던 것을 막는다(docs/TRAFFIC_2008.md). 파일을 찾을 수 없는 주소
 //     (템플릿 문자열 등)는 건드리지 않는다.
-import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto';
-export const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // fileURLToPath: Windows 에서도 C:\ 경로가 맞게
 export function readVersion() { return Number(fs.readFileSync(path.join(ROOT, 'version.js'), 'utf8').match(/export const VERSION = (\d+);/)[1]); }
 export function gameFiles() {
   const top = fs.readdirSync(ROOT).filter(f => /\.(js|html|css)$/.test(f) && f !== 'version.js');

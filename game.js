@@ -156,9 +156,9 @@ const NOTE_CAST = {
   n29:           { spk: 'haneul', audioId: 'tape4', stage: '(리허설 시간과 담력 체험 장소가 적힌 하늘이의 첫 번째 메모)' },
   q2a:           { spk: 'friend', audioId: 'echo1', stage: '(기념 방송 끝곡 학교종을 약속한 교환일기 마지막 장)' },
   q2b:           { spk: 'mother', audioId: 'ghThanks', stage: '(폭로 방송을 들은 하늘이 어머니의 전화)' },
-  q6a:           { spk: 'mina', audioId: 'tape2', stage: '(📱 언니 서다은을 위해 서린고에 들어온 민아 선배의 임시저장 글)' },
+  q6a:           { spk: 'mina', audioId: 'tape2', stage: '(📱 언니 박다은을 위해 서린고에 들어온 민아 선배의 임시저장 글)' },
   q6b:           { spk: 'mina', audioId: 'cam1', stage: '(방송실 앞 하늘·수아·다은과 어린 민아의 사진)' },
-  q6c:           { spk: 'mina', audioId: 'mw_s', stage: '(📱 민아 선배가 언니 서다은에게 남긴 마지막 음성 녹음)' },
+  q6c:           { spk: 'mina', audioId: 'mw_s', stage: '(📱 민아 선배가 언니 박다은에게 남긴 마지막 음성 녹음)' },
 };
 // 문서별 전용 증언 녹음(nv_*) — 예전엔 60여 개 문서가 녹음 12개를 돌려 써서 같은 목소리·대사가 계속 겹쳤다
 const NV_SPK = {"n_guard_diary": "guard", "n24": "guard", "n2": "nurse", "q3a": "nurse", "n27": "homeroom", "q5a": "homeroom", "q5b": "homeroom", "n_principal_tape": "principal", "h1": "principal", "h3": "electrician", "h4": "principal", "h5": "principal", "n21": "principal", "n3": "headTeacher", "n22": "headTeacher", "n_bunker_audit": "headTeacher", "n5": "scienceTeacher", "n17": "scienceTeacher", "q7a": "scienceTeacher", "n9": "peTeacher", "n10": "peTeacher", "n20": "peTeacher", "n4": "librarian", "n25": "librarian", "n26": "librarian", "q4b": "junho", "q8a": "haneul", "q8b": "narrator", "n8": "haneul", "n1": "friend", "n18": "haneul", "q2b": "narrator", "q1b": "narrator", "q5c": "narrator", "n28": "friend", "q2a": "friend2", "n23": "friend2", "n7": "friend2", "n14": "junho", "n29": "haneul", "n_dorm2f_diary": "dormMother", "q4a": "junho", "q4c": "reporter", "n6": "mina", "n15": "mina", "q6a": "mina", "q6b": "friend2", "q6c": "mina", "n16": "narrator", "h2": "narrator", "q3b": "narrator", "n11": "guard", "q7b": "narrator", "n12": "narrator", "q1a": "homeroom", "n13": "snackLady", "n19": "librarian"};
@@ -668,7 +668,7 @@ function objective0() {
     const i=optSteps().indexOf(false), steps=['지하 펌프실에서 윤하늘의 명찰로 진실 확인','지하 전기실 예비 퓨즈와 차단기로 본관 전력 복구','방송실 장비실에서 민아 선배 구출','민아 선배는 조정실, 나는 녹음실 — 1998년 하교 방송 및 은폐 진실 송출'];
     const fuse=world.items.find(it=>it.kind==='fuse');
     const loc=i===1&&!FL.fuse&&fuse?{f:fuse.floor,x:fuse.pos.x,z:fuse.pos.z,where:'예비 퓨즈 — 지하 창고'}:optLoc();
-    return {ch:6,main:'4층 방송실에서 학교가 숨긴 1998년 10월 12일의 진실을 폭로 방송으로 송출하고 민아 선배를 구출하라',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),['정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다',true]]};
+    return {ch:6,main:'4층 방송실에서 학교가 숨긴 1998년 10월 12일의 진실을 폭로 방송으로 송출하고 민아 선배를 구출하라',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),[compText('정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다', compOn()),true]]};
   }
   return {ch:6,main:'학교의 모든 비밀을 규명했다 — 민아 선배와 함께 정문 밖으로 나가 세상에 진실을 폭로하라',loc:LOC.gate,subs:[['진상 규명 기록부 완성 및 민아 구출',true],['정문을 열고 세상에 학교의 비밀 폭로하기',false]]};
 }
@@ -1504,7 +1504,7 @@ function noteVoiceFor(id) {
   const isJ = CHAR === 'jihun';
   const pWho = isJ ? '🎙 박지훈 (서현고 2학년)' : '🎙 김서연 (방송부 2학년)';
   const pLine = k => ({ id: 'l_' + k + '_' + (isJ ? 'j' : 's'), fx: 'none', who: pWho });
-  const NV_WHO = { guard: '🔦 당직 경비원 · 박종철 아저씨', nurse: '📼 보건교사 · 임소연 선생님', homeroom: '📼 3-2 담임 · 정은수 선생님', principal: '📼 제9대 교장 · 한석규', headTeacher: '📼 교무부장 · 권오현', scienceTeacher: '📼 과학부장 · 최동혁 선생님', peTeacher: '📼 체육부장 · 강태식 선생님', librarian: '📼 도서실 사서 · 송지혜 선생님', junho: '📼 전 방송부 3학년 · 이준호', haneul: '🕯 윤하늘 (1998년 3-2 방송부)', friend: '📼 단짝 친구 · 이수아', friend2: '📼 단짝 친구 · 서다은', mina: '📱 선배 박민아 (방송부 3학년)', reporter: '📰 서린일보 · 한진우 기자', dormMother: '📼 청운학사 사감 · 문정희', electrician: '📼 전기 기사 · 배만수', snackLady: '📼 매점 아주머니', narrator: '📖 내레이션' };
+  const NV_WHO = { guard: '🔦 당직 경비원 · 박종철 아저씨', nurse: '📼 보건교사 · 임소연 선생님', homeroom: '📼 3-2 담임 · 정은수 선생님', principal: '📼 제9대 교장 · 한석규', headTeacher: '📼 교무부장 · 권오현', scienceTeacher: '📼 과학부장 · 최동혁 선생님', peTeacher: '📼 체육부장 · 강태식 선생님', librarian: '📼 도서실 사서 · 송지혜 선생님', junho: '📼 전 방송부 3학년 · 이준호', haneul: '🕯 윤하늘 (1998년 3-2 방송부)', friend: '📼 단짝 친구 · 이수아', friend2: '📼 단짝 친구 · 박다은', mina: '📱 선배 박민아 (방송부 3학년)', reporter: '📰 서린일보 · 한진우 기자', dormMother: '📼 청운학사 사감 · 문정희', electrician: '📼 전기 기사 · 배만수', snackLady: '📼 매점 아주머니', narrator: '📖 내레이션' };
   if (id === 'nC') return { id: 'nv_nC_' + (isJ ? 'j' : 's'), fx: 'none', who: pWho };
   if (UNVOICED_NOTES.has(id)) return { id: 'note_' + id, fx: 'none', who: '📄 문서' };
   if (id === 'n_seomun_ilbo') return { id: 'news_rep', fx: 'radio', who: NV_WHO.reporter };
@@ -1549,16 +1549,16 @@ function noteVoiceFor(id) {
     q2b:              { id: 'tape4',     fx: 'radio', who: '🕯 윤하늘 · 수아 · 다은 (하교 방송)' },
     q1b:              { id: 'ghThanks',  fx: 'none',  who: '📞 윤하늘 어머니' },
     q5c:              { id: 'ghThanks',  fx: 'none',  who: '📞 윤하늘 어머니' },
-    // 단짝 친구 이수아 & 방송부 후배 서다은 육성 (다정한 우정과 울먹이는 참회)
+    // 단짝 친구 이수아 & 방송부 후배 박다은 육성 (다정한 우정과 울먹이는 참회)
     n28:              { id: 'echo1',     fx: 'none',  who: '📼 단짝 친구 · 이수아' },
-    q2a:              { id: 'echo2',     fx: 'none',  who: '📼 단짝 친구 · 서다은' },
-    n23:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 서다은' },
-    n7:               { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 서다은' },
-    n14:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 서다은' },
-    n29:              { id: 'echo2',     fx: 'none',  who: '📼 방송부 2학년 · 서다은' },
-    n_dorm2f_diary:   { id: 'mtape_4',   fx: 'none',  who: '📼 청운학사 사생 · 서다은' },
-    q4a:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 서다은' },
-    q4c:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 서다은' },
+    q2a:              { id: 'echo2',     fx: 'none',  who: '📼 단짝 친구 · 박다은' },
+    n23:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 박다은' },
+    n7:               { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 박다은' },
+    n14:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 박다은' },
+    n29:              { id: 'echo2',     fx: 'none',  who: '📼 방송부 2학년 · 박다은' },
+    n_dorm2f_diary:   { id: 'mtape_4',   fx: 'none',  who: '📼 청운학사 사생 · 박다은' },
+    q4a:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 박다은' },
+    q4c:              { id: 'mtape_4',   fx: 'none',  who: '📼 방송부 2학년 · 박다은' },
     // 선배 박민아 육성 (다급한 추격과 떨리는 숨소리)
     n6:               { id: 'phone1',    fx: 'phone', who: '📱 선배 박민아 (방송부 3학년)' },
     n15:              { id: 'phone2',    fx: 'phone', who: '📱 선배 박민아 (방송부 3학년)' },
@@ -2478,7 +2478,7 @@ async function winGame() {
   let fin = pk === 'A' ? (nd >= 14 ? (sqDoneCount() === SIDEQUESTS.length ? 'Aplus' : 'A') : 'A0') : pk === 'B' ? (FL.mina ? 'B' : 'B0') : 'C', cover = null;
   if (pk === 'C') {   // 은폐 엔딩: 교장실의 전화 → 혼자 묻을지, 거래할지
     sfx.phone(); await wait(900);
-    const k = await choose(COVER_END.ask.title, COVER_END.ask.text, COVER_END.ask.opts);
+    const k = await choose(COVER_END.ask.title, COVER_END.ask.text, COVER_END.ask.opts.map(o => ({ ...o, sub: compText(o.sub, compOn()) })));
     cover = COVER_END.ask.opts[k].id; if (cover === 'deal') fin = 'C2';
   }
   if (cover) end = 'cover';
@@ -2489,16 +2489,16 @@ async function winGame() {
     try { const e = new Set(JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]')); e.add(end); e.add('final' + fin[0]); localStorage.setItem(ENDINGS_KEY, JSON.stringify([...e])); clearSlot(localStorage, SKEYS); } catch (err) { /* ignore */ }
     if (end === 'cover') {
       $('endTag').textContent = 'COVER-UP END'; $('endTag').className = end; $('endTitle').textContent = COVER_END.title[cover];
-      $('winText').innerHTML = COVER_END.text + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + `<br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
+      $('winText').innerHTML = compText(COVER_END.text, compOn()) + (FL.mina ? ' <span>' + COVER_END.mina + '</span>' : '') + (aired ? `<br><br><span class="epi">${COVER_END.aired}</span>` : '') + `<br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + `<br><br><small style="color:#8a8678">…진실을 밝히는 다른 결말도 있다.</small>`;
       const rec = statClear(end, fin);
       $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : ''}</b><span>찾은 기록</span><b>${docs.length} / ${DOC_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
       $('win').classList.add('show'); document.exitPointerLock?.(); return;
     }
     const vo = end === 'true' && !sosOnly && !tagsOnly && !minaNoAir ? 'endTrue' : 'endNormal';
     $('endTag').textContent = end === 'true' ? 'TRUE END' : 'NORMAL END'; $('endTag').className = end;
-    $('endTitle').textContent = sosOnly ? '옥상의 구조 신호' : allTags ? '열두 개의 이름' : minaNoAir ? '두 사람의 증언' : end === 'true' ? '폭로 방송' : '다시 닫힌 문';
+    $('endTitle').textContent = sosOnly ? '옥상의 구조 신호' : allTags ? '열두 개의 이름' : minaNoAir ? compText('두 사람의 증언', compOn()) : end === 'true' ? '폭로 방송' : '다시 닫힌 문';
     if (allTags) setTimeout(() => toast('TRUE END — 열두 개의 이름', '열두 개의 명찰이 경찰에 넘겨졌다. 그날 밤 학교에 있었던 열두 명의 증언으로 1998년의 진실이 공식 기록이 되었다', 'opt'), 2500);
-    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
+    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : compText(minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text, compOn())) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
     if (end === 'normal') setTimeout(() => line('pa1', 'pa'), 9000);
     const nd = docs.length, tot = DOC_TOTAL(), rec = statClear(end, fin);
     $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : rec.best ? ` <small style="color:#8a8678">(최단 ${fmtPT(rec.best, true, true)})</small>` : ''}</b><span>찾은 기록</span><b>${nd} / ${tot}</b><span>교실의 기억</span><b>${memCount()} / ${MEM_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
@@ -7990,7 +7990,7 @@ function installGuardWall0() {
     q.fillStyle = '#a01818'; q.font = 'bold 11px sans-serif'; q.fillText('※ 22:30 본관 시건 확인 후 서명', 12, 250);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.21, .28), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); m.rotation.set(0, Math.PI / 2, .03); m.position.set(wx + .012, 2.22, zK); m.userData.gw = true; g.add(m);
     [-.08, .08].forEach(dz => bx(mk(0xc02020, .5), wx + .016, 2.34, zK + dz, .008, .012, .012)); }
-  world.props.push({ kind: 'look', floor: 0, x: vx + .6, z: zV, y: 1.3, r: 1.0, label: '방문객 출입 대장 넘겨 보기', n: 0, fn: p => { sfx.paper(); return p.n++ % 2 ? '1998.10.12 — 22:20 “교무부장 권○○ · 용무: 방송실 점검” 퇴실 시각 칸은 비어 있다.' : '2008.10.12 — 마지막 줄에 낯익은 글씨: “서다은 · 동생 찾으러 옴.” 퇴실 칸은 비어 있다.'; } });
+  world.props.push({ kind: 'look', floor: 0, x: vx + .6, z: zV, y: 1.3, r: 1.0, label: '방문객 출입 대장 넘겨 보기', n: 0, fn: p => { sfx.paper(); return p.n++ % 2 ? '1998.10.12 — 22:20 “교무부장 권○○ · 용무: 방송실 점검” 퇴실 시각 칸은 비어 있다.' : '2008.10.12 — 마지막 줄에 낯익은 글씨: “박다은 · 동생 찾으러 옴.” 퇴실 칸은 비어 있다.'; } });
   try { upgradePlainMaterials(g); } catch (e) {}
 }
 function refinishB1() {
@@ -9607,9 +9607,9 @@ setupAnnex(); setupCase5();
 //   유령 · 초자연 현상은 폐기. 사건의 단서는 사람이 남긴 기록(공문 · 일지 · 신문 · 명단)으로만 이어진다.
 const INV_BOARDS = [
   { b: '본관', f: 0, room: '교무실 · 행정실', id: 'inv_office', head: '교무부 공람 — 1998.10.13', title: '교무부 내부 공람 (1998.10.13 · 대외비)', text: '<b>[대외비] 10월 12일 야간 사고 관련 대응 지침</b><br>1. 외부(언론·학부모) 문의는 교무부장 단일 창구로 응대한다.<br>2. 당일 야간 자율학습 출석부는 <b>“전원 정상 하교”</b>로 정리한다.<br>3. 지하 배수실 출입 기록은 시설 점검 일지로 대체한다.<br>4. 방송실 23:40 송출분 테이프는 회수 후 교장실에 보관.<br><br><span style="color:#8a2a1a">— 결재란: 교무부장 (서명) · 교감 (서명) · 교장 (직인 누락)</span>' },
-  { b: '본관', f: 1, room: ['교장실', '회의실'], id: 'inv_principal', head: '감사 지적 사항', title: '교육청 감사 지적 사항 (1999.03 · 게시판 사본)', text: '<b>서린고 1998학년도 종합감사 지적 사항</b><br>· 10.12 야간 자율학습 감독 교사 배치 기록 <b>없음</b><br>· 지하 배수실 철문 외부 시정 장치 설치 경위 <b>소명 불충분</b><br>· 당일 출석부 정정 흔적(수정액) 확인 — <b>원본 미제출</b><br><br>조치: “기관 경고”. 관련자 징계 요구는 <b>철회됨</b> (사유란 공란).' },
-  { b: '본관', f: 1, room: '도서실', id: 'inv_library', head: '서린일보 스크랩', title: '게시판 스크랩 — 서린일보 1998.10~11', text: '<b>10.13</b> 「서린고 3학년 여학생 심야 실종… 지하 펌프실 폴리스라인」<br><b>10.15</b> 「학교 측 “자율학습은 정상 종료, 사고는 개인 일탈”」<br><b>10.21</b> 「유족 “문이 밖에서 잠겨 있었다” 진상 요구」<br><b>11.02</b> 「경찰, 단순 사고로 내사 종결」 — 기사 아래 누군가 연필로: <b>“그날 밤 열쇠는 누가 갖고 있었나?”</b>' },
-  { b: '본관', f: 3, room: ['창고'], id: 'inv_broadcast', head: '송출 기록표 1998.10', title: '방송 송출 기록표 (1998년 10월분)', text: '<b>10.12 (월)</b><br>· 18:30 석식 안내 — 담당 윤하늘 ✔<br>· 21:00 자율학습 2부 안내 — 담당 윤하늘 ✔<br>· <b>23:40 하교 방송 — 담당 윤하늘 (미송출)</b><br>· 23:52 <b>“긴급 하교”</b> — 담당란 공란, 필체 다름<br><br>비고란: <span style="color:#8a2a1a">“23:40 테이프 원본 교장실 회수 — 10.13”</span>' },
+  { b: '본관', f: 1, room: ['교장실', '회의실'], id: 'inv_principal', head: '감사 지적 사항', title: '교육청 감사 지적 사항 (1999.03 · 게시판 사본)', text: '<b>서린고 1998학년도 종합감사 지적 사항</b><br>· 10.12 야간 자율학습 감독 교사 배치 기록 <b>없음</b><br>· 지하 배수실 철문 외부 시정 장치 설치 경위 <b>소명 불충분</b><br>· 당일 출석부 정정 흔적(수정액) 확인 — <b>원본 미제출</b><br>· 개인별: 교무부장 — 펌프실 열쇠 관리 · 비상등 예산 반려 / 보건교사 — 야간 일지 뒷장 훼손 / 사서 — 대출 기록 사후 작성 / 과학부장 — 지하 비상등 점검 불이행 / 체육부장 — 야간 당직 순찰 기록 공란<br><br>조치: “기관 경고”. 관련자 징계 요구는 <b>철회됨</b> (사유란 공란).' },
+  { b: '본관', f: 1, room: '도서실', id: 'inv_library', head: '서린일보 스크랩', title: '게시판 스크랩 — 서린일보 1998.10~11', text: '<b>10.13</b> 「서린고 3학년 여학생 심야 실종… 지하 펌프실 폴리스라인」<br><b>10.15</b> 「학교 측 “자율학습은 정상 종료, 사고는 개인 일탈”」<br><b>10.21</b> 「유족 “문이 밖에서 잠겨 있었다” 진상 요구」<br><b>11.02</b> 「경찰, 단순 사고로 내사 종결」 — 기사 아래 누군가 연필로: <b>“그날 밤 열쇠는 누가 갖고 있었나?”</b><br><br>스크랩 뒤에 꽂힌 메모: 「10.13 아침, 교감 선생님이 대출 카드를 다시 쓰라고 하셨다. 다음 달이 재계약이었다. — 사서 송」' },
+  { b: '본관', f: 3, room: ['창고'], id: 'inv_broadcast', head: '송출 기록표 1998.10', title: '방송 송출 기록표 (1998년 10월분)', text: '<b>10.12 (월)</b><br>· 18:30 석식 안내 — 담당 윤하늘 ✔<br>· 21:00 자율학습 2부 안내 — 담당 윤하늘 ✔<br>· <b>23:40 하교 방송 — 담당 윤하늘 (미송출)</b><br>· 23:52 <b>“긴급 하교”</b> — 담당란 공란, 필체 다름 (전원 차단 — 미송출)<br><br>비고란: <span style="color:#8a2a1a">“23:40 테이프 원본 교장실 회수 — 10.13”</span>' },
   { b: '본관', f: 0, room: '보건실', id: 'inv_nurse', head: '보건일지 1998.10.12', title: '보건일지 사본 (1998.10.12 · 뒷장이 찢겨 있음)', text: '<b>10.12 (월) 야간</b><br>· 23:05 3-2 학생 2명 — 과호흡, 안정 후 귀가<br>· 23:30 <b>지하에서 올라온 학생 3명 — 손바닥 찰과상, “문이 안 열린다”고 진술</b><br>· 23:48 교무부장 내방 — “일지 정리는 내일 하라”<br><br>이후 쪽은 찢겨 나갔다. 찢긴 자국 아래에 볼펜 자국만 남았다: <b>「…하늘이는 아직 아래에…」</b>' },
 ];
 function boardTex(head) { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d');

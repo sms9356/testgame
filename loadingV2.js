@@ -8,17 +8,22 @@
     { img: 'attend', title: '3학년 2반 출석부 — 수정액 한 줄', date: '기록 04 · 교무부', text: '10월 12일 야간 자율학습은 “전원 정상 하교”. 윤하늘의 칸만 수정액 아래로 지워진 글씨가 비친다.' },
     { img: 'meeting', title: '교무회의실 — 10.13 새벽 1시', date: '기록 05 · 회의', text: '다섯 명의 교직원이 모였다. 회의록은 남지 않았다. 다음 날부터 학교의 말은 하나로 맞춰졌다.' },
     { img: 'clip', title: '서린일보 스크랩 — 내사 종결', date: '기록 06 · 언론', text: '11월 2일, 경찰은 단순 사고로 내사를 종결했다. 기사 아래 누군가 연필로 적었다. “그날 밤 열쇠는 누가 갖고 있었나?”' },
+    // 애니풍 일러스트 컷 (타이틀 원화의 부분 확대: 새 파일 없음)
+    { art: 'assets/ui/title_main.webp', pos: '50% 12%', z: 1.9, title: '23:40 — 시계탑 아래, 꺼지지 않은 창', date: '기록 07 · 목격', text: '달이 시계탑 바로 위에 걸려 있었다. 경비 아저씨는 4층 끝 창문에 사람 그림자가 한 번 지나갔다고 했다.' },
+    { art: 'assets/ui/title_main.webp', pos: '74% 55%', z: 2.2, title: '정문 기둥 — 서린고등학교', date: '기록 08 · 현장', text: '정문은 밤 11시에 잠긴다. 그날 밤 잠근 사람의 서명은 일지에 없다. 쇠사슬에는 새 자물쇠가 걸려 있었다.' },
+    { art: 'assets/ui/title_main.webp', pos: '8% 15%', z: 2.0, title: '본관 앞 — 철 지난 꽃잎', date: '기록 09 · 기억', text: '하늘은 방송부실 창가에서 늘 같은 나무를 내려다봤다. “졸업하면 이 나무 아래서 마지막 방송을 틀 거야.”' },
+    { art: 'assets/ui/title_main.webp', pos: '46% 68%', z: 2.0, title: '현관 — 젖은 계단의 발자국', date: '기록 10 · 현장', text: '비가 그친 뒤 현관 계단에 발자국이 두 줄 남아 있었다. 하나는 들어가고, 하나는 나오지 않았다.' },
   ];
   const ov = document.getElementById('loading'); if (!ov) return;
   const $ = id => document.getElementById(id);
   const img = $('ldImg'), img2 = $('ldImg2'), tEl = $('ldTitle'), dEl = $('ldDate'), xEl = $('ldText'), nEl = $('ldNo'), fill = $('ldFill'), pageEl = $('ldPage');
   if (!img || !tEl) return;
-  const src = k => 'assets/img/case/' + k + '.webp?v=296';
-  PAGES.forEach(p => { const im = new Image(); im.src = src(p.img); });   // 미리 받아 둔다 (넘길 때 깜빡임 방지)
+  const urlOf = p => p.art || ('assets/img/case/' + p.img + '.webp?v=296');
+  PAGES.forEach(p => { const im = new Image(); im.src = urlOf(p); });   // 미리 받아 둔다 (넘길 때 깜빡임 방지)
   let k = Math.floor(Math.random() * PAGES.length), front = img, back = img2, timer = 0, t0 = performance.now(), shownAt = t0;
   function show(i, instant) {
     k = (i + PAGES.length) % PAGES.length; const p = PAGES[k];
-    back.src = src(p.img); back.classList.add('on'); front.classList.remove('on'); const tmp = front; front = back; back = tmp;
+    back.src = urlOf(p); back.style.objectPosition = p.pos || ''; back.style.transformOrigin = p.pos || ''; back.style.setProperty('--z', p.z || 1); back.classList.add('on'); front.classList.remove('on'); const tmp = front; front = back; back = tmp;
     pageEl.classList.remove('in'); void pageEl.offsetWidth;
     tEl.textContent = p.title; dEl.textContent = p.date; xEl.textContent = p.text; nEl.textContent = String(k + 1).padStart(2, '0') + ' / ' + String(PAGES.length).padStart(2, '0');
     pageEl.classList.add('in'); shownAt = performance.now();

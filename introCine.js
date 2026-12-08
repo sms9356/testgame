@@ -1,0 +1,51 @@
+// 인트로 시네마틱: 첫 화면 전에 레터박스 · 원화 카메라 이동 · 자막 · 페이드 (클릭 / 아무 키로 건너뛰기)
+(function () {
+  if (/[?&]nointro\b/.test(location.search)) return;
+  const IMG = 'assets/ui/title_main.webp';
+  const SHOTS = [   // [object-position, 시작 배율, 끝 배율, 자막, 작은 글씨]
+    ['50% 10%', 2.4, 1.9, '2008년 10월 12일, 밤', '서린고등학교'],
+    ['74% 55%', 2.6, 2.1, '십 년 전 오늘, 이 문은 밤새 잠겨 있었다', ''],
+    ['46% 66%', 2.2, 1.7, '그리고 한 사람은 끝내 나오지 않았다', ''],
+    ['60% 45%', 1.35, 1.0, '', ''],
+  ];
+  const D = 3800, css = `
+#cine{position:fixed;inset:0;z-index:99990;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity 1.4s ease}
+#cine.out{opacity:0;pointer-events:none}
+#cine .sh{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
+#cine .sh.on{opacity:1}
+#cine .sh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.08) brightness(.9);will-change:transform}
+#cine .bar{position:absolute;left:0;right:0;height:12vh;background:#000;z-index:3;transition:height 1.8s cubic-bezier(.6,0,.2,1)}
+#cine .bar.t{top:0}#cine .bar.b{bottom:0}#cine.open .bar{height:0}
+#cine .vig{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%)}
+#cine .grain{position:absolute;inset:-50%;z-index:2;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:cg .4s steps(3) infinite}
+@keyframes cg{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}}
+#cine .cap{position:absolute;left:0;right:0;bottom:17vh;z-index:4;text-align:center;font-family:'Noto Serif KR',serif;color:#efe6cf;font-size:clamp(20px,2.6vw,38px);letter-spacing:.12em;text-shadow:0 2px 18px #000;opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease}
+#cine .cap.on{opacity:1;transform:none}#cine .cap small{display:block;margin-top:10px;font-size:.5em;letter-spacing:.5em;color:#c9a560}
+#cine .ttl{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;color:#efe6cf;opacity:0;transition:opacity 2s ease;text-shadow:0 4px 30px #000}
+#cine .ttl.on{opacity:1}#cine .ttl b{font-size:clamp(56px,9vw,140px);letter-spacing:.18em}#cine .ttl i{font-style:normal;font-size:clamp(18px,2.2vw,32px);letter-spacing:.6em;color:#c9a560;margin-top:8px}
+#cine .skip{position:absolute;right:24px;bottom:20px;z-index:5;font:12px 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.45);letter-spacing:.1em}
+@media (prefers-reduced-motion:reduce){#cine .sh img{transition:none!important}}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'cine';
+  el.innerHTML = SHOTS.map(() => `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
+    '<div class="vig"></div><div class="grain"></div><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="ttl"><b>서린고</b><i>잊혀진 시간</i></div><div class="skip">클릭 또는 아무 키 — 건너뛰기</div>';
+  const mount = () => document.body.appendChild(el);
+  document.body ? mount() : addEventListener('DOMContentLoaded', mount);
+  const sh = el.querySelectorAll('.sh'), cap = el.querySelector('.cap'), ttl = el.querySelector('.ttl'), timers = [];
+  let done = false;
+  const at = (ms, f) => timers.push(setTimeout(f, ms));
+  SHOTS.forEach(([pos, z0, z1, t, s], i) => {
+    const im = sh[i].firstChild; im.style.objectPosition = pos; im.style.transformOrigin = pos; im.style.transform = `scale(${z0})`;
+    at(300 + i * D, () => {
+      sh.forEach((x, j) => x.classList.toggle('on', j === i));
+      im.style.transition = `transform ${D + 1600}ms cubic-bezier(.25,.1,.25,1)`; requestAnimationFrame(() => { im.style.transform = `scale(${z1})`; });
+      cap.classList.remove('on');
+      if (t) at(500, () => { cap.innerHTML = t + (s ? `<small>${s}</small>` : ''); cap.classList.add('on'); });
+      if (i === SHOTS.length - 1) { at(400, () => el.classList.add('open')); at(900, () => ttl.classList.add('on')); }
+    });
+    if (t) at(300 + i * D + D - 700, () => cap.classList.remove('on'));
+  });
+  const end = () => { if (done) return; done = true; timers.forEach(clearTimeout); el.classList.add('out'); setTimeout(() => el.remove(), 1500); removeEventListener('keydown', end, true); };
+  at(300 + SHOTS.length * D + 1800, end);
+  el.addEventListener('click', end); addEventListener('keydown', end, true);
+})();

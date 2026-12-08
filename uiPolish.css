@@ -56,7 +56,6 @@ html body #toasts>.toast.opt{border-left-color:#b48ae0!important}
 
 /* ── 일시정지 · 설정: 키보드/게임패드 초점 표시 ── */
 .gpFocus,.overlay .btn:focus-visible,.overlay button:focus-visible,.overlay select:focus-visible,.overlay input:focus-visible{outline:2px solid var(--v3-amber,#e2b35a)!important;outline-offset:2px}
-html body #pause .menuBtns .btn.gpFocus{border-color:var(--v3-amber)!important;transform:translateX(3px)}
 html body #settings .setPage label,html body #settings .setPage>div{word-break:keep-all}
 
 /* ── 로딩 화면: 진행 바 위 퍼센트 ── */

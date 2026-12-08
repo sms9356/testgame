@@ -19,12 +19,12 @@ html body #objMini b,html body #objMini span{overflow:hidden;text-overflow:ellip
 html body #hudTopBar{left:50%!important;transform:translateX(-50%);border-radius:6px!important;background:var(--v3-panel)!important;border:1px solid var(--v3-line)!important;box-shadow:0 8px 22px rgba(0,0,0,.45)!important}
 html body #compDeg{color:var(--v3-amber)!important}
 
-/* ── 겹침 수정 2: 미니맵 위에 얹혀 있던 시계 · 플레이 시간을 지도 아래 한 줄로 ── */
-html body #mini{border-radius:50%;box-shadow:0 0 0 1px rgba(226,179,90,.35),0 0 0 5px rgba(8,10,12,.7),0 10px 26px rgba(0,0,0,.55)!important}
-html body #miniMap{border:1px solid rgba(226,179,90,.45)!important}
-html body #clock{left:auto!important;right:0!important;top:auto!important;bottom:-30px!important;border-radius:4px;background:rgba(8,10,12,.85)!important;border:1px solid var(--v3-line)!important;color:var(--v3-ink)!important;letter-spacing:.06em}
-html body #ptime{left:0!important;bottom:-30px!important;border-radius:4px;background:rgba(8,10,12,.85)!important;border:1px solid var(--v3-line)!important;color:var(--v3-dim)!important}
-html body #floor{border-radius:4px;background:rgba(8,10,12,.9)!important;border:1px solid var(--v3-amber)!important;color:var(--v3-amber)!important;font-weight:700}
+/* ── 겹침 수정 2: 미니맵 위에 얹혀 있던 시계 · 플레이 시간을 지도 아래 한 줄로 ──
+   (테두리 · 배경 · 색은 uiDesign.css 가 정한다 — 여기선 자리만) */
+html body #mini{border-radius:50%}
+html body #clock,html body #ptime{bottom:-30px!important}
+html body #clock{left:auto!important;right:0!important;top:auto!important;letter-spacing:.06em}
+html body #ptime{left:0!important}
 html body #rbtns{top:212px!important}
 html body #testBadge{right:200px!important;border-radius:4px}
 
@@ -36,14 +36,7 @@ html body #who .nm{letter-spacing:.04em}
 html body #who .bar{height:5px!important;border-radius:3px!important;background:rgba(255,255,255,.06)!important}
 html body #fearBar{background:linear-gradient(90deg,#b8742a,#f0b450)!important}   /* 긴장: 보라(초자연) → 호박색 */
 
-/* ── 퀵슬롯: 번호 배지 · 선택 강조 ── */
-html body #slots .slot{border-radius:6px!important;border:1px solid rgba(255,255,255,.08)!important;background:var(--v3-panel)!important}
-html body #slots .slot small{top:3px;left:5px;color:var(--v3-amber);font-weight:700}
-html body #slots .slot.on,html body #slots .slot.sel{border-color:var(--v3-amber)!important;box-shadow:0 0 0 1px rgba(226,179,90,.4),0 0 18px rgba(226,179,90,.18)!important}
-
-/* ── 상호작용 안내 ── */
-html body #prompt{border:1px solid rgba(226,179,90,.45)!important;box-shadow:0 0 0 4px rgba(0,0,0,.35),0 0 24px rgba(226,179,90,.14)!important;letter-spacing:.04em}
-html body #prompt kbd{background:var(--v3-amber)!important}
+/* 퀵슬롯 · 상호작용 안내 모양은 uiDesign.css (예전 v3 규칙은 전부 덮여 지웠다) */
 
 /* ── 알림(토스트): 서류 메모 ── */
 html body #toasts>*{border-radius:4px!important;border-left:3px solid var(--v3-amber)!important;background:linear-gradient(168deg,rgba(26,28,30,.94),rgba(10,11,12,.96))!important}
@@ -52,18 +45,31 @@ html body #toasts>*{border-radius:4px!important;border-left:3px solid var(--v3-a
 html body #pause{background:radial-gradient(ellipse at 50% 40%,rgba(18,20,22,.72),rgba(0,0,0,.92))!important}
 html body #pause h2{font-family:'Noto Serif KR',serif;letter-spacing:.3em;font-weight:700;position:relative}
 html body #pause h2::after{content:'CASE 1998-1012 · 서린고 사건 기록';display:block;margin-top:10px;font:600 11px/1 'Noto Sans KR',sans-serif;letter-spacing:.35em;color:var(--v3-amber);opacity:.85}
-html body #pause .menuBtns{position:relative;padding:22px 26px 18px;background:linear-gradient(170deg,rgba(30,27,22,.8),rgba(12,11,9,.9));border:1px solid var(--v3-line);border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.25)}
+html body #pause .menuBtns{position:relative;padding:22px 26px 18px;background:linear-gradient(170deg,rgba(30,27,22,.8),rgba(12,11,9,.9));border:1px solid var(--v3-line);box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.25)}
 html body #pause .menuBtns::before{content:'대외비';position:absolute;right:-14px;top:-16px;transform:rotate(8deg);padding:3px 10px;border:2px solid var(--v3-red);color:var(--v3-red);font:800 13px/1.2 'Noto Sans KR',sans-serif;letter-spacing:.3em;background:rgba(10,8,8,.6);opacity:.85}
-html body #pause .menuBtns .btn{border-radius:3px!important;border:1px solid rgba(226,179,90,.18)!important;background:linear-gradient(180deg,rgba(40,36,30,.65),rgba(18,16,14,.75))!important;transition:border-color .2s,background .2s,transform .15s}
-html body #pause .menuBtns .btn:hover,html body #pause .menuBtns .btn:focus-visible{border-color:var(--v3-amber)!important;background:linear-gradient(180deg,rgba(70,56,32,.7),rgba(30,24,16,.8))!important;transform:translateX(3px)}
+html body #pause .menuBtns .btn{border:1px solid rgba(226,179,90,.18)!important;background:linear-gradient(180deg,rgba(40,36,30,.65),rgba(18,16,14,.75))!important;transition:border-color .2s,background .2s,transform .15s}
+html body #pause .menuBtns .btn:hover,html body #pause .menuBtns .btn:focus-visible,html body #pause .menuBtns .btn.gpFocus{border-color:var(--v3-amber)!important;background:linear-gradient(180deg,rgba(70,56,32,.7),rgba(30,24,16,.8))!important;transform:translateX(3px)}
 html body #pause #resumeBtn{border-color:rgba(226,179,90,.55)!important;color:#fff3d6}
 
-/* ── 큰 창(소지품 · 지도 · 설정 · 퀘스트): 같은 서류 테두리 ── */
-html body .overlay>.win{border-radius:6px!important;border:1px solid var(--v3-line)!important;box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 0 0 1px rgba(0,0,0,.4)!important}
+/* ── 큰 창(소지품 · 지도 · 설정 · 퀘스트): 테두리는 uiDesign.css ── */
 html body .overlay>.win .head b{letter-spacing:.2em}
 
 /* ── 쪽지 · 문서 창 ── */
 html body #noteBox #note{filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+/* 문서에 붙은 사진(noteArt.js): 공문은 흑백 복사지, 녹취 · 기록부는 이미 톤을 입힌 그림이라 그대로 */
+html body #note img.photo{max-height:42vh;object-fit:cover}
+html body #note[data-doc=official] img.photo{filter:grayscale(1) contrast(1.5) brightness(1.08);transform:none;border-color:#f4f1ea}
+html body #note[data-doc=tape] img.photo{filter:none;transform:none}
+
+/* ── 엔딩 장면 카드: 결말마다 다른 낡은 사진 한 장 (game.js 가 #outro 에 data-end 를 단다) ── */
+html body #outro[data-end] .card.shot::before{content:'';display:block;width:min(440px,78vw);aspect-ratio:16/10;margin:0 auto 18px;background:#111 center/cover no-repeat;border:8px solid #ece6d6;border-bottom-width:24px;box-shadow:0 14px 40px rgba(0,0,0,.75);transform:rotate(-1.4deg)}
+html body #outro[data-end=true] .card.shot::before{background-image:url(assets/img/case/end_true.webp)}
+html body #outro[data-end=normal] .card.shot::before{background-image:url(assets/img/case/end_normal.webp)}
+html body #outro[data-end=cover] .card.shot::before{background-image:url(assets/img/case/end_cover.webp);filter:grayscale(.3)}
+
+/* ── 추리 보드: 사진 썸네일(assets/ui/bd_*.webp)은 칸을 꽉 채운다 ── */
+html body .bdPic img[src*="/bd_"]{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+html body .bdCard.k-person .bdPic img[src*="/bd_"]{width:62px;border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35);transform:rotate(-3deg)}
 
 /* 접근성: 움직임 줄이기 */
 @media (prefers-reduced-motion:reduce){html body #pause .menuBtns .btn{transition:none}}

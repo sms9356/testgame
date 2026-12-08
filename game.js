@@ -81,6 +81,7 @@ import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, ha
 import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=482';
 import { isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=482';
 import { createSmart, tagName as smartTagName } from './smartObjects.js?v=482';
+import { NOTE_ART, DOSSIER_ART } from './noteArt.js?v=482';   // 쪽지 · 문서 그림 (일러스트팀)
 import { hintDirector } from './minaDirector.js?v=482';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
 import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=482';
 import { detectIntegrated, createDynRes } from './igpu.js?v=482';
@@ -911,7 +912,7 @@ function clockText(extra = 0) { const m = gameMin(extra), h = Math.floor(m / 60)
 
 /* ----- 문서 (쪽지 · 사진 · 녹음 · 캠코더) ----- */
 function docInfo(d) {
-  if (d.kind === 'note') { const n = d.id === 'nC' ? CHAR_NOTE[CK()] : world.NOTES[d.id]; const nv = noteVoiceFor(d.id); return n && { icon: '📄', title: n.title, text: n.text, tape: nv.id, fx: nv.fx, spk: nv.who }; }
+  if (d.kind === 'note') { const n = d.id === 'nC' ? CHAR_NOTE[CK()] : world.NOTES[d.id]; const nv = noteVoiceFor(d.id); return n && { icon: '📄', title: n.title, text: n.text, tape: nv.id, fx: nv.fx, spk: nv.who, img: NOTE_ART[d.id] }; }
   if (d.kind === 'photo') { const p = world.PHOTOS[d.id]; return p && { icon: '🖼', title: p.title, text: p.text, img: p.img }; }
   if (d.kind === 'tape') { const t = world.TAPES[d.id]; const i = lineInfo(d.id) || VO[d.id]; return t && { icon: '📼', title: t.title, text: i ? i.text : '', tape: d.id, spk: '📼 ' + t.spk }; }
   if (d.kind === 'cam') return { icon: '📹', title: '캠코더 녹화 — 민아', text: VO.cam1.text, tape: 'cam1', spk: '📹 민아', fx: 'phone' };
@@ -1021,6 +1022,7 @@ window.__showSchoolTruthDossier = () => {
       '<b>6. [별관 교장 직인 코어]</b> 제9대 교장은 별관 전원이 살아 있었음에도 구조를 지시하지 않고 5대 증거를 봉인한 뒤 별관을 폐쇄함.'
     ].join(''),
     tape: true,
+    img: DOSSIER_ART,
     voiceKey: 'vo_bunker_tape',
     voiceWho: '📁 1998 서린고 진상 규명 마스터 기록부'
   });
@@ -1632,6 +1634,7 @@ function showNote(it) {
     window.__readSeomunNewspaper();
     return;
   }
+  if (!it.img && it.id && NOTE_ART[it.id]) it = { ...it, img: NOTE_ART[it.id] };
   const tStr = String(it.title || '기록 문서');
   const isOfficial = /회의록|감사|서약서|진술서|안내문|기록부|보고서|호외/.test(tStr);
   const isLogbook = /일지|점검표|명부|출석부|카드|명단|메모/.test(tStr) && !/일기|편지/.test(tStr);
@@ -2433,6 +2436,7 @@ function playOutro(fin, endId = "normal") {
   const cards = [...base.map(c => compOn() && COMP_TEXT[c.body] ? { ...c, body: COMP_TEXT[c.body] } : c), ...(ENDING_EPILOGUE[endId] || []), ...(sh ? [{ t: 'shot', meta: sh.meta, head: '', body: sh.body, d: 8000 }] : []), { t: 'credits', meta: '', head: '', body: creditsHtml(), d: 16000 }, ...(ENDING_STINGER[endId] ? [{ ...ENDING_STINGER[endId], t: 'stinger' }] : [])];
   return new Promise(res => {
     const box = $('outro'), card = box.querySelector('.card'), dots = box.querySelector('.dots');
+    box.dataset.end = endId;   // 엔딩 장면 카드(.shot) 배경 사진 — uiV3.css
     state = 'ui'; $('hud').classList.remove('show'); document.exitPointerLock?.();
     dots.innerHTML = cards.map(() => '<i></i>').join('');
     let i = -1, tm = 0, done = false;

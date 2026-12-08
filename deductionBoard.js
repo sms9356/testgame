@@ -9,10 +9,10 @@
 // icon: assets/ui/<이름>.webp 가 있으면 그 이미지, 아니면 이모지
 // need: 'doc:id' · 'clue:id' · 'flag:name' · 'got:i' · 'gotAny'  (하나라도 참이면 발견)
 export const CARDS = [
-  { id: 'cam', kind: 'photo', icon: '📹', title: '민아의 캠코더', sub: '1학년 1반 · 마지막 녹화', need: ['flag:cam'] },
+  { id: 'cam', kind: 'photo', icon: 'bd_cam', title: '민아의 캠코더', sub: '1학년 1반 · 마지막 녹화', need: ['flag:cam'] },
   { id: 'ev', kind: 'item', icon: 'it_keypiece', title: '비밀 증거 조각', sub: '다섯 사람이 나눠 숨긴 조각', need: ['gotAny'] },
   { id: 'core', kind: 'item', icon: '🔏', title: '교장 직인 코어', sub: '“개교 기념 인장”', need: ['flag:keyhead'] },
-  { id: 'record', kind: 'item', icon: '📕', title: '진상 규명 기록부', sub: '증거 다섯 + 직인 코어', need: ['flag:gatekey'] },
+  { id: 'record', kind: 'item', icon: 'bd_record', title: '진상 규명 기록부', sub: '증거 다섯 + 직인 코어', need: ['flag:gatekey'] },
   { id: 'n21', kind: 'doc', icon: '📄', title: '기념 방송 안내문', sub: '22:00 리허설 · 23:40 하교 방송', need: ['doc:n21'] },
   { id: 'n7', kind: 'doc', icon: '📄', title: '옥상 일지', sub: '담력 체험 — 펌프실에 가둠', need: ['doc:n7'] },
   { id: 'nx_diary98', kind: 'doc', icon: '📓', title: '수아의 일기', sub: '“겁만 주자고 한 건 나였다”', need: ['doc:nx_diary98'] },
@@ -26,20 +26,20 @@ export const CARDS = [
   { id: 'n22', kind: 'doc', icon: '📜', title: '은폐 봉인 서약서', sub: '다섯 명의 서명', need: ['doc:n22'] },
   { id: 'n25', kind: 'doc', icon: '📄', title: '사서의 메모', sub: '대출 기록은 나중에 적었다', need: ['doc:n25'] },
   { id: 'h1', kind: 'doc', icon: '📒', title: '교장 비밀 수첩', sub: '직인 마스터 코어', need: ['doc:h1'] },
-  { id: 'h4', kind: 'photo', icon: '📼', title: '진열장 CCTV 기록', sub: '23:34 교장의 통화', need: ['doc:h4'] },
+  { id: 'h4', kind: 'photo', icon: 'bd_cctv', title: '진열장 CCTV 기록', sub: '23:34 교장의 통화', need: ['doc:h4'] },
   { id: 'n11', kind: 'doc', icon: '📄', title: '보일러실 점검표', sub: '기록부가 완성되면 봉인이 풀린다', need: ['doc:n11'] },
   { id: 'n5', kind: 'doc', icon: '📄', title: '방송 장비 점검 기록', sub: '축전지 배선 · 예약 타이머', need: ['doc:n5'] },
-  { id: 'n_timer', kind: 'photo', icon: '⏲', title: '장비실의 카세트 타이머', sub: '23:40 · “하늘아, 올해도”', need: ['doc:n_timer'] },
+  { id: 'n_timer', kind: 'photo', icon: 'bd_timer', title: '장비실의 카세트 타이머', sub: '23:40 · “하늘아, 올해도”', need: ['doc:n_timer'] },
   { id: 'p_haneul', kind: 'person', icon: '👤', title: '윤하늘', sub: '3학년 2반 · 방송부', need: ['doc:n7', 'doc:n8', 'doc:n12', 'doc:n4', 'doc:n1', 'doc:nx_slip'] },
   { id: 'p_junho', kind: 'person', icon: '👤', title: '이준호', sub: '1998 방송부장', need: ['doc:nx_diary98', 'doc:n_timer', 'doc:q4b', 'doc:ts_junho'] },
   { id: 'p_dean', kind: 'person', icon: '👤', title: '교무부장', sub: '1998 교무실', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary', 'doc:n22'] },
   { id: 'p_principal', kind: 'person', icon: '👤', title: '제9대 교장', sub: '1998 교장', need: ['doc:h1', 'doc:h4', 'doc:n_principal_tape'] },
-  { id: 'p_guard', kind: 'person', icon: '👤', title: '야간 경비원', sub: '1998 당직', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary'] },
-  { id: 'p_mina', kind: 'person', icon: '👤', title: '박민아', sub: '방송부 · 연락 두절', need: ['flag:cam'] },
-  { id: 'l_pump', kind: 'place', icon: '📍', title: '지하 B1 펌프실', sub: '밖에서 잠기는 철문', need: ['doc:n7', 'doc:n10', 'doc:n24', 'doc:nx_slip'] },
-  { id: 'l_office', kind: 'place', icon: '📍', title: '본관 교무실', sub: '열쇠가 모이는 곳', need: ['doc:n3', 'doc:n24', 'doc:n_guard_diary'] },
-  { id: 'l_annex', kind: 'place', icon: '📍', title: '불 켜진 별관', sub: '본관 정전에도 조명 정상', need: ['doc:h3', 'doc:h4'] },
-  { id: 'l_bcast', kind: 'place', icon: '📍', title: '본관 4층 방송실', sub: '하교 방송 · 장비실', need: ['doc:n5', 'doc:n21', 'doc:n_timer'] },
+  { id: 'p_guard', kind: 'person', icon: 'bd_guard', title: '야간 경비원', sub: '1998 당직', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary'] },
+  { id: 'p_mina', kind: 'person', icon: 'bd_mina', title: '박민아', sub: '방송부 · 연락 두절', need: ['flag:cam'] },
+  { id: 'l_pump', kind: 'place', icon: 'bd_pump', title: '지하 B1 펌프실', sub: '밖에서 잠기는 철문', need: ['doc:n7', 'doc:n10', 'doc:n24', 'doc:nx_slip'] },
+  { id: 'l_office', kind: 'place', icon: 'bd_office', title: '본관 교무실', sub: '열쇠가 모이는 곳', need: ['doc:n3', 'doc:n24', 'doc:n_guard_diary'] },
+  { id: 'l_annex', kind: 'place', icon: 'bd_annex', title: '불 켜진 별관', sub: '본관 정전에도 조명 정상', need: ['doc:h3', 'doc:h4'] },
+  { id: 'l_bcast', kind: 'place', icon: 'bd_bcast', title: '본관 4층 방송실', sub: '하교 방송 · 장비실', need: ['doc:n5', 'doc:n21', 'doc:n_timer'] },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
 export const cardById = id => CARD[id] || null;

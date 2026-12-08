@@ -19,7 +19,7 @@ test('remarks: context-aware, voiced per character, throttled, place lines once 
   assert.equal(pickRemark({ ...base, where: '방송실' }, m, 300, 'seoyeon'), null, 'same room is not commented twice');
   const j = pickRemark({ ...base, where: '2층 복도' }, newRemarkMem(), 0, 'jihun');
   assert.equal(j.text, REMARKS.find(r => r.id === 'enter').j);
-  assert.equal(pickRemark({ ...base, newClue: true, where: '' }, (() => { const q = newRemarkMem(); q.said.enter = 0; return q; })(), 100, 'seoyeon').id, 'clue');
+  // 새 단서는 혼잣말이 아니라 바로 하는 반응(REACTIONS.clue) — companionAI.test.mjs
   assert.equal(pickRemark({ ...base, minaFound: true }, newRemarkMem(), 0, 'jihun').id, 'mina_found');
 });
 

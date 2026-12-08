@@ -7,7 +7,8 @@
 //   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
 //   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
-import { createNPC, stepNPC, startTask, walkableAt, nearestFree, gridLOS, followGoal } from './npcAI.js?v=482';
+import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=482';
+import { canTeleportUnseen, occludes } from './minaDirector.js?v=482';
 import { SPEED } from './moveFeel.js?v=482';
 
 // ───────────────────────── 1. 대사 (한국어 원문 = 번역 사전 키 · lang/*.json) ─────────────────────────
@@ -20,10 +21,6 @@ export const REMARKS = [
     s: '선배… 진짜 다행이다. 이제 같이 나가자.', j: '민아야… 이제 됐어. 같이 나가자.' },
   { id: 'cam', once: true, when: c => c.cam,
     s: '선배 캠코더… 선배가 여기까지 왔었다는 거잖아.', j: '민아 캠코더야… 여기까지 왔었던 거야.' },
-  { id: 'key', cd: 120, when: c => c.newKey,
-    s: '열쇠다! 어디 맞는지 하나씩 대 보자.', j: '열쇠네. 어느 문인지 기억해 두자.' },
-  { id: 'clue', cd: 90, when: c => c.newClue,
-    s: '그거 뭐야? 나도 보여 줘… 잘 챙겨 두자.', j: '좋아, 하나 더 찾았어. 잘 챙겨 둬.' },
   { id: 'run', cd: 90, when: c => c.playerRanAhead,
     s: '같이 가! 혼자 뛰어가지 마!', j: '서연아, 혼자 앞서가지 마!' },
   { id: 'dark', cd: 240, when: c => c.inside && !c.light,
@@ -61,23 +58,73 @@ export function placeKind(w) {
   if (/학교 밖|운동장|정문|바깥|교정|주차/.test(w)) return 'outside';
   return 'other';
 }
-// 혼잣말 고르기 (순수 함수): mem { said: {id: t}, last: t, places: Set } · gap: 혼잣말 사이 최소 간격(초)
+// 같은 줄을 다시 하기까지(초): 할 때마다 두 배 (최대 8배) — 손전등을 끈 채 다니면 4분마다 같은 말을 되풀이하던 문제
+//   장소 줄(p_*)은 장소 '종류'마다 15분 — 예전엔 방 이름마다(1층 복도 · 2층 복도 · 1-1 · 1-2 …) 같은 문장을 다시 했다
+export const PLACE_CD = 900;
+const remarkCd = (r, n) => (r.cd ?? (r.place ? PLACE_CD : 1e9)) * (1 << Math.min(3, Math.max(0, n - 1)));
+// 혼잣말 고르기 (순수 함수): mem { said: {id: t}, n: {id: 횟수}, last: t, places: Set } · gap: 혼잣말 사이 최소 간격(초)
 export function pickRemark(ctx, mem, t, who, gap = 35) {
   if (t - (mem.last ?? -1e9) < gap) return null;
-  const pk = placeKind(ctx.where);
+  const pk = placeKind(ctx.where), cnt = mem.n ||= {};
   for (const r of REMARKS) {
     const prev = mem.said[r.id];
     if (r.once && prev != null) continue;
+    if (prev != null && t - prev < remarkCd(r, cnt[r.id] || 1)) continue;
     if (r.place) { if (r.place !== pk || mem.places.has(ctx.where)) continue; }
-    else { if (prev != null && t - prev < (r.cd ?? 1e9)) continue; if (!r.when(ctx)) continue; }
+    else if (!r.when(ctx)) continue;
     const text = r[who === 'jihun' ? 'j' : 's']; if (!text) continue;
-    mem.said[r.id] = t; mem.last = t; if (r.place) mem.places.add(ctx.where);
+    mem.said[r.id] = t; cnt[r.id] = (cnt[r.id] || 0) + 1; mem.last = t; if (r.place) mem.places.add(ctx.where);
     return { id: r.id, text };
   }
   if (pk && ctx.where) mem.places.add(ctx.where);   // 이 방은 말할 거리가 없다 — 다음에 다시 보지 않는다
   return null;
 }
-export const newRemarkMem = () => ({ said: {}, last: -1e9, places: new Set() });
+export const newRemarkMem = () => ({ said: {}, n: {}, last: -1e9, places: new Set(), rsaid: {}, rlast: -1e9 });
+
+// ── 상황 반응: 사건이 생긴 그 자리에서 짧게 (혼잣말 간격 35초와 따로 · 반응끼리 6초 간격 · 종류마다 쿨다운) ──
+//   ghost_near: 같은 층 12m 안에 유령 · ghost_gone: 유령이 멀어짐(20m · 2초) · examine: 플레이어가 1초 넘게 본 조사 창을 닫음(곁 8m)
+//   clue / key: 새 단서 · 열쇠 (예전엔 혼잣말 차례(35초)에 묶여 놓치곤 했다) · blackout / power: 불이 나감 · 들어옴 · chapter: 장이 넘어감 · rejoin: 떨어졌다 다시 따라붙음
+//   draft: true = 캐릭터팀 임시 문구 — 대사팀 요청: 문장을 다듬고 lang/*.json 번역을 넣은 뒤 draft 를 지운다 (그 전엔 번역 검사에서 빠진다)
+export const REACTIONS = {
+  ghost_near: { cd: 45, draft: true, s: '…저기, 뭔가 있어. 움직이지 마.', j: '서연아, 내 뒤로 와. 천천히.' },
+  ghost_gone: { cd: 45, draft: true, s: '…갔어? 심장 터지는 줄 알았어.', j: '갔다. 괜찮아? 계속 가자.' },
+  examine: { cd: 50, draft: true, s: '뭐였어? 나도 좀 보자.', j: '뭐 나왔어? 챙길 거면 챙겨.' },
+  clue: { cd: 90, s: '그거 뭐야? 나도 보여 줘… 잘 챙겨 두자.', j: '좋아, 하나 더 찾았어. 잘 챙겨 둬.' },
+  key: { cd: 120, s: '열쇠다! 어디 맞는지 하나씩 대 보자.', j: '열쇠네. 어느 문인지 기억해 두자.' },
+  blackout: { cd: 90, draft: true, s: '불 나갔어…! 손전등, 손전등!', j: '정전이야. 가만히 있어, 눈 적응될 때까지.' },
+  power: { cd: 90, draft: true, s: '불 들어왔다… 살 것 같아.', j: '됐다, 불 들어왔어.' },
+  chapter: { cd: 60, draft: true, s: '…조금씩 보이기 시작해. 계속 가 보자.', j: '하나 풀렸어. 다음으로 가자.' },
+  rejoin: { cd: 120, draft: true, s: '같이 가자니까… 겨우 따라잡았네.', j: '여기 있었네. 혼자 너무 멀리 가지 마.' },
+};
+// 반응 고르기 (순수): 없거나 쿨다운이면 null. 말하면 혼잣말 차례도 미룬다(겹쳐 수다스럽지 않게)
+export function pickReaction(ev, mem, t, who, gap = 6) {
+  const r = REACTIONS[ev]; if (!r || t - (mem.rlast ?? -1e9) < gap) return null;
+  const prev = mem.rsaid[ev]; if (prev != null && t - prev < r.cd) return null;
+  const text = r[who === 'jihun' ? 'j' : 's']; if (!text) return null;
+  mem.rsaid[ev] = t; mem.rlast = t; mem.last = Math.max(mem.last ?? -1e9, t);
+  return { id: ev, text, draft: !!r.draft };
+}
+// 대사팀에 넘길 임시 문구 (번역 사전에 아직 없음)
+export function draftCompanionStrings() { const out = []; for (const r of Object.values(REACTIONS)) if (r.draft) out.push(r.s, r.j); return out; }
+
+// ── 인물별 움직임: 같은 따라가기라도 서연 · 지훈이 다르게 ──
+//   서연(방송부 · 관찰형 · 겁이 더 많다): 한 걸음 뒤에서 따라오고 자주 두리번거린다. 어둡거나 유령이 가까우면 바짝 붙고, 유령을 처음 보면 잠깐 얼어붙는다
+//   지훈(앞장서는 편 · 덤덤): 옆에서 반 걸음 앞. 어두워도 거리를 그대로 두고, 유령이 가까우면 플레이어와 유령 사이로 나선다
+//   angles: followGoal 후보 각(뒤쪽 = 0, π/2 = 옆) · look: 주변 물건을 둘러보는 빈도 · freeze: 유령을 보고 멈추는 시간(초)
+export const PERSONA = {
+  seoyeon: { dist: 1.9, stop: 2.2, trailStop: 2.0, angles: [0, .5, -.5, 1.1, -1.1, 2.0, -2.0], close: 1.2, look: .8, freeze: 1.6, shield: false },
+  jihun: { dist: 1.5, stop: 1.8, trailStop: 1.6, angles: [1.75, -1.75, 1.2, -1.2, .6, -.6, 0], close: 1.5, look: .3, freeze: 0, shield: true },
+};
+const BEHIND = [0, .5, -.5, 1.1, -1.1], SHIELD = [0, .45, -.45, .9, -.9];
+// 따라갈 자리 (순수): s { yaw: 플레이어 P.yaw, px, pz, dark, ghost: { x, z } | null } → { yaw, angles, dist, stop } (followGoal 에 그대로)
+export function followAim(who, s, out = {}) {
+  const p = PERSONA[who] || PERSONA.seoyeon; out.yaw = behindYaw(s.yaw); out.angles = p.angles; out.dist = p.dist; out.stop = p.stop;
+  if (s.ghost) {
+    if (p.shield) { const gx = s.ghost.x - s.px, gz = s.ghost.z - s.pz; out.yaw = Math.atan2(gx, gz) + Math.PI; out.angles = SHIELD; out.dist = 1.3; out.stop = 1.6; }   // 유령 쪽 1.3m (followGoal 은 yaw 반대쪽에 둔다)
+    else { out.angles = BEHIND; out.dist = p.close; out.stop = 1.5; }
+  } else if (s.dark && !p.shield) { out.angles = BEHIND; out.dist = p.close; out.stop = 1.6; }
+  return out;
+}
 
 // 대화하기: 선택지 · 대답 (진행 단계에 맞춰 — 지금 장보다 앞선 내용은 말하지 않는다)
 export const TALK_TITLE = { seoyeon: '서연과 대화', jihun: '지훈과 대화' };
@@ -156,6 +203,7 @@ export function minaTalkAnswer(topic, ctx, k = 0) {
 export function allCompanionStrings() {
   const out = new Set();
   for (const r of REMARKS) { out.add(r.s); out.add(r.j); }
+  for (const r of Object.values(REACTIONS)) if (!r.draft) { out.add(r.s); out.add(r.j); }   // 임시 문구(draft)는 draftCompanionStrings — 대사팀 요청
   for (const v of Object.values(PLACE_TALK)) { out.add(v.s); out.add(v.j); }
   for (const r of MINA_TALK) { out.add(r[1]); out.add(r[2]); }
   for (const L of Object.values(SMALL_TALK)) L.forEach(x => out.add(x));
@@ -195,12 +243,60 @@ export function trailNearest(T, f, x, z, r = 2.5) {
   for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; if (p.f !== f) continue; const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = i; } }
   return best;
 }
+// 발자취 끝(플레이어)에서 뒤로 d m 지점의 번호 — 같은 층 · 건너뛰기 없이. 발자취가 그만큼 길지 않으면 -1
+export function trailBackIndex(T, d) {
+  const L = T.pts; if (!L.length) return -1; let k = L.length - 1;
+  while (k > 0 && L[k].s > T.s - d && L[k - 1].f === L[k].f && !L[k].jump) k--;
+  return L[k].s <= T.s - d * .8 ? k : -1;
+}
+// 플레이어 층(f)의 발자취 중 플레이어에게서 dmin ~ dmax m 뒤 · 보이지 않는 점 (층을 건너 따라올 때 나타날 자리) — 없으면 -1
+export function trailHiddenBack(T, f, unseen, dmin = 2.5, dmax = 14) {
+  const L = T.pts; for (let k = L.length - 1; k >= 0; k--) { const p = L[k]; if (p.f !== f) break; const back = T.s - p.s; if (back > dmax) break;
+    if (back >= dmin && unseen(p.f, p.x, p.z)) return k; if (p.jump) break; }
+  return -1;
+}
+// ── 발자취 따라가기 (동행 주인공 · 민아 공용 — 예전엔 game.js minaTrailTick 과 여기 trailTick 두 벌이었다) ──
+//   F: createTrailFollower(T) · E: { pf, px, pz (플레이어 층 · 자리), hold (플레이어가 조사 중 — 5m 안이면 멈춤), stop (발자취를 따라 플레이어 뒤 몇 m 에서 멈출지),
+//        walk, run (속도), unseen(f, x, z) (그 자리가 플레이어 시야 밖), hidden (지금 따라오는 쪽이 보이지 않음) }
+//   발자취 번호는 오래된 점이 지워질 때 당겨진다(T.base) — 예전 동행 trailTick 은 이걸 몰라 점을 하나씩 건너뛰며 모퉁이를 가로질렀다(벽 통과)
+export function createTrailFollower(T) { return { T, o: { i: 0, f: 0, x: 0, z: 0, y: 0, blockedJump: false }, lb: T.base, on: false, f: 0, x: 0, z: 0, y: 0, yaw: 0, v: 0, speed: 0, jw: 0, sepT: 0, moved: false, stats: { frames: 0, jumps: 0, rejoins: 0, waits: 0, floorRejoins: 0 } }; }
+const putAt = (F, p) => { F.f = p.f; F.x = p.x; F.z = p.z; F.y = p.y; F.v = 0; };
+export function trailFollowStep(F, dt, E) {
+  const T = F.T, L = T.pts, o = F.o; F.stats.frames++; F.moved = false; F.speed = 0;
+  if (T.base !== F.lb) { o.i -= T.base - F.lb; F.lb = T.base; if (o.i < 0) { o.i = 0; F.on = false; } }   // 오래된 점이 지워지면 번호가 당겨진다
+  if (o.i > L.length) F.on = false;   // 발자취가 비워졌다 (새 게임 · 테스트)
+  const dp = F.f === E.pf ? Math.hypot(E.px - F.x, E.pz - F.z) : 99;
+  { const q = L[o.i]; if (F.on && q && !q.jump && q.f === F.f && Math.hypot(q.x - F.x, q.z - F.z) > 3.2) F.on = false; }   // 발자취에서 벗어났다(다른 길로 옮겨짐) → 다시 붙는다
+  if (F.on && dp > 30) { F.sepT += dt; if (F.sepT > 2) F.on = false; } else F.sepT = 0;
+  if (!F.on && L.length) {   // 붙기: 지금 자리 근처 발자취에서 · 없으면 보이지 않을 때만 플레이어 뒤 발자취로
+    const i = dp <= 30 || F.f !== E.pf ? trailNearest(T, F.f, F.x, F.z, 2.5) : -1;   // 다른 층에 남았어도 제 층 발자취를 따라 계단까지 걸어간다
+    if (i >= 0) { F.on = true; o.i = i; }
+    else if (E.hidden) { let k = trailBackIndex(T, 2.4); if (k >= 0 && !E.unseen(L[k].f, L[k].x, L[k].z)) k = trailHiddenBack(T, E.pf, E.unseen);
+      if (k >= 0) { putAt(F, L[k]); o.i = k; F.on = true; F.stats.rejoins++; } else F.stats.waits++; }
+    else F.stats.waits++;
+  }
+  const end = T.s - E.stop; let gi = L.length - 1; while (gi > 0 && L[gi].s > end && L[gi - 1].f === L[gi].f) gi--;
+  const ahead = L.length - 1 - o.i, want = !F.on || o.i >= gi ? 0 : E.hold ? (dp < 5 ? 0 : E.walk) : (dp > 6 || ahead > 25 ? E.run : E.walk);
+  F.v += (want - F.v) * Math.min(1, dt * (want > F.v ? 3.6 : 6));   // 가감속
+  if (!(F.on && F.v > .05 && o.i <= gi)) { F.v = want > 0 ? F.v : 0; F.jw = 0; return F; }
+  o.f = F.f; o.x = F.x; o.z = F.z; o.y = F.y; trailAdvance(T, o, F.v * dt);
+  if (o.blockedJump) {   // 층이 바뀌거나 크게 튄 곳: 지금 자리 · 건너갈 자리가 둘 다 보이지 않을 때만 건넌다
+    const q = L[o.i]; F.jw += dt; F.v = Math.min(F.v, .3);
+    if (q && E.hidden && (E.unseen(q.f, q.x, q.z) || (F.jw > 6 && Math.hypot(q.x - E.px, q.z - E.pz) > 12))) { putAt(F, q); o.i++; F.stats.jumps++; F.jw = 0; }
+    else if (q && F.f !== E.pf && E.hidden && F.jw > 2.5) {   // 다른 층에 남겨짐 · 도착 자리는 플레이어 눈앞 → 플레이어 층 발자취의 보이지 않는 뒤쪽에서 나타난다 (예전: 플레이어가 12m 떠날 때까지 기다림)
+      const k = trailHiddenBack(T, E.pf, E.unseen); if (k >= 0) { putAt(F, L[k]); o.i = k; F.stats.jumps++; F.stats.floorRejoins++; F.jw = 0; } }
+    return F;
+  }
+  const dx = o.x - F.x, dz = o.z - F.z; F.x = o.x; F.z = o.z; F.y = o.y; F.jw = 0;
+  if (dx * dx + dz * dz > 1e-6) { const ty = Math.atan2(dx, dz), e = Math.atan2(Math.sin(ty - F.yaw), Math.cos(ty - F.yaw)); F.yaw += Math.sign(e) * Math.min(Math.abs(e), dt * 6); F.moved = true; F.speed = Math.hypot(dx, dz) / Math.max(dt, 1e-4); }
+  return F;
+}
 // 따라가기 속도: 주인공과 같은 걷기 · 달리기 (가까우면 멈춤)
 export function compSpeed(d, stop = 2.0) { if (d < stop) return 0; if (d > 7) return SPEED.run; if (d > 4.5) return (SPEED.walk + SPEED.run) / 2; return SPEED.walk; }
-// 플레이어 시야 밖인가: 카메라 앞 방향(fx, fz)과 이루는 각이 넓거나 멀거나 가려졌으면
+// 플레이어 시야 밖인가: 카메라 앞 방향(fx, fz)과 이루는 각이 넓거나 멀거나 가려졌으면 — 민아(minaDirector.canTeleportUnseen)와 같은 판정 + 22m 넘으면 안 보임
 export function unseenFrom(cx, cz, fx, fz, x, z, los = true, fov = 1.15) {
-  const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz); if (d < 1.2) return false; if (!los || d > 22) return true;
-  const fl = Math.hypot(fx, fz) || 1, c = (dx * fx + dz * fz) / (d * fl); return c < Math.cos(fov);
+  const d = Math.hypot(x - cx, z - cz); if (d < 1.2) return false; if (los && d > 22) return true;
+  return canTeleportUnseen(cx, cz, fx, fz, x, z, los, fov);
 }
 // 상자 충돌체 안에 들어가 있나 (판정용 · 반경 r 만큼 안쪽)
 export function insideBoxes(cols, x, z, r = .05, foot = 0) {
@@ -209,11 +305,13 @@ export function insideBoxes(cols, x, z, r = .05, foot = 0) {
 }
 
 // ───────────────────────── 3. 게임 연결 ─────────────────────────
+// ctx.trail: 플레이어 발자취 (game.js 가 민아와 같은 한 벌을 넘긴다 — 예전엔 둘이 같은 점을 따로 쌓았다)
+// info(): { active(), ctx() (1초마다 · 대사용), poi(x, z), sense() (0.25초마다 · 가벼운 상황: { ghost, gx, gz, dark, ui, focus, fx, fz }) } — 한 번 만들어 둔 객체를 돌려줄 것
 export function installCompanion(ctx) {
-  const { THREE, scene, P, R, nav, floors, npcLoad, npcVisuals, char, isPlaying, subtitle, info, camera, colsAt, busy, debug } = ctx;
+  const { THREE, scene, P, R, nav, floors, npcLoad, npcVisuals, char, isPlaying, subtitle, info, camera, busy, debug } = ctx;
   const who = () => otherChar(char()), name = () => COMP_NAME[who()];
   const clock = ctx.now || (() => performance.now() / 1000);
-  const stats = { frames: 0, ms: 0, msMax: 0, navFrames: 0, trailFrames: 0, teleports: 0, seenTeleports: 0, jumps: 0, remarks: 0, talks: 0, replans: 0, violations: 0, doorsOpened: 0, doorsClosed: 0, mode: 'off' };
+  const stats = { frames: 0, ms: 0, msMax: 0, navFrames: 0, trailFrames: 0, teleports: 0, seenTeleports: 0, jumps: 0, remarks: 0, reactions: 0, events: {}, talks: 0, replans: 0, plans: 0, patches: 0, sideSteps: 0, viewYields: 0, unstuck: 0, violations: 0, doorsOpened: 0, doorsClosed: 0, mode: 'off' };
   const holder = new THREE.Group(); holder.name = 'COMPANION'; holder.visible = false; scene.add(holder);
   // 손전등: 처음부터 장면에 두고(셰이더 다시 만들기 없음) 세기만 바꾼다 · 그림자 없음
   const torch = new THREE.SpotLight(0xfff0d0, 0, 16, .5, .9, 1.4); torch.position.set(.18, 1.15, .25); torch.target.position.set(0, .3, 6); holder.add(torch, torch.target);
@@ -222,10 +320,10 @@ export function installCompanion(ctx) {
     npcLoad(c, holder, { url: `assets/characters/${c}.glb`, height: c === 'jihun' ? 1.75 : 1.62, native: true, yawDegrees: 180, clipNames: ['idle'] }); }
   function play(n) { if (anim === n || !holder.userData.characterModel) return; anim = n; try { npcVisuals.play(holder, n, { fade: n === 'Idle' ? .4 : .25, speed: 1 }); } catch (e) { /* */ } }
   // 상태: mode 'nav'(격자) · 'trail'(발자취) · 'off'
-  const C = { mode: 'off', f: 0, x: 0, z: 0, y: 0, yaw: 0, v: 0, vis: false, ti: 0, lookT: 0, lx: 0, lz: 0, placed: false, wait: 0, sepT: 0 };
-  const trail = createTrail(), TO = { i: 0, f: 0, x: 0, z: 0, y: 0, blockedJump: false };
+  const C = { mode: 'off', f: 0, x: 0, z: 0, y: 0, yaw: 0, v: 0, vis: false, lookT: 0, lx: 0, lz: 0, placed: false, wait: 0, sepT: 0, ghost: null, dark: false };
+  const trail = ctx.trail || createTrail(), TF = createTrailFollower(trail);
   const n = createNPC({ id: 'companion', tasks: [{ f: 0, x: 0, z: 0, act: 'wait', dur: .2 }], speed: SPEED.walk }); n.opened = [];
-  const TASK = { f: 0, x: 0, z: 0, act: 'wait', dur: .2 }, GOAL = { x: 0, z: 0 };
+  const TASK = { f: 0, x: 0, z: 0, act: 'wait', dur: .2 }, GOAL = { x: 0, z: 0 }, AIM = {}, AS = { yaw: 0, px: 0, pz: 0, dark: false, ghost: null };
   let N = null, env = null, FH = 4;
   function navReady() {
     N = nav(); if (!N) return false; if (!N.buildTick(3)) return false;
@@ -247,14 +345,19 @@ export function installCompanion(ctx) {
     let los = true; if (C.mode === 'nav' && N) { const pf = N.playerLayer(), G = N.grids[pf]; los = !!(G && gridLOS(G, P.x, P.z, x, z)); }
     return unseenFrom(camera.position.x, camera.position.z, _d.x, _d.z, x, z, los);
   }
+  const V = { cx: 0, cz: 0, tx: 0, tz: 0 };
+  function viewRay() { camera.getWorldDirection(_d); const l = Math.hypot(_d.x, _d.z) || 1, d = Math.hypot(camera.position.x - P.x, camera.position.z - P.z) + 2.6; V.cx = camera.position.x; V.cz = camera.position.z; V.tx = V.cx + _d.x / l * d; V.tz = V.cz + _d.z / l * d; return V; }
+  function aim() { AS.yaw = P.yaw; AS.px = P.x; AS.pz = P.z; AS.dark = C.dark; AS.ghost = C.ghost; return followAim(who(), AS, AIM); }
   // ── 격자 모드 ──
   function navPlace(f, x, z, r = .6) { const G = N.grids[f]; if (!G) return false; const c = nearestFree(G, x, z, r); if (c < 0) return false;
     n.f = f; n.x = G.x0 + (c % G.nx + .5) * G.cell; n.z = G.z0 + (((c / G.nx) | 0) + .5) * G.cell; n.state = 'idle'; n.t = 1e9; n.hop = null; n.toF = -1; n.pn = 0; n.stuckN = 0; n.fails = 0; n.cv = 0; return true; }
   function navBehind(pf, mustHide) {   // 플레이어 뒤쪽 걸을 수 있는 자리 (가려진 자리 우선)
     const G = N.grids[pf]; if (!G) return false;
-    for (const d of [2.6, 3.6, 1.8, 5]) { followGoal(P.x, P.z, P.yaw + Math.PI, (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z) && (!mustHide || unseen(P.floor, x, z)), d, GOAL); if (GOAL.x !== P.x || GOAL.z !== P.z) return navPlace(pf, GOAL.x, GOAL.z, .3); }
+    for (const d of [2.6, 3.6, 1.8, 5]) { followGoal(P.x, P.z, behindYaw(P.yaw), (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z) && (!mustHide || unseen(P.floor, x, z)), d, GOAL); if (GOAL.x !== P.x || GOAL.z !== P.z) return navPlace(pf, GOAL.x, GOAL.z, .3); }
     return false;
   }
+  const clearAt = f => (x, z) => { const G = N.grids[f]; return !!G && walkableAt(G, x, z) && !R.blocked(x, z, layerY(f), .3); };
+  function moveTo(f, x, z, sp) { n.speed = sp; const r = retarget(n, TASK, env, N.grids[f], f, x, z, 0); if (r === 'plan') stats.plans++; return r !== 'fail'; }
   let goalT = 0;
   function navTick(dt, pf) {
     const pl = env.player; pl.x = P.x; pl.z = P.z; pl.f = pf; pl.y = P.sh || 0; pl.on = isPlaying();
@@ -263,16 +366,23 @@ export function installCompanion(ctx) {
     // 떨어짐 · 길이 계속 끊김 → 보이지 않을 때만 뒤로 옮긴다
     if ((dp > 35 || n.fails >= 3 || n.stuckN >= 3) && n.state !== 'stair' && !onStairs) {
       C.sepT += dt; const hid = !same || unseen(0, n.x, n.z);
-      if (hid && navBehind(pf, true)) { stats.teleports++; C.sepT = 0; same = true; }
+      if (hid && navBehind(pf, true)) { stats.teleports++; C.sepT = 0; same = true; if (dp > 15 || !same) fire('rejoin'); }
       else if (C.sepT > 20 && !same && navBehind(pf, false)) { stats.teleports++; C.sepT = 0; same = true; }   // 다른 층에 오래 막혔을 때만 (그 층은 보이지 않는다)
     } else if (dp < 6 && same) C.sepT = 0;
     const waitHere = !isPlaying() || C.wait > 0;
     if ((goalT -= dt) <= 0 && !onStairs && n.state !== 'stair' && n.state !== 'yield') {
-      goalT = .3; const sp = waitHere && same && dp < 6 ? 0 : compSpeed(same ? dp : 99);
-      if (sp === 0) { if (n.state === 'walk' && !(n.pn && n.pi >= n.pn - 1 && Math.hypot(n.path[n.pn * 2 - 2] - n.x, n.path[n.pn * 2 - 1] - n.z) < 1.2)) { n.state = 'idle'; n.t = 1e9; n.pn = 0; } }
-      else { n.speed = sp; const G = N.grids[pf]; followGoal(P.x, P.z, P.yaw + Math.PI, (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z), 1.7, GOAL);   // 플레이어 yaw 는 -z 가 앞 → +π 로 '뒤쪽'
-        const moved = TASK.f !== pf || Math.hypot(GOAL.x - TASK.x, GOAL.z - TASK.z) > .9;
-        if (moved || n.state === 'idle' || n.state === 'act') { TASK.f = pf; TASK.x = GOAL.x; TASK.z = GOAL.z; startTask(n, TASK, env); if (n.state === 'idle') { n.fails = (n.fails || 0) + 1; n.t = 1e9; } else n.fails = 0; } }
+      goalT = .3; aim(); const sp = waitHere && same && dp < 6 ? 0 : compSpeed(same ? dp : 99, AIM.stop), G = N.grids[n.f];
+      if (sp === 0) {
+        followStop(n, true);
+        if (n.state === 'idle' && same && G) {
+          // 플레이어가 바로 붙으면(0.75m) 한 걸음 비켜서고 · 플레이어가 보는 곳을 가리면 옆으로 · 가구 속이면 빠져나온다
+          if (dp < .75 && sideStep(G, n.x, n.z, P.x, P.z, clearAt(n.f), GOAL)) { if (moveTo(n.f, GOAL.x, GOAL.z, 1.2)) stats.sideSteps++; }
+          else if (isPlaying() && occludes(viewRay().cx, V.cz, V.tx, V.tz, n.x, n.z, .4) && dodgeView(G, n.x, n.z, V, clearAt(n.f), occludes, GOAL)) { if (moveTo(n.f, GOAL.x, GOAL.z, 1.2)) stats.viewYields++; }
+          else { const c = unstickCell(G, n.x, n.z); if (c >= 0 && moveTo(n.f, G.x0 + (c % G.nx + .5) * G.cell, G.z0 + (((c / G.nx) | 0) + .5) * G.cell, 1.1)) stats.unstuck++; }
+        }
+      } else { const Gp = N.grids[pf]; followGoal(P.x, P.z, AIM.yaw, (x, z) => walkableAt(Gp, x, z) && gridLOS(Gp, P.x, P.z, x, z), AIM.dist, GOAL, AIM.angles);
+        n.speed = sp; const r = retarget(n, TASK, env, Gp, pf, GOAL.x, GOAL.z, .9);
+        if (r === 'fail') { n.fails = (n.fails || 0) + 1; n.t = 1e9; } else if (r !== 'keep') { n.fails = 0; if (r === 'patch') stats.patches++; else stats.plans++; } }
     }
     stepNPC(n, Math.min(dt, .1), env);
     if (n.state === 'act' || (n.state === 'idle' && n.t < 1e8)) { n.state = 'idle'; n.t = 1e9; }
@@ -286,52 +396,57 @@ export function installCompanion(ctx) {
       if (Math.hypot(d.mx - n.x, d.mz - n.z) > 1.6 && Math.hypot(d.mx - P.x, d.mz - P.z) > 6) { if (d.target > .5) { R.toggleDoor(d); stats.doorsClosed++; } n.opened.splice(i, 1); } }
     stats._op = n.opened.length;
   }
-  // ── 발자취 모드 ──
+  // ── 발자취 모드 (민아와 같은 trailFollowStep) ──
+  const TE = { pf: 0, px: 0, pz: 0, hold: false, stop: 1.8, walk: SPEED.walk, run: SPEED.run, unseen, hidden: true };
   function trailTick(dt) {
-    const L = trail.pts; if (!L.length) return;
-    // 따라갈 끝: 플레이어로부터 발자취를 따라 1.8m 뒤
-    const end = trail.s - 1.8; let gi = L.length - 1; while (gi > 0 && L[gi].s > end && L[gi - 1].f === L[gi].f) gi--;
-    if (TO.i > L.length || TO.i < 0) TO.i = Math.max(0, L.length - 1);
-    const dp = C.f === P.floor ? Math.hypot(P.x - C.x, P.z - C.z) : 99;
-    const ahead = TO.i < L.length ? L.length - 1 - TO.i : 0;
-    const want = !isPlaying() || C.wait > 0 ? (dp < 5 ? 0 : SPEED.walk) : TO.i >= gi ? 0 : (dp > 7 || ahead > 25 ? SPEED.run : SPEED.walk);
-    C.v += (want - C.v) * Math.min(1, dt * (want > C.v ? 4 : 7));   // 가감속
-    if (C.v > .05 && TO.i <= gi) {
-      TO.f = C.f; TO.x = C.x; TO.z = C.z; TO.y = C.y; const ox = C.x, oz = C.z;
-      trailAdvance(trail, TO, C.v * dt);
-      if (TO.blockedJump) { const p = L[TO.i], hereHid = C.f !== P.floor || unseen(C.f, C.x, C.z), thereHid = p && (p.f !== P.floor || unseen(p.f, p.x, p.z));
-        C.jumpWait = (C.jumpWait || 0) + dt;
-        if (p && hereHid && (thereHid || (C.jumpWait > 6 && Math.hypot(p.x - P.x, p.z - P.z) > 12))) { C.f = p.f; C.x = p.x; C.z = p.z; C.y = p.y; TO.i++; stats.jumps++; C.jumpWait = 0; } else C.v = Math.min(C.v, .3); }
-      else { C.x = TO.x; C.z = TO.z; C.y = TO.y; const mx = C.x - ox, mz = C.z - oz; if (mx * mx + mz * mz > 1e-6) { const ty = Math.atan2(mx, mz), e = Math.atan2(Math.sin(ty - C.yaw), Math.cos(ty - C.yaw)); C.yaw += Math.sign(e) * Math.min(Math.abs(e), dt * 6); } C.v = Math.hypot(mx, mz) / Math.max(dt, 1e-4); }
-    } else C.v = 0;
-    C.stair = false;
+    TF.f = C.f; TF.x = C.x; TF.z = C.z; TF.y = C.y; TF.yaw = C.yaw;
+    TE.pf = P.floor; TE.px = P.x; TE.pz = P.z; TE.hold = !isPlaying() || C.wait > 0; TE.stop = (PERSONA[who()] || PERSONA.seoyeon).trailStop; TE.hidden = !C.vis || unseen(C.f, C.x, C.z);
+    const j0 = TF.stats.jumps + TF.stats.rejoins; trailFollowStep(TF, dt, TE); if (TF.stats.jumps + TF.stats.rejoins !== j0) stats.jumps++;
+    C.f = TF.f; C.x = TF.x; C.z = TF.z; C.y = TF.y; C.yaw = TF.yaw; C.v = TF.speed; C.stair = false;
   }
-  function trailBack(d) { const L = trail.pts; if (!L.length) return -1; let k = L.length - 1; while (k > 0 && L[k].s > trail.s - d && L[k - 1].f === L[k].f && !L[k].jump) k--; return L[k].s <= trail.s - d * .8 ? k : -1; }
-  function trailRejoin() {   // 발자취 위 가까운 점에 서 있으면 거기서부터, 아니면 보이지 않을 때 플레이어 뒤 발자취로
-    const i = trailNearest(trail, C.f, C.x, C.z, 2.5); if (i >= 0) { TO.i = i; return true; }
-    const L = trail.pts; if (!L.length) return false; let k = L.length - 1; while (k > 0 && L[k].s > trail.s - 2.6 && L[k - 1].f === L[k].f && !L[k].jump) k--;
-    const p = L[k]; if (!C.vis || unseen(p.f, p.x, p.z) && unseen(C.f, C.x, C.z)) { C.f = p.f; C.x = p.x; C.z = p.z; C.y = p.y; TO.i = k; stats.teleports++; return true; }
-    return false;
+  function trailJoin() { TF.on = false; TF.v = 0; TF.f = C.f; TF.x = C.x; TF.z = C.z; TF.y = C.y; }
+  // ── 상황 감지 (0.25초) · 반응 · 시선 · 혼잣말 ──
+  const mem = newRemarkMem(); let ctxT = 1, lastDocs = -1, lastKeys = -1, lastCh = 0, idleT = 0, lpx = 0, lpz = 0, ranT = 0;
+  const SN = { t: 0, ghost: false, goneT: 0, dark: null, ui: false, uiT: 0, pend: null };
+  const REACT_PRIO = { ghost_near: 3, blackout: 2, ghost_gone: 2, clue: 1, key: 1, chapter: 1, examine: 0, power: 0, rejoin: 0 };
+  function fire(ev) { stats.events[ev] = (stats.events[ev] || 0) + 1; if (!SN.pend || (REACT_PRIO[ev] || 0) >= (REACT_PRIO[SN.pend.ev] || 0)) SN.pend = { ev, t: clock() }; }
+  function lookAt(x, z, sec) { C.lx = x; C.lz = z; C.lookT = Math.max(C.lookT, sec); }
+  function senseTick(dt, I) {
+    if ((SN.t -= dt) > 0) return; SN.t = .25;
+    const s = I.sense ? I.sense() : null, p = PERSONA[who()] || PERSONA.seoyeon;
+    if (s) {
+      const dG = s.ghost ? Math.hypot(s.gx - P.x, s.gz - P.z) : 99;
+      C.ghost = dG < 14 ? (C.ghost || {}) : null; if (C.ghost) { C.ghost.x = s.gx; C.ghost.z = s.gz; }
+      if (!SN.ghost && dG < 12) { SN.ghost = true; SN.goneT = 0; fire('ghost_near'); lookAt(s.gx, s.gz, 2.5); if (p.freeze) C.wait = Math.max(C.wait, p.freeze); }   // 서연: 잠깐 얼어붙는다
+      else if (SN.ghost && dG > 20) { if ((SN.goneT += .25) > 2) { SN.ghost = false; fire('ghost_gone'); } } else SN.goneT = 0;
+      if (SN.dark != null && !!s.dark !== SN.dark) fire(s.dark ? 'blackout' : 'power'); SN.dark = C.dark = !!s.dark;
+      if (s.ui && !SN.ui) { SN.uiT = 0; if (s.focus && Math.hypot(P.x - C.x, P.z - C.z) < 8) lookAt(s.fx, s.fz, 1e9); }   // 조사 창: 플레이어가 보는 물건 쪽을 같이 본다
+      if (s.ui) SN.uiT += .25; else if (SN.ui) { C.lookT = Math.min(C.lookT, 1.2); if (SN.uiT > 1 && Math.hypot(P.x - C.x, P.z - C.z) < 8) fire('examine'); }
+      SN.ui = !!s.ui;
+    }
+    // 밀린 반응: 말할 수 있을 때 (4초 지나면 버린다 — 늦은 반응은 상황과 안 맞는다)
+    if (SN.pend) { const t = clock(); if (t - SN.pend.t > 4) SN.pend = null;
+      else if (isPlaying() && C.vis && Math.hypot(P.x - C.x, P.z - C.z) < 12 && !(busy && busy())) { const r = pickReaction(SN.pend.ev, mem, t, who()); SN.pend = null;
+        if (r) { subtitle(name(), r.text, 3.2, who()); stats.reactions++; C.lastReaction = r; if (r.id === 'clue' || r.id === 'key') lookAt(P.x, P.z, 1.5); } } }
   }
-  // ── 시선 · 말 ──
-  const mem = newRemarkMem(); let remarkT = 6, lastDocs = -1, lastKeys = -1, idleT = 0, lpx = 0, lpz = 0, ranT = 0;
   const _lt = new THREE.Vector3();
   function lookTick(dt, I) {
-    C.lookT -= dt; const fy = holder.position.y;
-    if (C.lookT <= 0 && I && I.poi && Math.random() < dt * .5) { const q = I.poi(C.x, C.z); if (q) { C.lx = q.x; C.lz = q.z; C.lookT = 2.2; } }
+    C.lookT -= dt; const fy = holder.position.y, p = PERSONA[who()] || PERSONA.seoyeon;
+    if (C.lookT <= 0 && I.poi && Math.random() < dt * .5 * p.look) { const q = I.poi(C.x, C.z); if (q) lookAt(q.x, q.z, 2.2); }   // 서연이 더 자주 두리번거린다
     if (C.lookT > 0) _lt.set(C.lx, fy + 1.0, C.lz); else _lt.set(P.x, (floors[P.floor]?.y0 || 0) + (P.sh || 0) + 1.55, P.z);
     holder.userData.lookTarget = _lt;
   }
   function remarkTick(dt, I) {
     const moved = Math.hypot(P.x - lpx, P.z - lpz); lpx = P.x; lpz = P.z; idleT = moved < .02 ? idleT + dt : 0;
     if (P.sprinting && C.mode !== 'off' && Math.hypot(P.x - C.x, P.z - C.z) > 7) ranT += dt; else ranT = 0;
-    if ((remarkT -= dt) > 0) return; remarkT = 1.5;
-    if (!isPlaying() || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 9 || (busy && busy())) return;
-    const c = I ? I.ctx() : {}; const nd = (c.clues || []).length, nk = c.keys | 0;
-    c.newClue = lastDocs >= 0 && nd > lastDocs; c.newKey = lastKeys >= 0 && nk > lastKeys; lastDocs = nd; lastKeys = nk; c.idle = idleT; c.playerRanAhead = ranT > .8;
+    if ((ctxT -= dt) > 0) return; ctxT = 1;
+    const c = I.ctx(), nd = (c.clues || []).length, nk = c.keys | 0, ch = c.ch | 0;   // 새 단서 · 열쇠 · 장: 말할 수 있든 없든 매번 센다 (예전엔 혼잣말 차례가 아니면 놓쳤다)
+    if (lastDocs >= 0 && nd > lastDocs) fire('clue'); if (lastKeys >= 0 && nk > lastKeys) fire('key'); if (lastCh && ch > lastCh) fire('chapter');
+    lastDocs = nd; lastKeys = nk; lastCh = ch;
+    if (!isPlaying() || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 9 || SN.pend || (busy && busy())) return;
+    c.idle = idleT; c.playerRanAhead = ranT > .8;
     const r = pickRemark(c, mem, clock(), who()); if (!r) return;
     subtitle(name(), r.text, 3.6, who()); stats.remarks++; C.lastRemark = r;
-    if (r.id === 'clue' || r.id === 'key') { C.lx = P.x; C.lz = P.z; C.lookT = 1.5; }
   }
   // ── 매 프레임 ──
   let enabled = true;
@@ -340,18 +455,19 @@ export function installCompanion(ctx) {
     const I = info && info();
     if (!enabled || !I || !I.active()) { holder.visible = false; C.vis = false; stats.mode = C.mode = 'off'; return; }
     ensureModel();
-    trailPush(trail, P.floor, P.x, P.z, P.sh || 0);
+    trailPush(trail, P.floor, P.x, P.z, P.sh || 0);   // 민아와 같은 발자취면 두 번째는 그대로 넘어간다 (0.3m 안 · 같은 점)
     if (C.wait > 0) C.wait -= dt;
-    if (!C.placed) { C.placed = true; C.mode = 'off'; C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; C.vis = false; TO.i = Math.max(0, trail.pts.length - 1); }
+    if (!C.placed) { C.placed = true; C.mode = 'off'; C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; C.vis = false; trailJoin(); }
     const ready = navReady(), pf = ready ? N.playerLayer() : -9;
     if (ready && pf !== -9) {
       if (C.mode === 'off') { if (navBehind(pf, true) || navBehind(pf, false)) { C.mode = 'nav'; stats.spawns = (stats.spawns || 0) + 1; } }   // 처음 나타남 (게임 시작 · 이어하기 · 설정에서 다시 켬): 보이지 않는 뒤쪽 자리부터
       else if (C.mode === 'trail') { const cl = layerOf(C.f, C.x, C.z, C.y);
         if (cl !== -9 && navPlace(cl, C.x, C.z, .45)) C.mode = 'nav';   // 발자취에서 격자로: 지금 선 자리 그대로
         else if (!C.vis || unseen(C.f, C.x, C.z)) { if (navBehind(pf, true)) { C.mode = 'nav'; stats.teleports++; } } }
-    } else if (C.mode === 'nav') { C.f = 0; C.mode = 'trail'; trailRejoin(); }
-    else if (C.mode === 'off' && (!ready || pf === -9)) { if (ready || trail.s > 30) { const k = trailBack(2.2); if (k >= 0) { const q = trail.pts[k]; C.f = q.f; C.x = q.x; C.z = q.z; C.y = q.y; TO.i = k; C.mode = 'trail'; } } }
+    } else if (C.mode === 'nav') { C.f = 0; C.mode = 'trail'; trailJoin(); }   // 격자 밖으로: 지금 자리에서 발자취에 붙는다 (가까운 점이 없으면 보이지 않을 때 뒤쪽 발자취로)
+    else if (C.mode === 'off' && (!ready || pf === -9)) { if (ready || trail.s > 30) { const k = trailBackIndex(trail, 2.2); if (k >= 0) { const q = trail.pts[k]; C.f = q.f; C.x = q.x; C.z = q.z; C.y = q.y; trailJoin(); C.mode = 'trail'; } } }
     if (C.mode === 'off') { holder.visible = false; C.vis = false; stats.mode = 'off'; return; }
+    senseTick(dt, I);
     if (api.naive) { naiveTick(dt); C.mode = 'naive'; } else
     if (C.mode === 'nav') { stats.navFrames++; navTick(dt, pf); } else { stats.trailFrames++; trailTick(dt); }
     stats.mode = C.mode;
@@ -365,7 +481,7 @@ export function installCompanion(ctx) {
     lookTick(dt, I); remarkTick(dt, I);
     const ms = performance.now() - t0; stats.ms += ms; if (ms > stats.msMax) stats.msMax = ms;
   }
-  // 비교용(예전 방식 · 테스트 전용 api.naive): 플레이어 뒤 1.5m 로 곧장 · 층 상자 충돌만 (재건축 건물 벽은 모른다) · 멀어지면 그 자리로 — 예전 민아 따라가기와 같은 방식
+  // 비교용(예전 방식 · 테스트 전용 api.naive — tests/e2e.mjs 가 '예전 → 새' 위반 수를 비교한다): 플레이어 뒤 1.5m 로 곧장 · 층 상자 충돌만 (재건축 건물 벽은 모른다) · 멀어지면 그 자리로
   function naiveTick(dt) {
     const bx = P.x + Math.sin(P.yaw) * 1.5, bz = P.z + Math.cos(P.yaw) * 1.5, dp = Math.hypot(P.x - C.x, P.z - C.z);
     if (C.f !== P.floor || dp > 14 || Math.abs(C.y - (P.sh || 0)) > 1.6) { C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; stats.teleports++; C.v = 0; return; }
@@ -398,8 +514,8 @@ export function installCompanion(ctx) {
       }
     } finally { C.wait = 1.2; }
   }
-  function reset() { C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; }
-  const api = { naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, state: C, npc: n, mem, setEnabled(v) { const was = enabled; enabled = !!v; if (!enabled) { holder.visible = false; C.vis = false; C.mode = 'off'; stats.mode = 'off'; n.state = 'idle'; n.pn = 0; } else if (!was) { C.placed = false; C.mode = 'off'; } }, enabled: () => enabled, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); } };
+  function reset() { C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; TF.on = false; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; lastCh = 0; SN.pend = null; SN.ghost = false; SN.dark = null; SN.ui = false; C.ghost = null; }
+  const api = { naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, follower: TF, state: C, npc: n, mem, setEnabled(v) { const was = enabled; enabled = !!v; if (!enabled) { holder.visible = false; C.vis = false; C.mode = 'off'; stats.mode = 'off'; n.state = 'idle'; n.pn = 0; } else if (!was) { C.placed = false; C.mode = 'off'; } }, enabled: () => enabled, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); }, fire };
   if (debug) window.__comp = api;
   return api;
 }

@@ -248,7 +248,8 @@ export function stepNPC(n, dt, env) {
       n.v = (n.moved - before) / Math.max(dt, 1e-4);
       if (n.pi < n.pn) { const hx = n.path[n.pi * 2] - n.x, hz = n.path[n.pi * 2 + 1] - n.z; if (hx * hx + hz * hz > 1e-4) turn(n, Math.atan2(hx, hz), dt, 6); }
       // 막힘 감지: 1.5초 동안 0.15m 도 못 가면(문 · 플레이어 대기 제외) 다시 길을 찾고, 세 번째엔 가까운 빈칸으로 옮긴다
-      if (r === 'door') n.cv = Math.min(n.cv, .3);
+      // 문 앞 기다림: 3초가 넘도록 안 열리면(문이 움직이지 않음 · 다시 닫힘) 막힘으로 센다 — 문 앞에 영영 서 있지 않게
+      if (r === 'door') { n.cv = Math.min(n.cv, .3); if ((n.doorT = (n.doorT || 0) + dt) > 3) { n.doorT = 0; n.stuckN++; n.replans++; env.event(n, 'stuck', n.task); if (n.task) startTask(n, n.task, env); break; } } else n.doorT = 0;
       if (r !== 'door' && sp > .3 && n.cv > .25) { n.stuckT += dt; n.stuckD += n.moved - before; if (n.stuckT > 1.5) { if (n.stuckD < .15) { n.stuckN++; n.replans++; env.event(n, 'stuck', n.task); if (n.task) startTask(n, n.task, env); } else n.stuckN = 0; n.stuckT = 0; n.stuckD = 0; } }
       if (r === 'arrived') {
         if (n.hop) { n.state = 'stair'; n.sd = 0; n.pp.si = n.hop.dir > 0 ? 0 : n.hop.p.cum.length - 2; const o = portalPos(n.hop, 0, n.pp); n.y = o.y; env.event(n, 'stair', n.task); break; }
@@ -271,13 +272,56 @@ export { NAMES as NPC_NAMES };
 // 걷기 층(layer): 0~3 = 1~4층 (본관 + 구름다리 + 별관을 한 격자로) · OUT = 본관 남쪽 현관 ~ 정문 · 경비실 바깥
 export const OUT = 8;
 // 따라가기 목표: 플레이어 뒤쪽(시야를 막지 않게) dist m — 걸을 수 없으면 비스듬히 · 옆 순으로
+//   yaw: '바라보는 쪽이 +z(sin, cos)' 기준. 게임의 P.yaw 는 앞이 (-sin, -cos) 이므로 뒤쪽 목표는 behindYaw(P.yaw) 를 넘긴다
+//   angles: 뒤쪽(0)에서 돌린 후보 각(라디안) — 인물마다 다르게 (지훈: 옆 · 서연: 뒤)
 const FG = [0, .6, -.6, 1.3, -1.3, Math.PI / 2 + .9, -Math.PI / 2 - .9];
-export function followGoal(px, pz, yaw, ok, dist = 1.4, out = { x: 0, z: 0 }) {
-  for (let i = 0; i < FG.length; i++) { const a = yaw + FG[i]; const x = px - Math.sin(a) * dist, z = pz - Math.cos(a) * dist; if (ok(x, z)) { out.x = x; out.z = z; return out; } }
+export const behindYaw = playerYaw => playerYaw + Math.PI;
+export function followGoal(px, pz, yaw, ok, dist = 1.4, out = { x: 0, z: 0 }, angles = FG) {
+  for (let i = 0; i < angles.length; i++) { const a = yaw + angles[i]; const x = px - Math.sin(a) * dist, z = pz - Math.cos(a) * dist; if (ok(x, z)) { out.x = x; out.z = z; return out; } }
   out.x = px; out.z = pz; return out;
 }
 // 따라가기 속도: 같은 층에서 가까우면 멈춤(0), 멀면 뛰어 따라잡기
 export function followSpeed(sameLayer, d, stop = 2.1) { if (sameLayer && d < stop) return 0; if (!sameLayer || d > 7) return 3.4; return d > 4 ? 2.3 : 1.5; }
+
+// ── 따라가기 공용 (민아 · 동행 주인공이 같이 쓴다) ──
+// 목표 다시 잡기: 목표가 조금만 움직였고 지금 길의 마지막 구간에서 새 목표가 곧장 보이면 A* 없이 끝점만 옮긴다 (길찾기 횟수 ↓)
+//   돌려줌: 'keep'(그대로) · 'patch'(끝점만) · 'plan'(새 길) · 'fail'(길 없음)
+export function retarget(n, task, env, G, f, gx, gz, minMove = .9) {
+  const moved = task.f !== f || Math.hypot(gx - task.x, gz - task.z) > minMove;
+  if (!moved && n.state !== 'idle' && n.state !== 'act') return 'keep';
+  if (n.state === 'walk' && !n.hop && n.toF < 0 && n.f === f && task.f === f && n.pn > 0 && n.pi < n.pn && G) {
+    const lx = n.path[n.pn * 2 - 2], lz = n.path[n.pn * 2 - 1];
+    if (Math.hypot(gx - lx, gz - lz) < 3) {
+      const a = n.pn - 2 >= n.pi ? n.pn - 2 : -1, ax = a >= 0 ? n.path[a * 2] : n.x, az = a >= 0 ? n.path[a * 2 + 1] : n.z;
+      if (walkableAt(G, gx, gz) && gridLOS(G, ax, az, gx, gz)) { n.path[n.pn * 2 - 2] = gx; n.path[n.pn * 2 - 1] = gz; task.x = gx; task.z = gz; n.task = task; return 'patch'; }
+    }
+  }
+  task.f = f; task.x = gx; task.z = gz; startTask(n, task, env);
+  return n.state === 'idle' ? 'fail' : 'plan';
+}
+// 멈추기: 남은 길이 짧으면(1.3m) 끝까지 걸으며 멈춘다 (급정거 없음) · slowOk: 느린 걸음(비켜서기 · 심부름)은 끊지 않는다
+export function followStop(n, slowOk = false) {
+  if (n.state !== 'walk') { if (n.state === 'act') { n.state = 'idle'; n.t = 1e9; } return; }
+  if (slowOk && n.speed < 1.3) return;
+  if (n.pn && Math.hypot(n.path[n.pn * 2 - 2] - n.x, n.path[n.pn * 2 - 1] - n.z) < 1.3) return;
+  n.state = 'idle'; n.t = 1e9; n.pn = 0;
+}
+// 비켜서기 자리: 플레이어가 바로 붙었을 때(0.75m) 플레이어 반대쪽으로 d m (곧장 갈 수 있는 곳 · 정면이 막히면 ±50° · 벽에 등을 댔으면 옆으로)
+export function sideStep(G, x, z, px, pz, clear, out, d = .9) {
+  const ax = x - px, az = z - pz, l = Math.hypot(ax, az) || 1, a0 = Math.atan2(ax / l, az / l);
+  for (const da of [0, .87, -.87, 1.57, -1.57]) { const tx = x + Math.sin(a0 + da) * d, tz = z + Math.cos(a0 + da) * d; if (clear(tx, tz) && gridLOS(G, x, z, tx, tz)) { out.x = tx; out.z = tz; return true; } }
+  return false;
+}
+// 가구 · 벽 속에서 빠져나오기: 지금 칸이 걸을 수 없으면 가장 가까운 빈칸 (칸 번호 · 없으면 -1)
+export function unstickCell(G, x, z, r = 2) { if (!G || walkableAt(G, x, z)) return -1; return nearestFree(G, x, z, r); }
+// 플레이어 시야(카메라 cx,cz → 보는 곳 tx,tz)를 가리고 있으면 옆으로 비킬 자리 (없으면 false). occ(cx,cz,tx,tz,x,z,r) = 가림 판정
+export function dodgeView(G, x, z, V, clear, occ, out) {
+  const dx = V.tx - V.cx, dz = V.tz - V.cz, l = Math.hypot(dx, dz) || 1, px = -dz / l, pz = dx / l;
+  const side = ((x - V.cx) * px + (z - V.cz) * pz) >= 0 ? 1 : -1;
+  for (const r of [.9, 1.3, .6]) for (const sg of [side, -side]) { const tx = x + px * r * sg, tz = z + pz * r * sg;
+    if (clear(tx, tz) && gridLOS(G, x, z, tx, tz) && !occ(V.cx, V.cz, V.tx, V.tz, tx, tz, .45)) { out.x = tx; out.z = tz; return true; } }
+  return false;
+}
 
 export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, debug, mind, elec, now, outdoor, busy, nearby, fails, voice, board, tagName, view, seats, playerSeat, smart }) {
   const MAIN = R.MAIN, ANX = R.ANX || null, FH = MAIN.spec.FH, BLDS = [MAIN, ANX].filter(Boolean);
@@ -454,7 +498,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     return y < 1 && LYR[OUT] && grids[OUT] && walkableAt(grids[OUT], x, z) ? OUT : -9;   // 바깥: 현관 ~ 정문 구역 안에서만 (그 밖은 예전 방식)
   }
   function place(f, x, z) { const G = grids[f]; if (!G) return false; const c = nearestFree(G, x, z, 3); if (c < 0) return false; resetNPC(n); n.f = f; n.x = cellX(G, c); n.z = cellZ(G, c); n.state = 'idle'; n.t = 1e9; n.hop = null; n.toF = -1; n.stuckN = 0; return true; }
-  function teleportBehind(pf, gx, gz) { const G = grids[pf]; if (gx == null) { followGoal(P.x, P.z, P.yaw, (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z), 1.3, GOAL); gx = GOAL.x; gz = GOAL.z; } stats.teleports++; n.fails = 0; sepT = 0; sepFar = false; return place(pf, gx, gz); }
+  function teleportBehind(pf, gx, gz) { const G = grids[pf]; if (gx == null) { followGoal(P.x, P.z, behindYaw(P.yaw), (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z), 1.3, GOAL); gx = GOAL.x; gz = GOAL.z; } stats.teleports++; n.fails = 0; sepT = 0; sepFar = false; return place(pf, gx, gz); }
   // 반응 대사: 같은 종류는 쿨다운 · 말하는 중(더빙 · 대화)이면 넘긴다
   const CDS = { lightsOut: 45, lightsFixed: 45, room: 70, key: 20, run: 60, stairs: 1e9, notice: 25 };
   let anyCd = -1e9;
@@ -503,7 +547,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     if (P.sprinting && Math.hypot(P.x - n.x, P.z - n.z) > 6) react('run');
     if (exam.due && t >= exam.due) examineComment(t);
     // 가구 · 벽 속에 서 있지 않게: 멈춰 있는데 지금 칸이 걸을 수 없는 칸이면 가까운 빈칸으로 걸어 나간다
-    if (n.state === 'idle' && n.f === pf && !SE.on) { const G = grids[n.f]; if (G && !walkableAt(G, n.x, n.z)) { const c = nearestFree(G, n.x, n.z, 2); if (c >= 0) { TASK.f = n.f; TASK.x = cellX(G, c); TASK.z = cellZ(G, c); n.speed = 1.1; startTask(n, TASK, env); stats.unstuckFurniture = (stats.unstuckFurniture || 0) + 1; } } }
+    if (n.state === 'idle' && n.f === pf && !SE.on) { const G = grids[n.f], c = unstickCell(G, n.x, n.z); if (c >= 0) { TASK.f = n.f; TASK.x = cellX(G, c); TASK.z = cellZ(G, c); n.speed = 1.1; startTask(n, TASK, env); stats.unstuckFurniture = (stats.unstuckFurniture || 0) + 1; } }
   }
   // ── 조사 반응 · 단서 보드 (smartObjects 가 window.__mina.remember 로 알려 준다) ──
   const exam = { due: 0, kind: '', id: '', type: '', x: 0, z: 0, has: false };
@@ -619,18 +663,16 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
   function viewTick(dt) {
     const V = view && view(); if (!V || !V.on || n.state !== 'idle' || n.f !== env.player.f) { occT = 0; return; }
     if (!occludes(V.cx, V.cz, V.tx, V.tz, n.x, n.z, .4)) { occT = 0; return; }
-    if ((occT += dt) < .45) return; occT = 0; const G = grids[n.f], dx = V.tx - V.cx, dz = V.tz - V.cz, l = Math.hypot(dx, dz) || 1, px = -dz / l, pz = dx / l;
-    const side = ((n.x - V.cx) * px + (n.z - V.cz) * pz) >= 0 ? 1 : -1;
-    for (const r of [.9, 1.3, .6]) for (const sg of [side, -side]) { const tx = n.x + px * r * sg, tz = n.z + pz * r * sg;
-      if (G && clearAt(n.f, tx, tz) && gridLOS(G, n.x, n.z, tx, tz) && !occludes(V.cx, V.cz, V.tx, V.tz, tx, tz, .45)) { TASK.f = n.f; TASK.x = tx; TASK.z = tz; n.speed = 1.2; startTask(n, TASK, env); stats.viewYields = (stats.viewYields || 0) + 1; IB.pose = 'none'; return; } }
+    if ((occT += dt) < .45) return; occT = 0; const G = grids[n.f];
+    if (G && dodgeView(G, n.x, n.z, V, (x, z) => clearAt(n.f, x, z), occludes, GOAL)) { TASK.f = n.f; TASK.x = GOAL.x; TASK.z = GOAL.z; n.speed = 1.2; startTask(n, TASK, env); stats.viewYields = (stats.viewYields || 0) + 1; IB.pose = 'none'; }
   }
   // 순간이동은 플레이어가 보지 않을 때만: 민아의 지금 자리 · 옮겨 갈 자리 둘 다 시야 밖(시야각 밖 · 벽 너머)
   let sepT = 0, sepFar = false;
-  function unseen(f, x, z) { const V = view && view(); const cx = V && V.on ? V.cx : P.x, cz = V && V.on ? V.cz : P.z, fx = V && V.on ? V.tx - V.cx : Math.sin(P.yaw), fz = V && V.on ? V.tz - V.cz : Math.cos(P.yaw);
+  function unseen(f, x, z) { const V = view && view(); const cx = V && V.on ? V.cx : P.x, cz = V && V.on ? V.cz : P.z, fx = V && V.on ? V.tx - V.cx : -Math.sin(P.yaw), fz = V && V.on ? V.tz - V.cz : -Math.cos(P.yaw);   // 플레이어 앞 = (-sin, -cos)
     const pf = env.player.f, G = grids[f], los = f === pf && G && gridLOS(G, P.x, P.z, x, z); return canTeleportUnseen(cx, cz, fx, fz, x, z, !!los); }
   function teleportHidden(pf) {
     const G = grids[pf]; if (!G) return false; const V = view && view(), back = V && V.on && V.third ? 3.4 : 1.4;
-    for (const d of [back, back + 1.2, 2.2]) { followGoal(P.x, P.z, P.yaw, (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z) && unseen(pf, x, z), d, GOAL); if (GOAL.x !== P.x || GOAL.z !== P.z) { const far = sepFar; const ok = teleportBehind(pf, GOAL.x, GOAL.z); if (ok && far) say('sep_found', ML('sep_found'), PRIO.react, { ttl: 6 }); return ok; } }
+    for (const d of [back, back + 1.2, 2.2]) { followGoal(P.x, P.z, behindYaw(P.yaw), (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z) && unseen(pf, x, z), d, GOAL); if (GOAL.x !== P.x || GOAL.z !== P.z) { const far = sepFar; const ok = teleportBehind(pf, GOAL.x, GOAL.z); if (ok && far) say('sep_found', ML('sep_found'), PRIO.react, { ttl: 6 }); return ok; } }
     return false;
   }
   // ── 진짜 의자에 앉기 (window.__seats · 없으면 쪼그려 쉬기) ──
@@ -694,12 +736,11 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     const busyErr = errandTick(Math.min(dt, .1)) || seatTick(Math.min(dt, .1));
     if (!busyErr && (n.goalT -= dt) <= 0 && !onStairs && n.state !== 'stair' && n.state !== 'talk' && n.state !== 'yield') {
       n.goalT = .35; const EF = EMO_FOLLOW[EMO.cur] || EMO_FOLLOW.calm, sp = followSpeed(same, dp, EF[1]);
-      if (sp === 0) { if (n.state !== 'idle' && !(n.state === 'walk' && (n.speed < 1.3 || (n.pn && Math.hypot(n.path[n.pn * 2 - 2] - n.x, n.path[n.pn * 2 - 1] - n.z) < 1.4)))) { n.state = 'idle'; n.t = 1e9; n.pn = 0; }   // 남은 길이 짧으면 끝까지 걸으며 멈춘다(급정거 없음)
+      if (sp === 0) { followStop(n, true);   // 남은 길이 짧으면 끝까지 걸으며 멈춘다(급정거 없음)
         // 플레이어가 바로 붙으면(0.75m) 한 걸음 비켜선다
-        if (dp < .75 && n.state === 'idle') { const G = grids[n.f], ax = n.x - P.x, az = n.z - P.z, l = Math.hypot(ax, az) || 1, tx = n.x + ax / l * .9, tz = n.z + az / l * .9; if (clearAt(n.f, tx, tz) && gridLOS(G, n.x, n.z, tx, tz)) { TASK.f = n.f; TASK.x = tx; TASK.z = tz; n.speed = 1.2; startTask(n, TASK, env); } } }
-      else { n.speed = sp; const G = grids[pf]; followGoal(P.x, P.z, P.yaw, (x, z) => walkableAt(G, x, z), EF[0], GOAL);
-        const moved = TASK.f !== pf || Math.hypot(GOAL.x - TASK.x, GOAL.z - TASK.z) > 1.0;
-        if (moved || n.state === 'idle' || n.state === 'act') { TASK.f = pf; TASK.x = GOAL.x; TASK.z = GOAL.z; startTask(n, TASK, env); if (n.state === 'idle') { n.fails++; n.t = 1e9; } else n.fails = 0; } }
+        if (dp < .75 && n.state === 'idle' && sideStep(grids[n.f], n.x, n.z, P.x, P.z, (x, z) => clearAt(n.f, x, z), GOAL)) { TASK.f = n.f; TASK.x = GOAL.x; TASK.z = GOAL.z; n.speed = 1.2; startTask(n, TASK, env); } }
+      else { n.speed = sp; const G = grids[pf]; followGoal(P.x, P.z, behindYaw(P.yaw), (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z), EF[0], GOAL);   // 플레이어 뒤쪽 (예전: P.yaw 를 그대로 넘겨 플레이어 '앞'을 목표로 잡았다 — 앞길을 막던 원인)
+        const r = retarget(n, TASK, env, G, pf, GOAL.x, GOAL.z, 1.0); if (r === 'fail') { n.fails++; n.t = 1e9; } else if (r !== 'keep') n.fails = 0; stats.patches = (stats.patches || 0) + (r === 'patch' ? 1 : 0); }
     }
     if (!(SE.on && SE.ph !== 'go')) stepNPC(n, Math.min(dt, .1), env);
     if (n.state === 'act' || (n.state === 'idle' && n.t < 1e8)) { n.state = 'idle'; n.t = 1e9; }

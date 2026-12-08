@@ -720,7 +720,7 @@ export function buildWorld(scene) {
     gd_log3: { title: '경비 근무 일지 — 1999.2 마지막 근무', spk: '당직 경비원 박종철', fx: 'none' },
     ts_guard: { title: '증언 카세트 — 전 당직 경비원 박종철 (2008, 민아 녹음)', spk: '전 경비원 박종철', fx: 'radio', minSh: 0 },
     ts_mina: { title: '증언 카세트 — 민아의 취재 녹음 (셋째 날)', spk: '선배 박민아', fx: 'radio', minSh: 0 },
-    tape_librarian: { title: '녹음 테이프 — 방송부 후배 서다은의 눈물의 참회록', spk: '방송부 2학년 서다은', fx: 'radio', minSh: 0 },
+    tape_librarian: { title: '녹음 테이프 — 방송부 후배 박다은의 눈물의 참회록', spk: '방송부 2학년 박다은', fx: 'radio', minSh: 0 },
     tape_counselor: { title: '녹음 테이프 — 상담교사 오유진 선생님', spk: '상담교사 오유진', fx: 'radio', minSh: 0 },
   };
   const mTape = S(null, { color: 0x2a2a2c, roughness: .5, metalness: .3 });

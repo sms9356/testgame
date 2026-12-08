@@ -27,7 +27,7 @@ const SPEAKER = {
   ghost: '📢 출처 불명의 방송',
   guard: '🔦 당직 경비원 · 박종철 아저씨',
   friend: '📼 단짝 친구 · 이수아',
-  friend2: '📼 단짝 친구 · 서다은',
+  friend2: '📼 단짝 친구 · 박다은',
   junho: '📼 전 방송부 3학년 · 이준호',
   snackLady: '📼 매점 아주머니',
   mother: '📼 윤하늘 어머니',

@@ -140,9 +140,10 @@ test('reactions: every trigger has both voices, per-kind cooldown, short gap, an
   assert.equal(pickReaction('nope', m, 999, 'jihun'), null);
 });
 
-test('draft reaction lines are listed for the text team and kept out of the translation check', () => {
+test('reaction lines are final (no drafts left) and all go through the translation check', () => {
   const D = draftCompanionStrings(), A = new Set(allCompanionStrings());
-  assert.ok(D.length >= 10); for (const s of D) assert.ok(!A.has(s), s);
+  assert.equal(D.length, 0, '대사팀 검수 후 임시(draft) 문구는 남지 않는다');
+  for (const r of Object.values(REACTIONS)) assert.ok(A.has(r.s) && A.has(r.j), r.s);
   assert.ok(A.has(REACTIONS.clue.s) && A.has(REACTIONS.key.j), '번역이 있는 단서 · 열쇠 줄은 그대로 검사');
 });
 

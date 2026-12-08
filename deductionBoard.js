@@ -91,7 +91,7 @@ export const DEDUCTIONS = [
   { id: 'broadcast', ch: 3, q: '해마다 23:40에 들리던 “하늘의 방송”의 정체는?', slots: [
     { label: '장치', ans: ['n_timer', 'n5'] }, { label: '그것을 맞춘 사람', ans: ['p_junho'] }],
     reward: { battery: 1 }, end: '귀신이 아니었다 — 매년 같은 밤, 같은 테이프를 튼 사람이 있었다.',
-    epi: '23:40의 방송은 귀신이 아니라 이준호가 맞춰 둔 예약 타이머였다.' },
+    epi: '해마다 23:40에 들리던 방송은 귀신이 아니라 이준호가 맞춰 둔 예약 타이머였다.' },
   { id: 'principal', ch: 4, q: '23:34, 교장은 어디에 있었나?', slots: [
     { label: '인물', ans: ['p_principal'] }, { label: '장소', ans: ['l_annex'] }],
     reward: { battery: 1 }, end: '교장은 불 켜진 별관에 있었다. 내려가지 않았다.',

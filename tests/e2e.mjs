@@ -204,7 +204,7 @@ async function trueSosRun(char = 'jihun') {
   await E(p, () => { window.__outroCards = []; });
   await gateEnding(p, 1);
   ok(await E(p, () => __g.FL.final) === 'B0', '마지막 선택 B — 민아 없이 혼자 (END B0)');
-  await endScreen(p, { end: 'true', title: '옥상의 구조 신호', has: ['옥상에서 보낸 단 한 통의 문자', '탈진한 학생 한 명', '— END B? · 혼자 떠난다'], not: ['민아를 부축해', '찾습니다 —'], outro: '구조 기록 — 박민아(17)' });
+  await endScreen(p, { end: 'true', title: '옥상의 구조 신호', has: ['옥상에서 보낸 단 한 통의 문자', '탈진한 학생 한 명', '— END B? · '] /* 동행이 켜져 있으면 「혼자 떠난다」 → 「둘이서만 떠난다」(story.js COMP_TEXT) */, not: ['민아를 부축해', '찾습니다 —'], outro: '구조 기록 — 박민아(17)' });
   ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
 }
 

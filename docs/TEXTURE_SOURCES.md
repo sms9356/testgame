@@ -13,10 +13,11 @@ Poly Haven 원본은 이미 이음매 없이 반복되는(tileable) 텍스처라
 
 | 세트 | 원본 | 출처 | 라이선스 | 가공 | 쓰는 곳 |
 |---|---|---|---|---|---|
-| acoustic_* | OfficeCeiling001 (1K-JPG) | https://ambientcg.com/view?id=OfficeCeiling001 | CC0 | NormalGL · Roughness, webp | 천장 `ceil` (본관 · 별관) |
-| wainpc_* | painted_concrete (1K) | https://polyhaven.com/a/painted_concrete | CC0 | webp | 녹색 유성 페인트 걸레받이 `wain` |
+| wainpc_{normal,rough} | painted_concrete (1K) | https://polyhaven.com/a/painted_concrete | CC0 | 색 맵 미사용 (얼룩이 위장무늬처럼 보여 절차 녹색 유지) | 걸레받이 `wain` 요철 |
 | extconc_* | painted_concrete_02 (1K) | https://polyhaven.com/a/painted_concrete_02 | CC0 | 채도 0.7, 미색 틴트는 재질 색 | 외벽 `brick` |
 | rust_* (교체) | rusty_metal_02 (1K, 이전 512) | https://polyhaven.com/a/rusty_metal_02 | CC0 | webp | 지하 · 배관 녹슨 철 (world.js mRust) |
 | asphalt_{normal,rough} | asphalt_02 (1K) | https://polyhaven.com/a/asphalt_02 | CC0 | 색 맵 미사용 | 교직원 주차장 요철 · 거칠기 (campusGrounds2008.js) |
 
 facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바꿨다.
+
+천장: OfficeCeiling001 을 시험했으나 600각 줄눈이 안 보이고 손전등 아래 하얗게 날아가 절차 텍스로 되돌렸다.

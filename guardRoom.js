@@ -1,5 +1,5 @@
-import { cloneV6, batchV6, guardDoorSweepContains, localBounds } from './guardRoomV6.js?v=488';
-import { arrangeGuardRoomV6 } from './guardRoomV6Layout.js?v=488';
+import { cloneV6, batchV6, guardDoorSweepContains, localBounds } from './guardRoomV6.js?v=489';
+import { arrangeGuardRoomV6 } from './guardRoomV6Layout.js?v=489';
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from './vendor/addons/utils/BufferGeometryUtils.js';

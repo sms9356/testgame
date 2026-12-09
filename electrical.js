@@ -206,8 +206,8 @@ export function installElectrical(ctx) {
     rbDirty = true; if (c.type === 'grp') applyGrp(c); if (RBG && c.type === 'rb') RBG.setPower(blackout(), ctx.genGain(), ctx.power());
     syncKeys(); syncLabels();
     if (byPlayer) { const P = c.pose || c.prop; try { ctx.at(P.x, (c.rbY || 0) + 1.2, P.z).click(); } catch (e) { ctx.sfx.click(); }
-      if (on && !feed(c)) ctx.say(!BLD.get(c.bld).live() ? '딸깍 — 전원이 들어오지 않는다 (별관 1층 가정실 분전반)' : '딸깍 — 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
-      else ctx.say(on ? '딸깍 — 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍 — 형광등이 꺼졌다', 1600);
+      if (on && !feed(c)) ctx.say(!BLD.get(c.bld).live() ? '딸깍— 전원이 들어오지 않는다 (별관 1층 가정실 분전반)' : '딸깍— 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
+      else ctx.say(on ? '딸깍— 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍— 형광등이 꺼졌다', 1600);
       ctx.noise && ctx.noise(.4); }
   }
   function setBreaker(id, on) { for (const B of BLD.values()) { const k = B.brks.get(id); if (!k) continue; ST().brk[id] = on ? 1 : 0;

@@ -1260,7 +1260,7 @@ function phoneTool(t) {
       G.repelCD = 22; G.hunt = null; G.state = 'search'; G.spawnGrace = 3; G.path = []; G.replan = 0; G.wait = 0;
       let far = F.nodes[0]; F.nodes.forEach(n => { if (Math.hypot(n.x - P.x, n.z - P.z) > Math.hypot(far.x - P.x, far.z - P.z)) far = n; });
       G.target = { x: far.x, z: far.z }; sfx.screech(); fx.glitch(.6); shake = .3; talk('repel', 2600); fx.dust(G.x, floors[G.floor].y0 + 1, G.z, 25);
-    } else caption('찰칵 — 섬광이 어둠을 잠깐 밀어냈다');
+    } else caption('찰칵— 섬광이 어둠을 잠깐 밀어냈다');
     return;
   }
   if (t === 'radar') {
@@ -2340,7 +2340,7 @@ async function useRoomObj(p) {
       if (!sw.fx) { sw.fx = []; sw.grp.traverse(o => { if (!(o.isMesh || o.isSprite)) return; const em = o.isMesh && o.material && o.material.emissiveIntensity > .5 && o.material.emissive && o.material.emissive.getHex() !== 0, gl = o.isSprite && o.material.blending === THREE.AdditiveBlending; if (!em && !gl) return;
         const w = o.getWorldPosition(new THREE.Vector3()); if (w.x > r.x1 && w.x < r.x2 && w.z > r.z1 && w.z < r.z2 && w.y > (r.y1 ?? 0) + 1.8 && w.y < (r.y2 ?? 99) + .5) sw.fx.push(o); }); }
       sw.fx.forEach(o => { o.visible = sw.on; }); }
-    p.label = `${sw.base} ${sw.on ? '끄기' : '켜기'}`; say(sw.on ? '딸깍 — 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍 — 형광등이 꺼졌다', 1600); return; }
+    p.label = `${sw.base} ${sw.on ? '끄기' : '켜기'}`; say(sw.on ? '딸깍— 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍— 형광등이 꺼졌다', 1600); return; }
   if (k === 'guardcctv') { openGuardCctv(); sfx.click(); return; }
   if (k === 'plazaboard') { sfx.paper(); say('「제32회 해교 학예제 및 추계 체육대회」 — 대강당 합창 리허설 및 실내체육관 결승전 안내문이 붙어 있다', 3400); return; }
   if (k === 'plazawater') { sfx.splash ? sfx.splash() : sfx.drip(); P.fear = Math.max(0, P.fear - .2); P.stamina = Math.min(100, P.stamina + 35); say('차가운 수돗물로 얼굴을 씻었다 — 정신이 맑아지고 숨이 고르게 돌아온다', 2800); return; }
@@ -3978,7 +3978,7 @@ function flipSwitch(p, on, byPlayer = false) {
   at(p.px, floors[p.floor].y0 + 1.3, p.pz).click();
   if (on) {
     sfx.lightOn();
-    if (ELEC && p.elec && !ELEC.feed(p.elec)) say('딸깍 — 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
+    if (ELEC && p.elec && !ELEC.feed(p.elec)) say('딸깍— 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
     else if (ls.length && ls.every(l => l.kind === 'dead')) say('스위치를 올렸지만… 형광등이 모두 나갔다', 2400);
     else if (!FL.switchTip) { FL.switchTip = true; toast('형광등을 켰습니다', '켜진 방은 밝아서 단서를 찾기 쉽다 — 손전등 배터리도 아낄 수 있다', 'info'); }
   }
@@ -6638,12 +6638,12 @@ function camShoot() {
 // ── 사진 미션: 「사라진 앨범」 (사진부 의뢰 · 6단계 연계) ──
 // 제2장부터. 단계마다 힌트가 오고, 그 장소를 야간 카메라(X)로 겨누고 찍으면(클릭 · R) 다음 단계가 열린다. 단계마다 다른 대사 · 마지막에 수집품
 const PHOTOQ = [
-  { f: 0, x: -10.2, z: 17.2, r: 7, hint: '운동장 조회대 — 10년 전 아침 조회 사진과 같은 자리', where: '운동장 조회대', ok: '찰칵 — 10년 전 조회 사진과 겹쳐 보니, 조회대 옆 게시판만 새로 칠해져 있다' },
-  { f: 0, x: -10.4, z: -8.6, r: 5, hint: '교무실 금고 앞 — “선생님들이 숨긴 것”', where: '본관 1층 교무실', ok: '찰칵 — 확대하니 금고 문 아래 긁힌 자국. 최근에 누군가 억지로 연 흔적이다' },
-  { f: 10, x: -5.8, z: -6.6, r: 5, hint: '별관 1층 음악실 피아노 — 반주 연습하던 자리', where: '별관 1층 음악실', ok: '찰칵 — 피아노 보면대에 1998년 10월 반주 악보가 그대로 꽂혀 있다', col: 'c21' },
-  { f: 1, x: -.4, z: -15.2, r: 5, hint: '본관 ↔ 별관 2층 구름다리 — 증기 배관이 지나는 곳', where: '2층 연결 구름다리', ok: '찰칵 — 플래시에 비친 유리창 구석, 오래전 긁어 새긴 글씨: “나 여기 있었어”' },
-  { f: 6, x: -41.5, z: 46.4, r: 6, hint: '수영장 배수구 — 물이 빠지지 않는 곳', where: '수영장', ok: '찰칵 — 배수구 철망에 새 자물쇠가 채워져 있다. 사건 뒤에 누군가 바꿔 단 것이다' },
-  { f: 3, x: 14.5, z: 4.6, r: 7, hint: '옥상 발전기 옆 — 마지막 롤', where: '옥상', ok: '찰칵 — 노을 진 옥상, 세 아이가 웃고 있다. 그리고 그날 찍은 원본과 달리, 이 자리에 있던 네 번째 아이가 빠져 있다', col: 'c22' },
+  { f: 0, x: -10.2, z: 17.2, r: 7, hint: '운동장 조회대 — 10년 전 아침 조회 사진과 같은 자리', where: '운동장 조회대', ok: '찰칵— 10년 전 조회 사진과 겹쳐 보니, 조회대 옆 게시판만 새로 칠해져 있다' },
+  { f: 0, x: -10.4, z: -8.6, r: 5, hint: '교무실 금고 앞 — “선생님들이 숨긴 것”', where: '본관 1층 교무실', ok: '찰칵— 확대하니 금고 문 아래 긁힌 자국. 최근에 누군가 억지로 연 흔적이다' },
+  { f: 10, x: -5.8, z: -6.6, r: 5, hint: '별관 1층 음악실 피아노 — 반주 연습하던 자리', where: '별관 1층 음악실', ok: '찰칵— 피아노 보면대에 1998년 10월 반주 악보가 그대로 꽂혀 있다', col: 'c21' },
+  { f: 1, x: -.4, z: -15.2, r: 5, hint: '본관 ↔ 별관 2층 구름다리 — 증기 배관이 지나는 곳', where: '2층 연결 구름다리', ok: '찰칵— 플래시에 비친 유리창 구석, 오래전 긁어 새긴 글씨: “나 여기 있었어”' },
+  { f: 6, x: -41.5, z: 46.4, r: 6, hint: '수영장 배수구 — 물이 빠지지 않는 곳', where: '수영장', ok: '찰칵— 배수구 철망에 새 자물쇠가 채워져 있다. 사건 뒤에 누군가 바꿔 단 것이다' },
+  { f: 3, x: 14.5, z: 4.6, r: 7, hint: '옥상 발전기 옆 — 마지막 롤', where: '옥상', ok: '찰칵— 노을 진 옥상, 세 아이가 웃고 있다. 그리고 그날 찍은 원본과 달리, 이 자리에 있던 네 번째 아이가 빠져 있다', col: 'c22' },
 ];
 const PQ_MSG = ['사진부 선배가 남긴 메모: “앨범의 빈 칸을 채워 줘. 처음은 조회대.”', '두 번째 칸: 교무실 금고. 거기서 그날 밤 회의가 있었어.', '세 번째 칸은 음악실. 하늘이는 반주를 맡았었지.', '네 번째: 두 건물 사이 통로. 그날 밤 거기로 뛰어갔대.', '다섯 번째… 수영장. 미안, 이건 나도 못 찍었어.', '마지막 칸. 옥상. 우리가 처음 찍었던 곳.'];
 const pqStep = () => FL.pq || 0;
@@ -6875,7 +6875,7 @@ const lureTo = (f, pos, radius) => { const G = ghost; if (!G.active || G.floor !
 function useSink(p) { p.sinkObj.onInteract(PS, notify, (pos, radius) => lureTo(p.floor, pos, radius)); P.noiseT = 1.2; }
 function useFlush(p) {
   at(p.x, floors[p.floor].y0 + .5, p.z).flush(); P.noiseT = 2.5; shake = .15;
-  const lured = lureTo(p.floor, p, 22); caption(lured ? '쏴아 — 요란한 물소리에 발소리가 이쪽으로 방향을 튼다' : '쏴아 — 물 내려가는 소리가 화장실을 울린다');
+  const lured = lureTo(p.floor, p, 22); caption(lured ? '쏴아— 요란한 물소리에 발소리가 이쪽으로 방향을 튼다' : '쏴아— 물 내려가는 소리가 화장실을 울린다');
 }
 
 /* ───────── 7 ~ 9. 사용자 제공 패치 3종 연결 ─────────
@@ -7393,7 +7393,7 @@ function passBang(dt) {   // 그것이 반대편에서 방화문을 쾅쾅
   const near = inPassage() || P.floor === 9; if (!near) return;
   const A = P.floor === 9 ? at(0, floors[9].y0 + 1.2, 9.4) : at(.8, FH + 1.2, PASS.doorZ); A.doorBang(0, 1.3); A.thump();
   if (inPassage()) { shake = .4; fx.dust(.8, 2.4, PASS.doorZ + .2, 8); }
-  if (!PASS.warned) { PASS.warned = true; caption('쾅! 쾅! — 방화문 너머에서 무언가가 문을 부수려 한다'); }
+  if (!PASS.warned) { PASS.warned = true; caption('쾅! 쾅!— 방화문 너머에서 무언가가 문을 부수려 한다'); }
 }
 
 /* ── 9. 3D 철제 캐비닛 사물함: 맵의 상자형 사물함(복도 · 교실 뒤 · 교무실 · 체육관 · 수영장 탈의실 · 급식실)을 같은 자리 · 같은 크기의 캐비닛 묶음으로 ── */
@@ -7796,7 +7796,7 @@ function poolTick(dt) {
   // 샤워기 물방울 (여자 샤워실 셋째 칸) — 샤워실 근처에서만
   const D = PL.drip; if (Math.hypot(P.x - D.x, P.z - D.z) < 9 && (PL.dripT -= dt) <= 0) { PL.dripT = .9 + Math.random() * 1.6; at(D.x, floors[6].y0 + D.y, D.z).drip(); fx.emit(D.x - .3, floors[6].y0 + 1.95, D.z + .28, 0, -.2, 0, .6, [.7, .85, .9], .4, .03, -9); }
   // 그것은 닫힌 철문을 밀어젖힌다
-  const G = ghost; if (G.active && G.floor === 6) PL.doors.forEach(q => { if (!q.d.isOpen && Math.hypot(G.x - (q.S.col.x1 + q.S.col.x2) / 2, G.z - (q.S.col.z1 + q.S.col.z2) / 2) < 1.3) { q.d.isOpen = true; q.target = q.S.o; q.jolt = .2; q.label(); FL.plDoors = PL.doors.map(r => r.d.isOpen); shake = .5; caption('쾅! — 무언가가 철문을 밀어젖혔다'); } });
+  const G = ghost; if (G.active && G.floor === 6) PL.doors.forEach(q => { if (!q.d.isOpen && Math.hypot(G.x - (q.S.col.x1 + q.S.col.x2) / 2, G.z - (q.S.col.z1 + q.S.col.z2) / 2) < 1.3) { q.d.isOpen = true; q.target = q.S.o; q.jolt = .2; q.label(); FL.plDoors = PL.doors.map(r => r.d.isOpen); shake = .5; caption('쾅— 무언가가 철문을 밀어젖혔다'); } });
 }
 
 /* ── 12. 교실 리모델링 · 의자에 앉기 (classroomRemodelPatch.js · 사용자 제공) ──

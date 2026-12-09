@@ -326,7 +326,7 @@ function lockpick({ pins, usePin, tol = 9 }) {
     if (i >= 0 && !set[i] && !jam[i] && up) {
       if (i === bi && !weak) {
         feel = 1; if (Math.random() < dt * 6) sfx.tension(ten * .5);   // 걸린 핀: 손끝에 뻑뻑함 · 노랗게 떨림
-        if (!hard && Math.abs(lift[i] - need[i]) < TP) { set[i] = true; lift[i] = need[i]; tip = need[i]; sfx.pick(); setTimeout(() => sfx.pick(), 40); status(`딸깍 — ${i + 1}번 핀이 전단선에 걸렸다. 플러그가 살짝 돈다`, 'ok'); upd();
+        if (!hard && Math.abs(lift[i] - need[i]) < TP) { set[i] = true; lift[i] = need[i]; tip = need[i]; sfx.pick(); setTimeout(() => sfx.pick(), 40); status(`딸깍— ${i + 1}번 핀이 전단선에 걸렸다. 플러그가 살짝 돈다`, 'ok'); upd();
           if (set.every(Boolean)) { opened = true; sfx.tumbler(); status('실린더가 돌아간다 — 열렸다', 'ok'); } }
         else if (lift[i] > need[i] + TP) {   // 과셋: 텐션이 세서 전단선을 지나쳤다 → 그 핀만 낀다. 일정 확률로 머리핀이 부러진다
           jam[i] = true; up = false; sfx.buzz(); upd();
@@ -2944,7 +2944,7 @@ function gacha3D({ title = '급식실 캡슐 뽑기 기계' } = {}) {
   btn.onclick = insert;
   const turn = da => { if (!coinIn) { status('동전부터 넣어야 한다', 'err'); sfx.buzz(); return; } if (drop) return; if (da <= 0) { back -= da; if (back > 1.2) { back = 0; status('딸깍… 반대로는 걸려서 안 돈다 — 크랭크는 시계 방향으로 돌리세요 ↻', 'err'); sfx.buzz(); } return; } back = 0; const before = Math.floor(ang / (Math.PI / 4)); ang += da; shake = .25;
     if (Math.floor(ang / (Math.PI / 4)) > before) { sfx.dial && sfx.dial(); sfx.tumbler && Math.random() < .3 && sfx.tumbler(); }
-    if (ang >= Math.PI * 2) { ang = Math.PI * 2; const c = caps.splice((Math.random() * caps.length) | 0, 1)[0]; drop = c; dropT = 0; c.userData.from = c.position.clone(); sfx.unlock && sfx.unlock(); status('덜컥 — 캡슐이 굴러 나온다!', 'ok'); } };
+    if (ang >= Math.PI * 2) { ang = Math.PI * 2; const c = caps.splice((Math.random() * caps.length) | 0, 1)[0]; drop = c; dropT = 0; c.userData.from = c.position.clone(); sfx.unlock && sfx.unlock(); status('덜컥— 캡슐이 굴러 나온다!', 'ok'); } };
   const cv = r.domElement, crankScreen = () => { const v = crank.getWorldPosition(new THREE.Vector3()).project(cam), b = cv.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; };
   const angAt = e => { const c0 = crankScreen(); return Math.atan2(e.clientY - c0.y, e.clientX - c0.x); };
   cv.addEventListener('mousedown', e => { if (drop && dropT > 1.1 && !opened) { opened = true; openT = 0; sfx.pickup && sfx.pickup(); return; } last = angAt(e); });

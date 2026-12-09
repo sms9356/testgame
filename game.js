@@ -98,7 +98,7 @@ window.__mindVoice = mindVoice;   // 점검용
 const K = () => SET.keys;
 let guardRoomController = null, guardControlProps = [], guardCctvData = null, campusCctv = null;
 // CCTV 전원: 경비실 스위치 · 정전(blackout) · 발전기 멈춤(GEN.gain) — 꺼지면 카메라 LED 와 모니터가 같이 꺼진다
-function cctvPowered() { return (FL.guardCctvOn ?? true) && !(blackout > 0) && !(GEN.gain < .05); }
+function cctvPowered() { return (FL.guardCctvOn ?? true) && !(blackout > 0) && !(GEN.gain < .05) && (ELEC?.cctvLive?.() ?? true); }   // 경비실 분전반 CCTV 차단기(electrical.js)까지
 // 옛 CCTV(옛 본관 · 별관 · 운동장 · 정문 · 경비실 벽)를 모두 걷어낸다 — 새 건물 · 마당 세트(rebuildGame R.cctvFeeds)로 바꿈
 function removeOldCctv() { for (const r of world.CCTV_CAMERAS || []) r.mesh?.removeFromParent(); if (world.CCTV_CAMERAS) world.CCTV_CAMERAS.length = 0; }
 function openGuardCctv() { if(!campusCctv) return; state='cctv'; for(const k in keys) keys[k]=false; $('prompt').style.display='none'; document.exitPointerLock?.(); campusCctv.open(); }
@@ -107,7 +107,7 @@ function guardDeviceState() { return { cctvOn: FL.guardCctvOn ?? true, lightOn: 
 function syncGuardDevices() {
   if (typeof anxCabinetVisual === 'function') anxCabinetVisual();
   if (typeof case5Visual === 'function') case5Visual();
-  { const du = world.guardAnnex?.duty, on = (FL.guardLightOn ?? false) && !blackout; if (du) { du.light.intensity = on ? 1.1 : 0; du.panelM.color.setHex(on ? 0xfff4dc : 0x9a9890); } }
+  { const du = world.guardAnnex?.duty, on = (FL.guardLightOn ?? false) && !blackout && (ELEC?.guardLive?.() ?? true); if (du) { du.light.intensity = on ? 1.1 : 0; du.panelM.color.setHex(on ? 0xfff4dc : 0x9a9890); } }
   const q = guardDeviceState(); guardRoomController?.applyState(q);
   for (const p of guardControlProps) { if (p.k === 'guarddoor') p.label = q.doorOpen ? '경비실 문 닫기' : '경비실 문 열기'; else if (p.k === 'guardlight') p.label = q.lightOn ? '경비실 전등 끄기' : '경비실 전등 켜기'; else if (p.k === 'guardcctv' || p.fz?.id === 'guard_cctv') p.label = q.cctvOn ? 'CCTV 실시간 화면 보기' : 'CCTV 관제 화면 (전원 꺼짐)'; }
   if (guardCctvData) guardCctvData.promptText = '[E] CCTV 실시간 화면 보기';

@@ -4,10 +4,10 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=489';
-import * as PT from './periodTex.js?v=489';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=489';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=489';
+import { makeFlag } from '../tex.js?v=490';
+import * as PT from './periodTex.js?v=490';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=490';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=490';
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 1998 사건 증거물과 구분)
@@ -1983,8 +1983,8 @@ export function buildMainBuilding(opt = {}) {
       const SW = { w, d: dir }, SS = { w: ws, d: dS };
       const bx = (o, key, d1, d2, y1, y2, z1, z2, opt2) => { const [p, q] = X(o, d1, d2); box(key, p, q, y0 + y1, y0 + y2, z1, z2, opt2); };
       UVM.tileW = 1.2; UVM.tileD = 1.2;
-      mat.tileW = mat.tileW || M('tileW', () => pbr('wtile', { nScale: .8, rough: .6 }));   // 흰 자기질 200각 타일 (줄눈 때 · 금 · 녹물)
-      mat.tileD = mat.tileD || M('tileD', () => pbr('wtile', { color: 0xc9b9a2, nScale: .8, rough: .6 }));   // 아랫단 베이지 타일: 같은 200각 타일 텍스처를 색만 바꿔 (예전 단색 면 900㎡)
+      mat.tileW = mat.tileW || M('tileW', () => new THREE.MeshStandardMaterial({ map: PT.toiletTile(), normalMap: tx('d2_tex_paint_normal.webp'), normalScale: new THREE.Vector2(.08, .08), roughness: .18 }));   // 흰 자기질 200각 타일 (줄눈 때 · 금 · 녹물)
+      mat.tileD = mat.tileD || M('tileD', () => new THREE.MeshStandardMaterial({ color: 0x9a8c7a, map: PT.shared('mb_toiletTileTex', PT.toiletTile), normalMap: tx('d2_tex_paint_normal.webp'), normalScale: new THREE.Vector2(.08, .08), roughness: .25 }));   // 아랫단 베이지 타일: 같은 200각 타일 텍스처를 색만 바꿔 (예전 단색 면 900㎡)
       mat.hpl = mat.hpl || M('hpl', () => new THREE.MeshStandardMaterial({ color: 0xd8d0c2, roughness: .45 }));
       mat.granite = mat.granite || M('granite', () => new THREE.MeshStandardMaterial({ map: canvasTex(128, 128, (c, W, H) => { c.fillStyle = '#8c8680'; c.fillRect(0, 0, W, H); for (let i = 0; i < 900; i++) { const v = 90 + Math.random() * 90 | 0; c.fillStyle = `rgb(${v},${v - 4},${v - 8})`; c.fillRect(Math.random() * W, Math.random() * H, 2, 2); } }), roughness: .3 }));
       box('tile', a + .1, b - .1, y0, y0 + .02, .1, zS);

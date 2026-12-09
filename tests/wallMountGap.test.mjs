@@ -43,3 +43,22 @@ test('화장실에는 키 큰 수납장(청소도구함 2.1m)이 없고 걸레 �
   assert.doesNotMatch(t, /bx\(SS, 'hpl', [^)]*, 0, 2\.1,/, '청소도구함 수납장');
   for (const k of ['소변기', '세면', '거울', '핸드타월기', '휴지통', '걸레 개수대']) assert.ok(t.includes(k), k);
 });
+
+test('층 분전반 함체는 복도 벽면(zN)에 붙고, 조작 지점은 함체 바로 앞(복도 한가운데가 아님)', () => {
+  const boxes = [...src.matchAll(/box\('steelG', r\.x1 \+ \.3, r\.x1 \+ 1\.1, y0 \+ \.6, y0 \+ 2\.0, ([^,]+),/g)];
+  assert.ok(boxes.length >= 2);
+  for (const m of boxes) assert.equal(m[1].trim(), 'zN');
+  assert.doesNotMatch(src, /mdl\('wall_speaker', r\.x1 \+ \.0[2-9]/);
+});
+
+test('바닥에 서는 모델(mdl ..., y0 [- c])은 바닥에서 1cm 넘게 뜨거나 묻히지 않는다', () => {
+  const bad = []; let n = 0;
+  for (const m of src.matchAll(/mdl\('([^']+)',\s*[^,]+,\s*y0(?:\s*-\s*([\d.]+))?\s*,[^)]*?(?:\{\s*s:\s*([\d.]+)[^}]*\})?\)/g)) {
+    const i = bounds.indexOf('"' + m[1] + '"'); if (i < 0) continue;
+    const bm = bounds.slice(i).match(/^"[^"]+":\s*\[([^\]]+)\]/); if (!bm) continue;
+    const ymin = +bm[1].split(',')[1], s = m[3] ? +m[3] : 1, c = m[2] ? +m[2] : 0; n++;
+    if (Math.abs(ymin * s - c) > .01) bad.push(`${m[1]} ymin=${ymin} s=${s} c=${c}`);
+  }
+  assert.ok(n > 5, '검사한 모델 수 ' + n);
+  assert.deepEqual(bad, []);
+});

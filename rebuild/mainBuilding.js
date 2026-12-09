@@ -4,10 +4,10 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=485';
-import * as PT from './periodTex.js?v=485';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=485';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=485';
+import { makeFlag } from '../tex.js?v=486';
+import * as PT from './periodTex.js?v=486';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=486';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=486';
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 1998 사건 증거물과 구분)
@@ -1040,7 +1040,7 @@ export function buildMainBuilding(opt = {}) {
     if (name === '3학년 2반' && !opt.noClues) { clueNote('n27', x1 + 1.8, y0 + 1.0, (z1 + z2) / 2, f, .2); clueNote('n28', x1 + 3.0, y0 + .74, zz0 + .36, f, -.3); clueNote('q1a', x2 - .03 - .05, y0 + 1.3, z1 + 2.0, f); clueNote('n29', x1 + 3.0, y0 + .74, zz0 + 1.08, f, .5); }
     // 태극기 액자 · 스피커 · 시계
     if (type !== 'class' && !MAINB) box('white', x1 + .02, x1 + .08, y0 + 2.25, y0 + 2.55, (z1 + z2) / 2 - .35, (z1 + z2) / 2 + .35); else if (type !== 'class') { const zc = (z1 + z2) / 2; box('dkwood', x1 + .02, x1 + .08, y0 + 2.22, y0 + 2.58, zc - .26, zc + .26); deco09(6, x1 + .081, y0 + 2.4, zc, .48, .32, 'x+'); }   // 태극기 액자 (일반 교실은 classDecor 의 액자가 있다 — 같은 자리에 흰 판이 겹쳐 튀어나오던 중복)
-    mdl('wall_speaker', x1 + .02, y0 + 2.45, z1 + .65, Math.PI / 2);   // 교내 방송 스피커 (Blender 모델 · 아래로 숙인 아이보리 함 + 망)
+    mdl('wall_speaker', x1 + .006, y0 + 2.45, z1 + .65, Math.PI / 2);   // 교내 방송 스피커 (Blender 모델 · 아래로 숙인 아이보리 함 + 망)
     if (type === 'class' && hsh(x1, z1, 77) > .35) { mdl('milk_crate', x1 + 2.2, y0, z1 + .32, (hsh(x1, z1, 78) - .5) * .3); col.push({ x1: x1 + 1.99, x2: x1 + 2.41, z1: z1 + .15, z2: z1 + .49, y1: y0, y2: y0 + .15 }); }   // 앞문 옆 우유 급식 상자 (반마다 있거나 없다 · 두 팩은 이미 가져갔다)
     mdl('wall_clock', x2 - .004, y0 + 2.4, (z1 + z2) / 2, -Math.PI / 2);   // 뒷벽 벽시계 (실사)
     mdl('ceiling_fan', x1 + 3.4, y0 + S.CEIL, (z1 + z2) / 2 - 1.8); mdl('ceiling_fan', x1 + 6.6, y0 + S.CEIL, (z1 + z2) / 2 + 1.8);   // 천장 선풍기 2대
@@ -1137,7 +1137,7 @@ export function buildMainBuilding(opt = {}) {
     const post = (id, ax, w0, side, pos, y, w, h, head, hc, lines, bg = '#f8f4e6') => {
       const p = canvasPlane(w, h, Math.round(w * 420), Math.round(h * 420), (g, W, H) => { g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = hc; g.fillRect(0, 0, W, H * .17); g.fillStyle = '#fff'; g.font = `bold ${Math.round(H * .095)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(head, W / 2, H * .085, W - 12);
         g.fillStyle = '#222'; g.textAlign = 'left'; const fs = Math.round(H * .062); g.font = `${fs}px sans-serif`; lines.forEach((t, i) => g.fillText(t, W * .07, H * .26 + i * fs * 1.55, W * .88)); g.fillStyle = '#c82020'; g.beginPath(); g.arc(W / 2, H * .03, H * .012, 0, 7); g.fill(); }, 'rp_' + id);
-      if (ax === 'x') { p.position.set(w0 + side * .016, y0 + y, pos); p.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2; } else { p.position.set(pos, y0 + y, w0 + side * .016); p.rotation.y = side > 0 ? 0 : Math.PI; }
+      if (ax === 'x') { p.position.set(w0 + side * .006, y0 + y, pos); p.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2; } else { p.position.set(pos, y0 + y, w0 + side * .006); p.rotation.y = side > 0 ? 0 : Math.PI; }
       p.name = 'rp_' + id; root.add(p);
       if (ax === 'x') deco('rp_' + id, w0 - .05, w0 + .05, y0 + y - h / 2, y0 + y + h / 2, pos - w / 2, pos + w / 2); else deco('rp_' + id, pos - w / 2, pos + w / 2, y0 + y - h / 2, y0 + y + h / 2, w0 - .05, w0 + .05); };
     const deco = (id, x1, x2, y1, y2, z1, z2) => wallDeco.push({ id, x1, x2, y1, y2, z1, z2 });
@@ -2020,7 +2020,7 @@ export function buildMainBuilding(opt = {}) {
           bx(SS, 'alu', .06, .09, .95, 1.17, z - .015, z + .015); bx(SS, 'alu', .06, .22, 1.15, 1.18, z - .015, z + .015); bx(SS, 'alu', .2, .225, 1.07, 1.17, z - .013, z + .013); });   // 구스넥 수전
         bx(SS, 'alu', .03, .1, .95, 1.12, zb - .1, zb - .03); bx(SS, 'rubber', .09, .1, 1.04, 1.07, zb - .08, zb - .05);   // 물비누 디스펜서
         bx(SS, 'white', 0, .2, 1.2, 1.44, za - .45, za - .17, { solid: true });   // 핸드타월기 (280×240×200)
-        mdl('h133/CLS-014', ws + dS * .2, y0, za - .75, 0, { s: 1.1 }); col.push({ x1: ws + dS * .2 - .16, x2: ws + dS * .2 + .16, z1: za - .91, z2: za - .59, y1: y0, y2: y0 + .6 }); }   // 휴지통
+        mdl('h133/CLS-014', ws + dS * .2, y0 - .0165, za - .75, 0, { s: 1.1 }); col.push({ x1: ws + dS * .2 - .16, x2: ws + dS * .2 + .16, z1: za - .91, z2: za - .59, y1: y0, y2: y0 + .6 }); }   // 휴지통
       // 벽 스티커: 거울 위 절수 표어 · 소변기 위 '한 걸음 앞으로' (누렇게 바랜 코팅 종이)
       { const sticker = (txt, sub, w, h, x, y, z, face, key) => { const p = canvasPlane(w, h, 320, Math.round(320 * h / w), (c, W, H) => { c.fillStyle = '#f3efd8'; c.fillRect(0, 0, W, H); c.strokeStyle = '#3a6a9a'; c.lineWidth = 6; c.strokeRect(4, 4, W - 8, H - 8); c.fillStyle = '#1e3e6e'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `bold ${Math.round(H * .34)}px sans-serif`; c.fillText(txt, W / 2, sub ? H * .4 : H / 2); if (sub) { c.font = `${Math.round(H * .2)}px sans-serif`; c.fillStyle = '#444'; c.fillText(sub, W / 2, H * .76); } }, key);
           p.position.set(x, y0 + y, z); p.rotation.y = face > 0 ? Math.PI / 2 : -Math.PI / 2; p.name = 'RB_wcSticker'; root.add(p); };
@@ -2049,7 +2049,7 @@ export function buildMainBuilding(opt = {}) {
           const fx = sx < 0 ? x0 + .4 : x0, d = sx < 0 ? 1 : -1;   // 칸마다 실내화 (흰 고무 + 파란 띠, 앞코가 칸 밖으로 살짝) — 몇 칸은 비었다
           for (let j = 0; j < 5; j++) for (let q = 0; q < 5; q++) { if (((k * 7 + j * 3 + q * 5 + (sx > 0 ? 2 : 0)) % 6) === 0) continue; const zz = z + .06 + q * .23, yy = y0 + j * .32 + .015, xa = Math.min(fx - d * .02, fx + d * .025), xb = Math.max(fx - d * .02, fx + d * .025);
             [0, .1].forEach(o => { box('white', xa, xb, yy, yy + .05, zz + o, zz + o + .085); box('recycB', xa, xb, yy + .05, yy + .065, zz + o + .01, zz + o + .075); }); } } }
-      box('steelG', r.x1 + .3, r.x1 + 1.1, y0 + .6, y0 + 2.0, zN + .02, zN + .25, { solid: true });
+      box('steelG', r.x1 + .3, r.x1 + 1.1, y0 + .6, y0 + 2.0, zN, zN + .23, { solid: true });
       props.push({ kind: 'panel', label: `${f + 1}층 분전반`, x: r.x1 + .7, y: y0 + 1.3, z: zN + .3, floor: f });
       props.push({ kind: 'room', label: '중앙 현관', x1: r.x1 + OFFICE_EXT, x2: r.x2, z1: 0, z2: zS, floor: f });
       era08Hall(r, lx, y0);   // 2008: 돔 CCTV · 공중전화 · 우산꽂이 · 분실물 보관함
@@ -2084,7 +2084,7 @@ export function buildMainBuilding(opt = {}) {
     }
 
     // 층 분전반 (EPS)
-    box('steelG', r.x1 + .3, r.x1 + 1.1, y0 + .6, y0 + 2.0, zN + .02, zN + .25, { solid: true });   // 코어 서쪽 (동쪽은 엘리베이터 승강장)
+    box('steelG', r.x1 + .3, r.x1 + 1.1, y0 + .6, y0 + 2.0, zN, zN + .23, { solid: true });   // 코어 서쪽 (동쪽은 엘리베이터 승강장)
     props.push({ kind: 'panel', label: `${f + 1}층 분전반`, x: r.x1 + .7, y: y0 + 1.3, z: zN + .3, floor: f });
   }
   // ── 2008년 현재 시점 설비 (정수기 · CCTV · 무인경비 감지기 · 연기감지기 · 비상조명등 · 방송 스피커 · 공중전화 · 실물화상기 · 프로젝터 등) ──

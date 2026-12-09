@@ -6,7 +6,7 @@
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=485';
+import { SET } from './settings.js?v=486';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -171,7 +171,7 @@ export function installElectrical(ctx) {
   function addPanel(bid, x, y, z, nx, nz, o = {}) {
     const B = BLD.get(bid); if (!B) return null;
     if (o.visual !== false) panelVisual(x, y + .35, z, nx, nz);
-    const p = { kind: 'robj', k: 'elec_panel', t: 'elec', floor: o.floor ?? 0, x: x + nx * .7, z: z + nz * .7, y: y + .3, r: 1.5, label: '분전반 열기', bld: bid, _rb: o.rbY != null };
+    const p = { kind: 'robj', k: 'elec_panel', t: 'elec', floor: o.floor ?? 0, x: x + nx * (o.rbY != null ? .35 : .7), z: z + nz * (o.rbY != null ? .35 : .7), y: y + .3, r: 1.5, label: '분전반 열기', bld: bid, _rb: o.rbY != null };
     if (o.rbY != null) p.rbY = o.rbY; world.props.push(p); B.panels.push(p); panelProps.push(p); return p;
   }
   // 문에서 먼 쪽으로 벽을 따라 비켜 단다 (스위치 옆 · 문틀과 겹치지 않게)

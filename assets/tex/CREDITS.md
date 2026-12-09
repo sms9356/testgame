@@ -31,3 +31,4 @@
 실사 소품 모델(`assets/models`)도 Poly Haven CC0 — 작가 목록은 `assets/models/credits.json`.
 
 - terrazzo_*, plaster_*, wtile_*: Poly Haven terrazzo_tiles / plastered_wall_02 / long_white_tiles (CC0). 상세: docs/TEXTURE_SOURCES.md
+- acoustic_* (ambientCG OfficeCeiling001), wainpc_* / extconc_* / rust_* / asphalt_* (Poly Haven painted_concrete, painted_concrete_02, rusty_metal_02, asphalt_02) — 모두 CC0

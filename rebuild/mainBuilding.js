@@ -1033,6 +1033,7 @@ export function buildMainBuilding(opt = {}) {
     // 뒤쪽 사물함 (36칸, 높이 1.2) + 게시판
     lockerWall(x2 - .02, z1 + .3, z2 - .3, y0, 1.2);
     if (type === 'class') deskClutter(seats, y0);
+    if (type === 'class') classLife(seats, x1, x2, z1, z2, y0);   // 생활감: 책상 밑 실내화 · 사물함 위 화분 · 책 · 공 · 반쯤 열린 사물함 · 분필 토막 (정점 색 clutter 한 재질에 병합 — 드로콜 0)
     if (type === 'class') classLabels(name, seats, { x: x2 - .02, zA: z1 + .3, zB: z2 - .3, y: y0, h: 1.2, n: Math.round((z2 - .3 - z1 - .3) / .36) }, [x1 + 1.8, (z1 + z2) / 2], y0);   // 책상 이름 스티커 · 사물함 명찰 · 출석부 (반마다 다른 명렬)
     corkBoardZ(x2 - .02, -1, z1 + 1, z2 - 1, y0 + 1.4, y0 + 2.4);   // 뒷벽 학급 게시판
     if (type === 'class') { const bp = canvasPlane(2.4, .9, 960, 360, backBoardDraw(classInfo(name)), 'backBoard08:' + name, true); bp.position.set(x2 - .052, y0 + 1.9, z1 + 2.4); bp.rotation.y = -Math.PI / 2; root.add(bp); }   // 2008 학급 게시물: 급식 식단표 · 청소 당번표 · 수능 D-day
@@ -2372,6 +2373,34 @@ export function buildMainBuilding(opt = {}) {
         { const [x, z] = at(BK + .055); clBox(.02, .46, .38, shade(c, .9), x, y0 + .55, z, dr, -.04); }
         for (const sz of [-1, 1]) { const x = px + (BK + .07) * Math.cos(dr) + sz * .2 * Math.sin(dr), z = pz - (BK + .07) * Math.sin(dr) + sz * .2 * Math.cos(dr); clBox(.07, .5, .06, shade(c, .8), x, y0 + .48, z, dr, -.06); } }   // 늘어진 소매 (등받이 바깥 양옆)
     });
+  }
+  // 교실 생활감 (2008 고교): 모두 clutter(정점 색) 병합 지오메트리 — 새 재질 · 드로콜 없음, 저사양(LITE)은 건너뛴다. 반마다 hsh 로 조금씩 다르게.
+  //  · 책상 밑 실내화 한 켤레 (흰 고무 + 파랑/초록 띠, 일부 자리만) — 책상 충돌 상자 안쪽이라 동선을 막지 않는다
+  //  · 뒷 사물함(x2-.44 ~ x2, 높이 1.2) 위: 다육 화분 1~3 · 눕혀 쌓은 교과서 · 농구공 — 에어컨 아래(창 쪽 1.2m) 와 시계 앞은 비운다
+  //  · 사물함 문 1~2칸 반쯤 열림 (문판 + 어두운 안쪽) — 사물함 앞 0.3m 안
+  //  · 분필 받침 위 분필 토막 몇 개
+  function classLife(seats, x1, x2, z1, z2, y0) {
+    if (LITE) return;
+    const h = (a, b, k) => hsh(a, b, k), zc = (z1 + z2) / 2;
+    seats.forEach(([cx, cz]) => { if (h(cx, cz, 201) > .38) return;
+      const c = h(cx, cz, 202) < .5 ? 0x2d5aa0 : 0x2f7a4a, sx = cx + .12 + (h(cx, cz, 203) - .5) * .08, a = (h(cx, cz, 204) - .5) * .6;
+      for (const s of [-1, 1]) { const z = cz + s * .065 + (h(cx, cz, 205 + s) - .5) * .03, r = a + s * .08;
+        clBox(.26, .035, .09, 0xe9e6dc, sx, y0 + .02, z, r); clBox(.12, .012, .092, c, sx - .04, y0 + .055, z, r); } });   // 바닥 데코타일(.02) 위
+    const lx = x2 - .23, ly = y0 + 1.2, zA = z1 + .6, zB = z2 - 1.3;   // 사물함 윗면 (에어컨 · 창 쪽 끝 비움)
+    const spots = [0, 1, 2, 3, 4, 5].map(k => zA + (k + .5) * (zB - zA) / 6).filter(z => Math.abs(z - zc) > .3);   // 벽시계 앞 비움
+    spots.forEach((z, k) => { const r = h(x2, z, 210 + k);
+      if (r < .3) { const g = new THREE.CylinderGeometry(.06, .045, .1, 8); cl(g, 0xb4583a, lx, ly + .05, z);   // 토분 + 흙 + 잎
+        cl(new THREE.CylinderGeometry(.055, .055, .01, 8), 0x3a2a1c, lx, ly + .1, z);
+        for (let i = 0; i < 5; i++) { const t = i / 5 * Math.PI * 2 + r * 9; clBox(.02, .09 + (i % 2) * .04, .035, 0x4f7a3a, lx + Math.cos(t) * .025, ly + .1, z + Math.sin(t) * .025, t, Math.cos(t) * .35); } }
+      else if (r < .6) { let yy = ly; for (let i = 0; i < 2 + ((r * 10) | 0) % 3; i++) { const t = .015 + h(z, i, 213) * .012; clBox(.19, t, .26, BOOK[(h(z, i, 214) * BOOK.length) | 0], lx, yy, z, (h(z, i, 215) - .5) * .4); yy += t; } }
+      else if (r < .7) cl(new THREE.SphereGeometry(.12, 10, 7), 0xc0602a, lx, ly + .12, z); });   // 농구공
+    const n = Math.round((z2 - .3 - z1 - .3) / .36), cw = (z2 - .6 - z1) / n, fx = x2 - .02 - .42;
+    for (let q = 0; q < 2; q++) { const r = h(x2, z1, 220 + q); if (r > .55) continue;   // 반쯤 열린 사물함 (아래 두 줄 중 한 칸)
+      const k = 1 + ((r * 97) | 0) % (n - 2), row = ((r * 31) | 0) % 2, za = z1 + .3 + k * cw, ya = y0 + row * .4, ang = .5 + r;
+      clBox(.004, .38, cw - .03, 0x14161a, fx + .002, ya + .01, za + cw / 2);   // 안쪽 어둠
+      const dw = cw - .02, ox = -Math.sin(ang) * dw / 2, oz = Math.cos(ang) * dw / 2;   // 문판: 경첩(za) 기준으로 복도 쪽(-x)으로 연다
+      clBox(.012, .38, dw, 0x8d9aa0, fx + ox - .006, ya + .01, za + .01 + oz, -ang); }
+    { const yt = y0 + .94; for (let i = 0; i < 3 + ((h(x1, z1, 230) * 3) | 0); i++) { const g = new THREE.CylinderGeometry(.005, .005, .03 + h(x1, i, 231) * .04, 5); g.rotateX(Math.PI / 2); cl(g, [0xf2f0e8, 0xf2f0e8, 0xe8c840, 0xd86060][i % 4], x1 + .08, yt + .005, zc - 2 + h(x1, i, 232) * 4, h(x1, i, 233) * 3); } }   // 분필 토막
   }
   function era08Class(name, f, x1, x2, z1, z2, y0) {
     const zc = (z1 + z2) / 2, yc = y0 + S.CEIL;

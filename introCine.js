@@ -25,10 +25,16 @@
 #introCine .ttl{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;color:#efe6cf;opacity:0;transition:opacity 2s ease;text-shadow:0 4px 30px #000}
 #introCine .ttl.on{opacity:1}#introCine .ttl b{font-size:clamp(56px,9vw,140px);letter-spacing:.18em}#introCine .ttl i{font-style:normal;font-size:clamp(18px,2.2vw,32px);letter-spacing:.6em;color:#c9a560;margin-top:8px}
 #introCine .skip{position:absolute;right:24px;bottom:20px;z-index:5;font:12px 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.45);letter-spacing:.1em}
+#introCine .np{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;background:#0b0a08}
+#introCine .np .pg{position:relative;width:min(86vw,150vh);aspect-ratio:16/10;background:url(assets/img/case/intro_paper.webp) center/cover;box-shadow:0 30px 80px #000;transform:rotate(-2deg)}
+#introCine .np .mh{position:absolute;left:4%;right:4%;top:4%;display:flex;justify-content:space-between;align-items:flex-end;color:#1c1813;font-family:'Noto Serif KR',serif}
+#introCine .np .mh b{font-size:clamp(22px,3.6vw,54px);letter-spacing:.3em;font-weight:900}#introCine .np .mh span{font-size:clamp(10px,1.1vw,16px);color:#4a3e30}
+#introCine .np h2{position:absolute;left:4%;right:4%;top:22%;margin:0;color:#14110d;font:900 clamp(18px,3vw,46px)/1.25 'Noto Serif KR',serif}
+#introCine .np h2 em{display:inline;font-style:normal;background:linear-gradient(transparent 55%,rgba(200,40,30,.35) 55%)}
 @media (prefers-reduced-motion:reduce){#introCine .sh img{transition:none!important}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'introCine';
-  el.innerHTML = SHOTS.map(() => `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
+  el.innerHTML = SHOTS.map(s => s[5] === 'paper' ? '<div class="sh np"><div class="pg"><div class="mh"><b>서린일보</b><span>1998년 10월 14일 (수)</span></div><h2>서린고 3학년 여학생 귀가 안 해<br><em>학교 측 “하교 후 실종”</em></h2></div></div>' : `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
     '<div class="vig"></div><div class="grain"></div><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="ttl"><b>서린고</b><i>잊혀진 시간</i></div><div class="skip">클릭 또는 아무 키 — 건너뛰기</div>';
   const mount = () => document.body.appendChild(el);
   document.body ? mount() : addEventListener('DOMContentLoaded', mount);
@@ -36,7 +42,7 @@
   let done = false;
   const at = (ms, f) => timers.push(setTimeout(f, ms));
   SHOTS.forEach(([pos, z0, z1, t, s], i) => {
-    const im = sh[i].firstChild; im.style.objectPosition = pos; im.style.transformOrigin = pos; im.style.transform = `scale(${z0})`;
+    const im = sh[i].firstChild;   // 신문 장면은 지면(.pg)을 천천히 당긴다 im.style.objectPosition = pos; im.style.transformOrigin = pos; im.style.transform = `scale(${z0})`;
     at(300 + i * D, () => {
       sh.forEach((x, j) => x.classList.toggle('on', j === i));
       im.style.transition = `transform ${D + 1600}ms cubic-bezier(.25,.1,.25,1)`; requestAnimationFrame(() => { im.style.transform = `scale(${z1})`; });

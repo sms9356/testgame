@@ -1,0 +1,74 @@
+/* UI 생동감 — 전환 · 종이/필름 질감 · 1998 자료 CRT/VHS 깜박임 · 선택 반짝임 · 미세 시차 (uiVivid.js 와 짝)
+   · transform / opacity / filter 만 움직인다 (레이아웃 재계산 없음) · 질감은 고정된 의사요소 한 장
+   · 움직임 줄이기(prefers-reduced-motion · body.reduce-motion) 와 섬광 줄이기(body.flash-reduce) 를 따른다
+   · 엔딩 크레딧(.card.credits)은 건드리지 않는다 */
+:root{--vv-ease:cubic-bezier(.2,.8,.2,1);--vv-spring:cubic-bezier(.34,1.45,.5,1);--vv-glow:0 0 0 1px rgba(229,182,92,.55),0 0 18px rgba(229,182,92,.28);
+  --vv-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ── 창 열기: 살짝 아래에서 떠오르며 또렷해진다 ── */
+@keyframes vvIn{from{opacity:0;transform:translateY(14px) scale(.985);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+html body .overlay.show>.win,html body #noteBox.show #note,html body #mg.show>*,html body #keypad.show>*,html body #choice.show>*{animation:vvIn .38s var(--vv-ease) both}
+html body #noteBox.show #note{animation-duration:.5s}
+
+/* ── 종이 · 필름 질감: 큰 창 · 쪽지 · 로딩 기록장 위에 고정 그레인 한 장 ── */
+html body .overlay>.win::after,html body #loading .ldPage::after,html body #pause::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--vv-grain);opacity:.06;mix-blend-mode:overlay;border-radius:inherit}
+html body .overlay>.win{position:relative}
+
+/* ── 선택 반짝임 + 눌림(햅틱 느낌) ── */
+@keyframes vvTap{0%{transform:scale(1)}40%{transform:scale(.96)}100%{transform:scale(1)}}
+html body .vvTap{animation:vvTap .18s var(--vv-ease)}
+html body .btn,html body #choiceBtns button,html body .tabs button,html body #setTabs button,html body #qjTabs button,html body #mapTabs button,html body #invTabs button{transition:transform .16s var(--vv-ease),box-shadow .2s,border-color .2s,background .2s,color .2s}
+html body .btn:hover,html body #choiceBtns button:hover,html body #choiceBtns button:focus-visible{box-shadow:var(--vv-glow)!important;border-color:#e5b65c!important}
+html body #choiceBtns button:hover{transform:translateX(4px)}
+/* 타이틀 메뉴: 빛줄기가 글자를 훑는다 */
+html body #tMenu button::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 30%,rgba(255,226,160,.22) 50%,transparent 70%);transform:translateX(-110%);opacity:0;z-index:-1}
+html body #tMenu button:hover::after,html body #tMenu button.sel::after,html body #tMenu button:focus-visible::after{animation:vvSweep .9s var(--vv-ease) both}
+@keyframes vvSweep{from{transform:translateX(-110%);opacity:1}to{transform:translateX(110%);opacity:0}}
+html body #tMenu button.sel,html body #tMenu button:hover{text-shadow:0 0 14px rgba(229,182,92,.55)}
+
+/* ── 타이틀: 미세 시차(uiVivid.js 가 --vx --vy 를 준다) + VHS 주사선 ── */
+html body #title .tQuote{transform:translate3d(calc(var(--vx,0) * -10px),calc(var(--vy,0) * -6px),0);transition:transform .6s var(--vv-ease)}
+html body #title #tMenu{transform:translate3d(calc(var(--vx,0) * 5px),calc(var(--vy,0) * 3px),0);transition:transform .6s var(--vv-ease)}
+html body #title::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.35}
+
+/* ── 1998 자료: CRT/VHS 깜박임 · 굴러가는 주사선 (로딩 그림 · 녹취 문서 · 휴대폰 화면 · 인트로 신문) ── */
+@keyframes vvFlick{0%,100%{filter:saturate(.9) contrast(1.05)}7%{filter:saturate(.9) contrast(1.05) brightness(.86)}9%{filter:saturate(.9) contrast(1.05)}52%{filter:saturate(.9) contrast(1.05) brightness(.94)}54%{filter:saturate(.9) contrast(1.05)}}
+@keyframes vvRoll{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+html body #loading .ldArt img.on{animation:vvFlick 5.5s steps(1) infinite}
+html body #loading .ldArt::before,html body #note[data-doc=tape]>div::before,html body #pBody::before{content:'';position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none;z-index:2;background:linear-gradient(transparent 0,rgba(255,255,255,.05) 46%,rgba(255,255,255,.09) 50%,transparent 56%);animation:vvRoll 6s linear infinite;will-change:transform}
+html body #note[data-doc=tape]>div,html body #pBody{position:relative;overflow:hidden}
+html body #note[data-doc=tape]>div{animation:vvFlick 7s steps(1) infinite}
+html body #note[data-era="1998"] img.photo{transition:filter .6s}html body #note[data-era="1998"] img.photo:hover{filter:sepia(.1) contrast(1.1)}
+/* 휴대폰 LCD: 은은한 백라이트 */
+html body #pBody{box-shadow:inset 0 0 24px rgba(120,180,255,.10),0 0 18px rgba(60,120,200,.12)}
+
+/* ── HUD: 자막 · 대화 · 안내가 부드럽게, 위험 안내는 숨 쉬듯 ── */
+@keyframes vvUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+html body #dlg.show,html body #subs.show,html body #msg.show{animation:vvUp .28s var(--vv-ease) both}
+@keyframes vvBreath{0%,100%{box-shadow:0 0 0 4px rgba(0,0,0,.3),0 0 10px rgba(229,182,92,.10)}50%{box-shadow:0 0 0 4px rgba(0,0,0,.3),0 0 22px rgba(229,182,92,.32)}}
+html body #prompt{animation:vvBreath 2.4s ease-in-out infinite}
+html body #toasts>.toast{animation-timing-function:var(--vv-spring)!important}
+
+/* ── 소지품 · 추리 보드 · 지도 · 퀘스트 · 설정 ── */
+html body #invGrid .cell.sel,html body #invGrid .cell.on{box-shadow:var(--vv-glow),0 10px 18px rgba(0,0,0,.6)!important}
+@keyframes vvPin{0%,100%{box-shadow:0 0 0 0 rgba(255,190,90,.0)}50%{box-shadow:0 0 10px 2px rgba(255,190,90,.55)}}
+html body .bdCard.tied .bdPin{animation:vvPin 2.2s ease-in-out infinite}
+html body .bdCard .bdNew{animation:vvBreath 1.6s ease-in-out infinite}
+html body #mapOv.show #bigMap{animation:vvIn .5s var(--vv-ease) both}
+html body #qjList>*{transition:transform .2s var(--vv-ease),background .2s}html body #qjList>*:hover{transform:translateX(4px)}
+html body #setBody input[type=range]{accent-color:#e5b65c}
+html body #setBody input[type=checkbox]{accent-color:#e5b65c;transition:transform .15s var(--vv-spring)}html body #setBody input[type=checkbox]:active{transform:scale(.85)}
+
+/* ── 엔딩 화면 · 엔딩 자료 카드 (크레딧 카드는 제외) ── */
+@keyframes vvTag{0%,100%{text-shadow:0 0 12px currentColor}50%{text-shadow:0 0 28px currentColor}}
+html body #win.show #endTag{animation:vvTag 3s ease-in-out infinite}
+html body #win.show #endTitle,html body #win.show #winText,html body #win.show #endStats{animation:vvUp .8s var(--vv-ease) both}
+html body #win.show #winText{animation-delay:.25s}html body #win.show #endStats{animation-delay:.5s}
+html body #outro .card:not(.credits)::after{content:'';position:absolute;inset:0;pointer-events:none;background:var(--vv-grain);opacity:.08;mix-blend-mode:multiply}
+html body #outro .card:not(.credits){position:relative}
+
+/* ── 움직임 · 섬광 줄이기 (이 파일이 더한 움직임만 끈다 — 다른 파일의 등장 애니메이션 끝 상태는 건드리지 않는다) ── */
+@media (prefers-reduced-motion:reduce){html body .overlay.show>.win,html body #noteBox.show #note,html body #mg.show>*,html body #keypad.show>*,html body #choice.show>*,html body .vvTap,html body #tMenu button::after,html body #loading .ldArt img.on,html body #loading .ldArt::before,html body #note[data-doc=tape]>div,html body #note[data-doc=tape]>div::before,html body #pBody::before,html body #dlg.show,html body #subs.show,html body #msg.show,html body #prompt,html body .bdCard.tied .bdPin,html body .bdCard .bdNew,html body #mapOv.show #bigMap,html body #win.show #endTag,html body #win.show #endTitle,html body #win.show #winText,html body #win.show #endStats{animation:none!important}html body #title .tQuote,html body #title #tMenu{transform:none!important}}
+body.reduce-motion .overlay.show>.win, body.reduce-motion #noteBox.show #note, body.reduce-motion #mg.show>*, body.reduce-motion #keypad.show>*, body.reduce-motion #choice.show>*, body.reduce-motion .vvTap, body.reduce-motion #tMenu button::after, body.reduce-motion #loading .ldArt img.on, body.reduce-motion #loading .ldArt::before, body.reduce-motion #note[data-doc=tape]>div, body.reduce-motion #note[data-doc=tape]>div::before, body.reduce-motion #pBody::before, body.reduce-motion #dlg.show, body.reduce-motion #subs.show, body.reduce-motion #msg.show, body.reduce-motion #prompt, body.reduce-motion .bdCard.tied .bdPin, body.reduce-motion .bdCard .bdNew, body.reduce-motion #mapOv.show #bigMap, body.reduce-motion #win.show #endTag, body.reduce-motion #win.show #endTitle, body.reduce-motion #win.show #winText, body.reduce-motion #win.show #endStats{animation:none!important}
+body.reduce-motion #title .tQuote,body.reduce-motion #title #tMenu{transform:none!important}
+body.flash-reduce #loading .ldArt img.on,body.flash-reduce #note[data-doc=tape]>div,body.flash-reduce #loading .ldArt::before,body.flash-reduce #note[data-doc=tape]>div::before,body.flash-reduce #pBody::before{animation:none!important}

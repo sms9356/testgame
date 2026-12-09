@@ -38,6 +38,8 @@ function storyStrings() {
   for (const [k, v] of Object.entries(S.VO)) { add('VO.' + k, v.text); add('VO.' + k, v.stage); }
   const C = S.COVER_END; [C.text, C.mina, C.aired, C.ask.text, ...C.ask.opts.flatMap(o => [o.label, o.sub])].forEach(s => add('COVER_END', s));
   S.FINAL_CHOICE.forEach(o => { add('FINAL', o.label); add('FINAL', o.sub); });
+  for (const [k, arr] of Object.entries(S.CREDIT_CAPTIONS)) arr.forEach(s => add('CREDIT.' + k, s));
+  for (const [k, s] of Object.entries({ ...S.CREDIT_CAPTION_FIN, ...S.CREDIT_CLOSE })) add('CREDIT.' + k, s);
   return out;
 }
 
@@ -102,4 +104,13 @@ test('인물 설정: 주인공 학년 · 민아 자매의 성 · 1998 명단', (
   assert.match(JSON.stringify(S.ENDING_OUTRO), /박민아/);
   // 1998년 민아는 꼬마였다 — 하늘에게 남긴 '민아 선배의 글씨'는 있을 수 없다
   assert.ok(!S.COLLECT.some(c => /민아 선배의 글씨/.test(c.desc)));
+});
+
+test('엔딩 크레딧 자막: 결말마다 후일담 + 맺음말이 있고, 동행판까지 모두 번역돼 있다', () => {
+  for (const kind of ['true', 'sos', 'tags', 'minaNoAir', 'normal', 'cover_burn', 'cover_deal']) for (const fin of ['Aplus', 'A', 'A0', 'B', 'B0', 'B0r', 'C', 'C2']) {
+    const caps = S.creditCaptions(kind, fin);
+    assert.ok(caps.length >= 3, kind + fin);
+    for (const on of [false, true]) for (const c of caps.map(t => S.compText(t, on))) for (const l of ['en', 'ja', 'zh']) assert.ok(L[l][c], `${l}: ${c}`);
+  }
+  assert.match(read('game.js'), /creditsHtml\(creditCaptions\(kind, fin\)\.map\(t => compText\(t, compOn\(\)\)\)\)/);
 });

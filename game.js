@@ -80,7 +80,7 @@ import { furnishRooms } from './furnishV2.js?v=485';
 import { installMinaChat } from './minaChat.js?v=485';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
 import { installInteractionsPlus } from './interactionsPlus.js?v=485';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
 import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=485';
-import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, } from './story.js?v=485';
+import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, creditCaptions, } from './story.js?v=485';
 import { createSmart, tagName as smartTagName } from './smartObjects.js?v=485';
 import { NOTE_ART, DOSSIER_ART } from './noteArt.js?v=485';   // 쪽지 · 문서 그림 (일러스트팀)
 import { hintDirector } from './minaDirector.js?v=485';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
@@ -2433,14 +2433,17 @@ function choose(title, text, opts) {
 }
 // 엔딩 아웃트로: 결말마다 다른 뉴스 · 경찰 · 학교 · 문자 자료 세 장 (클릭 · Space 로 넘김)
 // 크레딧 카드: 출연 · 제작 목록이 위로 흐르고, 플레이 중 찍은 사진 · 모은 문서 사진이 함께 지나간다
-function creditsHtml() {
+// caps: 결말별 크레딧 자막 (story.js creditCaptions) — 크레딧 줄 사이사이에 하나씩, 남는 것은 끝에, 마지막 줄은 맺음말
+const capP = (c, last) => `<p class="ccap" style="margin:${last ? '30px auto 0' : '22px auto'};max-width:34em;line-height:1.6;${last ? 'color:#e8c870' : 'font-style:italic;color:#d8d2c2'}">${c}</p>`;
+function creditsHtml(caps = []) {
+  const body = caps.slice(0, -1), close = caps[caps.length - 1];
   const ph = SHOT.list.slice(-6).map(s => s.src).concat(docs.filter(d => d.img).slice(0, 8).map(d => `assets/img/${d.img}.webp`)).slice(0, 8);
-  return `<div class="roll">${ph.length ? `<div class="cph">${ph.map(src => `<img src="${src}" alt="">`).join('')}</div>` : ''}<div class="logo cl">서린고</div><div class="ctag">잊혀진 시간</div>${CREDITS.map(([a, b]) => `<p><small>${a}</small>${b}</p>`).join('')}<p class="cmem">윤하늘 (1980 – 1998)을 기억하며</p></div>`;
+  return `<div class="roll">${ph.length ? `<div class="cph">${ph.map(src => `<img src="${src}" alt="">`).join('')}</div>` : ''}<div class="logo cl">서린고</div><div class="ctag">잊혀진 시간</div>${CREDITS.map(([a, b], i) => `<p><small>${a}</small>${b}</p>` + (body[i] ? capP(body[i]) : '')).join('')}${body.slice(CREDITS.length).map(c => capP(c)).join('')}${close ? capP(close, true) : ''}<p class="cmem">윤하늘 (1980 – 1998)을 기억하며</p></div>`;
 }
-function playOutro(fin, endId = "normal") {
+function playOutro(fin, endId = "normal", kind = endId) {
   const base = ENDING_OUTRO[fin]; if (!base) return Promise.resolve();
   const sh = ENDING_SHOT[endId];
-  const cards = [...base.map(c => compOn() && COMP_TEXT[c.body] ? { ...c, body: COMP_TEXT[c.body] } : c), ...(ENDING_EPILOGUE[endId] || []), ...(sh ? [{ t: 'shot', meta: sh.meta, head: '', body: sh.body, d: 8000 }] : []), { t: 'credits', meta: '', head: '', body: creditsHtml(), d: 16000 }, ...(ENDING_STINGER[endId] ? [{ ...ENDING_STINGER[endId], t: 'stinger' }] : [])];
+  const cards = [...base.map(c => compOn() && COMP_TEXT[c.body] ? { ...c, body: COMP_TEXT[c.body] } : c), ...(ENDING_EPILOGUE[endId] || []), ...(sh ? [{ t: 'shot', meta: sh.meta, head: '', body: sh.body, d: 8000 }] : []), { t: 'credits', meta: '', head: '', body: creditsHtml(creditCaptions(kind, fin).map(t => compText(t, compOn()))), d: 24000 }, ...(ENDING_STINGER[endId] ? [{ ...ENDING_STINGER[endId], t: 'stinger' }] : [])];
   return new Promise(res => {
     const box = $('outro'), card = box.querySelector('.card'), dots = box.querySelector('.dots');
     box.dataset.end = endId;   // 엔딩 장면 카드(.shot) 배경 사진 — uiV3.css
@@ -2495,7 +2498,7 @@ async function winGame() {
   }
   if (cover) end = 'cover';
   FL.final = fin;
-  await playOutro(end === 'true' && fin === 'B0' ? 'B0r' : fin, end);   // TRUE 인데 혼자 나옴: 민아는 이튿날 구조된다 → 실종 수배 자료 대신 구조 기록
+  await playOutro(end === 'true' && fin === 'B0' ? 'B0r' : fin, end, cover ? 'cover_' + cover : sosOnly ? 'sos' : tagsOnly ? 'tags' : minaNoAir ? 'minaNoAir' : end);   // 크레딧 자막은 결말 화면 제목과 같은 갈래로   // TRUE 인데 혼자 나옴: 민아는 이튿날 구조된다 → 실종 수배 자료 대신 구조 기록
   setTimeout(() => {
     state = 'won'; sfx.win(); stopSpeak(); $('hud').classList.remove('show');
     try { const e = new Set(JSON.parse(localStorage.getItem(ENDINGS_KEY) || '[]')); e.add(end); e.add('final' + fin[0]); localStorage.setItem(ENDINGS_KEY, JSON.stringify([...e])); clearSlot(localStorage, SKEYS); } catch (err) { /* ignore */ }

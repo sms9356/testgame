@@ -14,8 +14,9 @@ import { clutterKit, hsh, setSeats } from './decorKit.js?v=482';   // 본관 · 
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
-const tex = (n, ch) => {
-  const k = n + ch; if (TEX[k]) return TEX[k];
+const FAC_SAME = { w05_normal: 'f04_normal' };   // 트래픽: 바이트까지 같은 파일 → 한 번만 받고 같은 텍스처를 쓴다 (tests/perfDedupe.test.mjs)
+const tex = (n0, ch) => {
+  const n = (FAC_SAME[n0 + '_' + ch] || n0 + '_' + ch).slice(0, -ch.length - 1), k = n + ch; if (TEX[k]) return TEX[k];
   const t = TL.load(`assets/tex/fac_${n}_${ch}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   if (ch === 'map') t.colorSpace = THREE.SRGBColorSpace; return (TEX[k] = t);
 };

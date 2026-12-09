@@ -94,11 +94,14 @@ function triGrid(roots, boxes) {
 }
 
 // 구역 안에서 벽 후보 찾기 → 그림마다 맞는 자리 고르기
-function placeZone(ray, Z, names, info, avoid, out, rnd) {
+// ? ??: ?? ?? 24??? ? ?? ??? 8ms ??? ?? ???? ??? (??? ?? ? ?? ?? ? ?? ??? ???)
+const SLICE_MS = 8, nextTask = () => new Promise(r => setTimeout(r, 0));
+async function placeZone(ray, Z, names, info, avoid, out, rnd) {
+  let tS = performance.now(), nS = 0; const slice = async () => { if (++nS % 24 === 0 && performance.now() - tS > SLICE_MS) { await nextTask(); tS = performance.now(); } };
   const yc0 = Z.y0 + 1.65, seen = new Map(), cands = [];
   const STEP = 1.1, LEN = 4.5;
   for (let x = Z.x1 + .4; x <= Z.x2 - .4; x += STEP) for (let z = Z.z1 + .4; z <= Z.z2 - .4; z += STEP) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const h = ray(x, yc0, z, dx, dz, LEN); if (!h || Math.abs(h.n.y) > .05) continue;
+    await slice(); const h = ray(x, yc0, z, dx, dz, LEN); if (!h || Math.abs(h.n.y) > .05) continue;
     const nd = h.n.x * dx + h.n.z * dz; if (nd > -.985) continue;   // 광선을 마주 보는 축 정렬 벽
     const px = x + dx * h.t, pz = z + dz * h.t; if (px < Z.x1 - .5 || px > Z.x2 + .5 || pz < Z.z1 - .5 || pz > Z.z2 + .5) continue;
     const key = `${dx},${dz},${Math.round((dx ? px : pz) * 50)}`; let w = seen.get(key); if (!w) { seen.set(key, w = { dx, dz, c: dx ? px : pz, a: [] }); cands.push(w); } w.a.push(dx ? z : x); }
@@ -127,7 +130,7 @@ function placeZone(ray, Z, names, info, avoid, out, rnd) {
     const cy = Z.y0 + HEIGHT[kd] + (kd === 'portrait' ? 0 : (rnd() - .5) * .04);
     // 같은 종류 액자는 이미 건 액자 옆(같은 벽)을 먼저 — 초상 · 졸업 사진이 한 줄로 걸린다
     const prev = placed.filter(p => p.kd === kd), tries = prev.length ? [...prev.flatMap(p => [p.s + (p.W + W) / 2 + .28, p.s - (p.W + W) / 2 - .28].map(s => ({ w: p.w, s }))), ...order] : order;
-    for (const sp of tries) { if (!free(sp.w, sp.s, cy, W, H) || !fits(sp.w, sp.s, cy, W, H)) continue;
+    for (const sp of tries) { await slice(); if (!free(sp.w, sp.s, cy, W, H) || !fits(sp.w, sp.s, cy, W, H)) continue;
       const x = sp.w.dx ? sp.w.c : sp.s, z = sp.w.dz ? sp.w.c : sp.s;
       const rec = { name, kd, w: sp.w, s: sp.s, cy, W, H, gap: kd === prev[0]?.kd ? .2 : .45, x, y: cy, z, nx: -sp.w.dx, nz: -sp.w.dz, zone: Z.key };
       placed.push(rec); out.push(rec); break; }
@@ -173,7 +176,7 @@ export async function hangArt({ scene, roots, zones, avoid = [], base = 'assets/
   const boxes = zones.map(z => ({ x1: z.x1 - .6, x2: z.x2 + .6, z1: z.z1 - .6, z2: z.z2 + .6, y1: z.y0 + .4, y2: z.y0 + 2.7 }));
   const tg = performance.now(), ray = triGrid(roots, boxes), gridMs = Math.round(performance.now() - tg); let zoneMax = 0;
   let seed = 9; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const out = []; for (const Z of zones) { await new Promise(r => setTimeout(r, 0)); const tz = performance.now(); placeZone(ray, Z, Z.names || ROOM_ART[Z.key] || [], info, avoid, out, rnd); zoneMax = Math.max(zoneMax, performance.now() - tz); }
+  const out = []; for (const Z of zones) { await new Promise(r => setTimeout(r, 0)); const tz = performance.now(); await placeZone(ray, Z, Z.names || ROOM_ART[Z.key] || [], info, avoid, out, rnd); zoneMax = Math.max(zoneMax, performance.now() - tz); }
   const used = {}; out.forEach(r => used[r.name] = imgs[r.name]);
   const A = packAtlas(used); if (!A) return null;
   const M = mats(A.tex), G = {};

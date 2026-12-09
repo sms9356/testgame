@@ -192,7 +192,8 @@ export function installGuardRoom({ renderer, scene, camera, guardRoom, cctvTextu
       stage.add(screenWarm);
       const textures = new Set();
       stage.traverse(node => { if (!node.isMesh) return; for (const m of (Array.isArray(node.material)?node.material:[node.material])) for (const v of Object.values(m)) if (v?.isTexture) textures.add(v); });
-      if (renderer?.initTexture) for (const texture of textures) renderer.initTexture(texture);
+      // 렉 개선: 텍스처를 한 프레임에 모두 올리면 게임 중 수 초씩 멈췄다 → 한 프레임에 하나씩 (옛 대기실이 그동안 보인다)
+      if (renderer?.initTexture) for (const texture of textures) { renderer.initTexture(texture); await frame(); }
       await frame();
       const stagingScene = new THREE.Scene(); stagingScene.add(stage);
       if (renderer?.compileAsync) await renderer.compileAsync(stagingScene,camera,scene);

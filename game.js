@@ -42,6 +42,7 @@ import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=482';
 import { installGuardRoom } from './guardRoom.js?v=482';
 import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=482';
 import { prepareModelGeometry } from './modelGeometry.js?v=482';
+import { h133File, loadShared } from './h133Alias.js?v=482';
 import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=482';
 import { turfMaterial } from './campusVisuals.js?v=482';
 import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=482';
@@ -384,7 +385,8 @@ function loadModels() {
   const pending = Object.entries(byName);
   const requestNext = () => { if (!pending.length) return; const [name,list] = pending.shift(); state.active++;
   const finish = () => { state.active--; done(); requestNext(); };
-  loader.load(name.startsWith('sf_') ? `assets/models/sf/${name}.glb` : packed(name) ? `assets/models/${name}.glb` : `assets/models/${name}/${name}.gltf`, gltf => { queue.push(async () => { try {
+  const isH = name.startsWith('h133/'), url = name.startsWith('sf_') ? `assets/models/sf/${name}.glb` : isH ? `assets/models/h133/${h133File(name.slice(5))}.glb` : packed(name) ? `assets/models/${name}.glb` : `assets/models/${name}/${name}.gltf`;   // h133: ?? ??? GLB ? ?? ?? ??? ???
+  (isH ? (...a) => loadShared(loader, ...a) : loader.load.bind(loader))(url, gltf => { queue.push(async () => { try {
     const root = gltf.scene; dropTransmission(root); if (name === 'metal_trash_can') fixTrashCan(root); root.updateMatrixWorld(true); const pairs = [];
     const cr = name.startsWith('cr101/') || name.startsWith('th102/');
     const parts = []; if (name.startsWith('th102/')) parts.push(...thParts(root)); else if (name.startsWith('sf_')) root.traverse(o => { if (!o.isMesh) return; const g2 = o.geometry.clone().applyMatrix4(o.matrixWorld); g2.computeBoundingBox(); g2.computeBoundingSphere(); parts.push(new THREE.Mesh(g2, o.material)); }); else if (packed(name)) parts.push(...h133Parts(root, name.split('/')[1], cr, name.startsWith('pr/') || (name.startsWith('v2/') && 'v2'))); else root.traverse(o => { if (o.isMesh) parts.push(o); });
@@ -9729,8 +9731,12 @@ function declutterInteractables() {
   const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), bb = new THREE.Box3();
   let meshes = null; const getMeshes = () => meshes || (meshes = (() => { const a = []; scene.traverse(o => { if (o.isMesh && o.visible !== false && !o.isSprite && !(o.material && o.material.transparent)) a.push(o); }); return a; })());
   // 물건마다 장면 메시 1만여 개 전체에 광선을 쏘던 것(정리 한 번에 수백 ms) → 경계구 목록을 한 번 만들고 그 지점 근처 메시만
-  let msIdx = null; const nearMs = (x, z) => { if (!msIdx) { const v = new THREE.Vector3(); msIdx = getMeshes().map(o => { const s = o.isInstancedMesh ? (o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere)) : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); if (!s) return null; v.copy(s.center).applyMatrix4(o.matrixWorld); return { o, x: v.x, z: v.z, r: s.radius * o.matrixWorld.getMaxScaleOnAxis() + .2 }; }).filter(Boolean); }
-    const out = []; for (const it of msIdx) { const dx = it.x - x, dz = it.z - z; if (dx * dx + dz * dz < it.r * it.r) out.push(it.o); } return out; };
+  let msIdx = null, msGrid = null, msBig = null; const nearMs = (x, z) => { if (!msIdx) { const v = new THREE.Vector3(); msIdx = getMeshes().map(o => { const s = o.isInstancedMesh ? (o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere)) : (o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere)); if (!s) return null; v.copy(s.center).applyMatrix4(o.matrixWorld); return { o, x: v.x, z: v.z, r: s.radius * o.matrixWorld.getMaxScaleOnAxis() + .2 }; }).filter(Boolean);
+      // 렉 개선: 질의마다 메시 1만여 개를 다 훑던 것 → 2m 격자 칸에 미리 나눠 담는다 (큰 메시는 따로 · 결과 순서와 내용 같음)
+      msGrid = new Map(); msBig = []; msIdx.forEach((it, i) => { it.i = i; if (it.r > 6) { msBig.push(it); return; } for (let gx = Math.floor((it.x - it.r) / 2); gx <= Math.floor((it.x + it.r) / 2); gx++) for (let gz = Math.floor((it.z - it.r) / 2); gz <= Math.floor((it.z + it.r) / 2); gz++) { const k = gx * 65536 + gz; let l = msGrid.get(k); if (!l) msGrid.set(k, l = []); l.push(it); } }); }
+    const hits = []; const test = it => { const dx = it.x - x, dz = it.z - z; if (dx * dx + dz * dz < it.r * it.r) hits.push(it); };
+    msBig.forEach(test); (msGrid.get(Math.floor(x / 2) * 65536 + Math.floor(z / 2)) || []).forEach(test);
+    return hits.sort((a, b) => a.i - b.i).map(it => it.o); };
   const surf = (x, z, b0, own) => { rc.set(new THREE.Vector3(x, b0 + 1.25, z), dn); rc.far = 1.45; const h = rc.intersectObjects(nearMs(x, z), false).find(h => !own.has(h.object) && h.point.y > b0 - .1); let y = h ? h.point.y : null;
     for (const c of cols(x, z)) if (c.y2 != null && c.y2 > b0 - .05 && c.y2 < b0 + 1.2 && (y == null || c.y2 > y + .02) && (c.y1 == null || c.y1 < b0 + .05 || c.y2 - c.y1 < 1.25)) y = c.y2; return y; };
   const shift = (e, dx, dy, dz) => { const p = e.o; if (e.item) { p.pos.x += dx; p.pos.y += dy; p.pos.z += dz; } else { p.x += dx; p.z += dz; if (p.y != null) p.y += dy; if (p.px != null) { p.px += dx; p.pz += dz; } } for (const o of objs(p)) { o.position.x += dx; o.position.y += dy; o.position.z += dz; o.updateMatrixWorld(true); } };

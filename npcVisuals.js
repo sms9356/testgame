@@ -46,9 +46,13 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
       t.anisotropy = 16;
       return t;
     };
+    // 렉 개선: 격자 정수 좌표(0..511)의 해시는 몇백만 번 다시 계산됐다 → 처음 한 번만 계산해 표에 둔다 (값은 같다)
+    const HT = new Float64Array(512 * 512).fill(NaN);
     const hash = (x, y) => {
+      const k = x * 512 + y; let v = HT[k];
+      if (v === v) return v;
       const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-      return s - Math.floor(s);
+      return (HT[k] = s - Math.floor(s));
     };
     // 부드러운 값 노이즈 (타일링): 저주파 사인 항은 8비트 양자화에서 등고선 무늬(얼굴·재킷의 물결 줄)를 만들어서 쓰지 않는다
     const vnoise = (x, y, cell, size) => {

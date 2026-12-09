@@ -54,7 +54,9 @@ test('source axes, intentional negative slab, anchor and all named nodes survive
   near(floor.max.y,.02); near(floor.min.y,-.13);
   const full=new THREE.Box3().setFromObject(e.api.model); near(full.max.y,2.52);
   e.source.traverse(n=>{if(n.name) assert.ok(e.api.refs.nodes[n.name]);});
-  assert.deepEqual(e.events.filter(x=>x!=='texture'),['frame','frame','compile','frame']);
+  // 텍스처는 한 프레임에 하나씩 올린다 (렉 개선) — 텍스처마다 프레임 하나가 더 들어간다
+  const nt=e.events.filter(x=>x==='texture').length; assert.ok(nt>0);
+  assert.deepEqual(e.events.filter(x=>x!=='texture'),[...Array(2+nt).fill('frame'),'compile','frame']);
 });
 test('door is attached without translation jumps; outward raw-Z hinge updates world collider',async()=>{
   const e=environment(); const closed={...e.guardRoom.doorCollider}; await e.api.ready;

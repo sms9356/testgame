@@ -8,6 +8,8 @@ import { Cache } from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from './vendor/addons/libs/meshopt_decoder.module.js';
 
+// CPU 분산: meshopt 정점 · 인덱스 풀기를 워커 2개에서 (decodeGltfBufferAsync — 결과는 같은 바이트). 워커를 못 만들면 예전처럼 메인 스레드
+try { if (typeof Worker !== 'undefined' && typeof window !== 'undefined' && MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(Math.max(1, Math.min(2, ((navigator.hardwareConcurrency || 4) >> 1) - 1))); } catch (e) { /* ignore */ }
 if (!GLTFLoader.prototype.__meshoptPatched) {
   const parse = GLTFLoader.prototype.parse;
   GLTFLoader.prototype.parse = function (...a) { if (!this.meshoptDecoder) this.meshoptDecoder = MeshoptDecoder; return parse.apply(this, a); };

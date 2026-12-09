@@ -4,6 +4,7 @@
 //   게임 코드가 그대로 돌도록 같은 이름의 호환 계층을 붙인다.
 import * as THREE from './vendor/three.module.js';
 
+export const ADAPTER_WAIT_MS = 1500;
 export const ENGINE = { name: 'webgl', webgpu: false, W: null, TSL: null, reason: '' };
 
 function want(pref) {
@@ -23,12 +24,23 @@ function shim(r) {
   return r;
 }
 
+// WebGPU 어댑터 확인: 강제(?webgpu)가 아니면 ADAPTER_WAIT_MS 경주. 없음 · 무응답은 7일 동안 기억(다음 방문엔 바로 WebGL), 성공하면 기억을 지운다
+export async function probeAdapter(gpu, mode, { store = (() => { try { return localStorage; } catch (e) { return null; } })(), wait = ADAPTER_WAIT_MS, now = Date.now } = {}) {
+  let remembered = null; try { remembered = store && store.getItem('webgpuProbe'); } catch (e) {}
+  if (mode === 'auto' && /^none:\d+$/.test(remembered || '') && now() - +remembered.slice(5) < 7 * 864e5) throw new Error('WebGPU 어댑터 없음 (지난 확인)');
+  const req = gpu.requestAdapter({ powerPreference: 'high-performance' });
+  let timer = 0; const adapter = mode === 'webgpu' ? await req : await Promise.race([req, new Promise(r => { timer = setTimeout(() => r('timeout'), wait); })]); clearTimeout(timer);
+  if (!adapter || adapter === 'timeout') { try { store && store.setItem('webgpuProbe', 'none:' + now()); } catch (e) {} throw new Error(adapter === 'timeout' ? 'WebGPU 어댑터 응답 없음 (' + wait + 'ms)' : 'WebGPU 어댑터 없음'); }
+  try { store && store.removeItem('webgpuProbe'); } catch (e) {}
+  return adapter;
+}
 export async function createRenderer({ canvas, pref = 'auto', antialias = true } = {}) {
   const mode = want(pref);
   if (mode !== 'webgl' && typeof navigator !== 'undefined' && navigator.gpu) {
     try {
-      const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-      if (!adapter) throw new Error('WebGPU 어댑터 없음');
+      // 어댑터가 없는 환경에서 requestAdapter 가 ~8초 뒤에야 null 을 돌려 시작을 막았다 → 1.5초 경주, 실패는 7일 동안 기억해 다음 방문엔 바로 WebGL
+      //   (사용자가 ?webgpu 로 강제하면 기다린다 · 성공하면 기억을 지운다)
+      const adapter = await probeAdapter(navigator.gpu, mode);
       const [W, TSL] = await Promise.all([import('./vendor/three.webgpu.js'), import('./vendor/three.tsl.js')]);
       const r = new W.WebGPURenderer({ canvas, antialias, powerPreference: 'high-performance' });
       await r.init();

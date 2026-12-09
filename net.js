@@ -119,6 +119,26 @@
 
   var orig = window.fetch && window.fetch.bind(window);
   if (!orig) return;
+  // 3) 분산 받기(선택): 정적 에셋(assets/)을 원 서버와 jsDelivr(GitHub 저장소 미러)에 나눠 받는다. 미러가 실패하거나 200 이 아니면 원 서버로.
+  //    미러 주소는 고정된 커밋(ref)이 있어야 내용이 배포본과 같다 → <meta name="cdn-ref" content="<커밋 SHA>"> 가 있을 때만 켠다
+  //    (github.io 배포본에서 기본 켬 · ?nocdn 끔 · ?cdn 은 localhost 에서도). 파일마다 경로 해시로 한쪽을 정해 브라우저 캐시가 갈리지 않게 한다.
+  var CDN = (function () {
+    try {
+      var m = document.querySelector('meta[name="cdn-ref"]'), ref = m && m.content && m.content.trim();
+      var repo = (document.querySelector('meta[name="cdn-repo"]') || {}).content || 'sms9356/testgame';
+      if (!/^https?:$/.test(location.protocol)) return null;   // 데스크톱(app:// · file:) 은 로컬 디스크에서 읽는다 — 미러 없음
+      if (!ref || !/^[0-9a-f]{7,40}$/i.test(ref) || /[?&]nocdn\b/.test(qs)) return null;
+      if (!/\.github\.io$/.test(location.hostname) && !/[?&]cdn\b/.test(qs)) return null;
+      var base = location.pathname.replace(/[^/]*$/, '');
+      return { root: 'https://cdn.jsdelivr.net/gh/' + repo + '@' + ref + '/', base: base, bad: 0 };
+    } catch (e) { return null; }
+  })();
+  window.__cdn = CDN;
+  var cdnPick = function (u) {   // assets/ 아래 GET 만, 경로 해시로 절반 · 미러가 3번 실패하면 이번 세션은 끈다
+    if (!CDN || CDN.bad >= 3 || u.origin !== location.origin || u.pathname.indexOf(CDN.base + 'assets/') !== 0) return null;
+    var p = u.pathname.slice(CDN.base.length), h = 0; for (var i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) | 0;
+    return (h & 1) ? CDN.root + p : null;
+  };
   var inflight = new Map(), queue = [], active = 0;
   var LIMIT = 8, TRIES = 4;
   var controlled = function () { return !!(navigator.serviceWorker && navigator.serviceWorker.controller); };
@@ -144,10 +164,11 @@
       var hasHeaders = (init && init.headers) || (isReq && [...input.headers.keys()].length);
       var u = new URL(isReq ? input.url : String(input), location.href);
       if (method !== 'GET' || (init && (init.body || init.signal)) || isReq || hasHeaders || u.origin !== location.origin) return orig(input, init);
+      var mirror = cdnPick(u);
       var key = u.href + '|' + ((init && init.cache) || '') + '|' + ((init && init.credentials) || '');
       var shared = inflight.get(key);
       if (!shared) {
-        shared = attempt(u.href, init, 0);
+        shared = mirror ? orig(mirror, { mode: 'cors', credentials: 'omit' }).then(function (r) { if (r.ok) return r; CDN.bad++; return attempt(u.href, init, 0); }, function () { CDN.bad++; return attempt(u.href, init, 0); }) : attempt(u.href, init, 0);
         inflight.set(key, shared);
         var drop = function () { inflight.delete(key); };
         shared.then(drop, drop);

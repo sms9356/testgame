@@ -12,11 +12,23 @@ const DEV = !app.isPackaged || process.argv.includes('--dev');   // 개발 실�
 const ROOT = fs.existsSync(path.join(__dirname, 'game', 'index.html')) ? path.join(__dirname, 'game') : path.resolve(__dirname, '..');
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }]);
-// GPU: 블록리스트에 걸린 내장 그래픽에서도 WebGL/WebGPU 가속 · 래스터화 GPU · vsync 는 Chromium 기본값(켜짐)을 유지한다
-app.commandLine.appendSwitch('ignore-gpu-blocklist');
-app.commandLine.appendSwitch('enable-gpu-rasterization');
-app.commandLine.appendSwitch('enable-zero-copy');
-app.commandLine.appendSwitch('force_high_performance_gpu');                 // 노트북: 외장 GPU 우선
+// GPU (--safe-gpu 로 실행하면 아래 공격적인 설정을 모두 빼고 Chromium 기본값으로 — 드라이버 문제 · 검은 화면 · 튕김 때의 안전 모드)
+//   ignore-gpu-blocklist     : 블록리스트에 걸린 (오래된) 내장 그래픽에서도 WebGL/WebGPU 하드웨어 가속 — 안 하면 SwiftShader(CPU)로 떨어져 수십 배 느리다
+//   enable-gpu-rasterization : 페이지(UI · 로딩 화면 · 캔버스 2D)의 래스터화를 GPU 로 — 메인 스레드 · CPU 부담을 GPU 로 넘긴다
+//   enable-zero-copy         : 래스터 결과를 GPU 메모리에 바로 써서 CPU→GPU 복사 한 번을 줄인다
+//   force_high_performance_gpu: 노트북(하이브리드 그래픽)에서 내장 대신 외장 GPU 를 쓴다
+//   vsync 는 Chromium 기본값(켜짐)을 유지한다
+const SAFE_GPU = process.argv.includes('--safe-gpu');
+if (!SAFE_GPU) {
+  app.commandLine.appendSwitch('ignore-gpu-blocklist');
+  app.commandLine.appendSwitch('enable-gpu-rasterization');
+  app.commandLine.appendSwitch('enable-zero-copy');
+  app.commandLine.appendSwitch('force_high_performance_gpu');
+}
+// V8 힙: 빌드 · 예열 때 장면 데이터가 커서 기본 힙 한도 근처에서 GC 가 잦아지며 끊겼다 → 4GB (실제로 그만큼 쓰지는 않는다 · 한도만 올림)
+app.commandLine.appendSwitch('js-flags', '--max-old-space-size=4096');
+// WebGPU: Electron 33(Chromium 130) 의 Windows · macOS 는 기본으로 켜져 있다. 게임(engine.js)이 어댑터가 있으면 WebGPU, 없거나 1.5초 안에 응답이 없으면 WebGL 을 고른다.
+//   안전 모드에서는 ?webgl 로 열어 WebGL 만 쓴다 (그 실행에만 · 저장하지 않음)
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // 창이 가려지거나 최소화돼도 오디오 · 타이머가 멈추지 않게
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
@@ -77,6 +89,6 @@ app.whenReady().then(() => {
   ipcMain.handle('steam:unlock', (e, name) => steam.unlock(name));
   ipcMain.handle('steam:status', () => steam.status());
 
-  win.loadURL('app://game/index.html');
+  win.loadURL('app://game/index.html' + (SAFE_GPU ? '?webgl' : ''));
 });
 app.on('window-all-closed', () => app.quit());

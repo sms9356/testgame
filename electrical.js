@@ -7,6 +7,7 @@
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
 import { SET } from './settings.js?v=487';
+import { createPowerGrid } from './powerGrid.js?v=487';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -125,6 +126,30 @@ export function installElectrical(ctx) {
   const extWant = () => { const m = ST().ext || 'auto'; return m === 'on' ? true : m === 'off' ? false : ctx.dayK() < .45; };
   function applyExt() { const lv = brkOn(extK) && extWant(); extC._lv = lv; streets.forEach(l => { l.off = !lv; }); }
 
+  // ── 배전 모델 (powerGrid.js): 층 분전반 → 회로(일반 전등 · 비상) → 부하 · 경비실 분전반 → 외등(광센서) · CCTV · 경비실 ──
+  //   일반 전등 회로의 실제 점등은 위 회로(rb · lg · grp)가 맡고, 여기서는 배선 관계 · 비상 회로(축전지) · CCTV · 경비실 전원을 맡는다
+  const grid = createPowerGrid(), gridBrk = new Map();   // 회로 id → 차단기
+  const gC = (id, o, k) => { const c = grid.circuit(id, o); gridBrk.set(id, k); return c; };
+  if (RBG) for (const [bid, b] of [['main', RBG.MAIN], ['annex', RBG.ANX]]) {
+    const em = brk(bid, 'EM', '비상조명 · 유도등 (축전지)'), FH = b.spec.FH, F = RBG.fireLife ? RBG.fireLife() : null;
+    for (let f = 0; f < b.spec.floors; f++) { const pid = `${bid}:${f}`; grid.panel(pid, { label: `${BLD.get(bid).name} ${f + 1}층 분전반`, bld: bid, floor: f });
+      const lc = gC(pid + ':light', { panel: pid, kind: 'light', label: `${f + 1}층 전등` }, brk(bid, f + 'F', `${f + 1}층 전등`));
+      circuits.filter(c => c.type === 'rb' && c.bld === bid && Math.round(c.rbY / FH) === f).forEach(c => c.lamps.forEach((l, i) => grid.load(`${c.id}:${i}`, { circuit: lc.id, kind: 'lamp', ref: l })));
+      const ec = gC(pid + ':emerg', { panel: pid, kind: 'emergency', label: `${f + 1}층 비상조명 · 유도등` }, em);
+      if (F) F.items.guide.forEach((g, i) => { if (g.f === f && g.b === b) grid.load(`${ec.id}:guide:${i}`, { circuit: ec.id, kind: 'guideLight' }); });
+      (b.props || []).forEach((q, i) => { if ((q.floor ?? 0) !== f) return; if (q.kind === 'hydrant') grid.load(`${ec.id}:emerg:${i}`, { circuit: ec.id, kind: 'emergencyLight' }); if (/비상구|방화문/.test(q.label || '') || q.kind === 'fireDoor') grid.load(`${ec.id}:exit:${i}`, { circuit: ec.id, kind: 'exitSign' }); }); } }
+  grid.panel('ext', { label: '경비실 분전반', bld: 'ext' });
+  const extK0 = brk('ext', 'street', '외등 (가로등)'), cctvK = brk('ext', 'cctv', '방범 CCTV · 녹화기'), guardK = brk('ext', 'guard', '경비실 전등 · 관제 콘솔');
+  gC('ext:street', { panel: 'ext', kind: 'exterior', label: '외등' }, extK0); gC('ext:cctv', { panel: 'ext', kind: 'cctv', label: 'CCTV' }, cctvK); gC('ext:guard', { panel: 'ext', kind: 'guard', label: '경비실' }, guardK);
+  let emState = null;
+  function gridTick(dt) {
+    for (const [id, k] of gridBrk) grid.setBreaker(id, brkOn(k));
+    const mains = !blackout() && !(ctx.genGain() < .05);
+    grid.step(dt, { mains, dark: ctx.dayK() < .45, extMode: ST().ext || 'auto' });
+    const ems = [...grid.circuits.values()].filter(c => c.kind === 'emergency'), exit = !ems.length || ems.some(c => grid.live(c)), emerg = !mains && ems.some(c => grid.live(c)), key = exit + ':' + emerg;
+    if (key !== emState) { emState = key; try { RBG && RBG.setEmergency && RBG.setEmergency({ exit, emerg }); } catch (e) { console.warn('[elec emergency]', e); } }
+  }
+
   // ── 스위치 판 (2008년식 와이드 로커 · 1~3구 · 1.2m · 표시등) — 인스턴스 3개로 전부 그린다 ──
   let plateIM = null, keyIM = null, ledIM = null; const keySlots = [];
   const plateM = new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: .45 }), keyM = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: .38 }), ledM = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -206,7 +231,7 @@ export function installElectrical(ctx) {
     rbDirty = true; if (c.type === 'grp') applyGrp(c); if (RBG && c.type === 'rb') RBG.setPower(blackout(), ctx.genGain(), ctx.power());
     syncKeys(); syncLabels();
     if (byPlayer) { const P = c.pose || c.prop; try { ctx.at(P.x, (c.rbY || 0) + 1.2, P.z).click(); } catch (e) { ctx.sfx.click(); }
-      if (on && !feed(c)) ctx.say(!BLD.get(c.bld).live() ? '딸깍 — 전원이 들어오지 않는다 (별관 1층 가정실 분전반)' : '딸깍 — 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
+      if (on && !feed(c)) ctx.say(!BLD.get(c.bld).live() ? '딸깍 — 전원이 들어오지 않는다' : '딸깍 — 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
       else ctx.say(on ? '딸깍 — 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍 — 형광등이 꺼졌다', 1600);
       ctx.noise && ctx.noise(.4); }
   }
@@ -235,7 +260,7 @@ export function installElectrical(ctx) {
   const EXT_TXT = { auto: '자동 (광센서)', on: '항상 켜짐', off: '꺼짐' };
   function render() {
     const B = BLD.get(ovB); ov.querySelector('.elec-n').textContent = B.name;
-    ov.querySelector('.elec-pw').textContent = B.live() ? '' : '전원 없음 — 별관 1층 가정실 분전반을 먼저 복구해야 한다';
+    ov.querySelector('.elec-pw').textContent = B.live() ? '' : '전원 없음';
     const rows = ov.querySelector('.elec-rows'); rows.textContent = '';
     const row = (label, id, on, txt) => { const r = document.createElement('div'); r.className = 'elec-row'; const s = document.createElement('span'); s.textContent = label; const b = document.createElement('button'); b.type = 'button'; b.dataset.b = id; b.className = on ? 'on' : ''; b.textContent = txt; r.append(s, b); rows.appendChild(r); };
     for (const k of B.brks.values()) row(k.label, k.id, brkOn(k), brkOn(k) ? 'ON' : 'OFF');
@@ -250,7 +275,7 @@ export function installElectrical(ctx) {
     const bo = blackout(), an = !!FL().anPow;
     if (bo !== lastBo || an !== lastAn) { lastBo = bo; lastAn = an; for (const c of circuits) if (c.type === 'grp') applyGrp(c); rbDirty = true; syncKeys(); }
     if (flickering.size) { rbDirty = true; for (const c of flickering) { if (c.type === 'grp') applyGrp(c); if (!c.flickT) flickering.delete(c); } }
-    if ((extT -= dt) <= 0) { extT = 1; applyExt(); }
+    if ((extT -= dt) <= 0) { extT = 1; applyExt(); } gridTick(dt);
     if (scanN < 12 && (scanT -= dt) <= 0) { scanT = 5; scanN++; if (scanGrp()) facPanels(); }
   }
   // 세이브 복원 · 새 게임
@@ -259,6 +284,7 @@ export function installElectrical(ctx) {
   // 처음 설치
   scanGrp(); buildPlates(); placePanels(); facPanels(); applyAll();
   const api = {
+    grid, cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
     BLD, circuits, byId, toggle, setBreaker, openPanel, closePanel, tick, restore, applyAll, live, feed, swOn, brkOn, scanGrp,
     isOpen: () => !!(ov && ov.classList.contains('show')),
     use(p) { if (p.k === 'elec_panel') { openPanel(p.bld); return true; } if (p.k === 'light_switch' && p.sw && p.sw._c) { toggle(p.sw._c, true); return true; } return false; },

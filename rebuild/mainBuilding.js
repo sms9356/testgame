@@ -304,6 +304,7 @@ export function buildMainBuilding(opt = {}) {
       g.strokeStyle = 'rgba(90,85,78,.25)'; g.lineWidth = 1; for (let i = 0; i < 10; i++) { const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 6 + Math.random() * 18, y + Math.random() * 3 - 1.5); g.stroke(); }
       g.fillStyle = 'rgba(70,66,60,.18)'; g.fillRect(0, 0, w, 3); g.fillRect(0, h - 3, w, 3); }) })),
     lamp: M('lamp', () => new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f6ff, emissiveIntensity: 1.4 })),
+    emergLamp: M('emergLamp', () => new THREE.MeshStandardMaterial({ color: 0xd8dade, emissive: 0xfff6e0, emissiveIntensity: 0, roughness: .4 })),   // 비상조명등 렌즈: 평소 꺼짐 · 정전 때 축전지로 켜진다 (electrical.js 비상 회로)
     exitG: M('exitG', () => new THREE.MeshStandardMaterial({ color: 0x1fa64a, emissive: 0x1fa64a, emissiveIntensity: 1.2 })),
     exitHalo: M('exitHalo', () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 2, 32, 32, 32);   // 유도등 녹색 번짐 (가산 평면)
       gr.addColorStop(0, 'rgba(60,255,120,.55)'); gr.addColorStop(.45, 'rgba(30,200,90,.18)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
@@ -2143,7 +2144,7 @@ export function buildMainBuilding(opt = {}) {
   function smoke08(x, yc, z) { m08(); cyl('white', x, yc - .045, z, .075, .045, .07, 16); box('led08', x + .05, x + .06, yc - .05, yc - .04, z - .005, z + .005); }
   // 비상조명등 (벽부형 2구: 흰 함체 + 양쪽 헤드 + 녹색 충전 LED) — 벽에서 +z 로 나온다
   function emerg08(x, y, z) { box('white', x - .18, x + .18, y - .06, y + .06, z, z + .1);
-    [-1, 1].forEach(s => { const g = new THREE.CylinderGeometry(.035, .04, .06, 10); g.rotateX(Math.PI / 2); g.translate(x + s * .12, y - .085, z + .07); G('lamp', g); }); box('exitG', x - .01, x + .01, y + .02, y + .035, z + .1, z + .103); }
+    [-1, 1].forEach(s => { const g = new THREE.CylinderGeometry(.035, .04, .06, 10); g.rotateX(Math.PI / 2); g.translate(x + s * .12, y - .085, z + .07); G('emergLamp', g); }); box('exitG', x - .01, x + .01, y + .02, y + .035, z + .1, z + .103); }
   // 방송 스피커 (벽 상부, 나무 함 + 검은 그릴) — 벽에서 +z 로 나온다
   function spk08(x, y, z) { box('lockerM', x - .17, x + .17, y - .2, y + .2, z, z + .12); box('rubber', x - .14, x + .14, y - .17, y + .13, z + .12, z + .124); }
   // 복도: 층마다 (교실 칸 기준)

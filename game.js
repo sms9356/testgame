@@ -89,7 +89,11 @@ import { detectIntegrated, createDynRes } from './igpu.js?v=487';
 import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=487';   // 언어 패치 (한국어 · English · 日本語 · 中文)
 import { lineId as mindLineId } from './npcMind.js?v=487';
 // 로드 시간 분해: window.__boot = [[구역, ms]] (모듈 평가가 끝난 첫 줄부터 · 측정 도구가 읽는다, 비용 없음)
-function bootMark(k) { (window.__boot ||= []).push([k, Math.round(performance.now())]); }
+function bootMark(k) { (window.__boot ||= []).push([k, Math.round(performance.now())]); const p = BOOT_P[k]; if (p != null) window.__bootProgress = p; }
+// 실제 진행률 (loadingV2.js 막대): 단계별 측정 시간 비율 (v486 측정: import 1.5 · PBR 1.2 · buildWorld 2.5 · 설치 3.7 · installRebuild 3.7 · 이후 2.7초)
+const BOOT_P = { 'game.js 시작 (import 평가 끝)': .1, 'PBR 대기 시작': .1, 'buildWorld 시작': .18, 'buildWorld 끝': .34, 'installRebuild 시작': .58, 'installRebuild 끝': .8, 'rebuild 이후 설치 끝': .98, '로딩 화면 닫음': 1 };
+// 긴 동기 작업 사이에 한 번 쉬어 로딩 화면(막대 · 기록 페이지)이 그려지게 한다 — 메시지 채널(타이머 4ms 제한 없음)
+const bootYield = () => new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = () => r(); c.port2.postMessage(0); });
 bootMark('game.js 시작 (import 평가 끝)');
 initI18n();
 // 민아 · 무전 대사 녹음(voice/mn_*.mp3): 한국어일 때 자막과 같은 줄이면 그 클립을 재생 (무전 상대는 'phone' 필터) · 없으면 자막만
@@ -98,7 +102,7 @@ window.__mindVoice = mindVoice;   // 점검용
 const K = () => SET.keys;
 let guardRoomController = null, guardControlProps = [], guardCctvData = null, campusCctv = null;
 // CCTV 전원: 경비실 스위치 · 정전(blackout) · 발전기 멈춤(GEN.gain) — 꺼지면 카메라 LED 와 모니터가 같이 꺼진다
-function cctvPowered() { return (FL.guardCctvOn ?? true) && !(blackout > 0) && !(GEN.gain < .05); }
+function cctvPowered() { return (FL.guardCctvOn ?? true) && !(blackout > 0) && !(GEN.gain < .05) && (ELEC?.cctvLive?.() ?? true); }   // 경비실 분전반 CCTV 차단기(electrical.js)까지
 // 옛 CCTV(옛 본관 · 별관 · 운동장 · 정문 · 경비실 벽)를 모두 걷어낸다 — 새 건물 · 마당 세트(rebuildGame R.cctvFeeds)로 바꿈
 function removeOldCctv() { for (const r of world.CCTV_CAMERAS || []) r.mesh?.removeFromParent(); if (world.CCTV_CAMERAS) world.CCTV_CAMERAS.length = 0; }
 function openGuardCctv() { if(!campusCctv) return; state='cctv'; for(const k in keys) keys[k]=false; $('prompt').style.display='none'; document.exitPointerLock?.(); campusCctv.open(); }
@@ -107,7 +111,7 @@ function guardDeviceState() { return { cctvOn: FL.guardCctvOn ?? true, lightOn: 
 function syncGuardDevices() {
   if (typeof anxCabinetVisual === 'function') anxCabinetVisual();
   if (typeof case5Visual === 'function') case5Visual();
-  { const du = world.guardAnnex?.duty, on = (FL.guardLightOn ?? false) && !blackout; if (du) { du.light.intensity = on ? 1.1 : 0; du.panelM.color.setHex(on ? 0xfff4dc : 0x9a9890); } }
+  { const du = world.guardAnnex?.duty, on = (FL.guardLightOn ?? false) && !blackout && (ELEC?.guardLive?.() ?? true); if (du) { du.light.intensity = on ? 1.1 : 0; du.panelM.color.setHex(on ? 0xfff4dc : 0x9a9890); } }
   const q = guardDeviceState(); guardRoomController?.applyState(q);
   for (const p of guardControlProps) { if (p.k === 'guarddoor') p.label = q.doorOpen ? '경비실 문 닫기' : '경비실 문 열기'; else if (p.k === 'guardlight') p.label = q.lightOn ? '경비실 전등 끄기' : '경비실 전등 켜기'; else if (p.k === 'guardcctv' || p.fz?.id === 'guard_cctv') p.label = q.cctvOn ? 'CCTV 실시간 화면 보기' : 'CCTV 관제 화면 (전원 꺼짐)'; }
   if (guardCctvData) guardCctvData.promptText = '[E] CCTV 실시간 화면 보기';
@@ -330,7 +334,7 @@ const poolMax = () => IGPU ? 2 : 4;
 const _t0 = performance.now(); bootMark('PBR 대기 시작');
 await Promise.race([loadPBR(), new Promise(r => setTimeout(r, 2500))]);   // 시작 지역 PBR 세트를 2.5초까지만 기다린다 — 늦게 오는 이미지도 자리표시 Texture 에 교체되어 쓰인다 (tex.js loadPBR)
 const _t1 = performance.now(); bootMark('buildWorld 시작');
-const world = buildWorld(scene); bootMark('buildWorld 끝');
+const world = buildWorld(scene); bootMark('buildWorld 끝'); await bootYield();
 let RBG = null, MOONFX = null, ELEC = null, NPCAI = null, COMP = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
 const npcVisuals = createNPCVisuals({ THREE, GLTFLoader, prepare: async obj => {
   const tex = new Set(); obj.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'].forEach(k => m[k] && tex.add(m[k]))); });
@@ -9799,7 +9803,7 @@ function declutterInteractables() {
   return n;
 }
 hintDirector.setFreq(SET.hintFreq);   // 힌트 빈도: 적게 · 보통 · 많이
-bootMark('installRebuild 시작');
+await bootYield(); bootMark('installRebuild 시작');
 { RBG = installRebuild({ THREE, scene, floors, world }); window.__rbg = RBG; bootMark('installRebuild 끝');
  if (!params.has('nonpc')) try { NPCAI = installNPCAI({ voice: mindVoice, R: RBG, P, isPlaying: () => state === 'playing', subtitle, objective, at, igpu: () => IGPU, debug: DEBUG, elec: () => ELEC, now: () => playTime, busy: () => isSpeechBusy() || subtitleBusy() || !!MINA_F.chatting,
    board: () => SMART.infer(), tagName: smartTagName, seats: () => window.__seats, playerSeat: () => (SIT.chair && !SIT.chair.lie ? { x: P.x, z: P.z, yaw: SIT.chair.teacher ? Math.PI : 0 } : null),
@@ -9839,7 +9843,7 @@ if (RBG) setTimeout(() => { try { const n = SMART.install({ THREE, scene, world,
   // 끊김 방지: 예전엔 4초마다 무조건 전체 재배치·정착·가시성 검사를 돌렸다(떠다니는 물건의 흔들림 때문에 매번 '내려놓기'가 반복). 이제 조사 지점·물건 수가 바뀌었을 때만, 아니면 처음 2분은 20초·그 뒤 60초에 한 번
   { let sig = '', lastRun = performance.now(); const t0r = performance.now(); setInterval(() => { const s2 = world.props.length + ':' + world.items.length + ':' + (FL.b1Open ? 1 : 0); const now = performance.now(), gap = now - t0r < 120000 ? 20000 : 60000;
       if (s2 !== sig || now - lastRun > gap) { sig = s2; lastRun = now; whenIdle(rel, 30000); } }, 4000); } }   // 새 게임 · 이어하기 · 이벤트로 나중에 생기는 조사 지점도 계속 옮긴다 (이미 옮긴 것은 건너뜀)
-bootMark('rebuild 이후 설치 끝'); installPerf({ THREE, renderer, scene, camera, floors, world });
+await bootYield(); bootMark('rebuild 이후 설치 끝'); installPerf({ THREE, renderer, scene, camera, floors, world });
 const _t3 = performance.now(); bootMark('로딩 화면 닫음');
 window.__loadTimes = { textures: Math.round(_t1 - _t0), build: Math.round(_t2 - _t1), warmup: Math.round(_t3 - _t2) };
 $('loading').classList.remove('show');

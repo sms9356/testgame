@@ -11,6 +11,8 @@ import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=487
 import { turfMaterial } from './campusVisuals.js?v=487';
 import { ENGINE } from './engine.js?v=487';
 import { buildCctvSet } from './rebuild/cctvSet.js?v=487';
+import { buildFireLife } from './rebuild/fireLife.js?v=487';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=487';
 import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=487';
 import { setSeats, allSeats } from './decorKit.js?v=487';
 
@@ -888,6 +890,11 @@ export function installRebuild({ THREE, scene, floors, world }) {
   R.classRooms = [MAIN, ANX].flatMap(b => b.props.filter(r => r.kind === 'room' && /^\d학년 \d+반$/.test(r.label || '')).map(r => { const [cx, cz] = b.toWorld((r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2), [fx, fz] = b.toWorld(r.x1 + 2.6, (r.z1 + r.z2) / 2); return { label: r.label, y0: r.floor * b.spec.FH, cx, cz, fx, fz }; }));   // 교실 (반장 증언 배치용)
   R.extra = []; { const bX = R.blocked; R.blocked = (x, z, y, r) => R.extra.some(c => Math.abs(y - c.y) < .5 && x + r > c.x1 && x - r < c.x2 && z + r > c.z1 && z - r < c.z2) || bX(x, z, y, r); }   // 나중에 놓는 받침 수납장 등   // 새 본관 · 별관 바닥 사각형 (인도 재배치용)
   // 새 본관 · 별관 CCTV: 층마다 복도 양 끝 천장 돔 카메라 (복도를 길게 내려다본다) + 중앙 현관 · 2층 구름다리 — 경비실 실시간 모니터 채널
+  // 소방 보강(통로유도등 · 경종 · 표시등 · 열감지기 · 경비동 화재 수신기) — 인스턴스 · 한 번만
+  R.fireLife = () => R._fire0 || (R._fire0 = buildFireLife({ THREE, group, MAIN, ANX, guard: { x: 7.3, y: 1.35, z: GUARD_ANNEX.z1 + GUARD_ANNEX.t + .012, ry: 0 } }));
+  // 비상 회로 표시 (electrical.js): exit = 유도등 · 통로유도등 점등(상용 또는 축전지), emerg = 비상조명등 점등(정전 + 축전지)
+  R.setEmergency = ({ exit = true, emerg = false } = {}) => { const F = R.fireLife(); F.setEmergency({ exit });
+    for (const b of [MAIN, ANX]) { const M = b.mats || {}; if (M.exitSign) M.exitSign.color.setHex(exit ? 0xffffff : 0x203024); if (M.exitG) M.exitG.emissiveIntensity = exit ? 1.2 : 0; if (M.exitHalo) M.exitHalo.visible = exit; if (M.emergLamp) M.emergLamp.emissiveIntensity = emerg ? 2.2 : 0; } };
   R.cctvFeeds = () => { if (!R._cctvSet0) R._cctvSet0 = buildCctvSet({ THREE, group, MAIN, ANX, BRX, BRZ1, BRZ2, FHB }); return R._cctvSet0.feeds; };
   // CCTV 전원: 정전 · 발전기 정지 · 경비실 CCTV 스위치 꺼짐이면 LED 끔 (화면은 campusCctvLive 가 검게)
   R.setCctvPower = on => R._cctvSet0 ? R._cctvSet0.setPower(on) : false;

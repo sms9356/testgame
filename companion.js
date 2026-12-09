@@ -312,11 +312,13 @@ export function installCompanion(ctx) {
   const who = () => otherChar(char()), name = () => COMP_NAME[who()];
   const clock = ctx.now || (() => performance.now() / 1000);
   const stats = { frames: 0, ms: 0, msMax: 0, navFrames: 0, trailFrames: 0, teleports: 0, seenTeleports: 0, jumps: 0, remarks: 0, reactions: 0, events: {}, talks: 0, replans: 0, plans: 0, patches: 0, sideSteps: 0, viewYields: 0, unstuck: 0, violations: 0, doorsOpened: 0, doorsClosed: 0, mode: 'off' };
+  // 목소리 출연: 동행은 화면에 나오지 않고 대사 · 무전 · 상황 반응(자막 · 음성)으로만 함께한다 (사용자 결정). 모델을 받지 않아 메모리 · 그리기도 줄어든다. ctx.voiceOnly === false 로 예전처럼 보이게 할 수 있다.
+  const VOICE_ONLY = ctx.voiceOnly !== false;
   const holder = new THREE.Group(); holder.name = 'COMPANION'; holder.visible = false; scene.add(holder);
   // 손전등: 처음부터 장면에 두고(셰이더 다시 만들기 없음) 세기만 바꾼다 · 그림자 없음
   const torch = new THREE.SpotLight(0xfff0d0, 0, 16, .5, .9, 1.4); torch.position.set(.18, 1.15, .25); torch.target.position.set(0, .3, 6); holder.add(torch, torch.target);
   let loadedFor = '', anim = '';
-  function ensureModel() { const c = who(); if (loadedFor === c) return; loadedFor = c; for (const ch of [...holder.children]) if (ch !== torch && ch !== torch.target) holder.remove(ch); delete holder.userData.characterModel; anim = '';
+  function ensureModel() { if (VOICE_ONLY) return; const c = who(); if (loadedFor === c) return; loadedFor = c; for (const ch of [...holder.children]) if (ch !== torch && ch !== torch.target) holder.remove(ch); delete holder.userData.characterModel; anim = '';
     npcLoad(c, holder, { url: `assets/characters/${c}.glb`, height: c === 'jihun' ? 1.75 : 1.62, native: true, yawDegrees: 180, clipNames: ['idle'] }); }
   function play(n) { if (anim === n || !holder.userData.characterModel) return; anim = n; try { npcVisuals.play(holder, n, { fade: n === 'Idle' ? .4 : .25, speed: 1 }); } catch (e) { /* */ } }
   // 상태: mode 'nav'(격자) · 'trail'(발자취) · 'off'
@@ -472,7 +474,7 @@ export function installCompanion(ctx) {
     if (C.mode === 'nav') { stats.navFrames++; navTick(dt, pf); } else { stats.trailFrames++; trailTick(dt); }
     stats.mode = C.mode;
     // 보이기 · 자리
-    const F = floors[C.f]; C.vis = C.f === P.floor && !!F; holder.visible = C.vis && !!holder.userData.characterModel;
+    const F = floors[C.f]; C.vis = C.f === P.floor && !!F; holder.visible = !VOICE_ONLY && C.vis && !!holder.userData.characterModel;
     holder.position.set(C.x, (F ? F.y0 : 0) + C.y, C.z); holder.rotation.y = C.yaw + Math.PI;
     // 서 있을 때는 플레이어(또는 볼 것) 쪽으로 돈다
     if (C.v < .1 && !C.stair) { const tx = C.lookT > 0 ? C.lx : P.x, tz = C.lookT > 0 ? C.lz : P.z, ty = Math.atan2(tx - C.x, tz - C.z), e = Math.atan2(Math.sin(ty - C.yaw), Math.cos(ty - C.yaw)); if (Math.abs(e) > .35 || C.turning) { C.turning = Math.abs(e) > .1; C.yaw += Math.sign(e) * Math.min(Math.abs(e), dt * 3); if (C.mode === 'nav') n.yaw = C.yaw; } }
@@ -500,7 +502,7 @@ export function installCompanion(ctx) {
   }
   // ── 대화하기 ──
   function near(r = 2.4) { return C.vis && C.mode !== 'off' && Math.abs(((floors[C.f]?.y0 || 0) + C.y) - ((floors[P.floor]?.y0 || 0) + (P.sh || 0))) < 1.2 && Math.hypot(C.x - P.x, C.z - P.z) < r; }
-  function pick(fx, fz) { if (!near()) return null; const dx = C.x - P.x, dz = C.z - P.z, d = Math.hypot(dx, dz) || .01; return (dx * fx + dz * fz) / d > .55 ? { label: TALK_LABEL[who()] } : null; }
+  function pick(fx, fz) { if (VOICE_ONLY || !near()) return null; const dx = C.x - P.x, dz = C.z - P.z, d = Math.hypot(dx, dz) || .01; return (dx * fx + dz * fz) / d > .55 ? { label: TALK_LABEL[who()] } : null; }
   let smallK = 0;
   async function talk(choose) {
     stats.talks++; C.wait = 1e9; C.lookT = 0; if (C.mode === 'nav') { n.state = 'idle'; n.t = 1e9; n.pn = 0; }
@@ -515,7 +517,7 @@ export function installCompanion(ctx) {
     } finally { C.wait = 1.2; }
   }
   function reset() { C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; TF.on = false; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; lastCh = 0; SN.pend = null; SN.ghost = false; SN.dark = null; SN.ui = false; C.ghost = null; }
-  const api = { naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, follower: TF, state: C, npc: n, mem, setEnabled(v) { const was = enabled; enabled = !!v; if (!enabled) { holder.visible = false; C.vis = false; C.mode = 'off'; stats.mode = 'off'; n.state = 'idle'; n.pn = 0; } else if (!was) { C.placed = false; C.mode = 'off'; } }, enabled: () => enabled, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); }, fire };
+  const api = { voiceOnly: VOICE_ONLY, naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, follower: TF, state: C, npc: n, mem, setEnabled(v) { const was = enabled; enabled = !!v; if (!enabled) { holder.visible = false; C.vis = false; C.mode = 'off'; stats.mode = 'off'; n.state = 'idle'; n.pn = 0; } else if (!was) { C.placed = false; C.mode = 'off'; } }, enabled: () => enabled, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); }, fire };
   if (debug) window.__comp = api;
   return api;
 }

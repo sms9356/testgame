@@ -1388,14 +1388,14 @@ $('bigMap').addEventListener('wheel', e => { e.preventDefault(); mapZoom = clamp
   c.addEventListener('pointerup', () => { drag = null; }); }
 
 function useBattery() {
-  if (inv.battery <= 0) { toast('건전지가 없습니다', '', 'warn'); return false; }
+  if (inv.battery <= 0) { toast('건전지가 없다', '', 'warn'); return false; }
   if (P.battery >= 95 && (P.pbat ?? 100) >= 95) { say('손전등 · 휴대폰 배터리 모두 충분하다', 1800); return false; }
-  inv.battery--; P.battery = Math.min(100, P.battery + 45); sfx.batteryIn && sfx.batteryIn(); consumeFX('battery'); P.pbat = Math.min(100, (P.pbat ?? 100) + 50); /* 휴대폰도 +50% */ if (!P.light) P.light = true; sfx.pickup(); toast('건전지를 교체했습니다', '손전등 배터리 +45% · 휴대폰 +50%', 'info'); refreshHud(); return true;
+  inv.battery--; P.battery = Math.min(100, P.battery + 45); sfx.batteryIn && sfx.batteryIn(); consumeFX('battery'); P.pbat = Math.min(100, (P.pbat ?? 100) + 50); /* 휴대폰도 +50% */ if (!P.light) P.light = true; sfx.pickup(); toast('건전지를 갈아 끼웠다', '손전등 배터리 +45% · 휴대폰 +50%', 'info'); refreshHud(); return true;
 }
 function useMedkit() {
-  if (inv.medkit <= 0) { toast('응급 밴드가 없습니다', '', 'warn'); return false; }
+  if (inv.medkit <= 0) { toast('응급 밴드가 없다', '', 'warn'); return false; }
   if (P.hp >= 100) { say('다친 곳이 없다', 1800); return false; }
-  inv.medkit--; P.hp = Math.min(100, P.hp + 50); setFace('relief', 3); sfx.bandage ? sfx.bandage() : sfx.paper(); consumeFX('medkit'); toast('응급 밴드를 사용했습니다', '체력 +50', 'info'); talk('heal', 2400); refreshHud(); return true;
+  inv.medkit--; P.hp = Math.min(100, P.hp + 50); setFace('relief', 3); sfx.bandage ? sfx.bandage() : sfx.paper(); consumeFX('medkit'); toast('응급 밴드를 붙였다', '체력 +50', 'info'); talk('heal', 2400); refreshHud(); return true;
 }
 const WOOD_ROOMS = ['class', 'office', 'library', 'music', 'art', 'counsel', 'nurse', 'club', 'craft'];
 // 발밑 재질: ① 발 아래 바닥 메시(재질 태그 · 이름) ② 구역 규칙으로 다듬기/대신하기 (footSurface.js)
@@ -1842,22 +1842,22 @@ function interact() {
       if (P.keys === TOTAL && !FL.keyhead) setTimeout(() => { toast('학교의 5대 비밀 증거를 모두 모았습니다', '…이를 하나로 결속할 교장 직인 마스터 코어를 교장실과 별관에서 찾아내자', 'opt'); talk('headMissing', 3400); }, 3200);
       refreshHud(); save(true);
     } else if (it.kind === 'camcorder') {
-      FL.cam = true; newItems.add('camcorder'); sfx.pickup(); toast('아이템을 획득했습니다', '민아의 캠코더 — 녹화 파일이 남아 있다');
+      FL.cam = true; newItems.add('camcorder'); sfx.pickup(); toast('챙겼다', '민아의 캠코더 — 녹화 파일이 남아 있다');
       addDoc({ id: 'cam1', kind: 'cam' }); addClue('cam'); refreshHud();
       setTimeout(playCam, 700); save(true);
     } else if (it.kind === 'nametag') {
       FL.tag = true; FL.opt = true; newItems.add('nametag'); sfx.key(); setFace('calm', 3);
       toast('이름 단서 발견', '방송 기록 속 윤하늘의 명찰을 찾았다', 'opt'); talk('tagFound', 3600); addClue('tag'); refreshHud(); save(true);
     } else if (it.kind === 'hairpin' || it.kind === 'can') {
-      inv[it.kind]++; newItems.add(it.kind); sfx.pickup(); toast('아이템을 획득했습니다', `${ITEMS[it.kind].name} (보유 ${inv[it.kind]})` + (it.kind === 'can' ? ' — G 키로 던지기' : ''));
+      inv[it.kind]++; newItems.add(it.kind); sfx.pickup(); toast('챙겼다', `${ITEMS[it.kind].name} (보유 ${inv[it.kind]})` + (it.kind === 'can' ? ' — G 키로 던지기' : ''));
       refreshHud();
     } else if (it.kind === 'fuse' || it.kind === 'mop' || it.kind === 'wire') {
-      FL[it.kind] = true; newItems.add(it.kind); sfx.pickup(); toast('아이템을 획득했습니다', ITEMS[it.kind].name + (it.kind === 'fuse' ? ' — 지하 전기실 차단기' : ' — 소지품에서 조합'));
+      FL[it.kind] = true; newItems.add(it.kind); sfx.pickup(); toast('챙겼다', ITEMS[it.kind].name + (it.kind === 'fuse' ? ' — 지하 전기실 차단기' : ' — 소지품에서 조합'));
       if (it.kind === 'fuse') addClue('fuse');
       if ((it.kind === 'mop' && FL.wire) || (it.kind === 'wire' && FL.mop)) setTimeout(() => toast('조합 가능', '대걸레 자루 + 철사 → 갈고리 장대 (소지품 › 열쇠 아이템 › 조합)', 'info'), 1500);
       refreshHud(); save(true);
-    } else if (it.kind === 'battery') { inv.battery++; newItems.add('battery'); sfx.pickup(); toast('아이템을 획득했습니다', '건전지 (2번 키로 사용)'); refreshHud(); }
-    else { inv.medkit++; newItems.add('medkit'); sfx.pickup(); toast('아이템을 획득했습니다', '응급 밴드 (3번 키로 사용)'); refreshHud(); }
+    } else if (it.kind === 'battery') { inv.battery++; newItems.add('battery'); sfx.pickup(); toast('챙겼다', '건전지 (2번 키로 사용)'); refreshHud(); }
+    else { inv.medkit++; newItems.add('medkit'); sfx.pickup(); toast('챙겼다', '응급 밴드 (3번 키로 사용)'); refreshHud(); }
   } else if (target.type === 'locker') enterLocker(target.l);
   else if (target.type === 'stairs') changeFloor(1);
   else if (target.type === 'door') {
@@ -2235,7 +2235,7 @@ async function useRoomObj(p) {
     if (i === 3) return;
     if (i === 0) { P.hp = Math.min(100, P.hp + 30); toast('진통제', '체력 +30', 'info'); }
     else if (i === 1) calmDown(40, '숨이 조금 고르게 돌아온다');
-    else { inv.medkit++; toast('응급 밴드를 챙겼습니다', '소지품 +1', 'info'); }
+    else { inv.medkit++; toast('응급 밴드를 챙겼다', '소지품 +1', 'info'); }
     sfx.pickup(); p.done = true; refreshHud(); return;
   }
   if (k === 'phone') {
@@ -3371,7 +3371,7 @@ function updatePlayer(dt) {
   if (!P.bcast && ((P.floor === 2 && P.x > -35.8 && P.x < -20.2 && P.z < -2) || /방송실/.test(rbHere()))) { P.bcast = true; sfx.broadcast(); setTimeout(() => line('pa1', 'pa'), 900); setTimeout(() => talk('speakers', 3600), 8500); }
   // 손전등/배터리
   if (P.light && P.battery > 0) P.battery = Math.max(0, P.battery - .26 * dt * (CHAR === 'seoyeon' ? .75 : 1) * DF().battery);   // 100% ≈ 7~9분
-  if (P.battery <= 0 && P.light && !P.phoneLight) { if (inv.battery > 0) useBattery(); else { P.phoneLight = true; toast('손전등이 꺼졌습니다', '휴대폰 불빛으로 비춘다 — 건전지를 찾으세요', 'warn'); caption('손전등 전구가 꺼진다'); } }
+  if (P.battery <= 0 && P.light && !P.phoneLight) { if (inv.battery > 0) useBattery(); else { P.phoneLight = true; toast('손전등이 꺼졌다', '휴대폰 불빛으로 버텨야 한다 — 건전지를 찾자', 'warn'); caption('손전등 전구가 꺼진다'); } }
   if (P.battery > 0) P.phoneLight = false;
 }
 
@@ -4609,11 +4609,11 @@ async function useProp(p) {
   } else if (p.kind === 'pick') { usePick(p);
   } else if (p.kind === 'breaker') {
     if (!FL.fuse) { sfx.click(); talk('needFuse', 3200); say('퓨즈 홀더가 비어 있다 — 예비 퓨즈가 필요하다', 2800); addClue('fuse'); return; }
-    if (!p.fused) { sfx.fuse(); p.fused = true; toast('퓨즈를 끼웠습니다', '배선을 이어 전원을 살려라'); }
+    if (!p.fused) { sfx.fuse(); p.fused = true; toast('퓨즈를 끼웠다', '이제 차단기만 올리면 전기가 들어올 것 같다'); }
     const r = await mini('circuit', { title: '주 차단기 — 배선 연결' }); if (!r.ok) return;
     p.on = true; p.done = true; power = true; sfx.breaker(); shake = .5; P.noiseT = 2.5;
     blackout = Math.max(blackout, .7); GEN.dip = null; GEN.t = 160; setTimeout(() => { sfx.lightOn(); caption('발전기가 멈추고 본전원으로 넘어갔다 — 형광등이 하얗게 안정된다'); }, 800);
-    toast('전력이 복구되었습니다', '4층 방송실 장비를 쓸 수 있다. 큰 소리가 났다…', 'warn');
+    toast('전기가 들어왔다', '4층 방송실 장비를 쓸 수 있다. 큰 소리가 났다…', 'warn');
     talk('breaker', 3200); addClue('power'); refreshHud();
     
   } else if (p.kind === 'tape') {
@@ -5356,7 +5356,7 @@ async function openLock(p) {
   if (p.lockType === 'pick') {
     if (!inv.hairpin) { sfx.click(); talk('needPin', 3000); say('잠겨 있다 — 머리핀이 있으면 딸 수 있을 것 같다' + pinWhere(), 3600); return; }
     const r = await mini('lockpick', { pins: () => inv.hairpin, usePin: () => { inv.hairpin = Math.max(0, inv.hairpin - 1); }, tol: p.tol || 9 });
-    if (!r.ok) { if (!inv.hairpin) toast('머리핀이 없습니다', '다른 핀을 찾아야 한다', 'warn'); return; }
+    if (!r.ok) { if (!inv.hairpin) toast('머리핀이 없다', '다른 핀을 찾아야 한다', 'warn'); return; }
   } else {
     const known = docs.some(d => d.id === p.clue) || (p.fails || 0) >= 2;
     const hint = (known ? `단서: <b style="color:#e8d8a8">${p.clueText}</b>` : '<span style="color:#a06a6a">번호를 알려 주는 단서가 어딘가에 있을 것이다</span>') + ((p.fails || 0) >= 4 ? `<br>힌트 ③ 첫 자리는 <b>${p.code[0]}</b>` : '');
@@ -6105,7 +6105,7 @@ async function useSideQuest(p) {
   let ci = 0;
   if (st.choice) { ci = await choose(st.choice.title, st.choice.text, st.choice.opts); }
   if (st.take) delete FL.qi[st.take];
-  if (st.give) { FL.qi[st.give] = true; newItems.add(st.give); sfx.pickup(); toast('아이템을 획득했습니다', ITEMS[st.give].name, 'info'); }
+  if (st.give) { FL.qi[st.give] = true; newItems.add(st.give); sfx.pickup(); toast('챙겼다', ITEMS[st.give].name, 'info'); }
   FL.sq[q.id] = p.k + 1;
   const first = p.k === 0, last = p.k + 1 >= q.steps.length;
   if (st.doc) { addDoc({ id: st.doc, kind: 'note' }); sfx.paper(); }
@@ -6438,7 +6438,7 @@ function lootCard(icon, tag, name, text, scare) {
   const el = $('lootCard'); el.className = scare ? 'scare' : ''; el.innerHTML = `<div class="ic">${iconHTML(icon)}</div><div class="tag">${tag}</div><h4>${name}</h4>${text ? `<p>${text}</p>` : ''}`;
   void el.offsetWidth; el.classList.add('on'); clearTimeout(lootTimer); lootTimer = setTimeout(() => el.classList.remove('on'), scare ? 3200 : 2600);
 }
-function giveItem(k, n = 1, quiet) { inv[k] = (inv[k] || 0) + n; newItems.add(k); if (!quiet) toast('아이템을 획득했습니다', `${ITEMS[k].name}${n > 1 ? ` ×${n}` : ''}`, 'info'); }
+function giveItem(k, n = 1, quiet) { inv[k] = (inv[k] || 0) + n; newItems.add(k); if (!quiet) toast('챙겼다', `${ITEMS[k].name}${n > 1 ? ` ×${n}` : ''}`, 'info'); }
 function giveCol(id) {
   FL.col = FL.col || {}; if (FL.col[id]) return false; FL.col[id] = 1; newItems.add(id);
   const n = COLLECT.filter(c => FL.col[c.id]).length;
@@ -7152,7 +7152,7 @@ function fzAfter(id) {
   if (id === 'science_acid_craft' && M.scienceAcidCrafted) { newItems.add('acid'); sfx.drip(); }
   if (id === 'rooftop_rusted_door' && M.rooftopDoorMelted) { sfx.spark(); for (let k = 0; k < 24; k++) fx.emit(16.5, ROOF_Y + 1.0, 4.7, (Math.random() - .5) * .4, Math.random() * .8, (Math.random() - .5) * .4, 1.6, [.5, .9, .4], .45, .35, -.2, .6, 1.2); }
   if (id === 'rooftop_generator' && M.rooftopGeneratorOn) { sfx.genChug(1.2); shake = .3; }
-  if (id === 'rooftop_antenna_signal' && M.rooftopSignalSent) { FL.sos = true; sfx.phone(); setTimeout(() => toast('📱 문자 전송됨 — 119', '“서린고 본관 옥상. 갇혀 있음. 살려 주세요.” · 진 엔딩 조건', 'opt'), 1600); }
+  if (id === 'rooftop_antenna_signal' && M.rooftopSignalSent) { FL.sos = true; sfx.phone(); setTimeout(() => toast('📱 문자 보냄 — 119', '“서린고 본관 옥상. 갇혀 있음. 살려 주세요.”', 'opt'), 1600); }
   if (id === 'cafeteria_frozen_key' && M.frozenKeyObtained) newItems.add('frozenkey');
   if (id === 'cafeteria_gas_stove' && M.frozenKeyMelted) FZ.flameT = 3.5;
   if (id === 'cafeteria_gas_stove' && !M.frozenKeyObtained) FZ.flameT = 1.5;
@@ -8460,7 +8460,7 @@ function callOut(id) {
     callTalk(c.name, lines, false, topic); return;
   }
   if (id === 'mina') {
-    if (FL.mina) { toast('민아 선배', '선배는 이미 구출되어 내 곁에 있다. 함께 정문으로 나가자.', 'info'); return; }
+    if (FL.mina) { toast('민아 선배', '선배는 이미 구했다. 같이 정문으로 나가자.', 'info'); return; }
     // 연락 두절: 걸면 '전원이 꺼져 있어' 안내 뒤 음성 사서함으로 (민아와 실시간 통화는 되지 않는다)
     CALL.log.push({ who: '민아 선배', t: clockText(), kind: '발신 실패', lines: [], summary: '전원이 꺼져 있음 — 음성 사서함으로 연결' });
     CALL.talking = { who: '민아 선배' }; CALL.talkSec = 0; callRender(); sfx.phone();

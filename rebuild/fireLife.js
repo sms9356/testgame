@@ -55,7 +55,8 @@ export function buildFireLife({ THREE, group, MAIN, ANX, guard = null }) {
   let receiver = null;
   if (guard) { const g = new THREE.Group(); g.name = 'FIRE_receiver'; g.position.set(guard.x, guard.y, guard.z); g.rotation.y = guard.ry || 0; g.userData.dynamic = true;
     const box = new THREE.Mesh(new THREE.BoxGeometry(.6, .75, .16), new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: .5, metalness: .3 })); box.position.set(0, 0, .08); g.add(box);
-    let map = null; if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = 192; c.height = 240; const x = c.getContext('2d');
+    let map = null; const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(192, 240) : typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: 192, height: 240 }) : null;   // DOM 밖 캔버스 (OffscreenCanvas) — 문서 레이아웃과 무관
+    if (c && c.getContext) { const x = c.getContext('2d');
       x.fillStyle = '#cfccc2'; x.fillRect(0, 0, 192, 240); x.fillStyle = '#111'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.fillText('P형 1급 수신기', 96, 22);
       const zones = ['본관 1F', '본관 2F', '본관 3F', '별관 1F', '별관 2F', '별관 3F', '체육관', '경비동'];
       x.font = '11px sans-serif'; x.textAlign = 'left'; zones.forEach((z, i) => { const yy = 42 + i * 18; x.fillStyle = '#5a1010'; x.beginPath(); x.arc(16, yy, 5, 0, 7); x.fill(); x.fillStyle = '#111'; x.fillText(z, 28, yy + 4); });

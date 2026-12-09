@@ -19,23 +19,29 @@ const OLD_ANNEX = { x1: -32, x2: 32, z1: -34, z2: -10.6 };
 const inBox = (b, x, z) => x > b.x1 && x < b.x2 && z > b.z1 && z < b.z2;
 const inOld = (x, z) => inBox(OLD_MAIN, x, z) || inBox(OLD_ANNEX, x, z);
 
-export function installRebuild({ THREE, scene, floors, world }) {
+export async function installRebuild({ THREE, scene, floors, world }) {
+  // 응답 없는 페이지 방지: 새 본관 · 별관 짓기가 한 덩어리로 수 초씩 브라우저를 막았다 → 50ms 마다 한 번 양보 (부팅 중 프레임 루프는 쉰다)
+  let _yT = performance.now(); const _rbY = async at => { (window.__boot ||= []).push(['rb' + at, Math.round(performance.now())]); if (performance.now() - _yT < 50) return; await new Promise(r => setTimeout(r, 0)); _yT = performance.now(); };
   const MAIN = buildMainBuilding({ southEntry: true, roofStair: true, centerStair: 'east', bridge: true });
   const ANX = buildMainBuilding({ spec: ANNEX_SPEC, plan: ANNEX_PLAN, x: -3, z: -20, ry: Math.PI, bridge: true, endExits: true, name: 'REBUILD_ANNEX', label: '별관', prefix: '', signText: '서린고 별관 · 예술 실습동', noLib: true, classLabel: (f, n) => `3학년 ${n + 5}반` });
   // 구름다리 (2층): 본관 북쪽 외벽 ↔ 별관 복도쪽 외벽, 두 건물 코어(현관) 앞 x 에서
   const BRX = MAIN.toWorld((MAIN.layout.rooms.find(r => r.kind === 'core').x1 + MAIN.layout.rooms.find(r => r.kind === 'core').x2) / 2, 0)[0], BRZ2 = MAIN.toWorld(0, MAIN.layout.zN - MAIN.spec.outer)[1], BRZ1 = ANX.toWorld(0, ANX.layout.zN - ANX.spec.outer)[1];
+  await _rbY(29);
   const WK = buildWalkway({ x1: BRX - 1.9, x2: BRX + 1.9, z1: BRZ1, z2: BRZ2, y: MAIN.spec.FH, sup: [BRX - .2 - 1.96, BRX - .2 + 1.96] });
   const BLD = [MAIN, ANX, WK];
 
   // 1) 예전 본관 · 별관 감추기: 층 통째(1~3층 · 옥상 · 별관) + 0층 · 야외에서 그 땅 위에 선 것
   const NOOP = () => {};
   const OLD_FLOORS = [1, 2, 3, 8, 9, 10].map(f => floors[f]).filter(Boolean);
+  await _rbY(36);
   [1, 2, 3, 8, 9, 10].forEach(f => { const F = floors[f]; if (!F) return; F.interior.visible = false; if (F.shell) F.shell.visible = false; });
   // 예전 층의 '창 너머 가짜 교실'(windowFakes)은 새 본관 · 별관 · 마당 허공(높이 4m 안팎)에 그대로 걸려 있었다 — 숨긴 부모 밑이라 화면엔 안 보여도
   //   부모 가시성을 보지 않는 광선 검사(시야 · 도구)에 걸렸다. 순수 장식(상호작용 · 충돌 없음)이라 장면에서 떼어 낸다
+  await _rbY(40);
   OLD_FLOORS.forEach(F => { if (F.winFake) F.winFake.removeFromParent(); });
   // 옥상(예전 3층 공간)은 새 본관 지붕 높이로 올린다 — 옥상에 있을 때만 보인다 (예전 지붕이 새 건물 4층 안에 떠 보이지 않게)
   const ROOF = floors[3]; let roofDy = 0;
+  await _rbY(44);
   if (ROOF) { roofDy = MAIN.spec.floors * MAIN.spec.FH - ROOF.y0; ROOF.y0 += roofDy; ROOF.interior.position.y += roofDy; if (ROOF.shell) ROOF.shell.position.y += roofDy; }
   const v = new THREE.Vector3(), bb = new THREE.Box3();
   const inNew = (x, z) => [MAIN, ANX].some(b => { const [lx, lz] = b.toLocal(x, z); return lx > -b.layout.L / 2 - .35 && lx < b.layout.L / 2 + .35 && lz > b.layout.zN - .35 && lz < b.layout.zS + .35; });   // 새 본관 · 별관 바닥 자리
@@ -45,6 +51,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   // 예전 출입구 바깥에 남은 것 (발판 · 계단 · 문 위 등): 새 건물과 위치가 달라 허공 · 풀밭에 떠 있었다
   const OLD_SPOTS = [[.1, 12.5, 1.7], [-25, -34.2, 3.4], [-43.5, -20, 2.2]];
   const oldSpot = (x, z) => OLD_SPOTS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
+  await _rbY(54);
   const hideIn = (root, oldRoot = false) => { if (!root) return; root.traverse(o => {
     if (o.userData.rbChk) return; o.userData.rbChk = true;   // 한 번 본 것은 다시 보지 않는다 (반복 정리가 매번 씬 전체를 훑어 초반에 수 초씩 멈췄다)
     if ((o.isMesh || o.isSprite) && o.visible && !o.isInstancedMesh) { const w = o.isSprite ? o.getWorldPosition(v) : bb.setFromObject(o).getCenter(v); if (!o.isSprite && bb.getSize(new THREE.Vector3()).length() > 8) {} else if (w.y < 3.5 && oldSpot(w.x, w.z)) { let keep = false; for (let q = o; q; q = q.parent) if (q.name === 'REBUILD' || q.isSkinnedMesh || (q.userData && q.userData.rbKeep)) keep = true; if (!keep) { o.visible = false; return; } } }
@@ -67,6 +74,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     if (o.userData.dynamic || o.userData.rbCarved || !(bb.max.x > -47 && bb.min.x < 47 && bb.max.z > -34 && bb.min.z < 10.6)) return;
     o.userData.rbCarved = true; carve(o, (x, y, z) => (y > .3 && inOld(x, z)) || (y > -.3 && inNew(x, z)));
   }); };
+  await _rbY(77);
   const clearOld = () => {
     OLD_FLOORS.forEach(F => { F.interior.visible = false; if (F.shell) F.shell.visible = false; });   // 예전 층: 플레이 전(인트로 · 메뉴)에도 감춘다
     hideIn(floors[0].interior, true); hideIn(floors[0].shell, true); hideIn(world.OUT);
@@ -99,12 +107,14 @@ export function installRebuild({ THREE, scene, floors, world }) {
     return BC_FREE[bcFree++ % BC_FREE.length];
   };
   const bcSpot = (kind, label = '') => { if (kind === 'fz' && /의자에 앉기/.test(label) && bcChair < BC_CHAIR.length) { const c = BC_CHAIR[bcChair++]; bcTaken.push(c); return c; } if (kind === 'fz') { const m = BC_FZ.find(([re, sp]) => re.test(label) && !bcTaken.includes(sp)); if (m) { bcTaken.push(m[1]); return m[1]; } } const l = BC_SLOT[kind]; let s0 = null; if (l) { const i = bcUsed[kind] = (bcUsed[kind] ?? -1) + 1; if (i < l.length) s0 = l[i]; } const s1 = s0 || bcFreeSpot(); bcTaken.push(s1); return s1; };
+  await _rbY(110);
   if (floors[2]) { let side = 0; for (const c of [...floors[2].interior.children]) { if (!c.userData.dynamic) continue; const w = c.getWorldPosition(new THREE.Vector3()); if (!inBC(w.x, w.z)) continue;
     // 민아 본인 · 민아 바닥 소품(예전 자리 x −21.65 · z −8.45)만 벽에 기대 앉히고, 같은 방에 있던 다른 장비(수신기 등)는
     //   민아 머리 위에 겹치지 않게 앵커 데스크 쪽 바닥에 한 줄로 내려놓는다
     const [x, z] = BC_SLOT.mina[0], isMina = Math.abs(w.x + 21.65) < .15 && Math.abs(w.z + 8.45) < .15; MAIN.root.attach(c);
     if (isMina) { c.position.set(x, BCY + Math.max(0, w.y - BC.y0), z); c.rotation.y = -Math.PI / 2; }
     else { side++; c.position.set(x - .4 - .45 * Math.min(side, 3), BCY, z + .6); c.rotation.y = -Math.PI / 2; } } }   // 장비실 안 남쪽 바닥에 한 줄 (북쪽 선반 · 동쪽 앰프 랙을 피해)   // 민아 · 민아 소지품: 스튜디오 동쪽 구석 벽에 기대 앉음
+  await _rbY(117);
   clearOld();
   // 예전 건물 터(본관 · 별관 옛 자리)에 잔디: 새 본관 · 별관 바닥 밑은 비우고 덮는다 (길 · 보도블록은 위에 그대로)
   let FOOTPRINTS = []; { const holes = FOOTPRINTS = [MAIN, ANX].map(b => { const c = [[-b.layout.L / 2 - .5, b.layout.zN - .5], [b.layout.L / 2 + .5, b.layout.zS + .5]].map(([a, d]) => b.toWorld(a, d)); return [Math.min(c[0][0], c[1][0]), Math.max(c[0][0], c[1][0]), Math.min(c[0][1], c[1][1]), Math.max(c[0][1], c[1][1])]; });
@@ -121,12 +131,16 @@ export function installRebuild({ THREE, scene, floors, world }) {
       const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 1.6, -pos.getZ(i) / 1.6);
       const pm = paveM.clone(); if (pm.map) { pm.map = pm.map.clone(); pm.map.repeat.set(1, 1); pm.map.needsUpdate = true; } const pv = new THREE.Mesh(g, pm); pv.name = 'RB_link_path'; pv.receiveShadow = true; pv.userData.rbKeep = true; scene.add(pv); } }
   // 소품 모델은 나중에 비동기로 들어온다 → 몇 번 더 걷어 낸다
+  await _rbY(134);
   [3000, 10000, 25000, 60000, 120000].forEach(ms => idleTimeout(clearOld, ms)); { let n = 0; const iv = setInterval(() => { whenIdle(clearOld); if (++n > 30) clearInterval(iv); }, 9000); }   // 한가할 때만 (걷는 도중 9초마다 6~40ms 멎던 것)
 
   // 2) 새 건물
   const group = new THREE.Group(); group.name = 'REBUILD'; group.userData.dynamic = true; scene.add(group);
+  await _rbY(139);
   BLD.forEach(b => { group.add(b.root); if (b.models.length) placeModels(b.root, b.models, { shadows: false, floorH: b.spec ? b.spec.FH : 0 }); });
+  await _rbY(141);
   if (WK.support) group.add(WK.support);   // 구름다리 기둥 · 보
+  await _rbY(143);
   buildBridgeShell();
   // 구름다리 바깥 껍데기: 실내(옛 skybridge2F, 폭 3.6m · 높이 2.9m)만 있어 두 건물 사이에 뜬 버스처럼 보였다
   //   → 층 높이 그대로(보 밑 FH−0.6 ~ 파라펫 2FH = 건물 층간 띠와 같은 줄) 감싸고, 두 외벽 속 0.15m 까지 묻은 뒤 접합부에 신축 이음 덮개를 두른다
@@ -159,10 +173,12 @@ export function installRebuild({ THREE, scene, floors, world }) {
   }
   // 형광등: 자리마다 점조명 (perfStabilizer 조명 풀이 가까운 것만 골라 비춘다)
   const lamps = [];
+  await _rbY(176);
   BLD.forEach(b => b.lights.forEach(l => { const [x, z] = b.toWorld(l.x, l.z); const p = new THREE.PointLight(0xf2f4ff, 1.6, 9, 1.6); p.position.set(x, l.y, z); p.userData.on = true; group.add(p); lamps.push(p); }));
 
   // 형광등 스위치 + 노출 전선관: 방마다 복도 쪽 벽(출입문 옆) 안쪽 · 층마다 복도 스위치. 스위치는 그 방 형광등(점조명 · 등기구 덮개)을 끄고 켠다
   const switches = [];
+  await _rbY(181);
   {
     const parts = { plate: [], key: [], pipe: [] }, M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), Sc = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
     const put = (key, w, h, d, b, lx, y, lz, rot) => { const [x, z] = b.toWorld(lx, lz), g = new THREE.BoxGeometry(w, h, d); Q.setFromAxisAngle(up, rot); M4.compose(V.set(x, y, z), Q, Sc); g.applyMatrix4(M4); parts[key].push(g); };
@@ -253,6 +269,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     where(x, z, y) { const f = Math.round(y / MAIN.spec.FH); for (const b of BLD) { const [lx, lz] = b.toLocal(x, z); const r = (b.props || []).find(p => p.kind === 'room' && p.floor === f && lx > p.x1 && lx < p.x2 && lz > p.z1 && lz < p.z2); if (r) return `${b.name} ${f + 1}층 ${r.label}`; } return null; },
   };
   // 책상 낙서: 실제로 놓인 학생 책상 인스턴스 위를 광선으로 재서 윗면에 붙인다 (모델이 다 올라온 뒤 · 책상 11개 중 1개꼴)
+  await _rbY(272);
   R.deskGraffiti = () => { if (R._graf) return R._graf; let n = 0; const rc = new THREE.Raycaster(), m4 = new THREE.Matrix4(), p = new THREE.Vector3(), q = new THREE.Quaternion(), s3 = new THREE.Vector3(), tmp = new THREE.Mesh();
     group.updateMatrixWorld(true);
     group.traverse(o => { if (!o.isInstancedMesh || !/^RBM_SchoolDesk_01/.test(o.name)) return;
@@ -264,7 +281,9 @@ export function installRebuild({ THREE, scene, floors, world }) {
 
   // 한 걸음 이동: 새 건물 땅이면 true (예전 계단 · 통로 순간이동 코드는 건너뛴다)
   //   P.sh = 발밑 높이. 0.5m 넘는 단 · 벽 · 가구는 막는다. 층 사이 허공으로는 걸어 나가지 않는다.
+  await _rbY(284);
   R.BLD = BLD; R._baseBlocked = R.blocked;   // 감사 · 테스트용 (격자 판정 = 선형 판정 검증용)
+  await _rbY(286);
   R.step = (P, px, pz) => {
     const feet = P.sh || 0;
     if (!inOld(P.x, P.z) && feet < .3 && feet > -.3 && !inPit(P.x, P.z)) return false;   // 지하 계단 구덩이는 예전 건물 자리 밖이어도 새 건물이 높이를 맡는다
@@ -365,6 +384,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const L = [...out], inside = (o, q) => { for (let a = o.parent; a; a = a.parent) if (a === q) return true; return false; };
     return L.filter(o => !L.some(q => q !== o && inside(o, q)));
   };
+  await _rbY(387);
   R.relocate = ({ world, floors: FL_, stairSpawnB1 }) => {
     R._relocWorld = world;
     let moved = 0, dropped = 0;
@@ -464,6 +484,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   const MSPOT_ROOM = [[/드럼|실로폰/, '음악실'], [/영사기/, '회의실'], [/고장 난 PC/, '컴퓨터실'], [/이젤/, '미술실']];
   const sqRef = p => { if (p.kind === 'mspot') { const r = MSPOT_ROOM.find(([re]) => re.test(p.label || '')); if (r) return { tok: '', name: r[1] }; } if (p.kind === 'ganx' && p.k === 'box' && p.key === 'main') return { tok: '', name: '교무실 · 행정실' }; const m = /^sq:(.+)$/.exec(p.uid || ''); return m && SQ_ROOM[m[1]] ? { tok: '', name: SQ_ROOM[m[1]] } : null; };
   const tapeRef = p => { const sq = sqRef(p); if (sq) return sq; if (p.kind !== 'tape') return null; const t = `${p.title || ''} ${p.spk || ''}`; for (const [re, f] of TAPE_ROOM) { const m = t.match(re); if (m) return { tok: '', name: f(m) }; } return null; };
+  await _rbY(487);
   R.fixRoomRefs = world => {
     const W = world, rooms = allRooms(); let moved = 0, relabeled = 0, dup = 0;
     for (const p of W.props) {
@@ -519,6 +540,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     panel: new THREE.MeshStandardMaterial({ color: 0x9aa6a0, roughness: .6, metalness: .4 }), warn: new THREE.MeshBasicMaterial({ color: 0xf0c020 }), red: new THREE.MeshStandardMaterial({ color: 0xc8241c, roughness: .5 }), btn: new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: .4 }) };
   // ── 5단계: 옮긴 물건을 바로 아래 받침(책상 · 선반 · 바닥) 위에 내려놓는다 ──
   //   예전 자리의 높이(벽 · 높은 선반)를 그대로 가지고 와 새 방 한가운데 허공에 떠 있던 것. 벽에 거는 것(비상벨 · 배전반 · 게시물)은 그대로
+  await _rbY(543);
   R.settleMoved = world => {
     const W = world, bx = new THREE.Box3(); let n = 0;
     const supportAt = (x, z, below) => { let best = null; for (const B of [MAIN, ANX]) { const [lx, lz] = B.toLocal(x, z); if (!B.layout || lx < -B.layout.L / 2 - .3 || lx > B.layout.L / 2 + .3 || lz < B.layout.zN - .3 || lz > B.layout.zS + .3) continue;
@@ -537,6 +559,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
       settle([it.mesh], it.label || it.kind, dy => { it.pos.y += dy; if (it.baseY != null) it.baseY += dy; }); }
     return { n };
   };
+  await _rbY(562);
   R.relinkGeneric = world => {
     const W = world; let n = 0, drop = 0;
     const lay = (b, f) => (b.props || []).filter(q => q.kind === 'room' && q.floor === f);
@@ -585,6 +608,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     return { n, drop };
   };
   // 예전 층(1·2·8~10층 · 예전 본관 땅)으로 가는 순간이동 → 새 건물의 같은 자리
+  await _rbY(611);
   R.mapTeleport = (to, from, world) => {
     if (from === 4 && to.floor === 0 && R.b1Return) return R.b1Return;
     if (from === 3 && R.roofReturn && (to.floor === 2 || to.floor === 0)) return R.roofReturn;
@@ -596,9 +620,12 @@ export function installRebuild({ THREE, scene, floors, world }) {
   // 예전 2층 구름다리(skybridge2F: 방화문 · 증기 밸브 · 청소도구함 · 정전 · 액자 낙하)를 새 1층 연결 통로(z −17 ~ −3)에 그대로 옮긴다
   //   예전 통로 z −20.5 ~ −9.9 (10.6m) → 새 통로 14m: z 방향 1.32배 늘리고, x −1, 높이 −2층
   const PS = (BRZ2 - BRZ1) / 10.6, PC = (BRZ1 + BRZ2) / 2 - PS * -15.2, PX = BRX - 1, FHB = MAIN.spec.FH;
+  await _rbY(623);
   R.passToNew = (x, z) => [x + PX, z * PS + PC];
+  await _rbY(625);
   R.passToOld = (x, z) => [x - PX, (z - PC) / PS];
   const inPassOld = (f, x, z) => f === 1 && x > -1.7 && x < 3.7 && z > -20.6 && z < -9.8;
+  await _rbY(628);
   R.adoptPassage = (OUT, doorZ) => {
     const O = OUT.children.find(c => c.name === 'skybridge2F'); if (!O) return;
     O.userData.rbKeep = true; O.position.set(PX, 0, PC); O.scale.z = PS; O.updateMatrixWorld(true); { const bx = new THREE.Box3().setFromObject(O); O.position.y = FHB - Math.max(-.3, Math.min(.3, bx.min.y + .25)); }   // 구름다리는 2층 높이
@@ -642,6 +669,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     for (const w of sides.values()) { const inner = (w.min.x + w.max.x) / 2 < cx ? w.max.x + .006 : w.min.x - .006, sgn = inner > cx ? -1 : 1;
       const g = new THREE.BoxGeometry(.012, 1.2, w.max.z - w.min.z), m = new THREE.Mesh(g, mWain); m.position.set(inner + sgn * .006, y0 + .62, (w.min.z + w.max.z) / 2); group.add(m); }
   }
+  await _rbY(672);
   R.inWalkway = P => P.floor === 0 && Math.abs((P.sh || 0) - FHB) < .6 && Math.abs(P.x - BRX) < 1.95 && P.z > BRZ1 - .2 && P.z < BRZ2 + .2;
   // 지하 B1 내려가는 계단: 새 본관 서쪽 계단실 1층 층참의 북쪽 절반 (x −45.6 ~ −41.4) — 계단 10단 · 1.8m 아래 철문
   //   바닥 판(땅 · 층참 슬래브)은 그 사각 기둥만 잘라 그린다 (clipping) — 땅은 캠퍼스 전체가 큰 사각형 몇 개라 메시를 자를 수 없다
@@ -649,6 +677,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   //   (예전 서쪽 계단실 입구는 철판으로 막아 폐쇄)
   const B1PIT = (() => { const c = MAIN.layout.rooms.find(r => r.kind === 'cstair'), w = (c.x2 - c.x1 - .6) / 2, xb = c.x1 + .15 + w + .3;
     return { x1: xb + .05, x2: xb + 1.45, zt: 1.0, zb: 3.2, zw: 3.95, d: 1.8 }; })();
+  await _rbY(680);
   {
     // 새 본관 계단과 같은 마감으로 다시 지었다 (예전: 거친 회색 콘크리트 상자 · 잘못 붙은 논슬립 · 철봉 몇 개)
     //   테라조 디딤판 + 디딤판 앞끝 논슬립 · 하부 녹색 유성 도장 / 상부 미색 벽 · 양쪽 벽 원목 손스침 · 위층 바닥 둘레 강관 동자 난간 · 아래 참 · 벽등
@@ -692,6 +721,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   }
   // 바닥 판 자르기: 사각 기둥 (x xw~xb · z z1~z2 · 높이 0.15 아래) 안의 픽셀만 버린다
   const pitClip = [new THREE.Plane(new THREE.Vector3(-1, 0, 0), B1PIT.x1), new THREE.Plane(new THREE.Vector3(1, 0, 0), -B1PIT.x2), new THREE.Plane(new THREE.Vector3(0, 0, -1), B1PIT.zt), new THREE.Plane(new THREE.Vector3(0, 0, 1), -B1PIT.zw), new THREE.Plane(new THREE.Vector3(0, 1, 0), -.15)];
+  await _rbY(724);
   const clipFloor = () => { const cx = (B1PIT.x1 + B1PIT.x2) / 2, cz = (B1PIT.zt + B1PIT.zw) / 2, later = []; scene.traverse(o => {
     if (!o.isMesh || o.userData.pitClip || o.parent === group) return; const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = new THREE.Box3().copy(g.boundingBox).applyMatrix4(o.matrixWorld);
     if (b.max.y > .2 || b.min.y < -.6 || b.max.y < -.3 || cx < b.min.x || cx > b.max.x || cz < b.min.z || cz > b.max.z) { if (!(o.name === 'RB_terr' || o.name === 'RB_conc')) return; }
@@ -702,12 +732,15 @@ export function installRebuild({ THREE, scene, floors, world }) {
       cg.attach(o); }); return; }
     const fix = m => { const c = m.clone(); c.clippingPlanes = pitClip; c.clipIntersection = true; c.clipShadows = true; c.needsUpdate = true; return c; };
     o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material); }); later.forEach(f => f()); };
+  await _rbY(735);
   R.clipFloor = clipFloor; setTimeout(clipFloor, 500); idleTimeout(clipFloor, 8000);
   const inPit = (x, z) => x > B1PIT.x1 && x < B1PIT.x2 && z > B1PIT.zt && z < B1PIT.zw;
+  await _rbY(738);
   R.inPit = inPit;
   const pitH = z => z <= B1PIT.zt ? 0 : z >= B1PIT.zb ? -B1PIT.d : -B1PIT.d * (z - B1PIT.zt) / (B1PIT.zb - B1PIT.zt);
   // 엘리베이터: 본관 · 별관 복도 북쪽 외벽(코어 동쪽) 바깥 승강로 — 실제로 타고 오르내린다
   //   복도에서 E: 호출(다른 층이면 칸이 내려오고/올라온 뒤 문이 열린다) · 칸 안에서 E 위층 / Q 아래층 · 문은 몇 초 뒤 저절로 닫힌다
+  await _rbY(743);
   R.elevs = []; const ELV = [];
   const mElv = new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: .3, metalness: .85 }), mFrame = new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: .5, metalness: .6 });
   const mBtn = new THREE.MeshStandardMaterial({ color: 0xffb040, emissive: 0xff8a20, emissiveIntensity: .8 }), mShaft = new THREE.MeshStandardMaterial({ color: 0x8a8a84, roughness: .9 }), mCarF = new THREE.MeshStandardMaterial({ color: 0x4a4440, roughness: .7 });
@@ -732,6 +765,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   const mCeilLt = new THREE.MeshBasicMaterial({ color: 0xfffaf0 });
   const ledTex = (t, arrow) => cvTex(160, 48, (g, w, h) => { g.fillStyle = '#0a0606'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff2a1a'; g.shadowColor = '#ff3020'; g.shadowBlur = 8; g.font = 'bold 34px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((arrow ? arrow + ' ' : '') + t, w / 2, h / 2 + 2); });
   const EW = .6;
+  await _rbY(768);
   [MAIN, ANX].forEach(b => {
     const T = b.spec.outer, zw = b.layout.zN - T, n = b.spec.floors, zc1 = zw - 1.7, zc2 = zw - .02;
     const EX = b.elevX, CAR = { x1: EX - .66, x2: EX + .66 };
@@ -786,32 +820,41 @@ export function installRebuild({ THREE, scene, floors, world }) {
   // 높이 · 충돌: 칸 바닥은 칸 높이, 승강로 벽 · 칸 벽은 막힘, 문이 닫혀 있거나 칸이 없는 층의 출입구도 막힘
   const gA = R.groundAt, bA = R.blocked;
   const elvSill = (x, z) => { for (const E of ELV) { const [lx, lz] = E.b.toLocal(x, z); if (lx > E.EX - .62 && lx < E.EX + .62 && lz >= E.zw - .02 && lz <= E.b.layout.zN + .05) return E; } return null; };
+  await _rbY(823);
   R.groundAt = (x, z, feet) => { const h = elvAt(x, z); if (h) { const { E, lx, lz } = h; if (lz < E.zw && inCar(E, lx, lz) && Math.abs(feet - E.y) < 1.2) return E.y + .06; if (lz < E.zw) return null; }
     const sE = elvSill(x, z); if (sE) { const fy = Math.round(feet / sE.b.spec.FH) * sE.b.spec.FH; if (Math.abs(feet - fy) < .4) return Math.max(fy, Math.abs(sE.y + .06 - feet) < .2 ? sE.y + .06 : fy); }   // 승강장 문턱 (벽 두께)
     return gA(x, z, feet); };
+  await _rbY(827);
   R.blocked = (x, z, y, r) => { const h = elvAt(x, z); if (h) { const { E, lx, lz } = h, open = E.door > .85 && Math.abs(E.y - y) < .7 && !E.moving;
       if (lz < E.zw + r && (lx - r < E.CAR.x1 + .02 || lx + r > E.CAR.x2 - .02) && lz < E.zw) return true;   // 칸 옆벽
       if (lz - r < E.zc1 + .04) return true;   // 칸 뒷벽
       if (lz > E.zw - .3 && lz < E.zw + r + .05 && !open) return true; }
     return bA(x, z, y, r); };
+  await _rbY(833);
   { const bR = R.blocked, top = MAIN.spec.floors * MAIN.spec.FH; R.blocked = (x, z, y, r) => { if (y > top - .3 && y < top + 1 && R.roofCol && R.roofCol().some(c => !c.off && x + r > c.x1 && x - r < c.x2 && z + r > c.z1 && z - r < c.z2 && !(c.h != null && c.h <= .4))) return true; return bR(x, z, y, r); }; }
+  await _rbY(835);
   { const gB = R.groundAt, bB = R.blocked;
     R.groundAt = (x, z, feet) => { if (inPit(x, z) && feet < .35 && feet > pitH(z) - .7) return pitH(z); return gB(x, z, feet); };
     R.blocked = (x, z, y, r) => { if (y < .6 && inPit(x, z) && z > B1PIT.zt + .25 && y > pitH(z) + .45) return true;   /* 구덩이 규칙은 1층 바닥 높이에서만 — 위 계단(중간참 · 2비행)을 투명벽처럼 막던 버그 */ if (z > B1PIT.zw - .25 && z < B1PIT.zw + .3 && x > B1PIT.x1 && x < B1PIT.x2 && y < -.2) return true; if (y < -.2 && z > B1PIT.zt && z < B1PIT.zw && (x < B1PIT.x1 + .2 || x > B1PIT.x2 - .2)) return true; return bB(x, z, y, r); }; }
+  await _rbY(839);
   R.nearElev = (x, z, y) => {
     const h = elvAt(x, z); if (h && h.lz < h.E.zw) { const E = h.E, f = Math.round(E.y / E.b.spec.FH); return { inCar: true, E, f, n: E.n, rbY: E.y }; }
     return R.elevs.find(e => Math.abs(e.rbY - y) < 1.2 && Math.hypot(e.x - x, e.z - z) < 1.3);
   };
   // 조작: 복도에서는 호출, 칸 안에서는 dir(+1 위 / -1 아래)
+  await _rbY(845);
   R.elevAct = (e, dir) => {
     const E = e.E; if (E.moving) return 'moving';
     if (e.inCar) { const nf = Math.round(E.y / E.b.spec.FH) + dir; if (nf < 0 || nf >= E.n) return 'end'; E.target = nf; E.door = Math.min(E.door, 1); E.doorT = 0; E.go = true; return 'go'; }
     const fHere = e.f; if (Math.abs(E.y - fHere * E.b.spec.FH) < .05) { E.doorT = 1; E.wait = 5; return 'open'; }
     E.target = fHere; E.go = true; E.doorT = 0; return 'call';
   };
+  await _rbY(852);
   R.elevGo = (e, nf) => { const E = e.E; if (E.moving || nf < 0 || nf >= E.n) return 'end'; if (Math.abs(E.y - nf * E.b.spec.FH) < .05) { E.doorT = 1; E.wait = 5; return 'here'; } E.target = nf; E.doorT = 0; E.go = true; return 'go'; };   // 칸 안 층 버튼
+  await _rbY(854);
   R.elevTo = (e, dir) => { const nf = e.f + dir; if (nf < 0 || nf >= e.n) return null; const t = R.elevs.find(q => q.b === e.b && q.f === nf); return { floor: 0, x: t.out.x, z: t.out.z, yaw: t.yaw, sh: t.rbY }; };
   const _ev = new THREE.Vector3();
+  await _rbY(857);
   R.elevTick = (dt, P, sfx) => {
     for (const E of ELV) {
       const FHb = E.b.spec.FH, ty = E.target * FHb;
@@ -833,9 +876,12 @@ export function installRebuild({ THREE, scene, floors, world }) {
 
   // ── 3단계: 위치 안내 ──
   // 새 건물 안인가 (각 건물 좌표계의 외곽 상자)
+  await _rbY(879);
   R.inBuilding = (x, z) => BLD.some(b => { const [lx, lz] = b.toLocal(x, z); if (b.layout) return lx > -b.layout.L / 2 - .3 && lx < b.layout.L / 2 + .3 && lz > b.layout.zN - .3 && lz < b.layout.zS + .3; return b.groundAt(lx, lz, b.walk[0].h()) != null; });   // 구름다리: 바닥 높이 기준
+  await _rbY(881);
   R.floorLabel = (x, z, y) => { for (const b of [MAIN, ANX]) { const [lx, lz] = b.toLocal(x, z); if (lx > -b.layout.L / 2 - .3 && lx < b.layout.L / 2 + .3 && lz > b.layout.zN - .3 && lz < b.layout.zS + .3) return `${b.name} ${Math.round(y / FH) + 1}층`; } return R.inBuilding(x, z) ? '구름다리 (2층)' : null; };
   // 목표 위치(예전 좌표) → 새 위치: 옮긴 물건 중 원래 자리가 가장 가까운 것, 없으면 같은 비율의 새 방 가운데
+  await _rbY(884);
   R.mapLoc = (l, world) => {
     if (!l || l.rbY != null || !isOld(l.f, l.x, l.z)) return l;
     let best = null, bd = 6;
@@ -846,6 +892,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   };
   // 지도용: 지울 예전 자리 · 건물 외곽 · 지금 층 방 (세계 좌표 다각형)
   let mdKey = '', mdVal = null;
+  await _rbY(895);
   R.mapData = (x, z, y) => {
     const f0 = Math.round(y / FH), k0 = f0 + '|' + R.where(x, z, y); if (k0 === mdKey) return mdVal; mdKey = k0;
     const f = f0, corners = (b, x1, x2, z1, z2) => [[x1, z1], [x2, z1], [x2, z2], [x1, z2]].map(([a, c]) => b.toWorld(a, c));
@@ -856,6 +903,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     return (mdVal = { clear: [OLD_MAIN, OLD_ANNEX], shells, rooms });
   };
   // 지도 탭: 건물 하나의 한 층 평면 (bk 'M' 본관 · 'A' 별관)
+  await _rbY(906);
   R.mapStory = (bk, f) => {
     const corners = (b, x1, x2, z1, z2) => [[x1, z1], [x2, z1], [x2, z2], [x1, z2]].map(([a, c]) => b.toWorld(a, c));
     const b = bk === 'A' ? ANX : MAIN, shells = [MAIN, ANX].map(q => corners(q, -q.layout.L / 2, q.layout.L / 2, q.layout.zN, q.layout.zS)); shells.push(corners(WK, BRX - 1.9, BRX + 1.9, BRZ1, BRZ2));
@@ -883,10 +931,14 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const sg = new THREE.Mesh(new THREE.PlaneGeometry(.8, .2), new THREE.MeshBasicMaterial({ map: t })); sg.position.set(sx - dx, y + 2.15, z); sg.rotation.y = ry; group.add(sg);
   };
+  await _rbY(934);
   R.footprints = FOOTPRINTS;
+  await _rbY(936);
   R.classRooms = [MAIN, ANX].flatMap(b => b.props.filter(r => r.kind === 'room' && /^\d학년 \d+반$/.test(r.label || '')).map(r => { const [cx, cz] = b.toWorld((r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2), [fx, fz] = b.toWorld(r.x1 + 2.6, (r.z1 + r.z2) / 2); return { label: r.label, y0: r.floor * b.spec.FH, cx, cz, fx, fz }; }));   // 교실 (반장 증언 배치용)
+  await _rbY(938);
   R.extra = []; { const bX = R.blocked; R.blocked = (x, z, y, r) => R.extra.some(c => Math.abs(y - c.y) < .5 && x + r > c.x1 && x - r < c.x2 && z + r > c.z1 && z - r < c.z2) || bX(x, z, y, r); }   // 나중에 놓는 받침 수납장 등   // 새 본관 · 별관 바닥 사각형 (인도 재배치용)
   // 새 본관 · 별관 CCTV: 층마다 복도 양 끝 천장 돔 카메라 (복도를 길게 내려다본다) + 중앙 현관 · 2층 구름다리 — 경비실 실시간 모니터 채널
+  await _rbY(941);
   R.cctvFeeds = () => {
     if (R._cctv) return R._cctv; const out = [], V = (b, lx, y, lz) => { const [x, z] = b.toWorld(lx, lz); return [x, y, z]; };
     const domeM = new THREE.MeshStandardMaterial({ color: 0x15171a, roughness: .15, metalness: .4 }), baseM = new THREE.MeshStandardMaterial({ color: 0xe8e6e0, roughness: .6 }), ledM = new THREE.MeshBasicMaterial({ color: 0xff2a20 });
@@ -910,6 +962,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     return (x, z, pad) => { if (!idx) { idx = []; scene.traverse(o => { if (!o.isMesh || !o.geometry) return; let sp; if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); sp = o.boundingSphere; } else { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); sp = o.geometry.boundingSphere; } if (!sp) return;
         v.copy(sp.center).applyMatrix4(o.matrixWorld); idx.push({ o, x: v.x, z: v.z, r: sp.radius * o.matrixWorld.getMaxScaleOnAxis() }); }); }
       const out = []; for (const it of idx) { const dx = it.x - x, dz = it.z - z, R2 = it.r + pad; if (dx * dx + dz * dz < R2 * R2) out.push(it.o); } return out; }; };
+  await _rbY(965);
   R.fixVisible = world => {
     const near = sceneNear();
     const W = world, T = new THREE.Box3(), V = new THREE.Vector3(); let re = 0, up = 0;
@@ -1113,6 +1166,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   };
   // 8차 교장실 정리: 옛 교장실에서 옮겨 온 이야기 소품을 mainBuilding 이 정해 둔 자리(principalSpot)에 — 무작위 빈자리 대신
   //   비밀 녹취기 → 창가 하부장 위 · 교장 책상 서랍(머리 퀘스트) → 책상 위 의자 쪽 · 옛 교실 의자 '앉기' 지점(의자 모형 없이 바닥에 흩어져 있던 것) → 치운다
+  await _rbY(1169);
   R.principalTidy = W => {
     const r = (MAIN.props || []).find(q => q.kind === 'room' && q.type === 'principal'); if (!r) return 0;
     const h = r.floor * FH, sp = k => (MAIN.props || []).find(q => q.kind === 'principalSpot' && q.k === k), V = new THREE.Vector3(), T = new THREE.Box3(); let n = 0;
@@ -1128,17 +1182,22 @@ export function installRebuild({ THREE, scene, floors, world }) {
   };
   // 보건실 책상 의자 자리 (mainBuilding 'nurse': 책상 x1+2 · z2-1.2, 의자 z2-0.6)
   // 앉을 자리 등록부 (decorKit — window.__seats · RBG.seats): 본관 · 별관 의자 · 소파 · 스툴 (건물 로컬 → 월드, 층은 0 = 땅 위 절대 높이)
+  await _rbY(1185);
   { const yawN = a => Math.atan2(Math.sin(a), Math.cos(a));
     for (const B of [MAIN, ANX]) setSeats('rb:' + B.name, (B.seats || []).map(q => { const [x, z] = B.toWorld(q.x, q.z); return { x, y: q.y, z, wy: q.y, floor: 0, level: Math.round((q.y - .45) / FH), yaw: yawN(q.yaw + (B === ANX ? Math.PI : 0)), kind: q.kind, building: B.name }; }));
     R.seats = allSeats(); }
+  await _rbY(1189);
   R.nurseChairs = () => { const out = []; for (const B of [MAIN, ANX]) for (const r of (B.props || [])) { if (r.kind !== 'room' || r.type !== 'nurse') continue; const [x, z] = B.toWorld(r.x1 + 2, r.z2 - .6); out.push({ x, z, y: r.floor * FH }); } return out; };
   // 보건실 침대 3개의 실제 자리 (mainBuilding 'nurse': 방 동쪽 벽에 붙은 침대, z1+2.0 부터 1.9m 간격) — 눕기 상호작용용
+  await _rbY(1192);
   R.beds = () => { const out = []; for (const B of [MAIN, ANX]) for (const r of (B.props || [])) { if (r.kind !== 'room' || r.type !== 'nurse') continue;
     for (let k = 0; k < 3; k++) { const lz = r.z1 + 2.0 + k * 1.9, [x, z] = B.toWorld(r.x2 - 1.15, lz), [hx, hz] = B.toWorld(r.x2 - .35, lz); out.push({ x, z, hx, hz, y: r.floor * FH, label: (r.label || '보건실') }); } } return out; };
   // 성능: REBUILD 바로 아래 이름 없는 정적 메시(지하 B1 계단 디딤판 · 논슬립 · 난간 동자 · 구덩이 벽 · 연결복도 징두리 등)를 재질 · 4m 칸별로 합친다.
   //   측정: 본관 1층 복도(0, 1.6, −1.8)에서 10m 안 드로콜 중 ~75개가 이 상자들이었다. 게임 데이터(world · R)가 붙잡은 객체 · 이름/표식 붙은 메시 · 투명 재질은 빼고,
   //   나중에 옮겨 붙는 물건(group.attach)은 이 시점 이후라 대상이 아니다. 4m 칸 → perfStabilizer 거리 컬링 단위는 그대로 작게 남는다
+  await _rbY(1198);
   { const refs = collectRefs({ world: { items: world.items, props: world.props, doors: world.doors, doorList: world.doorList, lockers: world.lockers }, R }); batchStaticChildren(group, { objs: refs.objs, band: FH, cell: 4 }); }
+  await _rbY(1200);
   installArtFrames({ scene, world, buildings: [MAIN, ANX] });   // 액자 그림 · 사진 (rebuild/artFrames.js)
   return R;
 }

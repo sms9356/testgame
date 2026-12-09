@@ -8,6 +8,7 @@ const now = () => (typeof performance !== 'undefined' ? performance.now() : Date
 export function setIdleProbe(fn) { probe = fn; }
 function pump() {
   timer = 0; if (!Q.length) return;
+  if (typeof window !== 'undefined' && window.__bootHold) { timer = setTimeout(pump, 250); return; }   // 부팅(빌드 · 예열) 중엔 꺼내지 않는다 — 양보 틈에 끼어 수십 초짜리 작업이 되었다
   const t = now(); let busy = false; try { busy = !!(probe && probe()); } catch (e) { busy = false; }
   let i = busy ? Q.findIndex(q => t >= q.due) : 0;
   if (i >= 0 && t - lastRun >= 180) { const q = Q.splice(i, 1)[0]; const t1 = now(); try { q.fn(); } catch (e) { console.warn('[idle task]', e); } lastRun = now(); if (lastRun - t1 > 50 && typeof window !== 'undefined') { const L = (window.__idleSlow ||= []); if (L.length < 60) L.push({ t: Math.round(t1), ms: Math.round(lastRun - t1), busy, fn: (q.fn.name || String(q.fn)).slice(0, 90) }); } }

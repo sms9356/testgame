@@ -5,12 +5,12 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (Poly Haven CC0 실사 스캔 텍스처, assets/tex/fac_* · 미터 단위 UV)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=484';
-import { pbr } from './tex.js?v=484';
-import { placeModels } from './rebuild/models.js?v=484';
-import * as PT from './rebuild/periodTex.js?v=484';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=484';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=484';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=485';
+import { pbr } from './tex.js?v=485';
+import { placeModels } from './rebuild/models.js?v=485';
+import * as PT from './rebuild/periodTex.js?v=485';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=485';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=485';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -380,9 +380,9 @@ function shell(B, o = {}) {
       bx(.02, dh - .08, .06, 'FRAME', 0, (dh - .08) / 2, -.12); cl(-hg, hg, -.2, -.05, { lvl: 0, maxY: 99 }); }
     else { const lw = hg - .08;   // 유리 양개문: 안쪽으로 90° 열어 벽 안면에 붙여 둔 짝 (통로 폭 그대로)
       [-1, 1].forEach(s => { const u = s * (hg - .1), n = -t - .02 - lw / 2; bx(.04, dh - .1, lw, 'FRAME', u, (dh - .1) / 2, n, {}); const [gx, gz] = P(u - s * .03, n); const gl = B.mesh(new THREE.PlaneGeometry(lw - .1, dh - .3), GLASS(), gx, (dh - .1) / 2, gz, { ry: RY + Math.PI / 2 }); gl.renderOrder = 2; }); } }
-  // 현관 비상구 유도등 (문 위) · CCTV (캐노피 밑, 바깥을 본다)
+  // 현관 비상구 유도등 (문 위)
   { const [x, z] = P(0, .035); bx(.46, .17, .05, 'WHITE', 0, 2.62, .025); B.mesh(new THREE.PlaneGeometry(.42, .14), EXIT_MAT(), x, 2.62, z + (E ? 0 : .021), { ry: RY }).position.x += E ? .021 : 0; }
-  { const [x, z] = P(1.55, .5); B.model('security_camera_01', x, 2.86, z, RY); }
+  // (CCTV 개편: 경비실과 이어지지 않던 단독 카메라 모형은 뺐다 — 카메라는 rebuild/cctvSet.js 한 세트로)
   // 창: 층마다 외벽 4면 (현관 · 모서리 피함) — 바깥 프레임 + 유리 + 창턱, 안쪽 프레임 + 은은한 달빛 유리
   const winM = new THREE.MeshStandardMaterial({ color: 0x1c2630, roughness: .08, metalness: .5, emissive: 0x0c1418, emissiveIntensity: .4 });
   const winIn = new THREE.MeshStandardMaterial({ color: 0x6a8494, roughness: .1, metalness: .2, emissive: 0x1a2a38, emissiveIntensity: .55 });

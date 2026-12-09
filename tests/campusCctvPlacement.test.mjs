@@ -24,7 +24,8 @@ test('registered CCTV mounts replace duplicate imported cameras and cover every 
 });
 test('guardroom uses real target textures, persistent channels and empty booth; recorded clues remain',async()=>{
  const g=await readFile(new URL('../game.js',import.meta.url),'utf8'),r=await readFile(new URL('../guardRoom.js',import.meta.url),'utf8');
- assert.match(g,/collectCampusCctvFeeds\(world.CCTV_CAMERAS\)/);
+ // CCTV 개편: 옛 카메라(world.CCTV_CAMERAS)는 걷어내고 새 세트(RBG.cctvFeeds · rebuild/cctvSet.js)만 채널로
+ assert.match(g,/removeOldCctv\(\); campusCctv\.setFeeds\(RBG\.cctvFeeds\(\)\)/); assert.doesNotMatch(g,/collectCampusCctvFeeds\(world\.CCTV_CAMERAS\)/);
  assert.match(g,/setLiveTextures\(campusCctv.textures\)/);
  assert.match(g,/restoreChannels\(FL.guardCctvChannels/);assert.doesNotMatch(g,/guardNPC|GUARD_WALK/);assert.match(g,/kind: 'gradio'/);assert.match(g,/kind: 'glog'/);assert.match(g,/id: 'ts_guard'/);
  assert.doesNotMatch(g,/fzP\._drawCCTVFrame\(/);assert.match(g,/CCTV 녹화 — 10.12 23:31/);

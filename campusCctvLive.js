@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { makeRenderTarget, ENGINE } from './engine.js?v=484';
+import { makeRenderTarget, ENGINE } from './engine.js?v=485';
 
 const WIDTH = 256, HEIGHT = 192, MAX_RENDER_HZ = 6, READBACK_MS = 500;
 export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots = [], monitorMeshes = [], onClose, onChannelsChanged, onPowerToggle, getPowered, initialChannels = [], visibilityForFeed, renderCapture } = {}) {
@@ -41,6 +41,8 @@ export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots =
       if (renderer.xr) renderer.xr.enabled = xr; if (renderer.shadowMap) renderer.shadowMap.autoUpdate = shadow;
     }
   }
+  // 전원이 끊기는 순간 세 화면을 검게 (마지막 장면이 그대로 남아 있지 않게) — 다시 켜지면 다음 렌더부터 채워진다
+  function blankAll(){ const old=renderer.getRenderTarget?.()??null; try{ for(const t of targets){ renderer.setRenderTarget(t); renderer.clear?.(); } } finally { renderer.setRenderTarget(old); } }
   function makeOverlay() {
     if (overlay || typeof document === 'undefined' || !document.createElement) return;
     const root = document.createElement('div'); root.setAttribute('role','dialog');root.setAttribute('aria-modal','true'); root.setAttribute('aria-label','경비실 실시간 CCTV'); root.style.cssText='position:fixed;left:3vw;right:3vw;top:50%;transform:translateY(-50%);max-height:90vh;z-index:2147483000;background:#0c1713;color:#d8f4df;padding:20px;overflow:auto;font:14px/1.5 sans-serif;display:none;border:1px solid #577c67;border-radius:8px;box-shadow:0 0 0 100vmax rgba(0,0,0,.7)';
@@ -53,7 +55,7 @@ export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots =
   function open(){ if(disposed)return; opened=true; makeOverlay(); if(overlay){overlay.style.display='block';overlay.querySelector('select')?.focus();} }
   function closeUI(){ opened=false;if(overlay)overlay.style.display='none'; }
   function tick(dt=0, { powered = Boolean(getPowered?.()), near = false, quality = 1 } = {}) {
-    if(disposed)return; poweredNow=powered; elapsed+=Math.max(0,Number(dt)||0); readbackElapsed+=Math.max(0,Number(dt)||0);
+    if(disposed)return; if(poweredNow&&!powered) blankAll(); poweredNow=powered; elapsed+=Math.max(0,Number(dt)||0); readbackElapsed+=Math.max(0,Number(dt)||0);
     const cadence=1/MAX_RENDER_HZ; if(powered&&(near||opened)&&elapsed>=cadence){elapsed%=cadence; const ix=(cursor++%3); try{renderFeed(ix);}catch(e){throw e;} }
     if(opened && readbackElapsed>=READBACK_MS/1000){readbackElapsed%=READBACK_MS/1000; readCanvases();}
   }

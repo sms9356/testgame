@@ -649,13 +649,13 @@ const KEY_HINT = [
 ];
 function objective() { const o = objective0(); return o && o.loc && typeof liveLoc === 'function' ? { ...o, loc: liveLoc(o.loc) } : o; }
 function objective0() {
-  if (FL.gatePower) return { ch: 6, main: FL.mina ? '학교의 모든 비밀을 밝혔다 — 민아와 함께 정문 밖 세상으로 나가 폭로하자' : '잠금이 풀린 정문으로 나가, 오늘 밤 모은 기록을 세상에 알리자', loc: LOC.gate, subs: [['서린고 은폐 사건 진상 규명 완료', true], ['정문 밖으로 나가 세상에 진실 폭로하기', false]] };
+  if (FL.gatePower) return { ch: 6, main: FL.mina ? '모든 걸 밝혀냈다 — 민아 선배와 정문 밖으로 나가 세상에 알리자' : '잠금이 풀린 정문으로 나가, 오늘 밤 모은 기록을 세상에 알리자', loc: LOC.gate, subs: [['서린고 은폐 사건의 진상 밝히기', true], ['정문 밖으로 나가 진실 알리기', false]] };
   const n3 = docs.some(d => d.id === 'n3');
-  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '1998년 그날 밤의 비밀을 조사하러 들어간 민아 선배의 캠코더를 찾아라' : '밤의 학교 안으로 들어가 10년 전 은폐된 사건의 첫 단서를 찾아라', loc: inCampusNow ? LOC.cam : LOC.entrance,
-    subs: [['본관 진입 및 단서 수색', introDone], ['1-1 교실에서 민아의 캠코더 영상 확인하기', FL.cam]] }; }
+  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '1998년 그날 밤을 조사하러 들어간 민아 선배 — 선배의 캠코더부터 찾자' : '밤의 학교 안으로 들어가 10년 전 은폐된 사건의 첫 단서를 찾아라', loc: inCampusNow ? LOC.cam : LOC.entrance,
+    subs: [['본관에 들어가 단서 찾기', introDone], ['1-1 교실에서 민아의 캠코더 영상 확인하기', FL.cam]] }; }
   if (!got[0]) { const n3it = !n3 && typeof world !== 'undefined' && world.items.find(i => i.kind === 'note' && i.id === 'n3' && !i.taken);   // 번호를 모르면 먼저 회의록으로 안내 (금고 앞에서 막히지 않게)
-    return { ch: 2, main: '교무회의록과 경비실·교장실 기록으로 참사 당일(1012) 금고를 열어 제1비밀 증거를 확보하라', loc: n3it ? { f: n3it.floor, x: n3it.pos.x, z: n3it.pos.z, ...(n3it.rbY != null ? { rbY: n3it.rbY } : {}), where: '본관 1층 교무실 — 교무회의록 (금고 번호의 단서)' } : LOC.office,
-    subs: [['민아의 캠코더 녹화 확인', FL.cam], ['교무회의록 · 심야 은폐 기록 읽기', n3], ['교무실 금고(1012) 열기 — 제1비밀 증거 확보', got[0]]] }; }
+    return { ch: 2, main: '교무회의록과 경비실·교장실 기록을 단서로, 참사 당일(1012)로 교무실 금고를 열자', loc: n3it ? { f: n3it.floor, x: n3it.pos.x, z: n3it.pos.z, ...(n3it.rbY != null ? { rbY: n3it.rbY } : {}), where: '본관 1층 교무실 — 교무회의록 (금고 번호의 단서)' } : LOC.office,
+    subs: [['민아의 캠코더 녹화 확인', FL.cam], ['교무회의록 · 심야 은폐 기록 읽기', n3], ['교무실 금고(1012) 열고 첫 번째 증거 챙기기', got[0]]] }; }
   if (P.keys < TOTAL) {
     const left = KEY_ROOMS.map((r, i) => ({ ...r, i })).filter(r => !got[r.i]);
     const k = left.find(r => r.f === P.floor) || left[0];
@@ -665,28 +665,28 @@ function objective0() {
       subs.push(['  ↳ 대걸레 자루 — 지하 B1 청소도구실', FL.mop], ['  ↳ 철사 뭉치 — 별관 1층 가정실', FL.wire], ['  ↳ 소지품(Tab)에서 둘을 조합 → 갈고리 장대', false]);
       if (k.i === 4 || left.length === 1) {
         const tl = n => { const it = world.items.find(i => i.kind === n); return it && { f: it.floor, x: it.pos.x, z: it.pos.z, ...(it.rbY != null ? { rbY: it.rbY } : {}) }; };
-        if (!FL.mop) return { ch: 3, main: `수영장 배수구의 5번째 비밀 증거를 건져낼 갈고리 재료를 찾아라 (${P.keys}/${TOTAL})`, loc: { ...tl('mop'), where: '지하 B1 · 청소도구실 — 대걸레 자루' }, subs };
-        if (!FL.wire) return { ch: 3, main: `수영장 배수구의 5번째 비밀 증거를 건져낼 갈고리 재료를 찾아라 (${P.keys}/${TOTAL})`, loc: { ...tl('wire'), where: '별관 1층 · 가정실 — 철사 뭉치' }, subs };
-        return { ch: 3, main: '소지품(Tab) › 핵심 증거 탭에서 대걸레 자루와 철사를 조합하라', loc: null, subs };
+        if (!FL.mop) return { ch: 3, main: `수영장 배수구에 빠진 다섯 번째 증거 — 건져 올릴 갈고리 재료를 찾자 (${P.keys}/${TOTAL})`, loc: { ...tl('mop'), where: '지하 B1 · 청소도구실 — 대걸레 자루' }, subs };
+        if (!FL.wire) return { ch: 3, main: `수영장 배수구에 빠진 다섯 번째 증거 — 건져 올릴 갈고리 재료를 찾자 (${P.keys}/${TOTAL})`, loc: { ...tl('wire'), where: '별관 1층 · 가정실 — 철사 뭉치' }, subs };
+        return { ch: 3, main: '소지품(Tab) › 핵심 증거 탭에서 대걸레 자루와 철사를 합쳐 갈고리 장대를 만들자', loc: null, subs };
       }
     }
-    if (k.i === 4 && FL.hook && !FL.poolDrained && !FL.poolValveKey) return { ch: 3, main: '수질관리실 배수 밸브에 핸들이 없다 — 수영장 탈의실 사물함에서 밸브 핸들을 찾아라', loc: { f: 6, x: -46.1, z: 25.4, where: '수영장 · 탈의실 사물함' }, subs };
-    if (k.i === 4 && FL.hook && !FL.poolDrained) return { ch: 3, main: '수영장 수조에 물이 가득하다 — 수질관리실 제어반에서 배수 밸브를 동조해 물을 빼라', loc: { f: 6, x: -51.6, z: 33.3, where: '수영장 서쪽 · 수질관리실 제어반' }, subs };
-    return { ch: 3, main: `다섯 교직원이 숨긴 학교의 5대 은폐 비밀 증거를 찾아내라 (${P.keys}/${TOTAL})`, loc: { ...keyLoc(k), where: `${KEY_WHERE[k.i]} — ${kh(k.i)}` }, subs };
+    if (k.i === 4 && FL.hook && !FL.poolDrained && !FL.poolValveKey) return { ch: 3, main: '수질관리실 배수 밸브에 핸들이 없다 — 수영장 탈의실 사물함에서 핸들을 찾자', loc: { f: 6, x: -46.1, z: 25.4, where: '수영장 · 탈의실 사물함' }, subs };
+    if (k.i === 4 && FL.hook && !FL.poolDrained) return { ch: 3, main: '수영장에 물이 가득하다 — 수질관리실 제어반에서 배수 밸브를 맞춰 물을 빼자', loc: { f: 6, x: -51.6, z: 33.3, where: '수영장 서쪽 · 수질관리실 제어반' }, subs };
+    return { ch: 3, main: `다섯 교직원이 각자 숨긴 증거를 찾자 (${P.keys}/${TOTAL})`, loc: { ...keyLoc(k), where: `${KEY_WHERE[k.i]} — ${kh(k.i)}` }, subs };
   }
   if (!FL.gatekey && !FL.keyhead) {
     const s = (FL.sq && FL.sq.head) || 0, st = HEADQUEST.steps[Math.min(s, HEADQUEST.steps.length - 1)], hp = world.props.find(q => q.uid === `sq:head:${s}`);
-    return { ch: 4, main: s === 0 ? '5대 비밀 증거를 결속할 교장 직인 코어가 없다 — 교장실 비밀 수첩을 조사하라' : '교장 수첩의 메모를 따라 별관 머릿돌 · 분전반과 본관 컴퓨터실 보안 PC를 조사해 직인 코어의 행방을 밝혀라', loc: hp ? { f: hp.floor, x: hp.x, z: hp.z, ...(hp.rbY != null ? { rbY: hp.rbY } : {}), where: st.where } : null,
+    return { ch: 4, main: s === 0 ? '증거를 하나로 묶으려면 교장 직인 코어가 필요하다 — 교장실 비밀 수첩부터 보자' : '교장 수첩의 메모를 따라 별관 머릿돌 · 분전반, 본관 컴퓨터실 보안 PC를 살펴 직인 코어를 찾자', loc: hp ? { f: hp.floor, x: hp.x, z: hp.z, ...(hp.rbY != null ? { rbY: hp.rbY } : {}), where: st.where } : null,
       subs: HEADQUEST.steps.map((x, i) => [x.goal, s > i]) };
   }
-  if (!FL.gatekey) return { ch: 5, main: '소지품(Tab)에서 5대 비밀 증거 조각과 교장 직인 코어를 조합해 『서린고 진상 규명 기록부』를 완성하라', loc: null, subs: [[`학교 5대 비밀 증거 (${TOTAL}/${TOTAL})`, true], ['교장 직인 마스터 코어', true], ['서린고 진상 규명 마스터 기록부 완성하기', false]] };
+  if (!FL.gatekey) return { ch: 5, main: '소지품(Tab)에서 증거 조각 다섯 개와 교장 직인 코어를 합쳐 『서린고 진상 규명 기록부』를 완성하자', loc: null, subs: [[`증거 조각 (${TOTAL}/${TOTAL})`, true], ['교장 직인 마스터 코어', true], ['진상 규명 기록부 완성하기', false]] };
   if (!FL.mina || !FL.calm) {
-    const i=optSteps().indexOf(false), steps=['지하 펌프실에서 윤하늘의 명찰로 진실 확인','지하 전기실 예비 퓨즈와 차단기로 본관 전력 복구','방송실 장비실에서 민아 선배 구출','민아 선배는 조정실, 나는 녹음실 — 1998년 하교 방송 및 은폐 진실 송출'];
+    const i=optSteps().indexOf(false), steps=['지하 펌프실에서 윤하늘의 명찰로 진실 확인','지하 전기실 예비 퓨즈와 차단기로 본관 전력 복구','방송실 장비실에서 민아 선배 구출','민아 선배는 조정실, 나는 녹음실 — 그날의 하교 방송과 진실 내보내기'];
     const fuse=world.items.find(it=>it.kind==='fuse');
     const loc=i===1&&!FL.fuse&&fuse?{f:fuse.floor,x:fuse.pos.x,z:fuse.pos.z,where:'예비 퓨즈 — 지하 창고'}:optLoc();
-    return {ch:6,main:'4층 방송실에서 학교가 숨긴 1998년 10월 12일의 진실을 폭로 방송으로 송출하고 민아 선배를 구출하라',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),[compText('정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다', compOn()),true]]};
+    return {ch:6,main:'민아 선배를 구하고, 4층 방송실에서 1998년 10월 12일의 진실을 방송으로 내보내자',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),[compText('정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다', compOn()),true]]};
   }
-  return {ch:6,main:'학교의 모든 비밀을 규명했다 — 민아 선배와 함께 정문 밖으로 나가 세상에 진실을 폭로하라',loc:LOC.gate,subs:[['진상 규명 기록부 완성 및 민아 구출',true],['정문을 열고 세상에 학교의 비밀 폭로하기',false]]};
+  return {ch:6,main:'모든 걸 밝혀냈다 — 민아 선배와 정문 밖으로 나가 세상에 알리자',loc:LOC.gate,subs:[['진상 규명 기록부 완성 · 민아 선배 구출',true],['정문을 열고 나가 진실 알리기',false]]};
 }
 function missionGroups() { return buildMissionGroups({flags:FL,documents:docs,quests:SIDEQUESTS,objective:objective(),got}); }
 function optSteps() { return [!!FL.tag, !!power, !!FL.mina, !!FL.calm]; }   // 옛 세이브에 빠진 값(undefined)도 '아직'으로 — indexOf(false) 가 건너뛰어 목표가 엉뚱한 단계를 가리키지 않게   // 민아를 먼저 구출 → 민아가 조정실에서 송출, 주인공은 녹음실에서 대본 낭독
@@ -698,7 +698,7 @@ function optLoc() { const s = optSteps(), i = s.indexOf(false); if (i < 0) retur
   return [LOC.tag, LOC.breaker, LOC.mina, LOC.console][i]; }
 function unlockOptional() {
   if (FL.opt) return; FL.opt = true;
-  setTimeout(() => toast('수색 단서가 연결되었습니다', '그날 밤의 방송을 복원하면, 민아 선배가 왜 혼자 이 학교에 왔는지 알 수 있을 것이다', 'opt'), 1200); refreshHud();
+  setTimeout(() => toast('단서가 이어졌다', '그날 밤의 방송을 복원하면, 민아 선배가 왜 혼자 이 학교에 왔는지 알 수 있을 것이다', 'opt'), 1200); refreshHud();
 }
 function showChapter(n) {
   const c = CHAPTERS[n - 1]; if (!c) return;
@@ -1264,7 +1264,7 @@ function phoneTool(t) {
       G.repelCD = 22; G.hunt = null; G.state = 'search'; G.spawnGrace = 3; G.path = []; G.replan = 0; G.wait = 0;
       let far = F.nodes[0]; F.nodes.forEach(n => { if (Math.hypot(n.x - P.x, n.z - P.z) > Math.hypot(far.x - P.x, far.z - P.z)) far = n; });
       G.target = { x: far.x, z: far.z }; sfx.screech(); fx.glitch(.6); shake = .3; talk('repel', 2600); fx.dust(G.x, floors[G.floor].y0 + 1, G.z, 25);
-    } else caption('찰칵 — 섬광이 어둠을 잠깐 밀어냈다');
+    } else caption('찰칵— 섬광이 어둠을 잠깐 밀어냈다');
     return;
   }
   if (t === 'radar') {
@@ -1392,14 +1392,14 @@ $('bigMap').addEventListener('wheel', e => { e.preventDefault(); mapZoom = clamp
   c.addEventListener('pointerup', () => { drag = null; }); }
 
 function useBattery() {
-  if (inv.battery <= 0) { toast('건전지가 없습니다', '', 'warn'); return false; }
+  if (inv.battery <= 0) { toast('건전지가 없다', '', 'warn'); return false; }
   if (P.battery >= 95 && (P.pbat ?? 100) >= 95) { say('손전등 · 휴대폰 배터리 모두 충분하다', 1800); return false; }
-  inv.battery--; P.battery = Math.min(100, P.battery + 45); sfx.batteryIn && sfx.batteryIn(); consumeFX('battery'); P.pbat = Math.min(100, (P.pbat ?? 100) + 50); /* 휴대폰도 +50% */ if (!P.light) P.light = true; sfx.pickup(); toast('건전지를 교체했습니다', '손전등 배터리 +45% · 휴대폰 +50%', 'info'); refreshHud(); return true;
+  inv.battery--; P.battery = Math.min(100, P.battery + 45); sfx.batteryIn && sfx.batteryIn(); consumeFX('battery'); P.pbat = Math.min(100, (P.pbat ?? 100) + 50); /* 휴대폰도 +50% */ if (!P.light) P.light = true; sfx.pickup(); toast('건전지를 갈아 끼웠다', '손전등 배터리 +45% · 휴대폰 +50%', 'info'); refreshHud(); return true;
 }
 function useMedkit() {
-  if (inv.medkit <= 0) { toast('응급 밴드가 없습니다', '', 'warn'); return false; }
+  if (inv.medkit <= 0) { toast('응급 밴드가 없다', '', 'warn'); return false; }
   if (P.hp >= 100) { say('다친 곳이 없다', 1800); return false; }
-  inv.medkit--; P.hp = Math.min(100, P.hp + 50); setFace('relief', 3); sfx.bandage ? sfx.bandage() : sfx.paper(); consumeFX('medkit'); toast('응급 밴드를 사용했습니다', '체력 +50', 'info'); talk('heal', 2400); refreshHud(); return true;
+  inv.medkit--; P.hp = Math.min(100, P.hp + 50); setFace('relief', 3); sfx.bandage ? sfx.bandage() : sfx.paper(); consumeFX('medkit'); toast('응급 밴드를 붙였다', '체력 +50', 'info'); talk('heal', 2400); refreshHud(); return true;
 }
 const WOOD_ROOMS = ['class', 'office', 'library', 'music', 'art', 'counsel', 'nurse', 'club', 'craft'];
 // 발밑 재질: ① 발 아래 바닥 메시(재질 태그 · 이름) ② 구역 규칙으로 다듬기/대신하기 (footSurface.js)
@@ -1846,22 +1846,22 @@ function interact() {
       if (P.keys === TOTAL && !FL.keyhead) setTimeout(() => { toast('학교의 5대 비밀 증거를 모두 모았습니다', '…이를 하나로 결속할 교장 직인 마스터 코어를 교장실과 별관에서 찾아내자', 'opt'); talk('headMissing', 3400); }, 3200);
       refreshHud(); save(true);
     } else if (it.kind === 'camcorder') {
-      FL.cam = true; newItems.add('camcorder'); sfx.pickup(); toast('아이템을 획득했습니다', '민아의 캠코더 — 녹화 파일이 남아 있다');
+      FL.cam = true; newItems.add('camcorder'); sfx.pickup(); toast('챙겼다', '민아의 캠코더 — 녹화 파일이 남아 있다');
       addDoc({ id: 'cam1', kind: 'cam' }); addClue('cam'); refreshHud();
       setTimeout(playCam, 700); save(true);
     } else if (it.kind === 'nametag') {
       FL.tag = true; FL.opt = true; newItems.add('nametag'); sfx.key(); setFace('calm', 3);
       toast('이름 단서 발견', '방송 기록 속 윤하늘의 명찰을 찾았다', 'opt'); talk('tagFound', 3600); addClue('tag'); refreshHud(); save(true);
     } else if (it.kind === 'hairpin' || it.kind === 'can') {
-      inv[it.kind]++; newItems.add(it.kind); sfx.pickup(); toast('아이템을 획득했습니다', `${ITEMS[it.kind].name} (보유 ${inv[it.kind]})` + (it.kind === 'can' ? ' — G 키로 던지기' : ''));
+      inv[it.kind]++; newItems.add(it.kind); sfx.pickup(); toast('챙겼다', `${ITEMS[it.kind].name} (보유 ${inv[it.kind]})` + (it.kind === 'can' ? ' — G 키로 던지기' : ''));
       refreshHud();
     } else if (it.kind === 'fuse' || it.kind === 'mop' || it.kind === 'wire') {
-      FL[it.kind] = true; newItems.add(it.kind); sfx.pickup(); toast('아이템을 획득했습니다', ITEMS[it.kind].name + (it.kind === 'fuse' ? ' — 지하 전기실 차단기' : ' — 소지품에서 조합'));
+      FL[it.kind] = true; newItems.add(it.kind); sfx.pickup(); toast('챙겼다', ITEMS[it.kind].name + (it.kind === 'fuse' ? ' — 지하 전기실 차단기' : ' — 소지품에서 조합'));
       if (it.kind === 'fuse') addClue('fuse');
       if ((it.kind === 'mop' && FL.wire) || (it.kind === 'wire' && FL.mop)) setTimeout(() => toast('조합 가능', '대걸레 자루 + 철사 → 갈고리 장대 (소지품 › 열쇠 아이템 › 조합)', 'info'), 1500);
       refreshHud(); save(true);
-    } else if (it.kind === 'battery') { inv.battery++; newItems.add('battery'); sfx.pickup(); toast('아이템을 획득했습니다', '건전지 (2번 키로 사용)'); refreshHud(); }
-    else { inv.medkit++; newItems.add('medkit'); sfx.pickup(); toast('아이템을 획득했습니다', '응급 밴드 (3번 키로 사용)'); refreshHud(); }
+    } else if (it.kind === 'battery') { inv.battery++; newItems.add('battery'); sfx.pickup(); toast('챙겼다', '건전지 (2번 키로 사용)'); refreshHud(); }
+    else { inv.medkit++; newItems.add('medkit'); sfx.pickup(); toast('챙겼다', '응급 밴드 (3번 키로 사용)'); refreshHud(); }
   } else if (target.type === 'locker') enterLocker(target.l);
   else if (target.type === 'stairs') changeFloor(1);
   else if (target.type === 'door') {
@@ -2239,7 +2239,7 @@ async function useRoomObj(p) {
     if (i === 3) return;
     if (i === 0) { P.hp = Math.min(100, P.hp + 30); toast('진통제', '체력 +30', 'info'); }
     else if (i === 1) calmDown(40, '숨이 조금 고르게 돌아온다');
-    else { inv.medkit++; toast('응급 밴드를 챙겼습니다', '소지품 +1', 'info'); }
+    else { inv.medkit++; toast('응급 밴드를 챙겼다', '소지품 +1', 'info'); }
     sfx.pickup(); p.done = true; refreshHud(); return;
   }
   if (k === 'phone') {
@@ -2344,7 +2344,7 @@ async function useRoomObj(p) {
       if (!sw.fx) { sw.fx = []; sw.grp.traverse(o => { if (!(o.isMesh || o.isSprite)) return; const em = o.isMesh && o.material && o.material.emissiveIntensity > .5 && o.material.emissive && o.material.emissive.getHex() !== 0, gl = o.isSprite && o.material.blending === THREE.AdditiveBlending; if (!em && !gl) return;
         const w = o.getWorldPosition(new THREE.Vector3()); if (w.x > r.x1 && w.x < r.x2 && w.z > r.z1 && w.z < r.z2 && w.y > (r.y1 ?? 0) + 1.8 && w.y < (r.y2 ?? 99) + .5) sw.fx.push(o); }); }
       sw.fx.forEach(o => { o.visible = sw.on; }); }
-    p.label = `${sw.base} ${sw.on ? '끄기' : '켜기'}`; say(sw.on ? '딸깍 — 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍 — 형광등이 꺼졌다', 1600); return; }
+    p.label = `${sw.base} ${sw.on ? '끄기' : '켜기'}`; say(sw.on ? '딸깍— 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍— 형광등이 꺼졌다', 1600); return; }
   if (k === 'guardcctv') { openGuardCctv(); sfx.click(); return; }
   if (k === 'plazaboard') { sfx.paper(); say('「제32회 해교 학예제 및 추계 체육대회」 — 대강당 합창 리허설 및 실내체육관 결승전 안내문이 붙어 있다', 3400); return; }
   if (k === 'plazawater') { sfx.splash ? sfx.splash() : sfx.drip(); P.fear = Math.max(0, P.fear - .2); P.stamina = Math.min(100, P.stamina + 35); say('차가운 수돗물로 얼굴을 씻었다 — 정신이 맑아지고 숨이 고르게 돌아온다', 2800); return; }
@@ -3375,7 +3375,7 @@ function updatePlayer(dt) {
   if (!P.bcast && ((P.floor === 2 && P.x > -35.8 && P.x < -20.2 && P.z < -2) || /방송실/.test(rbHere()))) { P.bcast = true; sfx.broadcast(); setTimeout(() => line('pa1', 'pa'), 900); setTimeout(() => talk('speakers', 3600), 8500); }
   // 손전등/배터리
   if (P.light && P.battery > 0) P.battery = Math.max(0, P.battery - .26 * dt * (CHAR === 'seoyeon' ? .75 : 1) * DF().battery);   // 100% ≈ 7~9분
-  if (P.battery <= 0 && P.light && !P.phoneLight) { if (inv.battery > 0) useBattery(); else { P.phoneLight = true; toast('손전등이 꺼졌습니다', '휴대폰 불빛으로 비춘다 — 건전지를 찾으세요', 'warn'); caption('손전등 전구가 꺼진다'); } }
+  if (P.battery <= 0 && P.light && !P.phoneLight) { if (inv.battery > 0) useBattery(); else { P.phoneLight = true; toast('손전등이 꺼졌다', '휴대폰 불빛으로 버텨야 한다 — 건전지를 찾자', 'warn'); caption('손전등 전구가 꺼진다'); } }
   if (P.battery > 0) P.phoneLight = false;
 }
 
@@ -3982,7 +3982,7 @@ function flipSwitch(p, on, byPlayer = false) {
   at(p.px, floors[p.floor].y0 + 1.3, p.pz).click();
   if (on) {
     sfx.lightOn();
-    if (ELEC && p.elec && !ELEC.feed(p.elec)) say('딸깍 — 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
+    if (ELEC && p.elec && !ELEC.feed(p.elec)) say('딸깍— 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
     else if (ls.length && ls.every(l => l.kind === 'dead')) say('스위치를 올렸지만… 형광등이 모두 나갔다', 2400);
     else if (!FL.switchTip) { FL.switchTip = true; toast('형광등을 켰습니다', '켜진 방은 밝아서 단서를 찾기 쉽다 — 손전등 배터리도 아낄 수 있다', 'info'); }
   }
@@ -4613,11 +4613,11 @@ async function useProp(p) {
   } else if (p.kind === 'pick') { usePick(p);
   } else if (p.kind === 'breaker') {
     if (!FL.fuse) { sfx.click(); talk('needFuse', 3200); say('퓨즈 홀더가 비어 있다 — 예비 퓨즈가 필요하다', 2800); addClue('fuse'); return; }
-    if (!p.fused) { sfx.fuse(); p.fused = true; toast('퓨즈를 끼웠습니다', '배선을 이어 전원을 살려라'); }
+    if (!p.fused) { sfx.fuse(); p.fused = true; toast('퓨즈를 끼웠다', '이제 차단기만 올리면 전기가 들어올 것 같다'); }
     const r = await mini('circuit', { title: '주 차단기 — 배선 연결' }); if (!r.ok) return;
     p.on = true; p.done = true; power = true; sfx.breaker(); shake = .5; P.noiseT = 2.5;
     blackout = Math.max(blackout, .7); GEN.dip = null; GEN.t = 160; setTimeout(() => { sfx.lightOn(); caption('발전기가 멈추고 본전원으로 넘어갔다 — 형광등이 하얗게 안정된다'); }, 800);
-    toast('전력이 복구되었습니다', '4층 방송실 장비를 쓸 수 있다. 큰 소리가 났다…', 'warn');
+    toast('전기가 들어왔다', '4층 방송실 장비를 쓸 수 있다. 큰 소리가 났다…', 'warn');
     talk('breaker', 3200); addClue('power'); refreshHud();
     
   } else if (p.kind === 'tape') {
@@ -5360,7 +5360,7 @@ async function openLock(p) {
   if (p.lockType === 'pick') {
     if (!inv.hairpin) { sfx.click(); talk('needPin', 3000); say('잠겨 있다 — 머리핀이 있으면 딸 수 있을 것 같다' + pinWhere(), 3600); return; }
     const r = await mini('lockpick', { pins: () => inv.hairpin, usePin: () => { inv.hairpin = Math.max(0, inv.hairpin - 1); }, tol: p.tol || 9 });
-    if (!r.ok) { if (!inv.hairpin) toast('머리핀이 없습니다', '다른 핀을 찾아야 한다', 'warn'); return; }
+    if (!r.ok) { if (!inv.hairpin) toast('머리핀이 없다', '다른 핀을 찾아야 한다', 'warn'); return; }
   } else {
     const known = docs.some(d => d.id === p.clue) || (p.fails || 0) >= 2;
     const hint = (known ? `단서: <b style="color:#e8d8a8">${p.clueText}</b>` : '<span style="color:#a06a6a">번호를 알려 주는 단서가 어딘가에 있을 것이다</span>') + ((p.fails || 0) >= 4 ? `<br>힌트 ③ 첫 자리는 <b>${p.code[0]}</b>` : '');
@@ -6109,7 +6109,7 @@ async function useSideQuest(p) {
   let ci = 0;
   if (st.choice) { ci = await choose(st.choice.title, st.choice.text, st.choice.opts); }
   if (st.take) delete FL.qi[st.take];
-  if (st.give) { FL.qi[st.give] = true; newItems.add(st.give); sfx.pickup(); toast('아이템을 획득했습니다', ITEMS[st.give].name, 'info'); }
+  if (st.give) { FL.qi[st.give] = true; newItems.add(st.give); sfx.pickup(); toast('챙겼다', ITEMS[st.give].name, 'info'); }
   FL.sq[q.id] = p.k + 1;
   const first = p.k === 0, last = p.k + 1 >= q.steps.length;
   if (st.doc) { addDoc({ id: st.doc, kind: 'note' }); sfx.paper(); }
@@ -6442,7 +6442,7 @@ function lootCard(icon, tag, name, text, scare) {
   const el = $('lootCard'); el.className = scare ? 'scare' : ''; el.innerHTML = `<div class="ic">${iconHTML(icon)}</div><div class="tag">${tag}</div><h4>${name}</h4>${text ? `<p>${text}</p>` : ''}`;
   void el.offsetWidth; el.classList.add('on'); clearTimeout(lootTimer); lootTimer = setTimeout(() => el.classList.remove('on'), scare ? 3200 : 2600);
 }
-function giveItem(k, n = 1, quiet) { inv[k] = (inv[k] || 0) + n; newItems.add(k); if (!quiet) toast('아이템을 획득했습니다', `${ITEMS[k].name}${n > 1 ? ` ×${n}` : ''}`, 'info'); }
+function giveItem(k, n = 1, quiet) { inv[k] = (inv[k] || 0) + n; newItems.add(k); if (!quiet) toast('챙겼다', `${ITEMS[k].name}${n > 1 ? ` ×${n}` : ''}`, 'info'); }
 function giveCol(id) {
   FL.col = FL.col || {}; if (FL.col[id]) return false; FL.col[id] = 1; newItems.add(id);
   const n = COLLECT.filter(c => FL.col[c.id]).length;
@@ -6642,12 +6642,12 @@ function camShoot() {
 // ── 사진 미션: 「사라진 앨범」 (사진부 의뢰 · 6단계 연계) ──
 // 제2장부터. 단계마다 힌트가 오고, 그 장소를 야간 카메라(X)로 겨누고 찍으면(클릭 · R) 다음 단계가 열린다. 단계마다 다른 대사 · 마지막에 수집품
 const PHOTOQ = [
-  { f: 0, x: -10.2, z: 17.2, r: 7, hint: '운동장 조회대 — 10년 전 아침 조회 사진과 같은 자리', where: '운동장 조회대', ok: '찰칵 — 10년 전 조회 사진과 겹쳐 보니, 조회대 옆 게시판만 새로 칠해져 있다' },
-  { f: 0, x: -10.4, z: -8.6, r: 5, hint: '교무실 금고 앞 — “선생님들이 숨긴 것”', where: '본관 1층 교무실', ok: '찰칵 — 확대하니 금고 문 아래 긁힌 자국. 최근에 누군가 억지로 연 흔적이다' },
-  { f: 10, x: -5.8, z: -6.6, r: 5, hint: '별관 1층 음악실 피아노 — 반주 연습하던 자리', where: '별관 1층 음악실', ok: '찰칵 — 피아노 보면대에 1998년 10월 반주 악보가 그대로 꽂혀 있다', col: 'c21' },
-  { f: 1, x: -.4, z: -15.2, r: 5, hint: '본관 ↔ 별관 2층 구름다리 — 증기 배관이 지나는 곳', where: '2층 연결 구름다리', ok: '찰칵 — 플래시에 비친 유리창 구석, 오래전 긁어 새긴 글씨: “나 여기 있었어”' },
-  { f: 6, x: -41.5, z: 46.4, r: 6, hint: '수영장 배수구 — 물이 빠지지 않는 곳', where: '수영장', ok: '찰칵 — 배수구 철망에 새 자물쇠가 채워져 있다. 사건 뒤에 누군가 바꿔 단 것이다' },
-  { f: 3, x: 14.5, z: 4.6, r: 7, hint: '옥상 발전기 옆 — 마지막 롤', where: '옥상', ok: '찰칵 — 노을 진 옥상, 세 아이가 웃고 있다. 그리고 그날 찍은 원본과 달리, 이 자리에 있던 네 번째 아이가 빠져 있다', col: 'c22' },
+  { f: 0, x: -10.2, z: 17.2, r: 7, hint: '운동장 조회대 — 10년 전 아침 조회 사진과 같은 자리', where: '운동장 조회대', ok: '찰칵— 10년 전 조회 사진과 겹쳐 보니, 조회대 옆 게시판만 새로 칠해져 있다' },
+  { f: 0, x: -10.4, z: -8.6, r: 5, hint: '교무실 금고 앞 — “선생님들이 숨긴 것”', where: '본관 1층 교무실', ok: '찰칵— 확대하니 금고 문 아래 긁힌 자국. 최근에 누군가 억지로 연 흔적이다' },
+  { f: 10, x: -5.8, z: -6.6, r: 5, hint: '별관 1층 음악실 피아노 — 반주 연습하던 자리', where: '별관 1층 음악실', ok: '찰칵— 피아노 보면대에 1998년 10월 반주 악보가 그대로 꽂혀 있다', col: 'c21' },
+  { f: 1, x: -.4, z: -15.2, r: 5, hint: '본관 ↔ 별관 2층 구름다리 — 증기 배관이 지나는 곳', where: '2층 연결 구름다리', ok: '찰칵— 플래시에 비친 유리창 구석, 오래전 긁어 새긴 글씨: “나 여기 있었어”' },
+  { f: 6, x: -41.5, z: 46.4, r: 6, hint: '수영장 배수구 — 물이 빠지지 않는 곳', where: '수영장', ok: '찰칵— 배수구 철망에 새 자물쇠가 채워져 있다. 사건 뒤에 누군가 바꿔 단 것이다' },
+  { f: 3, x: 14.5, z: 4.6, r: 7, hint: '옥상 발전기 옆 — 마지막 롤', where: '옥상', ok: '찰칵— 노을 진 옥상, 세 아이가 웃고 있다. 그리고 그날 찍은 원본과 달리, 이 자리에 있던 네 번째 아이가 빠져 있다', col: 'c22' },
 ];
 const PQ_MSG = ['사진부 선배가 남긴 메모: “앨범의 빈 칸을 채워 줘. 처음은 조회대.”', '두 번째 칸: 교무실 금고. 거기서 그날 밤 회의가 있었어.', '세 번째 칸은 음악실. 하늘이는 반주를 맡았었지.', '네 번째: 두 건물 사이 통로. 그날 밤 거기로 뛰어갔대.', '다섯 번째… 수영장. 미안, 이건 나도 못 찍었어.', '마지막 칸. 옥상. 우리가 처음 찍었던 곳.'];
 const pqStep = () => FL.pq || 0;
@@ -6879,7 +6879,7 @@ const lureTo = (f, pos, radius) => { const G = ghost; if (!G.active || G.floor !
 function useSink(p) { p.sinkObj.onInteract(PS, notify, (pos, radius) => lureTo(p.floor, pos, radius)); P.noiseT = 1.2; }
 function useFlush(p) {
   at(p.x, floors[p.floor].y0 + .5, p.z).flush(); P.noiseT = 2.5; shake = .15;
-  const lured = lureTo(p.floor, p, 22); caption(lured ? '쏴아 — 요란한 물소리에 발소리가 이쪽으로 방향을 튼다' : '쏴아 — 물 내려가는 소리가 화장실을 울린다');
+  const lured = lureTo(p.floor, p, 22); caption(lured ? '쏴아— 요란한 물소리에 발소리가 이쪽으로 방향을 튼다' : '쏴아— 물 내려가는 소리가 화장실을 울린다');
 }
 
 /* ───────── 7 ~ 9. 사용자 제공 패치 3종 연결 ─────────
@@ -7156,7 +7156,7 @@ function fzAfter(id) {
   if (id === 'science_acid_craft' && M.scienceAcidCrafted) { newItems.add('acid'); sfx.drip(); }
   if (id === 'rooftop_rusted_door' && M.rooftopDoorMelted) { sfx.spark(); for (let k = 0; k < 24; k++) fx.emit(16.5, ROOF_Y + 1.0, 4.7, (Math.random() - .5) * .4, Math.random() * .8, (Math.random() - .5) * .4, 1.6, [.5, .9, .4], .45, .35, -.2, .6, 1.2); }
   if (id === 'rooftop_generator' && M.rooftopGeneratorOn) { sfx.genChug(1.2); shake = .3; }
-  if (id === 'rooftop_antenna_signal' && M.rooftopSignalSent) { FL.sos = true; sfx.phone(); setTimeout(() => toast('📱 문자 전송됨 — 119', '“서린고 본관 옥상. 갇혀 있음. 살려 주세요.” · 진 엔딩 조건', 'opt'), 1600); }
+  if (id === 'rooftop_antenna_signal' && M.rooftopSignalSent) { FL.sos = true; sfx.phone(); setTimeout(() => toast('📱 문자 보냄 — 119', '“서린고 본관 옥상. 갇혀 있음. 살려 주세요.”', 'opt'), 1600); }
   if (id === 'cafeteria_frozen_key' && M.frozenKeyObtained) newItems.add('frozenkey');
   if (id === 'cafeteria_gas_stove' && M.frozenKeyMelted) FZ.flameT = 3.5;
   if (id === 'cafeteria_gas_stove' && !M.frozenKeyObtained) FZ.flameT = 1.5;
@@ -7397,7 +7397,7 @@ function passBang(dt) {   // 그것이 반대편에서 방화문을 쾅쾅
   const near = inPassage() || P.floor === 9; if (!near) return;
   const A = P.floor === 9 ? at(0, floors[9].y0 + 1.2, 9.4) : at(.8, FH + 1.2, PASS.doorZ); A.doorBang(0, 1.3); A.thump();
   if (inPassage()) { shake = .4; fx.dust(.8, 2.4, PASS.doorZ + .2, 8); }
-  if (!PASS.warned) { PASS.warned = true; caption('쾅! 쾅! — 방화문 너머에서 무언가가 문을 부수려 한다'); }
+  if (!PASS.warned) { PASS.warned = true; caption('쾅! 쾅!— 방화문 너머에서 무언가가 문을 부수려 한다'); }
 }
 
 /* ── 9. 3D 철제 캐비닛 사물함: 맵의 상자형 사물함(복도 · 교실 뒤 · 교무실 · 체육관 · 수영장 탈의실 · 급식실)을 같은 자리 · 같은 크기의 캐비닛 묶음으로 ── */
@@ -7800,7 +7800,7 @@ function poolTick(dt) {
   // 샤워기 물방울 (여자 샤워실 셋째 칸) — 샤워실 근처에서만
   const D = PL.drip; if (Math.hypot(P.x - D.x, P.z - D.z) < 9 && (PL.dripT -= dt) <= 0) { PL.dripT = .9 + Math.random() * 1.6; at(D.x, floors[6].y0 + D.y, D.z).drip(); fx.emit(D.x - .3, floors[6].y0 + 1.95, D.z + .28, 0, -.2, 0, .6, [.7, .85, .9], .4, .03, -9); }
   // 그것은 닫힌 철문을 밀어젖힌다
-  const G = ghost; if (G.active && G.floor === 6) PL.doors.forEach(q => { if (!q.d.isOpen && Math.hypot(G.x - (q.S.col.x1 + q.S.col.x2) / 2, G.z - (q.S.col.z1 + q.S.col.z2) / 2) < 1.3) { q.d.isOpen = true; q.target = q.S.o; q.jolt = .2; q.label(); FL.plDoors = PL.doors.map(r => r.d.isOpen); shake = .5; caption('쾅! — 무언가가 철문을 밀어젖혔다'); } });
+  const G = ghost; if (G.active && G.floor === 6) PL.doors.forEach(q => { if (!q.d.isOpen && Math.hypot(G.x - (q.S.col.x1 + q.S.col.x2) / 2, G.z - (q.S.col.z1 + q.S.col.z2) / 2) < 1.3) { q.d.isOpen = true; q.target = q.S.o; q.jolt = .2; q.label(); FL.plDoors = PL.doors.map(r => r.d.isOpen); shake = .5; caption('쾅— 무언가가 철문을 밀어젖혔다'); } });
 }
 
 /* ── 12. 교실 리모델링 · 의자에 앉기 (classroomRemodelPatch.js · 사용자 제공) ──
@@ -8464,7 +8464,7 @@ function callOut(id) {
     callTalk(c.name, lines, false, topic); return;
   }
   if (id === 'mina') {
-    if (FL.mina) { toast('민아 선배', '선배는 이미 구출되어 내 곁에 있다. 함께 정문으로 나가자.', 'info'); return; }
+    if (FL.mina) { toast('민아 선배', '선배는 이미 구했다. 같이 정문으로 나가자.', 'info'); return; }
     // 연락 두절: 걸면 '전원이 꺼져 있어' 안내 뒤 음성 사서함으로 (민아와 실시간 통화는 되지 않는다)
     CALL.log.push({ who: '민아 선배', t: clockText(), kind: '발신 실패', lines: [], summary: '전원이 꺼져 있음 — 음성 사서함으로 연결' });
     CALL.talking = { who: '민아 선배' }; CALL.talkSec = 0; callRender(); sfx.phone();

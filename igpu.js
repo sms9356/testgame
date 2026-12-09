@@ -34,6 +34,8 @@ export function createDynRes({ min = .6, max = 1, targetMs = 1000 / 30, apply } 
   return {
     get scale() { return scale; },
     get enabled() { return on; },
+    get targetMs() { return targetMs; },
+    setTarget(ms) { if (ms > 0) { targetMs = ms; acc = n = win = good = 0; } },
     setEnabled(v) { on = !!v; acc = n = win = good = 0; if (!on && scale !== max) { scale = max; apply && apply(scale); } },
     tick(dtSec) {
       if (!on || !(dtSec > 0) || dtSec > .5) return;   // 탭 전환 · 로딩 멈춤은 무시

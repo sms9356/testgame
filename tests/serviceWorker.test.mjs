@@ -4,7 +4,7 @@ const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('net.js cache version matches game.js version in index.html', () => {
   const html = read('index.html');
-  const net = html.match(/<script src="net\.js\?v=(\d+)"><\/script>/), game = html.match(/<script type="module" src="game\.js\?v=(\d+)">/);
+  const net = html.match(/<script src="net\.js\?v=(\d+)"><\/script>/), game = html.match(/<script (?:type="module" src|src="bootShim\.js\?v=\d+" data-game)="game\.js\?v=(\d+)"/);
   assert.ok(net, 'net.js must be loaded with ?v=');
   assert.ok(game);
   assert.equal(net[1], game[1], 'bump net.js?v= together with game.js?v= so the service worker cache rolls over');

@@ -9843,6 +9843,7 @@ bootMark('rebuild 이후 설치 끝'); installPerf({ THREE, renderer, scene, cam
 const _t3 = performance.now(); bootMark('로딩 화면 닫음');
 window.__loadTimes = { textures: Math.round(_t1 - _t0), build: Math.round(_t2 - _t1), warmup: Math.round(_t3 - _t2) };
 $('loading').classList.remove('show');
+window.__gameReady = true; bootMark('게임 준비 (메뉴 입력 받음)'); dispatchEvent(new Event('game-ready'));   // bootShim.js: 준비 전에 누른 메뉴 버튼을 다시 누른다
 setTimeout(() => {
   textureBudget.prepare(scene).catch(() => {});
   // warmUp & prewarmFloors 비활성화: 초반 정문·경비실 앞에서 전 층 셰이더 동시 컴파일로 발생하던 렉 원천 제거

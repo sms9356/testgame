@@ -9,24 +9,24 @@
     ['60% 45%', 1.35, 1.0, '', ''],
   ];
   const D = 3800, css = `
-#cine{position:fixed;inset:0;z-index:99990;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity 1.4s ease}
-#cine.out{opacity:0;pointer-events:none}
-#cine .sh{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
-#cine .sh.on{opacity:1}
-#cine .sh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.08) brightness(.9);will-change:transform}
-#cine .bar{position:absolute;left:0;right:0;height:12vh;background:#000;z-index:3;transition:height 1.8s cubic-bezier(.6,0,.2,1)}
-#cine .bar.t{top:0}#cine .bar.b{bottom:0}#cine.open .bar{height:0}
-#cine .vig{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%)}
-#cine .grain{position:absolute;inset:-50%;z-index:2;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:cg .4s steps(3) infinite}
+#introCine{position:fixed;inset:0;z-index:99990;background:#000;overflow:hidden;cursor:pointer;opacity:1;transition:opacity 1.4s ease}
+#introCine.out{opacity:0;pointer-events:none}
+#introCine .sh{position:absolute;inset:0;opacity:0;transition:opacity 1.6s ease}
+#introCine .sh.on{opacity:1}
+#introCine .sh img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85) contrast(1.08) brightness(.9);will-change:transform}
+#introCine .bar{position:absolute;left:0;right:0;height:12vh;background:#000;z-index:3;transition:height 1.8s cubic-bezier(.6,0,.2,1)}
+#introCine .bar.t{top:0}#introCine .bar.b{bottom:0}#introCine.open .bar{height:0}
+#introCine .vig{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.75) 100%)}
+#introCine .grain{position:absolute;inset:-50%;z-index:2;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:cg .4s steps(3) infinite}
 @keyframes cg{0%{transform:translate(0,0)}33%{transform:translate(-3%,2%)}66%{transform:translate(2%,-3%)}}
-#cine .cap{position:absolute;left:0;right:0;bottom:17vh;z-index:4;text-align:center;font-family:'Noto Serif KR',serif;color:#efe6cf;font-size:clamp(20px,2.6vw,38px);letter-spacing:.12em;text-shadow:0 2px 18px #000;opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease}
-#cine .cap.on{opacity:1;transform:none}#cine .cap small{display:block;margin-top:10px;font-size:.5em;letter-spacing:.5em;color:#c9a560}
-#cine .ttl{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;color:#efe6cf;opacity:0;transition:opacity 2s ease;text-shadow:0 4px 30px #000}
-#cine .ttl.on{opacity:1}#cine .ttl b{font-size:clamp(56px,9vw,140px);letter-spacing:.18em}#cine .ttl i{font-style:normal;font-size:clamp(18px,2.2vw,32px);letter-spacing:.6em;color:#c9a560;margin-top:8px}
-#cine .skip{position:absolute;right:24px;bottom:20px;z-index:5;font:12px 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.45);letter-spacing:.1em}
-@media (prefers-reduced-motion:reduce){#cine .sh img{transition:none!important}}`;
+#introCine .cap{position:absolute;left:0;right:0;bottom:17vh;z-index:4;text-align:center;font-family:'Noto Serif KR',serif;color:#efe6cf;font-size:clamp(20px,2.6vw,38px);letter-spacing:.12em;text-shadow:0 2px 18px #000;opacity:0;transform:translateY(8px);transition:opacity 1.2s ease,transform 1.2s ease}
+#introCine .cap.on{opacity:1;transform:none}#introCine .cap small{display:block;margin-top:10px;font-size:.5em;letter-spacing:.5em;color:#c9a560}
+#introCine .ttl{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;color:#efe6cf;opacity:0;transition:opacity 2s ease;text-shadow:0 4px 30px #000}
+#introCine .ttl.on{opacity:1}#introCine .ttl b{font-size:clamp(56px,9vw,140px);letter-spacing:.18em}#introCine .ttl i{font-style:normal;font-size:clamp(18px,2.2vw,32px);letter-spacing:.6em;color:#c9a560;margin-top:8px}
+#introCine .skip{position:absolute;right:24px;bottom:20px;z-index:5;font:12px 'Noto Sans KR',sans-serif;color:rgba(255,255,255,.45);letter-spacing:.1em}
+@media (prefers-reduced-motion:reduce){#introCine .sh img{transition:none!important}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  const el = document.createElement('div'); el.id = 'cine';
+  const el = document.createElement('div'); el.id = 'introCine';
   el.innerHTML = SHOTS.map(() => `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
     '<div class="vig"></div><div class="grain"></div><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="ttl"><b>서린고</b><i>잊혀진 시간</i></div><div class="skip">클릭 또는 아무 키 — 건너뛰기</div>';
   const mount = () => document.body.appendChild(el);

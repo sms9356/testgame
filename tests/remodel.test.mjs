@@ -22,3 +22,16 @@ test('경량화한 골판지 상자는 전개도 전체(검은 바탕)가 아니
   const f = sd.slice(sd.indexOf('export function slimHeavyProps'));
   assert.match(f, /uv\.setXY\(k, \.7 \+ uv\.getX\(k\) \* \.2, \.3 \+ uv\.getY\(k\) \* \.2\)/);
 });
+
+test('사진부 암실 창에는 암막 커튼이 있고, 밴드부실 기타 거치대에는 기타가 걸려 있다', () => {
+  const c = mb.slice(mb.indexOf("else if (type === 'club') {   // 사진부 암실 · 동아리실"));
+  assert.match(c.slice(0, 1500), /암막 커튼/);
+  const b = mb.slice(mb.indexOf("else if (type === 'band') {"));
+  assert.match(b.slice(0, 3000), /기타 거치대 \+ 기타/);
+  assert.doesNotMatch(b.slice(0, 3000), /box\('dkwood', x1 \+ \.7 \+ k \* \.5, x1 \+ \.78 \+ k \* \.5, y0, y0 \+ 1\.0/);
+});
+
+test('?q= 로 품질을 강제할 수 있다 (테스트용)', async () => {
+  const g = await readFile(new URL('../game.js', import.meta.url), 'utf8');
+  assert.match(g, /const Q_FORCE = \(location\.search\.match\(\/\[\?&\]q=\(ultra\|high\|mid\|low\)\\b\/\)/);
+});

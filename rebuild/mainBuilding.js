@@ -4,10 +4,10 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=488';
-import * as PT from './periodTex.js?v=488';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=488';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=488';
+import { makeFlag } from '../tex.js?v=489';
+import * as PT from './periodTex.js?v=489';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=489';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=489';
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 1998 사건 증거물과 구분)
@@ -1243,7 +1243,8 @@ export function buildMainBuilding(opt = {}) {
         { const hx = x1 + .38, hz = z2 - .4; cyl('alu', hx, y0, hz, .18, .02, .18, 10); cyl('alu', hx, y0, hz, .015, 1.75, .015, 8); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, g = new THREE.CylinderGeometry(.008, .008, .16, 6); g.rotateZ(Math.PI / 2 - .5); g.rotateY(a); g.translate(hx + Math.cos(a) * .07, y0 + 1.68, hz - Math.sin(a) * .07); G('alu', g); }
           if (!LITE) { clBox(.42, .7, .14, 0x2a2a30, hx + .02, y0 + .95, hz + .02, .4); clBox(.36, .5, .1, 0x6a5a48, hx - .03, y0 + 1.1, hz - .04, -.6); } col.push({ x1: hx - .2, x2: hx + .2, z1: hz - .2, z2: hz + .2, y1: y0, y2: y0 + 1.8 }); } }
       else if (type === 'club') {   // 사진부 암실 · 동아리실: 붉은 안전등 · 현상 트레이 · 빨랫줄에 걸린 인화지 · 확대기
-        box('conc', x1, x2, y0 + .02, y0 + .03, z1, z2); table(xm, z2 - 1, 3.6, .8, .9); for (let k = 0; k < 3; k++) box(['red', 'white', 'steelG'][k], xm - 1.5 + k * 1.1, xm - .7 + k * 1.1, y0 + .9, y0 + .96, z2 - 1.3, z2 - .7);
+        box('conc', x1, x2, y0 + .02, y0 + .03, z1, z2); table(xm, z2 - 1, 3.6, .8, .9);
+        box('rubber', x1 + .05, x2 - .05, y0 + .92, y0 + 3.1, z2 - .06, z2 - .045); for (let x = x1 + .3; x < x2 - .2; x += .55) box('rubber', x, x + .06, y0 + .92, y0 + 3.1, z2 - .075, z2 - .06);   // 창 전체 암막 커튼 (주름) — 암실인데 창이 훤히 열려 있었다 for (let k = 0; k < 3; k++) box(['red', 'white', 'steelG'][k], xm - 1.5 + k * 1.1, xm - .7 + k * 1.1, y0 + .9, y0 + .96, z2 - 1.3, z2 - .7);
         box('steelG', x1 + .6, x1 + 1.4, y0, y0 + .9, zm - .4, zm + .4, { solid: true }); box('steelG', x1 + .95, x1 + 1.05, y0 + .9, y0 + 1.9, zm - .05, zm + .05); box('rubber', x1 + .75, x1 + 1.25, y0 + 1.6, y0 + 1.8, zm - .2, zm + .2);
         box('alu', x1 + .5, x2 - .5, y0 + 2.2, y0 + 2.21, zm - .005, zm + .005); for (let x = x1 + 1; x < x2 - 1; x += .45) box('white', x, x + .3, y0 + 1.85, y0 + 2.2, zm - .003, zm + .003);
         const rl = new THREE.PointLight(0xff2010, 2.5, 6); rl.position.set(xm, y0 + 2.6, zm); root.add(rl); cyl('red', xm, y0 + 2.6, zm, .08, .1, .08, 12); search('현상 안 된 필름 통', xm + 1, z2 - 1); }
@@ -1289,7 +1290,10 @@ export function buildMainBuilding(opt = {}) {
       else if (type === 'band') {   // 밴드부실: 드럼 세트 · 앰프 · 기타 거치대 · 방음 스펀지 벽
         box('cork', x1 + .3, x2 - .3, y0 + .02, y0 + .03, Z0 + .5, z2 - .3); for (let z = Z0; z < z2 - .4; z += .6) box('rubber', x2 - .08, x2 - .03, y0 + .3, y0 + 2.6, z, z + .5);
         const dx = xm + 1, dz = z2 - 1.6; cyl('white', dx, y0, dz, .3, .45, .3, 20); [[-.5, -.3, .35], [.5, -.3, .5], [-.3, .4, .45]].forEach(([a, b, h]) => { cyl('white', dx + a, y0 + h, dz + b, .18, .2, .18, 16); cyl('alu', dx + a, y0, dz + b, .015, h); }); cyl('brass', dx + .7, y0 + 1.0, dz + .3, .22, .01, .22, 18); cyl('alu', dx + .7, y0, dz + .3, .012, 1.0);
-        box('rubber', x1 + .6, x1 + 1.2, y0, y0 + .6, z2 - 1.2, z2 - .7, { solid: true }); box('rubber', x1 + 1.5, x1 + 2.1, y0, y0 + .6, z2 - 1.2, z2 - .7, { solid: true }); for (let k = 0; k < 3; k++) { box('dkwood', x1 + .7 + k * .5, x1 + .78 + k * .5, y0, y0 + 1.0, Z0 + .3, Z0 + .6); }
+        box('rubber', x1 + .6, x1 + 1.2, y0, y0 + .6, z2 - 1.2, z2 - .7, { solid: true }); box('rubber', x1 + 1.5, x1 + 2.1, y0, y0 + .6, z2 - 1.2, z2 - .7, { solid: true }); for (let k = 0; k < 3; k++) { const gx = x1 + .74 + k * .5, gz = Z0 + .45;   // 기타 거치대 + 기타 (예전: 1m 짜리 각목 3개만 서 있어 쌓은 판자처럼 보였다)
+          box('rubber', gx - .14, gx + .14, y0, y0 + .03, gz - .16, gz + .16); box('rubber', gx - .012, gx + .012, y0, y0 + .62, gz + .1, gz + .13);
+          box(['dkwood', 'red', 'rubber'][k], gx - .17, gx + .17, y0 + .08, y0 + .52, gz - .04, gz + .04); box(['dkwood', 'red', 'rubber'][k], gx - .13, gx + .13, y0 + .52, y0 + .64, gz - .04, gz + .04);
+          box('dkwood', gx - .025, gx + .025, y0 + .64, y0 + 1.18, gz - .02, gz + .02); box('rubber', gx - .04, gx + .04, y0 + 1.18, y0 + 1.32, gz - .025, gz + .025); }
         box('rubber', x1 + .62, x1 + 1.18, y0 + .1, y0 + .5, z2 - .71, z2 - .7); box('rubber', x1 + 1.52, x1 + 2.08, y0 + .1, y0 + .5, z2 - .71, z2 - .7);   // 앰프 그릴
         [[xm - 1.2, z2 - 2.6], [xm - .2, z2 - 2.8], [xm + 2.2, z2 - 2.4]].forEach(([mx, mz]) => { cyl('rubber', mx, y0, mz, .14, .02, .14, 10); cyl('alu', mx, y0, mz, .01, 1.5); box('rubber', mx - .02, mx + .02, y0 + 1.48, y0 + 1.58, mz - .02, mz + .1); box('rubber', mx - .005, mx + .005, y0 + .005, y0 + .012, mz, x2 - mx > 3 ? mz + 1.2 : mz + .6); });   // 마이크 스탠드 · 바닥 케이블
         [x1 + 2.8, x1 + 3.6].forEach(sx => { cyl('rubber', sx, y0, Z0 + 1.2, .012, 1.05); const g = new THREE.BoxGeometry(.5, .32, .01); g.rotateX(-.35); g.translate(sx, y0 + 1.18, Z0 + 1.2); G('rubber', g); });   // 보면대

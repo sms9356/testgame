@@ -2,10 +2,10 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=488';
-import { placeModels } from './rebuild/models.js?v=488';
-import { installArtFrames } from './rebuild/artFrames.js?v=488';
-import { carve, subdivide } from './rebuild/transplant.js?v=488';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=489';
+import { placeModels } from './rebuild/models.js?v=489';
+import { installArtFrames } from './rebuild/artFrames.js?v=489';
+import { carve, subdivide } from './rebuild/transplant.js?v=489';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=487';
 import { turfMaterial } from './campusVisuals.js?v=487';

@@ -645,13 +645,13 @@ const KEY_HINT = [
 ];
 function objective() { const o = objective0(); return o && o.loc && typeof liveLoc === 'function' ? { ...o, loc: liveLoc(o.loc) } : o; }
 function objective0() {
-  if (FL.gatePower) return { ch: 6, main: FL.mina ? '학교의 모든 비밀을 밝혔다 — 민아와 함께 정문 밖 세상으로 나가 폭로하자' : '잠금이 풀린 정문으로 나가, 오늘 밤 모은 기록을 세상에 알리자', loc: LOC.gate, subs: [['서린고 은폐 사건 진상 규명 완료', true], ['정문 밖으로 나가 세상에 진실 폭로하기', false]] };
+  if (FL.gatePower) return { ch: 6, main: FL.mina ? '모든 걸 밝혀냈다 — 민아 선배와 정문 밖으로 나가 세상에 알리자' : '잠금이 풀린 정문으로 나가, 오늘 밤 모은 기록을 세상에 알리자', loc: LOC.gate, subs: [['서린고 은폐 사건의 진상 밝히기', true], ['정문 밖으로 나가 진실 알리기', false]] };
   const n3 = docs.some(d => d.id === 'n3');
-  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '1998년 그날 밤의 비밀을 조사하러 들어간 민아 선배의 캠코더를 찾아라' : '밤의 학교 안으로 들어가 10년 전 은폐된 사건의 첫 단서를 찾아라', loc: inCampusNow ? LOC.cam : LOC.entrance,
-    subs: [['본관 진입 및 단서 수색', introDone], ['1-1 교실에서 민아의 캠코더 영상 확인하기', FL.cam]] }; }
+  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '1998년 그날 밤을 조사하러 들어간 민아 선배 — 선배의 캠코더부터 찾자' : '밤의 학교 안으로 들어가 10년 전 은폐된 사건의 첫 단서를 찾아라', loc: inCampusNow ? LOC.cam : LOC.entrance,
+    subs: [['본관에 들어가 단서 찾기', introDone], ['1-1 교실에서 민아의 캠코더 영상 확인하기', FL.cam]] }; }
   if (!got[0]) { const n3it = !n3 && typeof world !== 'undefined' && world.items.find(i => i.kind === 'note' && i.id === 'n3' && !i.taken);   // 번호를 모르면 먼저 회의록으로 안내 (금고 앞에서 막히지 않게)
-    return { ch: 2, main: '교무회의록과 경비실·교장실 기록으로 참사 당일(1012) 금고를 열어 제1비밀 증거를 확보하라', loc: n3it ? { f: n3it.floor, x: n3it.pos.x, z: n3it.pos.z, ...(n3it.rbY != null ? { rbY: n3it.rbY } : {}), where: '본관 1층 교무실 — 교무회의록 (금고 번호의 단서)' } : LOC.office,
-    subs: [['민아의 캠코더 녹화 확인', FL.cam], ['교무회의록 · 심야 은폐 기록 읽기', n3], ['교무실 금고(1012) 열기 — 제1비밀 증거 확보', got[0]]] }; }
+    return { ch: 2, main: '교무회의록과 경비실·교장실 기록을 단서로, 참사 당일(1012)로 교무실 금고를 열자', loc: n3it ? { f: n3it.floor, x: n3it.pos.x, z: n3it.pos.z, ...(n3it.rbY != null ? { rbY: n3it.rbY } : {}), where: '본관 1층 교무실 — 교무회의록 (금고 번호의 단서)' } : LOC.office,
+    subs: [['민아의 캠코더 녹화 확인', FL.cam], ['교무회의록 · 심야 은폐 기록 읽기', n3], ['교무실 금고(1012) 열고 첫 번째 증거 챙기기', got[0]]] }; }
   if (P.keys < TOTAL) {
     const left = KEY_ROOMS.map((r, i) => ({ ...r, i })).filter(r => !got[r.i]);
     const k = left.find(r => r.f === P.floor) || left[0];
@@ -661,28 +661,28 @@ function objective0() {
       subs.push(['  ↳ 대걸레 자루 — 지하 B1 청소도구실', FL.mop], ['  ↳ 철사 뭉치 — 별관 1층 가정실', FL.wire], ['  ↳ 소지품(Tab)에서 둘을 조합 → 갈고리 장대', false]);
       if (k.i === 4 || left.length === 1) {
         const tl = n => { const it = world.items.find(i => i.kind === n); return it && { f: it.floor, x: it.pos.x, z: it.pos.z, ...(it.rbY != null ? { rbY: it.rbY } : {}) }; };
-        if (!FL.mop) return { ch: 3, main: `수영장 배수구의 5번째 비밀 증거를 건져낼 갈고리 재료를 찾아라 (${P.keys}/${TOTAL})`, loc: { ...tl('mop'), where: '지하 B1 · 청소도구실 — 대걸레 자루' }, subs };
-        if (!FL.wire) return { ch: 3, main: `수영장 배수구의 5번째 비밀 증거를 건져낼 갈고리 재료를 찾아라 (${P.keys}/${TOTAL})`, loc: { ...tl('wire'), where: '별관 1층 · 가정실 — 철사 뭉치' }, subs };
-        return { ch: 3, main: '소지품(Tab) › 핵심 증거 탭에서 대걸레 자루와 철사를 조합하라', loc: null, subs };
+        if (!FL.mop) return { ch: 3, main: `수영장 배수구에 빠진 다섯 번째 증거 — 건져 올릴 갈고리 재료를 찾자 (${P.keys}/${TOTAL})`, loc: { ...tl('mop'), where: '지하 B1 · 청소도구실 — 대걸레 자루' }, subs };
+        if (!FL.wire) return { ch: 3, main: `수영장 배수구에 빠진 다섯 번째 증거 — 건져 올릴 갈고리 재료를 찾자 (${P.keys}/${TOTAL})`, loc: { ...tl('wire'), where: '별관 1층 · 가정실 — 철사 뭉치' }, subs };
+        return { ch: 3, main: '소지품(Tab) › 핵심 증거 탭에서 대걸레 자루와 철사를 합쳐 갈고리 장대를 만들자', loc: null, subs };
       }
     }
-    if (k.i === 4 && FL.hook && !FL.poolDrained && !FL.poolValveKey) return { ch: 3, main: '수질관리실 배수 밸브에 핸들이 없다 — 수영장 탈의실 사물함에서 밸브 핸들을 찾아라', loc: { f: 6, x: -46.1, z: 25.4, where: '수영장 · 탈의실 사물함' }, subs };
-    if (k.i === 4 && FL.hook && !FL.poolDrained) return { ch: 3, main: '수영장 수조에 물이 가득하다 — 수질관리실 제어반에서 배수 밸브를 동조해 물을 빼라', loc: { f: 6, x: -51.6, z: 33.3, where: '수영장 서쪽 · 수질관리실 제어반' }, subs };
-    return { ch: 3, main: `다섯 교직원이 숨긴 학교의 5대 은폐 비밀 증거를 찾아내라 (${P.keys}/${TOTAL})`, loc: { ...keyLoc(k), where: `${KEY_WHERE[k.i]} — ${kh(k.i)}` }, subs };
+    if (k.i === 4 && FL.hook && !FL.poolDrained && !FL.poolValveKey) return { ch: 3, main: '수질관리실 배수 밸브에 핸들이 없다 — 수영장 탈의실 사물함에서 핸들을 찾자', loc: { f: 6, x: -46.1, z: 25.4, where: '수영장 · 탈의실 사물함' }, subs };
+    if (k.i === 4 && FL.hook && !FL.poolDrained) return { ch: 3, main: '수영장에 물이 가득하다 — 수질관리실 제어반에서 배수 밸브를 맞춰 물을 빼자', loc: { f: 6, x: -51.6, z: 33.3, where: '수영장 서쪽 · 수질관리실 제어반' }, subs };
+    return { ch: 3, main: `다섯 교직원이 각자 숨긴 증거를 찾자 (${P.keys}/${TOTAL})`, loc: { ...keyLoc(k), where: `${KEY_WHERE[k.i]} — ${kh(k.i)}` }, subs };
   }
   if (!FL.gatekey && !FL.keyhead) {
     const s = (FL.sq && FL.sq.head) || 0, st = HEADQUEST.steps[Math.min(s, HEADQUEST.steps.length - 1)], hp = world.props.find(q => q.uid === `sq:head:${s}`);
-    return { ch: 4, main: s === 0 ? '5대 비밀 증거를 결속할 교장 직인 코어가 없다 — 교장실 비밀 수첩을 조사하라' : '교장 수첩의 메모를 따라 별관 머릿돌 · 분전반과 본관 컴퓨터실 보안 PC를 조사해 직인 코어의 행방을 밝혀라', loc: hp ? { f: hp.floor, x: hp.x, z: hp.z, ...(hp.rbY != null ? { rbY: hp.rbY } : {}), where: st.where } : null,
+    return { ch: 4, main: s === 0 ? '증거를 하나로 묶으려면 교장 직인 코어가 필요하다 — 교장실 비밀 수첩부터 보자' : '교장 수첩의 메모를 따라 별관 머릿돌 · 분전반, 본관 컴퓨터실 보안 PC를 살펴 직인 코어를 찾자', loc: hp ? { f: hp.floor, x: hp.x, z: hp.z, ...(hp.rbY != null ? { rbY: hp.rbY } : {}), where: st.where } : null,
       subs: HEADQUEST.steps.map((x, i) => [x.goal, s > i]) };
   }
-  if (!FL.gatekey) return { ch: 5, main: '소지품(Tab)에서 5대 비밀 증거 조각과 교장 직인 코어를 조합해 『서린고 진상 규명 기록부』를 완성하라', loc: null, subs: [[`학교 5대 비밀 증거 (${TOTAL}/${TOTAL})`, true], ['교장 직인 마스터 코어', true], ['서린고 진상 규명 마스터 기록부 완성하기', false]] };
+  if (!FL.gatekey) return { ch: 5, main: '소지품(Tab)에서 증거 조각 다섯 개와 교장 직인 코어를 합쳐 『서린고 진상 규명 기록부』를 완성하자', loc: null, subs: [[`증거 조각 (${TOTAL}/${TOTAL})`, true], ['교장 직인 마스터 코어', true], ['진상 규명 기록부 완성하기', false]] };
   if (!FL.mina || !FL.calm) {
-    const i=optSteps().indexOf(false), steps=['지하 펌프실에서 윤하늘의 명찰로 진실 확인','지하 전기실 예비 퓨즈와 차단기로 본관 전력 복구','방송실 장비실에서 민아 선배 구출','민아 선배는 조정실, 나는 녹음실 — 1998년 하교 방송 및 은폐 진실 송출'];
+    const i=optSteps().indexOf(false), steps=['지하 펌프실에서 윤하늘의 명찰로 진실 확인','지하 전기실 예비 퓨즈와 차단기로 본관 전력 복구','방송실 장비실에서 민아 선배 구출','민아 선배는 조정실, 나는 녹음실 — 그날의 하교 방송과 진실 내보내기'];
     const fuse=world.items.find(it=>it.kind==='fuse');
     const loc=i===1&&!FL.fuse&&fuse?{f:fuse.floor,x:fuse.pos.x,z:fuse.pos.z,where:'예비 퓨즈 — 지하 창고'}:optLoc();
-    return {ch:6,main:'4층 방송실에서 학교가 숨긴 1998년 10월 12일의 진실을 폭로 방송으로 송출하고 민아 선배를 구출하라',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),[compText('정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다', compOn()),true]]};
+    return {ch:6,main:'민아 선배를 구하고, 4층 방송실에서 1998년 10월 12일의 진실을 방송으로 내보내자',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),[compText('정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다', compOn()),true]]};
   }
-  return {ch:6,main:'학교의 모든 비밀을 규명했다 — 민아 선배와 함께 정문 밖으로 나가 세상에 진실을 폭로하라',loc:LOC.gate,subs:[['진상 규명 기록부 완성 및 민아 구출',true],['정문을 열고 세상에 학교의 비밀 폭로하기',false]]};
+  return {ch:6,main:'모든 걸 밝혀냈다 — 민아 선배와 정문 밖으로 나가 세상에 알리자',loc:LOC.gate,subs:[['진상 규명 기록부 완성 · 민아 선배 구출',true],['정문을 열고 나가 진실 알리기',false]]};
 }
 function missionGroups() { return buildMissionGroups({flags:FL,documents:docs,quests:SIDEQUESTS,objective:objective(),got}); }
 function optSteps() { return [!!FL.tag, !!power, !!FL.mina, !!FL.calm]; }   // 옛 세이브에 빠진 값(undefined)도 '아직'으로 — indexOf(false) 가 건너뛰어 목표가 엉뚱한 단계를 가리키지 않게   // 민아를 먼저 구출 → 민아가 조정실에서 송출, 주인공은 녹음실에서 대본 낭독
@@ -694,7 +694,7 @@ function optLoc() { const s = optSteps(), i = s.indexOf(false); if (i < 0) retur
   return [LOC.tag, LOC.breaker, LOC.mina, LOC.console][i]; }
 function unlockOptional() {
   if (FL.opt) return; FL.opt = true;
-  setTimeout(() => toast('수색 단서가 연결되었습니다', '그날 밤의 방송을 복원하면, 민아 선배가 왜 혼자 이 학교에 왔는지 알 수 있을 것이다', 'opt'), 1200); refreshHud();
+  setTimeout(() => toast('단서가 이어졌다', '그날 밤의 방송을 복원하면, 민아 선배가 왜 혼자 이 학교에 왔는지 알 수 있을 것이다', 'opt'), 1200); refreshHud();
 }
 function showChapter(n) {
   const c = CHAPTERS[n - 1]; if (!c) return;

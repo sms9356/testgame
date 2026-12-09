@@ -4,10 +4,10 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=487';
-import * as PT from './periodTex.js?v=487';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=487';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=487';
+import { makeFlag } from '../tex.js?v=488';
+import * as PT from './periodTex.js?v=488';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=488';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=488';
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 1998 사건 증거물과 구분)
@@ -1107,10 +1107,10 @@ export function buildMainBuilding(opt = {}) {
       for (let k = 0; k < 3; k++) box('alu', x - w / 2 + .17, x - w / 2 + .31, y_ + (k + .5) * (h - .04) / 3 - .01, y_ + (k + .5) * (h - .04) / 3 + .01, Math.min(fz, fz + sz * .025), Math.max(fz, fz + sz * .025)); }   // 서랍 손잡이
     col.push({ x1: x - w / 2, x2: x + w / 2, z1: z - d / 2, z2: z + d / 2, y1: y_, y2: y_ + h }); }
   // 책장 한 칸마다 책 줄 (높이 · 두께 · 색이 제각각, 가끔 비스듬히 쓰러진 책 · 빈칸)
-  function books(xf, zc, y, side) {
+  function books(xf, zc, y, side) {   // xf: 책 등(앞면) x · side: 책이 앞면에서 안쪽으로 들어가는 방향의 반대(-1 이면 +x 쪽으로 들어감). 예전엔 side -1 이면 상자 x 순서가 뒤집혀(폭<0) 책이 하나도 안 생겼다
     for (const ly of [.12, .52, .92, 1.32, 1.72]) { let z = zc - .64; while (z < zc + .62) { const t = .025 + br() * .04, h = .2 + br() * .12, dpt = .17 + br() * .05;
       if (br() < .08) { z += .12; continue; }   // 빠진 책 자리
-      const key = 'book' + ((br() * 4) | 0); box(key, xf - side * dpt, xf, y + ly, y + ly + h, Math.min(z, z + t), z + t); z += t + .003; } }
+      const key = 'book' + ((br() * 4) | 0); box(key, Math.min(xf, xf - side * dpt), Math.max(xf, xf - side * dpt), y + ly, y + ly + h, z, z + t); z += t + .003; } }
   }
   function chairAt(x, z) { officeChair(x, z, y_, 1); }
   function chairAtOld(x, z) { box('rubber', x - .22, x + .22, y_ + .42, y_ + .5, z - .22, z + .22); box('rubber', x - .22, x + .22, y_ + .5, y_ + .95, z + .18, z + .24); box('deskLeg', x - .02, x + .02, y_ + .05, y_ + .42, z - .02, z + .02); }
@@ -1508,7 +1508,7 @@ export function buildMainBuilding(opt = {}) {
     } else if (type === 'career') {   // 진로상담실: 상담 원탁 · 진학 자료 책장 2 · 대학 안내 게시판 · 상담 책상
       box('lockerM', xm - .6, xm + .6, y0 + .7, y0 + .74, zm - .6, zm + .6); col.push({ x1: xm - .6, x2: xm + .6, z1: zm - .6, z2: zm + .6, y1: y0, y2: y0 + .74 });
       [[-1, 0], [1, 0], [0, 1]].forEach(([a, b]) => chairAt(xm + a * .95, zm + b * .95));
-      [zm - 1.8, zm + 1.8].forEach(z => { mdl('wooden_bookshelf_worn', x2 - .32, y0, z, -Math.PI / 2); books(x2 - .47, z, y0, -1); col.push({ x1: x2 - .62, x2: x2 - .02, z1: z - .72, z2: z + .72, y1: y0, y2: y0 + 2.1 }); });
+      [zm - 1.8, zm + 1.8].forEach(z => { mdl('wooden_bookshelf_worn', x2 - .32, y0, z, -Math.PI / 2); books(x2 - .58, z, y0, -1); col.push({ x1: x2 - .62, x2: x2 - .02, z1: z - .72, z2: z + .72, y1: y0, y2: y0 + 2.1 }); });
       desk(x1 + 1.6, z2 - 1.3, 1.4, .7); chairAt(x1 + 1.6, z2 - .7); corkBoardZ(x1 + .02, 1, z1 + 1.2, z2 - 2.2, y0 + 1.2, y0 + 2.2);
       mdl('potted_plant_04', x1 + .5, y0, z1 + .6, 0, { s: 2.2 });
       props.push({ kind: 'search', label: '진학 자료 책장 살펴보기', x: x2 - .9, y: y0 + 1.2, z: zm, floor: f });
@@ -1519,7 +1519,7 @@ export function buildMainBuilding(opt = {}) {
     } else if (type === 'counsel') {   // 상담실: 원탁 · 의자 4 · 책장 · 칸막이
       box('lockerM', xm - .6, xm + .6, y0 + .7, y0 + .74, zm - .6, zm + .6); col.push({ x1: xm - .6, x2: xm + .6, z1: zm - .6, z2: zm + .6, y1: y0, y2: y0 + .74 });
       [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b]) => chairAt(xm + a * .95, zm + b * .95));
-      mdl('wooden_bookshelf_worn', x2 - .32, y0, zm, -Math.PI / 2); col.push({ x1: x2 - .62, x2: x2 - .02, z1: zm - .72, z2: zm + .72, y1: y0, y2: y0 + 2.1 });
+      mdl('wooden_bookshelf_worn', x2 - .32, y0, zm, -Math.PI / 2); books(x2 - .58, zm, y0, -1); col.push({ x1: x2 - .62, x2: x2 - .02, z1: zm - .72, z2: zm + .72, y1: y0, y2: y0 + 2.1 });
       mdl('potted_plant_04', x1 + .5, y0, z2 - .5, 0, { s: 2.4 });
     } else if (type === 'bcast') {   // 18m 방송실 (두 칸): 서쪽 주조정실(MCR) | 방음 유리 칸막이 · 방음문 | 동쪽 TV · 라디오 스튜디오 — 2008년 고교 방송실 실사 배치
       {

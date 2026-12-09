@@ -1,7 +1,7 @@
 // 텍스처 없는 단색 가구 · 장식 · 시설 재질에 가벼운 표면 디테일을 입힌다 (깨진 블록처럼 보이던 민무늬 면 보완)
 // 256px 캔버스 텍스처 5종을 한 번만 만들어 모든 재질이 공유한다 — 색은 재질 color 가 곱해지므로 텍스처는 밝은 회색 계열
 import * as THREE from './vendor/three.module.js';
-import { makePMREM } from './engine.js?v=487';
+import { makePMREM } from './engine.js?v=488';
 
 const TEX = {};
 const rnd = (() => { let s = 9; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
@@ -103,6 +103,8 @@ export function slimHeavyProps(root, names = /cardboard_box/i, maxTris = 3000) {
     const g = o.geometry, tris = (g.index ? g.index.count : g.attributes.position.count) / 3; if (tris <= maxTris) return;
     g.computeBoundingBox(); const bb = g.boundingBox, s = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const box = new THREE.BoxGeometry(Math.max(s.x, .001), Math.max(s.y, .001), Math.max(s.z, .001)); box.translate(c.x, c.y, c.z);
+    // 원래 텍스처는 상자 전개도(검은 바탕 위 십자 모양)라 상자 면마다 0~1 UV 를 쓰면 검은 면에 십자가 찍혔다 → 모든 면을 전개도의 골판지 판 한 조각(오른쪽 날개 · glTF 텍스처는 flipY=false 라 v 는 위에서부터)에 맞춘다
+    { const uv = box.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, .7 + uv.getX(k) * .2, .3 + uv.getY(k) * .2); }
     o.geometry = box; g.dispose(); n++; saved += tris - 12;
   });
   return { n, saved };

@@ -7,12 +7,12 @@ import { placeModels } from './rebuild/models.js?v=486';
 import { installArtFrames } from './rebuild/artFrames.js?v=486';
 import { carve, subdivide } from './rebuild/transplant.js?v=486';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=485';
-import { turfMaterial } from './campusVisuals.js?v=485';
-import { ENGINE } from './engine.js?v=485';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=485';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=485';
-import { setSeats, allSeats } from './decorKit.js?v=485';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=486';
+import { turfMaterial } from './campusVisuals.js?v=486';
+import { ENGINE } from './engine.js?v=486';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=486';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=486';
+import { setSeats, allSeats } from './decorKit.js?v=486';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };

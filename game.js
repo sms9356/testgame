@@ -80,9 +80,9 @@ import { furnishRooms } from './furnishV2.js?v=485';
 import { installMinaChat } from './minaChat.js?v=485';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
 import { installInteractionsPlus } from './interactionsPlus.js?v=485';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
 import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=485';
-import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, creditCaptions, } from './story.js?v=485';
+import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, creditCaptions } from './story.js?v=485';
 import { createSmart, tagName as smartTagName } from './smartObjects.js?v=485';
-import { NOTE_ART, DOSSIER_ART } from './noteArt.js?v=485';   // 쪽지 · 문서 그림 (일러스트팀)
+import { NOTE_ART, DOSSIER_ART, NEWS_NOTES } from './noteArt.js?v=485';   // 쪽지 · 문서 그림 · 신문 스크랩 (일러스트팀)
 import { hintDirector } from './minaDirector.js?v=485';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
 import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=485';
 import { detectIntegrated, createDynRes } from './igpu.js?v=485';
@@ -1607,6 +1607,13 @@ window.__readSeomunNewspaper = () => {
 function showNote(it) {
   storyCalm(35);
   state = 'note';
+  const nc = it.clip || (it.id && world.NOTES[it.id]?.clip);
+  if (nc) {   // 신문 스크랩: 제호 · 날짜 · 제목 · 망점 사진 · 본문 (글자는 모두 따로 된 텍스트 — i18n 이 하나씩 번역)
+    const n = world.NOTES[it.id] || it;
+    $('note').dataset.doc = 'paper'; $('note').dataset.era = /^200/.test(n.year || '') ? '2008' : '1998';
+    $('note').innerHTML = `<div class="npClip"><div class="npHd"><b>${nc.paper}</b><span>${nc.date}</span></div><h3>${nc.head}</h3><figure><img src="assets/img/${nc.photo}.webp" alt=""><figcaption>${nc.cap}</figcaption></figure><p>${n.text}</p></div>`;
+    $('noteBox').classList.add('show'); sfx.paper(); stopSpeak(); return;
+  }
   if (it.id === 'n_seomun_ilbo' || it.newspaper) {
     $('note').dataset.doc = 'paper'; $('note').dataset.era = '1998';
     const whoName = CHAR === 'jihun' ? '지훈' : '서연';
@@ -5177,6 +5184,12 @@ addNoteAt('nx_slip', 4, SLOTS[8] - 2.2, .02, -3.8, .6);       // 지하 펌프�
 addNoteAt('nx_guard98', 0, SLOTS[2] + .6, .02, -3.0, .3);     // 본관 1층 교실 — 경비원 무전 수첩 한 장 (1998, 2장 중반 · 경비원은 기록으로만 등장)
 addNoteAt('nx_cam1', 1, SLOTS[1] + .8, .02, -3.0, -.4);       // 본관 2층 — 민아의 캠코더 테이프 #2 (3장 중반: 23:40 스피커)
 addNoteAt('nx_cam2', 2, SLOTS[2] - .6, .02, -2.8, .5);        // 본관 3층 — 민아의 캠코더 테이프 #3 (4~5장: 방송실 타이머 · 장비실 철문)
+// 신문 스크랩 4장 (noteArt.js NEWS_NOTES): 1998 실종 보도 → 내사 종결 → 1999 교지 → 2008 10주기 기사
+Object.assign(world.NOTES, NEWS_NOTES);
+addNoteAt('np_9810', 0, 4.6, .02, 1.4, -.2);                      // 1층 복도 — 행사 안내문 옆
+addNoteAt('np_9811', 4, SLOTS[5] + 1.85, .02, -6.4, .3);          // 지하 기록실 — 봉인 서약서 책상 아래
+addNoteAt('np_9910', 2, SLOTS[1] - 1.2, .02, -2.0, -.3);          // 방송실 — 『서현고 소식』 스크랩 옆
+addNoteAt('np_0810', 8, ANNEX.slots[4] - 1.0, .02, 3.4, .2);      // 별관 1F 진로상담실 — 경비 일지 옆
 // 도구 · 소모품
 tool('hairpin', 0, SLOTS[3] - 2.4, .66, 8.0, mkPin(), '머리핀 줍기', 0xffd0e0);               // 본관 1F 보건실 침대
 tool('hairpin', 1, SLOTS[1] + 2.3, .77, -8.45, mkPin(), '머리핀 줍기', 0xffd0e0);         // 2-1 교탁

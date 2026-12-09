@@ -165,5 +165,36 @@ def board():
     b('bd_mina', tone(fit(crop(load('ui/npc_mina.webp'), .05, .16, .95, .66), *S), (255, 236, 200), .3, .05, 1.05, .7))
     b('bd_record', photo98(fit(crop(load('img/case/attend.webp'), .0, .45, .75, 1), *S), 6, .3, 4))
 
-if __name__ == '__main__':   # python tools/art_archive.py [five night98 slip endings board]  (인자 없으면 전부)
-    for n in sys.argv[1:] or ['five', 'night98', 'slip', 'endings', 'board']: globals()[n]()
+# ── 6. 신문 스크랩 사진 (망점 인쇄) · 인트로 신문 지면 · 리허설 사진 ──
+def halftone(im, cell=4, ink=(28, 24, 20), pap=(226, 216, 192)):
+    from PIL import ImageOps
+    g = ImageOps.autocontrast(im.convert('L'), cutoff=2).point(lambda v: int(255 * (v / 255) ** .5)); w, h = g.size   # 밤 사진: 어둠을 들어 올려야 망점이 보인다
+    small = np.asarray(g.resize((w // cell, h // cell), Image.BILINEAR), np.float32) / 255
+    out = Image.new('RGB', (w, h), pap); d = ImageDraw.Draw(out)
+    for j in range(small.shape[0]):
+        for i in range(small.shape[1]):
+            r = (1 - small[j, i]) ** .9 * cell * .72
+            if r > .3: cx, cy = i * cell + cell / 2, j * cell + cell / 2; d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=ink)
+    return out
+def news():
+    J = [('np_9810', 'img/case/gate.webp', (0, .1, 1, .85)), ('np_9811', 'img/case/pump.webp', (.3, .15, 1, .85)),
+         ('np_9910', 'img/case/tape.webp', (0, .2, 1, .8)), ('np_0810', 'ui/title_main.webp', (.36, .02, .66, .62))]
+    for n, p, c in J:
+        im = fit(crop(load(p), *c), 480, 320); save(grain(halftone(im, 4), 5, 9), 'img/case/' + n + '.webp', 66)
+    # 인트로 지면: 글자는 HTML 로 얹는다(번역) — 그림은 종이 · 괘선 · 사진 · 가짜 본문 줄만
+    W, H = 960, 600; pg = paper(W, H, (226, 216, 190), 8); d = ImageDraw.Draw(pg)
+    d.rectangle([40, 100, W - 40, 104], fill=(30, 26, 22)); d.rectangle([40, 108, W - 40, 109], fill=(30, 26, 22))
+    ph = fit(crop(load('img/case/gate.webp'), 0, .1, 1, .85), 420, 290); pg.paste(halftone(ph, 4), (40, 250))
+    d.rectangle([40, 250, 460, 540], outline=(40, 34, 28), width=2)
+    for col in range(3):
+        x0 = 490 + col * 150
+        for k in range(17):
+            y = 252 + k * 17; ln = 132 - (rnd.random() * 30 if k % 6 == 5 else 0); d.rectangle([x0, y, x0 + ln, y + 6], fill=(70, 62, 52))
+    for k in range(3): d.rectangle([40, 556 + k * 14, 40 + 420 - k * 60, 562 + k * 14], fill=(90, 80, 66))
+    save(vignette(grain(pg, 6, 21), .35), 'img/case/intro_paper.webp', 70)
+def rehearsal():
+    im = fit(crop(load('img/gym_stage.webp'), .02, .14, 1, 1), 560, 360)
+    save(stamp(grain(vignette(tone(im), .5), 6, 31), "'98 10 12", 380, 322, 18), 'img/case/rehearsal.webp', 70)
+
+if __name__ == '__main__':   # python tools/art_archive.py [five night98 slip endings board news rehearsal]  (인자 없으면 전부)
+    for n in sys.argv[1:] or ['five', 'night98', 'slip', 'endings', 'board', 'news', 'rehearsal']: globals()[n]()

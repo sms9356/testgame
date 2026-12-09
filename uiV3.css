@@ -61,6 +61,15 @@ html body #note img.photo{max-height:42vh;object-fit:cover}
 html body #note[data-doc=official] img.photo{filter:grayscale(1) contrast(1.5) brightness(1.08);transform:none;border-color:#f4f1ea}
 html body #note[data-doc=tape] img.photo{filter:none;transform:none}
 
+/* ── 신문 스크랩(noteArt.js NEWS_NOTES): 누런 갱지 · 제호 괘선 · 망점 사진 ── */
+html body #note .npClip{max-width:560px;margin:0 auto;padding:18px 22px 20px;text-align:left;color:#1c1813;font-family:'Nanum Myeongjo','Noto Serif KR',serif;background:#e4dac2;box-shadow:0 14px 36px rgba(0,0,0,.6),inset 0 0 30px rgba(90,66,30,.25);transform:rotate(-.8deg);clip-path:polygon(0 1%,4% 0,30% 1.2%,61% 0,100% .8%,99.4% 40%,100% 99%,70% 100%,35% 98.8%,0 100%,.6% 60%)}
+html body #note .npHd{display:flex;justify-content:space-between;align-items:baseline;border-bottom:3px double #1c1813;padding-bottom:5px;margin-bottom:10px}
+html body #note .npHd b{font-size:20px;letter-spacing:.12em}html body #note .npHd span{font:600 12px 'Noto Sans KR',sans-serif;color:#4a3e30}
+html body #note .npClip h3{font-size:21px;line-height:1.35;margin:0 0 10px;font-weight:900}
+html body #note .npClip figure{float:left;width:46%;margin:2px 14px 6px 0}html body #note .npClip figure img{display:block;width:100%;filter:sepia(.2)}
+html body #note .npClip figcaption{font:11px/1.4 'Noto Sans KR',sans-serif;color:#4a3e30;margin-top:3px}
+html body #note .npClip p{font-size:14.5px;line-height:1.75;margin:0;text-align:justify}
+
 /* ── 엔딩 장면 카드: 결말마다 다른 낡은 사진 한 장 (game.js 가 #outro 에 data-end 를 단다) ── */
 html body #outro[data-end] .card.shot::before{content:'';display:block;width:min(440px,78vw);aspect-ratio:16/10;margin:0 auto 18px;background:#111 center/cover no-repeat;border:8px solid #ece6d6;border-bottom-width:24px;box-shadow:0 14px 40px rgba(0,0,0,.75);transform:rotate(-1.4deg)}
 html body #outro[data-end=true] .card.shot::before{background-image:url(assets/img/case/end_true.webp)}

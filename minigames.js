@@ -30,7 +30,7 @@ function injectAltBar(title) {
   btnDeduce.type = 'button';
   btnDeduce.textContent = '💡 대안 2: 현장 단서 추리로 즉시 해독';
   btnDeduce.style.cssText = 'display:none;background:#3a2d1d;color:#ffe6a8;border:1px solid #b89248;padding:6px 13px;border-radius:4px;font-size:12.5px;font-weight:bold;cursor:pointer;';
-  btnDeduce.onclick = () => { if (!MG.active) return; sfx.unlock(); status('현장 단서 추리로 해독 성공!', 'ok'); close(true); };
+  btnDeduce.onclick = () => { if (!MG.active) return; sfx.unlock(); status('현장 단서로 풀어냈다', 'ok'); close(true); };
   bar.appendChild(btnDeduce);
 }
 /* ---------- 3D 무대: 모든 미니게임 화면을 실제 사물 위에 올린다 ----------
@@ -98,7 +98,7 @@ function close(ok) {
   cleanups.forEach(f => f()); cleanups = []; if (ST.obs) ST.obs.disconnect(); cancelAnimationFrame(ST.raf);
   const f = finish; finish = null;
   const done = () => { $('mg').classList.remove('show'); MG.active = false; if (f) f({ ok }); };
-  if (ok) { $('mgStatus').textContent = '성공!'; $('mgStatus').className = 'ok'; setTimeout(done, 650); } else done();
+  if (ok) { $('mgStatus').textContent = '됐다!'; $('mgStatus').className = 'ok'; setTimeout(done, 650); } else done();
 }
 const status = (t, cls = '') => { $('mgStatus').textContent = t; $('mgStatus').className = cls; if (cls === 'err' && ++errN >= 2) showDeduce(); };
 function keys(fn) {
@@ -342,7 +342,7 @@ function lockpick({ pins, usePin, tol = 9 }) {
   function draw() {
     if (L3) { L3.render({ lift, need, set, jam, binding: binding(), px, tip, ten, turn, feel });   // 3D 뷰 + 아래 텐션 게이지
       g.fillStyle = '#0d0b09'; g.fillRect(0, 0, 460, 40); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(20, 20, 420, 12); g.fillStyle = 'rgba(96,224,160,.25)'; g.fillRect(20 + 420 * .12, 20, 420 * .66, 12);
-      g.fillStyle = ten > .78 ? '#e05040' : ten < .12 ? '#8a8a8a' : '#60e0a0'; g.fillRect(20, 20, 420 * ten, 12); g.fillStyle = '#d8d0b8'; g.font = '11px sans-serif'; g.fillText('텐션', 22, 14); if (ten > .78) { g.fillStyle = '#e05040'; g.fillText('텐션 과다!', 380, 14); } return; }
+      g.fillStyle = ten > .78 ? '#e05040' : ten < .12 ? '#8a8a8a' : '#60e0a0'; g.fillRect(20, 20, 420 * ten, 12); g.fillStyle = '#d8d0b8'; g.font = '11px sans-serif'; g.fillText('텐션', 22, 14); if (ten > .78) { g.fillStyle = '#e05040'; g.fillText('너무 세다!', 380, 14); } return; }
     const sh = feel > 0 ? (Math.random() - .5) * 1.5 : 0;
     g.fillStyle = '#0d0b09'; g.fillRect(0, 0, 460, 300);
     g.fillStyle = '#7d6a3e'; g.fillRect(110, 20, 300, 100);   // 몸통(하우징)
@@ -367,7 +367,7 @@ function lockpick({ pins, usePin, tol = 9 }) {
     g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(20, 268, 420, 12);
     g.fillStyle = 'rgba(96,224,160,.25)'; g.fillRect(20 + 420 * .12, 268, 420 * .66, 12);
     g.fillStyle = ten > .78 ? '#e05040' : ten < .12 ? '#8a8a8a' : '#60e0a0'; g.fillRect(20, 268, 420 * ten, 12);
-    g.fillStyle = '#d8d0b8'; g.font = '11px sans-serif'; g.fillText('텐션', 22, 262); if (ten > .78) { g.fillStyle = '#e05040'; g.fillText('텐션 과다!', 380, 262); }
+    g.fillStyle = '#d8d0b8'; g.font = '11px sans-serif'; g.fillText('텐션', 22, 262); if (ten > .78) { g.fillStyle = '#e05040'; g.fillText('너무 세다!', 380, 262); }
   }
   raf = requestAnimationFrame(loop);
   return p;
@@ -1022,7 +1022,7 @@ function simon({ title = '순서 따라 하기', pads = ['도', '레', '미', '�
 
 /* ---------- 11. 타이밍 (게이지) ---------- */
 // 왕복하는 바늘이 초록 구간에 들어왔을 때 Space / 클릭. need 번 성공하면 끝 (농구 슛 · 비커 눈금 · 증거 스티커 붙이기 등)
-function timing({ title = '타이밍', hint = '바늘이 <b style="color:#60e0a0">초록 구간</b>에 들어왔을 때 <b>Space / 클릭</b>', need = 3, tries = 5, icon = '', okText = '성공!', missText = '빗나갔다…' }) {
+function timing({ title = '타이밍', hint = '바늘이 <b style="color:#60e0a0">초록 구간</b>에 들어왔을 때 <b>Space / 클릭</b>', need = 3, tries = 5, icon = '', okText = '됐다!', missText = '빗나갔다…' }) {
   const p = open(title, hint + ` — <b>${tries}</b>번 중 <b>${need}</b>번`);
   const c = canvas(440, 140), g = c.getContext('2d');
   let t = 0, sp = 1.1, hits = 0, used = 0, zone = .3 + Math.random() * .4, w = .18, lastT = performance.now(), flash = 0, fc = '#60e0a0';
@@ -1390,18 +1390,18 @@ function stampApprove({ title = '학생회실 — 1998 해교제 야간 잔류 �
     if (!pressing || stamped || !finish) return;
     pressing = false; pressPwr = .08 + (performance.now() - pressT0) / 1000 * .95;
     if (fixedN() < 3) { pressPwr = 0; sfx.buzz(); status('먼저 문서 본문의 위조 조항 3곳(2·4·5번)을 모두 클릭해 정정하세요!', 'err'); return; }
-    if (!inked) { pressPwr = 0; sfx.buzz(); status('관인에 붉은 인주가 묻어 있지 않습니다! [인주 패드]를 먼저 누르세요.', 'err'); return; }
+    if (!inked) { pressPwr = 0; sfx.buzz(); status('도장에 인주가 안 묻었다 — [인주 패드]부터 찍자', 'err'); return; }
     if (Math.abs(sealAng) > 8) { pressPwr = 0; sfx.buzz(); status(`관인이 기울어져 있습니다(현재 ${sealAng}°)! [A/D] 또는 각도 버튼으로 0° 수직으로 맞추세요.`, 'err'); return; }
     slam = 1; sfx.knock ? sfx.knock() : sfx.click();
     if (pressPwr >= .65 && pressPwr <= .96) {
       stamped = true; mark = { sc: mgSeal('서린고등학교장', false, .72 + pressPwr * .25, 50), ang: sealAng * Math.PI / 180, spread: Math.max(0, (pressPwr - .8) * 18) };
       setTimeout(() => sfx.unlock(), 220);
-      status('쾅! — 수직 정밀 날인 성공! 1998 해교제 승인원의 위조 조항이 바로잡혔다!', 'ok');
+      status('쾅— 도장이 반듯하게 찍혔다. 1998 해교제 승인원의 위조 조항이 바로잡혔다', 'ok');
       setTimeout(() => close(true), 900);
     } else {
       sfx.buzz(); inked = pressPwr < .65 ? inked : false;
       smudge = { sc: mgSeal('서린고등학교장', false, pressPwr < .65 ? pressPwr * .5 : .9, 50), spread: pressPwr < .65 ? 0 : 14, t: 1.6, x: 470 - 90 * Math.random(), ang: sealAng * Math.PI / 180 };
-      status(pressPwr < .65 ? '누르는 힘이 부족해 인영이 흐릿합니다! 초록 구간(70~95%)까지 꾹 누르세요.' : '너무 세게 눌러 인주가 번졌습니다! 초록 구간에서 떼세요.', 'err');
+      status(pressPwr < .65 ? '힘이 모자라서 도장이 흐릿하게 찍혔다 — 초록 구간(70~95%)까지 꾹 누르자' : '너무 세게 눌러서 인주가 번졌다 — 초록 구간에서 떼자', 'err');
       pressPwr = 0;
     }
   };
@@ -1410,10 +1410,10 @@ function stampApprove({ title = '학생회실 — 1998 해교제 야간 잔류 �
     if (items[idx].bad) {
       fixed[idx] = !fixed[idx]; fixAnim[idx] = 0; sfx.paper ? sfx.paper() : sfx.click();
       const cnt = fixedN();
-      status(cnt === 3 ? '위조 조항 3곳 정정 완료! 우측 관인 각도를 0°로 맞추고 인주를 찍어 날인하세요.' : `위조 조항 정정 (${cnt}/3)`);
-    } else { sfx.buzz(); status('이 조항은 정상적인 공식 기록입니다. 조작된 조항(2·4·5번)을 찾으세요.', 'err'); }
+      status(cnt === 3 ? '위조된 조항 세 줄을 다 고쳤다 — 오른쪽 도장을 0°로 맞추고 인주를 묻혀 찍자' : `위조 조항 정정 (${cnt}/3)`);
+    } else { sfx.buzz(); status('이 조항은 손대지 않은 원래 기록이다. 조작된 조항(2·4·5번)을 찾자', 'err'); }
   };
-  const ink = () => { if (stamped) return; inked = true; sfx.click(); status('관인에 붉은 인주를 골고루 묻혔다! 이제 하단 [결재란 날인]을 꾹 누르세요.'); };
+  const ink = () => { if (stamped) return; inked = true; sfx.click(); status('인주를 골고루 묻혔다 — 이제 아래 [결재란 날인]을 꾹 누르자'); };
   const turn = d => { sealAng = clamp(sealAng + d, -36, 36); sfx.dial(); };
 
   c.addEventListener('mousedown', e => {
@@ -1539,14 +1539,14 @@ function omrGrade({ title = '교무실 — 1998학년도 기말고사 OMR 답안
     if (!finish || scanY >= 0) return;
     if (Math.abs(filmOff) > 7) { sfx.buzz(); status('먼저 투명 적색 채점 필름을 좌우 기준점(⊕ 0mm)에 정확히 정렬하세요!', 'err'); return; }
     const allOk = ans.every((a, q) => marks[q].length === 1 && marks[q][0] === a);
-    if (!allOk) { sfx.buzz(); status('오답 마킹이 남아 있거나 정답 칸이 비어 있습니다! [1: 수정테이프]로 오답을 지우고 [2: 사인펜]으로 마킹하세요.', 'err'); return; }
+    if (!allOk) { sfx.buzz(); status('틀린 마킹이 남았거나 정답 칸이 비었다 — [1: 수정테이프]로 지우고 [2: 사인펜]으로 칠하자', 'err'); return; }
     sfx.unlock(); scanY = 100;
   };
   const useTool = (q, choice) => {
     cq = q; cc = choice; const has = marks[q].includes(choice), k = q + '-' + choice;
     if (tool === 1) {
       if (has) { marks[q] = marks[q].filter(v => v !== choice); taped.add(k); sfx.paper ? sfx.paper() : sfx.click(); }
-      else { sfx.buzz(); status('수정테이프는 이미 칠해진 검은 마킹을 지울 때 사용합니다. 마킹하려면 [2번 사인펜]으로 바꾸세요!', 'err'); }
+      else { sfx.buzz(); status('수정테이프는 잘못 칠한 마킹을 지우는 거다. 칠하려면 [2번 사인펜]으로 바꾸자', 'err'); }
     } else if (!has) { marks[q].push(choice); inkSeed[k] = Math.random() * 1000; penT = 1; sfx.click(); }
   };
   const setTool = t => { tool = t; sfx.click(); status(t === 1 ? '도구 선택: [1] 수정테이프 — 잘못 칠해진 검은 마킹을 클릭해 지우세요.' : '도구 선택: [2] 컴퓨터용 수성사인펜 — 붉은 채점 구멍 위치에 마킹하세요.'); };
@@ -1581,7 +1581,7 @@ function omrGrade({ title = '교무실 — 1998학년도 기말고사 OMR 답안
   };
   const loop = now => {
     const dt = Math.min(.08, (now - lastT) / 1000); lastT = now; penT = Math.max(0, penT - dt * 3);
-    if (scanY >= 0) { scanY += dt * 260; if (scanY > 285 && finish) { status('삐빅— OMR 광학 판독 100% 일치! 답안지 뒷면의 비밀 시간 기록이 드러난다!', 'ok'); close(true); return; } }
+    if (scanY >= 0) { scanY += dt * 260; if (scanY > 285 && finish) { status('삐빅— 판독 결과 100% 일치. 답안지 뒷면에 숨겨 둔 시각 기록이 드러난다', 'ok'); close(true); return; } }
     mgWood(g, 0, 0, c.width, c.height, '#3a2616');
     mgPaper(g, 12, 6, 496, 282, '#fbf3f1', 'omr');
     const PK = '#d9506e', PKL = '#e98aa0';
@@ -1699,8 +1699,8 @@ function timetableRestore({ title = '교실 게시판 — 1998년 10월 12일 �
     g.fillStyle = '#ffffff'; g.font = 'bold 10.5px sans-serif'; g.fillText(allOk ? '확정[Space]' : '압정 잠금', 434, 294);
   }
   const tryConfirm = () => {
-    if (slots.every(s => s.placed === s.want)) { sfx.unlock(); status('찰칵! — 10월 12일 시간표와 야간 주번 자석이 황동 압정으로 고정되었다!', 'ok'); setTimeout(() => close(true), 450); }
-    else { sfx.buzz(); status('아직 비어 있거나 잘못 배정된 교시가 있습니다! 각 교시 힌트에 맞는 자석을 골라 넣으세요.', 'err'); }
+    if (slots.every(s => s.placed === s.want)) { sfx.unlock(); status('찰칵— 10월 12일 시간표와 야간 주번 자석이 황동 압정에 고정됐다', 'ok'); setTimeout(() => close(true), 450); }
+    else { sfx.buzz(); status('아직 비었거나 잘못 붙인 교시가 있다 — 교시마다 힌트에 맞는 자석을 붙이자', 'err'); }
   };
   const place = i => {
     const chosen = magnets[selMag]; curSlot = i;
@@ -1785,7 +1785,7 @@ function libraryCatalog({ title = '도서실 — KDC 청구기호 도서 대출 
     g.fillText(allOk ? '✦ KDC 오름차순 & 고정봉 정렬 완료 — [Space / 클릭] 비밀 서가 개방!' : '100→300→400→800→900 배열 + 모든 카드 구멍을 황동 고정봉에 맞추세요', 34, 310);
   }
   const tryUnlock = () => {
-    if (books.every((b, i) => b.code === ORD[i] && b.tagLv === 1)) { sfx.unlock(); status('달칵— KDC 청구기호와 라벨 자석 핀이 맞물리며 비밀 서가가 열렸다!', 'ok'); setTimeout(() => close(true), 450); }
+    if (books.every((b, i) => b.code === ORD[i] && b.tagLv === 1)) { sfx.unlock(); status('달칵— 청구기호 순서와 고정봉이 맞물리며 숨은 서가가 열렸다', 'ok'); setTimeout(() => close(true), 450); }
     else { sfx.buzz(); status('카드 순서(100→300→400→800→900)와 카드 구멍 높이(황동 고정봉)를 모두 맞추세요!', 'err'); }
   };
   const pick = idx => {
@@ -1827,10 +1827,10 @@ function cassetteSplice({ title = '방송실 — 1998년 하교 방송 카세트
   const triggerPlay = () => {
     if (!breaks.every(b => b.fixed)) { sfx.buzz(); status('먼저 끊어진 마그네틱 필름 3곳을 모두 클릭해 스플라이싱 테이프로 접합하세요!', 'err'); return; }
     const sync = clamp(1 - Math.abs(az - targetAz) / .14, 0, 1);
-    if (sync < .86) { sfx.buzz(); status('자기 헤드 방위각(Azimuth)이 어긋나 음성이 뭉개집니다! [A/D]로 위상 동조율을 88% 이상 맞추세요.', 'err'); return; }
+    if (sync < .86) { sfx.buzz(); status('헤드 방위각이 틀어져서 소리가 뭉개진다 — [A/D]로 동조율을 88% 이상 맞추자', 'err'); return; }
     if (playing) return;
     playing = true; sfx.tape ? sfx.tape() : sfx.unlock(); setTimeout(() => sfx.unlock(), 250);
-    status('철컥, 지이잉— 방위각이 완벽히 맞물리며 1998년 10월 12일의 원본 음성이 선명히 재생된다!', 'ok');
+    status('철컥, 지이잉— 방위각이 맞자 1998년 10월 12일의 원본 음성이 또렷하게 흘러나온다', 'ok');
     setTimeout(() => close(true), 900);
   };
   const splice = b => { if (!b || b.fixed) return; b.fixed = true; b.t = 1; sfx.paper ? sfx.paper() : sfx.click(); setTimeout(() => sfx.click(), 180); if (breaks.every(k => k.fixed)) status('필름 3곳 접합 완료! 이제 우측 헤드 방위각(Azimuth) 나사를 조절하세요.'); };
@@ -2006,7 +2006,7 @@ function microscopeSlide({ title = '과학준비실 — 광학 현미경 프레�
   const confirmSlide = () => {
     const stageOk = Math.hypot(sx, sy) < 18, focusOk = Math.abs(focus - targetFocus) < 0.11, irisOk = Math.abs(iris - targetIris) < 0.14;
     if (mag !== 400 || !stageOk || !focusOk || !irisOk) { sfx.buzz(); status('배율(400x), 스테이지 중앙 정렬(WASD), 초점(Q/E), 조리개(Z/C) 4가지를 모두 녹색으로 맞추세요!', 'err'); return; }
-    sfx.unlock(); status('표본 판독 완료 — 슬라이드 글라스의 1998.10.12 실험 기록을 확보했다!', 'ok'); setTimeout(() => close(true), 450);
+    sfx.unlock(); status('표본을 읽어 냈다 — 슬라이드 글라스에 1998.10.12 실험 기록이 남아 있다', 'ok'); setTimeout(() => close(true), 450);
   };
   const turn = (d, fine) => { focus = clamp(focus + d, 0.05, 0.95); knobA[fine ? 1 : 0] += d * 30; sfx.dial(); draw(); };
   const setMag = m => { mag = m; sfx.click(); draw(); };
@@ -2226,10 +2226,10 @@ function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' 
     sfx.splash ? sfx.splash() : sfx.click();
     stir = 1.0;
     if (ph >= 6.95 && ph <= 7.45 && temp <= 42) {
-      status('중화 적정 완료 — 순백색 결정이 석출되었다!', 'ok');
+      status('중화됐다 — 하얀 결정이 맺힌다', 'ok');
       sfx.unlock(); setTimeout(() => close(true), 450);
     } else if (temp > 75) {
-      sfx.buzz(); status('과열 반응! 완충 냉각액(3번)으로 온도를 먼저 낮춰야 한다', 'err');
+      sfx.buzz(); status('너무 뜨겁다 — 완충 냉각액(3번)으로 온도부터 낮춰야 한다', 'err');
     } else {
       status(`현재 pH ${ph.toFixed(2)} — 목표 중성 범위(7.0~7.4)에 맞춘 뒤 교반하세요`, 'err');
     }
@@ -2521,7 +2521,7 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
     if (!finish) return;
     const err = Math.hypot(uf - tf, ut - tt);
     if (err < .13) { sfx.photo ? sfx.photo() : sfx.unlock(); close(true); }
-    else { sfx.buzz(); status('아직 초점이나 수직 트래킹이 어긋나 글씨가 흐릿하다!', 'err'); }
+    else { sfx.buzz(); status('초점이나 트래킹이 아직 어긋나서 글씨가 흐릿하다', 'err'); }
   };
   c.addEventListener('click', snap);
   keys(e => {
@@ -2569,7 +2569,7 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
     g.fillStyle = err < .13 ? '#60ffa0' : '#d8c8a8'; g.font = 'bold 13px monospace';
     g.fillText(`초점 선명도: ${Math.max(0, (1 - df * 1.8) * 100).toFixed(0)}% [A/D]   |   트래킹 고정: ${Math.max(0, (1 - dt2 * 1.8) * 100).toFixed(0)}% [W/S]`, 42, 246);
     g.fillStyle = '#9aa4a8'; g.font = '12px sans-serif';
-    g.fillText(err < .13 ? '✦ 화면이 또렷하게 맞았습니다! Space 또는 클릭으로 고정하세요' : '두 수치를 85% 이상으로 맞춰 화면 흔들림과 번짐을 잡으세요', 42, 270);
+    g.fillText(err < .13 ? '✦ 화면이 또렷해졌다 — Space 또는 클릭으로 고정' : '두 수치를 85% 이상으로 맞춰 화면 흔들림과 번짐을 잡으세요', 42, 270);
     raf = requestAnimationFrame(loop);
   };
   raf = requestAnimationFrame(loop);
@@ -2593,8 +2593,8 @@ function valveBalance({ title = '수질관리실 — 3연동 배수 수압 밸�
   };
   const pullLever = () => {
     if (!finish) return;
-    if (psi.every(v => v >= 42 && v <= 58)) { lever = 1; sfx.unlock(); sfx.splash && setTimeout(() => sfx.splash(), 200); status('3연동 수압 평형 달성! 다이빙 풀 배수 밸브가 개방됩니다!', 'ok'); setTimeout(() => close(true), 650); }
-    else { lever = .4; sfx.buzz(); status('수압 불균형! 세 게이지 모두 42~58 PSI 초록 구간에 들어와야 합니다.', 'err'); }
+    if (psi.every(v => v >= 42 && v <= 58)) { lever = 1; sfx.unlock(); sfx.splash && setTimeout(() => sfx.splash(), 200); status('쿠르릉— 세 게이지 수압이 맞았다. 배수 밸브가 열린다', 'ok'); setTimeout(() => close(true), 650); }
+    else { lever = .4; sfx.buzz(); status('수압이 안 맞는다 — 세 게이지 모두 42~58 PSI 초록 구간에 들어와야 한다', 'err'); }
   };
   const pickAt = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * c.width / r.width, y = (e.clientY - r.top) * c.height / r.height; return { x, y, i: x < 160 ? 0 : x < 305 ? 1 : 2 }; };
   c.addEventListener('click', e => { const { y, i } = pickAt(e); if (y > 232) { pullLever(); return; } turnValve(i, e.shiftKey ? -1 : 1); });
@@ -2688,7 +2688,7 @@ function mountSketchLineCanvas(title) {
     draw();
     if (curIdx >= pts.length - 1) {
       sfx.unlock();
-      status('✦ 목탄 크로키 선긋기 완성! 숨겨진 1998년 스케치가 복원되었습니다!', 'ok');
+      status('✦ 목탄 선을 다 따라 그렸다 — 1998년의 스케치가 되살아난다', 'ok');
       setTimeout(() => close(true), 450);
     }
   }
@@ -2814,11 +2814,11 @@ function voltageSync({ title = '⚡ 노후 배전반 — 3상(R·S·T) 전압 �
     const diff12 = Math.min(Math.abs(normA - Math.PI * 1.5), Math.abs(normA + Math.PI * 2 - Math.PI * 1.5));
     if (diff12 <= 0.48) {
       sfx.fuse ? sfx.fuse() : sfx.unlock();
-      status('철컥! — 3상 220V 정격 전압 및 위상 동기 투입 성공!', 'ok');
+      status('철컥— 세 상 전압과 위상이 맞았다. 차단기가 올라간다', 'ok');
       setTimeout(() => close(true), 450);
     } else {
       sfx.spark ? sfx.spark() : sfx.buzz();
-      status('위상 불일치 스파크! 우측 동기경 바늘이 12시 초록 구간에 왔을 때 투입하세요!', 'err');
+      status('파직— 위상이 안 맞았다. 오른쪽 동기경 바늘이 12시 초록 구간에 올 때 올리자', 'err');
     }
   };
 
@@ -2942,7 +2942,7 @@ function gacha3D({ title = '급식실 캡슐 뽑기 기계' } = {}) {
   let back = 0, coinIn = false, coinT = -1, ang = 0, last = null, drop = null, dropT = 0, opened = false, openT = 0, shake = 0;
   const insert = () => { if (coinIn || coinT >= 0) return; coinT = 0; coin.visible = true; sfx.click(); btn.disabled = true; };
   btn.onclick = insert;
-  const turn = da => { if (!coinIn) { status('먼저 동전을 넣으세요', 'err'); sfx.buzz(); return; } if (drop) return; if (da <= 0) { back -= da; if (back > 1.2) { back = 0; status('딸깍… 반대로는 걸려서 안 돈다 — 크랭크는 시계 방향으로 돌리세요 ↻', 'err'); sfx.buzz(); } return; } back = 0; const before = Math.floor(ang / (Math.PI / 4)); ang += da; shake = .25;
+  const turn = da => { if (!coinIn) { status('동전부터 넣어야 한다', 'err'); sfx.buzz(); return; } if (drop) return; if (da <= 0) { back -= da; if (back > 1.2) { back = 0; status('딸깍… 반대로는 걸려서 안 돈다 — 크랭크는 시계 방향으로 돌리세요 ↻', 'err'); sfx.buzz(); } return; } back = 0; const before = Math.floor(ang / (Math.PI / 4)); ang += da; shake = .25;
     if (Math.floor(ang / (Math.PI / 4)) > before) { sfx.dial && sfx.dial(); sfx.tumbler && Math.random() < .3 && sfx.tumbler(); }
     if (ang >= Math.PI * 2) { ang = Math.PI * 2; const c = caps.splice((Math.random() * caps.length) | 0, 1)[0]; drop = c; dropT = 0; c.userData.from = c.position.clone(); sfx.unlock && sfx.unlock(); status('덜컥 — 캡슐이 굴러 나온다!', 'ok'); } };
   const cv = r.domElement, crankScreen = () => { const v = crank.getWorldPosition(new THREE.Vector3()).project(cam), b = cv.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; };
@@ -2953,7 +2953,7 @@ function gacha3D({ title = '급식실 캡슐 뽑기 기계' } = {}) {
   keys(e => { if (e.type !== 'keydown') return; if (e.code === 'KeyC') insert(); if (e.code === 'KeyD' || e.code === 'Space') turn(Math.PI / 6); if (e.code === 'Enter' && drop && dropT > 1.1 && !opened) { opened = true; openT = 0; sfx.pickup && sfx.pickup(); } });
   let lt = performance.now();
   const loop = now => { const dt = Math.min(.2, (now - lt) / 1000); lt = now;   // 느린 프레임에서도 동전 · 캡슐 연출이 실제 시간대로 끝나게
-    if (coinT >= 0) { coinT += dt; coin.position.set(.2, .55 - Math.min(1, coinT / .5) * .17, .5 - Math.min(1, coinT / .5) * .15); if (coinT > .55) { coin.visible = false; coinT = -1; coinIn = true; sfx.clank ? sfx.clank(.6) : sfx.click(); status('동전이 떨어졌다 — 크랭크를 돌리세요', 'ok'); } }
+    if (coinT >= 0) { coinT += dt; coin.position.set(.2, .55 - Math.min(1, coinT / .5) * .17, .5 - Math.min(1, coinT / .5) * .15); if (coinT > .55) { coin.visible = false; coinT = -1; coinIn = true; sfx.clank ? sfx.clank(.6) : sfx.click(); status('동전이 들어갔다 — 이제 크랭크를 돌리자', 'ok'); } }
     crank.rotation.z = -ang; shake = Math.max(0, shake - dt * 2);
     caps.forEach((c, i) => { const b = c.userData.base; c.position.set(b.x + Math.sin(now / 60 + i) * .006 * shake * 4, b.y + Math.abs(Math.sin(now / 45 + i * 1.7)) * .012 * shake * 4, b.z + Math.cos(now / 55 + i) * .006 * shake * 4); c.rotation.y += shake * dt * 3; });
     if (drop && !opened) { dropT += dt; const f = drop.userData.from; if (dropT < .5) drop.position.lerpVectors(f, new THREE.Vector3(0, .66, 0), dropT / .5); else if (dropT < 1.1) { const k = (dropT - .5) / .6; drop.position.set(0, .26 - k * .14 + Math.abs(Math.sin(k * 9)) * .04 * (1 - k), .3 + k * .22); drop.rotation.x += dt * 9; flap.rotation.x = -Math.sin(Math.min(1, k * 2) * Math.PI) * .9; } else { drop.position.y = .12 + Math.sin(now / 300) * .004; flap.rotation.x = 0; } }
@@ -2969,14 +2969,14 @@ function gachaCrank({ title = '급식실 캡슐 뽑기 기계 — 동전 투입 
   let coinIn = false, ang = 0, dragging = false, lastClickStep = 0;
 
   const advanceCrank = da => {
-    if (!coinIn) { sfx.buzz(); status('먼저 좌측 [100원 동전 투입구]를 클릭해 동전을 넣으세요!', 'err'); return; }
+    if (!coinIn) { sfx.buzz(); status('왼쪽 [100원 동전 투입구]에 동전부터 넣자', 'err'); return; }
     ang = clamp(ang + da, 0, Math.PI * 2);
     const step = Math.floor(ang / (Math.PI / 2));
     if (step > lastClickStep) { lastClickStep = step; sfx.dial ? sfx.dial() : sfx.click(); }
     draw();
     if (ang >= Math.PI * 2 - .08 && finish) {
       sfx.clank ? sfx.clank(.6) : sfx.unlock();
-      status('드르륵— 철컥! 캡슐 토출구로 플라스틱 캡슐이 떨어졌다!', 'ok');
+      status('드르륵— 철컥. 배출구로 캡슐 하나가 굴러 나왔다', 'ok');
       setTimeout(() => close(true), 450);
     }
   };
@@ -2986,7 +2986,7 @@ function gachaCrank({ title = '급식실 캡슐 뽑기 기계 — 동전 투입 
     const rc = c.getBoundingClientRect(), x = (e.clientX - rc.left) * c.width / rc.width, y = (e.clientY - rc.top) * c.height / rc.height;
     if (x < 175 && y >= 150 && y <= 245) {
       coinIn = true; sfx.pickup ? sfx.pickup() : sfx.click();
-      status('찰랑— 100원 주화가 투입되었다! 이제 우측 크랭크 핸들을 360° 돌리세요!');
+      status('짤랑— 100원짜리가 들어갔다. 이제 오른쪽 손잡이를 한 바퀴 돌리자');
       draw(); return;
     }
     if (Math.hypot(x - 295, y - 185) <= 75) {
@@ -3026,7 +3026,7 @@ function gachaCrank({ title = '급식실 캡슐 뽑기 기계 — 동전 투입 
     // 동전 투입구 (크롬 판)
     const cp = g.createLinearGradient(66, 156, 176, 236); cp.addColorStop(0, '#f4f6f8'); cp.addColorStop(1, '#8a9096'); g.fillStyle = cp; g.fillRect(66, 156, 108, 80); g.strokeStyle = coinIn ? '#58ff9a' : '#ffd068'; g.lineWidth = 2.5; g.strokeRect(66, 156, 108, 80);
     g.fillStyle = '#1a1a1a'; g.fillRect(114, 166, 6, 30); g.fillStyle = '#3a3a3a'; g.font = 'bold 9px sans-serif'; g.fillText('100', 108, 210);
-    g.fillStyle = '#1a1a1a'; g.font = 'bold 11px sans-serif'; g.fillText(coinIn ? '✓ 100원 투입됨' : '1. 100원 동전', 74, 224 - 0); g.font = '10px sans-serif'; g.fillText(coinIn ? '핸들을 돌리세요!' : '투입구 [클릭]', 74, 232 + 0);
+    g.fillStyle = '#1a1a1a'; g.font = 'bold 11px sans-serif'; g.fillText(coinIn ? '✓ 100원 투입됨' : '1. 100원 동전', 74, 224 - 0); g.font = '10px sans-serif'; g.fillText(coinIn ? '손잡이를 돌리자' : '투입구 [클릭]', 74, 232 + 0);
     // 크롬 손잡이 (T자 그립)
     const cx = 295, cy = 195;
     const kb = g.createRadialGradient(cx - 14, cy - 14, 4, cx, cy, 52); kb.addColorStop(0, '#ffffff'); kb.addColorStop(.6, '#b8c0c6'); kb.addColorStop(1, '#5a6268'); g.fillStyle = kb; g.beginPath(); g.arc(cx, cy, 46, 0, 7); g.fill(); g.strokeStyle = '#3a4046'; g.lineWidth = 3; g.stroke();

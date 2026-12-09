@@ -185,10 +185,20 @@ function follow(n, dist, env) {
   while (dist > 1e-4 && n.pi < n.pn) {
     const px = n.path[n.pi * 2], pz = n.path[n.pi * 2 + 1], dx = px - n.x, dz = pz - n.z, d = Math.hypot(dx, dz);
     if (env.door && env.door(n, n.x, n.z, px, pz)) { n.v = 0; return 'door'; }
-    if (d <= dist) { n.x = px; n.z = pz; dist -= d; n.pi++; n.moved += d; continue; }
-    const k = dist / d; n.x += dx * k; n.z += dz * k; n.moved += dist; dist = 0;
+    if (d <= dist) { if (!slideTo(n, px, pz, env)) return 'blocked'; dist -= d; n.pi++; n.moved += d; continue; }
+    const k = dist / d, ox = n.x, oz = n.z; if (!slideTo(n, n.x + dx * k, n.z + dz * k, env)) return 'blocked'; const mv = Math.hypot(n.x - ox, n.z - oz); n.moved += mv; dist = 0;
   }
   return n.pi >= n.pn ? 'arrived' : 'moving';
+}
+// 벽 미끄러짐: 한 걸음이 걷기 격자 밖(벽 · 가구 여유 안)으로 들어가면 x · z 축으로 나눠 미끄러지고, 둘 다 막히면 서서 다시 길을 찾는다
+//   env.walkable 이 없으면(테스트 · 격자 밖) 그대로 옮긴다. 격자 밖에서 출발한 첫 걸음(순간이동 · 복원 직후)은 env.core(몸 가운데가 벽 속인가)로만 막는다
+export function slideTo(n, x, z, env) {
+  const ok = env && env.walkable; if (!ok) { n.x = x; n.z = z; return true; }
+  if (ok(n.f, x, z)) { n.x = x; n.z = z; return true; }
+  if (!ok(n.f, n.x, n.z)) { if (!env.core || env.core(n.f, x, z)) { n.x = x; n.z = z; return true; } return false; }   // 여유 칸에서 빠져나오는 중
+  if (ok(n.f, x, n.z)) { n.x = x; (n.slides = (n.slides || 0) + 1); return true; }
+  if (ok(n.f, n.x, z)) { n.z = z; (n.slides = (n.slides || 0) + 1); return true; }
+  return false;
 }
 // 비켜설 자리까지 곧장 걸어갈 수 있나 (선분을 0.15m 간격으로 짚는다 — 벽 · 닫힌 문을 뚫고 비키지 않게)
 function canStep(env, n, x, z) {
@@ -249,6 +259,7 @@ export function stepNPC(n, dt, env) {
       if (n.pi < n.pn) { const hx = n.path[n.pi * 2] - n.x, hz = n.path[n.pi * 2 + 1] - n.z; if (hx * hx + hz * hz > 1e-4) turn(n, Math.atan2(hx, hz), dt, 6); }
       // 막힘 감지: 1.5초 동안 0.15m 도 못 가면(문 · 플레이어 대기 제외) 다시 길을 찾고, 세 번째엔 가까운 빈칸으로 옮긴다
       // 문 앞 기다림: 3초가 넘도록 안 열리면(문이 움직이지 않음 · 다시 닫힘) 막힘으로 센다 — 문 앞에 영영 서 있지 않게
+      if (r === 'blocked') { n.cv = 0; n.stuckN++; n.replans++; env.event(n, 'stuck', n.task); if (n.task) startTask(n, n.task, env); break; }
       if (r === 'door') { n.cv = Math.min(n.cv, .3); if ((n.doorT = (n.doorT || 0) + dt) > 3) { n.doorT = 0; n.stuckN++; n.replans++; env.event(n, 'stuck', n.task); if (n.task) startTask(n, n.task, env); break; } } else n.doorT = 0;
       if (r !== 'door' && sp > .3 && n.cv > .25) { n.stuckT += dt; n.stuckD += n.moved - before; if (n.stuckT > 1.5) { if (n.stuckD < .15) { n.stuckN++; n.replans++; env.event(n, 'stuck', n.task); if (n.task) startTask(n, n.task, env); } else n.stuckN = 0; n.stuckT = 0; n.stuckD = 0; } }
       if (r === 'arrived') {
@@ -444,7 +455,8 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     player: { x: 0, z: 0, f: -9, y: 0, on: false },
     rand: (() => { let s = 1234567; return () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); })(),
     walkable: (f, x, z) => !!grids[f] && walkableAt(grids[f], x, z),
-    clear: (f, x, z) => !!grids[f] && walkableAt(grids[f], x, z) && !R.blocked(x, z, layerY(f), .3),   // 비켜설 자리: 닫힌 문 앞도 피한다
+    clear: (f, x, z) => !!grids[f] && walkableAt(grids[f], x, z) && !R.blocked(x, z, layerY(f), .3),
+    core: (f, x, z) => { const Ly = LYR[f]; if (!Ly) return true; return Ly.out ? R.groundAt(x, z, .6) == null && !R.blocked(x, z, 0, .05) : !R.blocked(x, z, Ly.y, .05); },   // 몸 가운데가 벽 · 가구 속이 아닌가   // 비켜설 자리: 닫힌 문 앞도 피한다
     route(n, tk) { const Ga = grids[n.f], Gb = grids[tk.f]; if (!Ga || !Gb) return false;
       if (n.f === tk.f && !portals.length) return null;
       return routeHop(portals, n.f, compAt(Ga, n.x, n.z, 2), n.x, n.z, tk.f, compAt(Gb, tk.x, tk.z, 2.5), tk.x, tk.z); },

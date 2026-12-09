@@ -2,16 +2,16 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=484';
-import { placeModels } from './rebuild/models.js?v=484';
-import { installArtFrames } from './rebuild/artFrames.js?v=484';
-import { carve, subdivide } from './rebuild/transplant.js?v=484';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=485';
+import { placeModels } from './rebuild/models.js?v=485';
+import { installArtFrames } from './rebuild/artFrames.js?v=485';
+import { carve, subdivide } from './rebuild/transplant.js?v=485';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=484';
-import { turfMaterial } from './campusVisuals.js?v=484';
-import { ENGINE } from './engine.js?v=484';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=484';
-import { setSeats, allSeats } from './decorKit.js?v=484';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=485';
+import { turfMaterial } from './campusVisuals.js?v=485';
+import { ENGINE } from './engine.js?v=485';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=485';
+import { setSeats, allSeats } from './decorKit.js?v=485';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };

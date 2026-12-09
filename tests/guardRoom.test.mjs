@@ -44,6 +44,19 @@ function environment(source=fixture(),extra={}) {
   const api=installGuardRoom({renderer,scene,camera:new THREE.PerspectiveCamera(),guardRoom,cctvTexture,loader:{loadAsync:async url=>{assert.equal(url,'assets/guardroom/guardroom_v6.glb'); return {scene:source};}},frame:async()=>events.push('frame')});
   return {api,guardRoom,source,events,cctvTexture,renderer};
 }
+test('guard room textures are capped at 1024 (high quality) before upload',async()=>{
+  const {createTextureBudget}=await import('../textureBudget.js');
+  const source=fixture(), texs=new Set(), events=[];
+  let first=true; source.traverse(n=>{ if(n.isMesh&&first&&!/SCREEN|CCTV|GLASS/.test(n.name)){ first=false; n.material=n.material.clone(); n.material.map=new THREE.Texture(); } });   // 아틀라스(2048) 대용
+  source.traverse(n=>{ if(!n.isMesh) return; for(const m of [].concat(n.material)) for(const v of Object.values(m)) if(v?.isTexture) texs.add(v); });
+  assert.ok(texs.size>0); for(const t of texs) t.image={width:2048,height:2048,fake:true};
+  const budget=createTextureBudget({quality:'high',yieldTask:async()=>{},isStaticImage:im=>!!im?.fake,makeCanvas:()=>({width:0,height:0,getContext:()=>({drawImage(){}})})});
+  const scene=new THREE.Scene(), holder=new THREE.Group(), fallback=new THREE.Group(); scene.add(holder); holder.add(fallback);
+  const renderer={initTexture:t=>{if(texs.has(t)) events.push(Math.max(t.image.width,t.image.height));},compileAsync:async()=>{}};
+  const api=installGuardRoom({renderer,scene,camera:new THREE.PerspectiveCamera(),guardRoom:{holder,fallback,doorCollider:{x1:21.8,x2:22.65,z1:66.485,z2:66.535,off:false},ceilingCover:false,fallbackDoorPivot:new THREE.Group()},cctvTexture:new THREE.Texture(),textureBudget:budget,loader:{loadAsync:async()=>({scene:source})},frame:async()=>{}});
+  await api.ready; assert.equal(api.status,'ready'); assert.ok(events.length>0); assert.ok(events.every(s=>s<=1024),'uploaded uncapped: '+events);
+  for(const t of texs) assert.equal(t.image.width,1024);
+});
 test('source axes, intentional negative slab, anchor and all named nodes survive',async()=>{
   const e=environment(); await e.api.ready;
   assert.equal(e.api.status,'ready'); assert.equal(e.guardRoom.fallback.visible,false);

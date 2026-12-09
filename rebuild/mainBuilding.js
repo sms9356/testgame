@@ -264,16 +264,12 @@ export function buildMainBuilding(opt = {}) {
   const mat = {
     wood: M('wood', () => pbr('wood', { rough: .9 })),                                   // 노후 참나무 마루 (실사)
     terr: M('terr', () => pbr('terrazzo', { nScale: .6, rough: .7 })),   // 인조석 물갈기(도끼다시): 회백 바탕 + 백 · 흑 · 담녹 쇄석 + 1.2m 황동 줄눈 + 왁스 광택 얼룩 (진흙처럼 보이던 실사 타일 색 맵 대신)   // 왁스 칠한 인조석 바닥: 손전등 빛이 은은하게 번지도록 거칠기를 낮춤                                   // 인조석 물갈기 · 모자이크 (실사)
-    ceil: M('ceil', () => { const m = pbr('ceil', { own: false, map: TEX.ceiling(), nScale: MAINB ? .08 : .3 }); if (MAINB) { m.roughness = .95; m.roughnessMap = null; } return m; }),   // 본관: 요철을 약하게 — 밤에 손전등 빛을 받으면 텍스 천장이 구겨진 은박처럼 반짝이며 검은 바탕에 흰 반점으로 보였다  // 텍스 천장: 색은 밝게, 요철은 실사
+    ceil: M('ceil', () => pbr('acoustic', { color: 0xf2f0ea, nScale: MAINB ? .5 : .8, rough: 1 })),   // 본관: 요철을 약하게 — 밤에 손전등 빛을 받으면 텍스 천장이 구겨진 은박처럼 반짝이며 검은 바탕에 흰 반점으로 보였다  // 텍스 천장: 색은 밝게, 요철은 실사
     wall: M('wall', () => pbr('plaster', { color: 0xf4efe2, nScale: .7, rough: 1 })),       // 아이보리 수성 페인트 + 실사 요철
-    wain: M('wain', () => pbr('d2_tex_paint', { own: false, map: TEX.wainscot(), nScale: 1, rough: .7 })),   // 녹색 유성 페인트 (벗겨진 요철)
+    wain: M('wain', () => pbr('wainpc', { nScale: 1, rough: .8 })),   // 녹색 유성 페인트 (벗겨진 요철)
     conc: MAINB ? M('conc', () => new THREE.MeshStandardMaterial({ color: 0xdedad0, roughness: .95, map: TEX.wall() }))   // 본관: 구조 콘크리트(계단 코어 · 계단 밑면 · 보 · 옥탑)도 미색 수성 도장 — 돌 무늬 스캔이 대리석 기둥처럼 보이던 것
       : M('conc', () => pbr('step', { rough: 1 })),                                   // 콘크리트 (실사)
-    brick: M('brick', () => new THREE.MeshStandardMaterial({ roughness: .9, map: canvasTex(512, 512, (g, w, h) => {   // 외벽: 2000년대 한국 학교 — 미색 수성 도장 콘크리트 (거푸집 이음 · 빗물 얼룩 · 잔 얼룩)
-      g.fillStyle = '#ece8df'; g.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { const v = 214 + rnd() * 30 | 0; g.fillStyle = `rgba(${v},${v - 2},${v - 8},.5)`; g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5); }
-      for (let i = 0; i < 18; i++) { const x = rnd() * w, y = rnd() * h * .6, ww = 6 + rnd() * 18, gr = g.createLinearGradient(0, y, 0, y + 90 + rnd() * 140); gr.addColorStop(0, 'rgba(120,112,98,.07)'); gr.addColorStop(1, 'rgba(120,112,98,0)'); g.fillStyle = gr; g.fillRect(x, y, ww, 230); }   // 창틀 아래 빗물 자국
-      g.strokeStyle = 'rgba(150,144,132,.45)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, h / 2); g.lineTo(w, h / 2); g.moveTo(w / 2, 0); g.lineTo(w / 2, h); g.stroke();   // 거푸집 · 줄눈
-      for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(90,96,80,.08)'; g.beginPath(); g.arc(rnd() * w, rnd() * h, 4 + rnd() * 26, 0, 7); g.fill(); } }) })),   // (예전 적벽돌 대신)
+    brick: M('brick', () => pbr('extconc', { color: 0xf3eee2, nScale: .8, rough: 1 })),   // 외벽: 미색 수성 도장 콘크리트 (Poly Haven painted_concrete_02, CC0)
     spand: M('spand', () => new THREE.MeshStandardMaterial({ color: 0xd9c7a2, roughness: .85, map: TEX.wall() })),   // 본관 창 밑 스팬드럴: 연황토 수성 도장
     band: M('band', () => new THREE.MeshStandardMaterial({ color: MAINB ? 0x3f6a50 : 0x2f6e8c, roughness: .55, metalness: .1 })),   // 층마다 두른 청록 띠 (학교 상징색)
     plinth: M('plinth', () => new THREE.MeshStandardMaterial({ map: TEX.brick(), color: 0xcdb8ac, roughness: .86 })),   // 2008 외관 리모델링: 1층 하부 · 기둥 피복 치장벽돌 (적갈색 + 미색 줄눈) — 예전 화강석 걸레받이

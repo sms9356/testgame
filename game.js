@@ -2205,7 +2205,7 @@ async function useRoomObj(p) {
   if (k === 'east_bell') {
     sfx.bell ? sfx.bell() : sfx.click(); shake = Math.max(shake, .32);
     lureTo(0, p, 38);
-    say('댕—! 구관 청동 학교 종소리가 동편 캠퍼스 전체에 무겁게 울려 퍼진다!', 3800);
+    say('댕— 구관 청동 종소리가 캠퍼스에 무겁게 울려 퍼진다', 3800);
     return;
   }
   if (k === 'east_payphone') {
@@ -2370,7 +2370,7 @@ async function useRoomObj(p) {
     else { line('vo_dorm2f_student', 'tape', '📼 청운학사 사감실 음성 기록'); say('사감실 열쇠함에 1층·2층 호실 열쇠가 걸려 있다. 북쪽 실내 계단으로 걸어 올라가면 2층 침실과 심야 정독실이 나온다', 3200); }
     return;
   }
-  if (k === 'dorm_locker') { if (!p.got) { p.got = true; giveItem('battery', 1); giveItem('medkit', 1); sfx.locker(); talk('dorm2fClimb', 3400); say('기숙사 2층 204호 사생 사물함을 파밍해 건전지와 응급 밴드를 획득했다!', 3200); } else say('이미 파밍을 마친 기숙사 2층 사물함이다', 1800); return; }
+  if (k === 'dorm_locker') { if (!p.got) { p.got = true; giveItem('battery', 1); giveItem('medkit', 1); sfx.locker(); talk('dorm2fClimb', 3400); say('기숙사 204호 사물함을 뒤져 건전지와 응급 밴드를 챙겼다', 3200); } else say('이미 뒤져 본 기숙사 사물함이다', 1800); return; }
   if (k === 'dorm_study') {
     if (!p.got) {
       const r = await mini('timetableRestore', { title: '청운학사 2층 심야 정독실 — 1998.10.12 사생 일과표 복원' });
@@ -2384,14 +2384,14 @@ async function useRoomObj(p) {
     return;
   }
   if (k === 'lake_capsule') { if (!p.got) { p.got = true; giveItem('candy', 2); sfx.unlock(); say('청운호 호심정 정자 위 봉인함에서 1998년 세 친구의 타임캡슐 편지를 발견했다!', 3600); } else say('호심정 기둥에 “우리의 노래가 호수 위로 영원히 퍼지길”이라 새겨져 있다', 2600); return; }
-  if (k === 'astro_console') { if (!p.got) { const r = await mini('oscilloscope', { title: '과학천문관 — 천체관측 돔 성도 주파수 동조' }); if (r.ok) { p.got = true; giveItem('battery', 2); sfx.unlock(); say('천문대 성도 좌표가 맞춰지며 예비 건전지 2개를 획득했다!', 3200); } } else say('천체망원경이 1998년 10월 12일 밤의 페가수스자리를 가리키고 있다', 2600); return; }
+  if (k === 'astro_console') { if (!p.got) { const r = await mini('oscilloscope', { title: '과학천문관 — 천체관측 돔 성도 주파수 동조' }); if (r.ok) { p.got = true; giveItem('battery', 2); sfx.unlock(); say('성도 좌표를 맞추자 서랍이 열렸다 — 예비 건전지 2개를 챙겼다', 3200); } } else say('천체망원경이 1998년 10월 12일 밤의 페가수스자리를 가리키고 있다', 2600); return; }
   if (k === 'astro_scope') { say('관측 돔 굴절 망원경 — 접안렌즈 너머로 1998년 10월 12일 밤의 페가수스자리가 희미하게 보인다', 3000); return; }
-  if (k === 'astro_case') { if (!p.got) { p.got = true; giveItem('battery', 1); sfx.pickup(); say('광물 표본 진열장 아래 서랍에서 예비 건전지를 찾았다', 3000); } else say('각종 운석과 형광 광물 표본이 유리 진열장 안에 전시되어 있다', 2200); return; }
+  if (k === 'astro_case') { if (!p.got) { p.got = true; giveItem('battery', 1); sfx.pickup(); say('광물 표본 진열장 아래 서랍에서 예비 건전지를 찾았다', 3000); } else say('유리 진열장 안에 운석과 형광 광물 표본이 늘어서 있다', 2200); return; }
   if (k === 'lib_microfilm') { if (!p.got) { const r = await mini('filmFocus', { title: '중앙학술정보관 — 1998년 마이크로필름 신문 복원' }); if (r.ok) { p.got = true; giveItem('hairpin', 2); giveItem('medkit', 1); sfx.photo(); say('마이크로필름 속 1998년 실종 사건 기사를 판독하고 머리핀 2개·응급 밴드를 얻었다!', 3400); } } else say('마이크로필름 화면에 1974년 개교 당시 지하 보존서고 도면이 비친다', 2600); return; }
-  if (k === 'lib_desk') { line('vo_lib_confess', 'tape', '📼 상담교사 · 사서 증언 녹음'); if (!p.got) { p.got = true; giveItem('hairpin', 1); sfx.pickup(); say('대도서관 사서 데스크 서랍에서 머리핀을 챙겼다', 2800); } else say('미반납 도서 목록 맨 위에 『집으로 가는 길 — 3-2 윤하늘』이 적혀 있다', 2600); return; }
-  if (k === 'sports_cooler') { P.stamina = 100; P.tired = false; if (!p.got) { p.got = true; giveItem('candy', 2); giveItem('can', 1); sfx.pickup(); say('선수용 아이스박스에서 막대사탕 2개와 음료 캔을 꺼내고 숨을 돌렸다 (스태미나 100% 회복)', 3200); } else say('시원한 얼음물에 손을 적시자 피로가 가신다 (스태미나 회복)', 2200); return; }
-  if (k === 'union_console') { if (!p.got) { const r = await mini('fuse', { title: '학생회관 소극장 — 무대 음향·조명 회로 복구', N: 4 }); if (r.ok) { p.got = true; giveItem('medkit', 1); giveItem('battery', 1); sfx.unlock(); say('소극장 무대 전원이 들어오며 보관함에서 응급 밴드와 건전지를 획득했다!', 3200); } } else say('소극장 콘솔 위에 제32회 해교제 연극부 대본이 놓여 있다', 2400); return; }
-  if (k === 'union_locker') { if (!p.got) { p.got = true; giveItem('candy', 1); giveItem('hairpin', 1); sfx.locker(); say('동아리연합회 사물함을 파밍해 막대사탕과 머리핀을 얻었다!', 2800); } else say('이미 파밍을 마친 동아리 사물함이다', 1800); return; }
+  if (k === 'lib_desk') { line('vo_lib_confess', 'tape', '📼 상담교사 · 사서 증언 녹음'); if (!p.got) { p.got = true; giveItem('hairpin', 1); sfx.pickup(); say('도서관 사서 데스크 서랍에서 머리핀을 챙겼다', 2800); } else say('미반납 도서 목록 맨 위에 『집으로 가는 길 — 3-2 윤하늘』이 적혀 있다', 2600); return; }
+  if (k === 'sports_cooler') { P.stamina = 100; P.tired = false; if (!p.got) { p.got = true; giveItem('candy', 2); giveItem('can', 1); sfx.pickup(); say('선수용 아이스박스에서 막대사탕 2개와 음료 캔을 꺼내고 숨을 돌렸다 (스태미나 100% 회복)', 3200); } else say('차가운 얼음물에 손을 적시자 피로가 좀 풀린다', 2200); return; }
+  if (k === 'union_console') { if (!p.got) { const r = await mini('fuse', { title: '학생회관 소극장 — 무대 음향·조명 회로 복구', N: 4 }); if (r.ok) { p.got = true; giveItem('medkit', 1); giveItem('battery', 1); sfx.unlock(); say('무대 전원이 들어오자 보관함이 열렸다 — 응급 밴드와 건전지를 챙겼다', 3200); } } else say('소극장 콘솔 위에 제32회 해교제 연극부 대본이 놓여 있다', 2400); return; }
+  if (k === 'union_locker') { if (!p.got) { p.got = true; giveItem('candy', 1); giveItem('hairpin', 1); sfx.locker(); say('동아리연합회 사물함에서 막대사탕과 머리핀을 챙겼다', 2800); } else say('이미 뒤져 본 동아리 사물함이다', 1800); return; }
   if (k === 'radio') {
     sfx.staticNoise(1.6); const ga = ghost.active && ghost.floor === P.floor, d = ga ? Math.hypot(ghost.x - P.x, ghost.z - P.z) : 99;
     setTimeout(() => caption(ga ? (d < 12 ? '(지지직!) 잡음이 거세다 — 가까이 있다' : '(지직…) 잡음이 일정하다 — 같은 층 어딘가에 있다') : '(지직…) 낡은 라디오에서 지역 방송 잡음만 흘러나온다'), 700);
@@ -2520,7 +2520,7 @@ function enterLocker(l) {
   if (l && !l.stallDoor) {
     const sp = world.props.find(p => p.kind === 'search' && p.floor === l.floor && Math.hypot(p.x - l.x, p.z - l.z) < 1.2);
     if (sp && !sp.done) { startSearch(sp); return; }
-    say('이미 파밍을 마친 사물함이다', 1600);
+    say('이미 뒤져 본 사물함이다', 1600);
     return;
   }
   const G = ghost;

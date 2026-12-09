@@ -29,3 +29,6 @@
 바닥(tile · wood · base · step · tfloor) · 벽(paint) · 천장(ceil) · 벽돌 · 외벽(facade) · 사물함 철판은 2K, 나머지는 1K. (base · step · tfloor · locker 는 같은 원본을 2K 로 다시 받음)
 
 실사 소품 모델(`assets/models`)도 Poly Haven CC0 — 작가 목록은 `assets/models/credits.json`.
+
+- terrazzo_*, plaster_*: Poly Haven terrazzo_tiles / plastered_wall_02 (CC0). 상세: docs/TEXTURE_SOURCES.md
+- wainpc_* / extconc_* / rust_* / asphalt_* (Poly Haven painted_concrete, painted_concrete_02, rusty_metal_02, asphalt_02) — 모두 CC0

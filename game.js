@@ -5184,7 +5184,18 @@ addNoteAt('nx_memo08', 0, 6.6, .02, 1.0, -.3);                // 1층 복도 —
 addNoteAt('nx_paper08', 2, SLOTS[1] - .4, .02, -2.6, .2);     // 방송실 — 『서현고 소식』 스크랩 (2008)
 addNoteAt('nx_diary98', 2, SLOTS[6] - 2.3, .02, -1.6, -.2);   // 3-5 교실 사물함 앞 — 교환일기 옆, 수아의 일기 한 장 (1998)
 addNoteAt('nx_ups', 4, SLOTS[7] - 1.5, .02, -3.4, .4);        // 지하 기계실 정비 작업대 아래 — UPS 작업 확인서 (1998)
-addNoteAt('nx_slip', 4, SLOTS[8] - 2.2, .02, -3.8, .6);       // 지하 펌프실 — 명찰 근처, 문틈의 쪽지 (1998)
+addNoteAt('nx_slip', 4, SLOTS[8] + .45, .02, -1.95, .25);     // 지하 펌프실 철문(x SLOTS[8]±1, z -1.56) 바로 안쪽 문틈 — 설명대로 '철문 아래 틈에 끼어' (예전엔 방 한가운데 2.2m 안쪽)
+// B1 복도 누수 얼룩 · 녹물 자국 · 미끄럼 주의 표지 (한 메시로 합침 · 저사양/낮음에서는 생략)
+if (!/^(low|igpu)$/.test(SET.quality)) {
+  const F4 = floors[4], gs = [], R = (a, b) => a + Math.random() * (b - a);
+  [[-27.5, -.2], [-18.2, .4], [-6.4, -.4], [9.6, .3], [21.8, -.3], [30.6, -.7], [33.6, .5]].forEach(([x, z]) => { const g = new THREE.CircleGeometry(1, 20), pp = g.attributes.position;
+    for (let i = 1; i < pp.count; i++) { const k = R(.75, 1.15); pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k * R(.55, .9)); }
+    g.scale(R(.45, .8), R(.45, .8), 1); g.rotateZ(R(0, 6)); g.rotateX(-Math.PI / 2); g.translate(x, .006, z); gs.push(g); });
+  const wet = new THREE.Mesh(mergeGeometries(gs), new THREE.MeshStandardMaterial({ color: 0x1c2226, roughness: .08, metalness: .1, transparent: true, opacity: .5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+  wet.name = 'B1_wetStains'; wet.renderOrder = 1; F4.interior.add(wet);
+  const sg = new THREE.Mesh(new THREE.PlaneGeometry(.42, .3), new THREE.MeshBasicMaterial({ map: makeSign('⚠ 미끄럼 주의 · 누수', '#e8c020', '#1a1408', 24), color: 0xa8a090 }));
+  sg.position.set(SLOTS[8] - 1.6, 1.5, -1.44); sg.name = 'B1_slipSign'; F4.interior.add(sg);   // 펌프실 철문 서쪽 복도 벽면 (벽면 z -1.45 에 1cm 앞)
+}
 addNoteAt('nx_guard98', 0, SLOTS[2] + .6, .02, -3.0, .3);     // 본관 1층 교실 — 경비원 무전 수첩 한 장 (1998, 2장 중반 · 경비원은 기록으로만 등장)
 addNoteAt('nx_cam1', 1, SLOTS[1] + .8, .02, -3.0, -.4);       // 본관 2층 — 민아의 캠코더 테이프 #2 (3장 중반: 23:40 스피커)
 addNoteAt('nx_cam2', 2, SLOTS[2] - .6, .02, -2.8, .5);        // 본관 3층 — 민아의 캠코더 테이프 #3 (4~5장: 방송실 타이머 · 장비실 철문)

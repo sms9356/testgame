@@ -19,3 +19,12 @@ test('시설 출입문: 문간 1.3m 안(같은 층)에는 받침 수납장 · �
   assert.equal(blocked([door], { x: -93.34, z: -40.8 }, 3.4), false);   // 다른 층
   assert.equal(blocked([{ x: -93.34, z: -40.8, y: 1.1 }], { x: -93.34, z: -40.8 }, 0), false);   // 문 아닌 물건
 });
+
+test('조사 지점 고르기: 같은 방향 위아래 물건은 시선 높이로 가른다 (경비실 책상 일지 ↔ CCTV)', () => {
+  assert.match(g, /Math\.min\(\.15, Math\.abs\(1\.55 \+ Math\.tan\(P\.pitch \|\| 0\) \* dd - p\.y\) \* \.35\)/);
+});
+
+test('지도 창: 낮은 창(720p 이하)에서도 화면 안에 들어오게 높이로 폭을 줄인다', async () => {
+  const h = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(h, /#mapWrap\{width:min\(960px,94vw,calc\(\(100vh - 345px\) \* 1\.73 \+ 50px\)\)\}/);
+});

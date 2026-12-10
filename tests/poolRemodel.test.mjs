@@ -102,3 +102,36 @@ test('실내 컬링: 홀 안이면 그리고 · 옆방에선 개구부가 시야
   assert.equal(poolCullVisible({ x: -40, z: 55 }, () => false), false);
   assert.ok(HALL.x0 < BASIN.x0 && HALL.x1 > BASIN.x1 && HALL.z0 < BASIN.z0 && HALL.z1 > BASIN.z1);
 });
+
+test('수면 픽셀 비용: 조명 반복문 없는 셰이더 · 물결 법선 1장 2번 · 코스틱 2번 · 128² 프레임', async () => {
+  const api = installPoolRemodel({ R: new THREE.Group(), floorY: 100, floaters: [] }), wm = api.water.material;
+  assert.ok(wm.isShaderMaterial && !wm.lights && wm.fog, 'WebGL 수면 = ShaderMaterial (lights 끔 · 안개 켬)');
+  assert.equal(wm.uniforms.uN.value, api.WU.uN.value); assert.equal(wm.uniforms.uEnv.value, api.WU.uEnv.value);
+  const fs = wm.fragmentShader, nTex = s => (s.match(/texture2D\(|textureLod\(/g) || []).length;
+  assert.equal((fs.match(/texture2D\( uN,/g) || []).length, 2, '물결 법선: 텍스처 하나 · 오프셋 둘');
+  assert.equal(nTex(fs), 3, '법선 2 + 반사 1');
+  assert.doesNotMatch(fs + wm.vertexShader, /\bfor\s*\(|\bwhile\s*\(|NUM_.*LIGHTS/, '반복문 없음');
+  const glsl = src.slice(src.indexOf('vec3 poolCaustic('), src.indexOf('}`;', src.indexOf('vec3 poolCaustic(')));
+  assert.equal((glsl.match(/poolCausS\(/g) || []).length, 2, '코스틱: 한 겹 두 프레임');
+  assert.match(tex, /F, NC = 16, 128/, '코스틱 프레임 128²');
+  assert.match(tex, /WN = 256/);
+  // 손전등 윤기 · 물결 흐름은 tick 이 유니폼으로
+  api.tick(.5, { waterY: -.16, flash: 45, camera: (() => { const c = new THREE.PerspectiveCamera(); c.position.set(-42, 101.6, 40); c.updateMatrixWorld(); return c; })() });
+  assert.equal(api.WU.uFl.value, 1); assert.ok(api.WU.uO.value.y > 0);
+  assert.match(game, /PL\.remodel\.tick\(dt, \{ waterY: PL\.mesh\.position\.y, camera, flash: flash\.intensity \}\)/);
+});
+
+test('어두운 물 · 흐린 수중등: 수조 조명맵 절반 · 수심 색 짙게 · 렌즈 1 미만', () => {
+  const api = installPoolRemodel({ R: new THREE.Group(), floorY: 100, floaters: [] }), M = api.mats;
+  assert.ok(M.basin.lightMapIntensity < M.deck.lightMapIntensity * .6);
+  assert.ok(api.U.deep.value.g < .4 && api.U.deep.value.b < .4);
+  assert.ok(M.lens.color.r < 1 && M.lens.color.g < 1);
+  const b = api.WU.uBody.value; assert.ok(b.r + b.g + b.b < .05, '수면 몸통색은 거의 검다');
+});
+
+test('출발대 뒷면: 남색 띠 · 걸레받이 · 스테인리스 틀 · 손잡이 · 옆/뒤 번호', () => {
+  const blk = build.slice(build.indexOf('# 8) 출발대'), build.indexOf('# 9) 배영'));
+  assert.match(blk, /뒷 틀/); assert.match(blk, /윗판 뒤 손잡이/); assert.match(blk, /옆 손잡이/);
+  assert.equal((blk.match(/rect\('sign'/g) || []).length, 4, '번호판 앞 · 옆 2 · 뒤');
+  assert.match(blk, /NAVY, skip=\('-z', '-y'\)/); assert.match(blk, /DARK, skip=\('-z', '-y'\)/);
+});

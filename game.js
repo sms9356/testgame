@@ -7845,7 +7845,7 @@ function poolTick(dt) {
   if (PL.mesh) { const tgt = FL.poolDrained ? PL.low : PL.full, y = PL.mesh.position.y; if (Math.abs(y - tgt) > .002) PL.mesh.position.y = y + Math.sign(tgt - y) * Math.min(Math.abs(tgt - y), dt * .14); PL.syncFloat();   // 물이 천천히 빠진다 (약 8초)
     PL.bars.forEach(c => c.off = !!FL.poolDrained);
     if (P.floor === 6 && !FL.poolDrained && (PL.lapT = (PL.lapT || 0) - dt) <= 0) { PL.lapT = 1.6 + Math.random() * 1.8; const d = Math.hypot(P.x - (-41.5), P.z - 38.75); if (d < 14) sfx.lap && sfx.lap(Math.max(.25, 1 - d / 14)); } }
-  if (PL.remodel) PL.remodel.tick(dt, { waterY: PL.mesh.position.y, camera });   // 수면 · 코스틱 · 빛무리 · 안개 · 옆방에서 홀이 안 보이면 통째로 끈다
+  if (PL.remodel) PL.remodel.tick(dt, { waterY: PL.mesh.position.y, camera, flash: flash.intensity });   // 수면 · 코스틱 · 빛무리 · 안개 · 옆방에서 홀이 안 보이면 통째로 끈다
   // 샤워기 물방울 (여자 샤워실 셋째 칸) — 샤워실 근처에서만
   const D = PL.drip; if (Math.hypot(P.x - D.x, P.z - D.z) < 9 && (PL.dripT -= dt) <= 0) { PL.dripT = .9 + Math.random() * 1.6; at(D.x, floors[6].y0 + D.y, D.z).drip(); fx.emit(D.x - .3, floors[6].y0 + 1.95, D.z + .28, 0, -.2, 0, .6, [.7, .85, .9], .4, .03, -9); }
   // 그것은 닫힌 철문을 밀어젖힌다

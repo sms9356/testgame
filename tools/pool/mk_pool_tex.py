@@ -263,7 +263,7 @@ if want('cut'):
 
 # ── 8) 코스틱 16프레임 (빛 다발 굴절 누적 · 반복 타일 · 시간 순환) · 물결 법선 ──
 if want('water'):
-    F, NC = 16, 256; rng = np.random.default_rng(400)
+    F, NC = 16, 128; rng = np.random.default_rng(400)   # 프레임 128² (아틀라스 512²) — 수조 바닥 픽셀 비용 · 대역폭 절약
     waves = [(rng.integers(-5, 6), rng.integers(-5, 6), rng.uniform(.4, 1.) / (1 + k * .15), rng.integers(1, 3), rng.uniform(0, 6.28)) for k in range(14)]
     waves = [w_ for w_ in waves if (w_[0], w_[1]) != (0, 0)]
     SS = 768; gy, gx = np.mgrid[0:SS, 0:SS].astype(np.float32) / SS
@@ -281,7 +281,7 @@ if want('water'):
     atlas = np.zeros((NC * 4, NC * 4), np.float32)
     for f in range(F): atlas[(f // 4) * NC:(f // 4 + 1) * NC, (f % 4) * NC:(f % 4 + 1) * NC] = allv[f]
     save(np.stack([atlas] * 3, -1), 'pool_caustic.webp', 90)
-    WN = 512; gy, gx = np.mgrid[0:WN, 0:WN].astype(np.float32) / WN; hgt = np.zeros_like(gx)
+    WN = 256; gy, gx = np.mgrid[0:WN, 0:WN].astype(np.float32) / WN; hgt = np.zeros_like(gx)
     for kx, ky, amp, om, ph in waves + [(rng.integers(-14, 15), rng.integers(-14, 15), .12, 1, rng.uniform(0, 6.28)) for _ in range(10)]:
         hgt += amp * np.sin(2 * math.pi * (kx * gx + ky * gy) + ph)
     hgt = hgt / np.abs(hgt).max() + fnoise(WN, 1.6, 401) * .15

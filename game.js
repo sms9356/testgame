@@ -885,7 +885,12 @@ function talk(id, ms = 3200) {
   $('dlg').classList.toggle('show', VS.subs || !VS.dub); clearTimeout(talkTimer);
   talkTimer = setTimeout(() => $('dlg').classList.remove('show'), ms);
   const vid = L && `l_${id}_${CK()}`;
-  if (vid && lineInfo(vid)) speak(vid).then(sec => { if (request !== talkRequest) return; clearTimeout(talkTimer); talkTimer = setTimeout(() => $('dlg').classList.remove('show'), Math.max(ms, sec * 1000 + 700)); });
+  // 목소리는 이야기 대사 · 앞 대사가 끝날 때까지 최대 8초 기다렸다가 나온다(voice.js speak maxWait) — 늦게 차례가 오면 그 대사 글을 목소리에 맞춰 다시 띄운다
+  if (vid && lineInfo(vid)) speak(vid, 'none', false, 8000).then(sec => {
+    if (!sec) return;
+    if (request !== talkRequest || !$('dlg').classList.contains('show')) { if (!VS.dub || (state !== 'playing' && state !== 'ui')) return; ++talkRequest; $('dlgText').textContent = text; $('dlgName').textContent = CH().name; $('dlg').classList.toggle('show', VS.subs || !VS.dub); }
+    clearTimeout(talkTimer); talkTimer = setTimeout(() => $('dlg').classList.remove('show'), Math.max(request === talkRequest ? ms : 0, sec * 1000 + 700));
+  }).catch(() => {});
 }
 // 상황 혼잣말: 장소에 처음 들어설 때 · 물건을 주울 때 · 위기 때 주인공이 짧게 중얼거린다 (말이 겹치지 않게 · 같은 말은 쿨다운)
 const MONO = { last: -99, seen: new Set(), cd: {} };
@@ -10025,7 +10030,7 @@ if (DEBUG) {
     get power() { return power; }, set power(v) { power = v; }, get CHAR() { return CHAR; }, newGame, continueGame,
     ELV,elvCall,elvEnter,elvLeave,elvPress,elvTick,elvReset,setTarget(t) { target = t; }, DAY, GEN, SIDEQUESTS, sqStep, sqDoneCount, useSideQuest, HEADQUEST, useHead, COLLECT, tmpFx, roomAt, camMode, camShoot, CAM, MIC, SAN, BRK, setBreaker, schoolPower, craftingSystem, ghostCam, restroom, useSink, useFlush, placeAlarm, throwShock, useFirstAid, tryCombine, stunGhost, enterLocker, leaveLocker, startSearch, useMiniSpot, openChalk, chalkAsk, XT, winGame,
     choose, missionGroups, ghostTick, enrage, activateGhost, textureBudget, SG, sgTestSpawn, sgSpawn, SG_ZONES, PL, CALL, SIT, ZOOM, SHOT, closeUI, TP, whereText, FLOOR_LABEL, S37,
-    get target() { return target; }, teleport, runMini, get RBG() { return RBG; }, surfaceInfo, playerStep, updatePlayer, FS, sfx,
+    get target() { return target; }, talk, noteVoiceFor, teleport, runMini, get RBG() { return RBG; }, surfaceInfo, playerStep, updatePlayer, FS, sfx,
   };
 }
 // 형광등 스위치 초기 상태 반영 (방마다 일부만 켜져 있다)

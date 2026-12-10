@@ -1,6 +1,6 @@
 // 사용자 제공 「메가 익스팬션 & 엔진 최적화」 패치 — 클래스 원문 그대로 (모듈로 감싸기만 함). 게임 연결: game.js §17
 import * as THREE from './vendor/three.module.js';
-import { vegCarrier } from './vegModels.js?v=514';
+import { vegCarrier } from './vegModels.js?v=516';
 /**
  * ============================================================================
  * 〈서린고 : 잊혀진 시간〉 대규모 공간 확장 · 60FPS 성능 안정화 · 광대한 스토리 · 미니게임 · 수집품 패치

@@ -1,9 +1,9 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=514';
-import { pbr } from './tex.js?v=514';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=514';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=514';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=516';
+import { pbr } from './tex.js?v=516';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=516';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=516';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 

@@ -29,12 +29,38 @@ export function poolCullVisible(cam, frustum) {   // 카메라가 홀 안이면 
 const GLSL = `
 uniform sampler2D uCaus; uniform float uT; uniform float uWY; uniform vec3 uDeep;
 varying vec3 vPoolW;
-float poolCausS( vec2 p, float f ) { vec2 c = vec2( mod( f, 4.0 ), floor( f / 4.0 ) ); return texture2D( uCaus, ( fract( p ) * 0.996 + 0.002 + c ) * 0.25 ).r; }
-vec3 poolCaustic( vec2 xz ) {
-  float t = uT * 10.0, f0 = mod( floor( t ), 16.0 ), f1 = mod( f0 + 1.0, 16.0 ), a = fract( t );
-  vec2 p = xz * 0.55, q = xz * 0.93 + vec2( 0.31, 0.17 );
-  float c = mix( poolCausS( p, f0 ), poolCausS( p, f1 ), a ) + 0.5 * mix( poolCausS( q, mod( f0 + 7.0, 16.0 ) ), poolCausS( q, mod( f1 + 7.0, 16.0 ) ), a );
-  return vec3( 0.55, 1.0, 0.95 ) * c;
+float poolCausS( vec2 p, float f ) { vec2 c = vec2( mod( f, 4.0 ), floor( f / 4.0 ) ); return texture2D( uCaus, ( fract( p ) * 0.992 + 0.004 + c ) * 0.25 ).r; }
+vec3 poolCaustic( vec2 xz ) {   // 한 겹 · 두 프레임 섞기 = 텍스처 2번 (반복문 없음)
+  float t = uT * 10.0, f0 = mod( floor( t ), 16.0 ), f1 = mod( f0 + 1.0, 16.0 );
+  vec2 p = xz * 0.62;
+  return vec3( 0.5, 0.95, 0.9 ) * mix( poolCausS( p, f0 ), poolCausS( p, f1 ), fract( t ) );
+}`;
+// 수면 (WebGL): 조명 반복문 없는 셰이더 — 물결 법선 텍스처 하나를 두 오프셋으로 2번 · 반사 파노라마 1번 · 프레넬 · 손전등 윤기 · 안개
+const WATER_VS = `
+#include <common>
+#include <fog_pars_vertex>
+varying vec3 vW;
+void main() {
+  vec4 w = modelMatrix * vec4( position, 1.0 ); vW = w.xyz;
+  vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;
+  #include <fog_vertex>
+}`;
+const WATER_FS = `
+uniform sampler2D uN; uniform sampler2D uEnv; uniform vec4 uO; uniform vec3 uBody; uniform vec3 uCamF; uniform float uOp; uniform float uEnvI; uniform float uNS; uniform float uFl;
+varying vec3 vW;
+#include <common>
+#include <fog_pars_fragment>
+void main() {
+  vec2 d = ( texture2D( uN, vW.xz * 0.27 + uO.xy ).xy + texture2D( uN, vW.zx * 0.43 + uO.zw ).yx - 1.0 ) * uNS;
+  vec3 N = normalize( vec3( d.x, 1.0, d.y ) ), V = normalize( cameraPosition - vW ), r = reflect( -V, N );
+  vec3 env = textureLod( uEnv, vec2( atan( r.z, r.x ) * RECIPROCAL_PI2 + 0.5, asin( clamp( r.y, -1.0, 1.0 ) ) * RECIPROCAL_PI + 0.5 ), 2.0 ).rgb * uEnvI;
+  float nv = clamp( dot( N, V ), 0.0, 1.0 ), f = 0.02 + 0.98 * pow( 1.0 - nv, 5.0 );
+  float cone = smoothstep( 0.86, 0.97, dot( -V, uCamF ) ), dist = length( cameraPosition - vW );
+  vec3 sheen = vec3( 1.0, 0.95, 0.85 ) * uFl * cone * ( 0.015 + 0.35 * pow( nv, 40.0 ) ) / ( 1.0 + 0.08 * dist * dist );
+  gl_FragColor = vec4( mix( uBody, env, f ) + sheen, mix( uOp, 1.0, f ) );
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+  #include <fog_fragment>
 }`;
 
 export function installPoolRemodel(ctx) {
@@ -50,10 +76,10 @@ export function installPoolRemodel(ctx) {
     cache.set(k, t); return t;
   };
   // 공용 유니폼 (코스틱 시간 · 수면 높이(월드) · 깊은 물 색)
-  const U = { caus: { value: tex('pool_caustic', { data: true, mips: false }) }, t: { value: 0 }, wy: { value: floorY - .16 }, deep: { value: new THREE.Color(.34, .6, .64) } };
+  const U = { caus: { value: tex('pool_caustic', { data: true, mips: false }) }, t: { value: 0 }, wy: { value: floorY - .16 }, deep: { value: new THREE.Color(.17, .33, .35) } };   // 깊을수록 검푸르게 (탁한 물)
   api.U = U;
   let N = null;   // WebGPU 노드 유니폼
-  if (eng && eng.webgpu && eng.TSL) { const T = eng.TSL; N = { t: T.uniform(0), wy: T.uniform(floorY - .16), deep: T.uniform(new THREE.Color(.34, .6, .64)) }; }
+  if (eng && eng.webgpu && eng.TSL) { const T = eng.TSL; N = { t: T.uniform(0), wy: T.uniform(floorY - .16), deep: T.uniform(new THREE.Color(.17, .33, .35)) }; }
   function waterShade(m) {   // 수면 아래: 깊이에 따라 청록으로 가라앉고 · 구운 코스틱이 일렁인다
     if (eng && eng.webgpu && eng.W && eng.TSL) {
       const T = eng.TSL, n = new eng.W.MeshStandardNodeMaterial();
@@ -63,10 +89,9 @@ export function installPoolRemodel(ctx) {
       const base = T.materialColor.rgb, tinted = T.mix(base, base.mul(N.deep), k);
       n.colorNode = T.vec4(tinted, T.materialColor.a);
       const t = N.t.mul(10), f0 = T.mod(T.floor(t), 16), f1 = T.mod(f0.add(1), 16), a = T.fract(t);
-      const S = (p, f) => T.texture(U.caus.value, T.fract(p).mul(.996).add(.002).add(T.vec2(T.mod(f, 4), T.floor(f.div(4)))).mul(.25)).r;
-      const p = wp.xz.mul(.55), q = wp.xz.mul(.93).add(T.vec2(.31, .17)), g0 = T.mod(f0.add(7), 16), g1 = T.mod(f1.add(7), 16);
-      const c = T.mix(S(p, f0), S(p, f1), a).add(T.mix(S(q, g0), S(q, g1), a).mul(.5));
-      n.emissiveNode = T.vec3(.55, 1, .95).mul(c).mul(under).mul(T.exp(depth.negate().mul(.55))).mul(tinted).mul(1.6);
+      const S = (p, f) => T.texture(U.caus.value, T.fract(p).mul(.992).add(.004).add(T.vec2(T.mod(f, 4), T.floor(f.div(4)))).mul(.25)).r;
+      const p = wp.xz.mul(.62), c = T.mix(S(p, f0), S(p, f1), a);   // 한 겹 · 텍스처 2번
+      n.emissiveNode = T.vec3(.5, .95, .9).mul(c).mul(under).mul(T.exp(depth.negate().mul(.8))).mul(tinted).mul(1.1);
       n.userData = m.userData; return n;
     }
     m.onBeforeCompile = sh => {
@@ -74,20 +99,20 @@ export function installPoolRemodel(ctx) {
       sh.vertexShader = 'varying vec3 vPoolW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n\tvPoolW = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;');
       sh.fragmentShader = GLSL + '\n' + sh.fragmentShader
         .replace('#include <color_fragment>', '#include <color_fragment>\n\tfloat pDepth = uWY - vPoolW.y; float pUnder = smoothstep( 0.0, 0.04, pDepth );\n\tdiffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * uDeep, pUnder * clamp( 0.35 + pDepth * 0.35, 0.0, 0.85 ) );')
-        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += poolCaustic( vPoolW.xz ) * pUnder * exp( -pDepth * 0.55 ) * diffuseColor.rgb * 1.6;');
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance += poolCaustic( vPoolW.xz ) * pUnder * exp( -pDepth * 0.8 ) * diffuseColor.rgb * 1.1;');
     };
-    m.customProgramCacheKey = () => 'poolWater1'; return m;
+    m.customProgramCacheKey = () => 'poolWater2'; return m;
   }
   // 굽기 (둘째 UV): AO · 조명맵 (세기 = π × 굽기 배율 × 이득 — Blender 확산광 굽기 → three 램버트)
   const ao = tex('pool_ao', { data: true, repeat: false, ch: 1 }), lm = tex('pool_lm', { repeat: false, ch: 1 });
   const LM = { scale: 2.0, gain: .85 }; const lmMats = [];
-  if (hasDoc && typeof fetch !== 'undefined') fetch(POOL_DIR + 'pool_bake.json').then(r => r.json()).then(j => { LM.scale = j.lmScale || LM.scale; lmMats.forEach(m => { m.lightMapIntensity = Math.PI * LM.scale * LM.gain; }); }).catch(() => {});
+  if (hasDoc && typeof fetch !== 'undefined') fetch(POOL_DIR + 'pool_bake.json').then(r => r.json()).then(j => { LM.scale = j.lmScale || LM.scale; lmMats.forEach(m => { m.lightMapIntensity = Math.PI * LM.scale * LM.gain * (m.userData.lmK ?? 1); }); }).catch(() => {});
   const env = tex('pool_env', { repeat: false }); env.mapping = THREE.EquirectangularReflectionMapping;
-  const baked = m => { m.aoMap = ao; m.aoMapIntensity = 1; m.lightMap = lm; m.lightMapIntensity = Math.PI * LM.scale * LM.gain; return m; };
+  const baked = (m, k = 1) => { m.aoMap = ao; m.aoMapIntensity = 1; m.lightMap = lm; m.userData.lmK = k; m.lightMapIntensity = Math.PI * LM.scale * LM.gain * k; return m; };
   const tiled = (n, rough, ns) => { const m = new THREE.MeshStandardMaterial({ map: tex(n), normalMap: tex(n + '_n', { data: true }), roughnessMap: tex(n + '_r', { data: true }), roughness: rough, metalness: 0 }); m.normalScale.set(ns, ns); return m; };
   const M = api.mats;
   M.deck = baked(tiled('pool_deck', 1, .8)); M.deck.envMap = env; M.deck.envMapIntensity = .2;   // 젖은 타일에 창 · 수면 반사가 살짝
-  M.basin = waterShade(baked(tiled('pool_basin', 1, .7)));
+  M.basin = waterShade(baked(tiled('pool_basin', 1, .7), .5));   // 수중등을 어둡게: 수조 조명맵 절반
   M.wain = baked(tiled('pool_wain', 1, .6)); M.wain.envMap = env; M.wain.envMapIntensity = .2;
   M.steel = new THREE.MeshStandardMaterial({ color: 0xc9ced2, metalness: .92, roughness: .26, envMap: env, envMapIntensity: .8 });
   M.paint = new THREE.MeshStandardMaterial({ map: tex('pool_grime'), normalMap: tex('pool_grime_n', { data: true }), vertexColors: true, roughness: .55 }); M.paint.normalScale.set(.3, .3);
@@ -95,13 +120,27 @@ export function installPoolRemodel(ctx) {
   M.sign = new THREE.MeshStandardMaterial({ map: tex('pool_sign', { repeat: false }), roughness: .45, vertexColors: false });
   M.decal = waterShade(new THREE.MeshStandardMaterial({ map: tex('pool_decal', { repeat: false }), transparent: true, depthWrite: false, roughness: .22, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, envMap: env, envMapIntensity: .5 }));
   M.cut = new THREE.MeshStandardMaterial({ map: tex('pool_cut', { repeat: false }), alphaTest: .5, side: THREE.DoubleSide, roughness: .6 });
-  M.lens = new THREE.MeshBasicMaterial({ map: M.sign.map, color: new THREE.Color(1.6, 1.9, 1.9) });
+  M.lens = new THREE.MeshBasicMaterial({ map: M.sign.map, color: new THREE.Color(.75, .95, .95) });   // 수중등: 꺼질 듯 흐린 불
   lmMats.push(M.deck, M.basin, M.wain);
   for (const [k, m] of Object.entries(M)) m.name = 'pool-' + k;
-  // 수면: 짙은 청록 · 물결 법선(흐름) · 반사 파노라마 · 가득 찬 수위 −.16 (배수 밸브로 −1.31 까지 내려간다)
-  const wn = tex('pool_water_n', { data: true }); wn.repeat.set(2.2, 3.6);
-  const wm = new THREE.MeshStandardMaterial({ color: 0x072226, roughness: .05, metalness: 0, transparent: true, opacity: .74, depthWrite: false, normalMap: wn, envMap: env, envMapIntensity: 1.0, emissive: 0x0a3a3c, emissiveIntensity: .45 });
-  wm.normalScale.set(.22, .22); wm.name = 'pool-water'; M.water = wm;
+  // 수면: 거의 검은 탁한 청록 · 조명 계산 없는 셰이더 (물결 법선 1장을 두 오프셋으로 · 반사 파노라마 · 프레넬) · 가득 찬 수위 −.16 (배수 밸브로 −1.31 까지)
+  const wn = tex('pool_water_n', { data: true });
+  const WU = { uN: { value: wn }, uEnv: { value: env }, uO: { value: new THREE.Vector4() }, uBody: { value: new THREE.Color(0x061a1c) }, uCamF: { value: new THREE.Vector3(0, 0, -1) },
+    uOp: { value: .84 }, uEnvI: { value: .55 }, uNS: { value: .22 }, uFl: { value: 0 } };
+  api.WU = WU;
+  let wm;
+  if (eng && eng.webgpu && eng.W && eng.TSL) {
+    const T = eng.TSL, u = k => T.uniform(WU[k].value); const NW = { o: u('uO'), body: u('uBody'), camF: u('uCamF'), op: T.uniform(.84), envI: T.uniform(.55), ns: T.uniform(.22), fl: T.uniform(0) }; api.NW = NW;
+    wm = new eng.W.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    const wp = T.positionWorld, xz = wp.xz, t1 = T.texture(wn, xz.mul(.27).add(NW.o.xy)), t2 = T.texture(wn, T.vec2(xz.y, xz.x).mul(.43).add(NW.o.zw));
+    const d = t1.xy.add(t2.yx).sub(1).mul(NW.ns), Nn = T.normalize(T.vec3(d.x, 1, d.y)), V = T.normalize(T.cameraPosition.sub(wp)), r = T.reflect(V.negate(), Nn);
+    const envC = T.texture(env, T.equirectUV(r)).level(2).rgb.mul(NW.envI), nv = T.clamp(T.dot(Nn, V), 0, 1), f = T.pow(T.float(1).sub(nv), 5).mul(.98).add(.02);
+    const dist = T.length(T.cameraPosition.sub(wp)), cone = T.smoothstep(.86, .97, T.dot(V.negate(), NW.camF));
+    const sheen = T.vec3(1, .95, .85).mul(NW.fl).mul(cone).mul(T.pow(nv, 40).mul(.35).add(.015)).div(dist.mul(dist).mul(.08).add(1));
+    wm.colorNode = T.mix(NW.body, envC, f).add(sheen); wm.opacityNode = T.mix(NW.op, T.float(1), f);
+  } else wm = new THREE.ShaderMaterial({ uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, {}]), vertexShader: WATER_VS, fragmentShader: WATER_FS, transparent: true, depthWrite: false, fog: true });
+  if (wm.uniforms) Object.assign(wm.uniforms, WU);   // merge 는 텍스처를 복제하므로 같은 객체를 다시 건다
+  wm.opacity = .84; wm.name = 'pool-water'; M.water = wm;
   const water = new THREE.Mesh(new THREE.PlaneGeometry(BASIN.x1 - BASIN.x0, BASIN.z1 - BASIN.z0, 1, 1).rotateX(-Math.PI / 2), wm);
   water.position.set((BASIN.x0 + BASIN.x1) / 2 - POOL_ORIGIN.x, -.16, (BASIN.z0 + BASIN.z1) / 2 - POOL_ORIGIN.z); water.renderOrder = 4; water.name = 'POOL_water'; root.add(water); api.water = water;
   // 빛무리 (수중등 8 · 창 달빛 7) · 물안개 (수조 가장자리) — 방사형 그라데이션 하나 · 가산 혼합
@@ -115,7 +154,7 @@ export function installPoolRemodel(ctx) {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); geo.setIndex(I); return geo;
   };
   const G = [];
-  for (const [x, nx] of [[BASIN.x0 + .03, 1], [BASIN.x1 - .03, -1]]) for (const z of [34, 37.2, 40.4, 43.6]) G.push([x, -.8, z, 1.5, 1.0, nx, 0, .18, .55, .52]);
+  for (const [x, nx] of [[BASIN.x0 + .03, 1], [BASIN.x1 - .03, -1]]) for (const z of [34, 37.2, 40.4, 43.6]) G.push([x, -.8, z, 1.3, .9, nx, 0, .06, .2, .19]);   // 수중등 빛무리: 흐리게
   for (const z of [33, 37.5, 42, 46.5]) G.push([HALL.x0 + .2, 4.4, z, 3.6, 2.6, 1, 0, .1, .13, .2]);
   const glowM = new THREE.MeshBasicMaterial({ map: glowTex, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, side: THREE.DoubleSide }); glowM.name = 'pool-glow'; M.glow = glowM;
   const glow = new THREE.Mesh(quads(G), glowM); glow.renderOrder = 5; glow.name = 'POOL_glow'; root.add(glow); api.glow = glow;
@@ -146,8 +185,11 @@ export function installPoolRemodel(ctx) {
     U.t.value += dt; if (N) N.t.value = U.t.value;
     const wy = o.waterY ?? water.position.y; water.position.y = wy; const wyW = floorY + wy; U.wy.value = wyW; if (N) N.wy.value = wyW;
     const deep = Math.max(0, Math.min(1, (wy + 1.31) / 1.15));   // 1 = 가득 · 0 = 물 빠짐
-    wm.opacity = .42 + .32 * deep; wm.emissiveIntensity = .15 + .3 * deep; glowM.opacity = .35 + .65 * deep;
-    wn.offset.set(Math.sin(U.t.value * .05) * .3, U.t.value * .012);   // 고요한 물: 아주 느린 흐름
+    wm.opacity = .6 + .24 * deep; WU.uOp.value = wm.opacity; glowM.opacity = .35 + .65 * deep;   // 물이 빠질수록 얇고 투명해진다
+    const tt = U.t.value; WU.uO.value.set(Math.sin(tt * .05) * .3, tt * .012, tt * -.009, Math.cos(tt * .043) * .25);   // 고요한 물: 두 겹이 아주 느리게 엇갈려 흐른다
+    WU.uFl.value = Math.max(0, Math.min(1, (o.flash ?? 0) / 45));
+    if (o.camera) o.camera.getWorldDirection(WU.uCamF.value);
+    if (api.NW) { const NW = api.NW; NW.op.value = WU.uOp.value; NW.fl.value = WU.uFl.value; }   // 벡터 · 색 유니폼은 WU 와 같은 객체
     mistM.opacity = (.35 + .15 * Math.sin(U.t.value * .4)) * (.4 + .6 * deep); mist.position.z = Math.sin(U.t.value * .15) * .4;
     const cam = o.camera; if (cam) {
       _m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _fr.setFromProjectionMatrix(_m);

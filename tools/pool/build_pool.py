@@ -215,6 +215,17 @@ def build():
         box('paint', x - .28, x + .28, .6, .64, zb + .46, zb + .52, .5, WHITE)
         tube('steel', [(x - .22, .5, zb + .08), (x - .22, .5, zb - .03), (x + .22, .5, zb - .03), (x + .22, .5, zb + .08)], .013, 6, rf=.04)   # 배영 손잡이 (가로)
         rect('sign', (x + .12, .24, zb + .078), (-.24, 0, 0), (0, .24, 0), ('sign', 'num%d' % (k + 1)))   # 앞면 번호 (수조 쪽 −z 를 본다)
+        # 뒷면 · 옆면: 뒤(북쪽 벽)에서 보면 맨 기둥만 보이던 것 → 남색 띠 · 걸레받이 · 스테인리스 틀 · 손잡이 · 옆/뒤 번호
+        box('paint', x - .265, x + .265, .5, .56, zb + .075, zb + .505, .5, NAVY, skip=('-z', '-y'))              # 윗판 밑 남색 띠 (세 면)
+        box('paint', x - .265, x + .265, DECK_Y, .07, zb + .075, zb + .505, .5, DARK, skip=('-z', '-y'))          # 걸레받이 (물때 · 짙은 회색)
+        tube('steel', [(x - .235, DECK_Y, zb + .535), (x - .235, .585, zb + .535), (x + .235, .585, zb + .535), (x + .235, DECK_Y, zb + .535)], .016, 6, rf=.05)   # 뒷 틀 (ㄇ)
+        tube('steel', [(x - .17, .655, zb + .48), (x - .17, .74, zb + .56), (x + .17, .74, zb + .56), (x + .17, .655, zb + .48)], .012, 6, rf=.03)   # 윗판 뒤 손잡이
+        for sx in (-1, 1):   # 옆 손잡이 (윗판 아래 가로대)
+            tube('steel', [(x + sx * .262, .42, zb + .14), (x + sx * .3, .42, zb + .14), (x + sx * .3, .42, zb + .44), (x + sx * .262, .42, zb + .44)], .011, 6, rf=.03)
+        num = ('sign', 'num%d' % (k + 1))
+        rect('sign', (x + .267, .2, zb + .4), (0, 0, -.2), (0, .2, 0), num)    # 동쪽 옆면 (+x 를 본다)
+        rect('sign', (x - .267, .2, zb + .2), (0, 0, .2), (0, .2, 0), num)     # 서쪽 옆면 (−x)
+        rect('sign', (x - .09, .2, zb + .507), (.18, 0, 0), (0, .18, 0), num)  # 뒷면 (+z · 벽 쪽)
     # 9) 배영 깃발 줄 2 (양 끝 5.1m) · 기둥 4
     for z in (BZ0 + 5.1, BZ1 - 5.1):
         xa, xb = BX0 - .62, BX1 + .62
@@ -401,9 +412,13 @@ def material(g):
     if g == 'steel': bs.inputs['Base Color'].default_value = (.75, .77, .78, 1); [nt.links.remove(l) for l in list(bs.inputs['Base Color'].links)]
     return m
 BEVEL = {'deck': .006, 'basin': 0, 'wain': .004, 'steel': 0, 'paint': .008, 'rope': 0, 'sign': .004, 'decal': 0, 'cut': 0, 'lens': 0}
-def make_objects():
-    sc = scene(); c = coll(sc, 'POOL_export'); stat = {}
+def make_objects(only=None):   # only: 이 묶음만 다시 짓는다 (굽기 · 둘째 UV 가 있는 deck/basin/wain 은 그대로 두고 소품만 고칠 때)
+    sc = scene(); c = coll(sc, 'POOL_export', clear=only is None); stat = {}
     for g, A in G.items():
+        if only is not None:
+            if g not in only: continue
+            o0 = bpy.data.objects.get(g)
+            if o0: me0 = o0.data; bpy.data.objects.remove(o0); me0.users == 0 and bpy.data.meshes.remove(me0)
         me = bpy.data.meshes.new(g); me.from_pydata([tuple(B(v)) for v in A.v], [], A.f)
         uvl = me.uv_layers.new(name='UVMap'); ca = me.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER')
         li = 0
@@ -541,6 +556,9 @@ if STAGE == 'build':
     st = build(); st2 = make_objects(); proxies()
     open(WORK + 'build_stat.json', 'w').write(json.dumps({'acc': st, 'obj': st2, 'total': sum(st2.values())}, indent=1))
     bpy.ops.wm.save_as_mainfile(filepath=WORK + 'pool.blend')
+elif STAGE == 'patch':   # 소품 묶음만 다시 (굽기 유지) — PATCH = ('paint', 'steel', 'sign')
+    G.clear(); st = build(); st2 = make_objects(only=set(globals().get('PATCH', ('paint', 'steel', 'sign'))))
+    open(WORK + 'build_stat.json', 'w').write(json.dumps({'acc': st, 'patched': st2}, indent=1)); bpy.ops.wm.save_mainfile()
 elif STAGE == 'uv2': uv2(); bpy.ops.wm.save_mainfile()
 elif STAGE == 'bake': bake(); bpy.ops.wm.save_mainfile()
 elif STAGE == 'env': env()

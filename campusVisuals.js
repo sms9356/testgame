@@ -23,12 +23,14 @@ export function turfMaterial() {
   turf.name='school-turf';turf.userData.surface='dirt';return turf;   // 발소리: 다진 마사토 흙
 }
 
+// 캠퍼스 가로등 자리 (streetV2 휴지통 · 벤치가 피해 간다)
+export const CAMPUS_LAMPS=[[-4.3,15.5],[4.3,15.5],[-24.8,29],[24.8,29],[-24.8,50],[24.8,50],[-4.3,58.5],[4.3,58.5],[-4.3,65.5],[4.3,65.5],[-15.5,14.5],[23.5,14.5],[-11,-23],[11,-23]];
 export function buildCampusDesign({out,facade,brick,concrete,metal,colliders}) {
   const design=new THREE.Group();design.name='campus-renovation';out.add(design);
   const steel=metal.clone();steel.color.set(0x39464a);steel.roughness=.65;
   const trim=new THREE.MeshStandardMaterial({color:0x929b97,roughness:.72,metalness:.3});
   const diffuser=new THREE.MeshStandardMaterial({color:0xf3e7ce,emissive:0xffae5a,emissiveIntensity:.7,roughness:.7});
-  const positions=[[-4.3,15.5],[4.3,15.5],[-24.8,29],[24.8,29],[-24.8,50],[24.8,50],[-4.3,58.5],[4.3,58.5],[-4.3,65.5],[4.3,65.5],[-15.5,14.5],[23.5,14.5],[-11,-23],[11,-23]];
+  const positions=CAMPUS_LAMPS;   // streetV2 가 피해 간다 (굽기 뒤엔 'campus-lamp' 묶음이 남지 않는다)
   const lights=[];
   const add=(parent,geometry,material,x,y,z)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=false;parent.add(m);return m;};
   for(const [x,z]of positions){

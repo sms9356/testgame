@@ -2,7 +2,8 @@
 //   ── 인도 사각형(window.__pathNET)과 건물 · 시설 금지 구역(window.__pathKEEP + 건물 바닥)을 보고 잔디 쪽 가장자리에만 놓는다
 //   ── 같은 모양은 InstancedMesh 한 벌로 (그리기 호출 최소) · 충돌 상자는 바깥 0층 col 에 추가 · 문 · 현관 앞 3m 는 비운다
 import * as THREE from './vendor/three.module.js';
-import { ZONES as FZ } from './facilityRebuild.js?v=506';
+import { ZONES as FZ } from './facilityRebuild.js?v=507';
+import { CAMPUS_LAMPS } from './campusVisuals.js?v=507';
 
 const S = (c, r = .6, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 function signTex(lines, bg = '#1e3a2e', fg = '#f2efe4', w = 512, h = 384, title) {
@@ -26,7 +27,8 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   const hitCol = (x, z, m = .35) => C.some(c => !c.off && c.x1 != null && x > c.x1 - m && x < c.x2 + m && z > c.z1 - m && z < c.z2 + m);
   const nearDoor = (x, z) => doors.some(([dx, dz]) => Math.hypot(dx - x, dz - z) < 3.2);
   const inCampus = (x, z) => x > -112 && x < 112 && z > -98 && z < 68.8;
-  const used = [];
+  const used = [];   // 이미 선 캠퍼스 가로등(campusVisuals CAMPUS_LAMPS — 굽기 뒤라 장면에서 찾을 수 없다)도 자리 잡은 것으로 — 휴지통이 가로등 받침에 박혀 있었다 (-4.3, 58.5)
+  for (const [x, z] of CAMPUS_LAMPS) used.push([x, z, .45]);
   const free = (x, z, r = .5) => inCampus(x, z) && !onPath(x, z, .05) && !inBlock(x, z) && !hitCol(x, z, r) && !nearDoor(x, z) && !used.some(([ux, uz, ur]) => Math.hypot(ux - x, uz - z) < ur + r);
   const take = (x, z, r) => used.push([x, z, r]);
 

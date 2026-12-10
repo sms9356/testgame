@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=506';
-import * as PT from './rebuild/periodTex.js?v=506';
-import { rnd, rr, pick } from './tex.js?v=506';
-import { bakeStatic } from './bake.js?v=506';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=506';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=506';
-import { NOTES } from './story.js?v=506';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=506';
-import { elevatorBay } from './elevatorLayout.js?v=506';
-import { removeDuplicateModels } from './placement.js?v=506';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=506';
-import { buildSafe } from './safeModel.js?v=506';
-import { loadSurfaceTexture } from './materialTextures.js?v=506'; import { buildWindowFakes } from './windowInteriors.js?v=506';
+import * as T from './tex.js?v=507';
+import * as PT from './rebuild/periodTex.js?v=507';
+import { rnd, rr, pick } from './tex.js?v=507';
+import { bakeStatic } from './bake.js?v=507';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=507';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=507';
+import { NOTES } from './story.js?v=507';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=507';
+import { elevatorBay } from './elevatorLayout.js?v=507';
+import { removeDuplicateModels } from './placement.js?v=507';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=507';
+import { buildSafe } from './safeModel.js?v=507';
+import { loadSurfaceTexture } from './materialTextures.js?v=507'; import { buildWindowFakes } from './windowInteriors.js?v=507';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -4998,7 +4998,7 @@ export function buildWorld(scene) {
     ln(11.2, .07, cx, cz - 6.2); ln(11.2, .07, cx, cz + 6.2); ln(.07, 12.4, cx - 5.6, cz); ln(.07, 12.4, cx + 5.6, cz); ln(11.2, .07, cx, cz); cArc(1.5, cx, cz, 0, Math.PI * 2);
     [-1, 1].forEach(sd => { const kz = cz + sd * 4.3; flat(OUT, redC, cx - 1.6, cx + 1.6, Math.min(kz - sd * 1.9, cz + sd * 6.2), Math.max(kz - sd * 1.9, cz + sd * 6.2), .01, 3);
       ln(3.2, .07, cx, kz - sd * 1.9); ln(.07, 3.8, cx - 1.6, kz); ln(.07, 3.8, cx + 1.6, kz); cArc(1.5, cx, kz - sd * 1.9, sd > 0 ? 0 : Math.PI, Math.PI); cArc(4.6, cx, cz + sd * 5.6, sd > 0 ? Math.PI + .25 : .25, Math.PI - .5);
-      const hz = cz + sd * 6.9; model('sf_basketball_hoop', cx, 0, hz, sd > 0 ? Math.PI : 0, { out: true }); col(cx - .3, cx + .3, hz - .3, hz + .3); });
+      const hz = cz + sd * 6.4; model('sf_basketball_hoop', cx, 0, hz, sd > 0 ? Math.PI : 0, { out: true }); col(cx - .3, cx + .3, hz - .3, hz + .3); });   // 6.9 → 6.4: 기둥 뒤끝(받침 팔 0.98m)이 펜스(코트 끝 7.5m)를 뚫고 밖으로 나가 있었다
     // 펜스 (H4.0) — 북측 서쪽에 양개 출입문 (보행로 쪽)
     const fenceM = new THREE.MeshStandardMaterial({ color: 0x2a5a3a, roughness: .6, metalness: .3, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false }), FH = 4.0;
     const fenceSeg = (ax, az, bx2, bz) => { const L = Math.hypot(bx2 - ax, bz - az), alongX = Math.abs(bz - az) < .01; const p = new THREE.Mesh(new THREE.PlaneGeometry(L, FH), fenceM); p.position.set((ax + bx2) / 2, FH / 2, (az + bz) / 2); if (!alongX) p.rotation.y = Math.PI / 2; OUT.add(p);
@@ -5516,7 +5516,7 @@ export function buildWorld(scene) {
     if (!(typeof location !== 'undefined' && /[?&]nobake/.test(location.search)))   /* ?nobake: 배치 감사용 (메시를 합치지 않는다) */
     [F.interior, F.shell].forEach(g => { const r = bakeStatic(g); bakeStats.merged += r.merged; bakeStats.meshes += r.meshes; });
   });
-  { const r = bakeStatic(OUT); bakeStats.merged += r.merged; bakeStats.meshes += r.meshes; }
+  if (!(typeof location !== 'undefined' && /[?&]nobake/.test(location.search))) { const r = bakeStatic(OUT); bakeStats.merged += r.merged; bakeStats.meshes += r.meshes; }
 
   let lastT = 0;
   // gain: 발전기 출력(전압 강하 때 낮아짐) · warm: 비상 발전기 전원일 때 따뜻하고 누런 빛 · emerg: 비상등 밝기

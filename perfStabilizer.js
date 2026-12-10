@@ -4,9 +4,9 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=516';
-import { whenIdle } from './idleTasks.js?v=516';
-import { dropTransmission } from './rebuild/modelRetex.js?v=516';
+import { perfMark } from './perfProfiler.js?v=517';
+import { whenIdle } from './idleTasks.js?v=517';
+import { dropTransmission } from './rebuild/modelRetex.js?v=517';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -178,6 +178,8 @@ export function perfTick(dt, indoors) {
   }
 }
 // 다른 모듈(예전 건물 정리)이 인스턴스를 걷어 낼 때: 컬링이 들고 있는 원본 행렬에도 반영해야 다시 살아나지 않는다
+// 늦은 배칭(lateBatch)이 새 메시를 만든 뒤: 안개 거리 컬링 목록에 바로 넣는다 (다음 rebuild 를 기다리지 않게)
+export function perfRescanBig() { if (C) scanBig(); }
 export function perfInstanceSource(im) { if (!C) return null; const e = C.ims.find(x => x.im === im); return e || null; }
 export function perfInfo() { return C ? { R: C.R, avg: Math.round(C.avg), units: C.units.length, ims: C.ims.length, big: C.big.length, transDropped: C.transDropped || 0, bigFar: C.big.filter(e => e.far).length, lights: C.src.length, cullMs: C.cullMs, rebuildMs: C.rebuildMs, nearWarm: C.nearWarm ? { ...C.nearWarm, busy: !!C.nwBusy } : null } : null; }
 

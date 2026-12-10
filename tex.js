@@ -1,5 +1,5 @@
 // 절차적(프로시저럴) 텍스처 — 외부 이미지 없이 캔버스로 휴업 중인 학교의 낡은 질감을 만든다.
-import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=516';
+import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=517';
 
 let seed = 90210;
 export const rnd = () => {
@@ -313,11 +313,11 @@ export const makeClock = () => ctex(256, 256, (g, w, h) => {
 }, { repeat: false });
 const _glowCache = new Map();   // 같은 색 글로우는 한 장만 (스프라이트 수십 개가 각자 같은 캔버스를 그려 올리던 것)
 export const makeGlow = (c = '255,210,110') => _glowCache.get(c) || _glowCache.set(c, _makeGlow(c)).get(c);
-const _makeGlow = (c) => ctex(64, 64, (g, w, h) => {
+const _makeGlow = (c) => { const t = ctex(64, 64, (g, w, h) => {
   const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   gr.addColorStop(0, `rgba(${c},1)`); gr.addColorStop(.35, `rgba(${c},.35)`); gr.addColorStop(1, `rgba(${c},0)`);
   g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
-}, { repeat: false });
+}, { repeat: false }); t.userData.glowRGB = c; return t; };   // glowRGB: lateBatch 가 색만 다른 글로우를 흰 글로우 하나 + 인스턴스 색으로 묶는다
 export const makeGatePlaque = (text = '서린고') => ctex(128, 512, (g, w, h) => {
   g.fillStyle = '#2a2620'; g.fillRect(0, 0, w, h);
   speckle(g, w, h, 600, ['#14120e', '#5a5444'], 2, 8, .5); stains(g, w, h, 10, 'rgba(10,10,6,.5)', 50);

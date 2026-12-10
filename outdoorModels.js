@@ -6,7 +6,7 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { outTex } from './outdoorTex.js?v=516';
+import { outTex } from './outdoorTex.js?v=517';
 
 export const OUT08_URL = 'assets/models/out08/out08.glb';
 // 모델별 재질 부품 (GLB 와 같은 순서 · 테스트가 GLB 와 맞춰 본다)

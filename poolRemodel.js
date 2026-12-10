@@ -39,7 +39,7 @@ vec3 poolCaustic( vec2 xz ) {
 
 export function installPoolRemodel(ctx) {
   const { R, floorY = 0 } = ctx, eng = ctx.engine ? ctx.engine() : null, hasDoc = typeof document !== 'undefined';
-  const root = new THREE.Group(); root.name = 'POOL_REMODEL'; root.position.set(POOL_ORIGIN.x, 0, POOL_ORIGIN.z); root.userData.dynamic = true; R.add(root);
+  const root = new THREE.Group(); root.name = 'POOL_REMODEL'; root.position.set(POOL_ORIGIN.x, 0, POOL_ORIGIN.z); root.userData.dynamic = true; root.userData.noBatch = true; R.add(root);   // noBatch: 자체 컬링(root.visible)을 쓰므로 lateBatch 가 합치지 않는다
   const api = { root, meshes: {}, mats: {}, ready: false, water: null, rope: null, U: null, stats: { tris: 0, meshes: 0 } };
   const loader = hasDoc ? new THREE.TextureLoader() : null, cache = new Map();
   const tex = (name, { data = false, repeat = true, mips = true, ch = 0 } = {}) => {

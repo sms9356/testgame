@@ -1,5 +1,5 @@
 // 절차적(프로시저럴) 텍스처 — 외부 이미지 없이 캔버스로 폐교의 낡은 질감을 만든다.
-import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=507';
+import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=508';
 
 let seed = 90210;
 export const rnd = () => {
@@ -707,7 +707,7 @@ export let windowAtlasTexture = null;
 const PBR_FIRST = ['tile', 'wall', 'wood', 'ceil', 'step', 'base', 'facade', 'brick', 'dirt', 'paint', 'varnish', 'varnishDark', 'locker', 'door', 'twall', 'tfloor', 'bc_fabric'];
 const PBR_LATER = ['rust', 'track', 'pooltile', 'roofmetal', 'bluemetal', 'bc_leather', 'bc_metal'];
 // 자리표시 색: 각 색 맵의 평균(sRGB) + 거칠기 맵 G 평균 — 받기 전 잠깐 보이는 면이 실사와 같은 밝기 · 광택이 되게
-const PBR_AVG = { wall: [125, 134, 117, 166], tile: [78, 76, 72, 233], wood: [86, 73, 62, 208], ceil: [222, 219, 209, 194], step: [120, 111, 90, 132], base: [72, 60, 45, 240], varnish: [88, 47, 11, 199], varnishDark: [75, 47, 26, 116], paint: [150, 108, 93, 214], locker: [119, 110, 84, 209], rust: [118, 71, 44, 134], door: [225, 176, 132, 178], brick: [106, 84, 75, 136], facade: [101, 98, 83, 189], dirt: [83, 74, 59, 134], track: [123, 43, 36, 205], pooltile: [111, 152, 161, 115], roofmetal: [74, 74, 70, 133], bluemetal: [44, 68, 84, 73], twall: [181, 176, 160, 67], tfloor: [74, 69, 58, 148], bc_fabric: [78, 113, 142, 207], bc_leather: [126, 84, 59, 164], bc_metal: [61, 50, 28, 150] };
+const PBR_AVG = { wall: [125, 134, 117, 166], tile: [78, 76, 72, 233], wood: [86, 73, 62, 208], ceil: [222, 219, 209, 194], step: [120, 111, 90, 132], base: [72, 60, 45, 240], varnish: [88, 47, 11, 199], varnishDark: [75, 47, 26, 116], paint: [150, 108, 93, 214], locker: [119, 110, 84, 209], rust: [118, 71, 44, 134], door: [225, 176, 132, 178], brick: [106, 84, 75, 136], facade: [101, 98, 83, 189], dirt: [83, 74, 59, 134], track: [110, 57, 48, 236], pooltile: [111, 152, 161, 115], roofmetal: [74, 74, 70, 133], bluemetal: [44, 68, 84, 73], twall: [181, 176, 160, 67], tfloor: [74, 69, 58, 148], bc_fabric: [78, 113, 142, 207], bc_leather: [126, 84, 59, 164], bc_metal: [61, 50, 28, 150] };
 const PBR_KEY = { map: 'map', normal: 'normalMap', rough: 'roughnessMap' };
 const pbrStats = { placeholder: 0, real: 0, fallback: 0, failed: 0, firstMs: 0, lastMs: 0, priorityMs: 0, laterMs: 0 };
 let swapHook = null;

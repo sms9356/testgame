@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=507';
-import * as PT from './rebuild/periodTex.js?v=507';
-import { rnd, rr, pick } from './tex.js?v=507';
-import { bakeStatic } from './bake.js?v=507';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=507';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=507';
-import { NOTES } from './story.js?v=507';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=507';
-import { elevatorBay } from './elevatorLayout.js?v=507';
-import { removeDuplicateModels } from './placement.js?v=507';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=507';
-import { buildSafe } from './safeModel.js?v=507';
-import { loadSurfaceTexture } from './materialTextures.js?v=507'; import { buildWindowFakes } from './windowInteriors.js?v=507';
+import * as T from './tex.js?v=508';
+import * as PT from './rebuild/periodTex.js?v=508';
+import { rnd, rr, pick } from './tex.js?v=508';
+import { bakeStatic } from './bake.js?v=508';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=508';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=508';
+import { NOTES } from './story.js?v=508';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=508';
+import { elevatorBay } from './elevatorLayout.js?v=508';
+import { removeDuplicateModels } from './placement.js?v=508';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=508';
+import { buildSafe } from './safeModel.js?v=508';
+import { loadSurfaceTexture } from './materialTextures.js?v=508'; import { sharedOutMat, outMat } from './outdoorTex.js?v=508'; import { buildWindowFakes } from './windowInteriors.js?v=508';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -4851,7 +4851,7 @@ export function buildWorld(scene) {
   const outWall = (x1, x2, z1, z2, h, mat, wall = true) => { const m = boxMesh(x1, x2, 0, h, z1, z2, mat); OUT.add(m); col(x1, x2, z1, z2, wall); };
 
   // 지면: 본관(-36.0~36.0, -9.6~9.6)과 별관(-28.0~28.0, -32.0~-20.5) 실내 바닥 영역을 모두 비우고 분할 시공하여 실내외 바닥 겹침(Z-fighting) 원천 차단!
-  const groundMat = S(T.makeGround()); groundMat.userData.surface = 'grass';   // 발소리 재질 태그: 캠퍼스 잔디 · 풀밭
+  const groundMat = sharedOutMat('lawn'); groundMat.userData.surface = 'grass';   // 발소리 재질 태그: 캠퍼스 잔디 · 풀밭 — 실사 잔디(sparse_grass CC0, 8m 한 칸 2K · outdoorTex.js)
   flat(OUT, groundMat, -320, 320, -260, -31.68, -.06, 8);
   flat(OUT, groundMat, -320, -19.6, -31.68, -20.5, -.06, 6);
   flat(OUT, groundMat, 27.6, 320, -31.68, -20.5, -.06, 6);
@@ -4983,7 +4983,7 @@ export function buildWorld(scene) {
     OUT.add(new THREE.Mesh(merge(posts), mRust), new THREE.Mesh(merge(bars), mChrome));
     // 모래밭 콘크리트 경계 연석
     curbs.push(bx(10.8, .12, .16, -24.9, .06, 55.55, 2), bx(10.8, .12, .16, -24.9, .06, 60.25, 2), bx(.16, .12, 4.86, -30.25, .06, 57.9, 2), bx(.16, .12, 4.86, -19.55, .06, 57.9, 2));
-    OUT.add(new THREE.Mesh(merge(curbs), mStep));
+    OUT.add(new THREE.Mesh(merge(curbs), sharedOutMat('curb')));
     flat(OUT, S(null, { color: 0x8a7a5a, roughness: 1 }), -30.2, -19.6, 55.6, 60.2, .008, 2);   // 모래밭
     model('sf_outdoor_gym', -18.0, 0, 57.6, 0, { out: true, col: [1.35, 1.5] });
     model('sf_outdoor_gym', -16.1, 0, 57.6, Math.PI, { out: true, col: [1.35, 1.5] });
@@ -5014,11 +5014,11 @@ export function buildWorld(scene) {
     meshAt(bx(.4, .8, .4, 0, .4, 0), mWoodDark, x0 + .5, 0, z1 - .5, 0, OUT); col(x0 + .3, x0 + .7, z1 - .7, z1 - .3);
     [[x0 + .25, z0 + .25], [x1 - .25, z0 + .25], [x0 + .25, z1 - .25], [x1 - .25, z1 - .25]].forEach(([x, z]) => { meshAt(tube(.07, x, 0, z, x, 6.0, z), postM, 0, 0, 0, 0, OUT); meshAt(bx(.7, .3, .3, 0, 0, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: .9 }), x, 6.1, z, 0, OUT); });
   }
-  const pave = S(T.makePaving()); pave.userData.surface = 'paver'; flat(OUT, pave, -3.2, 3.2, MAIN_ZS, PG.CZ - PG.R1 - .2, .01, 4); flat(OUT, pave, -3.2, 3.2, PG.CZ + PG.R1 + .2, 69.5, .01, 4); flat(OUT, pave, -16, 16, MAIN_ZS, 11, .01, 4);   // 정문 길은 운동장(트랙 · 흙)을 가로지른다
+  const pave = sharedOutMat('paver'); pave.userData.surface = 'paver';   /* I형 인터로킹 보도블록 (concrete_pavers CC0) */ flat(OUT, pave, -3.2, 3.2, MAIN_ZS, PG.CZ - PG.R1 - .2, .01, 4); flat(OUT, pave, -3.2, 3.2, PG.CZ + PG.R1 + .2, 69.5, .01, 4); flat(OUT, pave, -16, 16, MAIN_ZS, 11, .01, 4);   // 정문 길은 운동장(트랙 · 흙)을 가로지른다
   // 진입로 가로등 · 현관 앞 & 운동장 가장자리 캠퍼스 벤치 (sf_park_bench)
   [[-25.8, 24.0, Math.PI / 2], [-25.8, 48.0, Math.PI / 2], [24.0, 56.5, Math.PI]].forEach(([x, z, ry]) => model('sf_park_bench', x, 0, z, ry, { out: true, col: [1.85, .64] }));
   flat(OUT, pave, -46, 46, 11, 14, .005, 4);
-  const asph = S(T.makeAsphalt()); flat(OUT, asph, -126, 120, 73, 82, 0.005, 8);   // 서쪽 대로와의 교차로(x -126~-115.5)까지 이 한 장이 덮는다
+  const asph = sharedOutMat('asph'); flat(OUT, asph, -126, 120, 73, 82, 0.005, 8);   // 서쪽 대로와의 교차로(x -126~-115.5)까지 이 한 장이 덮는다
   // 웅덩이
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
   [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [5, 62]].forEach(([x, z]) => {
@@ -5058,7 +5058,7 @@ export function buildWorld(scene) {
   // 서문 바깥쪽 서쪽 외곽 대로(x: -126 ~ -114.8) / 횡단보도 / 가로등 & 제2주차장 내 통학버스 배치
   const mYellow = new THREE.MeshBasicMaterial({ color: 0x9a8a30 }), mWhiteL = new THREE.MeshBasicMaterial({ color: 0xaaa89c });
   // 남쪽 대로(z 73~82, y .005)와 만나는 교차로는 그쪽 노면 한 장만 깐다: 같은 높이 겹침(깜빡임) · 인도가 차도를 가로지르던 것 · 교차로 안 중앙선을 없앰
-  { const mAs = S(T.makeAsphalt()), mPv = S(T.makePaving()); [[-90, 73], [82, 88]].forEach(([za, zb]) => { flat(OUT, mAs, -126, -115.5, za, zb, .004, 8); flat(OUT, mPv, -115.5, -114.4, za, zb, .006, 3); }); }
+  { const mAs = sharedOutMat('asph'), mPv = outMat('paver');   /* mPv 는 따로: campusPaths 가 재질 동일성(pave)으로 옛 인도를 걷어 낸다 */ [[-90, 73], [82, 88]].forEach(([za, zb]) => { flat(OUT, mAs, -126, -115.5, za, zb, .004, 8); flat(OUT, mPv, -115.5, -114.4, za, zb, .006, 3); }); }
   for (let z = -85; z < 85; z += 5) if (z + 2.5 < 72.5 || z > 82.5) flat(OUT, mYellow, -120.85, -120.55, z, z + 2.5, .012, 1);
   for (let k = 0; k < 7; k++) flat(OUT, mWhiteL, -124.8 + k * 1.3, -124.2 + k * 1.3, 53.0, 58.2, .015, 1);
   const mCar = c => S(T.makeMetal(c), { roughness: .7, metalness: .3 });
@@ -5229,7 +5229,7 @@ export function buildWorld(scene) {
     // (과학천문관은 서편 x≈-88 로 옮겨 지어 동편 x 72~74 · z -35 진입 지선은 걷어 냄 — 막다른 길이 되었었다)
     tileRoad(60.0, 69.4, 21.4, 24.2, false, true);       // 1998 구관 학우매점 전면 진입 지선
     tileRoad(72.2, 73.2, 37.5, 40.5, false, true);       // 중앙학술정보관(대도서관) 정문 진입 지선
-    { const cm = new THREE.Mesh(merge(curbG), mStep); OUT.add(cm); OUT.userData.pathCurb = cm; OUT.userData.curbMat = mStep; }   // 연석: 발소리는 인도(paver)로 본다 (mStep 은 계단과 함께 쓴다)
+    { const mCurb = sharedOutMat('curb'); const cm = new THREE.Mesh(merge(curbG), mCurb); OUT.add(cm); OUT.userData.pathCurb = cm; OUT.userData.curbMat = mCurb; }   // 연석: 발소리는 인도(paver)로 본다 — 실사 콘크리트(concrete_floor_worn_001 CC0, 2m 한 칸)
   }
 
   // 본관-별관 2층·3층 공중 구름다리 (Skybridge) & 1층 개방형 필로티 기둥 구조:

@@ -3,9 +3,10 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=507';
-import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=507';
-import { clutterKit } from './decorKit.js?v=507';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import * as PT from './rebuild/periodTex.js?v=508';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=508';
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=508';
+import { clutterKit } from './decorKit.js?v=508';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -17,18 +18,6 @@ export const LAWN_TREES = [[34.0, 17.5], [46.5, 17.5], [34.0, 34.5], [46.5, 34.5
 export const LAWN_JUNIPER = [[35.6, 25.8], [44.4, 25.8]];
 let seed = 20081012; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 
-// 붉은 치장벽돌 (boxMesh UV: 1 = 4m) — 벽돌 0.2 × 0.06m · 줄눈 · 군데군데 그을음 · 이끼
-function brickTex() {
-  return canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#6e6458'; g.fillRect(0, 0, w, h);
-    const bw = w / 20, bh = h / 66;
-    for (let r = 0; r < 66; r++) for (let c = -1; c < 21; c++) {
-      const x = c * bw + (r % 2 ? bw / 2 : 0), y = r * bh, t = rnd();
-      g.fillStyle = `rgb(${120 + t * 40 | 0},${48 + t * 22 | 0},${34 + t * 14 | 0})`; g.fillRect(x + 1, y + 1, bw - 2, bh - 1.6);
-    }
-    for (let i = 0; i < 24; i++) { const x = rnd() * w, y = rnd() * h, r = 20 + rnd() * 70, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, rnd() < .5 ? 'rgba(20,18,14,.28)' : 'rgba(50,70,30,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
-  });
-}
 // 현수막 (흰 천 · 붉은 · 남색 글씨)
 function bannerTex(lines, accent = '#b0201c') {
   return canvasTex(1024, 192, (g, w, h) => {
@@ -55,12 +44,9 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   const add = (g, m, shadow = false) => { const o = new THREE.Mesh(g, m); o.receiveShadow = true; o.castShadow = shadow; root.add(o); return o; };
   const info = {};
 
-  // ── 1) 운동장 트랙: 붉은 우레탄 → 다진 마사토 흙 트랙 (흰 석회 선은 그대로). 2008년 공립 고교 운동장 ──
-  { let n = 0; const bb = new THREE.Box3(); let dirt = null;
-    scene.traverse(o => { if (!o.isMesh || !o.material || o.material.polygonOffsetFactor !== -1 || !o.material.map || o.material.name === 'school-turf') return;
-      bb.setFromObject(o); if (bb.min.x < -25 || bb.max.x > 25 || bb.min.z < 26 || bb.max.z > 54.5 || bb.max.y > .06) return;
-      if (!dirt) { dirt = o.material.clone(); dirt.map = OUT.userData.dirtMap || findTurfMap(scene) || o.material.map; dirt.normalMap = null; dirt.roughnessMap = null; dirt.color.set(0xb4a284); dirt.roughness = 1; dirt.name = 'track-dirt-2008'; dirt.userData = { surface: 'track' }; }
-      o.material = dirt; n++; }); info.track = n; }
+  // ── 1) 운동장 트랙: 붉은 우레탄 그대로 (예전엔 여기서 마사토 흙으로 덮어썼다 — 사용자 결정으로 되돌림). 트랙 재질은 world.js PB('track') 의
+  //   assets/tex/track_* (Poly Haven rubberized_track CC0 를 Blender 에서 4m 한 칸으로 구움) · 흰 레인 선은 그대로, 안쪽 운동장만 마사토
+  info.track = 0;
 
   // ── 2) 외곽 담장: 붉은 벽돌 + 위에 철망 (정문 좌우 남쪽 담) ──
   // 정문 서쪽 담(-114.5 ~ -4.5)의 충돌 상자는 중심점(-59.5, 70)이 제2주차장 정리 영역 안이라 시설 재건축 때 함께 지워졌다
@@ -68,11 +54,9 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   { const has = C.some(c => !c.off && c.x1 != null && c.x1 < -40 && c.x2 > -20 && c.z1 < 70 && c.z2 > 70);
     if (!has) { const r = { x1: -114.5, x2: -4.5, z1: 69.75, z2: 70.25, facKeep: true, grounds08: true }; C.push(r); (F0.walls || (F0.walls = [])).push(r); info.westWallCol = true; } }
   { let wallMat = null; scene.traverse(o => { if (!wallMat && o.isMesh && o.material && o.material.bumpScale === .015 && o.material.map) wallMat = o.material; });
-    if (wallMat) { const t = brickTex(); t.wrapS = t.wrapT = THREE.RepeatWrapping; wallMat.map = t; wallMat.bumpMap = t; wallMat.bumpScale = .01; wallMat.color.set(0xffffff); wallMat.needsUpdate = true; info.brick = true; }
+    if (wallMat) { wallMat.map = outTex('wallbrick'); wallMat.normalMap = outTex('wallbrick', 'normal'); wallMat.bumpMap = null; wallMat.color.set(0xffffff); wallMat.roughness = .88; wallMat.needsUpdate = true; info.brick = true; }   // 실사 적벽돌 (brick_wall_10 CC0, boxMesh UV 1 = 4m 한 칸)
     // 철망: 담 위 0.9m · 2.5m 마다 ㄱ자 지주 (한 벌) + 마름모 철망 (알파 텍스처 한 장)
-    const wireTex = canvasTex(64, 64, (g) => { g.strokeStyle = '#9aa0a0'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 64); g.moveTo(64, 0); g.lineTo(0, 64); g.stroke(); g.fillStyle = '#9aa0a0'; g.fillRect(0, 0, 64, 3); });
-    wireTex.colorSpace = THREE.NoColorSpace; wireTex.wrapS = wireTex.wrapT = THREE.RepeatWrapping;
-    const mWire = new THREE.MeshStandardMaterial({ color: 0x6c7270, map: wireTex, alphaMap: wireTex, transparent: true, alphaTest: .3, side: THREE.DoubleSide, roughness: .6, metalness: .5, depthWrite: false });
+    const mWire = new THREE.MeshStandardMaterial({ color: 0xb0b4b4, map: outTex('chainlink', 'map', [.12 / OUT_TILE.chainlink, .12 / OUT_TILE.chainlink]), transparent: true, opacity: 2.2, alphaTest: .02, side: THREE.DoubleSide, roughness: .55, metalness: .45, depthWrite: false });   // 실사 철망 (ambientCG Fence006 CC0, UV 0.12m → 0.6m 한 칸) · opacity > 1: 멀리서도 회색 막으로
     const mPostW = S(0x3c4244, .5, .6); const wires = [], posts = [], Z = 70, Y0 = 2.8, H = .9;
     for (const [x1, x2] of [[-114.5, -5.3], [5.3, 114.5]]) {
       const g = new THREE.PlaneGeometry(x2 - x1, H); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x2 - x1) / .12, uv.getY(i) * H / .12);
@@ -221,8 +205,8 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       L.forEach(([x, z], i) => { const s = .85 + rnd() * .35; Q.setFromAxisAngle(Yv, rnd() * 6.28); P.set(x, 0, z); Sc.set(s, s, s); M.compose(P, Q, Sc); im.setMatrixAt(i, M); if (color) im.setColorAt(i, cc.setHSL(color[0] + rnd() * color[1], color[2], color[3] + rnd() * .08)); });
       im.computeBoundingSphere(); root.add(im); };
     // 잎 덩어리: 달빛(푸른 방향광 · 반구광)만 받으면 노랑의 파랑 성분이 없어 보랏빛 회색으로 죽는다 → 약한 주황 자체광으로 10월 은행잎 색을 지킨다
-    const fol = PT.shared('ginkgoFoliage', PT.ginkgoFoliage), mCrown = S(0xf0b020, .9, 0, { emissive: 0xa86a10, emissiveIntensity: .42, map: fol, emissiveMap: fol });   // 부채꼴 잎 무더기 · 그늘 틈 (예전 민무늬 노랑 덩어리) mCrown.userData.noDetail = true; mCrown.name = 'ginkgo-crown-2008';
-    inst(trunkG, S(0x4a3c30, .95, 0, { map: PT.shared('barkTex', PT.barkTex) }), ginkgo, true, null, 1.2); inst(crown, mCrown, ginkgo, true, null, 1.6);
+    const fol = outTex('ginkgo_leaf'), mCrown = S(0xfff0c8, .9, 0, { emissive: 0x8a5a10, emissiveIntensity: .42, map: fol, emissiveMap: fol });   /* 은행잎 수관: ambientCG LeafSet009 잎 1700장을 Blender 에서 노랗게 흩뿌려 1.6m 한 칸으로 구움 */   // 부채꼴 잎 무더기 · 그늘 틈 (예전 민무늬 노랑 덩어리) mCrown.userData.noDetail = true; mCrown.name = 'ginkgo-crown-2008';
+    inst(trunkG, S(0xa89e90, .95, 0, { map: outTex('bark'), normalMap: outTex('bark', 'normal') }), ginkgo, true, null, 1.2);   /* 실사 줄기 (tree_bark_03 CC0, 1.2m 한 칸) */ inst(crown, mCrown, ginkgo, true, null, 1.6);
     inst(juniper, S(0x1f3a24, .9, 0, { flatShading: true, map: PT.shared('needleFoliage', PT.needleFoliage) }), jun, true, null, .8);
     // 낙엽: 은행잎 · 마른 잎 — 나무 밑에 많이, 인도 위로도 조금 날린다 (평평한 작은 판 한 벌)
     const leafG = new THREE.PlaneGeometry(.11, .09).rotateX(-Math.PI / 2); const leaves = [];
@@ -299,4 +283,3 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
 
   OUT.add(root); window.__grounds = info; return info;
 }
-function findTurfMap(scene) { let m = null; scene.traverse(o => { if (!m && o.isMesh && o.material && o.material.name === 'school-turf') m = o.material.map; }); return m; }

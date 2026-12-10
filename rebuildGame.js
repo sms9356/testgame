@@ -2,19 +2,20 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=507';
-import { placeModels } from './rebuild/models.js?v=507';
-import { installArtFrames } from './rebuild/artFrames.js?v=507';
-import { carve, subdivide } from './rebuild/transplant.js?v=507';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=508';
+import { placeModels } from './rebuild/models.js?v=508';
+import { installArtFrames } from './rebuild/artFrames.js?v=508';
+import { carve, subdivide } from './rebuild/transplant.js?v=508';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=507';
-import { turfMaterial } from './campusVisuals.js?v=507';
-import { ENGINE } from './engine.js?v=507';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=507';
-import { buildFireLife } from './rebuild/fireLife.js?v=507';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=507';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=507';
-import { setSeats, allSeats } from './decorKit.js?v=507';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=508';
+import { turfMaterial } from './campusVisuals.js?v=508';
+import { outTex } from './outdoorTex.js?v=508';
+import { ENGINE } from './engine.js?v=508';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=508';
+import { buildFireLife } from './rebuild/fireLife.js?v=508';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=508';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=508';
+import { setSeats, allSeats } from './decorKit.js?v=508';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -122,7 +123,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     world.OUT.traverse(o => { if (!o.isMesh || o.isInstancedMesh) return; bb2.setFromObject(o); if (bb2.min.x < -36 && bb2.max.x > 36 && bb2.max.y < .05 && bb2.min.z > -17.5 && bb2.max.z < -9 && bb2.max.z - bb2.min.z < 8) { paveM = paveM || o.material; o.visible = false; } });
     if (paveM) { const zA = holes[1][3] - .5, zB = holes[0][2] + .5, w = 3.2, g = new THREE.PlaneGeometry(w, zB - zA); g.rotateX(-Math.PI / 2); g.translate(BRX, .012, (zA + zB) / 2);
       const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 1.6, -pos.getZ(i) / 1.6);
-      const pm = paveM.clone(); if (pm.map) { pm.map = pm.map.clone(); pm.map.repeat.set(1, 1); pm.map.needsUpdate = true; } const pv = new THREE.Mesh(g, pm); pv.name = 'RB_link_path'; pv.receiveShadow = true; pv.userData.rbKeep = true; scene.add(pv); } }
+      const pm = paveM.clone(); if (paveM === world.OUT.userData.pave) { pm.map = outTex('paver', 'map', [.4, .4]); pm.normalMap = outTex('paver', 'normal', [.4, .4]); }   /* 실사 보도블록은 4m 한 칸으로 구웠다 → UV 1.6m 에 맞춰 .4 */ else if (pm.map) { pm.map = pm.map.clone(); pm.map.repeat.set(1, 1); pm.map.needsUpdate = true; } const pv = new THREE.Mesh(g, pm); pv.name = 'RB_link_path'; pv.receiveShadow = true; pv.userData.rbKeep = true; scene.add(pv); } }
   // 소품 모델은 나중에 비동기로 들어온다 → 몇 번 더 걷어 낸다
   [3000, 10000, 25000, 60000, 120000].forEach(ms => idleTimeout(clearOld, ms)); { let n = 0; const iv = setInterval(() => { whenIdle(clearOld); if (++n > 30) clearInterval(iv); }, 9000); }   // 한가할 때만 (걷는 도중 9초마다 6~40ms 멎던 것)
 

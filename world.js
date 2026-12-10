@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=502';
-import * as PT from './rebuild/periodTex.js?v=502';
-import { rnd, rr, pick } from './tex.js?v=502';
-import { bakeStatic } from './bake.js?v=502';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=502';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=502';
-import { NOTES } from './story.js?v=502';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=502';
-import { elevatorBay } from './elevatorLayout.js?v=502';
-import { removeDuplicateModels } from './placement.js?v=502';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=502';
-import { buildSafe } from './safeModel.js?v=502';
-import { loadSurfaceTexture } from './materialTextures.js?v=502'; import { buildWindowFakes } from './windowInteriors.js?v=502';
+import * as T from './tex.js?v=503';
+import * as PT from './rebuild/periodTex.js?v=503';
+import { rnd, rr, pick } from './tex.js?v=503';
+import { bakeStatic } from './bake.js?v=503';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=503';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=503';
+import { NOTES } from './story.js?v=503';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=503';
+import { elevatorBay } from './elevatorLayout.js?v=503';
+import { removeDuplicateModels } from './placement.js?v=503';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=503';
+import { buildSafe } from './safeModel.js?v=503';
+import { loadSurfaceTexture } from './materialTextures.js?v=503'; import { buildWindowFakes } from './windowInteriors.js?v=503';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];

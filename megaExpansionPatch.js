@@ -35,7 +35,7 @@ class MegaSchoolExpansionAndOptimizer {
         1: "제1막: 고립된 자정 (본관의 흔적)",
         2: "제2막: 금지된 실험 (별관 연결통로 돌파)",
         3: "제3막: 물에 잠긴 기록 (지하 시설과 수조)",
-        4: "제4막: 1998년의 새벽 (최후의 탈출)"
+        4: "제4막: 2008년의 새벽 (최후의 탈출)"
       },
       nametags: new Set(),  // 수집한 학생 명찰 (최대 12개)
       tapes: new Set(),     // 수집한 카세트테이프 (최대 6개)
@@ -198,7 +198,7 @@ class MegaSchoolExpansionAndOptimizer {
     );
     velvetCurtain.position.set(-W / 2 + 2.5, 3.5, -D / 2 + 4.6);
 
-    // 단상 위 연설대 (1998년 졸업식 방송 미니게임 트리거)
+    // 단상 위 연설대 (2008년 졸업식 방송 미니게임 트리거)
     const podium = new THREE.Mesh(
       new THREE.BoxGeometry(0.9, 1.25, 0.65),
       new THREE.MeshStandardMaterial({ color: 0x4a2c1a })
@@ -274,7 +274,7 @@ class MegaSchoolExpansionAndOptimizer {
       promptText: "[E] 중정 창립자 석상 비문 조사 — [미니게임: 석상 다이얼 퍼즐]",
       onInteract: ({ notify }) => {
         this.openVoltageTimingMinigame(() => {
-          if (notify) notify("🗝 석상 받침대 비밀 홈이 열리며 [1998년 카세트테이프 #5]와 비상 배터리를 획득했습니다!");
+          if (notify) notify("🗝 석상 받침대 비밀 홈이 열리며 [2008년 카세트테이프 #5]와 비상 배터리를 획득했습니다!");
           this.collectLoreItem("tape", "tape_05", notify);
         });
       }
@@ -563,7 +563,7 @@ class MegaSchoolExpansionAndOptimizer {
     journal.innerHTML = `
       <div class="patch-modal-card" style="width:540px;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:10px;margin-bottom:12px;">
-          <b style="font-size:17px;color:#ffd277;">📖 1998 성운고 사건 기록 & 수집품 도감 [J]</b>
+          <b style="font-size:17px;color:#ffd277;">📖 2008 성운고 사건 기록 & 수집품 도감 [J]</b>
           <button onclick="document.getElementById('patch-lore-journal').style.display='none'" style="background:#333;color:#fff;border:none;padding:4px 10px;cursor:pointer;">✕</button>
         </div>
         <div id="patch-journal-content" style="font-size:13px;line-height:1.6;max-height:360px;overflow-y:auto;"></div>
@@ -583,7 +583,7 @@ class MegaSchoolExpansionAndOptimizer {
         <span style="color:#aaa;font-size:12px;">진엔딩 조건: 민아 선배 구출 · 옥상 구조 문자 발송 · 실종 학생 명찰 12개 수집 중 하나를 이룬 뒤 정문으로 나가기</span>
       </div>
       <div style="margin-bottom:8px;"><b>🏷️ 실종 학생 명찰 수집 현황:</b> ${this.storyState.nametags.size} / 12</div>
-      <div style="margin-bottom:12px;"><b>📼 1998년 카세트테이프 수집 현황:</b> ${this.storyState.tapes.size} / 6</div>
+      <div style="margin-bottom:12px;"><b>📼 2008년 카세트테이프 수집 현황:</b> ${this.storyState.tapes.size} / 6</div>
       <div style="font-size:12px;color:#99aabb;">※ 각 특별실(교장실, 상담실, 보건실, 음악실, 동아리실, 수영장, 대강당 등)을 수색해 단서를 모으세요.</div>
     `;
   }

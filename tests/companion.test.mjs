@@ -30,8 +30,8 @@ test('placeKind maps room names', () => {
 
 test('talk: every topic answers, Mina backstory is gated by progress (no spoilers)', () => {
   for (const w of ['seoyeon', 'jihun']) for (const t of TALK_TOPICS) if (t.id !== 'bye') assert.ok(talkAnswer(t.id, { ...base, where: '방송실', main: '1-1 교실에서 캠코더 찾기', loc: '1-1 교실' }, w).length > 0, t.id);
-  const ch1 = talkAnswer('mina', base, 'seoyeon')[0]; assert.match(ch1, /1학년 1반/); assert.doesNotMatch(ch1, /1998|윤하늘|다섯/);
-  assert.match(talkAnswer('mina', { ...base, ch: 2 }, 'seoyeon')[0], /1998/);
+  const ch1 = talkAnswer('mina', base, 'seoyeon')[0]; assert.match(ch1, /1학년 1반/); assert.doesNotMatch(ch1, /2008년 10월 12일|윤하늘|다섯/);
+  assert.match(talkAnswer('mina', { ...base, ch: 2 }, 'seoyeon')[0], /2008년 10월 12일/);
   assert.doesNotMatch(talkAnswer('mina', { ...base, ch: 2 }, 'seoyeon')[0], /다섯/);
   assert.match(talkAnswer('mina', { ...base, ch: 3 }, 'jihun')[0], /다섯/);
   assert.match(talkAnswer('mina', { ...base, minaFound: true, ch: 6 }, 'jihun')[0], /찾았어/);

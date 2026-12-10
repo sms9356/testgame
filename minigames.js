@@ -1,7 +1,7 @@
 // 미니게임: 자물쇠 따기 · 다이얼 자물쇠 · 배선 퍼즐 · 피아노 · 슬라이딩 퍼즐 · 갈고리 낚기 · 녹음 순서 · 짝 맞추기 · 주파수 · 순서 따라 하기 · 타이밍 · 테이프 판독
 //          + 증기 배관(압력) · 어둠 속 미로(경비원 순찰) · 맞물린 고리 암호 · 틀린 그림 찾기 · 퓨즈판
 // run(kind, opts) → Promise<{ ok }>. 열려 있는 동안 MG.active 가 true 이고, 키 입력은 여기서 처리한다.
-import { sfx } from './audio.js?v=509';
+import { sfx } from './audio.js?v=512';
 import * as THREE from './vendor/three.module.js';
 
 export const MG = { active: false, win: () => { if (finish) close(true); } };   // win: 디버그용 즉시 성공
@@ -557,7 +557,7 @@ function circuit({ title = '배선 퍼즐', hint = '' } = {}) {
     sc.add(new THREE.HemisphereLight(0xdde6ff, 0x101010, .5)); const L = new THREE.SpotLight(0xfff0dc, 14, 6, .7, .5, 1.4); L.position.set(.6, .8, 1.8); sc.add(L, L.target);
     const bt = (() => { const o = document.createElement('canvas'); o.width = 512; o.height = 320; const q = o.getContext('2d'); q.fillStyle = '#d8ccae'; q.fillRect(0, 0, 512, 320); for (let i = 0; i < 4000; i++) { q.fillStyle = `rgba(120,90,40,${Math.random() * .06})`; q.fillRect(Math.random() * 512, Math.random() * 320, 2, 2); }
       q.fillStyle = '#5a4a32'; for (let y = 8; y < 320; y += 11) for (let x = 8; x < 512; x += 11) { q.beginPath(); q.arc(x, y, 2, 0, 7); q.fill(); }   // 브레드보드 구멍 격자
-      q.fillStyle = 'rgba(200,40,40,.7)'; q.fillRect(0, 3, 512, 2); q.fillStyle = 'rgba(40,70,200,.7)'; q.fillRect(0, 314, 512, 2); q.fillStyle = 'rgba(90,60,30,.55)'; q.font = 'bold 13px monospace'; q.fillText('PB-104  1998.03  과학실', 330, 300);
+      q.fillStyle = 'rgba(200,40,40,.7)'; q.fillRect(0, 3, 512, 2); q.fillStyle = 'rgba(40,70,200,.7)'; q.fillRect(0, 314, 512, 2); q.fillStyle = 'rgba(90,60,30,.55)'; q.font = 'bold 13px monospace'; q.fillText('PB-104  2008.03  과학실', 330, 300);
       const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const T = .3, bx0 = -(C - 1) * T / 2, by0 = (R - 1) * T / 2, board = new THREE.Mesh(new THREE.BoxGeometry(C * T + .7, R * T + .2, .05), new THREE.MeshStandardMaterial({ map: bt, roughness: .75 })); board.position.z = -.04; sc.add(board);
     const brassM = new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: .9, roughness: .3 }), slotM = new THREE.MeshBasicMaterial({ color: 0x2a1c08 });
@@ -785,7 +785,7 @@ function cardArt(g, ic) {
   const D = {
     '📻': () => { R(28, 70, 72, 46, '#6a3a1e'); R(32, 74, 34, 38, '#2a1a10'); for (let y = 78; y < 110; y += 5) R(34, y, 30, 2, '#5a4030'); R(70, 76, 26, 12, '#e8d8a0'); S('#c02020', 1.5); L([[76, 76], [76, 88]]); C(76, 102, 6, '#c8a860'); C(90, 102, 6, '#c8a860'); S('#888', 2); L([[90, 70], [104, 40]]); },
     '🎹': () => { R(18, 74, 92, 40, '#111'); for (let i = 0; i < 8; i++) R(21 + i * 11, 78, 10, 32, '#f4eee0'); [0, 1, 3, 4, 5].forEach(i => R(28 + i * 11, 78, 6, 19, '#111')); R(18, 66, 92, 8, '#2a1a10'); },
-    '📼': () => { R(20, 72, 88, 48, '#1c1c1c'); R(28, 78, 72, 14, '#e8dcc0'); g.fillStyle = '#c02020'; g.font = 'bold 9px sans-serif'; g.fillText('1998.10.12', 34, 89); C(46, 104, 9, '#555'); C(82, 104, 9, '#555'); C(46, 104, 3, '#111'); C(82, 104, 3, '#111'); R(52, 100, 24, 8, '#3a2a1a'); },
+    '📼': () => { R(20, 72, 88, 48, '#1c1c1c'); R(28, 78, 72, 14, '#e8dcc0'); g.fillStyle = '#c02020'; g.font = 'bold 9px sans-serif'; g.fillText('2008.10.12', 34, 89); C(46, 104, 9, '#555'); C(82, 104, 9, '#555'); C(46, 104, 3, '#111'); C(82, 104, 3, '#111'); R(52, 100, 24, 8, '#3a2a1a'); },
     '🔔': () => { g.fillStyle = '#c8a040'; g.beginPath(); g.moveTo(40, 112); g.quadraticCurveTo(42, 60, 64, 58); g.quadraticCurveTo(86, 60, 88, 112); g.closePath(); g.fill(); R(34, 110, 60, 7, '#a07a28'); C(64, 122, 6, '#7a5a20'); C(64, 54, 5, '#a07a28'); S('rgba(255,240,200,.6)', 3); L([[52, 70], [48, 104]]); },
     '📕': () => { R(34, 56, 60, 76, '#a02a22'); R(34, 56, 8, 76, '#6a1a14'); R(50, 70, 36, 20, '#e8d8b0'); g.fillStyle = '#6a1a14'; g.font = 'bold 8px serif'; g.textAlign = 'center'; g.fillText('학교 일지', 68, 84); g.textAlign = 'left'; R(94, 60, 4, 70, '#f0e8d0'); },
     '🗝': () => { S('#9a7a3a', 7); g.beginPath(); g.arc(46, 80, 14, 0, 7); g.stroke(); L([[60, 86], [100, 112]]); L([[86, 103], [80, 114]]); L([[95, 109], [89, 120]]); S('#e0c070', 2); g.beginPath(); g.arc(44, 77, 10, 3.6, 5.2); g.stroke(); },
@@ -1321,8 +1321,8 @@ function rings({ title = '단말기 잠금 — 고리 암호', clue = null, maxM
 
 /* =========================================================================
    16. 학교 테마 6대 다양성 미니게임 팩 (저퀄리티 도형 틀린그림찾기 완전 대체!)
-   - 1) stampApprove: 학생회실·교장실·행정실 [1998 해교제 야간 잔류 결재서 위조 조항 정정 & 관인 날인]
-   - 2) omrGrade: 교무실·교실·진로상담실 [1998학년도 기말고사 OMR 답안지 컴퓨터용 사인펜 마킹 복원]
+   - 1) stampApprove: 학생회실·교장실·행정실 [2008 해교제 야간 잔류 결재서 위조 조항 정정 & 관인 날인]
+   - 2) omrGrade: 교무실·교실·진로상담실 [2008학년도 1학기 기말고사 OMR 답안지 컴퓨터용 사인펜 마킹 복원]
    - 3) timetableRestore: 학년부·동아리실·특별실 [학급 주간 시간표 & 야간 당번 자석 보드 배정]
    - 4) libraryCatalog: 도서실·열람실·보관실 [도서 대출 기록 카드 & KDC 청구기호 서가 색인 배열]
    - 5) cassetteSplice: 방송실·어학실·음악실 [릴 카세트테이프 마그네틱 필름 접합 & 헤드 방위각 정렬]
@@ -1368,7 +1368,7 @@ function mgDrawSeal(g, sc, x, y, ang = 0, spread = 0, alpha = .92) {
   g.drawImage(sc, -sc.width / 2, -sc.height / 2); g.restore();
 }
 
-function stampApprove({ title = '학생회실 — 1998 해교제 야간 잔류 승인원 검수 및 직인 날인' } = {}) {
+function stampApprove({ title = '학생회실 — 2008 해교제 야간 잔류 승인원 검수 및 직인 날인' } = {}) {
   const p = open(title, '<b>1단계:</b> 기안문에서 <b style="color:#ff8a70">조작된 위조 조항 3줄(2·4·5번)</b>을 클릭(또는 <b>W·S로 고르고 F</b>)해 적색 교정펜으로 정정하라<br><b>2단계:</b> 직인 각도<b>(A·D / 휠)</b>를 0°에 맞추고 <b>인주</b>(클릭 / E)를 묻힌 뒤, <b>교장 결재란을 꾹 눌러(마우스 · Space 홀드)</b> 압력 70~95%에서 떼어 날인하라!');
   const c = canvas(540, 350), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'stamp' });
@@ -1396,7 +1396,7 @@ function stampApprove({ title = '학생회실 — 1998 해교제 야간 잔류 �
     if (pressPwr >= .65 && pressPwr <= .96) {
       stamped = true; mark = { sc: mgSeal('서린고등학교장', false, .72 + pressPwr * .25, 50), ang: sealAng * Math.PI / 180, spread: Math.max(0, (pressPwr - .8) * 18) };
       setTimeout(() => sfx.unlock(), 220);
-      status('쾅— 도장이 반듯하게 찍혔다. 1998 해교제 승인원의 위조 조항이 바로잡혔다', 'ok');
+      status('쾅— 도장이 반듯하게 찍혔다. 2008 해교제 승인원의 위조 조항이 바로잡혔다', 'ok');
       setTimeout(() => close(true), 900);
     } else {
       sfx.buzz(); inked = pressPwr < .65 ? inked : false;
@@ -1454,9 +1454,9 @@ function stampApprove({ title = '학생회실 — 1998 해교제 야간 잔류 �
     // 머리: 기관명 · 문서 제목 (타자된 공문서)
     g.fillStyle = '#1c1a18'; g.font = 'bold 15px "Noto Serif KR", Batang, serif'; g.fillText('기   안   용   지', 40, 40);
     g.font = '9.5px "Noto Serif KR", Batang, serif'; g.fillStyle = '#34302a';
-    g.fillText('문서번호  서린학생 제1998-1012호', 32, 62); g.fillText('기안일자  1998. 10. 12.', 32, 75); g.fillText('수    신  학교장', 32, 88);
+    g.fillText('문서번호  서린학생 제2008-1012호', 32, 62); g.fillText('기안일자  2008. 10. 12.', 32, 75); g.fillText('수    신  학교장', 32, 88);
     g.strokeStyle = '#2a2622'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(28, 96); g.lineTo(362, 96); g.stroke();
-    g.font = 'bold 11px "Noto Serif KR", Batang, serif'; g.fillStyle = '#1c1a18'; g.fillText('제  목  1998 야간 잔류 승인 기안서', 32, 112);
+    g.font = 'bold 11px "Noto Serif KR", Batang, serif'; g.fillStyle = '#1c1a18'; g.fillText('제  목  2008 야간 잔류 승인 기안서', 32, 112);
     // 결재란: [결재] 담당 · 교감 · 교장
     const bx = 228, by = 16;
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(bx, by, 136, 66);
@@ -1526,7 +1526,7 @@ function stampApprove({ title = '학생회실 — 1998 해교제 야간 잔류 �
   return p;
 }
 
-function omrGrade({ title = '교무실 — 1998학년도 기말고사 OMR 답안지 판독 및 복원' } = {}) {
+function omrGrade({ title = '교무실 — 2008학년도 1학기 기말고사 OMR 답안지 판독 및 복원' } = {}) {
   const p = open(title, '<b>1) 적색 채점 필름(상단 슬라이더 또는 A·D)</b>을 움직여 좌우 기준점(⊕)에 정렬한 뒤,<br><b>2) [1번 수정테이프]</b>로 오답 마킹을 지우고 <b>[2번 컴퓨터용 사인펜]</b>으로 붉은 정답 구멍에 마킹하여 <b>[Space / 광학 판독]</b>을 실행하라!<br>키보드: <b>방향키</b>로 칸 이동 · <b>F</b>로 선택한 도구 사용');
   const c = canvas(520, 350), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'omr' });
@@ -1589,7 +1589,7 @@ function omrGrade({ title = '교무실 — 1998학년도 기말고사 OMR 답안
     g.fillStyle = '#121214'; for (let q = 0; q < 5; q++) g.fillRect(18, RY(q) - 4, 14, 8); for (let k = 0; k < 18; k++) g.fillRect(44 + k * 25, 276, 9, 7);
     // 머리: 붉은 인쇄 (교과 · 학번 · 주의사항)
     g.strokeStyle = PK; g.lineWidth = 2; g.strokeRect(40, 14, 460, 256); g.lineWidth = .8; g.strokeRect(43, 17, 454, 250);
-    g.fillStyle = PK; g.fillRect(46, 20, 448, 26); g.fillStyle = '#fff6f8'; g.font = 'bold 13px "Noto Serif KR", serif'; g.fillText('1998학년도 제2학기 기말고사 OMR 답안지 (서린고등학교)', 62, 38);
+    g.fillStyle = PK; g.fillRect(46, 20, 448, 26); g.fillStyle = '#fff6f8'; g.font = 'bold 13px "Noto Serif KR", serif'; g.fillText('2008학년도 제1학기 기말고사 OMR 답안지 (서린고등학교)', 62, 38);
     g.fillStyle = PK; g.font = '9px sans-serif'; g.fillText('※ 컴퓨터용 사인펜만 사용 · 수정은 수정테이프로', 50, 58);
     // 채점 필름 정렬 슬라이더 (⊕ 기준점)
     const filmAligned = Math.abs(filmOff) <= 7;
@@ -1636,13 +1636,13 @@ function omrGrade({ title = '교무실 — 1998학년도 기말고사 OMR 답안
   return p;
 }
 
-function timetableRestore({ title = '교실 게시판 — 1998년 10월 12일 학급 시간표 & 당번 자석 복원' } = {}) {
+function timetableRestore({ title = '교실 게시판 — 2008년 10월 12일 학급 시간표 & 당번 자석 복원' } = {}) {
   const p = open(title, '<b>1) 하단 자석 명패(1~5번 클릭 또는 숫자키)</b> 중 단서에 맞는 과목/당번 자석을 먼저 선택한 뒤,<br><b>2) 위쪽 시간표의 알맞은 교시 칸</b>을 클릭(또는 <b>W·S로 칸을 고르고 F</b>)해 부착하고, 4칸을 모두 올바르게 채운 뒤 <b>[Space / 황동 압정 잠금]</b>을 눌러라!');
   const c = canvas(520, 350), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'magnets' });
   const slots = [
     { period: '1교시 (09:00)', hint: '시약 중화 적정 실험 (화학실 이동 수업)', want: '화 학 I', placed: '화 학 I', locked: true },
-    { period: '2교시 (10:00)', hint: '1998 현대문학 시 강독 (교실 수업)', want: '국 어 II', placed: null, locked: false },
+    { period: '2교시 (10:00)', hint: '2008 현대문학 시 강독 (교실 수업)', want: '국 어 II', placed: null, locked: false },
     { period: '3교시 (11:00)', hint: '합창부 해교제 지정곡 리허설 (별관 음악실)', want: '음 악', placed: null, locked: false },
     { period: '4교시 (13:00)', hint: '방송부 30주년 기념방송 송출 점검 (3F 방송실)', want: '방송반 점검', placed: null, locked: false },
     { period: '야간 (21:00)', hint: '심야 교실 소등 및 마지막 하교 방송 당번', want: '주번: 윤하늘', placed: null, locked: false },
@@ -1668,7 +1668,7 @@ function timetableRestore({ title = '교실 게시판 — 1998년 10월 12일 �
     const wb = g.createLinearGradient(18, 16, 500, 236); wb.addColorStop(0, '#f6f8f6'); wb.addColorStop(.6, '#e8ece8'); wb.addColorStop(1, '#dde2de');
     g.fillStyle = wb; g.fillRect(18, 16, 484, 220);
     g.fillStyle = 'rgba(120,130,150,.06)'; for (let i = 0; i < 7; i++) g.fillRect(40 + i * 70, 16, 18, 220);   // 지워지다 만 마커 얼룩
-    g.fillStyle = '#1c2a40'; g.font = 'bold 14px "Noto Serif KR", serif'; g.fillText('3학년 2반 시간표 — 1998. 10. 12 (월)', 30, 40);
+    g.fillStyle = '#1c2a40'; g.font = 'bold 14px "Noto Serif KR", serif'; g.fillText('3학년 2반 시간표 — 2008. 10. 12 (일)', 30, 40);
     g.strokeStyle = '#2a3a58'; g.lineWidth = 1.4; g.strokeRect(28, 50, 464, 178);
     g.beginPath(); g.moveTo(124, 50); g.lineTo(124, 228); g.moveTo(356, 50); g.lineTo(356, 228); g.stroke();
     slots.forEach((s, i) => {
@@ -1741,9 +1741,9 @@ function libraryCatalog({ title = '도서실 — KDC 청구기호 도서 대출 
   const books = [
     { code: 400, label: '400 자연과학', sub: '화학실험 편람', col: '#244a38', tagLv: 1, au: '이상훈', yr: '1994' },
     { code: 100, label: '100 철학·심리', sub: '융의 그림자 원형', col: '#4a2c38', tagLv: 0, au: '정민수', yr: '1991' },
-    { code: 900, label: '900 역사·교사', sub: '서린고 30년사', col: '#5a3a22', tagLv: 2, au: '서린고', yr: '1998' },
-    { code: 300, label: '300 사회·교육', sub: '1998 학생생활규정', col: '#243c58', tagLv: 1, au: '교무부', yr: '1998' },
-    { code: 800, label: '800 문학·희곡', sub: '제30회 해교제 대본', col: '#544626', tagLv: 0, au: '방송부', yr: '1998' },
+    { code: 900, label: '900 역사·교사', sub: '서린고 30년사', col: '#5a3a22', tagLv: 2, au: '서린고', yr: '2008' },
+    { code: 300, label: '300 사회·교육', sub: '2008 학생생활규정', col: '#243c58', tagLv: 1, au: '교무부', yr: '2008' },
+    { code: 800, label: '800 문학·희곡', sub: '제30회 해교제 대본', col: '#544626', tagLv: 0, au: '방송부', yr: '2008' },
   ];
   const ORD = [100, 300, 400, 800, 900], ROD = 166;
   let sel = -1, cur = 0, lastT = performance.now();
@@ -1817,7 +1817,7 @@ function libraryCatalog({ title = '도서실 — KDC 청구기호 도서 대출 
   raf = requestAnimationFrame(loop); return p;
 }
 
-function cassetteSplice({ title = '방송실 — 1998년 하교 방송 카세트테이프 마그네틱 필름 접합' } = {}) {
+function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트테이프 마그네틱 필름 접합' } = {}) {
   const p = open(title, '<b>1단계:</b> 끊어진 <b>마그네틱 테이프 파단부 3곳</b>을 클릭(또는 <b>F</b>)해 가위로 다듬고 스플라이싱 테이프로 접합하라<br><b>2단계:</b> 우측 <b>[헤드 방위각(Azimuth) 드라이버 나사(A·D / 노브)]</b>를 돌려 L/R 위상 동조율을 88% 이상 맞춘 뒤 <b>[Space / 재생 검증]</b>을 눌러라!');
   const c = canvas(520, 340), g = c.getContext('2d');
   screen3D(c, { kind: 'metal', prop: 'tape' });
@@ -1830,7 +1830,7 @@ function cassetteSplice({ title = '방송실 — 1998년 하교 방송 카세트
     if (sync < .86) { sfx.buzz(); status('헤드 방위각이 틀어져서 소리가 뭉개진다 — [A/D]로 동조율을 88% 이상 맞추자', 'err'); return; }
     if (playing) return;
     playing = true; sfx.tape ? sfx.tape() : sfx.unlock(); setTimeout(() => sfx.unlock(), 250);
-    status('철컥, 지이잉— 방위각이 맞자 1998년 10월 12일의 원본 음성이 또렷하게 흘러나온다', 'ok');
+    status('철컥, 지이잉— 방위각이 맞자 2008년 10월 12일의 원본 음성이 또렷하게 흘러나온다', 'ok');
     setTimeout(() => close(true), 900);
   };
   const splice = b => { if (!b || b.fixed) return; b.fixed = true; b.t = 1; sfx.paper ? sfx.paper() : sfx.click(); setTimeout(() => sfx.click(), 180); if (breaks.every(k => k.fixed)) status('필름 3곳 접합 완료! 이제 우측 헤드 방위각(Azimuth) 나사를 조절하세요.'); };
@@ -1879,7 +1879,7 @@ function cassetteSplice({ title = '방송실 — 1998년 하교 방송 카세트
     mgPaper(g, 46, 26, 282, 126, '#efe6cc', 'tdk');
     g.fillStyle = '#1e3c8a'; g.fillRect(46, 26, 282, 20); g.fillStyle = '#c8202a'; g.fillRect(46, 46, 282, 3);
     g.fillStyle = '#fff'; g.font = 'bold 12px sans-serif'; g.fillText('C-60 NORMAL', 54, 41); g.font = 'bold 9px sans-serif'; g.fillText('HIGH POSITION · TYPE II', 200, 41);
-    g.fillStyle = '#1a2a6a'; g.font = '16px "East Sea Dokdo", cursive, sans-serif'; g.fillText('1998.10.12 방송부 원본 (SIDE A)', 56, 66);
+    g.fillStyle = '#1a2a6a'; g.font = '16px "East Sea Dokdo", cursive, sans-serif'; g.fillText('2008.10.12 방송부 원본 (SIDE A)', 56, 66);
     g.strokeStyle = 'rgba(30,40,90,.25)'; g.lineWidth = .6; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(54, 70 + k * 6); g.lineTo(320, 70 + k * 6); g.stroke(); }
     // 창 (투명 플라스틱 너머 테이프 팩)
     g.fillStyle = '#0e0c0a'; g.beginPath(); g.roundRect(78, 80, 218, 66, 30); g.fill();
@@ -2006,7 +2006,7 @@ function microscopeSlide({ title = '과학준비실 — 광학 현미경 프레�
   const confirmSlide = () => {
     const stageOk = Math.hypot(sx, sy) < 18, focusOk = Math.abs(focus - targetFocus) < 0.11, irisOk = Math.abs(iris - targetIris) < 0.14;
     if (mag !== 400 || !stageOk || !focusOk || !irisOk) { sfx.buzz(); status('배율(400x), 스테이지 중앙 정렬(WASD), 초점(Q/E), 조리개(Z/C) 4가지를 모두 녹색으로 맞추세요!', 'err'); return; }
-    sfx.unlock(); status('표본을 읽어 냈다 — 슬라이드 글라스에 1998.10.12 실험 기록이 남아 있다', 'ok'); setTimeout(() => close(true), 450);
+    sfx.unlock(); status('표본을 읽어 냈다 — 슬라이드 글라스에 2008.10.12 실험 기록이 남아 있다', 'ok'); setTimeout(() => close(true), 450);
   };
   const turn = (d, fine) => { focus = clamp(focus + d, 0.05, 0.95); knobA[fine ? 1 : 0] += d * 30; sfx.dial(); draw(); };
   const setMag = m => { mag = m; sfx.click(); draw(); };
@@ -2051,12 +2051,12 @@ function microscopeSlide({ title = '과학준비실 — 광학 현미경 프레�
 
 function spotdiff(opts = {}) {
   const t = String(opts.title || '');
-  if (/학생회|교장|회의|인쇄|행정|서무/.test(t)) return stampApprove({ title: t.replace('두 장의 같은 기록', '1998 해교제 야간 잔류 승인원 검수') });
+  if (/학생회|교장|회의|인쇄|행정|서무/.test(t)) return stampApprove({ title: t.replace('두 장의 같은 기록', '2008 해교제 야간 잔류 승인원 검수') });
   if (/도서|열람|창고|보관|문서|아카이브/.test(t)) return libraryCatalog({ title: t.replace('두 장의 같은 기록', 'KDC 청구기호 도서 대출 카드 배열') });
-  if (/방송|어학|언어|시청각|음악|합주/.test(t)) return cassetteSplice({ title: t.replace('두 장의 같은 기록', '1998 하교 방송 카세트테이프 필름 접합') });
+  if (/방송|어학|언어|시청각|음악|합주/.test(t)) return cassetteSplice({ title: t.replace('두 장의 같은 기록', '2008 하교 방송 카세트테이프 필름 접합') });
   if (/과학|생물|화학|보건|요리|급식|가정/.test(t)) return microscopeSlide({ title: t.replace('두 장의 같은 기록', '광학 현미경 프레파라트 표본 판독') });
-  if (/동아리|미술|공예|창의|융합|진로|학급/.test(t)) return timetableRestore({ title: t.replace('두 장의 같은 기록', '1998.10.12 학급 시간표 & 당번 자석 복원') });
-  return omrGrade({ title: t.replace('두 장의 같은 기록', '1998학년도 기말고사 OMR 답안지 판독') });
+  if (/동아리|미술|공예|창의|융합|진로|학급/.test(t)) return timetableRestore({ title: t.replace('두 장의 같은 기록', '2008.10.12 학급 시간표 & 당번 자석 복원') });
+  return omrGrade({ title: t.replace('두 장의 같은 기록', '2008학년도 1학기 기말고사 OMR 답안지 판독') });
 }
 /* ---------- 17. 퓨즈판 (모두 켜기) ---------- */
 // 퓨즈를 누르면 자기와 상하좌우 퓨즈가 함께 뒤집힌다. 정해진 횟수 안에 전부 켜면 전력 복구. 오래 끌면 과열(스파크)
@@ -2554,7 +2554,7 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
       [[split, 'rgba(200,40,30,.35)'], [-split, 'rgba(30,80,200,.35)'], [0, 'rgba(40,30,20,.88)']].forEach(([ox, col]) => {   // 색수차: 초점이 어긋나면 붉고 푸른 겹상
         if (ox === 0 && col.startsWith('rgba(200') ) return;
         g.save(); g.translate(ox, 0); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 2;
-        g.strokeRect(80, 44, 300, 150); g.font = 'bold 18px "Noto Serif KR", serif'; g.fillText('1998. 10. 12 — 제30주년 리허설 기록', 92, 82);
+        g.strokeRect(80, 44, 300, 150); g.font = 'bold 18px "Noto Serif KR", serif'; g.fillText('2008. 10. 12 — 제30주년 리허설 기록', 92, 82);
         g.font = '14px sans-serif'; g.fillText('3학년 2반 방송반: 윤하늘 · 강민아 · 이수아', 96, 118); g.fillText('“마지막 하교 방송 테이프는 방송부스에…”', 96, 148); g.restore();
       });
       g.fillStyle = 'rgba(10,8,6,.92)'; g.fillRect(fx0, 216, fw, 10);   // 프레임 사이 검은 띠
@@ -2660,21 +2660,21 @@ function valveBalance({ title = '수질관리실 — 3연동 배수 수압 밸�
 
 /* ---------- 미술실 목탄 데생 선긋기 (sketchLine) & 범용 선긋기 대안 미니게임 ---------- */
 function mountSketchLineCanvas(title) {
-  $('mgTitle').textContent = title || '🎨 미술실 이젤 — 1998 목탄 크로키 선긋기 복원';
+  $('mgTitle').textContent = title || '🎨 미술실 이젤 — 2008 목탄 크로키 선긋기 복원';
   $('mgHint').innerHTML = '마우스를 <b>드래그하여 ① → ⑥ 점선 가이드를 따라 선을 긋거나</b>, 각 번호 점을 클릭(또는 <b>Space / 1~6 키</b>)하여 스케치 선을 완성하세요!';
   $('mgBody').innerHTML = '';
   injectAltBar($('mgTitle').textContent);
   const c = canvas(460, 290), g = c.getContext('2d');
   screen3D(c, { kind: 'paper' });
   c.style.cursor = 'crosshair';
-  // 6개의 데생 윤곽 포인트 (1998 과학실/방송실 창가와 실험대·마이크 실루엣)
+  // 6개의 데생 윤곽 포인트 (2008 과학실/방송실 창가와 실험대·마이크 실루엣)
   const pts = [
     { x: 68,  y: 224, label: '① 실험대 좌측' },
     { x: 142, y: 112, label: '② 창문 프레임' },
     { x: 232, y: 72,  label: '③ 천장 조명등' },
     { x: 324, y: 116, label: '④ 시약장 상단' },
     { x: 392, y: 220, label: '⑤ 배수구 라인' },
-    { x: 230, y: 236, label: '⑥ 1998.10.12 서명' }
+    { x: 230, y: 236, label: '⑥ 2008.10.12 서명' }
   ];
   let curIdx = 0; // 연결 완료된 선 개수 (0..5)
   let dragging = false, mx = pts[0].x, my = pts[0].y;
@@ -2688,7 +2688,7 @@ function mountSketchLineCanvas(title) {
     draw();
     if (curIdx >= pts.length - 1) {
       sfx.unlock();
-      status('✦ 목탄 선을 다 따라 그렸다 — 1998년의 스케치가 되살아난다', 'ok');
+      status('✦ 목탄 선을 다 따라 그렸다 — 2008년의 스케치가 되살아난다', 'ok');
       setTimeout(() => close(true), 450);
     }
   }
@@ -2789,8 +2789,8 @@ function switchToSketchLine(origTitle) {
   mountSketchLineCanvas((origTitle || '퍼즐') + ' — ✏ 선긋기 대안 모드');
 }
 function sketchLine(opts = {}) {
-  const p = open(opts.title || '🎨 미술실 이젤 — 1998 목탄 크로키 선긋기 복원', '');
-  mountSketchLineCanvas(opts.title || '🎨 미술실 이젤 — 1998 목탄 크로키 선긋기 복원');
+  const p = open(opts.title || '🎨 미술실 이젤 — 2008 목탄 크로키 선긋기 복원', '');
+  mountSketchLineCanvas(opts.title || '🎨 미술실 이젤 — 2008 목탄 크로키 선긋기 복원');
   return p;
 }
 /* ---------- 23. 3상(R·S·T) 배전반 전압 트림 & 위상 동기화 차단기 (voltageSync) ---------- */
@@ -2962,7 +2962,7 @@ function gacha3D({ title = '급식실 캡슐 뽑기 기계' } = {}) {
     r.render(sc, cam); raf = requestAnimationFrame(loop); };
   raf = requestAnimationFrame(loop); return p;
 }
-/* ---------- 24. 1998 캡슐 뽑기 기계 — 동전 투입 & 크랭크 360° 회전 (gachaCrank) ---------- */
+/* ---------- 24. 2008 캡슐 뽑기 기계 — 동전 투입 & 크랭크 360° 회전 (gachaCrank) ---------- */
 function gachaCrank({ title = '급식실 캡슐 뽑기 기계 — 동전 투입 & 크랭크 360° 회전' } = {}) {
   const p = open(title, '<b>1) [100원 주화 투입]</b>을 누른 뒤, <b>2) 크랭크 손잡이를 마우스로 둥글게 드래그(또는 Space/D 연타)</b>해 360° 한 바퀴를 끝까지 돌려 캡슐을 뽑아라!');
   const c = canvas(440, 310), g = c.getContext('2d');

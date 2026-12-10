@@ -82,19 +82,19 @@ test('동행 치환(COMP_TEXT): 원문은 실제로 화면에 나오는 문장�
   for (const re of [/compText\(COVER_END\.text, compOn\(\)\)/, /compText\('두 사람의 증언', compOn\(\)\)/, /VO\[vo\]\.text, compOn\(\)\)/, /sub: compText\(o\.sub, compOn\(\)\)/]) assert.match(game, re);
 });
 
-test('날짜와 요일이 맞는다 (1998.10.12 월 · 2008.10.12 일)', () => {
+test('날짜와 요일이 맞는다 (사건 2008.10.12 일 · 지금 2008.10.19 일)', () => {
   const W = '일월화수목금토', bad = [];
-  for (const f of ['story.js', 'game.js', 'loadingV2.js', 'introCine.js']) {
+  for (const f of ['story.js', 'game.js', 'loadingV2.js', 'introCine.js', 'noteArt.js', 'world.js', 'smartObjects.js', 'roomEvents.js', 'minigames.js']) {
     for (const m of read(f).matchAll(/((?:19|20)\d\d)\s*[.년]\s*(\d{1,2})\s*[.월]\s*(\d{1,2})\s*일?\s*\(([일월화수목금토])\)/g)) {
       const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay();
       if (W[d] !== m[4]) bad.push(`${f}: ${m[0]} → (${W[d]})`);
     }
   }
   assert.deepEqual(bad, []);
-  assert.match(S.INTRO_COLD.date, /2008\.10\.12 \(일\)/);
+  assert.match(S.INTRO_COLD.date, /2008\.10\.19 \(일\)/);
 });
 
-test('인물 설정: 주인공 학년 · 민아 자매의 성 · 1998 명단', () => {
+test('인물 설정: 주인공 학년 · 민아 자매의 성 · 2008 명단', () => {
   for (const [k, c] of Object.entries(S.CHARACTERS)) {
     const g = c.school.match(/(\d)학년/)[1];
     assert.match(S.ITEMS['id_' + k].desc, new RegExp(`${g}학년`), k);
@@ -102,7 +102,7 @@ test('인물 설정: 주인공 학년 · 민아 자매의 성 · 1998 명단', (
   // 민아(박민아)의 언니는 박다은 — 성이 다른 '서다은'이 남아 있으면 안 된다
   for (const f of ['story.js', 'game.js', 'voice.js', 'world.js']) assert.doesNotMatch(read(f), /서다은/, f);
   assert.match(JSON.stringify(S.ENDING_OUTRO), /박민아/);
-  // 1998년 민아는 꼬마였다 — 하늘에게 남긴 '민아 선배의 글씨'는 있을 수 없다
+  // 민아는 서현고 학생 — 서린고 하늘에게 남긴 '민아 선배의 글씨'는 있을 수 없다
   assert.ok(!S.COLLECT.some(c => /민아 선배의 글씨/.test(c.desc)));
 });
 

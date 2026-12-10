@@ -1,6 +1,6 @@
-import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=509';
+import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=512';
 // 미니맵 / 전체 지도 렌더러
-import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=509';
+import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=512';
 
 const COL = { tech: '#3a4a3a', fusion: '#2c3f55', lang: '#2c3f4a', smart: '#2c3a55', club: '#3a4a2c', cooking: '#3a4a4a', craft: '#4a3f2f', broadcast: '#4a2a2a', boiler: '#4a3a2a', electric: '#4a4a2a', storage: '#3a3a30', records: '#3a4030', cleaning: '#2f3f4a', generator: '#4a2f2f', pump: '#2a3f4a', exit: '#5a2a2a', class: '#27384a', office: '#4a3a28', nurse: '#2f4a46', counsel: '#3f3a4f', library: '#3a4a2c', lab: '#2c4a3a', computer: '#2c3f55', music: '#4a2f3a', art: '#4a432c', toilet: '#38334d', stair: '#5a5a58' };
 
@@ -64,7 +64,7 @@ export function drawMap(ctx, W, H, o) {
       .forEach(([x1, x2, z1, z2]) => fillRect(x1, z1, x2, z2, 'rgba(145,140,125,.42)'));   // 새 인도망 (campusPaths.js NET)
     fillRect(-114.6, 51.4, -113.2, 59.8, '#8a4a30'); // 서쪽 끝 외곽 서문(西門, x=-114, z=55.6)
     box3D(58, -53, 65.5, -47, 3.6, '#2a4a38', '#467a5c', '#1a3024');   // 생태온실 (동북 학술정원)
-    box3D(58.9, 14.8, 68.1, 21.2, 3.8, '#4a362c', '#7a5838', '#2c1e16'); // 1998 학우매점 (동남 학술·복지광장)
+    box3D(58.9, 14.8, 68.1, 21.2, 3.8, '#4a362c', '#7a5838', '#2c1e16'); // 2008 학우매점 (동남 학술·복지광장)
     box3D(31.2, -52, 38.8, -45, 4.2, '#38424c', '#586878', '#222830'); // 야외음악당
     box3D(-97, -49, -75, -35, 9.6, '#4a322c', '#6e4a40', '#2c1c18');   // 청운학사(2F 기숙사) 3D 볼륨
     fillRect(-25, -95, 7, -77, '#1c4e58'); strokeRect(-25, -95, 7, -77, '#68b8c8', 1.2); // 청운호 수변공원

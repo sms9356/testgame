@@ -1,9 +1,9 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=509';
-import { pbr } from './tex.js?v=509';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=509';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=509';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=512';
+import { pbr } from './tex.js?v=512';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=512';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=512';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -478,7 +478,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       addCol(dx - 4.0, dx + 4.0, dz - 3.0, dz + 3.0, false, .3);
       for (let k = 0; k < 8; k++) { const a1 = Math.PI / 8 + k * Math.PI / 4, a2 = a1 + Math.PI / 4; if (k === 4) continue; rail(dx + Math.cos(a1) * 3.9, dz + Math.sin(a1) * 2.9, dx + Math.cos(a2) * 3.9, dz + Math.sin(a2) * 2.9); }
       [[-1.6, 0], [1.6, 0]].forEach(([a]) => { pbox(1.8, .06, .45, woodLight, dx + a, .75, dz + 1.4, g); pbox(1.8, .4, .06, woodLight, dx + a, 1.0, dz + 1.6, g); }); }
-    // 동측 육각 정자 (지름 5m · 높이 3.5m) + 목교 (2 × 4m) — 1998 졸업생 봉인함
+    // 동측 육각 정자 (지름 5m · 높이 3.5m) + 목교 (2 × 4m) — 2008 졸업생 봉인함
     const cx2 = -2, cz2 = -88.5;
     pcyl(2.6, 2.6, .3, deckM2, cx2, .15, cz2, g, { seg: 6 }); addCol(cx2 - 2.4, cx2 + 2.4, cz2 - 2.4, cz2 + 2.4, false, .3);
     for (let a = 0; a < 6; a++) { const an = a * Math.PI / 3; pcyl(.12, .12, 2.7, PM(0x6e3a1c, .7), cx2 + Math.cos(an) * 2.3, 1.65, cz2 + Math.sin(an) * 2.3, g); if (a !== 0) { const bx2 = cx2 + Math.cos(an + Math.PI / 6) * 2.0, bz2 = cz2 + Math.sin(an + Math.PI / 6) * 2.0, m = pbox(2.2, .06, .4, woodLight, bx2, .75, bz2, g); m.rotation.y = -(an + Math.PI / 6) + Math.PI / 2; } }
@@ -493,7 +493,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     pbox(.50, .07, .38, PM(0xa88238, .3, .8), 0, .035, .17, capLidPiv);
     pbox(.08, .05, .04, goldM, 0, .02, .36, capLidPiv);
     addCol(cx2 - .65, cx2 + .65, cz2 - .65, cz2 + .65);
-    world.props.push({ kind: 'robj', k: 'lake_capsule', t: 'mega15k', floor: 0, x: cx2, z: cz2 + 1.25, y: 1.1, r: 2.2, label: '호심정 정자 위 1998 졸업생 봉인함 열기', anim: { type: 'lid', lidPiv: capLidPiv, openAngle: -1.45, t: 0, active: false } });
+    world.props.push({ kind: 'robj', k: 'lake_capsule', t: 'mega15k', floor: 0, x: cx2, z: cz2 + 1.25, y: 1.1, r: 2.2, label: '호심정 정자 위 2008 졸업생 봉인함 열기', anim: { type: 'lid', lidPiv: capLidPiv, openAngle: -1.45, t: 0, active: false } });
     // 수생식물 (연잎 · 연꽃) · 호안 석재
     const padM = PM(0x2d6a36, .8), lotusM = PM(0xf0a8c8, .6);
     [[-15, -90], [-12, -82], [-6, -91], [-4, -81.5], [-17, -89.5], [1, -82]].forEach(([x, z], k) => { pmesh(new THREE.CircleGeometry(.45, 12), padM, x, .15, z, g, { rx: -Math.PI / 2, cast: false }); if (k % 2 === 0) pmesh(new THREE.SphereGeometry(.12, 8, 6), lotusM, x + .1, .22, z, g); });
@@ -538,7 +538,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     // 관측 제어실 (남서): 관측 제어 콘솔 (1800×800×750) + 모니터 3 · 서버 랙 · 성도 화면
     { const kz = z1 - .8; pbox(1.8, .75, .8, PM(0x2a2e34, .5, .4), x0 + 3.0, .375, kz, g); addCol(x0 + 2.1, x0 + 3.9, kz - .4, kz + .4, false, .75); [-.6, 0, .6].forEach(d => monitor(g, x0 + 3.0 + d, .75, kz + .1, Math.PI));
       pbox(.6, 1.9, .8, PM(0x16181c, .5, .5), x0 + .5, .95, kz, g); addCol(x0 + .2, x0 + .8, kz - .4, kz + .4); addChair(g, x0 + 3.0, kz - .9, Math.PI);
-      pmesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({ map: makeSign('1998.10.12 천체 성도 좌표 — 황도 12궁 & 페가수스자리 관측 중', '#0c1828', '#70e8ff', 20) }), xA - .08, 2.0, z1 - 1.6, g, { ry: -Math.PI / 2, cast: false }); }
+      pmesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({ map: makeSign('2008.10.12 천체 성도 좌표 — 황도 12궁 & 페가수스자리 관측 중', '#0c1828', '#70e8ff', 20) }), xA - .08, 2.0, z1 - 1.6, g, { ry: -Math.PI / 2, cast: false }); }
     world.props.push({ kind: 'robj', k: 'astro_console', t: 'mega15k', floor: 0, x: x0 + 3.0, z: z1 - 1.9, y: 1.1, r: 2.2, label: '천체관측소 성도 주파수 콘솔 조작하기' });
     // 전시 공간 (가운데): 태양계 행성 모형 (애니메이션) · 벽면 전시 진열장 · 원형 진열대
     const ox = (xA + xB) / 2, oz = cz - 1.4;
@@ -618,8 +618,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     for (let k = 0; k < 4; k++) { pbox(.9, 1.8, .45, cabM, x0 + .6 + k * 1.0, .9, z1 - .3, g); pmesh(new THREE.PlaneGeometry(.86, 1.74), cabFront, x0 + .6 + k * 1.0, .9, z1 - .53, g, { ry: Math.PI, cast: false }); } addCol(x0, x0 + 4.2, z1 - .55, z1);
     for (let k = 0; k < 3; k++) { const x = x0 + 6.4 + k * 1.4; deskT(g, x, z1 - 1.0, 1.2, .7); monitor(g, x, .74, z1 - .8, Math.PI); }
     pbox(1.0, .82, .9, woodDark, x0 + 9.8, .41, zS + 1.4, g); pbox(.55, .62, .55, darkMetal, x0 + 9.8, 1.12, zS + 1.4, g); addCol(x0 + 9.3, x0 + 10.3, zS + .95, zS + 1.85);
-    pmesh(new THREE.PlaneGeometry(.46, .38), new THREE.MeshBasicMaterial({ map: makeSign('1998.10.13 호외 — 서린고 심야 실종 사건 특보', '#101814', '#80ffb8', 18) }), x0 + 9.8, 1.15, zS + 1.11, g, { ry: Math.PI, cast: false });
-    world.props.push({ kind: 'robj', k: 'lib_microfilm', t: 'mega15k', floor: 0, x: x0 + 9.8, z: zS + .6, y: 1.1, r: 2.2, label: '마이크로필름 판독기로 1998년 신문 기사 복원하기' });
+    pmesh(new THREE.PlaneGeometry(.46, .38), new THREE.MeshBasicMaterial({ map: makeSign('2008.10.13 호외 — 서린고 심야 실종 사건 특보', '#101814', '#80ffb8', 18) }), x0 + 9.8, 1.15, zS + 1.11, g, { ry: Math.PI, cast: false });
+    world.props.push({ kind: 'robj', k: 'lib_microfilm', t: 'mega15k', floor: 0, x: x0 + 9.8, z: zS + .6, y: 1.1, r: 2.2, label: '마이크로필름 판독기로 2008년 신문 기사 복원하기' });
     // [2008 도서관 디테일] 로비 대출 · 반납 데스크(바코드 PC · 도장 · 반납함) · 카드 목록함 · 정숙 / 신착 도서 안내 · 반납 도서 카트
     pbox(2.0, .9, .7, woodDark, x0 + 5.2, .45, zN + 1.1, g); pbox(2.1, .04, .78, woodLight, x0 + 5.2, .92, zN + 1.1, g, { cast: false }); addCol(x0 + 4.2, x0 + 6.2, zN + .75, zN + 1.45, false, .94);
     monitor(g, x0 + 4.7, .94, zN + .95, Math.PI); addChair(g, x0 + 5.2, zN + .4, 0, blueFabric);
@@ -742,7 +742,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
         [-1.4, 1.4].forEach(dz => pcyl(.035, .035, 1.35, darkMetal, bx0 + 2.2 + ox, .675, bz0 + dz, g));
         pcyl(.028, .028, 3.0, chromeM, bx0 + 2.2 + ox, 1.35, bz0, g, { rx: Math.PI / 2 });
       });
-      world.props.push({ kind: 'robj', k: 'east_ssireum', t: 'mega15k', floor: 0, x: sxC, z: szC + 3.3, y: .4, r: 2.5, label: '씨름장 모래판 파헤쳐 1998년 체육대회 유실물 수색하기' });
+      world.props.push({ kind: 'robj', k: 'east_ssireum', t: 'mega15k', floor: 0, x: sxC, z: szC + 3.3, y: .4, r: 2.5, label: '씨름장 모래판 파헤쳐 2008년 체육대회 유실물 수색하기' });
     }
 
     // ── (3) 서린고 역사관 · 개교기념관 (워커블 적벽돌 단층 박물관) & 구관 동종(학교 종) 종각 (x: 84.0, z: -11.0) ──
@@ -769,10 +769,10 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       [-1, 1].forEach(s => { const zc = hzC + s * hd / 4, zw = s < 0 ? z0 : z1;
         for (let k = 0; k < (s < 0 ? 3 : 4); k++) tallCase(g, xA + 1.4 + k * 1.9, zw - s * .35, 1.2, .6);
         vitrine(g, (xA + x1) / 2, zc, 1.8, .75); vitrine(g, (xA + x1) / 2 + 2.6, zc, 1.2, .6);
-        pmesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: makeSign(s < 0 ? '서린고 30년 연혁 (1968~1998)  |  1998.10.12 제30회 개교기념 방송제 특별전시' : '서린 지역 역사 지도 · 향토 유물', '#1c1612', '#f4e4c0', 18) }), x1 - .08, 1.9, zc, g, { ry: -Math.PI / 2, cast: false }); });
+        pmesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: makeSign(s < 0 ? '서린고 40년 연혁 (1968~2008)  |  2008.10.12 제40회 개교기념 방송제 특별전시' : '서린 지역 역사 지도 · 향토 유물', '#1c1612', '#f4e4c0', 18) }), x1 - .08, 1.9, zc, g, { ry: -Math.PI / 2, cast: false }); });
       // 황동 타임캡슐 좌대 (전시실 1)
       pbox(1.0, .9, 1.0, stoneM, xA + 1.6, .45, hzC - 1.6, g); pcyl(.28, .28, .6, goldM, xA + 1.6, 1.15, hzC - 1.6, g, { rz: Math.PI / 2 }); addCol(xA + 1.1, xA + 2.1, hzC - 2.1, hzC - 1.1);
-      world.props.push({ kind: 'robj', k: 'east_museum', t: 'mega15k', floor: 0, x: xA + 2.8, z: hzC - 1.4, y: 1.1, r: 2.4, label: '서린고 역사관 개교 30주년 기념 타임캡슐 & 1998년 졸업앨범 기록 조사하기' });
+      world.props.push({ kind: 'robj', k: 'east_museum', t: 'mega15k', floor: 0, x: xA + 2.8, z: hzC - 1.4, y: 1.1, r: 2.4, label: '서린고 역사관 개교 40주년 기념 타임캡슐 & 2008년 졸업앨범 기록 조사하기' });
 
       // ★ 역사관 앞마당(x: 74.5, z: -4.2): 구관 청동 학교 종(銅鍾) 종각 파빌리온
       const bxB = 72.0, bzB = -8.5;   // 역사관 진입로 · 건물 모서리와 겹치던 자리(74.8, −3.8)에서 서쪽 마당으로
@@ -784,14 +784,14 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       // 청동 학교 종 & 타종 당목
       pcyl(.32, .46, .78, goldM, bxB, 2.18, bzB, g, { seg: 16 });
       pbox(.12, .12, .95, woodLight, bxB - .55, 2.08, bzB, g, { ry: Math.PI / 2 });
-      pmesh(new THREE.PlaneGeometry(1.8, .28), new THREE.MeshBasicMaterial({ map: makeSign('구관 학교 종 (1968~1998)', '#221a12', '#f6e4b8', 20) }), bxB - 1.18, 2.75, bzB, g, { ry: -Math.PI / 2, cast: false });
+      pmesh(new THREE.PlaneGeometry(1.8, .28), new THREE.MeshBasicMaterial({ map: makeSign('구관 학교 종 (1968~2008)', '#221a12', '#f6e4b8', 20) }), bxB - 1.18, 2.75, bzB, g, { ry: -Math.PI / 2, cast: false });
       addCol(bxB - 1.35, bxB + 1.35, bzB - 1.35, bzB + 1.35);
       world.props.push({ kind: 'robj', k: 'east_bell', t: 'mega15k', floor: 0, x: bxB - 1.65, z: bzB, y: 1.4, r: 2.2, label: '구관 청동 학교 종(銅鍾) 타종하기 (종소리가 캠퍼스에 울린다)' });
     }
 
     // ── (4) 90년대 공중전화 부스 2동 · 학우매점 야외 평상/파라솔 쉼터 & 학교 분리수거장 · 벽돌 소각장 (x: 84.0, z: +15.0) ──
     {
-      // ① 학우매점 맞은편(x: 75.5, z: 10.5 ~ 19.5): 1998년식 옥색 공중전화 부스 2동 & 야외 목재 평상·파라솔 테이블 2조
+      // ① 학우매점 맞은편(x: 75.5, z: 10.5 ~ 19.5): 낡은 옥색 공중전화 부스 2동 & 야외 목재 평상·파라솔 테이블 2조
       [10.2, 11.8].forEach((pz, pi) => {
         const px = 74.6;
         pbox(1.05, .10, 1.05, stoneM, px, .05, pz, g);
@@ -859,7 +859,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pcyl(.3, .3, 8.0, chromeM, ixC + .6, 4.0, izC - .6, g); pcyl(.36, .36, .3, darkMetal, ixC + .6, 8.0, izC - .6, g);
       pcyl(.2, .2, 2.6, chromeM, ixC - 1.9, 3.3, izC + .2, g, { rz: Math.PI / 2 });
       pbox(.7, 1.0, .3, PM(0xb02020, .5, .3), rx1 - .3, .5, rzM + .5, g); addCol(rx1 - .45, rx1, rzM + .35, rzM + .65);
-      world.props.push({ kind: 'robj', k: 'east_incinerator', t: 'mega15k', floor: 0, x: ixC - 1.9, z: izC, y: 1.0, r: 2.3, label: '구식 벽돌 소각로 투입구 열어 타다 남은 1998년 방송부 원고 조각 확인하기' });
+      world.props.push({ kind: 'robj', k: 'east_incinerator', t: 'mega15k', floor: 0, x: ixC - 1.9, z: izC, y: 1.0, r: 2.3, label: '구식 벽돌 소각로 투입구 열어 타다 남은 2008년 방송부 원고 조각 확인하기' });
     }
 
     // ── (5) 동편 중앙 교차로(x: 74.8, z: 3.2): 서린 백주년 학술 시계탑 & 동편 대로 가로등 17기 ──
@@ -1013,7 +1013,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     [x1 - 5.0, x1 - 4.3].forEach(x => pbox(.6, .7, .4, PM(0x1a1a1c, .6), x, .35, z0 + .3, g)); addCol(x1 - 5.35, x1 - 3.95, z0, z0 + .55);
     pbox(1.2, .88, 2.0, darkMetal, xB + 1.4, .44, z0 + 2.2, g); addCol(xB + .8, xB + 2.0, z0 + 1.2, z0 + 3.2);
     world.props.push({ kind: 'robj', k: 'union_console', t: 'mega15k', floor: 0, x: xB + 2.6, z: z0 + 2.2, y: 1.0, r: 2.2, label: '학생회관 소극장 음향 콘솔 복구하기' });
-    pmesh(new THREE.PlaneGeometry(3.0, .9), new THREE.MeshBasicMaterial({ map: makeSign('제32회 해교제 · 밴드부 · 연극부 · 합창부', '#2c1418', '#f6e4c0', 18) }), cx + 1.5, 2.2, z0 + .02, g, { cast: false });
+    pmesh(new THREE.PlaneGeometry(3.0, .9), new THREE.MeshBasicMaterial({ map: makeSign('제42회 해교제 · 밴드부 · 연극부 · 합창부', '#2c1418', '#f6e4c0', 18) }), cx + 1.5, 2.2, z0 + .02, g, { cast: false });
     // 매점 (동남): 매점 진열대 (900×450×1800) · 계산대 + 계산기 · 음료 냉장고
     for (let k = 0; k < 4; k++) { const x = xB + 1.0 + k * 1.0; pbox(.9, 1.8, .45, woodLight, x, .9, z1 - .25, g); for (let r = 0; r < 4; r++) pbox(.8, .25, .35, [redFabric, blueFabric, goldM, PM(0x3a8a48, .6)][(k + r) % 4], x, .3 + r * .42, z1 - .27, g, { cast: false }); } addCol(xB + .55, xB + 4.45, z1 - .5, z1);
     pbox(1.6, 1.0, .6, woodLight, x1 - 3.0, .5, zL1 + 1.4, g); addCol(x1 - 3.8, x1 - 2.2, zL1 + 1.1, zL1 + 1.7, false, 1.0); pbox(.3, .15, .25, darkMetal, x1 - 3.2, 1.07, zL1 + 1.4, g, { cast: false });
@@ -1205,7 +1205,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       });
     };
 
-    // 1) 1998 구관 학우매점(x=63.5, z=18.0, 9.2m×6.4m) CAD 단면도 기반 실내외 .glb 5종 정밀 배치
+    // 1) 2008 구관 학우매점(x=63.5, z=18.0, 9.2m×6.4m) CAD 단면도 기반 실내외 .glb 5종 정밀 배치
 
     // 2) 야구 스타디움 외야(x=-88, z=4.5) 전광판 .glb
     placeGlb('assets/models/sf/sf_baseball_scoreboard.glb', [[-88.0, 0, 1.5, 0, 1.15, 1.15, 1.15]]);

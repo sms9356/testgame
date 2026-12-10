@@ -2,20 +2,20 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=509';
-import { placeModels } from './rebuild/models.js?v=509';
-import { installArtFrames } from './rebuild/artFrames.js?v=509';
-import { carve, subdivide } from './rebuild/transplant.js?v=509';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=512';
+import { placeModels } from './rebuild/models.js?v=512';
+import { installArtFrames } from './rebuild/artFrames.js?v=512';
+import { carve, subdivide } from './rebuild/transplant.js?v=512';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=509';
-import { turfMaterial } from './campusVisuals.js?v=509';
-import { outTex } from './outdoorTex.js?v=509';
-import { ENGINE } from './engine.js?v=509';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=509';
-import { buildFireLife } from './rebuild/fireLife.js?v=509';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=509';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=509';
-import { setSeats, allSeats } from './decorKit.js?v=509';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=512';
+import { turfMaterial } from './campusVisuals.js?v=512';
+import { outTex } from './outdoorTex.js?v=512';
+import { ENGINE } from './engine.js?v=512';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=512';
+import { buildFireLife } from './rebuild/fireLife.js?v=512';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=512';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=512';
+import { setSeats, allSeats } from './decorKit.js?v=512';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -240,7 +240,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
       sw.covers.visible = !sw.on; const k = this._pk == null ? 1 : this._pk;
       sw.lamps.forEach(l => { l.userData.swOff = !sw.on; l.intensity = sw.on ? 1.6 * k : 0; });
       [MAIN, ANX].forEach(b => { const m = b.mats && b.mats.lamp; if (m) m.emissiveIntensity = switches.some(s => s.on) ? 1.4 * k : 0; }); return sw.on; },
-    // 건물 전체 소등으로 시작 (폐교 분위기 · 손전등 진행): 모든 방 스위치를 내리고 등기구 발광도 끈다 — 덮개 메시는 만들지 않는다
+    // 건물 전체 소등으로 시작 (휴업 중인 학교 분위기 · 손전등 진행): 모든 방 스위치를 내리고 등기구 발광도 끈다 — 덮개 메시는 만들지 않는다
     allOff() { switches.forEach(sw => { sw.on = false; sw.lamps.forEach(l => { l.userData.swOff = true; l.intensity = 0; }); }); lamps.forEach(l => { l.userData.swOff = true; l.intensity = 0; });
       [MAIN, ANX].forEach(b => { const m = b.mats && b.mats.lamp; if (m) m.emissiveIntensity = 0; }); },
     hideOld() { for (const F of OLD_FLOORS) { F.interior.visible = false; if (F.shell) F.shell.visible = false; if (F.winFake) F.winFake.visible = false; for (const o of [F.interior, F.shell, F.winFake]) if (o && !o._frozen) { o._frozen = true; o.updateMatrixWorld = NOOP; } } },   // 영구히 숨긴 예전 층: 매 프레임 행렬 갱신(수천 개)도 건너뛴다

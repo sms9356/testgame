@@ -31,6 +31,8 @@ test('mystery premise and exploration recordings match subtitles and recorded ha
  const config=JSON.parse(read('tools/korean_performance.json'));
  for(const id of ['intro2','intro3','cam1','note_n5','note_n6']){
   const line=manifest[id],text=id.startsWith('note_')?NOTES[id.slice(5)].title+'. '+NOTES[id.slice(5)].text.replace(/<[^>]+>/g,' '):VO[id].text;
-  assert.equal(line.text,text,id);assert.equal(sha(read(`voice/${id}.mp3`)),line.generation.audio_sha256,id);assert.equal(sha(JSON.stringify(line.text)),config.lines[id].source_sha256,id);
+  assert.equal(line.text,text,id);assert.equal(sha(read(`voice/${id}.mp3`)),line.generation.audio_sha256,id);
+  // 2008 개편으로 글이 바뀐 줄은 재녹음 전까지 자막 전용(stale) — 녹음 원문 해시는 옛 글 그대로
+  if(line.stale)assert.equal(line.stale,'2008',id);else assert.equal(sha(JSON.stringify(line.text)),config.lines[id].source_sha256,id);
  }
 });

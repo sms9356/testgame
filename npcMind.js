@@ -162,7 +162,7 @@ export const MINA_LINES = {
   decor_photo: ["옛날 사진들… 이 중에 언니 얼굴이 있을까 봐 무서워.","Old photos… I'm scared her face might be in one of them.","昔の写真…この中に姉さんの顔があったらと思うと怖い。","老照片…我怕里面会有姐姐的脸。"],
   decor_timetable: ["시간표 그대로네. 내일 수업이 있을 것처럼.","The timetable's still up. As if there were classes tomorrow.","時間割がそのまま。明日も授業があるみたい。","课表还贴着。好像明天还要上课一样。"],
   decor_broken: ["부서진 채로 그냥 뒀네. 아무도 치울 생각을 안 했나 봐.","Left broken just like that. Nobody thought to clean it up.","壊れたまま放ってある。誰も片付けようとしなかったんだ。","就这么坏着放在那儿。看来没人想收拾。"],
-  decor_poster: ["포스터 날짜가 다 그해에 멈춰 있어.","The dates on the posters all stopped in that year.","ポスターの日付がみんなあの年で止まってる。","海报上的日期全都停在那一年。"],
+  decor_poster: ["포스터 날짜가 다 그 주에 멈춰 있어.","The dates on the posters all stopped that week.","ポスターの日付がみんなあの週で止まってる。","海报上的日期全都停在那一周。"],
   decor_flag: ["태극기 액자가 조금 기울었어. 아무도 바로잡지 않았네.","The flag frame is tilted a little. Nobody straightened it.","太極旗の額が少し傾いてる。誰も直さなかったんだ。","国旗相框有点歪了。没人扶正。"],
   tidy_cabinet: ["문 열어 두면 자꾸 뭐가 튀어나올 것 같아서. 닫을게.","Leaving it open feels like something will jump out. I'll close it.","開けっぱなしだと何か出てきそうで。閉めとくね。","开着总觉得会有什么蹦出来。我关上。"],
   tidy_blinds: ["밖에서 보일까 봐. 내려 둘게.","In case someone sees from outside. I'll lower it.","外から見えるかもしれないから。下ろしとくね。","怕外面看得到。我放下来。"],

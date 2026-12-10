@@ -32,10 +32,10 @@ export const CARDS = [
   { id: 'n5', kind: 'doc', icon: '📄', title: '방송 장비 점검 기록', sub: '축전지 배선 · 예약 타이머', need: ['doc:n5'] },
   { id: 'n_timer', kind: 'photo', icon: 'bd_timer', title: '장비실의 카세트 타이머', sub: '23:40 · “하늘아, 올해도”', need: ['doc:n_timer'] },
   { id: 'p_haneul', kind: 'person', icon: '👤', title: '윤하늘', sub: '3학년 2반 · 방송부', need: ['doc:n7', 'doc:n8', 'doc:n12', 'doc:n4', 'doc:n1', 'doc:nx_slip'] },
-  { id: 'p_junho', kind: 'person', icon: '👤', title: '이준호', sub: '1998 방송부장', need: ['doc:nx_diary98', 'doc:n_timer', 'doc:q4b', 'doc:ts_junho'] },
-  { id: 'p_dean', kind: 'person', icon: '👤', title: '교무부장', sub: '1998 교무실', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary', 'doc:n22'] },
-  { id: 'p_principal', kind: 'person', icon: '👤', title: '제9대 교장', sub: '1998 교장', need: ['doc:h1', 'doc:h4', 'doc:n_principal_tape'] },
-  { id: 'p_guard', kind: 'person', icon: 'bd_guard', title: '야간 경비원', sub: '1998 당직', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary'] },
+  { id: 'p_junho', kind: 'person', icon: '👤', title: '이준호', sub: '2008 방송부장', need: ['doc:nx_diary98', 'doc:n_timer', 'doc:q4b', 'doc:ts_junho'] },
+  { id: 'p_dean', kind: 'person', icon: '👤', title: '교무부장', sub: '2008 교무실', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary', 'doc:n22'] },
+  { id: 'p_principal', kind: 'person', icon: '👤', title: '제9대 교장', sub: '2008 교장', need: ['doc:h1', 'doc:h4', 'doc:n_principal_tape'] },
+  { id: 'p_guard', kind: 'person', icon: 'bd_guard', title: '야간 경비원', sub: '2008 당직', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary'] },
   { id: 'p_mina', kind: 'person', icon: 'bd_mina', title: '박민아', sub: '방송부 · 연락 두절', need: ['flag:cam'] },
   { id: 'l_pump', kind: 'place', icon: 'bd_pump', title: '지하 B1 펌프실', sub: '밖에서 잠기는 철문', need: ['doc:n7', 'doc:n10', 'doc:n24', 'doc:nx_slip'] },
   { id: 'l_office', kind: 'place', icon: 'bd_office', title: '본관 교무실', sub: '열쇠가 모이는 곳', need: ['doc:n3', 'doc:n24', 'doc:n_guard_diary'] },
@@ -65,7 +65,7 @@ export const LINKS = [
   { a: 'n22', b: 'ev', t: '서약서의 다섯 서명 — 조각 하나에 사람 하나.' },
   { a: 'n25', b: 'n3', t: '“하교 후 실종”에 맞추려고 대출 기록까지 꾸며졌다.' },
   { a: 'n11', b: 'record', t: '증거 다섯과 직인 코어를 묶은 기록부가 봉인을 푼다.' },
-  { a: 'n_timer', b: 'p_junho', t: '해마다 23:40의 방송은 준호가 맞춰 둔 예약 타이머였다.' },
+  { a: 'n_timer', b: 'p_junho', t: '밤마다 23:40의 방송은 준호가 맞춰 둔 예약 타이머였다.' },
   { a: 'n5', b: 'l_bcast', t: '방송실 앰프에 물린 축전지 배선과 예약 타이머 — 사람이 남긴 장치다.' },
   { a: 'cam', b: 'p_mina', t: '민아는 그날 밤을 취재하러 혼자 이 학교에 들어왔다.' },
 ];
@@ -88,10 +88,10 @@ export const DEDUCTIONS = [
     { label: '열쇠를 가진 사람', ans: ['p_dean'] }, { label: '열쇠가 간 곳', ans: ['l_office'] }],
     reward: { battery: 1 }, end: '열쇠는 교무실로 갔다. 문을 열 수 있던 어른이 열지 않았다.',
     epi: '펌프실 열쇠는 교무실에 있었다 — 문을 열 수 있던 어른이 열지 않았다.' },
-  { id: 'broadcast', ch: 3, q: '해마다 23:40에 들리던 “하늘의 방송”의 정체는?', slots: [
+  { id: 'broadcast', ch: 3, q: '밤마다 23:40에 들리던 “하늘의 방송”의 정체는?', slots: [
     { label: '장치', ans: ['n_timer', 'n5'] }, { label: '그것을 맞춘 사람', ans: ['p_junho'] }],
-    reward: { battery: 1 }, end: '귀신이 아니었다 — 매년 같은 밤, 같은 테이프를 튼 사람이 있었다.',
-    epi: '해마다 23:40에 들리던 방송은 귀신이 아니라 이준호가 맞춰 둔 예약 타이머였다.' },
+    reward: { battery: 1 }, end: '귀신이 아니었다 — 매일 같은 시각, 같은 테이프를 튼 사람이 있었다.',
+    epi: '밤마다 23:40에 들리던 방송은 귀신이 아니라 이준호가 맞춰 둔 예약 타이머였다.' },
   { id: 'principal', ch: 4, q: '23:34, 교장은 어디에 있었나?', slots: [
     { label: '인물', ans: ['p_principal'] }, { label: '장소', ans: ['l_annex'] }],
     reward: { battery: 1 }, end: '교장은 불 켜진 별관에 있었다. 내려가지 않았다.',

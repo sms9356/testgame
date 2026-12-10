@@ -509,7 +509,7 @@ class New37UniqueRoomsPatch {
 
       case "동아리실":
         mount(this._buildDarkroomPhotoTray(), "W", -1.0, 1.6, 0.7, 1.5,
-          "[E] 사진부 암실(Darkroom) 인화액 수조에 필름 담그기 (1998년 필름 현상)",
+          "[E] 사진부 암실(Darkroom) 인화액 수조에 필름 담그기 (2008년 필름 현상)",
           ({ notify }) => {
             this._playSFX("splash");
             if (notify) notify("📷 붉은 암실 조명 아래 인화지 위로 '교무실 금고 뒤에 숨겨진 통로' 사진이 서서히 떠올랐다!");

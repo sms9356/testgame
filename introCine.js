@@ -4,9 +4,9 @@
   const IMG = 'assets/ui/title_main.webp';
   const SHOTS = [   // [object-position, 시작 배율, 끝 배율, 자막, 작은 글씨]
     ['50% 10%', 2.4, 1.9, '2008년 10월 12일, 밤', '서린고등학교'],
-    ['74% 55%', 2.6, 2.1, '십 년 전 오늘, 이 문은 밤새 잠겨 있었다', ''],
+    ['74% 55%', 2.6, 2.1, '일주일 전 오늘, 이 문은 밤새 잠겨 있었다', ''],
     ['46% 66%', 2.2, 1.7, '그리고 한 사람은 끝내 나오지 않았다', ''],
-    ['50% 50%', 1.06, 1.0, '', '', 'paper'],   // 1998 신문 지면 (글자는 HTML — 번역)
+    ['50% 50%', 1.06, 1.0, '', '', 'paper'],   // 2008 신문 지면 (글자는 HTML — 번역)
     ['60% 45%', 1.35, 1.0, '', ''],
   ];
   const D = 3800, css = `
@@ -34,7 +34,7 @@
 @media (prefers-reduced-motion:reduce){#introCine .sh img{transition:none!important}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'introCine';
-  el.innerHTML = SHOTS.map(s => s[5] === 'paper' ? '<div class="sh np"><div class="pg"><div class="mh"><b>서린일보</b><span>1998년 10월 14일 (수)</span></div><h2>서린고 3학년 여학생 귀가 안 해<br><em>학교 측 “하교 후 실종”</em></h2></div></div>' : `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
+  el.innerHTML = SHOTS.map(s => s[5] === 'paper' ? '<div class="sh np"><div class="pg"><div class="mh"><b>서린일보</b><span>2008년 10월 14일 (화)</span></div><h2>서린고 3학년 여학생 귀가 안 해<br><em>학교 측 “하교 후 실종”</em></h2></div></div>' : `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
     '<div class="vig"></div><div class="grain"></div><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="ttl"><b>서린고</b><i>잊혀진 시간</i></div><div class="skip">클릭 또는 아무 키 — 건너뛰기</div>';
   const mount = () => document.body.appendChild(el);
   document.body ? mount() : addEventListener('DOMContentLoaded', mount);

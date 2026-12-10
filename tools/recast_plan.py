@@ -27,7 +27,7 @@ CAST = {
     'witness_principal': ('kiVK4omWhBQ9AzwcaRq7', 'Hyeonwoo', '[regretful]'),
     'scienceTeacher': ('l6fNdLYgoqjfTIPUeFc9', 'MJ - Calm, Clear, Versatile', '[serious]'),
     'witness_science': ('l6fNdLYgoqjfTIPUeFc9', 'MJ - Calm, Clear, Versatile', '[serious]'),
-    'junho':     ('Ir7oQcBXWiq4oFGROCfj', 'taemin', '[regretful]'),
+    'junho':     ('wTXdkXzGU9ms1BO1l9Vj', '한동균', '[regretful]'),  # 2008 개편: 18세 방송부장 (CASTING.md)
     'mother':    ('tbMC7ogaglVnkFQgUOta', 'Anisia - Calm, natural, warm', '[sad]'),
     'cook':      ('0oqpliV6dVSr9XomngOW', 'Jini - Warm & Intelligent', '[warmly]'),
     'dormMother': ('0oqpliV6dVSr9XomngOW', 'Jini - Warm & Intelligent', '[quietly]'),

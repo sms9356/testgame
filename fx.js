@@ -5,15 +5,17 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=510';
 
 const FinalShader = {
   uniforms: {
     tDiffuse: { value: null }, uTime: { value: 0 }, uFear: { value: 0 }, uGlitch: { value: 0 },
     uGrain: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uFlash: { value: 0 }, uHurt: { value: 0 }, uRain: { value: 0 }, uExp: { value: 1 }, uCA: { value: 1 }, uBlur: { value: new THREE.Vector2() }, uDof: { value: 0 }, uSta: { value: 1 },
+    uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uCon: { value: 1 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uTime, uFear, uGlitch, uGrain, uFlash, uHurt, uRain, uExp, uCA, uDof, uSta; uniform vec2 uRes, uBlur; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uTime, uFear, uGlitch, uGrain, uFlash, uHurt, uRain, uExp, uCA, uDof, uSta, uSat, uCon; uniform vec3 uTint; uniform vec2 uRes, uBlur; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
       vec2 uv = vUv;
@@ -65,6 +67,9 @@ const FinalShader = {
       col = mix(col, vec3(l), .18 + uFear * .25);
       col *= mix(vec3(.86, .98, 1.08), vec3(1.07, 1.0, .9), smoothstep(.02, .5, l));
       col = max(col - .004, 0.0) * 1.02;
+      // 구역별 색보정 (colorGrade.js): 색조 · 채도 · 로그 대비(18% 회색 기준) — 톤매핑(ACES) 전 선형 HDR 에서
+      col *= uTint; { float l2 = dot(col, vec3(.2126, .7152, .0722)); col = mix(vec3(l2), col, uSat); }
+      col = exp2((log2(max(col, vec3(1e-5))) - log2(.18)) * uCon + log2(.18));
       // 비네팅 (공포가 오르면 붉게, 좁게)
       float v = smoothstep(.85, .25 - uFear * .1, d);
       col *= mix(.35, 1.0, v);
@@ -238,6 +243,7 @@ export function createFX(renderer, scene, camera) {
   }
 
   let flashT = 0, glitchT = 0;
+  const GR = newGrade('out');
   const opt = { bloom: true, grain: true, glitch: 1, flash: 1, adapt: true, mblur: false };   // 설정 · 접근성
   function setOpts(o) { Object.assign(opt, o); bloom.enabled = mode === 'high' && opt.bloom; final.uniforms.uGrain.value = opt.grain ? (opt.flash < 1 ? .009 : .016) : 0; final.uniforms.uCA.value = opt.flash < 1 ? .35 : 1; }   // 빛 번쩍임 줄이기: 그레인 · 색수차 · 렌즈 왜곡도 약하게
   // 자동 노출: 주변 조도(lum, 대략 lux 비슷한 상대값)에 따라 목표 노출을 정하고, 어두워질 때는 느리게(간상세포 적응) · 밝아질 때는 빠르게 따라간다
@@ -256,7 +262,7 @@ export function createFX(renderer, scene, camera) {
   let ao = null, aoWant = false, aoLoading = false;
   async function setAO(on) { aoWant = !!on; if (ao) { ao.enabled = aoWant; return; } if (!aoWant || aoLoading) return; aoLoading = true;
     try { const { GTAOPass } = await import('./vendor/addons/postprocessing/GTAOPass.js'); renderer.getSize(size); const pr = renderer.getPixelRatio();
-      ao = new GTAOPass(scene, camera, size.x * pr, size.y * pr); ao.blendIntensity = .85;
+      ao = new GTAOPass(scene, camera, size.x * pr, size.y * pr); ao.blendIntensity = 1.0;
       ao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.5, thickness: 1.2, scale: 1.1, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
       composer.insertPass(ao, 1); ao.enabled = aoWant; } catch (e) { console.warn('[AO]', e); } finally { aoLoading = false; } }
@@ -274,6 +280,7 @@ export function createFX(renderer, scene, camera) {
     flashT = Math.max(0, flashT - dt * 3.2);
     u.uFlash.value = flashT > 0 ? (Math.sin(flashT * 40) > 0 ? flashT : flashT * .3) * (c.outdoors ? .9 : .25) * opt.flash : 0;
     renderer.getSize(size); u.uRes.value.set(size.x, size.y);
+    blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor }), dt); u.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); u.uSat.value = GR.sat; u.uCon.value = GR.con;
     // 손전등 광선 & 먼지
     coneM.uniforms.uTime.value += dt;
     coneM.uniforms.uI.value = c.flash * (c.outdoors ? .05 : .11);

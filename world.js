@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=509';
-import * as PT from './rebuild/periodTex.js?v=509';
-import { rnd, rr, pick } from './tex.js?v=509';
-import { bakeStatic } from './bake.js?v=509';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=509';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=509';
-import { NOTES } from './story.js?v=509';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=509';
-import { elevatorBay } from './elevatorLayout.js?v=509';
-import { removeDuplicateModels } from './placement.js?v=509';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=509';
-import { buildSafe } from './safeModel.js?v=509';
-import { loadSurfaceTexture } from './materialTextures.js?v=509'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=509'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=509'; import { buildWindowFakes } from './windowInteriors.js?v=509';
+import * as T from './tex.js?v=510';
+import * as PT from './rebuild/periodTex.js?v=510';
+import { rnd, rr, pick } from './tex.js?v=510';
+import { bakeStatic } from './bake.js?v=510';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=510';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=510';
+import { NOTES } from './story.js?v=510';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=510';
+import { elevatorBay } from './elevatorLayout.js?v=510';
+import { removeDuplicateModels } from './placement.js?v=510';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=510';
+import { buildSafe } from './safeModel.js?v=510';
+import { loadSurfaceTexture } from './materialTextures.js?v=510'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=510'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=510'; import { buildWindowFakes } from './windowInteriors.js?v=510';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];

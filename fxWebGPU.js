@@ -2,7 +2,8 @@
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=509';
+import { ENGINE } from './engine.js?v=510';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=510';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -11,10 +12,10 @@ export async function createFXWebGPU(renderer, scene, camera) {
   const { bloom } = await import('./vendor/addons/tsl/display/BloomNode.js');
   const size = new THREE.Vector2(); renderer.getSize(size);
   let mode = 'high';
-  const opt = { bloom: true, grain: true, glitch: 1, flash: 1 };
+  const opt = { bloom: true, grain: true, glitch: 1, flash: 1 }, GR = newGrade('out');
 
   // ── 후처리 파이프라인 ──
-  const U = { uTime: uniform(0), uFear: uniform(0), uGlitch: uniform(0), uGrain: uniform(.016), uFlash: uniform(0), uHurt: uniform(0), uRain: uniform(0), uRes: uniform(new THREE.Vector2(1, 1)), uBloom: uniform(1) };
+  const U = { uTime: uniform(0), uFear: uniform(0), uGlitch: uniform(0), uGrain: uniform(.016), uFlash: uniform(0), uHurt: uniform(0), uRain: uniform(0), uRes: uniform(new THREE.Vector2(1, 1)), uBloom: uniform(1), uTint: uniform(new THREE.Vector3(1, 1, 1)), uSat: uniform(1), uCon: uniform(1) };
   const final = { uniforms: U };
   // 반구광 NaN 방지 (v474): 'low' 모드는 후처리 없이 renderer.render 로 바로 그려 아래 clean() 이 없다. 그래서 NaN 의 출처인 반구광 가중치를
   //   조명 노드에서 직접 고친다 (법선 NaN 이면 다른 조명은 saturate 로 0 이 되지만 반구광 mix 만 NaN 이 남았다). 셰이더 한 줄 — 추가 패스 없음.
@@ -45,6 +46,8 @@ export async function createFXWebGPU(renderer, scene, camera) {
     col.assign(mix(col, vec3(l), U.uFear.mul(.25).add(.18)));
     col.mulAssign(mix(vec3(.86, .98, 1.08), vec3(1.07, 1.0, .9), smoothstep(.02, .5, l)));
     col.assign(max(col.sub(.004), 0).mul(1.02));
+    col.mulAssign(U.uTint); col.assign(mix(vec3(luminance(col)), col, U.uSat));   // 구역별 색보정 (colorGrade.js)
+    col.assign(T.exp2(T.log2(max(col, vec3(1e-5))).sub(Math.log2(.18)).mul(U.uCon).add(Math.log2(.18))));
     const v = smoothstep(.85, U.uFear.mul(-.1).add(.25), d);   // 비네팅 (공포가 오르면 붉게, 좁게)
     col.mulAssign(mix(float(.35), float(1), v));
     col.assign(mix(col, col.mul(vec3(1.35, .45, .4)), v.oneMinus().mul(U.uFear.mul(.8).add(U.uHurt))));
@@ -150,7 +153,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
     glitchT = Math.max(0, glitchT - dt); U.uGlitch.value = Math.min(1, glitchT + (c.fear > .9 ? (c.fear - .9) * 1.5 * opt.glitch : 0));
     flashT = Math.max(0, flashT - dt * 3.2);
     U.uFlash.value = flashT > 0 ? (Math.sin(flashT * 40) > 0 ? flashT : flashT * .3) * (c.outdoors ? .9 : .25) * opt.flash : 0;
-    renderer.getSize(size); U.uRes.value.set(size.x, size.y);
+    renderer.getSize(size); U.uRes.value.set(size.x, size.y); blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor }), dt); U.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); U.uSat.value = GR.sat; U.uCon.value = GR.con;
     coneU.uTime.value += dt; coneU.uI.value = c.flash * (c.outdoors ? .05 : .11); cone.visible = c.flash > .01;
     camera.getWorldDirection(_dir);
     dU.uTime.value += dt; dU.uCam.value.copy(camera.position); dU.uDir.value.copy(_dir); dU.uI.value = c.flash * .9; dU.uFloor.value = c.floorY;

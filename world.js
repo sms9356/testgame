@@ -1,18 +1,19 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=513';
-import * as PT from './rebuild/periodTex.js?v=513';
-import { rnd, rr, pick } from './tex.js?v=513';
-import { bakeStatic } from './bake.js?v=513';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=513';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=513';
-import { NOTES } from './story.js?v=513';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=513';
-import { elevatorBay } from './elevatorLayout.js?v=513';
-import { removeDuplicateModels } from './placement.js?v=513';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=513';
-import { buildSafe } from './safeModel.js?v=513';
-import { loadSurfaceTexture } from './materialTextures.js?v=513'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=513'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=513'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=513'; import { buildWindowFakes } from './windowInteriors.js?v=513';
+import * as T from './tex.js?v=514';
+import * as PT from './rebuild/periodTex.js?v=514';
+import { rnd, rr, pick } from './tex.js?v=514';
+import { bakeStatic } from './bake.js?v=514';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=514';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=514';
+import { NOTES } from './story.js?v=514';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=514';
+import { elevatorBay } from './elevatorLayout.js?v=514';
+import { removeDuplicateModels } from './placement.js?v=514';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=514';
+import { buildSafe } from './safeModel.js?v=514';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=514';
+import { loadSurfaceTexture } from './materialTextures.js?v=514'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=514'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=514'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=514'; import { buildWindowFakes } from './windowInteriors.js?v=514';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -5490,7 +5491,7 @@ export function buildWorld(scene) {
   const inMegaZone = (x, z) => (x < -42 && z > -46 && z < 66) || (x > 42 && z > -46 && z < 54) || (x > -30 && x < 14 && z < -58) || (x > 14 && x < 38 && z > 58) || (x > -55 && x < -28 && z > -38 && z < -10) || (x > 24 && x < 42 && z > -38 && z < -10);
   tpos.forEach(([x, z, inside]) => { const s2 = rr(.8, 1.4), ry = rnd() * 6, sy = rr(.9, 1.25), hide = inMegaZone(x, z); _o.position.set(x, hide ? -500 : 0, z); _o.rotation.set(0, ry, 0); _o.scale.set(hide ? 0 : s2, hide ? 0 : s2 * sy, hide ? 0 : s2); _o.updateMatrix(); treeM.push(_o.matrix.clone()); if (inside && !hide) col(x - .35, x + .35, z - .35, z + .35); });
   _o.scale.set(1, 1, 1);
-  inst(OUT, trunkG, S(T.makeWood([52, 38, 26])), treeM);
+  const trunks = inst(OUT, trunkG, S(T.makeWood([52, 38, 26])), treeM);
   const crowns = inst(OUT, crownG, Object.assign(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true }), { userData: { campusCrown: true } }), treeM);
   const tc = new THREE.Color(); treeM.forEach((m, i) => { if (tpos[i][3]) tc.setHSL(rr(.9, .95), rr(.35, .5), rr(.32, .42)); else tc.setHSL(rr(.2, .3), rr(.2, .35), rr(.045, .085)); crowns.setColorAt(i, tc); }); crowns.instanceColor.needsUpdate = true;
   // 잎 카드: 매끈한 저폴리 수관 덩어리만으로는 실루엣이 각진 바위처럼 보였다 → 덩어리 겉면에 알파 잎 뭉치 카드(나무당 55장)를 흩뿌려 가장자리를 잎으로 깬다
@@ -5518,6 +5519,9 @@ export function buildWorld(scene) {
     cg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); cg.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); cg.setIndex(ix);
     const cards = inst(OUT, cg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true, map: T.makeLeafCluster(), alphaTest: .5 }), treeM);
     cards.name = 'campusCrownCards'; cards.instanceColor = crowns.instanceColor; crowns.userData.cards = cards; }
+  // 실물 나무 (veg09 — 은행 · 느티 · 벚, LOD 2): 위 줄기 · 수관 InstancedMesh(와 잎 카드)는 원본으로 남겨 숨긴다 (모델이 오면). 재배치 · 담장 밖 숨김 · 가을 재채색(난수 소비 포함)은
+  //   예전처럼 이 원본에 일어나고, 모델 쪽은 원본 행렬 · 색을 따라 그린다 (종은 색으로: 붉은 단풍 = 벚 · 노랑 = 은행 · 그 밖 = 느티). 모델이 못 오면 예전 덩어리 그대로.
+  vegFromInstanced(OUT, crowns, 'campus', { hideWith: [trunks, crowns.userData.cards].filter(Boolean) }); installVegTick(scene);
   // 풀: 십자형 풀잎 카드 (알파 텍스처)
   const grassG = merge([new THREE.PlaneGeometry(.8, .55).translate(0, .27, 0), new THREE.PlaneGeometry(.8, .55).rotateY(Math.PI / 2).translate(0, .27, 0)]);
   const grM = [];

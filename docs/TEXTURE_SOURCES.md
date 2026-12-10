@@ -116,3 +116,34 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 | duct — 배기 덕트 × 2 | 456 | steel · steel_dk | 상자 덕트 |
 
 같은 차수: 식당 9등을 매입 형광등 격자(등마다 4장 = 36장)로 — 광원 · 스위치 · 전원 · 깜빡임은 등 9개 그대로 (발광판 InstancedMesh 가 등의 mesh). 서편 식당 창 2.4 × 1.6 → 2.8 × 2.0m.
+
+## 나무 · 관목 실물 모델 (vegModels.js · assets/models/veg09/veg09.glb)
+
+예전 저폴리 덩어리(캠퍼스 수관 Icosahedron 4덩이 · 동네 가로수 Icosahedron · 광장 · 화단 · 화분 Dodecahedron)를 실물 모델로 바꿨다.
+모델은 Blender 5.3 headless(bpy 스크립트, GUI 창 미사용)로 지었다:
+- 나무: 줄기 + 가지는 평행 이동 틀 원통 메시이고, 잎은 알파 잎 뭉치 카드다.
+- 잎 카드: 양면은 뒤집은 삼각형으로 만든다. 법선은 수관 바깥쪽을 향하고, 정점색으로 AO(수관 속 · 아래쪽일수록 어둡게)를 넣는다.
+- 종 3 (은행 · 느티 · 벚) × LOD 2, 관목 2 (회양목 · 철쭉), 화분 1 (고무나무).
+- GLB 에는 모양 · UV · 정점색 · 법선 · 재질 이름만 넣고, 이미지는 넣지 않는다.
+
+게임은 모델 × LOD × 재질마다 InstancedMesh 하나로 그린다:
+- 카메라 거리로 LOD0(42m) / LOD1(300m) / 안 그림을 고른다. 동네는 250m, 저사양은 150m.
+- 잎에만 개체 색(instanceColor)을 쓴다. 가을 재채색(campusGrounds2008)은 그대로다.
+- 캠퍼스 나무 120그루는 예전 수관 InstancedMesh 를 숨김 원본으로 남긴다. 재배치 · 담장 밖 숨김 · 가을 재채색(전역 난수 소비)이 예전처럼 그 원본에 일어나고, 종은 색으로 고른다 (붉은 단풍 = 벚 · 노랑 = 은행 · 그 밖 = 느티).
+- 자리 · 난수 순서는 바꾸지 않았다.
+
+| 세트 (assets/tex) | 원본 | 출처 | 라이선스 | 가공 | 쓰는 곳 |
+|---|---|---|---|---|---|
+| veg_leaf_map (2048 × 1024, 4 × 2 칸) | LeafSet001 · LeafSet015 · LeafSet007 · LeafSet002 · LeafSet013 · LeafSet018 | https://ambientcg.com/a/LeafSet001 · https://ambientcg.com/a/LeafSet015 · https://ambientcg.com/a/LeafSet007 · https://ambientcg.com/a/LeafSet002 · https://ambientcg.com/a/LeafSet013 · https://ambientcg.com/a/LeafSet018 | CC0 | 잎 낱장을 떼어(연결 성분) 가지 + 잎 뭉치 카드로 다시 배치. 은행잎은 LeafSet007 노란 잎 결을 부채꼴(가운데 홈 · 잎맥)로 오려 만든다. 채도 .42 · 평균 밝기 .6 (색은 개체 색이 준다) | 칸: 은행 · 느티(001) · 벚(015 붉은 단풍) · 회양목(002) · 철쭉(013) · 고무나무(018) · 먼 거리 은행 · 먼 거리 느티/벚 |
+| veg_bark_ginkgo_map · _normal (512) | bark_brown_01 | https://polyhaven.com/a/bark_brown_01 | CC0 | 1K → 512 webp | 은행 줄기 · 가지 |
+| veg_bark_zelkova_map · _normal (512) | japanese_zelkova_bark | https://polyhaven.com/a/japanese_zelkova_bark | CC0 | 1K → 512 webp | 느티 줄기 · 가지 |
+| veg_bark_cherry_map · _normal (512) | sakura_bark | https://polyhaven.com/a/sakura_bark | CC0 | 1K → 512 webp | 벚 줄기 · 가지 |
+
+| 모델 (veg09.glb 노드) | 삼각형 LOD0 / LOD1 | 재질 | 크기 (배율 1) | 쓰는 곳 |
+|---|---|---|---|---|
+| ginkgo — 곧은 원줄기 + 위로 비스듬한 곁가지 13 (원뿔 수관) | 2388 / 580 | bark_ginkgo · leaf | 높이 7.0 · 폭 4.5 | 캠퍼스 노란 단풍 나무 · 동네 은행나무 가로수 · 필로티 기념 식수 |
+| zelkova — 짧은 줄기 → 6 갈래 꽃병 수관 | 2278 / 524 | bark_zelkova · leaf | 높이 6.8 · 폭 7.1 | 캠퍼스 나머지 · 동네 플라타너스 가로수 자리 · 광장 조경수 |
+| cherry — 기운 줄기 → 굵은 가지 4 · 끝이 처지는 둥글넓적 수관 | 1642 / 488 | bark_cherry · leaf | 높이 4.8 · 폭 7.2 | 정문 옆 벚나무 6 |
+| shrub_box — 회양목 공 | 500 / 176 | core · leaf | 1.0 × 1.5 | 광장 · 매점 앞 화단 |
+| shrub_azalea — 철쭉 둔덕 | 460 / 176 | core · leaf | .9 × 1.85 | 광장 화단 · 퍼걸러 덩굴 · 음악당 화단 |
+| potted — 토분 + 고무나무 | 302 / 177 | pot · soil · stem · leaf | 높이 .95 | 생태온실 재배대 화분 10 |

@@ -4,8 +4,9 @@
 //   ── 상호작용 없는 배경: 충돌 상자 없음(플레이어는 기존 보이지 않는 벽 안) · 진짜 조명 없음(나트륨 빛은 정점 속성으로 구움 + 가산 바닥 웅덩이) ·
 //      구역(동서남북 × 앞줄/뒷줄)마다 재질별로 합친 메시 몇 개 · 거리 컬링 · 저사양(low/igpu)은 뒷줄 빌라를 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
-import { SET } from './settings.js?v=513';
-import { carParts, carPlateNumber } from './carKit.js?v=513';
+import { SET } from './settings.js?v=514';
+import { carParts, carPlateNumber } from './carKit.js?v=514';
+import { VegSet, installVegTick, VEG_H } from './vegModels.js?v=514';
 let KIT_GEO = null;
 
 let seed = 20081012 ^ 0x5e11;
@@ -210,7 +211,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
   const G = {
     cyl: new THREE.CylinderGeometry(1, 1, 1, 8).translate(0, .5, 0), cyl12: new THREE.CylinderGeometry(1, 1, 1, 12).translate(0, .5, 0), pole: new THREE.CylinderGeometry(.14, .2, 1, 8).translate(0, .5, 0),
     box: new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0), wheel: new THREE.CylinderGeometry(1, 1, 1, 10).rotateZ(Math.PI / 2),
-    crown: new THREE.IcosahedronGeometry(1, 0), plate: new THREE.PlaneGeometry(.52, .11), dish: new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, 0, .6),
+    plate: new THREE.PlaneGeometry(.52, .11), dish: new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, 0, .6),
   };
 
   // ── 공용 색 ──
@@ -255,13 +256,17 @@ export function installNeighborhood({ scene, camera, colliders }) {
       if (rnd() < .5) { const t = rr(.3, .7), cx = x1 + (x2 - x1) * t, cz = z1 + (z2 - z1) * t; for (let q = 0; q < 8; q++) { const a = q / 8 * 6.28, b = (q + 1) / 8 * 6.28; ch.wires.push(cx + Math.cos(a) * .35 * px, 7.4 + Math.sin(a) * .35, cz + Math.cos(a) * .35 * pz, cx + Math.cos(b) * .35 * px, 7.4 + Math.sin(b) * .35, cz + Math.cos(b) * .35 * pz); } }   // 감아 둔 여유 통신선
     }
   };
+  // 가로수: 은행 · 플라타너스 → 실물 모델(veg09 은행 · 느티 — 넓은 잎 가로수) 인스턴스. 난수는 예전과 같은 순서 · 같은 개수로 뽑는다 (수관 덩어리 자리 · 회전 · 색)
+  //   예전 크기(줄기 h + 수관)에 맞춘 배율 · 수관 색 평균이 개체 색. 덩어리 대신 그리기 묶음(VegSet)에 넣는다
+  const hoodTrees = [];
   const tree = (ch, x, z, ginkgo) => {
     const s = rr(.85, 1.2), h = rr(3.0, 3.8) * s, base = pick(ginkgo ? LEAF : PLANE);
-    ch.props.geo(G.cyl, tr(x, 0, z, 0, .13 * s, h + .8, .13 * s), C.trunk);
     const tc = colliders && treeCollider(x, z); if (tc) { colliders.push(tc); treeCols++; }
-    const n = ginkgo ? 4 : 3;
-    for (let k = 0; k < n; k++) { const a = rnd() * 6.28, r = (ginkgo ? .55 : .9) * s, y = h + (ginkgo ? .5 + k * .75 : .6 + rnd() * .7) * s, sc = (ginkgo ? 1.25 - k * .2 : 1.2) * s;
-      ch.props.geo(G.crown, tr(x + Math.cos(a) * r * (k ? 1 : .3), y, z + Math.sin(a) * r * (k ? 1 : .3), rnd() * 6, sc, sc * (ginkgo ? 1.0 : .8), sc), jit(base, .14)); }
+    const n = ginkgo ? 4 : 3; let ry0 = 0; const cc = [0, 0, 0];
+    for (let k = 0; k < n; k++) { const a = rnd() * 6.28, y = h + (ginkgo ? .5 + k * .75 : .6 + rnd() * .7) * s, ry = rnd() * 6, col = jit(base, .14); void a; void y;
+      if (!k) ry0 = ry; cc[0] += col[0] / n; cc[1] += col[1] / n; cc[2] += col[2] / n; }
+    const k = ginkgo ? 'ginkgo' : 'zelkova', sc = (h + (ginkgo ? 2.9 : 2.0) * s) / VEG_H[k];
+    hoodTrees.push({ k, m: new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry0), new THREE.Vector3(sc, sc, sc)), c: new THREE.Color(cc[0], cc[1], cc[2]) });
   };
   const KIT = KIT_GEO || (KIT_GEO = Object.fromEntries(['sedan', 'mini', 'suv'].map(k => { const q = carParts(k); for (const p in q) q[p].rotateY(-Math.PI / 2); return [k, q]; })));
   let plateK = 0;
@@ -455,6 +460,8 @@ export function installNeighborhood({ scene, camera, colliders }) {
   [[-150, 230, 3], [20, 250, 3], [150, 225, 2], [260, 40, 3], [250, -120, 2], [-260, 10, 3], [-250, -140, 2], [-120, -230, 3], [60, -240, 3], [190, -200, 2]].forEach(([cx, cz, n]) => {
     const along = Math.abs(cz) > Math.abs(cx); for (let k = 0; k < n; k++) apt(cx + (along ? (k - (n - 1) / 2) * 75 + rr(-8, 8) : rr(-25, 25)), cz + (along ? rr(-25, 25) : (k - (n - 1) / 2) * 75), along, 12 + (rnd() * 9 | 0));
   });
+  // 가로수 묶음: 동네 루트 아래 (실내 깊은 층에서는 루트째 꺼진다) · 거리 컬링은 구역과 같은 거리 · 나트륨 바탕 빛 대신 약한 자체 빛
+  const vegHood = new VegSet(root, 'hood', { far: () => (camera.far < 300 || SET.quality === 'low' || SET.quality === 'igpu') ? 150 : 250, leafGain: 1.35, glow: 0x0d0904, glowBark: 0x070503 }).setEntries(hoodTrees); installVegTick(scene);
   const farMesh = new THREE.Mesh(far.build([]), M.far); farMesh.name = 'hood_far_apts'; farMesh.matrixAutoUpdate = false; root.add(farMesh);
 
   // ── 산 능선 + 도시 불빛 (카메라를 따라다니는 배경 고리) ──

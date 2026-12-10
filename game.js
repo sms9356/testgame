@@ -77,6 +77,7 @@ import './school37RoomsPatch.js?v=516';    // 본관 · 별관 37개 특별실 �
 import './new37UniquePatch.js?v=516';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
 import './megaExpansionPatch.js?v=516';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
 import './poolMachineryPatch.js?v=516';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
+import { installPoolRemodel } from './poolRemodel.js?v=516';   // 수영장 리모델 (2008 · 밤): Blender GLB (타일 수조 · 데크 · 사다리 · 출발대 · 관람석 · 표지) + 수면 · 코스틱 · 빛무리
 import { initAudio, setVoiceSpot, sfx,at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=516'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=516'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=516'; import { dropTransmission } from './rebuild/modelRetex.js?v=516'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=516'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=516'; import { installStreetscape } from './streetV2.js?v=516'; import { installCampusGrounds } from './campusGrounds2008.js?v=516'; import { installHudV2, tickHudV2 } from './hudV2.js?v=516'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=516';
 import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=516'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
 import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=516';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
@@ -7727,40 +7728,23 @@ function basementTick(dt) {
    · 서쪽 = 남자 탈의실·샤워실, 동쪽 = 여자 탈의실·샤워실 (두 방은 원래 벽으로 완전히 나뉘어 있고 입구도 따로) — 표지판 · 입구 띠 · 가림 발 · 남자 쪽 샤워기
    · 철문: 기계실 입구(홀 북쪽) · 장비창고 입구(기계실 칸막이) — E 로 덜컹거리며 열고 닫는다. 닫히면 막히고, 그것은 문을 쾅 밀어 연다 */
 const plP = window.poolAndMachineryPatch; plP.init({ scene, audioCtx: sfxCtx });
-const PL = { doors: [], water: null, glows: [], mist: [], dripT: 1, t: 0 };
+const PL = { doors: [], remodel: null, dripT: 1, t: 0 };
 {
   const F6 = floors[6], R = FLR(6), bx0 = -45.6, bx1 = -37.4, bz0 = 32.0, bz1 = 45.5, WL = -1.3, cx = (bx0 + bx1) / 2, cz = (bz0 + bz1) / 2, wz = 30, zh = 50;
   ['poolTile', 'heavySteelDoor'].forEach(k => srgb(plP.textures[k]));
-  // 1) 수조: 클래스 그룹을 수조 가운데로 — 바닥 타일은 수조 바닥 바로 위, 수면은 고인 물 높이
+  // 1) 수조 · 데크 · 수면 · 수중등 · 빛무리 · 물안개: 수영장 리모델 (poolRemodel.js — Blender GLB 하나 + 수면 · 빛무리 · 안개, 드로콜 13)
+  //    결정: 물이 가득 찬 채 고요한 검은 물로 시작 (배수 밸브 퍼즐로만 빠진다) · 클래스의 바닥 타일 · 청록 수면은 숨기고 남/녀 표지판만 쓴다
   const pg = adopt(plP.buildSwimmingPoolArea(V3(cx, F6.y0, cz), 0), R); pg.position.set(cx, 0, cz);
   const [pFloor, pWater, ...pSigns] = pg.children;
-  pFloor.scale.set((bx1 - bx0) / 8, 1, (bz1 - bz0) / 14); pFloor.position.y = -1.595 - .1;
-  plP.textures.poolTile.repeat.set(7, 12);
-  pWater.scale.set((bx1 - bx0) / 7.8, (bz1 - bz0) / 13.8, 1); pWater.position.y = WL - .01; pWater.castShadow = false;
-  if (world.POOL.water) world.POOL.water.visible = false;   // 기존 탁한 녹색 물 → 클래스의 청록 수면
-  { // 일렁이는 물결(코스틱) 발광 무늬 — 매 프레임 흐른다
-    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = 'rgba(120,255,240,.32)'; g.lineWidth = 1.6;
-    for (let k = 0; k < 46; k++) { g.beginPath(); let x = Math.random() * 256, y = Math.random() * 256; g.moveTo(x, y); for (let s = 0; s < 5; s++) { x += (Math.random() - .5) * 60; y += (Math.random() - .5) * 60; g.quadraticCurveTo(x + 10, y - 10, x, y); } g.stroke(); }
-    const ct = new THREE.CanvasTexture(c); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(3, 5);
-    Object.assign(pWater.material, { emissive: new THREE.Color(0x2fd8c8), emissiveMap: ct, emissiveIntensity: .35, depthWrite: false }); pWater.material.needsUpdate = true;
-    PL.water = { m: pWater.material, ct };
+  [pFloor, pWater].forEach(m => { m.visible = false; pg.remove(m); });
+  if (world.POOL.water) world.POOL.water.visible = false;   // 기존 탁한 녹색 물
+  {
+    PL.remodel = installPoolRemodel({ R, floorY: F6.y0, engine: () => ENGINE, floaters: (world.POOL.floaters = world.POOL.floaters || []), onReady: () => { PL._fy = undefined; PL.syncFloat && PL.syncFloat(); } }); window.__pool = PL.remodel;
     // 수조는 물이 가득 찬 상태로 시작 — 수질관리실 제어반(밸브 동조)을 풀면 물이 빠진다. 가득 찬 동안은 테두리 난간 판정으로 들어갈 수 없다
-    PL.mesh = pWater; PL.full = -.16; PL.low = WL - .01; pWater.position.y = FL.poolDrained ? PL.low : PL.full; PL.syncFloat = () => { const dy = PL.mesh.position.y - PL.low; if (PL._fy === dy) return; PL._fy = dy; (world.POOL.floaters || []).forEach(m => { m.position.y = dy; m.updateMatrix(); m.updateMatrixWorld(true); }); }; PL.syncFloat();   // 낙엽 · 레인 부표는 보이는 수면을 따라 뜬다
+    PL.mesh = PL.remodel.water; PL.full = -.16; PL.low = WL - .01; PL.mesh.position.y = FL.poolDrained ? PL.low : PL.full; PL.syncFloat = () => { const dy = PL.mesh.position.y - PL.low; if (PL._fy === dy) return; PL._fy = dy; (world.POOL.floaters || []).forEach(m => { m.position.y = dy; m.updateMatrix(); m.updateMatrixWorld(true); }); }; PL.syncFloat();   // 낙엽 · 레인 부표는 보이는 수면을 따라 뜬다
     PL.bars = [[bx0 - .15, bx1 + .15, bz0 - .15, bz0], [bx0 - .15, bx1 + .15, bz1, bz1 + .15], [bx0 - .15, bx0, bz0, bz1], [bx1, bx1 + .15, bz0, bz1]].map(([x1, x2, z1, z2]) => { const c = { x1, x2, z1, z2, h: 1.2, off: !!FL.poolDrained }; F6.col.push(c); return c; });
+    F6.col.push({ x1: -49.66, x2: -49.08, z1: 32.06, z2: 33.64 });   // 리모델 킥보드 · 풀부이 거치대 (남서 데크 · 서벽)
   }
-  // 수중등: 수조 긴 벽(동 · 서)에 4개씩 — 발광 렌즈 + 빛무리 (물 바로 아래)
-  const lensM = PM(0x9ffff0, .2, .1, { emissive: 0x4ff0e0, emissiveIntensity: 2.2 });
-  [bx0 + .02, bx1 - .02].forEach((x, s) => [34, 37.2, 40.4, 43.6].forEach((z, i) => {
-    pmesh(new THREE.CircleGeometry(.16, 18), lensM, x, -1.45, z, R, { ry: s ? -Math.PI / 2 : Math.PI / 2, cast: false });
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('70,235,220'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 }));
-    sp.scale.set(2.6, 1.3, 1); sp.position.set(x + (s ? -.5 : .5), -1.35, z); R.add(sp); PL.glows.push({ sp, ph: i * 1.7 + s });
-  }));
-  // 수조 바닥에서 올라오는 청록 반사광 (넓고 옅게)
-  { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('60,220,210'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .22 })); sp.scale.set(9, 4, 1); sp.position.set(cx, -.6, cz); R.add(sp); PL.glows.push({ sp, ph: 0, base: .22 }); }
-  // 테두리 습기 안개: 수조 가장자리 낮게 깔린 옅은 김
-  for (let k = 0; k < 10; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('200,225,225'), depthWrite: false, transparent: true, opacity: .08 }));
-    const e = k % 2 ? bx1 + .2 : bx0 - .2; sp.scale.set(3.4, 1.0, 1); sp.position.set(e, .25, bz0 + 1 + (k >> 1) * 2.9); R.add(sp); PL.mist.push({ sp, z0: sp.position.z, ph: k }); }
   // (예전: 끊어진 레인 줄 토막을 데크에 흩뿌려 두었는데 바닥에 빨간 덩어리가 흩어진 깨진 모델처럼 보여 걷어 냈다)
   // 2) 남/녀 표지판 (클래스 아크릴 표지판을 두 입구 위로 · 글자가 잘리지 않게 다시 그린다) + 입구 색 띠 · 가림 발
   pSigns.forEach((sm, i) => {
@@ -7848,9 +7832,7 @@ function poolTick(dt) {
   if (PL.mesh) { const tgt = FL.poolDrained ? PL.low : PL.full, y = PL.mesh.position.y; if (Math.abs(y - tgt) > .002) PL.mesh.position.y = y + Math.sign(tgt - y) * Math.min(Math.abs(tgt - y), dt * .14); PL.syncFloat();   // 물이 천천히 빠진다 (약 8초)
     PL.bars.forEach(c => c.off = !!FL.poolDrained);
     if (P.floor === 6 && !FL.poolDrained && (PL.lapT = (PL.lapT || 0) - dt) <= 0) { PL.lapT = 1.6 + Math.random() * 1.8; const d = Math.hypot(P.x - (-41.5), P.z - 38.75); if (d < 14) sfx.lap && sfx.lap(Math.max(.25, 1 - d / 14)); } }
-  if (PL.water) { PL.water.ct.offset.set(Math.sin(PL.t * .21) * .08, PL.t * .018); PL.water.m.emissiveIntensity = .3 + Math.sin(PL.t * 1.3) * .08; }
-  PL.glows.forEach(g => { g.sp.material.opacity = (g.base || .55) * (.8 + .2 * Math.sin(PL.t * 1.1 + g.ph)); });
-  PL.mist.forEach(m => { m.sp.position.z = m.z0 + Math.sin(PL.t * .15 + m.ph) * .6; m.sp.material.opacity = .06 + .03 * Math.sin(PL.t * .4 + m.ph); });
+  if (PL.remodel) PL.remodel.tick(dt, { waterY: PL.mesh.position.y, camera });   // 수면 · 코스틱 · 빛무리 · 안개 · 옆방에서 홀이 안 보이면 통째로 끈다
   // 샤워기 물방울 (여자 샤워실 셋째 칸) — 샤워실 근처에서만
   const D = PL.drip; if (Math.hypot(P.x - D.x, P.z - D.z) < 9 && (PL.dripT -= dt) <= 0) { PL.dripT = .9 + Math.random() * 1.6; at(D.x, floors[6].y0 + D.y, D.z).drip(); fx.emit(D.x - .3, floors[6].y0 + 1.95, D.z + .28, 0, -.2, 0, .6, [.7, .85, .9], .4, .03, -9); }
   // 그것은 닫힌 철문을 밀어젖힌다

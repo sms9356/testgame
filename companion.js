@@ -7,9 +7,9 @@
 //   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
 //   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
-import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=499';
-import { canTeleportUnseen, occludes } from './minaDirector.js?v=499';
-import { SPEED } from './moveFeel.js?v=499';
+import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=500';
+import { canTeleportUnseen, occludes } from './minaDirector.js?v=500';
+import { SPEED } from './moveFeel.js?v=500';
 
 // ───────────────────────── 1. 대사 (한국어 원문 = 번역 사전 키 · lang/*.json) ─────────────────────────
 // s: 서연이 지훈에게 · j: 지훈이 서연에게 (둘 다 반말 — partnerRadio · story.js 말투)
@@ -156,7 +156,7 @@ const MINA_TALK = [   // [조건, s, j] — 앞에서부터 처음 맞는 것 (�
   [c => c.ch >= 3, '선생님들 다섯 명이 다 뭔가 알고 있었어. 민아 선배도 그걸 알아낸 거야.', '교직원 다섯 명. 다들 입을 다물었어. 민아는 그걸 건드린 거고.'],
   [c => c.ch >= 2, '1998년 10월 12일. 윤하늘 선배가 사라진 날이야. 학교는 그걸 \'실종\'으로 정리했고.', '10년 전 오늘, 윤하늘이라는 학생이 사라졌어. 경비 일지는 그날 밤만 찢겨 있고.'],
   [c => c.cam, '선배는 혼자 그날 밤 일을 캐고 있었던 거야. 영상 속 목소리… 끝까지 들어 봐야 해.', '민아는 혼자 10년 전 일을 쫓고 있었어. 왜 나한테 말 안 했을까.'],
-  [() => true, '민아 선배는 방송부 3학년이야. 사흘 전에 \'1학년 1반\'이라는 메시지 하나 남기고 연락이 끊겼어.', '민아랑은 초등학교 때부터 친구야. 사흘 전 \'1학년 1반\'이라는 메시지가 마지막이었어.'],
+  [() => true, '민아 선배는 방송부 3학년이야. 어젯밤에 \'1학년 1반\'이라는 메시지 하나 남기고 연락이 끊겼어.', '민아랑은 초등학교 때부터 친구야. 어젯밤 \'1학년 1반\'이라는 메시지가 마지막이었어.'],
 ];
 const SMALL_TALK = {
   s: ['방송부에선 밤에 녹음한 적도 많았는데… 이렇게 무서운 적은 처음이야.', '지훈아, 이거 끝나면 떡볶이 사. 약속했다?', '중간고사 끝나자마자 이러고 있을 줄 누가 알았겠어.', '선배가 그랬어. 방송은 듣는 사람이 한 명이라도 있으면 끝까지 하는 거라고.'],

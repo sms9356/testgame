@@ -580,7 +580,9 @@ async function audioRun() {
     const { V, AU } = await __mods(), wait = ms => new Promise(r => setTimeout(r, ms)); V.stopSpeak(); await wait(400);
     const samples = []; for (const f of files) samples.push({ f, ok: !!(await AU.loadVoice('assets/sfx/' + f)) });
     const ARGS = { note: [261.7], ghostStep: [3, 0], dtmf: ['5'] }, out = [];
-    for (const k of Object.keys(AU.sfx)) { if (typeof AU.sfx[k] !== 'function') continue; const b0 = __A.buf.length, o0 = __A.osc; let err = null; try { AU.sfx[k](...(ARGS[k] || [])); } catch (e) { err = String(e); } await wait(620); out.push({ k, n: __A.buf.length - b0 + __A.osc - o0, err }); }
+    const QUIET = ['whisper', 'ghostLaugh', 'ghostGiggle', 'ghostSob', 'ghostWhisper', 'ghostDrag', 'ghostBreath'], keys = Object.keys(AU.sfx);
+    // 무음 7종은 맨 뒤에, 앞 효과음의 늦은 꼬리(setTimeout)가 다 지난 다음에 잰다
+    for (const k of [...keys.filter(k => !QUIET.includes(k)), ...keys.filter(k => QUIET.includes(k))]) { if (typeof AU.sfx[k] !== 'function') continue; if (k === QUIET.find(q => keys.includes(q))) await wait(6000); const b0 = __A.buf.length, o0 = __A.osc; let err = null; try { AU.sfx[k](...(ARGS[k] || [])); } catch (e) { err = String(e); } await wait(620); out.push({ k, n: __A.buf.length - b0 + __A.osc - o0, err }); }
     return { samples, out };
   }, sfxFiles);
   const MUTED = ['whisper', 'ghostLaugh', 'ghostGiggle', 'ghostSob', 'ghostWhisper', 'ghostDrag', 'ghostBreath'];

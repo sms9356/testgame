@@ -148,7 +148,7 @@ export function saveVS() { try { localStorage.setItem('haegyo_voice', JSON.strin
 function applySubSize() { if (typeof document !== 'undefined') document.documentElement.style.setProperty('--subScale', VS.subSize); }
 applySubSize();
 
-let manifestPromise = null;
+let manifestPromise = null, manifestLoaded = false;
 export async function loadManifest() {
   if (!manifestPromise) {
     manifestPromise = fetch('voice/manifest.json?v=482').then(r => r.json()).then(m => {
@@ -160,8 +160,12 @@ export async function loadManifest() {
           val.generation = src.generation;
           val.baked = true;
           val.nofile = false;
+        } else if (val && val.audioFile && !m[val.audioFile] && !m[k]) {
+          // 녹음 목록에 없는 파일을 가리키던 대사(예: note_n_timer) — 없는 mp3 를 매번 요청(404)하지 않고 '녹음 없음'으로 돌린다(자막 · 브라우저 음성)
+          val.audioFile = null; val.baked = false; val.nofile = true;
         }
       }
+      manifestLoaded = true;
       return manifest;
     }).catch(() => manifest);
   }
@@ -194,15 +198,17 @@ export function registerLines(map) {
         audioFile: v.audioId || id,
       };
     } else if (!manifest[id] || manifest[id].nofile) {
+      // audioId 가 녹음 목록에 없으면(목록을 읽은 뒤 기준) 녹음 없는 대사로 등록한다 — 없는 파일을 요청하지 않는다
+      const aid = v.audioId && (!manifestLoaded || (manifest[v.audioId] && !manifest[v.audioId].nofile)) ? v.audioId : null;
       manifest[id] = {
         spk: v.spk,
         text: cleanText,
         rawHtml: v.text || cleanText,
         stage: v.stage || '',
         dur: Math.max(2.2, cleanText.length * .115),
-        nofile: !v.audioId,
-        baked: !!v.audioId,
-        audioFile: v.audioId || null,
+        nofile: !aid,
+        baked: !!aid,
+        audioFile: aid,
         ...(manifest[id] && !manifest[id].nofile ? manifest[id] : {}),
       };
     } else if (manifest[id]) {

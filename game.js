@@ -3683,8 +3683,9 @@ function openGallery(tab = galTab) {
   $('gallery').classList.add('show');
 }
 document.querySelectorAll('#galTabs button').forEach(b => { b.onclick = () => openGallery(b.dataset.g); });
-addEventListener('pointerdown', () => initAudio(), { once: true });
-addEventListener('keydown', () => initAudio(), { once: true });   // 타이틀 BGM: 첫 클릭 · 키 입력 때 바로 시작
+// 타이틀 BGM · 오디오 잠금 해제: 첫 클릭 · 키 입력 때 바로 시작. 한 번만 듣지 않는다 — 터치의 pointerdown 은 브라우저가 '사용자 제스처'로 치지 않아
+//   (pointerup · touchend · click 만 인정) 그때 만든 AudioContext 가 suspended 로 남고, 탭 전환 · 기기 절전 뒤에도 다시 멈춘 채일 수 있다 → 입력마다 멈춰 있으면 다시 깨운다(실행 중이면 아무 일도 안 함)
+for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click']) addEventListener(ev, () => initAudio(), { capture: true, passive: true });
 $('galBtn2').addEventListener('click', () => openGallery());
 $('galClose').addEventListener('click', () => $('gallery').classList.remove('show'));
 $('lightbox').addEventListener('click', () => $('lightbox').classList.remove('show'));

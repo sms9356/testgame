@@ -658,6 +658,46 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
   camera() { if (sample('sfx-keys', .12, 2.2, .08)) { noiseBurst(.05, 3200, 'highpass', .35); return; } sfx.photo(); },   // 셔터: 짧은 금속 딸깍 + 기계음
   breath() { noiseBurst(1.1, 700, 'bandpass', .12); later(1300, () => noiseBurst(1.4, 500, 'bandpass', .09)); },   // 길게 들이쉬고 내쉬는 숨
   radio() { sfx.staticNoise(.35); },
+  // ── 새 효과음 7종 (자체 합성 + 기존 샘플 겹침 · 출처는 assets/sfx/CREDITS.md) ──
+  shutter() {   // 2000년대 디지털카메라 셔터: 미러 '찰' → 셔터막 '칵' → 짧은 저장 모터
+    if (!sample('sfx-keys', .1, 2.6, .05)) noiseBurst(.03, 4200, 'highpass', .3);
+    noiseBurst(.025, 2600, 'bandpass', .5); tone(1900, .02, 'square', .03);
+    later(55, () => { noiseBurst(.04, 1800, 'bandpass', .45); tone(320, .05, 'triangle', .08, 0, 1, 220); });
+    later(140, () => { tone(2400, .22, 'sawtooth', .008, 0, 1, 2900); noiseBurst(.22, 5000, 'bandpass', .03); });
+  },
+  alarmBell(sec = 2.5) {   // 엘리베이터 비상벨: 전기식 따르릉 — 망치가 종을 초당 18번 때림 + 금속 배음 + 여운
+    const n = Math.round(sec * 18);
+    for (let i = 0; i < n; i++) later(i * 55, () => { tone(1180, .09, 'triangle', .05); tone(2730, .05, 'sine', .018); noiseBurst(.012, 3500, 'bandpass', .06); });
+    later(n * 55, () => { tone(1180, 1.2, 'sine', .04); tone(2730, .6, 'sine', .01); });
+  },
+  lockerShut(v = 1) {   // 철제 사물함 쾅 닫힘: 문짝 충격(철문 샘플을 높여 얇게) + 걸쇠 + 얇은 철판 떨림
+    if (!sample('sfx-steel-door', .28 * v, 1.6, .5)) noiseBurst(.3, 420, 'lowpass', .8 * v);
+    sample('sfx-locker', .35 * v, 1.05, .25);
+    tone(310, .35, 'triangle', .07 * v, 0, 1, 290); tone(735, .25, 'sine', .035 * v);
+    later(90, () => { for (let i = 0; i < 5; i++) later(i * 38, () => noiseBurst(.03, 1400 + Math.random() * 900, 'bandpass', .12 * v * (1 - i * .15))); });
+  },
+  lockerRattle(n = 10) {   // 철제 캐비닛 뒤지기: 문짝 덜컹 + 안에서 물건이 굴러 부딪는 소리
+    sample('sfx-locker', .25, .9, .3);
+    for (let i = 0; i < n; i++) later(120 + i * 90 + Math.random() * 60, () => { noiseBurst(.04, 900 + Math.random() * 1200, 'bandpass', .14); if (Math.random() < .4) tone(600 + Math.random() * 500, .08, 'triangle', .025); });
+  },
+  fluoroFlicker() {   // 형광등 점등 깜빡임: 스타터 틱 · 안정기 웅 끊김 몇 번 → 안정된 웅 소리
+    sample('sfx-flicker', .3);
+    [0, 140, 230, 520, 610, 980].forEach((d, i) => later(d, () => { tone(120, .09 + (i % 2) * .05, 'sawtooth', .02, 0, 1, 117); noiseBurst(.02, 5200, 'highpass', .12); }));
+    later(1150, () => { tone(120, 1.4, 'sawtooth', .012, 0, 1, 118); tone(240, 1.2, 'sine', .006); });
+  },
+  breathCalm() {   // 숨 고르기: 떨리는 들숨 → 긴 날숨, 두 번째는 더 느리게
+    noiseBurst(.9, 1100, 'bandpass', .09); later(80, () => noiseBurst(.6, 2400, 'bandpass', .03));
+    later(1100, () => { noiseBurst(1.5, 600, 'bandpass', .11); tone(140, 1.2, 'sine', .006); });
+    later(3000, () => noiseBurst(1.1, 1000, 'bandpass', .07));
+    later(4300, () => noiseBurst(1.9, 520, 'bandpass', .08));
+  },
+  thunderRoll(far = 2) {   // 먼 천둥: (가까우면) 첫 균열 → 구름 사이를 구르는 저음 여러 겹 + 창틀 떨림, 멀수록 어둡고 작게
+    const v = Math.max(.2, 1.1 - far * .28), cut = 1400 / (1 + far);
+    if (far < 1.6) noiseBurst(.25, 2200, 'bandpass', v * .5);
+    noiseBurst(1.2, cut, 'lowpass', v * .8); tone(38, 3 + far, 'sine', v * .35, 0, 1, 28);
+    for (let i = 0; i < 4; i++) later(250 + i * (420 + Math.random() * 300), () => noiseBurst(1.4 + Math.random(), 70 + Math.random() * 90, 'lowpass', v * (.9 - i * .15)));
+    later(600, () => noiseBurst(1.2, 3200, 'bandpass', .015 * v));
+  },
   ui() { tone(880, .05, 'sine', .05); },
   // 미니게임 · 상호작용
   pick() { noiseBurst(.02, 5200, 'highpass', .18); tone(2600 + Math.random() * 600, .03, 'square', .02); },

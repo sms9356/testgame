@@ -7,9 +7,9 @@
 //   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
 //   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
-import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=500';
-import { canTeleportUnseen, occludes } from './minaDirector.js?v=500';
-import { SPEED } from './moveFeel.js?v=500';
+import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=501';
+import { canTeleportUnseen, occludes } from './minaDirector.js?v=501';
+import { SPEED } from './moveFeel.js?v=501';
 
 // ───────────────────────── 1. 대사 (한국어 원문 = 번역 사전 키 · lang/*.json) ─────────────────────────
 // s: 서연이 지훈에게 · j: 지훈이 서연에게 (둘 다 반말 — partnerRadio · story.js 말투)
@@ -429,7 +429,7 @@ export function installCompanion(ctx) {
     // 밀린 반응: 말할 수 있을 때 (4초 지나면 버린다 — 늦은 반응은 상황과 안 맞는다)
     if (SN.pend) { const t = clock(); if (t - SN.pend.t > 4) SN.pend = null;
       else if (isPlaying() && C.vis && Math.hypot(P.x - C.x, P.z - C.z) < 12 && !(busy && busy())) { const r = pickReaction(SN.pend.ev, mem, t, who()); SN.pend = null;
-        if (r) { subtitle(name(), r.text, 3.2, who()); stats.reactions++; C.lastReaction = r; if (r.id === 'clue' || r.id === 'key') lookAt(P.x, P.z, 1.5); } } }
+        if (r) { subtitle(name(), r.text, 3.2, who()); ctx.voice?.(`cp_r_${r.id}_${who() === 'jihun' ? 'j' : 's'}`); stats.reactions++; C.lastReaction = r; if (r.id === 'clue' || r.id === 'key') lookAt(P.x, P.z, 1.5); } } }
   }
   const _lt = new THREE.Vector3();
   function lookTick(dt, I) {
@@ -448,7 +448,7 @@ export function installCompanion(ctx) {
     if (!isPlaying() || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 9 || SN.pend || (busy && busy())) return;
     c.idle = idleT; c.playerRanAhead = ranT > .8;
     const r = pickRemark(c, mem, clock(), who()); if (!r) return;
-    subtitle(name(), r.text, 3.6, who()); stats.remarks++; C.lastRemark = r;
+    subtitle(name(), r.text, 3.6, who()); ctx.voice?.(`cp_m_${r.id}_${who() === 'jihun' ? 'j' : 's'}`); stats.remarks++;   // 더빙(voice/cp_*): 녹음 없는 문구는 자막만 C.lastRemark = r;
   }
   // ── 매 프레임 ──
   let enabled = true;

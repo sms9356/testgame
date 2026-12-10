@@ -36,3 +36,15 @@ test('혼잣말 더빙은 앞 목소리를 2.5초만 기다리고 버리지 않�
   assert.match(src, /story \? 15000 : 10000/);
   assert.match(src, /myShort !== shortReq/);
 });
+
+test('동행 반응 · 혼잣말 녹음(cp_*)은 지금 자막 글과 같고, 동행이 더빙을 부른다', async () => {
+  const { REACTIONS, REMARKS } = await import('../companion.js');
+  const cur = {};
+  for (const [k, r] of Object.entries(REACTIONS)) { cur[`cp_r_${k}_s`] = r.s; cur[`cp_r_${k}_j`] = r.j; }
+  for (const r of REMARKS) { cur[`cp_m_${r.id}_s`] = r.s; cur[`cp_m_${r.id}_j`] = r.j; }
+  const ids = Object.keys(man).filter(id => id.startsWith('cp_'));
+  assert.ok(ids.length >= 24);
+  for (const id of ids) { assert.equal(man[id].text, cur[id], id); assert.equal(man[id].spk, id.endsWith('_j') ? 'jihun' : 'seoyeon', id); }
+  const c = fs.readFileSync(new URL('companion.js', R), 'utf8'), g = fs.readFileSync(new URL('game.js', R), 'utf8');
+  assert.match(c, /ctx\.voice\?\.\(`cp_r_/); assert.match(c, /ctx\.voice\?\.\(`cp_m_/); assert.match(g, /voice: id => \{ if \(lineInfo\(id\)\) speak\(id\); \}/);
+});

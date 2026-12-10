@@ -13225,5 +13225,413 @@
    "credits": 44,
    "review_status": "listening_required"
   }
+ },
+ "cp_r_examine_s": {
+  "spk": "seoyeon",
+  "text": "뭐였어? 뭔지 말해 줘.",
+  "dur": 2.4,
+  "baked": true,
+  "eleven": "[curious] 뭐였어? 뭔지 말해 줘.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[curious]",
+   "audio_sha256": "6f9a011e7ac78fdd2aeae9e4460fe6ffe6eb5659abbd627d7bf657d69d895014",
+   "generation_id": "Ia0OwLTdIpOIV0LnfkwU",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_examine_j": {
+  "spk": "jihun",
+  "text": "뭐 나왔어? 쓸 만한 거면 챙겨 둬.",
+  "dur": 2.8,
+  "baked": true,
+  "eleven": "[curious] 뭐 나왔어? 쓸 만한 거면 챙겨 둬.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[curious]",
+   "audio_sha256": "6577054db859a3f8c68a6eef0f2ffb0ca39809a82bfd5628cd877ad264fc4953",
+   "generation_id": "IuXFVODG9dj8hBDavZET",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_clue_s": {
+  "spk": "seoyeon",
+  "text": "그거 뭐야? 뭐라고 적혀 있는지 읽어 줘… 잘 챙겨 두고.",
+  "dur": 4.5,
+  "baked": true,
+  "eleven": "[curious] 그거 뭐야? 뭐라고 적혀 있는지 읽어 줘… 잘 챙겨 두고.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[curious]",
+   "audio_sha256": "a216a4c3c52be7bf874fad18c4dcf88a43131a4da427908263e2272eb7a6ab22",
+   "generation_id": "DJkCPaT0cZUcb10Qc4Vb",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_clue_j": {
+  "spk": "jihun",
+  "text": "좋아, 하나 더 찾았어. 잘 챙겨 둬.",
+  "dur": 3,
+  "baked": true,
+  "eleven": "[encouraging] 좋아, 하나 더 찾았어. 잘 챙겨 둬.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[encouraging]",
+   "audio_sha256": "7efded1bc88f31d853b4af431b7424cef2966b3b383b83eb21f4130fb48e4620",
+   "generation_id": "Ssuopd174ob7iUVLIsz9",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_key_s": {
+  "spk": "seoyeon",
+  "text": "열쇠다! 어디 맞는지 하나씩 대 보자.",
+  "dur": 3,
+  "baked": true,
+  "eleven": "[excited] 열쇠다! 어디 맞는지 하나씩 대 보자.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[excited]",
+   "audio_sha256": "b5d28b8f9565c430aac4e7691258a1ca24ad20bfe4271152594b2cee66ac573d",
+   "generation_id": "USHkB4TiXFAgfGx3iq6D",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_key_j": {
+  "spk": "jihun",
+  "text": "열쇠네. 어느 문인지 기억해 두자.",
+  "dur": 3.1,
+  "baked": true,
+  "eleven": "[calm] 열쇠네. 어느 문인지 기억해 두자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[calm]",
+   "audio_sha256": "ab50a2a1aa427e63c83a7428975efa027a5d3f9b458f856057780df4e19daf4e",
+   "generation_id": "qhGa4YQc4NTCtO2CTTP9",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_blackout_s": {
+  "spk": "seoyeon",
+  "text": "불 나갔어…! 손전등 켜, 손전등!",
+  "dur": 3,
+  "baked": true,
+  "eleven": "[panicked] 불 나갔어…! 손전등 켜, 손전등!",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[panicked]",
+   "audio_sha256": "f24ddf716c08b9324d1acd936760011f4373d6f236867b0e3c287da7cbe18966",
+   "generation_id": "Dj5B4A17NzEvJCVruwcx",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_blackout_j": {
+  "spk": "jihun",
+  "text": "정전이야. 눈이 적응될 때까지 가만히 있자.",
+  "dur": 3.9,
+  "baked": true,
+  "eleven": "[tense] [quietly] 정전이야. 눈이 적응될 때까지 가만히 있자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[tense] [quietly]",
+   "audio_sha256": "813ee6e567798bbe051bfdc0ae34346b26e0047a2e068bf83218aa81e9d8ad27",
+   "generation_id": "OQJcYR2uJg3qWURh3IF3",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_power_s": {
+  "spk": "seoyeon",
+  "text": "불 들어왔다… 살 것 같아.",
+  "dur": 3.4,
+  "baked": true,
+  "eleven": "[relieved] [sighs] 불 들어왔다… 살 것 같아.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[relieved] [sighs]",
+   "audio_sha256": "ebe4a51f80ca241a3926d708806cefe4d7285163444c49bb73dbf262d7709a03",
+   "generation_id": "N70ayEJ7A19HlnQmjBB2",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_power_j": {
+  "spk": "jihun",
+  "text": "됐다, 불 들어왔어.",
+  "dur": 2.1,
+  "baked": true,
+  "eleven": "[relieved] 됐다, 불 들어왔어.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[relieved]",
+   "audio_sha256": "461fffeb6bbbf3eead2e7568f9e0b3cbb7c6d84c9fa8aaf5e7867e686b990bf5",
+   "generation_id": "6QBTC1WSL7A74adbHhqM",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_chapter_s": {
+  "spk": "seoyeon",
+  "text": "…조금씩 보이기 시작해. 계속 가 보자.",
+  "dur": 3.4,
+  "baked": true,
+  "eleven": "[thoughtful] …조금씩 보이기 시작해. 계속 가 보자.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[thoughtful]",
+   "audio_sha256": "e34c91ef5955b06cabbd2ca70bac41134884d50949c3f53e7bed10c475e6b431",
+   "generation_id": "etxrBXyLxajafkkGK7PV",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_chapter_j": {
+  "spk": "jihun",
+  "text": "하나 풀렸어. 다음 거 찾으러 가자.",
+  "dur": 2.5,
+  "baked": true,
+  "eleven": "[determined] 하나 풀렸어. 다음 거 찾으러 가자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[determined]",
+   "audio_sha256": "7dc13a2e33e7211ec6e92fe322fd65f76cbb6207346bab5c0f8c0bdcf2300ae4",
+   "generation_id": "BBUn2B8dWXlOGmW4eUuP",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_rejoin_s": {
+  "spk": "seoyeon",
+  "text": "이제 잘 들려… 무전 끊겨서 놀랐잖아.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[relieved] 이제 잘 들려… 무전 끊겨서 놀랐잖아.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[relieved]",
+   "audio_sha256": "62386f5e7b0f75b9a68f3173966b6b57156255573785aca7b07c38538c94aafe",
+   "generation_id": "kqHdjZlcTtknf2BOwcps",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_rejoin_j": {
+  "spk": "jihun",
+  "text": "이제 들리네. 무전 안 닿는 데까진 가지 마.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[relieved] 이제 들리네. 무전 안 닿는 데까진 가지 마.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[relieved]",
+   "audio_sha256": "91b293bc04d4b701b96b334fa87a3103e5266f30667efe78bf6859e930f49bff",
+   "generation_id": "Wfa4Pbgu67b7k2W3gGNN",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_mina_found_s": {
+  "spk": "seoyeon",
+  "text": "선배… 진짜 다행이다. 이제 같이 나가자.",
+  "dur": 4.2,
+  "baked": true,
+  "eleven": "[emotional] [relieved] 선배… 진짜 다행이다. 이제 같이 나가자.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[emotional] [relieved]",
+   "audio_sha256": "8ff494b44cf63d4121255bfddb069b63015fbbf7f368c63901a0975ff3e46ce9",
+   "generation_id": "1VzFIifPk5UDshRh6TBn",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_mina_found_j": {
+  "spk": "jihun",
+  "text": "민아야… 이제 됐어. 같이 나가자.",
+  "dur": 3.5,
+  "baked": true,
+  "eleven": "[emotional] [relieved] 민아야… 이제 됐어. 같이 나가자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[emotional] [relieved]",
+   "audio_sha256": "d49e76a7b10cb35af8792dff7eea368a04d62a47efdf70cdc1e6971209204f36",
+   "generation_id": "inw9CncuaiOWLPePiYFE",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_cam_s": {
+  "spk": "seoyeon",
+  "text": "선배 캠코더… 선배가 여기까지 왔었다는 거잖아.",
+  "dur": 5.1,
+  "baked": true,
+  "eleven": "[shaky] 선배 캠코더… 선배가 여기까지 왔었다는 거잖아.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[shaky]",
+   "audio_sha256": "517a86a3d529f0f88d950f06c8a420244c5c9ff691861abdb8a870a6c57b739c",
+   "generation_id": "GHgYAqr3Lf624JlKlqAJ",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_cam_j": {
+  "spk": "jihun",
+  "text": "민아 캠코더야… 여기까지 왔었던 거야.",
+  "dur": 3.3,
+  "baked": true,
+  "eleven": "[serious] 민아 캠코더야… 여기까지 왔었던 거야.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[serious]",
+   "audio_sha256": "46899cab03640708987ccc5ec967dace0fa1e326c3af591bb01515924999d57c",
+   "generation_id": "t16MrCHXvGapcMVDv9HG",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_enter_s": {
+  "spk": "seoyeon",
+  "text": "안은 완전 깜깜하네… 지훈아, 천천히 가자.",
+  "dur": 4.6,
+  "baked": true,
+  "eleven": "[nervous] [whispering] 안은 완전 깜깜하네… 지훈아, 천천히 가자.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[nervous] [whispering]",
+   "audio_sha256": "efe1f39ca1fe26e351c592131036a81e2d23e47e253361cc60c1cee1432781a3",
+   "generation_id": "fKHMmI4z3ijOAxBt8Qnc",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_enter_j": {
+  "spk": "jihun",
+  "text": "안이 생각보다 더 어둡다. 서연아, 손전등 비추면서 천천히 가.",
+  "dur": 5.4,
+  "baked": true,
+  "eleven": "[tense] 안이 생각보다 더 어둡다. 서연아, 손전등 비추면서 천천히 가.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[tense]",
+   "audio_sha256": "207fa09d1dec6294c172c0e2712d0d32584f660af44ed54f15ab4b2a8ef2045c",
+   "generation_id": "BGg33rxTGfaWvYsuZJyj",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_dark_s": {
+  "spk": "seoyeon",
+  "text": "지훈아, 손전등 켜. 아무것도 안 보여.",
+  "dur": 3.4,
+  "baked": true,
+  "eleven": "[anxious] 지훈아, 손전등 켜. 아무것도 안 보여.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[anxious]",
+   "audio_sha256": "58f2ee46003c20d63a6a6f00b0031184d4e6ee38647d369e373340fb73741b6f",
+   "generation_id": "UeZuPfAlzSUkKULOOgZt",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_dark_j": {
+  "spk": "jihun",
+  "text": "서연아, 손전등 켜. 너무 어두워.",
+  "dur": 3.1,
+  "baked": true,
+  "eleven": "[concerned] 서연아, 손전등 켜. 너무 어두워.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[concerned]",
+   "audio_sha256": "0376d3eefb219ed8695f3190d9ab5ed4d84aaf6c5493818cfe7bc126a759a01c",
+   "generation_id": "ZSaqIYI9sm2GJyKEkpo2",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_run_s": {
+  "spk": "seoyeon",
+  "text": "너무 빨리 가지 마! 무전 끊기겠어.",
+  "dur": 3,
+  "baked": true,
+  "eleven": "[urgent] 너무 빨리 가지 마! 무전 끊기겠어.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[urgent]",
+   "audio_sha256": "41989fb3a83320a0ee9b8f90e8b485c2bbe4669cfec95a92aa624c642049c734",
+   "generation_id": "upGhpd06vFvSaAz1kyER",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_run_j": {
+  "spk": "jihun",
+  "text": "서연아, 너무 서두르지 마. 무전 잡히는 데 있어.",
+  "dur": 3.6,
+  "baked": true,
+  "eleven": "[urgent] 서연아, 너무 서두르지 마. 무전 잡히는 데 있어.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[urgent]",
+   "audio_sha256": "732d784f7f8e3f820796ba0f6daa9013126b8f9a81398a4270c818ee5e595212",
+   "generation_id": "fUXu3wZe7g0AQ6wkvAY1",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
  }
 }

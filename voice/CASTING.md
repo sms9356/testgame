@@ -12,13 +12,13 @@ teen roles are cast from the Korean voice library instead.
 | jihun (지훈, 남 17) | HrAPO433QYkPmU4F4CHw | Jun Ho – Friendly & Drama Actor | young male, natural conversational tone, built for K-drama dialogue with wide emotional range |
 | seoyeon (서연, 여 17) | O2KReOFLpoR65nz6C9Se | Aria – Bright & Youthful Korean | youngest-sounding expressive female voice in the library, clear standard accent |
 | mina (선배 박민아, 여 18) | 5I7B1di44aCL15NkP0jn | Kanna – Calm & Friendly | slightly older, softer “friend/senior” timbre; carries worried, tired phone messages |
-| haneul (윤하늘, 1998 tapes) | 1BZBO072RKJTzZcDjRox | Sora – Warm Korean Storyteller | breathy, gentle K-drama voice for the lost girl’s rehearsal tapes |
+| haneul (윤하늘, 2008 리허설 테이프) | 1BZBO072RKJTzZcDjRox | Sora – Warm Korean Storyteller | breathy, gentle K-drama voice for the lost girl’s rehearsal tapes |
 | narrator | 8G6jifm9f1BhHXadvwOt | Kang – Calm, Deep Korean Storyteller | 40s deep male made for mystery/audio-drama narration; unifies the two narrator voices used before |
 | guard (경비원 박종철, 60대) | UmYoqGlufKxhJ6NCx5Mv | Jang ho 장호 | old, husky male — matches the 60-something guard better than the previous middle-aged voice |
 | headTeacher / teacher (교무부장) | 4JJwo477JUAx3HV0T7n7 | Yohan Koo – Confident authority | cold, precise authority for the man who held the key |
 | principal / witness_principal (교장) | kiVK4omWhBQ9AzwcaRq7 | Hyeonwoo | refined mid-50s voice, kept; direction changed to [regretful] |
 | scienceTeacher / witness_science | l6fNdLYgoqjfTIPUeFc9 | MJ – Calm, Clear, Versatile | thoughtful, expressive without theatrics |
-| junho (이준호, now ~28) | Ir7oQcBXWiq4oFGROCfj | taemin | warm 20s male with emotional delivery |
+| junho (이준호 — 2008 개편 뒤 18세 3학년 방송부장, 재캐스팅 필요: REDUB_2008.md) | Ir7oQcBXWiq4oFGROCfj | taemin | warm 20s male with emotional delivery |
 | mother (하늘 어머니) | tbMC7ogaglVnkFQgUOta | Anisia – Calm, natural, warm | middle-aged warm female for grief lines |
 | cook, dormMother | 0oqpliV6dVSr9XomngOW | Jini – Warm & Intelligent | middle-aged female |
 | mom (주인공 엄마) | 9cino9hfS3ougiPeFvp1 | 수진 – 밝고 친근한 여성 | late-30s natural mother voice |

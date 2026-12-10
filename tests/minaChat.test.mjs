@@ -11,9 +11,9 @@ import * as lib from '../server/minaChat/lib.mjs';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 test('client: context sanitization strips markup, control chars, codes and caps sizes', () => {
-  const c = sanitizeContext({ chapter: '2.6', objective: '교무실 금고(1012) 열기 — <b>1998</b>년', location: 'x'.repeat(999), itemsHeld: Array.from({ length: 50 }, (_, i) => 'item' + i), discovered: ['캐비닛 2250', null, ''], emotion: 'scared\u0000', recentLines: 'nope' });
+  const c = sanitizeContext({ chapter: '2.6', objective: '교무실 금고(1012) 열기 — <b>2008</b>년', location: 'x'.repeat(999), itemsHeld: Array.from({ length: 50 }, (_, i) => 'item' + i), discovered: ['캐비닛 2250', null, ''], emotion: 'scared\u0000', recentLines: 'nope' });
   assert.equal(c.chapter, 3);
-  assert.ok(!c.objective.includes('1012') && c.objective.includes('1998') && !c.objective.includes('<b>'));
+  assert.ok(!c.objective.includes('1012') && c.objective.includes('2008') && !c.objective.includes('<b>'));
   assert.equal(c.location.length, 160);
   assert.equal(c.itemsHeld.length, 24);
   assert.deepEqual(c.discovered, ['캐비닛 ???']);

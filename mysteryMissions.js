@@ -1,6 +1,6 @@
 // Read existing save flags only: mission categories never create a second quest state.
 
-// 다섯 책임자 장부: 1998년 그날 밤 증거 조각을 나눠 숨긴 다섯 사람 — 구역(got 순서 = world.js KEY_NAMES) · 단서 문서 · 그 사람의 진술(참회) 문서
+// 다섯 책임자 장부: 일주일 전 그날 밤 증거 조각을 나눠 숨긴 다섯 사람 — 구역(got 순서 = world.js KEY_NAMES) · 단서 문서 · 그 사람의 진술(참회) 문서
 //   단계: ① 단서(숨긴 곳을 알려 주는 기록 · 증거를 회수했으면 자동) ② 증거 회수 ③ 그 사람의 진술 확인
 export const CULPRITS = [
   { i: 0, room: '교무실', who: '교무부장', hint: ['n3'], word: ['tape5', 'ts_bunker'] },

@@ -1,7 +1,7 @@
 // 경비동 별관: 정문 안쪽 기존 경비실 북쪽 벽에 바로 붙인 관제실 + 열쇠보관실.
 // 중앙 보도(서쪽)로 출입문이 나 있고, 남쪽 벽은 경비실 북쪽 벽과 맞닿는다.
 import * as THREE from './vendor/three.module.js';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=510';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=511';
 const KEEP = new WeakMap();   // 관제실 반환값(화면 · 열쇠 · 보관함 문 …) — 근무실 정리 때도 건드리지 않는다
 
 export const ANNEX = Object.freeze({ x1: 4.8, x2: 11.4, z1: 59.6, z2: 64.95, h: 2.8, t: .15, xp: 8.0, doorZ1: 61.2, doorZ2: 62.2, innerZ1: 60.3, innerZ2: 61.3 });
@@ -21,11 +21,11 @@ function screenTex(label, seed) {
   for (let y = 0; y < 144; y += 3) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, 256, 1); }
   g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, 256, 18);
   g.fillStyle = '#c8ffd6'; g.font = '11px monospace'; g.fillText(label, 5, 13); g.fillStyle = '#ff5050'; g.fillText('● REC', 205, 13);
-  g.fillStyle = '#c8ffd6'; g.fillText('1998-10-12  22:5' + (seed % 10), 5, 138);
+  g.fillStyle = '#c8ffd6'; g.fillText('2008-10-12  22:5' + (seed % 10), 5, 138);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-// ── 실내 마감 (1998년 학교 경비실): 황갈색 장판(리놀륨) 바닥 · 진녹색 유성페인트 징두리 + 크림 벽지 · 걸레받이 · 텍스 천장 ──
+// ── 실내 마감 (2008년 학교 경비실): 황갈색 장판(리놀륨) 바닥 · 진녹색 유성페인트 징두리 + 크림 벽지 · 걸레받이 · 텍스 천장 ──
 const canvasTex = (w, h, draw, rep = [1, 1]) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); t.anisotropy = 8; return t; };
 let FIN = null;
 function finishes() {
@@ -67,17 +67,17 @@ function paperAtlas() {
     g.fillStyle = 'rgba(230,226,200,.55)'; g.fillRect(pw / 2 - 30, -4, 60, 18);
     g.restore();
   };
-  paper('calendar', '#f3eee0', (w, h) => {   // 1998년 10월 (1일 = 목요일) · 12일에 빨간 펜 동그라미
-    g.fillStyle = '#7a1a1a'; g.fillRect(0, 0, w, h * .26); T('1998', 22, 42, 34, '#f0d8c8'); T('10月', w - 22, 70, 74, '#ffffff', 'right'); T('OCTOBER', 22, 92, 22, '#e8c0b0', 'left', 1e4, 'normal');
+  paper('calendar', '#f3eee0', (w, h) => {   // 2008년 10월 (1일 = 수요일) · 12일에 빨간 펜 동그라미
+    g.fillStyle = '#7a1a1a'; g.fillRect(0, 0, w, h * .26); T('2008', 22, 42, 34, '#f0d8c8'); T('10月', w - 22, 70, 74, '#ffffff', 'right'); T('OCTOBER', 22, 92, 22, '#e8c0b0', 'left', 1e4, 'normal');
     const x0 = 14, y0 = h * .3, cw = (w - 28) / 7, ch = (h - y0 - 16) / 6;
     '일월화수목금토'.split('').forEach((d, i) => T(d, x0 + cw * (i + .5), y0 + 8, 22, i === 0 ? '#b01818' : i === 6 ? '#1a3a90' : '#333', 'center'));
-    for (let d = 1; d <= 31; d++) { const i = d + 3, cx = x0 + cw * (i % 7 + .5), cy = y0 + ch * ((i / 7 | 0) + .55) + 14;
+    for (let d = 1; d <= 31; d++) { const i = d + 2, cx = x0 + cw * (i % 7 + .5), cy = y0 + ch * ((i / 7 | 0) + .55) + 14;
       T(String(d), cx, cy, 26, i % 7 === 0 || d === 3 || d === 9 ? '#b01818' : i % 7 === 6 ? '#1a3a90' : '#222', 'center');
       if (d === 12) { g.strokeStyle = 'rgba(200,20,20,.85)'; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, 22, 18, -.2, 0, 7); g.stroke(); } }
     g.strokeStyle = 'rgba(0,0,0,.15)'; g.lineWidth = 1; for (let k = 0; k <= 6; k++) { g.beginPath(); g.moveTo(x0, y0 + 20 + ch * k); g.lineTo(w - x0, y0 + 20 + ch * k); g.stroke(); }
   });
-  paper('roster', '#ecebe0', (w, h) => {   // 근무 교대표 (1998.10)
-    T('경비 근무 교대표', w / 2, 34, 30, '#1a2a3a', 'center'); T('1998년 10월 · 서린고등학교 행정실', w / 2, 66, 15, '#444', 'center', 1e4, 'normal');
+  paper('roster', '#ecebe0', (w, h) => {   // 근무 교대표 (2008.10)
+    T('경비 근무 교대표', w / 2, 34, 30, '#1a2a3a', 'center'); T('2008년 10월 · 서린고등학교 행정실', w / 2, 66, 15, '#444', 'center', 1e4, 'normal');
     const cols = ['날짜', '주간 (08~18)', '야간 (18~08)', '확인'], cx = [14, 74, 200, 330, w - 14], y0 = 88, rh = (h - y0 - 20) / 16;
     g.strokeStyle = '#333'; g.lineWidth = 1.2; for (let k = 0; k <= 16; k++) { g.beginPath(); g.moveTo(14, y0 + rh * k); g.lineTo(w - 14, y0 + rh * k); g.stroke(); }
     cx.forEach(x => { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + rh * 16); g.stroke(); });
@@ -212,7 +212,7 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   const light = new THREE.PointLight(0xe8f0ff, 1.4, 10, 1.6); light.position.set(8.0, 2.45, 62.3); G.add(light);
 
   props.push({ kind: 'ganx', k: 'live', floor: 0, x: 6.45, z: 63.4, y: 1.25, r: 1.7, label: '관제실 CCTV 모니터 월 — 실시간 화면' });
-  props.push({ kind: 'ganx', k: 'archive', floor: 0, x: 5.45, z: 63.45, y: 1.0, r: 1.5, label: '1998년 녹화 테이프 열람 (VCR 데크)' });
+  props.push({ kind: 'ganx', k: 'archive', floor: 0, x: 5.45, z: 63.45, y: 1.0, r: 1.5, label: '2008년 녹화 테이프 열람 (VCR 데크)' });
   props.push({ kind: 'ganx', k: 'ledger', floor: 0, x: 7.35, z: 63.45, y: .85, r: 1.4, label: '열쇠 대출 장부 읽기' });
   props.push({ kind: 'ganx', k: 'cabinet', floor: 0, x: 11.15, z: 62.8, y: 1.45, r: 1.4, label: '벽걸이 열쇠보관함 — 비밀번호 입력 (자동 잠금)' });
   props.push({ kind: 'ganx', k: 'lost', floor: 0, x: 9.5, z: 62.75, y: .85, r: 1.5, label: '보관실 분실물 상자 뒤지기' });
@@ -255,7 +255,7 @@ export function buildDutyRoom({ G, props, boxMesh, plane, flat, col, S, makeSign
   const thermos = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .26, 12), S(null, { color: 0x2a5a3a, roughness: .5 })); thermos.position.set(7.9, .93, 67.1); G.add(thermos);
   if (model) model('korean_fire_extinguisher_01', 7.6, 0, 67.6, Math.PI); else { const ext = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .5, 12), S(null, { color: 0xc0201a, roughness: .4 })); ext.position.set(7.6, .25, 67.62); G.add(ext); }
   G.add(boxMesh(8.05, 8.1, 1.6, 1.65, 67.33, 67.6, dark, 1)); G.add(boxMesh(7.92, 8.08, .9, 1.6, 67.37, 67.57, S(null, { color: 0x233048, roughness: .8 }), 1));
-  // 벽: 시계 · 1998년 달력 · 근무 교대표 · 비상연락망
+  // 벽: 시계 · 2008년 달력 · 근무 교대표 · 비상연락망
   if (model) { model('wall_clock', 6.9, 2.15, D.z1 + .05, 0); model('ceiling_fan', 6.5, D.h - .02, 66.4, 0, { s: .7 }); model('potted_plant_04', 5.85, 0, 65.25, 0, { s: 2.2 }); model('fire_alarm', 6.5, 2.0, D.z1 + .03, 0); }
   else { const clock = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .04, 24), S(null, { color: 0xf0ece0, roughness: .5 })); clock.rotation.x = Math.PI / 2; clock.position.set(6.9, 2.15, D.z1 + .03); G.add(clock); }
   { const bin = new THREE.Mesh(new THREE.CylinderGeometry(.14, .11, .34, 14, 1, true), S(null, { color: 0x6a6a5a, roughness: .5, side: THREE.DoubleSide })); bin.position.set(6.62, .17, 67.55); G.add(bin); }   // 휴지통
@@ -266,8 +266,8 @@ export function buildDutyRoom({ G, props, boxMesh, plane, flat, col, S, makeSign
   const panelM = new THREE.MeshBasicMaterial({ color: 0x9a9890 });
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(.9, .3), panelM); panel.rotation.x = Math.PI / 2; panel.position.set(6.5, D.h - .02, 66.4); G.add(panel);
   const light = new THREE.PointLight(0xffe7ba, 0, 6, 1.8); light.position.set(6.5, 2.45, 66.4); G.add(light);
-  props.push({ kind: 'ganx', k: 'roster', floor: 0, x: 7.85, z: 66.3, y: 1.5, r: 1.5, label: '근무 교대표 읽기 (1998.10)' });
-  props.push({ kind: 'ganx', k: 'calendar', floor: 0, x: 6.0, z: 65.25, y: 1.5, r: 1.4, label: '1998년 10월 달력 보기' });
+  props.push({ kind: 'ganx', k: 'roster', floor: 0, x: 7.85, z: 66.3, y: 1.5, r: 1.5, label: '근무 교대표 읽기 (2008.10)' });
+  props.push({ kind: 'ganx', k: 'calendar', floor: 0, x: 6.0, z: 65.25, y: 1.5, r: 1.4, label: '2008년 10월 달력 보기' });
   props.push({ kind: 'ganx', k: 'glocker', floor: 0, x: 5.24, z: 65.75, y: 1.0, r: 1.4, label: '경비원 사물함 열기' });
   props.push({ kind: 'ganx', k: 'kettle', floor: 0, x: 7.65, z: 66.55, y: .9, r: 1.3, label: '보온 주전자 만져 보기' });
   props.push({ kind: 'ganx', k: 'contacts', floor: 0, x: 6.62, z: 65.25, y: 1.5, r: 1.3, label: '비상연락망 읽기' });

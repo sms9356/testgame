@@ -5,12 +5,12 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (Poly Haven CC0 실사 스캔 텍스처, assets/tex/fac_* · 미터 단위 UV)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=510';
-import { pbr } from './tex.js?v=510';
-import { placeModels } from './rebuild/models.js?v=510';
-import * as PT from './rebuild/periodTex.js?v=510';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=510';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=510';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=511';
+import { pbr } from './tex.js?v=511';
+import { placeModels } from './rebuild/models.js?v=511';
+import * as PT from './rebuild/periodTex.js?v=511';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=511';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=511';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -740,8 +740,8 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   { const r = byName(R0, '중앙 로비 · 계단'); B.box(1.8, 1.0, .7, 'WOOD', r.x2 - 1.3, .5, r.z2 - .55); B.box(1.84, .04, .74, 'DARKWOOD', r.x2 - 1.3, 1.02, r.z2 - .55); B.col(r.x2 - 2.2, r.x2 - .4, r.z2 - .9, r.z2 - .2, { lvl: 0, h: 1.0 }); }
   // 학교역사 전시: 대형 진열장 4 (1800×750×950) + 벽면 패널 3 + 타임캡슐 진열 (east_museum)
   { const r = byName(R0, '학교역사 전시'), cx = (r.x1 + r.x2) / 2; [[-1.15, -.9], [1.15, -.9], [-1.15, .9], [1.15, .9]].forEach(([dx, dz], k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2 + dz, 0, 0, 1.4, .75, .95, 'DARKWOOD', y => exhibit(y, cx + dx, (r.z1 + r.z2) / 2 + dz, k)));
-    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 0, 'PANEL', ['1998 · 개교 30주년', '역대 교장 · 졸업 앨범', '방송부 30년사'][k]));
-    {   // 타임캡슐 (1998 매설 · 스테인리스 원통 + 뚜껑 띠 + 볼트 + 황동 명판) — 예전 회색 상자
+    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 0, 'PANEL', ['2008 · 개교 40주년', '역대 교장 · 졸업 앨범', '방송부 30년사'][k]));
+    {   // 타임캡슐 (2008 매설 · 스테인리스 원통 + 뚜껑 띠 + 볼트 + 황동 명판) — 예전 회색 상자
       const tx = cx + 1.1, tz = (r.z1 + r.z2) / 2 - 1.0; B.box(.62, .04, .4, 'DARKWOOD', tx, .97, tz); B.cyl(.17, .17, .44, 'SS', tx, 1.2, tz, { rz: Math.PI / 2, seg: 18 });
       [-.2, .2].forEach(d => B.cyl(.185, .185, .04, 'CHROME', tx + d, 1.2, tz, { rz: Math.PI / 2, seg: 18 })); B.box(.18, .07, .005, 'BRASS', tx, 1.2, tz + .172); } an.museum = [cx + 1.1, (r.z1 + r.z2) / 2 - .3]; }
   // 지역역사 전시: 진열장 2 + 벽면 패널 3
@@ -755,7 +755,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   { const r = byName(R0, '자료 보관실'); for (let k = 0; k < 5; k++) F.shelf(B, r.x1 + .7 + k * 1.05, r.z2 - .35, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK', 'WHITE']); }
   // 2층 기획전시실: 진열장 2 + 패널 3 + 레일 조명
   { const r = byName(R1, '기획전시실'), cx = (r.x1 + r.x2) / 2; [-1.1, 1.1].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 1, 1.8, .75, .95, 'DARKWOOD', y => exhibit(y, cx + dx, (r.z1 + r.z2) / 2, k)));
-    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 1, 'PANEL', ['기획전 · 잊힌 이름들', '1998.10.12', '방송실 마지막 큐시트'][k])); F.railLamps(B, r.x1 + .3, r.x2 - .3, r.z1 + 1.2, FH + CEIL - .06); }
+    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 1, 'PANEL', ['기획전 · 잊힌 이름들', '2008.10.12', '방송실 마지막 큐시트'][k])); F.railLamps(B, r.x1 + .3, r.x2 - .3, r.z1 + 1.2, FH + CEIL - .06); }
   // 아카이브 열람실: 열람 테이블 3 (1800×900) + 자료 서가 4
   { const r = byName(R1, '아카이브 열람실'); [0, 1].forEach(k => { F.table(B, r.x1 + 1.4 + k * 2.2, (r.z1 + r.z2) / 2 + .3, 1.8, .9, .74, 1, 'WOOD'); F.chair(B, r.x1 + 1.4 + k * 2.2, (r.z1 + r.z2) / 2 + 1.0, Math.PI, 1); });
     for (let k = 0; k < 4; k++) F.shelf(B, r.x1 + .6 + k * 1.0, r.z1 + .3, 0, 1, .9, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'CORK', 'PANEL']); }
@@ -766,7 +766,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   // 1층 복도 연표 띠 (사무실 복도 벽 · 1968 개교 ~ 2008 개교 40주년) — 한 장의 캔버스
   { const c = document.createElement('canvas'); c.width = 2048; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#2b2219'; g.fillRect(0, 0, 2048, 256); g.fillStyle = '#c9a85a'; g.fillRect(40, 128, 1968, 6);
     g.textAlign = 'center'; g.font = 'bold 34px "Noto Sans KR", sans-serif'; g.fillText('서린고등학교 발자취 · 1968 ~ 2008', 1024, 52);
-    [['1968', '개교 · 6학급'], ['1971', '제1회 졸업'], ['1978', '신관 준공'], ['1988', '체육관 준공'], ['1998', '개교 30주년 · 방송제'], ['2003', '급식실 개관'], ['2008', '개교 40주년']].forEach(([y, t], i) => { const x = 140 + i * 295;
+    [['1968', '개교 · 6학급'], ['1971', '제1회 졸업'], ['1978', '신관 준공'], ['1988', '체육관 준공'], ['2008', '개교 40주년 · 방송제'], ['2003', '급식실 개관'], ['2008', '개교 40주년']].forEach(([y, t], i) => { const x = 140 + i * 295;
       g.fillStyle = '#c9a85a'; g.beginPath(); g.arc(x, 131, 12, 0, 7); g.fill(); g.font = 'bold 40px "Noto Sans KR", sans-serif'; g.fillText(y, x, 105); g.fillStyle = '#efe6cf'; g.font = '500 28px "Noto Sans KR", sans-serif'; g.fillText(t, x, 190, 280); });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; B.mesh(new THREE.PlaneGeometry(3.6, .45), new THREE.MeshStandardMaterial({ map: t, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 }), -5.3, 1.55, .845, { ry: Math.PI }); B.box(3.68, .53, .025, 'DARKWOOD', -5.3, 1.55, .865); B.box(3.72, .03, .05, 'BRASS', -5.3, 1.29, .85);
     (B.g.userData.artAvoid ||= []).push(...[-6.6, -5.3, -4.0].map(x => ({ x: B.wx(x), z: B.wz(.85), y: 1, r: .8 }))); }   // 액자(artFrames)가 연표 위에 걸리지 않게
@@ -822,7 +822,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
   { const r = byName(R0, '장비보관'); for (let k = 0; k < 3; k++) F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL'); B.box(1.0, .6, .6, 'GREYSTEEL', r.x1 + 1.0, .3, r.z1 + 1.0); B.col(r.x1 + .5, r.x1 + 1.5, r.z1 + .7, r.z1 + 1.3, { lvl: 0, h: .6 }); }
   // 2층 전시 복도: 진열장 4 + 패널 4
   { const r = byName(R1, '전시 복도'); for (let k = 0; k < 4; k++) F.vitrine(B, r.x1 + 1.0 + k * 2.0, r.z2 - .4, 0, 1, 1.2, .6, 2.1, 'DARKWOOD');
-    [0, 1, 2, 3].forEach(k => F.panel(B, r.x1 + 1.0 + k * 2.0, r.z1 + .1 + .6, 0, 1, 'PANEL', ['1998 관측 일지', '천문부 연혁', '페가수스자리', '망원경의 구조'][k])); }
+    [0, 1, 2, 3].forEach(k => F.panel(B, r.x1 + 1.0 + k * 2.0, r.z1 + .1 + .6, 0, 1, 'PANEL', ['2008 관측 일지', '천문부 연혁', '페가수스자리', '망원경의 구조'][k])); }
   // 관측 준비실 · 장비 점검실: 수납장 2 + 작업대
   { const r = byName(R1, '장비 점검실'); [0, 1].forEach(k => F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 1, .9, .45, 1.8, 'GREYSTEEL')); F.table(B, r.x2 - 1.4, r.z1 + 1.2, 1.6, .7, .85, 1, 'SS', 'FRAME'); }
   { const r = byName(R1, '관측 준비실'); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, 1.6, .8, .74, 1, 'LPM'); F.chair(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2 + .7, Math.PI, 1); B.box(1.4, .9, .02, 'BOARD', (r.x1 + r.x2) / 2, FH + 1.6, r.z1 + .08); }
@@ -897,7 +897,7 @@ function buildRecycle(ctx, Z) {   // 분리수거 · 소각장 16 × 11m · 1층
 function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · 행사) — 북측 무대 · 측면 준비실 / 객석 200석 / 남측 로비 · 음향조명 조정실 · 장비창고
   const B = new Fac(ctx, Z, { id: 'aud', name: '대강당', levels: 1, H: 8.0 });
   const H = B.H, hx = B.Z.W / 2 - WALL_T, hz = B.Z.D / 2 - WALL_T, F = FURN, an = {};
-  shell(B, { sign: '대 강 당', signSub: 'GRAND AUDITORIUM · 1998 개교 30주년 기념관', winStep: 4.2, door: 2.6, noWin: () => false });
+  shell(B, { sign: '대 강 당', signSub: 'GRAND AUDITORIUM · 2008 개교 40주년 기념관', winStep: 4.2, door: 2.6, noWin: () => false });
   const zStage = -hz + 6.2, zLobby = hz - 4.6, stageH = 1.0, hallCeil = 7.2;
   const mk = (name, x1, x2, z1, z2, gaps, fin) => ({ name, x1, x2, z1, z2, lvl: 0, F: fin[0], W: fin[1], C: fin[2], ceil: fin[3], gaps: { N: [], S: [], W: [], E: [], ...gaps } });
   // 실: 객석 홀 (무대 포함) / 준비실 2 (무대 좌우) / 로비 / 음향·조명 조정실 / 장비창고
@@ -991,7 +991,7 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
   // 디테일 보강: 측벽 흡음 패널 · 객석 통로 발밑등 · 행사 현수막 · 보면대 · 마이크 스탠드 · 모니터 스피커 · 흩어진 팸플릿 · 소화기
   for (let z = zStage + 2.2; z < zLobby - 1; z += 2.4) [-1, 1].forEach(s => { B.box(.05, 2.2, 1.9, (Math.round(z) % 2) ? 'FABRIC' : 'VELVET', s * (hx - .03), 3.2, z); B.box(.06, .08, 2.0, 'DARKWOOD', s * (hx - .04), 1.0, z); });
   for (let k = 0; k < nRow; k++) { const z = seatZ0 + k * rowGap; [-.62, .62].forEach(x => B.box(.08, .05, .04, 'WHITE', x, .2, z + .3)); }
-  B.sign('제1회 서린고 방송제 · 방송부 창립 30주년 기념 하교 방송', '1998. 10. 12 리허설 22:00 · 하교 방송 23:40', 7.2, .9, 0, hallCeil - 1.9, zStage - .32, 0, ['#5a1020', '#f4e6c0']);
+  B.sign('제1회 서린고 방송제 · 방송부 창립 30주년 기념 하교 방송', '2008. 10. 12 리허설 22:00 · 하교 방송 23:40', 7.2, .9, 0, hallCeil - 1.9, zStage - .32, 0, ['#5a1020', '#f4e6c0']);
   [[-1.8, -.9], [-1.0, -1.1], [1.2, -1.0]].forEach(([dx, dz]) => { const x = dx, z = zStage + dz - 1.2; B.cyl(.012, .012, 1.1, 'STEEL', x, stageH + .55, z); B.box(.45, .32, .02, 'BLACK', x, stageH + 1.15, z, { rx: -.35 }); B.cyl(.18, .18, .02, 'STEEL', x, stageH + .01, z, { seg: 12 }); });
   [-.6, .6].forEach(x => { B.cyl(.01, .01, 1.5, 'STEEL', x, stageH + .75, zStage - .9); B.cyl(.02, .02, .14, 'BLACK', x, stageH + 1.55, zStage - .85, { rx: -.6 }); B.cyl(.16, .16, .02, 'BLACK', x, stageH + .01, zStage - .9, { seg: 12 }); });
   [-2.6, 2.6].forEach(x => { const m = B.box(.55, .3, .4, 'BLACK', x, stageH + .15, zStage - .35, { rx: .5 }); });

@@ -1,7 +1,7 @@
 // 더빙 · 자막: voice/manifest.json 의 사전 생성 음성(내장) + 캐릭터별 성도 포먼트/피치 변조 및 브라우저 신경망 음성 합성(Web Speech) 하이브리드 엔진
-import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=510';
-import { isSeen, markSeen } from './seenLines.js?v=510';
-export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=510';
+import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=511';
+import { isSeen, markSeen } from './seenLines.js?v=511';
+export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=511';
 
 const SPEAKER = {
   seoyeon: '🎙 김서연 (방송부 2학년)',
@@ -22,7 +22,7 @@ const SPEAKER = {
   counselor: '📼 상담교사 · 오유진 선생님',
   witness_counselor: '📼 상담교사 · 오유진 선생님',
   mina: '📱 선배 박민아 (방송부 3학년)',
-  haneul: '📼 윤하늘 (1998년 3-2 방송부 · 리허설 녹음)',
+  haneul: '📼 윤하늘 (2008년 3-2 방송부 · 리허설 녹음)',
   pa: '📢 서린고 교내 방송',
   ghost: '📢 출처 불명의 방송',
   guard: '🔦 당직 경비원 · 박종철 아저씨',
@@ -34,7 +34,7 @@ const SPEAKER = {
   paramedic: '📻 서린소방서 구급대',
   vicePrincipal: '📼 교감 · 노태수',
   dormMother: '📼 청운학사 사감 · 문정희',
-  classRep: '📼 반장 증언 (1998.10.13 학급 조사)',
+  classRep: '📼 반장 증언 (2008.10.13 학급 조사)',
   electrician: '📼 전기 기사 · 배만수',
   cook: '📼 급식실 조리실장 · 하정숙',
   musicTeacher: '📼 음악교사 · 윤서경',
@@ -151,7 +151,7 @@ applySubSize();
 let manifestPromise = null;
 export async function loadManifest() {
   if (!manifestPromise) {
-    manifestPromise = fetch('voice/manifest.json?v=510').then(r => r.json()).then(m => {
+    manifestPromise = fetch('voice/manifest.json?v=511').then(r => r.json()).then(m => {
       manifest = { ...manifest, ...m };
       for (const [k, val] of Object.entries(manifest)) {
         if (val && val.audioFile && m[val.audioFile]) {
@@ -217,7 +217,7 @@ export function registerLines(map) {
 }
 export function preload(ids) {
   if (!VS.dub || useBrowser()) return;
-  ids.forEach(id => { const i = manifest[id]; if (!i) return; const u = VHOOK.file && VHOOK.file(id, i); if (u !== undefined) { if (u) loadVoice(u); return; } const f = i.audioFile || id; if (!i.nofile) loadVoice(`voice/${f}.mp3`); });
+  ids.forEach(id => { const i = manifest[id]; if (!i) return; const u = VHOOK.file && VHOOK.file(id, i); if (u !== undefined) { if (u) loadVoice(u); return; } const f = i.audioFile || id; if (!i.nofile && !isStale(id)) loadVoice(`voice/${f}.mp3`); });
 }
 
 let voices = [];
@@ -275,12 +275,15 @@ export async function speak(id, fx = 'none', story = false) {
   (done ? Promise.race([done, cap, sk]) : Promise.race([new Promise(r => setTimeout(r, (sec || 0) * 1000)), sk])).then(release);
   return sec;
 }
+export const isStale = id => { const i = manifest[id]; return !!(i && (i.stale || (i.audioFile && manifest[i.audioFile]?.stale))); };
 async function speakNow(id, fx) {
   ++speechRequest; playbackDone = null;
   const info = manifest[id];
   const est = info ? info.dur : 2.5;
   if (!VS.dub || !info) return est;
   if (VHOOK.speak) { const r = VHOOK.speak(id, info, fx); if (r != null) return r; }
+  // 2008 단일 시점 개편으로 글이 바뀐 줄: 재녹음 전까지 한국어 녹음은 틀지 않고 자막만 (옛 녹음이 자막과 어긋나지 않게) — voice/REDUB_2008.md
+  if (isStale(id)) return est;
   if (useBrowser(id) || (info.nofile && !info.audioFile && hasBrowserVoice())) {
     stopVoice();
     speechSynthesis.cancel();

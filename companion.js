@@ -7,9 +7,9 @@
 //   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
 //   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
-import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=510';
-import { canTeleportUnseen, occludes } from './minaDirector.js?v=510';
-import { SPEED } from './moveFeel.js?v=510';
+import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=511';
+import { canTeleportUnseen, occludes } from './minaDirector.js?v=511';
+import { SPEED } from './moveFeel.js?v=511';
 
 // ───────────────────────── 1. 대사 (한국어 원문 = 번역 사전 키 · lang/*.json) ─────────────────────────
 // s: 서연이 지훈에게 · j: 지훈이 서연에게 (둘 다 반말 — partnerRadio · story.js 말투)
@@ -154,8 +154,8 @@ const MINA_TALK = [   // [조건, s, j] — 앞에서부터 처음 맞는 것 (�
   [c => c.minaFound, '선배를 찾았어. 이제 남은 건, 하늘 선배 이야기를 제대로 세상에 알리는 거야.', '민아를 찾았어. 이제 하늘이 이름을 제대로 불러 줄 차례야.'],
   [c => c.ch >= 4, '선배가 왜 혼자 왔는지 알 것 같아. 방송부 일이니까… 우리 손으로 끝내고 싶었던 거야.', '민아는 방송부 일이라서 혼자 끝내려 했던 것 같아. 고집은 그대로네.'],
   [c => c.ch >= 3, '선생님들 다섯 명이 다 뭔가 알고 있었어. 민아 선배도 그걸 알아낸 거야.', '교직원 다섯 명. 다들 입을 다물었어. 민아는 그걸 건드린 거고.'],
-  [c => c.ch >= 2, '1998년 10월 12일. 윤하늘 선배가 사라진 날이야. 학교는 그걸 \'실종\'으로 정리했고.', '10년 전 오늘, 윤하늘이라는 학생이 사라졌어. 경비 일지는 그날 밤만 찢겨 있고.'],
-  [c => c.cam, '선배는 혼자 그날 밤 일을 캐고 있었던 거야. 영상 속 목소리… 끝까지 들어 봐야 해.', '민아는 혼자 10년 전 일을 쫓고 있었어. 왜 나한테 말 안 했을까.'],
+  [c => c.ch >= 2, '2008년 10월 12일. 윤하늘 선배가 사라진 날이야. 학교는 그걸 \'실종\'으로 정리했고.', '일주일 전 오늘, 윤하늘이라는 학생이 사라졌어. 경비 일지는 그날 밤만 찢겨 있고.'],
+  [c => c.cam, '선배는 혼자 그날 밤 일을 캐고 있었던 거야. 영상 속 목소리… 끝까지 들어 봐야 해.', '민아는 혼자 일주일 전 일을 쫓고 있었어. 왜 나한테 말 안 했을까.'],
   [() => true, '민아 선배는 방송부 3학년이야. 어젯밤에 \'1학년 1반\'이라는 메시지 하나 남기고 연락이 끊겼어.', '민아랑은 초등학교 때부터 친구야. 어젯밤 \'1학년 1반\'이라는 메시지가 마지막이었어.'],
 ];
 const SMALL_TALK = {
@@ -189,7 +189,7 @@ export const MINA_TALK_MENU = { title: '민아와 대화', label: '민아와 대
 const MINA_NIGHT = [   // [조건, 줄] — 앞에서부터 처음 맞는 것
   [c => c.aired, '방송… 정말 나갔어. 하늘 언니도 어디선가 들었을까.'],
   [c => c.ch >= 6, '방송실만 가면 돼. 하늘 언니가 못 한 방송, 이번엔 끝까지 하자.'],
-  [() => true, '10년 전 오늘 밤, 하늘 언니는 방송실에 가지 못했어. 나는 그 이유를 알고 싶었을 뿐이야.'],
+  [() => true, '일주일 전 오늘 밤, 하늘 언니는 방송실에 가지 못했어. 나는 그 이유를 알고 싶었을 뿐이야.'],
 ];
 const MINA_ANKLE = ['아직 좀 시큰거려. 그래도 걸을 만해. 천천히만 가 줘.', '괜찮아. 네가 와 줘서 버티는 거야.'];
 // 대답 (순수): ctx { ch, main, loc, aired } · k: 같은 주제 순번

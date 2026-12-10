@@ -21,10 +21,10 @@ test('조사 대사 · 이름표는 모두 en/ja/zh 번역이 있다', () => {
   }
 });
 
-test('조사 대사는 이야기와 맞는다 (장부 9:40 · 3-2 윤하늘 · 1998년)', () => {
+test('조사 대사는 이야기와 맞는다 (장부 9:40 · 3-2 윤하늘 · 2008년)', () => {
   const t = allStoreStrings().join('\n');
   assert.match(STORE_EXAMINE.clock.lines[0], /아홉 시 사십 분/);
-  assert.match(STORE_EXAMINE.ledger.lines[0], /1998년 10월.*10\/12 3-2 윤하늘 바나나우유 1 · 밤 9:40/);
+  assert.match(STORE_EXAMINE.ledger.lines[0], /2008년 10월.*10\/12 3-2 윤하늘 바나나우유 1 · 밤 9:40/);
   assert.match(STORE_EXAMINE.ledger.lines[1], /내일 갚을게요/);
   assert.doesNotMatch(t, /사흘|2008년 10월 1[0-2]일 축제/);
   assert.ok(TIMELINE.some(e => e.t === '21:40' && e.need === 'ts_snack2'));

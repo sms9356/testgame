@@ -1,18 +1,18 @@
-// 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
+// 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=510';
-import * as PT from './rebuild/periodTex.js?v=510';
-import { rnd, rr, pick } from './tex.js?v=510';
-import { bakeStatic } from './bake.js?v=510';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=510';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=510';
-import { NOTES } from './story.js?v=510';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=510';
-import { elevatorBay } from './elevatorLayout.js?v=510';
-import { removeDuplicateModels } from './placement.js?v=510';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=510';
-import { buildSafe } from './safeModel.js?v=510';
-import { loadSurfaceTexture } from './materialTextures.js?v=510'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=510'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=510'; import { buildWindowFakes } from './windowInteriors.js?v=510';
+import * as T from './tex.js?v=511';
+import * as PT from './rebuild/periodTex.js?v=511';
+import { rnd, rr, pick } from './tex.js?v=511';
+import { bakeStatic } from './bake.js?v=511';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=511';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=511';
+import { NOTES } from './story.js?v=511';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=511';
+import { elevatorBay } from './elevatorLayout.js?v=511';
+import { removeDuplicateModels } from './placement.js?v=511';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=511';
+import { buildSafe } from './safeModel.js?v=511';
+import { loadSurfaceTexture } from './materialTextures.js?v=511'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=511'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=511'; import { buildWindowFakes } from './windowInteriors.js?v=511';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -83,12 +83,12 @@ export function buildWorld(scene) {
   };
   // PBR 재질 (색 + 노멀 + 거칠기)
   const P = (t, o = {}) => new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughnessMap: t.roughnessMap, roughness: 1, metalness: 0, ...o });
-  // 1998년 감성 한국 고등학교 복도·계단실 벽면 PBR (화장실 타일 느낌을 완전히 제거하고 상단 크림 아이보리 수성페인트 + 중간 진갈색 원목 허리몰딩 + 하단 1998 레트로 베이지/세이지 반광 유성페인트 웨인스코팅 루바 + 하단 걸레받이 구현!)
+  // 2008년 감성 한국 고등학교 복도·계단실 벽면 PBR (화장실 타일 느낌을 완전히 제거하고 상단 크림 아이보리 수성페인트 + 중간 진갈색 원목 허리몰딩 + 하단 2008 레트로 베이지/세이지 반광 유성페인트 웨인스코팅 루바 + 하단 걸레받이 구현!)
   const build1998SchoolWallPBR = () => {
     const N = 512;
     const cCol = document.createElement('canvas'); cCol.width = cCol.height = N;
     const g = cCol.getContext('2d');
-    // 상단 (0 ~ 64%): 1998년 학교 특유의 따뜻한 크림 아이보리 수성페인트 회벽
+    // 상단 (0 ~ 64%): 2008년 학교 특유의 따뜻한 크림 아이보리 수성페인트 회벽
     const topGr = g.createLinearGradient(0, 0, 0, N * 0.64);
     topGr.addColorStop(0, '#dcd5c4'); topGr.addColorStop(0.85, '#e2dccb'); topGr.addColorStop(1, '#d2cab6');
     g.fillStyle = topGr; g.fillRect(0, 0, N, N * 0.64);
@@ -97,7 +97,7 @@ export function buildWorld(scene) {
     const railGr = g.createLinearGradient(0, railY, 0, railY + railH);
     railGr.addColorStop(0, '#5c3d24'); railGr.addColorStop(0.45, '#422a17'); railGr.addColorStop(1, '#26170b');
     g.fillStyle = railGr; g.fillRect(0, railY, N, railH);
-    // 하단 허리벽 (68% ~ 95%): 1998년 감성의 따뜻한 올리브 베이지 반광 유성페인트 & 세로 웨인스코팅 루바 홈
+    // 하단 허리벽 (68% ~ 95%): 2008년 감성의 따뜻한 올리브 베이지 반광 유성페인트 & 세로 웨인스코팅 루바 홈
     const wainY = railY + railH, baseH = Math.round(N * 0.055), wainH = N - wainY - baseH;
     const wainGr = g.createLinearGradient(0, wainY, 0, wainY + wainH);
     wainGr.addColorStop(0, '#9ba088'); wainGr.addColorStop(0.5, '#929880'); wainGr.addColorStop(1, '#828870');
@@ -138,7 +138,7 @@ export function buildWorld(scene) {
     return new THREE.MeshStandardMaterial({ map, normalMap: wrap(cNor), roughnessMap: wrap(cRough), normalScale: new THREE.Vector2(0.35, 0.35), roughness: 1, metalness: 0 });
   };
   const mWall = build1998SchoolWallPBR();
-  // 1998년 대한민국 학교 정통 다층 3D 벽면·골조·전선관 전용 PBR 재질 세트
+  // 2008년 대한민국 학교 정통 다층 3D 벽면·골조·전선관 전용 PBR 재질 세트
   const mPlaster98 = (() => {
     const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
     const g = cv.getContext('2d');
@@ -596,7 +596,7 @@ export function buildWorld(scene) {
     for (let x = x1 + 2; x < x2; x += 4) p.push(bx(.04, .16, .3, x, CH - .08, 1.15));
     cur.interior.add(new THREE.Mesh(merge(p), pipeMat));
 
-    // 1998년 학교 복도 노출 강제 전선관(Conduit) 주 간선 회로망 & 분기 정션박스(Junction Box) & 새들 클램프
+    // 2008년 학교 복도 노출 강제 전선관(Conduit) 주 간선 회로망 & 분기 정션박스(Junction Box) & 새들 클램프
     const condGeo = [], jboxGeo = [];
     for (const wz of [-1.435, 1.435]) {
       // 상단 2열 수평 주 간선 전선관 (전등 회로 3.18m / 비상·통신 회로 3.26m)
@@ -627,7 +627,7 @@ export function buildWorld(scene) {
     if (condGeo.length) cur.interior.add(new THREE.Mesh(merge(condGeo), mConduit98));
     if (jboxGeo.length) cur.interior.add(new THREE.Mesh(merge(jboxGeo), mJBox98));
 
-    // 1998년 철근콘크리트(RC) 라멘조 학교 골조: 슬롯 경계마다 복도 기둥(Pilaster) & 천장 가로보(Cross Beam) 시공
+    // 2008년 철근콘크리트(RC) 라멘조 학교 골조: 슬롯 경계마다 복도 기둥(Pilaster) & 천장 가로보(Cross Beam) 시공
     const beamGeo = [], pilUpper = [], pilLower = [], pilTrim = [];
     for (let x = x1 + 8; x <= x2 - 8; x += 8) {
       // 천장 가로보 (폭 0.22m, 높이 0.16m, 복도 횡단 -1.45 ~ 1.45)
@@ -706,7 +706,7 @@ export function buildWorld(scene) {
     ts_astro: { title: '증언 카세트 — 과학천문관 지도교사', spk: '천문부 지도교사 서재훈', fx: 'radio', minSh: 0 },
     ts_history: { title: '증언 카세트 — 역사관 전시 관리인', spk: '역사관 관리인 최만석', fx: 'radio', minSh: 0 },
     ts_union: { title: '증언 카세트 — 2008 서현고 학생회장 인터뷰 (민아 취재)', spk: '서현고 학생회장 한유리 (2008 · 옛 서린고 학생회 승계)', fx: 'radio', minSh: 0 },
-    ts_auditor: { title: '증언 카세트 — 대강당 음향 담당 (1998)', spk: '방송부 음향 담당 이준호', fx: 'radio', minSh: 0 },
+    ts_auditor: { title: '증언 카세트 — 대강당 음향 담당 (2008)', spk: '방송부 음향 담당 이준호', fx: 'radio', minSh: 0 },
     ts_lake: { title: '증언 카세트 — 호심정 산책하던 주민', spk: '인근 주민 송경자', fx: 'radio', minSh: 0 },
     ts_pool2: { title: '증언 카세트 — 수영부 코치 (기계실 기록)', spk: '수영부 코치 강태식', fx: 'radio', minSh: 0 },
     ts_bunker: { title: '증언 카세트 — 방공호 서고 봉인 기록', spk: '교무부장 권오현 (봉인 녹취)', fx: 'radio', minSh: 0 },
@@ -718,9 +718,9 @@ export function buildWorld(scene) {
     gd_radio1: { title: '경비 무전 교신 ① 22:45 — 펌프실 쪽 철문 두드리는 소리', spk: '당직 경비원 박종철', fx: 'radio' },
     gd_radio2: { title: '경비 무전 교신 ② 23:05 — “아침에 열라고유?”', spk: '당직 경비원 박종철', fx: 'radio' },
     gd_radio3: { title: '경비 무전 교신 ③ 23:20 — 정전, 지하의 소리가 멎다', spk: '당직 경비원 박종철', fx: 'radio' },
-    gd_log1: { title: '경비 근무 일지 — 1998.10.12 (교대 기록)', spk: '당직 경비원 박종철', fx: 'none' },
-    gd_log2: { title: '경비 근무 일지 — 1998.10.13 새벽 (찢으라던 장)', spk: '당직 경비원 박종철', fx: 'none' },
-    gd_log3: { title: '경비 근무 일지 — 1999.2 마지막 근무', spk: '당직 경비원 박종철', fx: 'none' },
+    gd_log1: { title: '경비 근무 일지 — 2008.10.12 (교대 기록)', spk: '당직 경비원 박종철', fx: 'none' },
+    gd_log2: { title: '경비 근무 일지 — 2008.10.13 새벽 (찢으라던 장)', spk: '당직 경비원 박종철', fx: 'none' },
+    gd_log3: { title: '경비 근무 일지 — 10.14 휴업 전 마지막 근무', spk: '당직 경비원 박종철', fx: 'none' },
     ts_guard: { title: '증언 카세트 — 전 당직 경비원 박종철 (2008, 민아 녹음)', spk: '전 경비원 박종철', fx: 'radio', minSh: 0 },
     ts_mina: { title: '증언 카세트 — 민아의 취재 녹음 (셋째 날)', spk: '선배 박민아', fx: 'radio', minSh: 0 },
     tape_librarian: { title: '녹음 테이프 — 방송부 후배 박다은의 눈물의 참회록', spk: '방송부 2학년 박다은', fx: 'radio', minSh: 0 },
@@ -843,12 +843,12 @@ export function buildWorld(scene) {
 
   /* ---------- 방 가구 ---------- */
   const boardTexts = [
-    ['다시, 여기서', '1998.10.12 — 잊지 않는다'],
+    ['다시, 여기서', '2008.10.12 — 잊지 않는다'],
     ['10/12 야간 자율학습', '23:40 하교 방송 예정'],
     ['지하 배수실 출입 금지', '— 교무부'],
     ['10/12 결석 3명?', '출석부 수정됨 (교무부)'],
     ['출 석 확 인', '3학년 2반 윤하늘 — 결 석 처 리'],
-    ['진상 규명하라', '1998 졸업생 일동']
+    ['진상 규명하라', '서린고 재학생 일동']
   ];
   const OFFICERS_BY_SEED = [
     { pres: '이 준 호', vpres: '김 민 지', noisy: ['박 철 수  正', '김 영 호  ㅜ', '최 진 우  ㅡ'], duty: '12번 · 27번' },
@@ -859,7 +859,7 @@ export function buildWorld(scene) {
     const W = 1024, H = 320;
     const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
-    // 1) 1998년 정통 진녹색 칠판 바탕 (#173526)
+    // 1) 2008년 정통 진녹색 칠판 바탕 (#173526)
     const bgGr = g.createLinearGradient(0, 0, 0, H);
     bgGr.addColorStop(0, '#163324'); bgGr.addColorStop(0.5, '#1b3c2b'); bgGr.addColorStop(1, '#142d20');
     g.fillStyle = bgGr; g.fillRect(0, 0, W, H);
@@ -898,7 +898,7 @@ export function buildWorld(scene) {
     // 좌측 분필 필기: 날짜 · 주번 · 공지
     g.fillStyle = 'rgba(240, 245, 238, 0.88)';
     g.font = `bold 20px ${T.FONT}`; g.textAlign = 'left';
-    g.fillText('10월 12일 (월)', 22, 42);
+    g.fillText('10월 12일 (일)', 22, 42);
     g.font = `bold 17px ${T.FONT}`;
     g.fillStyle = 'rgba(245, 232, 168, 0.90)';
     g.fillText('[일일 주번]', 22, 82);
@@ -1220,7 +1220,7 @@ export function buildWorld(scene) {
 
     // ① 북쪽 벽면: 교무실 학급별 출석부 보관함(18칸 Pigeonhole Rack) & 생활기록부 보존 서가 3동
     for (let k = 0; k < 3; k++) shelf3D(cx + (k - 1) * 1.45, zN + .26, 0, 1.25, 2.15, .42, 6, .85);
-    // 동쪽 벽면: 대형 『1998학년도 2학기 주간 학사일정 및 교직원 담당 현황판』 칠판 & 달력
+    // 동쪽 벽면: 대형 『2008학년도 2학기 주간 학사일정 및 교직원 담당 현황판』 칠판 & 달력
     add(mWoodDark, .05, 1.28, 3.2, cx + 3.82, 1.15, -5.6);
     plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('2008학년도 2학기 주간 학사일정표  |  10.15 학예제 · 11.13 수능  |  교무부 · 학생부 · 연구부 (NEIS)', '#162c22', '#f2ead4', 20) }), 3.08, 1.16, cx + 3.79, 1.79, -5.6, -Math.PI / 2);
     plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeCalendar(), roughness: .9 }), .52, .65, cx + 3.82, 1.78, -8.1, -Math.PI / 2);
@@ -2578,7 +2578,7 @@ export function buildWorld(scene) {
 
     // 북서측 마스터 테이프 아카이브 캐비닛 & 방송실 벽시계(BRO-008) & 게시판
     trophyCase(-32.8, -9.22, 0, 1.8);
-    plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('1998~2008 방송부 마스터 테이프 보관함 (DVCAM · S-VHS · 릴테이프)', '#162430', '#d8f0ff', 20) }), 1.72, .22, -32.8, 1.98, -8.98);
+    plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('2000~2008 방송부 마스터 테이프 보관함 (DVCAM · S-VHS · 릴테이프)', '#162430', '#d8f0ff', 20) }), 1.72, .22, -32.8, 1.98, -8.98);
     model('h133/BRO-008', -32.8, 2.45, zN + .06, 0);
     noticeBoard(-30.4, 1.65, zN + .08, 0, 1.6);
 
@@ -3122,8 +3122,8 @@ export function buildWorld(scene) {
     { const x = cx + 2.2, z = -2.8; add(mDarkMetal, 1.0, .05, .8, x, 0, z); for (let k = 0; k < 4; k++) add(mRust, .9, .012, .03, x, .052, z - .3 + k * .2);
       meshAt(new THREE.TorusGeometry(.06, .012, 6, 12).rotateX(Math.PI / 2), mChrome, x + .35, .06, z);
       doors.push({ floor: cur.f, x, z, r: 1.1, needPower: true, label: '철제 덮개 들어 올리기 (좁은 통로)', to: { floor: cur.f, x: cx - 2.2, z: 3.1, yaw: Math.PI } }); }
-    // 6 폴리스라인 (3D 씬은 game.js 가 이 방 중앙에 놓는다) · 1998 『서린일보』 호외 + 실제 획득 문서
-    { const mPaper = new THREE.MeshBasicMaterial({ map: T.makeSign('서 린 일 보 (호외) | 1998.10.13 — 서린고 심야 실종 사건, 지하 펌프실 통제', '#e8dfc8', '#181614', 20), side: THREE.DoubleSide });
+    // 6 폴리스라인 (3D 씬은 game.js 가 이 방 중앙에 놓는다) · 2008 『서린일보』 호외 + 실제 획득 문서
+    { const mPaper = new THREE.MeshBasicMaterial({ map: T.makeSign('서 린 일 보 (호외) | 2008.10.13 — 서린고 심야 실종 사건, 지하 펌프실 통제', '#e8dfc8', '#181614', 20), side: THREE.DoubleSide });
       plane(cur.interior, mPaper, .82, .54, cx - .15, .022, -3.85, -Math.PI / 2); addNote('n_seomun_ilbo', cx + .35, .03, -3.75); }
     add(b1m('fireBox', 0xb81e1e, .5, .2), .7, 1.2, .25, E - .5, .3, -1.9);
     wetSpot(cx - .4, -5.0, .9); papers(cx, -8, -2.4, 4);
@@ -3666,7 +3666,7 @@ export function buildWorld(scene) {
     ceilingDamage(-34, 34, -1.2, 1.2, 9); SLOTS.forEach(cx => { if (rnd() < .5) ceilingDamage(cx - 3, cx + 3, -8.5, -2.5, 1); });
     exitSign(0, 2.95, -1.43); exitSign(-35, 2.9, 0, Math.PI / 2); exitSign(35, 2.9, 0, -Math.PI / 2);
     extinguisher(-1.6, -1.25); extinguisher(33.5, 1.2);
-    graffiti(pick(['1998.10.12 잊지 않는다', '학교는 거짓말쟁이', '진실을 밝혀라', '윤하늘 어디 있어?']), SLOTS[2] + 2.5, 1.6, -1.44, 0, 2.6);
+    graffiti(pick(['2008.10.12 잊지 않는다', '학교는 거짓말쟁이', '진실을 밝혀라', '윤하늘 어디 있어?']), SLOTS[2] + 2.5, 1.6, -1.44, 0, 2.6);
     [-26, 6, 22].forEach(x => bin(x, 1.15));
     if (!o.basement || f === 4) { alarmBell(-12.5, -1.43, 0); cctv(-35.6, CH, -1.2, 0, {target:[0,1.5,0],label:AREA_NAMES[f]+' · 복도 서쪽'}); cctv(35.6, CH, -1.2, 0, {target:[0,1.5,0],label:AREA_NAMES[f]+' · 복도 동쪽'}); }
     if (f === 0) { addPhoto('p1', SLOTS[6] + 2.6, .76, -8.7, .2); blood('drag', -3, .015, -.4, 1.8, 1.5, true); }
@@ -4287,7 +4287,7 @@ export function buildWorld(scene) {
   // 벽 형광등 스위치: 같은 room 키를 가진 형광등을 켜고 끈다 (방에 들어서면 문 옆 벽에 있다)
   function lightSwitch(x, z, ry, room, name = '') {
     const g = dyn(new THREE.Group()); g.position.set(x, 1.3, z); g.rotation.y = ry; cur.interior.add(g);
-    // 1998년식 아이보리 2구 스위치 플레이트 & 스틸 백박스
+    // 낡은 아이보리 2구 스위치 플레이트 & 스틸 백박스
     g.add(new THREE.Mesh(new THREE.BoxGeometry(.096, .146, .016), mJBox98));
     const pl = new THREE.Mesh(new THREE.BoxGeometry(.088, .138, .008), mSwitchPlate); pl.position.z = .010; g.add(pl);
     const key = new THREE.Mesh(new THREE.BoxGeometry(.032, .042, .018), mSwitchKey); key.position.set(0, .018, .015); g.add(key);
@@ -4435,7 +4435,7 @@ export function buildWorld(scene) {
     tbl(mWoodDark, 1.6, .75, .8, 22.2, 0, 14.2, { col: true }); deskChair(22.2, 13.3, 0); crt(21.8, .76, 14.1);
     tbl(mWoodDark, 1.6, .75, .8, 25.4, 0, 14.2, { col: true }); deskChair(25.4, 13.3, 0);
     trophyCase(20.6, 16.5, Math.PI / 2, 1.8);
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('[빛바랜 액자] 1998 제32회 체육대회 결승 대진표  |  계주 마지막 주자: 3-2 윤하늘', '#f0eee6', '#1e2830', 20), roughness: .4 }), 2.8, 1.2, 24.0, 1.75, gz0 + t + .03, 0);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('[빛바랜 액자] 2008 제42회 체육대회 결승 대진표  |  계주 마지막 주자: 3-2 윤하늘', '#f0eee6', '#1e2830', 20), roughness: .4 }), 2.8, 1.2, 24.0, 1.75, gz0 + t + .03, 0);
     for (let k = 0; k < 4; k++) add(mLockerT, .62, 1.85, .52, 21.2 + k * .66, 0, 19.45, { col: true, ry: Math.PI });
     // 체육용구 보관실 가구: 대형 용구 선반 2열 · 뜀틀(Vaulting Box) · 농구공 바구니 카트 · 줄다리기 밧줄 · 평균대
     shelf3D(20.6, 22.8, Math.PI / 2, 2.8, 2.1, .55, 4, 0);
@@ -4904,7 +4904,7 @@ export function buildWorld(scene) {
       });
       col(gx - .08, gx + .08, CZ - 3.74, CZ - 3.58, true); col(gx - .08, gx + .08, CZ + 3.58, CZ + 3.74, true); col(Math.min(gx, gx + sd * 1.6), Math.max(gx, gx + sd * 1.6), CZ - 3.7, CZ + 3.7);
     });
-    // 1998년 학교 운동장 계단식 콘크리트 스탠드 (트랙 북쪽 · 운동장을 바라본다) — 단 높이 0.35m (점프로 오를 수 있다) · 중앙 통로는 비운다
+    // 2008년 학교 운동장 계단식 콘크리트 스탠드 (트랙 북쪽 · 운동장을 바라본다) — 단 높이 0.35m (점프로 오를 수 있다) · 중앙 통로는 비운다
     { const cM = S(null, { color: 0x9a968c, roughness: .95 }), edgeM = S(null, { color: 0x7a766c, roughness: .9 }), x1 = 3, x2 = 15;
       for (let k = 0; k < 4; k++) { const za = 26.2 - (k + 1) * .75, zb = 26.2 - k * .75, h = (k + 1) * .35; const m = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, h, zb - za), cM); m.position.set((x1 + x2) / 2, h / 2, (za + zb) / 2); m.receiveShadow = true; OUT.add(m);
         const e = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, .04, .06), edgeM); e.position.set((x1 + x2) / 2, h + .02, zb - .03); OUT.add(e); col(x1, x2, za, zb, false, h); }
@@ -4955,7 +4955,7 @@ export function buildWorld(scene) {
     // 스탠드 계단 앞면 낙서 (매직 · 분필 — 졸업생들이 남긴 것) · 동쪽 끝 쓰레기통 2 (일반 / 재활용)
     { const tag = (txt, col2, w, x, y, z, rz) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const g2 = cv.getContext('2d'); g2.fillStyle = col2; g2.font = 'italic bold 54px "Nanum Pen Script", "Noto Sans KR", sans-serif'; g2.textBaseline = 'middle'; g2.fillText(txt, 12, 50);
         const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshStandardMaterial({ map: t2, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.z = rz; OUT.add(m); };
-      tag('98 졸업 3-7 영원히!', 'rgba(30,40,90,.8)', 1.1, 8.2, .55, z0 + 1.6 + .003, .03); tag('민수 ♥ 지영', 'rgba(150,30,40,.75)', .85, 14.6, .33, z0 + 2.4 + .003, -.05); tag('서린FC 우승', 'rgba(235,235,225,.6)', 1.0, 19.4, .12, z0 + 3.2 + .003, .02); }
+      tag('08 졸업 3-7 영원히!', 'rgba(30,40,90,.8)', 1.1, 8.2, .55, z0 + 1.6 + .003, .03); tag('민수 ♥ 지영', 'rgba(150,30,40,.75)', .85, 14.6, .33, z0 + 2.4 + .003, -.05); tag('서린FC 우승', 'rgba(235,235,225,.6)', 1.0, 19.4, .12, z0 + 3.2 + .003, .02); }
     [['일반', 0x2d5568, 14.1], ['재활용', 0x2e7a4a, 14.75]].forEach(([n, c, z]) => { meshAt(merge([new THREE.CylinderGeometry(.24, .2, .7, 14, 1, true).translate(0, .35, 0), new THREE.TorusGeometry(.24, .02, 6, 16).rotateX(Math.PI / 2).translate(0, .7, 0), new THREE.CircleGeometry(.2, 14).rotateX(-Math.PI / 2).translate(0, .02, 0)]), S(null, { color: c, roughness: .55, side: THREE.DoubleSide }), x2 + .5, 0, z, 0, OUT);
       plane(OUT, new THREE.MeshStandardMaterial({ map: T.makeSign(n, '#f0f0e8', '#1a1a1a', 30), roughness: .8 }), .26, .1, x2 + .5, .5, z + .245); col(x2 + .26, x2 + .74, z - .24, z + .24); });
   }
@@ -5225,11 +5225,11 @@ export function buildWorld(scene) {
     // 7) 동편 확장 캠퍼스 남북 종단 대로 & 동편 시설 연결 인도
     tileRoad(27.6, 69.4, 35.2, 38.0, false, true);       // 체육관(z<=34.5)과 야외농구장(z>=38.5) 사이를 통과해 동편 대로까지 잇는 동남 메인 인도
     tileRoad(43.4, 46.0, 38.0, 57.5, true, false);       // 야외농구장 동편 ~ 제1주차장 연결 남북 인도
-    tileRoad(69.4, 72.2, -51.5, 44.0, true, false);      // 동편 남북 종단 대로 (생태온실 ↔ 1998 학우매점 ↔ 중앙학술정보관 대도서관 직결!)
+    tileRoad(69.4, 72.2, -51.5, 44.0, true, false);      // 동편 남북 종단 대로 (생태온실 ↔ 2008 학우매점 ↔ 중앙학술정보관 대도서관 직결!)
     tileRoad(65.2, 69.4, -51.5, -48.5, false, true);     // 생물부 생태온실 진입 지선
     tileRoad(39.6, 69.4, 3.6, 6.4, false, true);         // 본관 동관 아케이드(x=39.6) ↔ 동편 남북 대로(x=69.4) & 동편 학술광장 직결 중앙 동서 보행로!
     // (과학천문관은 서편 x≈-88 로 옮겨 지어 동편 x 72~74 · z -35 진입 지선은 걷어 냄 — 막다른 길이 되었었다)
-    tileRoad(60.0, 69.4, 21.4, 24.2, false, true);       // 1998 구관 학우매점 전면 진입 지선
+    tileRoad(60.0, 69.4, 21.4, 24.2, false, true);       // 2008 구관 학우매점 전면 진입 지선
     tileRoad(72.2, 73.2, 37.5, 40.5, false, true);       // 중앙학술정보관(대도서관) 정문 진입 지선
     { const mCurb = sharedOutMat('curb'); const cm = new THREE.Mesh(merge(curbG), mCurb); OUT.add(cm); OUT.userData.pathCurb = cm; OUT.userData.curbMat = mCurb; }   // 연석: 발소리는 인도(paver)로 본다 — 실사 콘크리트(concrete_floor_worn_001 CC0, 2m 한 칸)
   }
@@ -5375,7 +5375,7 @@ export function buildWorld(scene) {
     Object.assign(guardRoom, { holder, furnitureColliders, fallback: G, fallbackDoorPivot: doorPivot, doorCollider, ceilingCover: false, templates: { wall: mFacade, floor: mFloorTile, wood: mWood, metal: mMetal, fabric: guardFabric }, layout: GUARD_LAYOUT });
     props.push({ kind: 'robj', k: 'guarddoor', t: 'guard', floor: 0, x: GUARD_LAYOUT.doorX + .425, z: GUARD_LAYOUT.doorZ, y: 1.05, r: 1.5, label: '경비실 문 닫기' });
     props.push({ kind: 'robj', k: 'guardlog', t: 'guard', floor: 0, ...GUARD_LAYOUT.log, x: 5.6, z: 67.14, r: 2.1, label: '경비실 심야 순찰 일지 & 경비원 육성 녹음 확인하기' });
-    props.push({ kind: 'robj', k: 'guard_recorder', t: 'guard', floor: 0, x: 6.45, z: 67.08, y: 0.84, r: 2.1, label: '경비실 보이스레코더 — 1998년 그날 밤 경비원 녹취록 재생' });
+    props.push({ kind: 'robj', k: 'guard_recorder', t: 'guard', floor: 0, x: 6.45, z: 67.08, y: 0.84, r: 2.1, label: '경비실 보이스레코더 — 일주일 전 그날 밤 경비원 녹취록 재생' });
     props.push({ kind: 'robj', k: 'guardcctv', t: 'guard', floor: 0, ...GUARD_LAYOUT.cctv, label: 'CCTV 전원 끄기' });
     guardAnnex = buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, model: (n, x, y, z, ry, o = {}) => model(n, x, y, z, ry, { ...o, out: true }), makeSign: T.makeSign, mats: { facade: mFacade, wall: mWall, white: mWhite, floor: mFloorTile, wood: mWood, metal: mMetal, glass: mWinIn } });
     col(GANX.x1 - .95, GANX.x1, GANX.doorZ1 - .02, GANX.doorZ1 + .04, true);

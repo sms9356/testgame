@@ -1,17 +1,17 @@
 // 서린고 : 잊혀진 시간 : 1인칭 학교 공포 게임 (Three.js)
 import * as THREE from './vendor/three.module.js';
-import './gltfSetup.js?v=510';
+import './gltfSetup.js?v=511';
 import { MeshBVH } from './vendor/addons/bvh/three-mesh-bvh.module.js';
-import { createRenderer, ENGINE } from './engine.js?v=510';
-import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=510';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=510';
-import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=510';
-import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=510';
-import { createFXWebGPU } from './fxWebGPU.js?v=510';
-import * as PT from './rebuild/periodTex.js?v=510';
-import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=510';
-import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=510';
-import { applyPropDetail } from './propTextureDetail.js?v=510';
+import { createRenderer, ENGINE } from './engine.js?v=511';
+import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=511';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=511';
+import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=511';
+import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=511';
+import { createFXWebGPU } from './fxWebGPU.js?v=511';
+import * as PT from './rebuild/periodTex.js?v=511';
+import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=511';
+import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=511';
+import { applyPropDetail } from './propTextureDetail.js?v=511';
 // 광선 검사 가속 (three-mesh-bvh, MIT): 건물 통짜 메시에 광선을 쏘는 배치 보정 · 상호작용 검사가 삼각형을 전부 훑느라
 //   로딩 중 수십 초 멈추던 것('응답 없는 페이지') → 큰 정적 메시는 처음 검사할 때 BVH 를 한 번 만들어 쓴다
 { const base = THREE.Mesh.prototype.raycast, R = new THREE.Ray(), M4 = new THREE.Matrix4(), S = new THREE.Sphere();
@@ -24,73 +24,73 @@ import { applyPropDetail } from './propTextureDetail.js?v=510';
     const side = this.material && this.material.side != null ? this.material.side : THREE.FrontSide, list = raycaster.firstHitOnly ? [g.boundsTree.raycastFirst(R, side)].filter(Boolean) : g.boundsTree.raycast(R, side);
     for (const h of list) { h.point.applyMatrix4(this.matrixWorld); h.distance = h.point.distanceTo(raycaster.ray.origin); h.object = this; if (h.distance >= raycaster.near && h.distance <= raycaster.far) hits.push(h); }
   }; }
-import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=510';
-import { buildMissionGroups, recordCompleted, normalizeCompletedLog, CULPRITS, evidenceLedger } from './mysteryMissions.js?v=510';
-import { installBoard } from './boardUI.js?v=510';
-import { boardEpilogue } from './deductionBoard.js?v=510';
-import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=510';
-import { settleStoryGhost } from './storyGhost.js?v=510';
+import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=511';
+import { buildMissionGroups, recordCompleted, normalizeCompletedLog, CULPRITS, evidenceLedger } from './mysteryMissions.js?v=511';
+import { installBoard } from './boardUI.js?v=511';
+import { boardEpilogue } from './deductionBoard.js?v=511';
+import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=511';
+import { settleStoryGhost } from './storyGhost.js?v=511';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { out08Instances, out08Mat, texBoxes, placeMatrix, acrylicBoard } from './outdoorModels.js?v=510';
-import { outTex } from './outdoorTex.js?v=510';
-import { installElectrical } from './electrical.js?v=510';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
-import { createNPCVisuals } from './npcVisuals.js?v=510';
-import { installNPCAI } from './npcAI.js?v=510'; import { installCompanion, createTrail, trailPush, createTrailFollower, trailFollowStep, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer } from './companion.js?v=510';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
-import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=510';
-import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=510';
-import { GUARD_LAYOUT } from './guardRoomLayout.js?v=510';
-import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=510';
-import { installGuardRoom } from './guardRoom.js?v=510';
-import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=510';
-import { prepareModelGeometry } from './modelGeometry.js?v=510';
-import { createPerfOverlay } from './perfOverlay.js?v=510';
-import { h133File, loadShared } from './h133Alias.js?v=510';
-import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=510';
-import { turfMaterial } from './campusVisuals.js?v=510';
-import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=510';
-import { installRebuild } from './rebuildGame.js?v=510';
-import { installMoonShafts } from './moonShafts.js?v=510';
-import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=510'; import { updateWindowFakes } from './windowInteriors.js?v=510';
-import { drawMap } from './map.js?v=510';
-import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=510';
-import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=510';
-import { relayoutCampus } from './campusRelayout.js?v=510';
-import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, setPBRSwapHook, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=510';
-import { warmUp } from './bake.js?v=510';
-import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=510';
-import { createTextureBudget } from './textureBudget.js?v=510';
-import { createTexWarm } from './texWarm.js?v=510';
-import { createFX } from './fx.js?v=510';
-import { GhostCameraSystem } from './ghostCamera.js?v=510';   // 야간 카메라 엔진 (사용자 제공)
-import { CraftingSystem } from './craftingSystem.js?v=510';   // 조합 · 생존 도구 (사용자 제공)
-import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=510';   // 배전반 · 차임벨 (사용자 제공)
-import { RestroomSystem } from './restroomSystem.js?v=510';   // 화장실 세면대 · 변기 (사용자 제공)
-import './fiveZonesPatch.js?v=510';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
-import './indoorPassagePatch.js?v=510';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
-import './corridorLockerPatch.js?v=510';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
-import './basementRoomsPatch.js?v=510';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
-import './classroomRemodelPatch.js?v=510';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
-import './school37RoomsPatch.js?v=510';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
-import './new37UniquePatch.js?v=510';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
-import './megaExpansionPatch.js?v=510';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
-import './poolMachineryPatch.js?v=510';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
-import { initAudio, setVoiceSpot, sfx,at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=510'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=510'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=510'; import { dropTransmission } from './rebuild/modelRetex.js?v=510'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=510'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=510'; import { installStreetscape } from './streetV2.js?v=510'; import { installCampusGrounds } from './campusGrounds2008.js?v=510'; import { installHudV2, tickHudV2 } from './hudV2.js?v=510'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=510';
-import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=510'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
-import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=510';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
-import { installRoomUI } from './roomUI.js?v=510';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
-import { furnishRooms } from './furnishV2.js?v=510';
-import { installMinaChat } from './minaChat.js?v=510';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
-import { installInteractionsPlus } from './interactionsPlus.js?v=510';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
-import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=510';
-import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, creditCaptions } from './story.js?v=510';
-import { createSmart, tagName as smartTagName } from './smartObjects.js?v=510';
-import { NOTE_ART, DOSSIER_ART, NEWS_NOTES } from './noteArt.js?v=510';   // 쪽지 · 문서 그림 · 신문 스크랩 (일러스트팀)
-import { hintDirector } from './minaDirector.js?v=510';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
-import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=510';
-import { detectIntegrated, createDynRes } from './igpu.js?v=510';
-import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=510';   // 언어 패치 (한국어 · English · 日本語 · 中文)
-import { lineId as mindLineId } from './npcMind.js?v=510';
+import { out08Instances, out08Mat, texBoxes, placeMatrix, acrylicBoard } from './outdoorModels.js?v=511';
+import { outTex } from './outdoorTex.js?v=511';
+import { installElectrical } from './electrical.js?v=511';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
+import { createNPCVisuals } from './npcVisuals.js?v=511';
+import { installNPCAI } from './npcAI.js?v=511'; import { installCompanion, createTrail, trailPush, createTrailFollower, trailFollowStep, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer } from './companion.js?v=511';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
+import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=511';
+import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=511';
+import { GUARD_LAYOUT } from './guardRoomLayout.js?v=511';
+import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=511';
+import { installGuardRoom } from './guardRoom.js?v=511';
+import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=511';
+import { prepareModelGeometry } from './modelGeometry.js?v=511';
+import { createPerfOverlay } from './perfOverlay.js?v=511';
+import { h133File, loadShared } from './h133Alias.js?v=511';
+import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=511';
+import { turfMaterial } from './campusVisuals.js?v=511';
+import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=511';
+import { installRebuild } from './rebuildGame.js?v=511';
+import { installMoonShafts } from './moonShafts.js?v=511';
+import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=511'; import { updateWindowFakes } from './windowInteriors.js?v=511';
+import { drawMap } from './map.js?v=511';
+import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=511';
+import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=511';
+import { relayoutCampus } from './campusRelayout.js?v=511';
+import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, setPBRSwapHook, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=511';
+import { warmUp } from './bake.js?v=511';
+import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=511';
+import { createTextureBudget } from './textureBudget.js?v=511';
+import { createTexWarm } from './texWarm.js?v=511';
+import { createFX } from './fx.js?v=511';
+import { GhostCameraSystem } from './ghostCamera.js?v=511';   // 야간 카메라 엔진 (사용자 제공)
+import { CraftingSystem } from './craftingSystem.js?v=511';   // 조합 · 생존 도구 (사용자 제공)
+import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=511';   // 배전반 · 차임벨 (사용자 제공)
+import { RestroomSystem } from './restroomSystem.js?v=511';   // 화장실 세면대 · 변기 (사용자 제공)
+import './fiveZonesPatch.js?v=511';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
+import './indoorPassagePatch.js?v=511';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
+import './corridorLockerPatch.js?v=511';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
+import './basementRoomsPatch.js?v=511';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
+import './classroomRemodelPatch.js?v=511';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
+import './school37RoomsPatch.js?v=511';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
+import './new37UniquePatch.js?v=511';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
+import './megaExpansionPatch.js?v=511';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
+import './poolMachineryPatch.js?v=511';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
+import { initAudio, setVoiceSpot, sfx,at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=511'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=511'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource } from './perfStabilizer.js?v=511'; import { dropTransmission } from './rebuild/modelRetex.js?v=511'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=511'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=511'; import { installStreetscape } from './streetV2.js?v=511'; import { installCampusGrounds } from './campusGrounds2008.js?v=511'; import { installHudV2, tickHudV2 } from './hudV2.js?v=511'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=511';
+import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=511'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
+import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=511';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
+import { installRoomUI } from './roomUI.js?v=511';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
+import { furnishRooms } from './furnishV2.js?v=511';
+import { installMinaChat } from './minaChat.js?v=511';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
+import { installInteractionsPlus } from './interactionsPlus.js?v=511';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
+import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=511';
+import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, creditCaptions } from './story.js?v=511';
+import { createSmart, tagName as smartTagName } from './smartObjects.js?v=511';
+import { NOTE_ART, DOSSIER_ART, NEWS_NOTES } from './noteArt.js?v=511';   // 쪽지 · 문서 그림 · 신문 스크랩 (일러스트팀)
+import { hintDirector } from './minaDirector.js?v=511';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
+import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=511';
+import { detectIntegrated, createDynRes } from './igpu.js?v=511';
+import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=511';   // 언어 패치 (한국어 · English · 日本語 · 中文)
+import { lineId as mindLineId } from './npcMind.js?v=511';
 // 로드 시간 분해: window.__boot = [[구역, ms]] (모듈 평가가 끝난 첫 줄부터 · 측정 도구가 읽는다, 비용 없음)
 function bootMark(k) { (window.__boot ||= []).push([k, Math.round(performance.now())]); const p = BOOT_P[k]; if (p != null) window.__bootProgress = p; }
 // 실제 진행률 (loadingV2.js 막대): 단계별 측정 시간 비율 (v486 측정: import 1.5 · PBR 1.2 · buildWorld 2.5 · 설치 3.7 · installRebuild 3.7 · 이후 2.7초)
@@ -123,12 +123,12 @@ function syncGuardDevices() {
 function toggleGuardCCTV(persist = true) { FL.guardCctvOn = !(FL.guardCctvOn ?? true); sfx.click(); syncGuardDevices(); if (persist) save(true); return FL.guardCctvOn; }
 function toggleGuardLight() { FL.guardLightOn = !(FL.guardLightOn ?? false); sfx.click(); syncGuardDevices(); say(FL.guardLightOn ? '경비실 전등을 켰다' : '경비실 전등을 껐다', 1800); save(true); return FL.guardLightOn; }
 
-import { run as runMini, MG } from './minigames.js?v=510';
-import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=510';
+import { run as runMini, MG } from './minigames.js?v=511';
+import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=511';
 const NOTE_CAST = {
   n_seomun_ilbo: { spk: 'reporter', audioId: 'call_119', stage: '(📰 서린일보 사회부 한진우 기자의 긴급 특보 리포팅)' },
   n_guard_diary: { spk: 'guard', audioId: 'mtape_2', stage: '(🔦 당직 경비원 박종철 아저씨의 순찰 기록 증언)' },
-  n24:           { spk: 'guard', audioId: 'mtape_2', stage: '(🔦 당직 경비원 박종철 아저씨의 1998.10.12 야간 순찰 일지)' },
+  n24:           { spk: 'guard', audioId: 'mtape_2', stage: '(🔦 당직 경비원 박종철 아저씨의 2008.10.12 야간 순찰 일지)' },
   n_principal_tape: { spk: 'principal', audioId: 'mtape_5', stage: '(📼 제9대 교장 한석규의 비상대책회의 극비 녹취)' },
   n21:           { spk: 'principal', audioId: 'mtape_5', stage: '(📋 제9대 교장 명의의 30주년 기념 방송 가정통신문)' },
   h1:            { spk: 'principal', audioId: 'mtape_5', stage: '(✒ 제9대 교장이 새벽에 남긴 비밀 수첩 독백)' },
@@ -141,14 +141,14 @@ const NOTE_CAST = {
   q3b:           { spk: 'nurse', audioId: 'tape1', stage: '(수영장 배수구 물길 앞에 남겨진 보건교사의 흔적)' },
   n27:           { spk: 'homeroom', audioId: 'teacher2', stage: '(✒ 3학년 2반 담임 정은수 선생님의 결석 거부 수첩)' },
   q1a:           { spk: 'homeroom', audioId: 'teacher2', stage: '(윤하늘의 3년 개근 스티커판 기록)' },
-  q1b:           { spk: 'homeroom', audioId: 'teacher2', stage: '(10년 만에 출석으로 바로잡힌 3학년 2반 출석부)' },
+  q1b:           { spk: 'homeroom', audioId: 'teacher2', stage: '(일주일 만에 출석으로 바로잡힌 3학년 2반 출석부)' },
   q5a:           { spk: 'homeroom', audioId: 'teacher2', stage: '(✉ 3-2 담임 정은수 선생님이 하늘이 어머니께 쓴 편지)' },
   q5b:           { spk: 'homeroom', audioId: 'teacher2', stage: '(교사 휴게실 우편함에 보관된 반송 봉투)' },
-  q5c:           { spk: 'homeroom', audioId: 'teacher2', stage: '(10년 늦게 정문 우편함에 부쳐진 담임선생님의 편지)' },
+  q5c:           { spk: 'homeroom', audioId: 'teacher2', stage: '(일주일 늦게 정문 우편함에 부쳐진 담임선생님의 편지)' },
   n5:            { spk: 'scienceTeacher', audioId: 'note_n5', stage: '(🧪 과학부장 최동혁 선생님의 실험 노트)' },
   n17:           { spk: 'scienceTeacher', audioId: 'mtape_3', stage: '(🧪 과학부장 최동혁 선생님이 남긴 약품장 다이얼 메모)' },
   q7a:           { spk: 'scienceTeacher', audioId: 'mtape_3', stage: '(🔦 3회 연속 묵살된 과학부장의 비상등 배터리 점검 메모)' },
-  q7b:           { spk: 'scienceTeacher', audioId: 'mtape_3', stage: '(10년 만에 불이 켜진 지하 펌프실 비상등)' },
+  q7b:           { spk: 'scienceTeacher', audioId: 'mtape_3', stage: '(일주일 만에 불이 켜진 지하 펌프실 비상등)' },
   n9:            { spk: 'peTeacher', audioId: 'tape3', stage: '(🏀 체육부장 강태식 선생님의 10월 12일 야간 당직 일지)' },
   n10:           { spk: 'peTeacher', audioId: 'tape3', stage: '(🏊 체육부장이 기록한 실내수영장 및 펌프실 연결 안전 일지)' },
   n20:           { spk: 'peTeacher', audioId: 'tape3', stage: '(🏊 수영장 배수구 아래 비밀 증거 조각에 관한 관리 메모)' },
@@ -158,10 +158,10 @@ const NOTE_CAST = {
   n26:           { spk: 'librarian', audioId: 'mtape_1', stage: '(오늘 날짜 반납 도장이 찍힌 도서 대출 카드)' },
   q8a:           { spk: 'haneul', audioId: 'tape4', stage: '(하늘이가 도서실에서 빌린 『집으로 가는 길』 여백 메모)' },
   q8b:           { spk: 'librarian', audioId: 'mtape_1', stage: '(도서실 반납함에 돌아온 『집으로 가는 길』)' },
-  n3:            { spk: 'headTeacher', audioId: 'tape3', stage: '(📁 교무부장 권오현이 작성한 1998.10.13 대외비 교무회의록)' },
+  n3:            { spk: 'headTeacher', audioId: 'tape3', stage: '(📁 교무부장 권오현이 작성한 2008.10.13 대외비 교무회의록)' },
   n11:           { spk: 'headTeacher', audioId: 'tape3', stage: '(지하 B1 비상 통로 및 마스터 기록부 봉인 점검표)' },
-  n22:           { spk: 'headTeacher', audioId: 'tape5', stage: '(📁 5인 책임자(교무·보건·사서·과학·체육)의 1998 은폐 봉인 서약서)' },
-  n_bunker_audit:{ spk: 'headTeacher', audioId: 'tape3', stage: '(방공호 보존서고에 은닉된 1998 재단 비공개 감사 보고서)' },
+  n22:           { spk: 'headTeacher', audioId: 'tape5', stage: '(📁 5인 책임자(교무·보건·사서·과학·체육)의 2008 은폐 봉인 서약서)' },
+  n_bunker_audit:{ spk: 'headTeacher', audioId: 'tape3', stage: '(방공호 보존서고에 은닉된 2008 재단 비공개 감사 보고서)' },
   q4b:           { spk: 'headTeacher', audioId: 'tape5', stage: '(교무부장이 외부 유출 금지로 봉인한 방송부원 진술서 4장)' },
   q4c:           { spk: 'headTeacher', audioId: 'tape5', stage: '(지하 펌프실의 두 문에 관한 진실 도면)' },
   n1:            { spk: 'haneul', audioId: 'tape4', stage: '(🕯 기념 방송 리허설을 앞둔 윤하늘과 친구의 일기)' },
@@ -484,7 +484,7 @@ let blackout = 0, shake = 0, nextEvent = 40, lampTimer = 0, litD = 99, introDone
 const keys = {};
 
 /* ---------- 유령 ---------- */
-// 의문의 학생(유령): 1998년 동복 — 남색 재킷 · 흰 셔츠 · 붉은 리본 · 주름치마 · 검은 스타킹, 얼굴을 덮은 긴 머리.
+// 의문의 학생(유령): 2008년 동복 — 남색 재킷 · 흰 셔츠 · 붉은 리본 · 주름치마 · 검은 스타킹, 얼굴을 덮은 긴 머리.
 // 만화처럼 보이지 않도록 입체 모형 대신 흐릿한 실루엣 한 장(재질 1개)을 세로축 빌보드로 세운다:
 // 가장자리 감쇠(프레넬 느낌) · 아지랑이 왜곡 · 노이즈 소멸 · 입김. 조명 · 그림자 추가 없음.
 function makeGhostSilhouette() {
@@ -662,7 +662,7 @@ function objective() { const o = objective0(); return o && o.loc && typeof liveL
 function objective0() {
   if (FL.gatePower) return { ch: 6, main: FL.mina ? '모든 걸 밝혀냈다 — 민아 선배와 정문 밖으로 나가 세상에 알리자' : '잠금이 풀린 정문으로 나가, 오늘 밤 모은 기록을 세상에 알리자', loc: LOC.gate, subs: [['서린고 은폐 사건의 진상 밝히기', true], ['정문 밖으로 나가 진실 알리기', false]] };
   const n3 = docs.some(d => d.id === 'n3');
-  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '1998년 그날 밤을 조사하러 들어간 민아 선배 — 선배의 캠코더부터 찾자' : '밤의 학교 안으로 들어가 10년 전 은폐된 사건의 첫 단서를 찾아라', loc: inCampusNow ? LOC.cam : LOC.entrance,
+  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '일주일 전 그날 밤을 조사하러 들어간 민아 선배 — 선배의 캠코더부터 찾자' : '밤의 학교 안으로 들어가 일주일 전 은폐된 사건의 첫 단서를 찾아라', loc: inCampusNow ? LOC.cam : LOC.entrance,
     subs: [['본관에 들어가 단서 찾기', introDone], ['1-1 교실에서 민아의 캠코더 영상 확인하기', FL.cam]] }; }
   if (!got[0]) { const n3it = !n3 && typeof world !== 'undefined' && world.items.find(i => i.kind === 'note' && i.id === 'n3' && !i.taken);   // 번호를 모르면 먼저 회의록으로 안내 (금고 앞에서 막히지 않게)
     return { ch: 2, main: '교무회의록과 경비실·교장실 기록을 단서로, 참사 당일(1012)로 교무실 금고를 열자', loc: n3it ? { f: n3it.floor, x: n3it.pos.x, z: n3it.pos.z, ...(n3it.rbY != null ? { rbY: n3it.rbY } : {}), where: '본관 1층 교무실 — 교무회의록 (금고 번호의 단서)' } : LOC.office,
@@ -695,7 +695,7 @@ function objective0() {
     const i=optSteps().indexOf(false), steps=['지하 펌프실에서 윤하늘의 명찰로 진실 확인','지하 전기실 예비 퓨즈와 차단기로 본관 전력 복구','방송실 장비실에서 민아 선배 구출','민아 선배는 조정실, 나는 녹음실 — 그날의 하교 방송과 진실 내보내기'];
     const fuse=world.items.find(it=>it.kind==='fuse');
     const loc=i===1&&!FL.fuse&&fuse?{f:fuse.floor,x:fuse.pos.x,z:fuse.pos.z,where:'예비 퓨즈 — 지하 창고'}:optLoc();
-    return {ch:6,main:'민아 선배를 구하고, 4층 방송실에서 1998년 10월 12일의 진실을 방송으로 내보내자',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),[compText('정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다', compOn()),true]]};
+    return {ch:6,main:'민아 선배를 구하고, 4층 방송실에서 2008년 10월 12일의 진실을 방송으로 내보내자',loc,subs:[...steps.map((t,k)=>[t,optSteps()[k]]),[compText('정문 잠금 해제 — 방송 없이 혼자 떠날 수도 있다', compOn()),true]]};
   }
   return {ch:6,main:'모든 걸 밝혀냈다 — 민아 선배와 정문 밖으로 나가 세상에 알리자',loc:LOC.gate,subs:[['진상 규명 기록부 완성 · 민아 선배 구출',true],['정문을 열고 나가 진실 알리기',false]]};
 }
@@ -986,7 +986,7 @@ const USE = {
   phone_jihun: () => { closeUI(); openPhone('msg'); }, phone_seoyeon: () => { closeUI(); openPhone('msg'); },
   memo_jihun: () => { closeUI(); openPhone('memo'); }, memo_seoyeon: () => { closeUI(); openPhone('memo'); },
   keypiece: () => { startCombine('keypiece'); return '비밀 증거 조각과 교장 직인 코어를 맞춰 보자 — 결합할 대상을 선택'; },
-  gatekey: () => { closeUI(); window.__showSchoolTruthDossier(); return '1998 서린고 진상 규명 마스터 기록부를 열람합니다.'; },
+  gatekey: () => { closeUI(); window.__showSchoolTruthDossier(); return '2008 서린고 진상 규명 마스터 기록부를 열람합니다.'; },
   candy: () => { inv.candy--; P.stamina = 100; P.tired = false; P.fear = Math.max(0, P.fear - .3); sfx.crunch ? sfx.crunch() : sfx.pickup(); consumeFX('candy'); refreshHud(); return '사탕을 깨물었다. 단맛에 숨이 돌아온다.'; },
   thermos: () => { inv.thermos--; P.hp = Math.min(100, P.hp + 20); sfx.sip && sfx.sip(); consumeFX('thermos'); calmDown(30, '따뜻한 차가 목을 타고 내려간다'); refreshHud(); return '유자차를 마셨다. 체력 +20'; },
   nametag: () => (power ? '4층 방송실에서 폭로 방송을 할 때 이 이름을 제대로 불러 줄 수 있다.' : '방송실 장비를 쓰려면 먼저 전기를 살려야 한다.'),
@@ -1032,11 +1032,11 @@ function tryJump() {
 }
 window.__showSchoolTruthDossier = () => {
   showNote({
-    title: '📁 『1998 서린고등학교 심야 참사 완전 진상 규명 기록부』',
+    title: '📁 『2008 서린고등학교 심야 참사 완전 진상 규명 기록부』',
     text: [
       '<div style="background:#1d1916;color:#f2ead8;padding:12px 14px;border:1px solid #b58c44;margin-bottom:10px;font-size:13px;line-height:1.55;">',
-        '<b style="color:#ff8066;font-size:15px;">■ 사건 실체: 1998년 10월 12일 밤 윤하늘(3-2) 지하 펌프실 감금·침수 사망 및 학교 측 5인 조직적 은폐</b><br>',
-        '단순 가출·실종으로 발표되었던 1998년 서린고 방송부 윤하늘 실종 사건은 학내 폭력(담력체험 감금), 시설 안전 방치(비상등·펌프 배선 합선), 그리고 교장 이하 5인의 책임자가 학교 명예를 위해 구조 골든타임을 포기하고 기록을 조작한 <b>조직적 은폐 범죄</b>임이 최종 규명되었다.',
+        '<b style="color:#ff8066;font-size:15px;">■ 사건 실체: 2008년 10월 12일 밤 윤하늘(3-2) 지하 펌프실 감금·침수 사망 및 학교 측 5인 조직적 은폐</b><br>',
+        '단순 가출·실종으로 발표되었던 2008년 서린고 방송부 윤하늘 실종 사건은 학내 폭력(담력체험 감금), 시설 안전 방치(비상등·펌프 배선 합선), 그리고 교장 이하 5인의 책임자가 학교 명예를 위해 구조 골든타임을 포기하고 기록을 조작한 <b>조직적 은폐 범죄</b>임이 최종 규명되었다.',
       '</div>',
       '<b>1. [교무실 비밀 증거]</b> 교무부장은 방송부장 이준호에게서 지하 펌프실 철문 열쇠를 건네받고도 “버릇을 고쳐준다”며 방치했고, 정전 직후 경비원이 열쇠를 요청했으나 문을 열지 않고 은폐를 주도함.<br>',
       '<b>2. [도서실 비밀 증거]</b> 사서는 교장의 지시로 『집으로 가는 길』 대출 카드를 사후 위조하여 윤하늘이 하교 도중 실종된 것처럼 알리바이를 조작함.<br>',
@@ -1048,7 +1048,7 @@ window.__showSchoolTruthDossier = () => {
     tape: true,
     img: DOSSIER_ART,
     voiceKey: 'vo_bunker_tape',
-    voiceWho: '📁 1998 서린고 진상 규명 마스터 기록부'
+    voiceWho: '📁 2008 서린고 진상 규명 마스터 기록부'
   });
 };
 function makeGateKey() {
@@ -1177,7 +1177,7 @@ const hasDoc = id => docs.some(d => d.id === id);
 // 가설 노트: 지지·반박 증거를 모은 개수로 상태가 바뀐다 (미확인 → 지지/반박 → 입증/반박 확정)
 function hypoHTML() {
   if (!hasDoc('n_seomun_ilbo')) return '';
-  return '<div class="tlHead">🧩 가설 노트 — 민아가 파헤치던 1998년의 비밀</div>' + HYPOTHESES.map(h => {
+  return '<div class="tlHead">🧩 가설 노트 — 민아가 파헤치던 2008년의 비밀</div>' + HYPOTHESES.map(h => {
     const p = h.pro.filter(hasDoc).length, c = h.con.filter(hasDoc).length, need = Math.min(3, h.pro.length + h.con.length);
     const done = (h.verdict === '입증' ? p : c) >= need;
     const st = done ? h.verdict : (p || c) ? (c > p ? '반박 쪽으로 기움' : '지지 증거 있음') : '미확인';
@@ -1531,7 +1531,7 @@ function noteVoiceFor(id) {
   const isJ = CHAR === 'jihun';
   const pWho = isJ ? '🎙 박지훈 (서현고 2학년)' : '🎙 김서연 (방송부 2학년)';
   const pLine = k => ({ id: 'l_' + k + '_' + (isJ ? 'j' : 's'), fx: 'none', who: pWho });
-  const NV_WHO = { guard: '🔦 당직 경비원 · 박종철 아저씨', nurse: '📼 보건교사 · 임소연 선생님', homeroom: '📼 3-2 담임 · 정은수 선생님', principal: '📼 제9대 교장 · 한석규', headTeacher: '📼 교무부장 · 권오현', scienceTeacher: '📼 과학부장 · 최동혁 선생님', peTeacher: '📼 체육부장 · 강태식 선생님', librarian: '📼 도서실 사서 · 송지혜 선생님', junho: '📼 전 방송부 3학년 · 이준호', haneul: '🕯 윤하늘 (1998년 3-2 방송부)', friend: '📼 단짝 친구 · 이수아', friend2: '📼 단짝 친구 · 박다은', mina: '📱 선배 박민아 (방송부 3학년)', reporter: '📰 서린일보 · 한진우 기자', dormMother: '📼 청운학사 사감 · 문정희', electrician: '📼 전기 기사 · 배만수', snackLady: '📼 매점 아주머니', narrator: '📖 내레이션' };
+  const NV_WHO = { guard: '🔦 당직 경비원 · 박종철 아저씨', nurse: '📼 보건교사 · 임소연 선생님', homeroom: '📼 3-2 담임 · 정은수 선생님', principal: '📼 제9대 교장 · 한석규', headTeacher: '📼 교무부장 · 권오현', scienceTeacher: '📼 과학부장 · 최동혁 선생님', peTeacher: '📼 체육부장 · 강태식 선생님', librarian: '📼 도서실 사서 · 송지혜 선생님', junho: '📼 전 방송부 3학년 · 이준호', haneul: '🕯 윤하늘 (2008년 3-2 방송부)', friend: '📼 단짝 친구 · 이수아', friend2: '📼 단짝 친구 · 박다은', mina: '📱 선배 박민아 (방송부 3학년)', reporter: '📰 서린일보 · 한진우 기자', dormMother: '📼 청운학사 사감 · 문정희', electrician: '📼 전기 기사 · 배만수', snackLady: '📼 매점 아주머니', narrator: '📖 내레이션' };
   if (id === 'nC') return { id: 'nv_nC_' + (isJ ? 'j' : 's'), fx: 'none', who: pWho };
   if (UNVOICED_NOTES.has(id)) return { id: 'note_' + id, fx: 'none', who: '📄 문서' };
   if (id === 'n_seomun_ilbo') return { id: 'news_rep', fx: 'radio', who: NV_WHO.reporter };
@@ -1625,19 +1625,19 @@ function showNote(it) {
   const nc = it.clip || (it.id && world.NOTES[it.id]?.clip);
   if (nc) {   // 신문 스크랩: 제호 · 날짜 · 제목 · 망점 사진 · 본문 (글자는 모두 따로 된 텍스트 — i18n 이 하나씩 번역)
     const n = world.NOTES[it.id] || it;
-    $('note').dataset.doc = 'paper'; $('note').dataset.era = /^200/.test(n.year || '') ? '2008' : '1998';
+    $('note').dataset.doc = 'paper'; $('note').dataset.era = /^200/.test(n.year || '') ? '2008' : '2008';
     $('note').innerHTML = `<div class="npClip"><div class="npHd"><b>${nc.paper}</b><span>${nc.date}</span></div><h3>${nc.head}</h3><figure><img src="assets/img/${nc.photo}.webp" alt=""><figcaption>${nc.cap}</figcaption></figure><p>${n.text}</p></div>`;
     $('noteBox').classList.add('show'); sfx.paper(); stopSpeak(); return;
   }
   if (it.id === 'n_seomun_ilbo' || it.newspaper) {
-    $('note').dataset.doc = 'paper'; $('note').dataset.era = '1998';
+    $('note').dataset.doc = 'paper'; $('note').dataset.era = '2008';
     const whoName = CHAR === 'jihun' ? '지훈' : '서연';
     $('note').innerHTML = [
       '<div style="background:#e8dfc8;color:#181512;padding:18px 22px;border:3px double #2b241d;box-shadow:inset 0 0 28px rgba(60,42,20,0.28);font-family:serif;line-height:1.55;max-width:640px;margin:0 auto;text-align:left;">',
         '<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #181512;padding-bottom:6px;margin-bottom:10px;">',
           '<span style="font-size:11px;font-family:sans-serif;color:#4a3e30;">제4102호 [특별 호외] · 발행처: 서린일보사</span>',
           '<span style="font-size:24px;font-weight:900;letter-spacing:4px;color:#111;white-space:nowrap;">西 門 日 報 <small style="font-size:13px;letter-spacing:0px;">(서린일보)</small></span>',
-          '<span style="font-size:11px;font-family:sans-serif;color:#4a3e30;">1998년 10월 13일 (화요일)</span>',
+          '<span style="font-size:11px;font-family:sans-serif;color:#4a3e30;">2008년 10월 13일 (월요일)</span>',
         '</div>',
         '<div style="background:#1c1815;color:#f4ebd4;padding:8px 12px;margin-bottom:12px;text-align:center;">',
           '<div style="color:#ff6850;font-size:11px;font-family:sans-serif;font-weight:bold;letter-spacing:2px;">[긴급 사회면 특보 · 서린경찰서 수사속보]</div>',
@@ -1677,7 +1677,7 @@ function showNote(it) {
       '<div style="background:linear-gradient(180deg,#23201d 0%,#181614 100%);color:#f0e6d2;padding:18px 22px;border:2px solid #6e5a3e;border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,0.65),inset 0 0 18px rgba(0,0,0,0.6);text-align:left;font-family:sans-serif;line-height:1.65;">',
         '<div style="display:flex;justify-content:space-between;align-items:center;background:#12100e;border:1px solid #4a3c2a;padding:8px 12px;border-radius:4px;margin-bottom:14px;">',
           '<span style="color:#ff5240;font-weight:900;font-size:12px;letter-spacing:1.5px;">● REC // MICRO-CASSETTE TRANSCRIPT</span>',
-          '<span style="color:#a89878;font-family:monospace;font-size:11.5px;">TAPE-1998-1012 · SIDE A</span>',
+          '<span style="color:#a89878;font-family:monospace;font-size:11.5px;">TAPE-2008-1012 · SIDE A</span>',
         '</div>',
         '<div style="font-size:18px;font-weight:900;color:#ffdca0;border-bottom:1px solid #4a3c2a;padding-bottom:8px;margin-bottom:12px;">📼 ' + tStr + '</div>',
         (it.img ? '<img class="photo" src="assets/img/' + it.img + '.webp" alt="" style="border:3px solid #3a3228;margin-bottom:12px;">' : ''),
@@ -1690,7 +1690,7 @@ function showNote(it) {
       '<div style="background:#f3ebd8;color:#1a1612;padding:20px 24px;border:2px solid #3a3024;box-shadow:0 14px 36px rgba(0,0,0,0.6),inset 0 0 32px rgba(90,68,38,0.18);text-align:left;font-family:serif;line-height:1.65;position:relative;">',
         '<div style="display:flex;justify-content:space-between;align-items:stretch;border-bottom:2px solid #1a1612;padding-bottom:10px;margin-bottom:14px;">',
           '<div>',
-            '<div style="font-size:11px;font-family:sans-serif;color:#6a241c;font-weight:bold;letter-spacing:1.5px;">서린고등학교 대외비 문서 · 제1998-1012호</div>',
+            '<div style="font-size:11px;font-family:sans-serif;color:#6a241c;font-weight:bold;letter-spacing:1.5px;">서린고등학교 대외비 문서 · 제2008-1012호</div>',
             '<div style="font-size:20px;font-weight:900;color:#111;margin-top:4px;">' + tStr + '</div>',
           '</div>',
           '<table style="border-collapse:collapse;font-family:sans-serif;font-size:10.5px;text-align:center;color:#222;background:#ebe1ca;">',
@@ -1724,14 +1724,14 @@ function showNote(it) {
         '<div style="font-size:19px;font-weight:900;color:#2c1e14;margin-bottom:10px;border-bottom:1.5px dashed #7a684c;padding-bottom:4px;">✒ ' + tStr + '</div>',
         (it.img ? '<div style="background:#fff;padding:8px 8px 18px 8px;box-shadow:0 4px 12px rgba(0,0,0,0.28);margin-bottom:12px;transform:rotate(-1.2deg);"><img class="photo" src="assets/img/' + it.img + '.webp" alt="" style="margin:0;width:100%;display:block;"></div>' : ''),
         '<div style="font-size:14.5px;color:#241d16;">' + it.text + '</div>',
-        '<div style="margin-top:10px;text-align:right;font-size:11.5px;color:#6e5c44;font-family:sans-serif;">' + (it.img ? '— 빛바랜 폴라로이드 사진 기록' : isDiary ? '— 손글씨 육필 기록' : '— 1998년 현장 보관 기록') + '</div>',
+        '<div style="margin-top:10px;text-align:right;font-size:11.5px;color:#6e5c44;font-family:sans-serif;">' + (it.img ? '— 빛바랜 폴라로이드 사진 기록' : isDiary ? '— 손글씨 육필 기록' : '— 2008년 현장 보관 기록') + '</div>',
       '</div>'
     ].join('');
   }
   $('note').innerHTML = docHTML;
-  // 문서 종류 · 연대: CSS 가 손글씨(1998 일기 · 쪽지) / 활자(공문 · 일지) / 2008 레이저 인쇄 글꼴을 고른다
+  // 문서 종류 · 연대: CSS 가 손글씨(2008 일기 · 쪽지) / 활자(공문 · 일지) / 2008 레이저 인쇄 글꼴을 고른다
   $('note').dataset.doc = isTape ? 'tape' : isOfficial ? 'official' : isLogbook ? 'log' : isDiary || it.kind === 'note' ? 'hand' : 'paper';
-  $('note').dataset.era = /200[0-9]|201[0-9]/.test(tStr + ' ' + (it.year || '')) || /\b200[0-9][.\-년]/.test(String(it.text || '')) ? '2008' : '1998';
+  $('note').dataset.era = /200[0-9]|201[0-9]/.test(tStr + ' ' + (it.year || '')) || /\b200[0-9][.\-년]/.test(String(it.text || '')) ? '2008' : '2008';
   $('noteBox').classList.add('show'); it.img ? sfx.photo() : sfx.paper();
   stopSpeak();
   if (it.voiceKey) line(it.voiceKey, 'tape', it.voiceWho || '📼 녹취록 재생');
@@ -2218,7 +2218,7 @@ async function useRoomObj(p) {
   if (k === 'east_bikes') {
     sfx.click();
     if (!p.done) { p.done = true; giveItem('battery', 1, true); lootCard('battery', '자전거 보관소', ITEMS.battery.name, '녹슨 학생 자전거 앞바구니에서 찾았다'); refreshHud(); return; }
-    say('녹슨 체인 자물쇠로 묶인 1998년식 학생용 자전거들이 주인을 기다리듯 줄지어 서 있다.', 3400);
+    say('녹슨 체인 자물쇠로 묶인 낡은 학생용 자전거들이 주인을 기다리듯 줄지어 서 있다.', 3400);
     return;
   }
   if (k === 'east_ssireum') {
@@ -2229,7 +2229,7 @@ async function useRoomObj(p) {
   }
   if (k === 'east_museum') {
     sfx.click();
-    say('서린고 역사관(1968~1998) — 『1998년 10월 12일 개교 30주년 기념방송 특별전: 3학년 2반 윤하늘 아나운서 선서문』이 유리관 안에 전시되어 있다.', 4200);
+    say('서린고 역사관(1968~2008) — 『2008년 10월 12일 개교 40주년 기념방송 특별전: 3학년 2반 윤하늘 아나운서 선서문』이 유리관 안에 전시되어 있다.', 4200);
     return;
   }
   if (k === 'east_bell') {
@@ -2246,7 +2246,7 @@ async function useRoomObj(p) {
   }
   if (k === 'east_incinerator') {
     sfx.click(); fx.glitch(.18);
-    say('구식 벽돌 소각로 철문을 열자 붉은 잔불 속에 타다 남은 『1998.10.12 지하 펌프실 당직 교사 은폐 서약서』 조각이 보인다!', 4200);
+    say('구식 벽돌 소각로 철문을 열자 붉은 잔불 속에 타다 남은 『2008.10.12 지하 펌프실 당직 교사 은폐 서약서』 조각이 보인다!', 4200);
     return;
   }
   if (k === 'med') {
@@ -2280,13 +2280,13 @@ async function useRoomObj(p) {
   if (k === 'cards') {
     const i = await choose('대출 카드함', '서랍마다 손때 묻은 카드가 빼곡하다.', [{ label: 'ㄱ ~ ㅅ 서랍' }, { label: 'ㅇ 서랍' }, { label: 'ㅈ ~ ㅎ 서랍' }]);
     sfx.paper();
-    if (i === 1) showNote({ title: '대출 카드 — 윤하늘 (3-2)', text: '『어린 왕자』 1998.09.14 대출 · <b>반납 안 됨</b><br>『방송 대본 쓰는 법』 1998.10.02 대출 · <b>반납 안 됨</b><br>『집으로 가는 길』 1998.10.12 대출 · <b>반납 안 됨</b><br><br>10년 전(1998년) 마지막 카드 뒷면에 연필로: <i>“내일 돌려줄게요.”</i>' });
+    if (i === 1) showNote({ title: '대출 카드 — 윤하늘 (3-2)', text: '『어린 왕자』 2008.09.14 대출 · <b>반납 안 됨</b><br>『방송 대본 쓰는 법』 2008.10.02 대출 · <b>반납 안 됨</b><br>『집으로 가는 길』 2008.10.12 대출 · <b>반납 안 됨</b><br><br>일주일 전 마지막 카드 뒷면에 연필로: <i>“내일 돌려줄게요.”</i>' });
     else caption(i === 0 ? '이름들 사이에 같은 필체가 반복된다 — 모두 반납되지 않았다' : '카드 몇 장이 젖어 붙어 있다');
     return;
   }
   if (k === 'term') {
     sfx.beep(); const o = objective();
-    $('note').innerHTML = `<pre style="font:13px/1.55 monospace;color:#7fe0a0;background:#061008;padding:14px;border:1px solid #1d4a2a;white-space:pre-wrap;text-align:left">SEORIN-NET v2.3  (현재 시스템 일시: 2008-10-12)\n&gt; login: guest\n&gt; 마지막 로그 기록: 1998-10-12 23:31 (10년 전 참사 당일 · 3F 방송실)\n&gt; 남은 작업 1건:\n    ${o.main}${o.loc ? '\n    위치: ' + o.loc.where : ''}\n&gt; 시스템 메시지: <span style="color:#e06060">하교 방송이 아직 끝나지 않았습니다</span>\n&gt; _</pre><small>— 단말기 화면</small>`;
+    $('note').innerHTML = `<pre style="font:13px/1.55 monospace;color:#7fe0a0;background:#061008;padding:14px;border:1px solid #1d4a2a;white-space:pre-wrap;text-align:left">SEORIN-NET v2.3  (현재 시스템 일시: 2008-10-19)\n&gt; login: guest\n&gt; 마지막 로그 기록: 2008-10-12 23:31 (그날 밤 · 3F 방송실)\n&gt; 남은 작업 1건:\n    ${o.main}${o.loc ? '\n    위치: ' + o.loc.where : ''}\n&gt; 시스템 메시지: <span style="color:#e06060">하교 방송이 아직 끝나지 않았습니다</span>\n&gt; _</pre><small>— 단말기 화면</small>`;
     state = 'note'; $('noteBox').classList.add('show'); storyCalm(10); return;
   }
   if (k === 'chem') {
@@ -2309,12 +2309,12 @@ async function useRoomObj(p) {
     p.done = true; return;
   }
   if (k === 'water') { sfx.drip(); setTimeout(() => { caption('오래된 배관에서 녹물이 한참 흐르다 맑아진다'); }, 500); return; }
-  if (k === 'ballot') { sfx.paper(); showNote({ title: '학생회 투표함 (1998년 봉인)', text: '1998학년도 2학기 방송부장 선거.<br>10년 동안 개표되지 않은 용지 41장 — 전부 같은 이름이다.<br><br><b>윤하늘 ○</b>' }); p.done = true; return; }
+  if (k === 'ballot') { sfx.paper(); showNote({ title: '학생회 투표함 (2008년 봉인)', text: '2008학년도 2학기 방송부장 선거.<br>개표일(10/13)을 넘겨 봉인된 용지 41장 — 전부 같은 이름이다.<br><br><b>윤하늘 ○</b>' }); p.done = true; return; }
   if (k === 'guardlog') {
     if (!docs.some(d => d.id === 'n_guard_diary')) { addDoc({ id: 'n_guard_diary', kind: 'note' }); addClue('c1'); }
     showNote({
-      title: '경비실 심야 순찰 일지 (1998.10.12 & 오늘)',
-      text: '<b>[1998년 10월 12일 밤 순찰 기록 — 당직 경비원 박종철]</b><br>• <b>22:45</b> — 지하 펌프실 쪽에서 문 두드리는 소리가 들림. 열쇠는 교무부장이 가져갔다고 함.<br>• <b>23:30</b> — 지하 펌프실 문이 <b>밖에서 잠겨 있음</b>. 교무실에 열쇠를 찾으러 갔으나 교무부장이 오늘 밤 일은 입도 뻥긋하지 말고 정문만 지키라고 호통침.<br><br><b>[10년 뒤 오늘 기록]</b><br>• 17:42 방송부 조끼를 입은 여학생(민아) 정문 진입.<br>• 17:50 친구를 찾겠다며 또 한 명 진입. <i>밤 11시 40분 전엔 반드시 나와야 한다.</i>',
+      title: '경비실 심야 순찰 일지 (2008.10.12 & 오늘)',
+      text: '<b>[2008년 10월 12일 밤 순찰 기록 — 당직 경비원 박종철]</b><br>• <b>22:45</b> — 지하 펌프실 쪽에서 문 두드리는 소리가 들림. 열쇠는 교무부장이 가져갔다고 함.<br>• <b>23:30</b> — 지하 펌프실 문이 <b>밖에서 잠겨 있음</b>. 교무실에 열쇠를 찾으러 갔으나 교무부장이 오늘 밤 일은 입도 뻥긋하지 말고 정문만 지키라고 호통침.<br><br><b>[일주일 뒤 오늘 기록]</b><br>• 17:42 방송부 조끼를 입은 여학생(민아) 정문 진입.<br>• 17:50 친구를 찾겠다며 또 한 명 진입. <i>밤 11시 40분 전엔 반드시 나와야 한다.</i>',
       tape: true,
       voiceKey: 'tape_guard_patrol',
       voiceWho: '📼 경비원 박종철 아저씨 순찰 녹음'
@@ -2325,9 +2325,9 @@ async function useRoomObj(p) {
     sfx.click();
     if (!docs.some(d => d.id === 'n_guard_diary')) addDoc({ id: 'n_guard_diary', kind: 'note' });
     line('tape_guard_patrol', 'tape', '🔦 당직 경비원 · 박종철 아저씨 (순찰 녹음)').then(() => {
-      if (state === 'playing') setTimeout(() => line('vo_guard_logbook', 'none', '🔦 당직 경비원 · 박종철 아저씨 (10년 전 회상)'), 350);
+      if (state === 'playing') setTimeout(() => line('vo_guard_logbook', 'none', '🔦 당직 경비원 · 박종철 아저씨 (일주일 전 회상)'), 350);
     });
-    say('경비실 보이스레코더에서 1998년 10월 12일 밤 박씨 아저씨가 남긴 순찰 육성 녹음이 흘러나온다!', 4200);
+    say('경비실 보이스레코더에서 2008년 10월 12일 밤 박씨 아저씨가 남긴 순찰 육성 녹음이 흘러나온다!', 4200);
     return;
   }
   if (k === 'principal_recorder') {
@@ -2335,7 +2335,7 @@ async function useRoomObj(p) {
     if (!docs.some(d => d.id === 'n_principal_tape')) { addDoc({ id: 'n_principal_tape', kind: 'note' }); giveItem('battery', 1); }
     showNote({
       title: '교장실 비상대책회의 비밀 녹취록 (제9대 교장)',
-      text: '<b>[1998. 10. 12 23:10 교장실 극비 녹취 테이프]</b><br>“보고서에는 단순 실종이라고 썼네. 학교 이름이 『서린일보』 신문에 나는 게 두려웠어… 그 아이 부모에게조차 지하 펌프실 정전 얘기는 절대 하지 말라고 입단속을 시켰지.<br><br>오늘 밤 남아 있던 <b>우리 다섯(교무실·도서실·과학실·체육관·수영장)</b>이 정문 열쇠를 한 조각씩 나누어 맡기로 했네. <b>교장실 괘종시계를 자정(12:00)</b>에 맞추면 서고 금고가 열리네. 정문 열쇠 다섯 조각과 함께 우리가 감춘 기록도 부디 찾아 주게.”',
+      text: '<b>[2008. 10. 12 23:10 교장실 극비 녹취 테이프]</b><br>“보고서에는 단순 실종이라고 썼네. 학교 이름이 『서린일보』 신문에 나는 게 두려웠어… 그 아이 부모에게조차 지하 펌프실 정전 얘기는 절대 하지 말라고 입단속을 시켰지.<br><br>오늘 밤 남아 있던 <b>우리 다섯(교무실·도서실·과학실·체육관·수영장)</b>이 정문 열쇠를 한 조각씩 나누어 맡기로 했네. <b>교장실 괘종시계를 자정(12:00)</b>에 맞추면 서고 금고가 열리네. 정문 열쇠 다섯 조각과 함께 우리가 감춘 기록도 부디 찾아 주게.”',
       tape: true,
       voiceKey: 'tape_principal_secret',
       voiceWho: '📼 당시 교장선생님 비밀 육성 녹음'
@@ -2361,18 +2361,18 @@ async function useRoomObj(p) {
       sw.fx.forEach(o => { o.visible = sw.on; }); }
     if (sw.on) sfx.fluoroFlicker(); p.label = `${sw.base} ${sw.on ? '끄기' : '켜기'}`; say(sw.on ? '딸깍— 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍— 형광등이 꺼졌다', 1600); return; }
   if (k === 'guardcctv') { openGuardCctv(); sfx.click(); return; }
-  if (k === 'plazaboard') { sfx.paper(); say('「제32회 해교 학예제 및 추계 체육대회」 — 대강당 합창 리허설 및 실내체육관 결승전 안내문이 붙어 있다', 3400); return; }
+  if (k === 'plazaboard') { sfx.paper(); say('「제42회 해교 학예제 및 추계 체육대회」 — 대강당 합창 리허설 및 실내체육관 결승전 안내문이 붙어 있다', 3400); return; }
   if (k === 'plazawater') { sfx.splash ? sfx.splash() : sfx.drip(); P.fear = Math.max(0, P.fear - .2); P.stamina = Math.min(100, P.stamina + 35); say('차가운 수돗물로 얼굴을 씻었다 — 정신이 맑아지고 숨이 고르게 돌아온다', 2800); return; }
-  if (k === 'plazarecycle') { if (!p.gotCan) { p.gotCan = true; giveItem('can', 1); sfx.pickup(); } else say('분리수거함 안에 1998년 가을 가정통신문 다발이 묶여 있다', 2400); return; }
-  if (k === 'greenhouse_herb') { if (!p.gotHerb) { p.gotHerb = true; giveItem('medkit', 1); sfx.pickup(); say('생물부 온실 약초 선반에서 응급 밴드와 「야간 발광 식물 배양 일지」를 찾았다', 3200); } else say('온실 화분마다 1998년 10월 12일에 멈춘 물주기 기록표가 꽂혀 있다', 2600); return; }
-  if (k === 'weather_box') { if (!p.gotBat) { p.gotBat = true; giveItem('battery', 1); sfx.pickup(); say('백엽상 안에서 예비 건전지와 10월 12일 밤 기상 관측 기록표를 발견했다', 3200); } else say('1998.10.12 23:00 기상 관측 기록 — “맑음 · 강수 없음 · 기온 9℃”', 2800); return; }
+  if (k === 'plazarecycle') { if (!p.gotCan) { p.gotCan = true; giveItem('can', 1); sfx.pickup(); } else say('분리수거함 안에 2008년 가을 가정통신문 다발이 묶여 있다', 2400); return; }
+  if (k === 'greenhouse_herb') { if (!p.gotHerb) { p.gotHerb = true; giveItem('medkit', 1); sfx.pickup(); say('생물부 온실 약초 선반에서 응급 밴드와 「야간 발광 식물 배양 일지」를 찾았다', 3200); } else say('온실 화분마다 2008년 10월 12일에 멈춘 물주기 기록표가 꽂혀 있다', 2600); return; }
+  if (k === 'weather_box') { if (!p.gotBat) { p.gotBat = true; giveItem('battery', 1); sfx.pickup(); say('백엽상 안에서 예비 건전지와 10월 12일 밤 기상 관측 기록표를 발견했다', 3200); } else say('2008.10.12 23:00 기상 관측 기록 — “맑음 · 강수 없음 · 기온 9℃”', 2800); return; }
   if (k === 'canteen_counter') { if (!p.gotSnack) { p.gotSnack = true; giveItem('candy', 1); giveItem('thermos', 1); sfx.pickup(); say('학우 매점 진열대에서 막대사탕과 보온병 유자차를 챙겼다', 3000); } else say('매점 창구 유리창에 “축제 당일 야간 연장 영업!” 안내문이 붙어 있다', 2400); return; }
-  if (k === 'amphitheater_stand') { if (!p.gotBox) { p.gotBox = true; giveItem('candy', 1); giveItem('battery', 1); sfx.pickup(); say('야외 음악당 지휘 보면대 아래에서 건전지와 합창단 리허설 메모를 발견했다', 3200); } else say('보면대 위에 「1998 추계 학예제 피날레 — 교가 & 학교종」 악보가 펼쳐져 있다', 2600); return; }
+  if (k === 'amphitheater_stand') { if (!p.gotBox) { p.gotBox = true; giveItem('candy', 1); giveItem('battery', 1); sfx.pickup(); say('야외 음악당 지휘 보면대 아래에서 건전지와 합창단 리허설 메모를 발견했다', 3200); } else say('보면대 위에 「2008 추계 학예제 피날레 — 교가 & 학교종」 악보가 펼쳐져 있다', 2600); return; }
   if (k === 'campus_wc') { sfx.drip ? sfx.drip() : sfx.click(); P.fear = Math.max(0, (P.fear || 0) - .05); say('차가운 물로 손을 씻었다. 수도꼭지에서 녹물이 조금 섞여 나온다', 2600); return; }
   if (k === 'campus_map_board') { sfx.paper(); say('15,000평 캠퍼스 전역(청운학사 기숙사·청운호 수변공원·과학천문관·중앙학술정보관·스포츠단지·학생회관)이 타일 보행로로 연결되어 있다', 3400); return; }
   if (k === 'pump_newspaper') {
     if (!docs.some(d => d.id === 'n_seomun_ilbo')) { addDoc({ id: 'n_seomun_ilbo', kind: 'note' }); }
-    showNote({ id: 'n_seomun_ilbo', newspaper: true, title: '『서린일보』 1998.10.13 지역신문 특별 호외', text: '' });
+    showNote({ id: 'n_seomun_ilbo', newspaper: true, title: '『서린일보』 2008.10.13 지역신문 특별 호외', text: '' });
     return;
   }
   if (k === 'bunker_light') {
@@ -2387,8 +2387,8 @@ async function useRoomObj(p) {
     sfx.clank ? sfx.clank(.7) : sfx.click();
     if (!docs.some(d => d.id === 'n_bunker_audit')) { addDoc({ id: 'n_bunker_audit', kind: 'note' }); giveItem('battery', 1); }
     showNote({
-      title: '지하 방공호 · 1998 재단 비공개 특별감사 녹취록',
-      text: '<b>[1998. 10. 12 심야 5인 책임자 봉인 회의 녹취록 — 제1특수보존서고]</b><br>“오늘 밤 지하 펌프실 건은 단순 실종 사고로 정리한다. 경찰이나 교육청, 『서린일보』에 절대 새어 나가선 안 돼.<br><br>오늘 밤 학교에 남아 있던 <b>우리 다섯 사람(교무실 금고 · 도서실 · 과학실 · 체육관 · 수영장)</b>이 정문 열쇠를 한 조각씩 나눠 맡기로 했다. 다섯 명이 모두 모이기 전엔, 그 누구도 오늘 밤을 다시 열 수 없다.”',
+      title: '지하 방공호 · 2008 재단 비공개 특별감사 녹취록',
+      text: '<b>[2008. 10. 12 심야 5인 책임자 봉인 회의 녹취록 — 제1특수보존서고]</b><br>“오늘 밤 지하 펌프실 건은 단순 실종 사고로 정리한다. 경찰이나 교육청, 『서린일보』에 절대 새어 나가선 안 돼.<br><br>오늘 밤 학교에 남아 있던 <b>우리 다섯 사람(교무실 금고 · 도서실 · 과학실 · 체육관 · 수영장)</b>이 정문 열쇠를 한 조각씩 나눠 맡기로 했다. 다섯 명이 모두 모이기 전엔, 그 누구도 오늘 밤을 다시 열 수 없다.”',
       tape: true,
       voiceKey: 'vo_bunker_tape',
       voiceWho: '📼 방공호 5인 책임자 비밀 회의 녹취'
@@ -2403,24 +2403,24 @@ async function useRoomObj(p) {
   if (k === 'dorm_locker') { if (!p.got) { p.got = true; giveItem('battery', 1); giveItem('medkit', 1); sfx.locker(); talk('dorm2fClimb', 3400); say('기숙사 204호 사물함을 뒤져 건전지와 응급 밴드를 챙겼다', 3200); } else say('이미 뒤져 본 기숙사 사물함이다', 1800); return; }
   if (k === 'dorm_study') {
     if (!p.got) {
-      const r = await mini('timetableRestore', { title: '청운학사 2층 심야 정독실 — 1998.10.12 사생 일과표 복원' });
+      const r = await mini('timetableRestore', { title: '청운학사 2층 심야 정독실 — 2008.10.12 사생 일과표 복원' });
       if (r.ok) {
         p.got = true; giveItem('medkit', 1);
         if (!docs.some(d => d.id === 'n_dorm2f_diary')) addDoc({ id: 'n_dorm2f_diary', kind: 'note' });
         sfx.unlock(); line('vo_dorm2f_student', 'tape', '📓 2층 정독실 사생 일기');
         say('2층 심야 정독실 비밀 수첩을 해독해 『청운학사 2층 정독실 일기』와 응급 밴드를 얻었다!', 3600);
       }
-    } else say('2층 정독실 책상 위에 1998학년도 수능 특강과 방송반 큐시트 초안이 놓여 있다', 2400);
+    } else say('2층 정독실 책상 위에 2008학년도 수능 특강과 방송반 큐시트 초안이 놓여 있다', 2400);
     return;
   }
-  if (k === 'lake_capsule') { if (!p.got) { p.got = true; giveItem('candy', 2); sfx.unlock(); say('청운호 호심정 정자 위 봉인함에서 1998년 세 친구의 타임캡슐 편지를 발견했다!', 3600); } else say('호심정 기둥에 “우리의 노래가 호수 위로 영원히 퍼지길”이라 새겨져 있다', 2600); return; }
-  if (k === 'astro_console') { if (!p.got) { const r = await mini('oscilloscope', { title: '과학천문관 — 천체관측 돔 성도 주파수 동조' }); if (r.ok) { p.got = true; giveItem('battery', 2); sfx.unlock(); say('성도 좌표를 맞추자 서랍이 열렸다 — 예비 건전지 2개를 챙겼다', 3200); } } else say('천체망원경이 1998년 10월 12일 밤의 페가수스자리를 가리키고 있다', 2600); return; }
-  if (k === 'astro_scope') { say('관측 돔 굴절 망원경 — 접안렌즈 너머로 1998년 10월 12일 밤의 페가수스자리가 희미하게 보인다', 3000); return; }
+  if (k === 'lake_capsule') { if (!p.got) { p.got = true; giveItem('candy', 2); sfx.unlock(); say('청운호 호심정 정자 위 봉인함에서 2008년 세 친구의 타임캡슐 편지를 발견했다!', 3600); } else say('호심정 기둥에 “우리의 노래가 호수 위로 영원히 퍼지길”이라 새겨져 있다', 2600); return; }
+  if (k === 'astro_console') { if (!p.got) { const r = await mini('oscilloscope', { title: '과학천문관 — 천체관측 돔 성도 주파수 동조' }); if (r.ok) { p.got = true; giveItem('battery', 2); sfx.unlock(); say('성도 좌표를 맞추자 서랍이 열렸다 — 예비 건전지 2개를 챙겼다', 3200); } } else say('천체망원경이 2008년 10월 12일 밤의 페가수스자리를 가리키고 있다', 2600); return; }
+  if (k === 'astro_scope') { say('관측 돔 굴절 망원경 — 접안렌즈 너머로 2008년 10월 12일 밤의 페가수스자리가 희미하게 보인다', 3000); return; }
   if (k === 'astro_case') { if (!p.got) { p.got = true; giveItem('battery', 1); sfx.pickup(); say('광물 표본 진열장 아래 서랍에서 예비 건전지를 찾았다', 3000); } else say('유리 진열장 안에 운석과 형광 광물 표본이 늘어서 있다', 2200); return; }
-  if (k === 'lib_microfilm') { if (!p.got) { const r = await mini('filmFocus', { title: '중앙학술정보관 — 1998년 마이크로필름 신문 복원' }); if (r.ok) { p.got = true; giveItem('hairpin', 2); giveItem('medkit', 1); sfx.photo(); say('마이크로필름 속 1998년 실종 사건 기사를 판독하고 머리핀 2개·응급 밴드를 얻었다!', 3400); } } else say('마이크로필름 화면에 1974년 개교 당시 지하 보존서고 도면이 비친다', 2600); return; }
+  if (k === 'lib_microfilm') { if (!p.got) { const r = await mini('filmFocus', { title: '중앙학술정보관 — 2008년 마이크로필름 신문 복원' }); if (r.ok) { p.got = true; giveItem('hairpin', 2); giveItem('medkit', 1); sfx.photo(); say('마이크로필름 속 2008년 실종 사건 기사를 판독하고 머리핀 2개·응급 밴드를 얻었다!', 3400); } } else say('마이크로필름 화면에 1974년 개교 당시 지하 보존서고 도면이 비친다', 2600); return; }
   if (k === 'lib_desk') { line('vo_lib_confess', 'tape', '📼 상담교사 · 사서 증언 녹음'); if (!p.got) { p.got = true; giveItem('hairpin', 1); sfx.pickup(); say('도서관 사서 데스크 서랍에서 머리핀을 챙겼다', 2800); } else say('미반납 도서 목록 맨 위에 『집으로 가는 길 — 3-2 윤하늘』이 적혀 있다', 2600); return; }
   if (k === 'sports_cooler') { P.stamina = 100; P.tired = false; if (!p.got) { p.got = true; giveItem('candy', 2); giveItem('can', 1); sfx.pickup(); say('선수용 아이스박스에서 막대사탕 2개와 음료 캔을 꺼내고 숨을 돌렸다 (스태미나 100% 회복)', 3200); } else say('차가운 얼음물에 손을 적시자 피로가 좀 풀린다', 2200); return; }
-  if (k === 'union_console') { if (!p.got) { const r = await mini('fuse', { title: '학생회관 소극장 — 무대 음향·조명 회로 복구', N: 4 }); if (r.ok) { p.got = true; giveItem('medkit', 1); giveItem('battery', 1); sfx.unlock(); say('무대 전원이 들어오자 보관함이 열렸다 — 응급 밴드와 건전지를 챙겼다', 3200); } } else say('소극장 콘솔 위에 제32회 해교제 연극부 대본이 놓여 있다', 2400); return; }
+  if (k === 'union_console') { if (!p.got) { const r = await mini('fuse', { title: '학생회관 소극장 — 무대 음향·조명 회로 복구', N: 4 }); if (r.ok) { p.got = true; giveItem('medkit', 1); giveItem('battery', 1); sfx.unlock(); say('무대 전원이 들어오자 보관함이 열렸다 — 응급 밴드와 건전지를 챙겼다', 3200); } } else say('소극장 콘솔 위에 제42회 해교제 연극부 대본이 놓여 있다', 2400); return; }
   if (k === 'union_locker') { if (!p.got) { p.got = true; giveItem('candy', 1); giveItem('hairpin', 1); sfx.locker(); say('동아리연합회 사물함에서 막대사탕과 머리핀을 챙겼다', 2800); } else say('이미 뒤져 본 동아리 사물함이다', 1800); return; }
   if (k === 'radio') {
     sfx.staticNoise(1.6); const ga = ghost.active && ghost.floor === P.floor, d = ga ? Math.hypot(ghost.x - P.x, ghost.z - P.z) : 99;
@@ -2464,7 +2464,7 @@ const capP = (c, last) => `<p class="ccap" style="margin:${last ? '30px auto 0' 
 function creditsHtml(caps = []) {
   const body = caps.slice(0, -1), close = caps[caps.length - 1];
   const ph = SHOT.list.slice(-6).map(s => s.src).concat(docs.filter(d => d.img).slice(0, 8).map(d => `assets/img/${d.img}.webp`)).slice(0, 8);
-  return `<div class="roll">${ph.length ? `<div class="cph">${ph.map(src => `<img src="${src}" alt="">`).join('')}</div>` : ''}<div class="logo cl">서린고</div><div class="ctag">잊혀진 시간</div>${CREDITS.map(([a, b], i) => `<p><small>${a}</small>${b}</p>` + (body[i] ? capP(body[i]) : '')).join('')}${body.slice(CREDITS.length).map(c => capP(c)).join('')}${close ? capP(close, true) : ''}<p class="cmem">윤하늘 (1980 – 1998)을 기억하며</p></div>`;
+  return `<div class="roll">${ph.length ? `<div class="cph">${ph.map(src => `<img src="${src}" alt="">`).join('')}</div>` : ''}<div class="logo cl">서린고</div><div class="ctag">잊혀진 시간</div>${CREDITS.map(([a, b], i) => `<p><small>${a}</small>${b}</p>` + (body[i] ? capP(body[i]) : '')).join('')}${body.slice(CREDITS.length).map(c => capP(c)).join('')}${close ? capP(close, true) : ''}<p class="cmem">윤하늘 (1990 – 2008)을 기억하며</p></div>`;
 }
 function playOutro(fin, endId = "normal", kind = endId) {
   const base = ENDING_OUTRO[fin]; if (!base) return Promise.resolve();
@@ -2507,7 +2507,7 @@ function endBoardHTML(end) {
   } catch (er) { return ''; }
 }
 async function winGame() {
-  const allTags = !!(FL.mega && FL.mega.tags && FL.mega.tags.length >= megaP.storyState.totalNametags);   // 1998 실종 학생 명찰 12개(그 밤 지하로 불려 간 학생들) → TRUE END「열두 개의 이름」
+  const allTags = !!(FL.mega && FL.mega.tags && FL.mega.tags.length >= megaP.storyState.totalNametags);   // 2008 실종 학생 명찰 12개(그 밤 지하로 불려 간 학생들) → TRUE END「열두 개의 이름」
   // aired: 실제로 폭로 방송을 내보냈나 — 구조 문자 · 명찰만으로 TRUE 가 되거나 민아만 구한 경우엔 방송이 없다 (예전엔 TRUE 면 늘 '방송됨'으로 적었다)
   let end = FL.mina || FL.sos || allTags ? 'true' : 'normal'; const aired = !!(FL.calm || FL.tapesDone), sosOnly = !!FL.sos && !FL.mina && !allTags, tagsOnly = allTags && !FL.mina, minaNoAir = !!FL.mina && !aired;   // 옥상 구조 신호(구역 미션 D)도 진 엔딩
   P.invuln = 999; ghost.active = false;
@@ -2538,8 +2538,8 @@ async function winGame() {
     const vo = end === 'true' && !sosOnly && !tagsOnly && !minaNoAir ? 'endTrue' : 'endNormal';
     $('endTag').textContent = end === 'true' ? 'TRUE END' : 'NORMAL END'; $('endTag').className = end;
     $('endTitle').textContent = sosOnly ? '옥상의 구조 신호' : allTags ? '열두 개의 이름' : minaNoAir ? compText('두 사람의 증언', compOn()) : end === 'true' ? '폭로 방송' : '다시 닫힌 문';
-    if (allTags) setTimeout(() => toast('TRUE END — 열두 개의 이름', '열두 개의 명찰이 경찰에 넘겨졌다. 그날 밤 학교에 있었던 열두 명의 증언으로 1998년의 진실이 공식 기록이 되었다', 'opt'), 2500);
-    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 십 년 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 1998년 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : compText(minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text, compOn())) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 10년 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
+    if (allTags) setTimeout(() => toast('TRUE END — 열두 개의 이름', '열두 개의 명찰이 경찰에 넘겨졌다. 그날 밤 학교에 있었던 열두 명의 증언으로 그날 밤의 진실이 공식 기록이 되었다', 'opt'), 2500);
+    $('winText').innerHTML = (sosOnly ? '정문을 나서자 멀리서 사이렌이 들렸다. 옥상에서 보낸 단 한 통의 문자가, 일주일 동안 모두가 외면해 온 학교에 사람들을 불러왔다.' : tagsOnly ? '정문을 나서는 손에는 열두 개의 명찰이 들려 있었다. 학교가 “하교 후 실종”이라고 적어 넣은 일주일 전 그 밤, 지하로 불려 내려간 학생들이 누구였는지 증명하는 이름들이었다.' : compText(minaNoAir ? '민아를 부축해 정문을 나섰다. 폭로 방송은 끝내 나가지 못했지만, 민아의 취재 수첩과 오늘 밤 모은 기록이 가방 안에 있었다. 이번에는 둘 다 증인이었다.' : VO[vo].text, compOn())) + `<br><br><span class="epi">${sosOnly ? '— 이튿날 새벽, 구조대는 본관 4층 방송실 장비실에서 탈진한 학생 한 명을 더 찾아냈다. 민아였다. 밖에서 잠긴 철문 안에서도, 그녀는 캠코더 배터리를 아껴 가며 버티고 있었다.' : tagsOnly ? '— 이튿날, 명찰 열두 개를 받은 경찰이 학교를 다시 수색했다. 본관 4층 방송실 장비실에서 탈진한 민아가 발견되었다. 일주일 뒤 지역 신문 한켠: 〈서린고 일주일 전 ‘실종’ 학생, 지하 펌프실 사고로 확인 · 당시 교직원 5명 은폐 정황〉.' : EPILOGUE[end]}</span><br><br><span class="epi">${compText(FINAL_EPI[fin], compOn())}</span>` + endBoardHTML(end) + (end === 'true' ? '' : '<br><br><small style="color:#8a8678">…민아는 아직 방송실에 있다. 하늘의 이야기를 끝내면 다른 결말을 볼 수 있다.</small>');
     if (end === 'normal') setTimeout(() => line('pa1', 'pa'), 9000);
     const nd = docs.length, tot = DOC_TOTAL(), rec = statClear(end, fin);
     $('endStats').innerHTML = `<span>주인공</span><b>${CH().name}</b><span>플레이 시간</span><b>${fmtPT(playTime, true, true)}${rec.isBest ? ' <em style="color:#e8c870;font-style:normal">· 최단 기록!</em>' : rec.best ? ` <small style="color:#8a8678">(최단 ${fmtPT(rec.best, true, true)})</small>` : ''}</b><span>찾은 기록</span><b>${nd} / ${tot}</b><span>교실의 기억</span><b>${memCount()} / ${MEM_TOTAL()}</b><span>마지막 선택</span><b>END ${fin}</b><span>난이도</span><b>${DF().label}</b><span>쓰러진 횟수</span><b>${deaths}</b>`;
@@ -2909,7 +2909,7 @@ function introPhone(mode) {
 }
 // 공중 전경 · 하강 동안의 장소 자막 (레터박스 아래 왼쪽)
 function introLoc(t) { const el = $('introLoc'); if (!el) return; el.classList.remove('on'); if (!t) return; el.textContent = t; void el.offsetWidth; el.classList.add('on'); }
-// 경비실 책상: 1998년 무전기(교신 3개) · 근무 일지 묶음(3장) · 2008년 증언 카세트
+// 경비실 책상: 2008년 무전기(교신 3개) · 근무 일지 묶음(3장) · 2008년 증언 카세트
 {
   const M = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
   const put = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; world.OUT.add(m); return m; };
@@ -2924,7 +2924,7 @@ function introLoc(t) { const el = $('introLoc'); if (!el) return; el.classList.r
   const tx = 5.68, tz = 66.72, ty = .79;   // 증언 카세트: 책상이 꽉 차서 옆 간이침대 위에
   const tgA = put(new THREE.BoxGeometry(.11, .018, .07), M(0x222226, .45), tx, ty + .01, tz, .5);
   const tgB = put(new THREE.BoxGeometry(.09, .004, .05), M(0xd8c8a0, .8), tx, ty + .021, tz, .5);
-  world.props.push({ kind: 'gradio', floor: 0, x: rx, z: rz, y: ry0 + .1, r: 1.5, n: 0, led, label: '경비 무전기 켜기 — 1998.10.12 교신 기록' });
+  world.props.push({ kind: 'gradio', floor: 0, x: rx, z: rz, y: ry0 + .1, r: 1.5, n: 0, led, label: '경비 무전기 켜기 — 2008.10.12 교신 기록' });
   world.props.push({ kind: 'glog', floor: 0, x: lx, z: lz, y: dy, r: 1.5, n: 0, label: '경비 근무 일지 묶음 넘기기' });
   world.props.push({ kind: 'tape', id: 'ts_guard', floor: 0, x: tx, z: tz, y: ty, r: 1.5, label: '증언 카세트 재생', mesh: tgA, visMesh: tgB, ...world.TAPES.ts_guard });   // 모형을 묶어 둔다 — 자리 보정이 프롬프트만 옮기고 카세트는 두고 가지 않게
 }
@@ -2955,7 +2955,7 @@ function finishIntro() {
     $('intro').classList.remove('show'); $('introTitle').classList.remove('show');
     addDoc({ id: 'n_seomun_ilbo', kind: 'note' });
     const np = world.items.find(i => i.kind === 'note' && i.id === 'n_seomun_ilbo'); if (np) { np.taken = true; np.mesh.visible = false; }
-    showNote({ id: 'n_seomun_ilbo', newspaper: true, title: '『서린일보』 1998.10.13 지역신문 특별 호외', text: '' });
+    showNote({ id: 'n_seomun_ilbo', newspaper: true, title: '『서린일보』 2008.10.13 지역신문 특별 호외', text: '' });
     noteAfter = () => { toast('🧩 가설 노트', '휴대폰 › 연표 탭에 다섯 가설이 기록됐다. 증언 테이프와 문서로 하나씩 검증하자.', 'info'); finishIntro(); };
     return;
   }
@@ -3662,12 +3662,12 @@ function updateFace(dt) {
 // [이미지, 제목, 설명, 그 시절 사진 여부]
 const CARDS = {
   gate: ['gate_night', '서린고 정문', '버려진 시간 속, 멈춘 교실의 풍경'], corridor: ['v_corridor', '본관 복도', '게시판 공지가 모두 뜯겨 나간 복도'],
-  class: ['old_class', '교실', '칠판 구석에 지워지다 만 날짜'], office: ['old_office', '교무실', '파쇄기 옆에 쌓인 1998년 서류철'],
+  class: ['old_class', '교실', '칠판 구석에 지워지다 만 날짜'], office: ['old_office', '교무실', '파쇄기 옆에 쌓인 2008년 서류철'],
   library: ['v_library', '도서실', '반납되지 않은 대출 카드 세 장'], lab: ['v_lab', '과학실', '잠긴 약품장, 지워진 사용 기록'], music: ['v_music', '음악실', '피아노 뚜껑이 열려 있다'],
-  art: ['v_art', '미술실', '1998년 졸업 앨범 표지 시안이 남아 있다'], computer: ['v_computer', '컴퓨터실', '포맷된 하드디스크, 남은 로그 하나'], nurse: ['v_nurse', '보건실', '그날 밤의 보건일지가 찢겨 있다'],
+  art: ['v_art', '미술실', '2009년 졸업 앨범 표지 시안이 남아 있다'], computer: ['v_computer', '컴퓨터실', '포맷된 하드디스크, 남은 로그 하나'], nurse: ['v_nurse', '보건실', '그날 밤의 보건일지가 찢겨 있다'],
   toilet: ['v_toilet', '화장실', '거울에 금이 가 있다'], stair: ['v_stairs', '중앙 계단', '계단참에 새로 채운 자물쇠'], broadcast: ['bc_main', '방송실', '마지막 방송이 끊긴 자리'],
   roof: ['v_roof', '옥상', '가장 높은 곳, 여전히 바람이 부는 공간'], b1: ['b1_corr', '지하층 B1', '아무도 오지 않는, 더 깊은 곳'],
-  gym: ['gym_full', '체육관', '먼지 낀 코트 위에 공 하나가 굴러간다'], gymStage: ['gym_stage', '체육관 무대', '1998년 축제 무대 배치도가 붙어 있다'],
+  gym: ['gym_full', '체육관', '먼지 낀 코트 위에 공 하나가 굴러간다'], gymStage: ['gym_stage', '체육관 무대', '2008년 축제 무대 배치도가 붙어 있다'],
   pool: ['pool_main', '수영장 (폐쇄)', '물이 빠진 채 조용히 남아있는 수영장'], poolLocker: ['pool_locker', '탈의실', '그 시절 사진 — 누군가의 사물함이 아직 잠겨 있다', 1],
   cafe: ['cafe_hall', '급식실', '그 시절 사진 — 한 명분이 모자란 식판', 1], annex: ['annex_ext', '별관 (특별교실동)', '그 시절 사진 — 다양한 꿈과 재능을 키우던 곳', 1],
   annexOut: ['annex_ext', '별관 (특별교실동)', '그 시절 사진 — 본관 뒤편의 특별교실동', 1], westGate: ['west_gate', '서문', '그 시절 사진 — 행복한 배움, 함께 만드는 미래', 1],
@@ -3752,7 +3752,7 @@ function updateRealisticHudWidgets(dt, prox, chase, outdoors) {
     const hud = $('hud');
     if (hud && !$('hudTopBar')) {
       const tb = document.createElement('div'); tb.id = 'hudTopBar';
-      tb.innerHTML = '<span id="compDir">N</span><span id="compTape">NW · N · NE</span><b id="compDeg">000°</b><span class="tbSep">|</span><span id="tbDate">2008.10.12 · 17:50</span><span class="tbSep">|</span><span id="envTemp">🌡 12.4°C</span><span id="envHum">💧 76%</span>';
+      tb.innerHTML = '<span id="compDir">N</span><span id="compTape">NW · N · NE</span><b id="compDeg">000°</b><span class="tbSep">|</span><span id="tbDate">2008.10.19 · 17:50</span><span class="tbSep">|</span><span id="envTemp">🌡 12.4°C</span><span id="envHum">💧 76%</span>';
       hud.appendChild(tb);
     }
     const whoBars = document.querySelector('#who .bars');
@@ -3787,10 +3787,10 @@ function updateRealisticHudWidgets(dt, prox, chase, outdoors) {
   const bpmEl = $('bioBpm'); if (bpmEl) { setTxt(bpmEl, `♥ ${bpm}`); bpmEl.style.color = bpm > 120 ? '#ff6868' : '#70ffaa'; }
   setTxt($('bioDb'), `🔊 ${db}dB`);
   setTxt($('batPct'), Math.round(P.battery) + '%');
-  // 현재 날짜(2008.10.12, 1998년 사건 10주기) 및 시각 표시 (17:50 시작 → 해 지면 19:00 경비원 퇴근 → 심야)
+  // 현재 날짜(2008.10.19, 사건 일주일째) 및 시각 표시 (17:50 시작 → 해 지면 19:00 경비원 퇴근 → 심야)
   const curMin = FL.night ? Math.min(23 * 60 + 39, 19 * 60 + Math.floor(playTime / 8)) : Math.round(17 * 60 + 50 + (1 - (DAY.k / .92)) * 70);
   const hh = String(Math.floor(curMin / 60)).padStart(2, '0'), mm = String(curMin % 60).padStart(2, '0');
-  setTxt($('tbDate'), `2008.10.12 (${hh}:${mm})`);
+  setTxt($('tbDate'), `2008.10.19 (${hh}:${mm})`);
   _hudBpm = bpm; drawEcg(dt, bpm);
 }
 let _hudWT = 0, _hudBpm = 72, _ecgEl = null, _ecgCtx = null;
@@ -4027,7 +4027,7 @@ async function poolFlashback() {
   toast('기억 조각을 얻었다', '물이 가득하던 수영장 — 관람석 난간에 낡은 명찰 끈이 걸려 있다', 'opt');
    await wait(2000);
   if (!current() || state !== 'playing') { if(epoch===storySession)apparT = .3; return; }
-  const i = await choose('관람석의 명찰', '난간에 걸린 1998년 명찰 — 윤하늘. 누군가 그날 밤 여기 있었다.', [{ label: '사과한다', sub: '“미안해. 아무도 너를 찾으러 오지 않았어.”' }, { label: '묻는다', sub: '“그날 밤, 무슨 일이 있었어?”' }, { label: '조용히 자리를 뜬다', sub: '지금 본 장면을 기록해 두고 돌아간다' }]);
+  const i = await choose('관람석의 명찰', '난간에 걸린 2008년 명찰 — 윤하늘. 누군가 그날 밤 여기 있었다.', [{ label: '사과한다', sub: '“미안해. 아무도 너를 찾으러 오지 않았어.”' }, { label: '묻는다', sub: '“그날 밤, 무슨 일이 있었어?”' }, { label: '조용히 자리를 뜬다', sub: '지금 본 장면을 기록해 두고 돌아간다' }]);
   if(!current())return;
   apparT = .4; FL.girl = ['sorry', 'ask', 'run'][i];
   if (i === 0) { caption('명찰을 조심스레 거두었다. 이제, 누군가는 안다.'); storyCalm(160); setFace('calm', 3); }
@@ -4061,12 +4061,12 @@ const setTarget = t => { target = t; };
 // 주변 사물 살펴보기: 실제로 놓인 3D 소품(정수기 · 소화기 · TV · 게시판 …) 위치에 자연스러운 상호작용을 붙인다
 const LOOKS = [
   [/water_cooler/, '정수기에서 물 마시기', p => { P.stamina = 100; P.tired = false; P.fear = Math.max(0, P.fear - .08); sfx.drip(); return p.n++ ? '미지근한 물이 똑똑 떨어진다.' : '물이 아직 나온다. 숨이 조금 고른다.'; }],
-  [/fire_extinguisher/, '소화기 점검표 보기', () => { sfx.paper(); return pk(['점검표 마지막 서명: 1998. 10. 12. — 그 뒤 칸은 전부 비어 있다.', '압력계 바늘이 0에 붙어 있다. 아무도 이걸 다시 채우지 않았다.', '안전핀에 붉은 리본이 묶여 있다. “쓰지 마시오 — 교무부”']); }],
+  [/fire_extinguisher/, '소화기 점검표 보기', () => { sfx.paper(); return pk(['점검표 마지막 서명: 2008. 10. 12. — 그 뒤 칸은 전부 비어 있다.', '압력계 바늘이 0에 붙어 있다. 아무도 이걸 다시 채우지 않았다.', '안전핀에 붉은 리본이 묶여 있다. “쓰지 마시오 — 교무부”']); }],
   [/crt_tv/, 'TV 전원 눌러 보기', () => { sfx.staticNoise(.8); fx.glitch(.25); return pk(['지지직… 화면에 23:40이 잠깐 떴다가 사라진다.', '방송실 화면조정 패턴. 오른쪽 아래 자막: 송출 대기.', '전원이 들어오지 않는다. 그런데 화면에 손자국이 남아 있다.']); }],
-  [/bulletin_board/, '게시판 읽기', () => { sfx.paper(); return pk(['방송부 창립 30주년 기념 하교 방송 — 10월 12일(월) 리허설 22:00 · 본방송 23:40. 진행: 3-2 윤하늘', '분실물: 방수 손목시계(검정) — 찾아가지 않으면 폐기', '공지: 지하 펌프실 출입 금지. 열쇠는 교무실에서만 관리함.']); }],
-  [/fuse_box|power_box/, '분전반 표시 보기', () => { sfx.click(); return pk(['차단기 이름표: B1 펌프실 · 비상등 — 누군가 붉은 테이프로 덮어 놓았다.', '합선 위험 — 교체 요망 (1998.9). 결재란은 비어 있다.']); }],
-  [/wooden_bookshelf|bookshelf/, '책장 살펴보기', () => { sfx.paper(); return pk(['『집으로 가는 길』 — 빈 자리만 남아 있다. 대출 중.', '1998 졸업앨범. 3학년 2반 한 페이지가 뜯겨 나갔다.', '먼지 쌓인 학급문집. 마지막 글: “내일도 1등으로 올게.”']); }],
-  [/sf_vending/, '자판기 버튼 눌러 보기', () => { sfx.clank(); return pk(['덜컹. 아무것도 나오지 않는다. 가격표는 1998년 그대로다.', '동전 반환구에 500원짜리가 하나 남아 있다. 1998년 발행.']); }],
+  [/bulletin_board/, '게시판 읽기', () => { sfx.paper(); return pk(['방송부 창립 30주년 기념 하교 방송 — 10월 12일(일) 리허설 22:00 · 본방송 23:40. 진행: 3-2 윤하늘', '분실물: 방수 손목시계(검정) — 찾아가지 않으면 폐기', '공지: 지하 펌프실 출입 금지. 열쇠는 교무실에서만 관리함.']); }],
+  [/fuse_box|power_box/, '분전반 표시 보기', () => { sfx.click(); return pk(['차단기 이름표: B1 펌프실 · 비상등 — 누군가 붉은 테이프로 덮어 놓았다.', '합선 위험 — 교체 요망 (2008.9). 결재란은 비어 있다.']); }],
+  [/wooden_bookshelf|bookshelf/, '책장 살펴보기', () => { sfx.paper(); return pk(['『집으로 가는 길』 — 빈 자리만 남아 있다. 대출 중.', '2009 졸업앨범 교정쇄. 3학년 2반 한 페이지가 뜯겨 나갔다.', '먼지 쌓인 학급문집. 마지막 글: “내일도 1등으로 올게.”']); }],
+  [/sf_vending/, '자판기 버튼 눌러 보기', () => { sfx.clank(); return pk(['덜컹. 아무것도 나오지 않는다. 가격표는 몇 년째 그대로다.', '동전 반환구에 500원짜리가 하나 남아 있다. 2008년 발행.']); }],
   [/wheelchair/, '휠체어 살펴보기', () => { sfx.creak(); return '바퀴가 혼자 반 바퀴 굴렀다. 손잡이에 보건실 이름표.'; }],
   [/standing_chalkboard/, '이동식 칠판 보기', () => { sfx.ui(); return '분필로 쓴 글씨: “리허설 22:00 · 끝곡 학교종 · 늦지 마!”'; }],
   [/medical_box/, '구급함 열어 보기', () => { sfx.click(); return '붕대 포장지만 잔뜩. 누군가 급하게 다 써 버렸다.'; }],
@@ -4085,7 +4085,7 @@ function addLookProps() {
     world.props.push({ kind: 'look', floor: m.f, x: m.x, z: m.z, y: (m.y || 0) + .9, r: 1.6, label: L[1], fn: L[2], n: 0 });
   });
 }
-/* ----- 경비동 별관: 관제실(1998 녹화 테이프) · 열쇠보관실(보관함 · 열쇠 3종) ----- */
+/* ----- 경비동 별관: 관제실(2008 녹화 테이프) · 열쇠보관실(보관함 · 열쇠 3종) ----- */
 const ANX_CAMS = ['CAM-01 정문', 'CAM-02 본관 1F 복도', 'CAM-03 B1 펌프실 복도', 'CAM-04 교무실 앞'];
 const ANX_T0 = 21 * 60, ANX_STEP = 10, ANX_N = 55;   // 21:00 ~ 06:00, 10분 간격
 const anxTime = i => { const m = (ANX_T0 + i * ANX_STEP) % 1440; return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
@@ -4102,7 +4102,7 @@ const ANX_SCENES = {
   '1|22:50': { who: [{ x: .2, s: 1.1, c: '#4a5a6a', run: 1 }], cap: '경비원이 교무실 쪽으로 뛰어간다' },
   '0|05:50': { who: [{ x: .5, s: 1.2, c: '#30343a', key: 1 }], cap: '새벽 — 교무부장이 정문으로 들어온다. 구급차는 없다' },
 };
-// 오늘 밤(2008-10-12) 테이프: 방과 후 학교에 남아 있던 사람들 — 플레이어가 오기 전 · 들어온 뒤 (증거는 없다, 이야기 배경)
+// 오늘 밤(2008-10-19) 테이프: 방과 후 학교에 남아 있던 사람들 — 플레이어가 오기 전 · 들어온 뒤 (증거는 없다, 이야기 배경)
 const ANX_SCENES_NOW = {
   '0|21:00': { who: [{ x: .35, s: .9, c: '#e0e0d8' }, { x: .5, s: .9, c: '#1f2a44' }], cap: '야간 자율학습을 마친 학생 2명이 정문으로 나간다' },
   '0|21:10': { who: [{ x: .6, s: 1.1, c: '#2d3646', light: 1 }], cap: '경비 아저씨가 손전등을 들고 정문 빗장을 확인한다' },
@@ -4114,7 +4114,7 @@ const ANX_SCENES_NOW = {
   '1|22:10': { who: [{ x: .65, s: 1.1, c: '#2d3646', light: 1 }], cap: '경비 아저씨가 1층 순찰을 돌고 경비실로 돌아간다' },
   '3|22:20': { who: [], cap: '교무실 불이 꺼졌다 — 당직 선생님 퇴근' },
 };
-let anxTape = 0;   // 0: 1998.10.12 테이프 · 1: 오늘 밤(2008.10.12)
+let anxTape = 0;   // 0: 2008.10.12 테이프 · 1: 오늘 밤(2008.10.19)
 const anxScene = (cam, t) => (anxTape ? ANX_SCENES_NOW : ANX_SCENES)[cam + '|' + t];
 const anxDark = (cam, i) => !anxTape && cam >= 1 && cam <= 3 && ANX_T0 + i * ANX_STEP >= 23 * 60 + 20 && ANX_T0 + i * ANX_STEP < 29 * 60 + 50;
 let anxCam = 2, anxIdx = 0, anxView = '';
@@ -4139,13 +4139,13 @@ function anxDraw(cv) {
   }
   for (let y = 0; y < H; y += 3) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y, W, 1); }
   g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, W, 20); g.fillStyle = '#c8ffd6'; g.font = '12px monospace'; g.fillText(ANX_CAMS[anxCam], 6, 14); g.fillStyle = '#ff5050'; g.fillText('▶ PLAY', W - 70, 14);
-  g.fillStyle = '#c8ffd6'; g.fillText((anxTape ? '2008' : '1998') + '-10-' + (anxIdx * ANX_STEP + ANX_T0 >= 1440 ? '13' : '12') + '  ' + t, 6, H - 8);
+  g.fillStyle = '#c8ffd6'; g.fillText((anxTape ? '2008' : '2008') + '-10-' + (anxIdx * ANX_STEP + ANX_T0 >= 1440 ? '13' : '12') + '  ' + t, 6, H - 8);
   const sc = !anxDark(anxCam, anxIdx) && anxScene(anxCam, t); $('anxCap').textContent = sc ? '● ' + sc.cap : '— 움직임 없음 —';
 }
 function anxRender() {
   const box = $('anxBody');
   if (anxView === 'archive') {
-    box.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${['1998.10.12 테이프', '오늘 밤 녹화 (2008.10.12)'].map((n, i) => `<button data-tape="${i}" style="${i === anxTape ? 'background:#5a4a2f' : ''}">📼 ${n}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${ANX_CAMS.map((c, i) => `<button data-cam="${i}" style="${i === anxCam ? 'background:#2f5a44' : ''}">${c}</button>`).join('')}</div>
+    box.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">${['2008.10.12 테이프', '오늘 밤 녹화 (2008.10.19)'].map((n, i) => `<button data-tape="${i}" style="${i === anxTape ? 'background:#5a4a2f' : ''}">📼 ${n}</button>`).join('')}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${ANX_CAMS.map((c, i) => `<button data-cam="${i}" style="${i === anxCam ? 'background:#2f5a44' : ''}">${c}</button>`).join('')}</div>
       <canvas id="anxCv" width="560" height="315" style="width:100%;background:#000;border:1px solid #3b5546"></canvas>
       <div id="anxCap" style="min-height:22px;margin:6px 0;color:#cfe"></div>
       <div style="display:flex;gap:8px;align-items:center"><button data-step="-6">◀◀ 1시간</button><button data-step="-1">◀ 10분</button>
@@ -4181,7 +4181,7 @@ const ANX_BOX_NOTES = {
 function useAnnex(p) {
   const k = p.k;
   if (k === 'live') { if (campusCctv) { openGuardCctv(); sfx.click(); } else say('모니터에는 노이즈만 흐른다', 2000); return; }
-  if (k === 'archive') { sfx.click(); setTimeout(() => sfx.staticNoise?.(.3), 100); anxOpen('archive', '관제실 VCR — 1998.10.12 녹화 테이프'); return; }
+  if (k === 'archive') { sfx.click(); setTimeout(() => sfx.staticNoise?.(.3), 100); anxOpen('archive', '관제실 VCR — 2008.10.12 녹화 테이프'); return; }
   if (k === 'ledger') { sfx.paper(); if (!docs.some(d => d.id === 'n_key_ledger')) { addDoc({ id: 'n_key_ledger', kind: 'note' }); addClue('n_key_ledger'); } showNote(world.NOTES.n_key_ledger); return; }
   if (k === 'lost') { sfx.paper(); if (!p.done) { p.done = true; giveItem('battery', 1); FL.anxLost = true; } showNote(world.NOTES.n_lost_badge); if (!docs.some(d => d.id === 'n_lost_badge')) addDoc({ id: 'n_lost_badge', kind: 'note' }); return; }
   if (k === 'cabinet') {
@@ -4192,7 +4192,7 @@ function useAnnex(p) {
   }
   if (k === 'roster' || k === 'calendar' || k === 'contacts') { const id = { roster: 'n_duty_roster', calendar: 'n_guard_calendar', contacts: 'n_guard_contacts' }[k]; sfx.paper(); if (!docs.some(d => d.id === id)) { addDoc({ id, kind: 'note' }); addClue(id); } showNote(world.NOTES[id]); return; }
   if (k === 'glocker') { sfx.clank?.(); if (!FL.gLocker) { FL.gLocker = true; giveItem('medkit', 1); giveItem('battery', 1, true); addDoc({ id: 'n_guard_locker', kind: 'note' }); addClue('n_guard_locker'); save(true); } showNote(world.NOTES.n_guard_locker); return; }
-  if (k === 'kettle') { const n = (FL.kettleN = (FL.kettleN || 0) + 1); if (n === 3) { caption('주전자 바닥에 1998년 10월자 보리차 티백 포장지가 눌어붙어 있다.'); } else say(n === 1 ? '보온 주전자가 비어 있다. 누군가 최근까지 이 방을 드나든 것 같다.' : '주전자 뚜껑 안쪽에 물기가 맺혀 있다.', 2600); return; }
+  if (k === 'kettle') { const n = (FL.kettleN = (FL.kettleN || 0) + 1); if (n === 3) { caption('주전자 바닥에 2008년 10월자 보리차 티백 포장지가 눌어붙어 있다.'); } else say(n === 1 ? '보온 주전자가 비어 있다. 누군가 최근까지 이 방을 드나든 것 같다.' : '주전자 뚜껑 안쪽에 물기가 맺혀 있다.', 2600); return; }
   if (k === 'box') {
     const key = ANNEX_KEYS.find(q => q.id === p.key), nid = ANX_BOX_NOTES[p.key];
     if (FL['box_' + p.key]) { sfx.paper(); showNote(world.NOTES[nid]); return; }
@@ -4215,15 +4215,15 @@ function cabSwing(open) {
 function anxCabinetVisual() { const a = world.guardAnnex; if (!a) return; cabIsOpen = false; a.cabDoor.set(0); a.cabDoor.target = 0; a.cabPad.material.color.setHex(0xff4030); ANNEX_KEYS.forEach((k, i) => { if (a.hookKeys[i]) a.hookKeys[i].visible = !FL['key_' + k.id]; }); for (const q of world.props) if (q.kind === 'ganx' && q.k === 'box' && FL['box_' + q.key] && q.mesh?.userData.lid) { q.mesh.userData.lid.rotation.x = -1.2; q.label = q.label.replace('잠긴 ', '열린 '); } }
 function setupAnnex() {
   Object.assign(world.NOTES, {
-    n_duty_roster: { title: '경비실 근무 교대표 (1998년 10월)', text: '<b>[정문 경비실 근무 교대표]</b><br>• 주간 06:00~18:00 — 김영수<br>• 야간 18:00~06:00 — <b>박종철</b> (10/12 당직)<br><br>10/12 칸 옆 빨간 펜: <i>“22:40 교무부장 지시 — 오늘 B1 순찰 제외. 지하는 내가 본다고 함.”</i><br>그 아래 다른 글씨: <i>“10/13부터 박종철 근무 제외 (재단 지시)”</i>' },
-    n_guard_calendar: { title: '경비실 달력 — 1998년 10월', text: '10월 12일에 동그라미 — <b>“개교기념 방송 · 늦게까지 학생 있음”</b>.<br>10월 13일 칸: <i>“재단 이사장 방문 09:00 — 아무 말도 하지 말 것”</i><br>10월 20일 칸이 볼펜으로 세게 지워져 있다. 뒤로 비치는 글씨 — <b>“사직서”</b>.' },
-    n_guard_contacts: { title: '비상연락망 (1998)', text: '<b>[서린고 비상연락망]</b><br>• 교장실 — 내선 101<br>• 교무부장 — 내선 103 · 자택 (지워짐)<br>• 방송실 — 내선 201<br>• 정문 경비실 — 내선 100<br>• 야간 경비 박종철 — 자택 <b>031-562-0915</b><br>• 서린일보 사회부 — 02-735-1998 <i>(연필로 나중에 적어 넣은 듯)</i>' },
-    n_guard_locker: { title: '경비원 사물함 — 박종철', text: '구겨진 근무복 아래, 가족사진 한 장과 <b>쓰다 만 사직서</b>.<br><i>“본인은 1998년 10월 12일 밤, 상부 지시로 지하 순찰을 하지 않았으며, 그 결정에 따른 결과를 평생…”</i><br>마지막 줄은 비어 있다. 구급 밴드와 건전지가 함께 들어 있었다.' },
-    n_key_ledger: { title: '경비실 열쇠 대출 장부 (1998.10)', text: '<b>[열쇠 대출 장부 — 1998년 10월 12일]</b><br>• 18:05 방송실 열쇠 — 방송부 윤하늘 · 반납 21:55<br>• 19:30 체육관 열쇠 — 체육부장 강태식 · 반납 21:10<br>• 20:40 본관 숙직실 — 교무부장 · 반납 20:50<br>• <b>22:50 지하 펌프실 열쇠 — 교무부장 (서명)</b> · 반납 <b>—</b><br><br>장부 맨 아래, 경비장 글씨: <i>“보관함 번호는 마지막으로 나간 열쇠의 시각으로 바꿀 것.”</i><br><br>표지 안쪽 연필 메모: <i>박종철 (야간) 자택 031-562-0915</i>' },
+    n_duty_roster: { title: '경비실 근무 교대표 (2008년 10월)', text: '<b>[정문 경비실 근무 교대표]</b><br>• 주간 06:00~18:00 — 김영수<br>• 야간 18:00~06:00 — <b>박종철</b> (10/12 당직)<br><br>10/12 칸 옆 빨간 펜: <i>“22:40 교무부장 지시 — 오늘 B1 순찰 제외. 지하는 내가 본다고 함.”</i><br>그 아래 다른 글씨: <i>“10/13부터 박종철 근무 제외 (재단 지시)”</i>' },
+    n_guard_calendar: { title: '경비실 달력 — 2008년 10월', text: '10월 12일에 동그라미 — <b>“개교기념 방송 · 늦게까지 학생 있음”</b>.<br>10월 13일 칸: <i>“재단 이사장 방문 09:00 — 아무 말도 하지 말 것”</i><br>10월 20일 칸이 볼펜으로 세게 지워져 있다. 뒤로 비치는 글씨 — <b>“사직서”</b>.' },
+    n_guard_contacts: { title: '비상연락망 (2008)', text: '<b>[서린고 비상연락망]</b><br>• 교장실 — 내선 101<br>• 교무부장 — 내선 103 · 자택 (지워짐)<br>• 방송실 — 내선 201<br>• 정문 경비실 — 내선 100<br>• 야간 경비 박종철 — 자택 <b>031-562-0915</b><br>• 서린일보 사회부 — 02-735-2008 <i>(연필로 나중에 적어 넣은 듯)</i>' },
+    n_guard_locker: { title: '경비원 사물함 — 박종철', text: '구겨진 근무복 아래, 가족사진 한 장과 <b>쓰다 만 사직서</b>.<br><i>“본인은 2008년 10월 12일 밤, 상부 지시로 지하 순찰을 하지 않았으며, 그 결정에 따른 결과를 평생…”</i><br>마지막 줄은 비어 있다. 구급 밴드와 건전지가 함께 들어 있었다.' },
+    n_key_ledger: { title: '경비실 열쇠 대출 장부 (2008.10)', text: '<b>[열쇠 대출 장부 — 2008년 10월 12일]</b><br>• 18:05 방송실 열쇠 — 방송부 윤하늘 · 반납 21:55<br>• 19:30 체육관 열쇠 — 체육부장 강태식 · 반납 21:10<br>• 20:40 본관 숙직실 — 교무부장 · 반납 20:50<br>• <b>22:50 지하 펌프실 열쇠 — 교무부장 (서명)</b> · 반납 <b>—</b><br><br>장부 맨 아래, 경비장 글씨: <i>“보관함 번호는 마지막으로 나간 열쇠의 시각으로 바꿀 것.”</i><br><br>표지 안쪽 연필 메모: <i>박종철 (야간) 자택 031-562-0915</i>' },
     n_lost_badge: { title: '분실물 상자 — 방송부 명찰', text: '먼지 쌓인 분실물 상자 맨 밑, <b>“방송부 · 윤하늘”</b> 명찰이 있다.<br>뒷면에 볼펜으로 — <i>“10/12 기념 방송 끝나면 엄마한테 바로 전화.”</i><br>상자 구석에서 손전등 건전지 하나를 찾았다.' },
-    n_cctv_b1: { title: 'CCTV 캡처 ① — B1 펌프실 복도 22:50', text: '<b>[CAM-03 · 1998.10.12 22:50]</b><br>펌프실 철문 앞, 명찰을 단 양복 교사. 손에 열쇠 꾸러미가 빛난다.<br>그는 문 앞에 30초쯤 서 있다가 — <b>열지 않고 돌아선다.</b><br>10분 전, 학생 4명만 계단으로 돌아갔다. 들어간 사람은 5명이었다.' },
-    n_cctv_office: { title: 'CCTV 캡처 ② — 교무실 앞 22:55', text: '<b>[CAM-04 · 1998.10.12 22:55]</b><br>같은 교사가 열쇠를 쥔 채 교장실 쪽으로 걸어간다.<br>23:10, 교장실 앞에 두 사람. 23:20 — 본관 전체 정전, 화면이 끊긴다.' },
-    n_box_main: { title: '본관 교무실 숙직 서류함 — 숙직 일지', text: '<b>[숙직 일지 1998.10.12]</b><br>• 22:52 교무부장 숙직실 들름. 펌프실 열쇠를 서랍에 넣으려다 <b>다시 주머니에 넣음.</b> “아침에 내가 연다.”<br>• 23:25 정전. 교무부장 “지하는 내려가지 말 것” 지시.<br>• 06:10 119 신고 — <b>사고 7시간 뒤.</b>' },
+    n_cctv_b1: { title: 'CCTV 캡처 ① — B1 펌프실 복도 22:50', text: '<b>[CAM-03 · 2008.10.12 22:50]</b><br>펌프실 철문 앞, 명찰을 단 양복 교사. 손에 열쇠 꾸러미가 빛난다.<br>그는 문 앞에 30초쯤 서 있다가 — <b>열지 않고 돌아선다.</b><br>10분 전, 학생 4명만 계단으로 돌아갔다. 들어간 사람은 5명이었다.' },
+    n_cctv_office: { title: 'CCTV 캡처 ② — 교무실 앞 22:55', text: '<b>[CAM-04 · 2008.10.12 22:55]</b><br>같은 교사가 열쇠를 쥔 채 교장실 쪽으로 걸어간다.<br>23:10, 교장실 앞에 두 사람. 23:20 — 본관 전체 정전, 화면이 끊긴다.' },
+    n_box_main: { title: '본관 교무실 숙직 서류함 — 숙직 일지', text: '<b>[숙직 일지 2008.10.12]</b><br>• 22:52 교무부장 숙직실 들름. 펌프실 열쇠를 서랍에 넣으려다 <b>다시 주머니에 넣음.</b> “아침에 내가 연다.”<br>• 23:25 정전. 교무부장 “지하는 내려가지 말 것” 지시.<br>• 06:10 119 신고 — <b>사고 7시간 뒤.</b>' },
     n_box_gym: { title: '체육관 창고 당직함 — 비상 랜턴 수령부', text: '<b>[비상 장비 수령부]</b><br>• 23:30 비상 랜턴 2개 — 체육부장 강태식 수령.<br>• 사용처: <b>“B1 진입 대기 — 교무부장 지시로 대기.”</b><br>• 반납 06:20 · 미사용.<br>아래 메모: <i>“내려갔어야 했다.”</i>' },
     n_box_base: { title: '지하 시설창고 기밀 상자 — 펌프실 자물쇠', text: '상자 안에 녹슨 <b>펌프실 철문 자물쇠</b>와 감식 메모가 있다.<br><i>“자물쇠 안쪽 수십 군데 긁힘 — 안에서 두드린 흔적. 열쇠 홈 각인 B-07 = 교무부장 열쇠 꾸러미.”</i><br>학교는 이 자물쇠를 경찰에 넘기지 않았다.' },
   });
@@ -4256,11 +4256,11 @@ function useCase5(p) {
   if (k === 'attend') {
     sfx.paper();
     if (FL.attend) { showNote(N.n_attend); return; }
-    choose('📚 3-2 출석부 — 1998년 10월 12일', '윤하늘 이름 옆 마지막 칸만 비어 있다. 십 년 동안 아무도 채우지 않았다. 볼펜을 든다.', [
+    choose('📚 3-2 출석부 — 2008년 10월 12일', '윤하늘 이름 옆 마지막 칸만 비어 있다. 일주일 동안 아무도 채우지 않았다. 볼펜을 든다.', [
       { label: '“출석”', sub: FL.hrAsk ? '담임 선생님의 부탁대로' : '그날 밤, 하늘이는 학교에 있었다' },
       { label: '“결석”', sub: '학교가 적으라고 했던 대로' },
       { label: '비워 둔다', sub: '아직은 쓸 수 없다' }]).then(i => {
-      if (i === 0) { FL.attend = true; addDoc({ id: 'n_attend', kind: 'note' }); addClue('n_attend'); calmDown(40, '마지막 칸에 “출석”을 적었다. 십 년 만에 기록이 바로잡혔다.'); storyCalm(60); save(true); setTimeout(() => showNote(N.n_attend), 700); }
+      if (i === 0) { FL.attend = true; addDoc({ id: 'n_attend', kind: 'note' }); addClue('n_attend'); calmDown(40, '마지막 칸에 “출석”을 적었다. 일주일 만에 기록이 바로잡혔다.'); storyCalm(60); save(true); setTimeout(() => showNote(N.n_attend), 700); }
       else if (i === 1) { P.fear = Math.min(1, P.fear + .1); caption('…학교가 시킨 대로 비워 두는 건, 그날의 거짓말을 한 번 더 하는 일이다.'); }
     });
     return;
@@ -4306,9 +4306,9 @@ function case5Place() {
 }
 function setupCase5() {
   Object.assign(world.NOTES, {
-    n_fund_receipt: { title: '교장실 금고 — 재단 송금 확인서 (1998.10.13)', text: '<b>[서린학원 재단 → 학교 · 긴급 집행]</b><br>• 일자: 1998년 10월 13일 (사고 다음 날)<br>• 항목: <b>“언론 대응비”</b> 3,000만 원 · <b>“유가족 합의 선지급”</b> 2,000만 원<br>• 비고: <i>“B1 관련 기록 일체 재단 보관. 교무부장 전보 조치.”</i><br><br>결재란 서명 — 교장, 재단 이사장.' },
-    n_attend: { title: '3-2 출석부 — 마지막 칸', text: '<b>[1998.10.12 · 3학년 2반]</b><br>윤하늘 — <b>출석</b><br><br>십 년 만에 채워진 칸. 펜 자국 아래로, 지워진 연필 글씨가 비친다.<br><i>“결석 처리 요망 — 교무부”</i>' },
-    n_junho_testimony: { title: '증언 녹음 — 이준호 (전 방송부)', text: '<b>[카세트 녹음 · 실명 증언]</b><br>“저는 1998년 10월 12일 밤, 교무부장 선생님 지시로 펌프실 철문을 잠갔습니다. 안에 하늘이가 있는 걸 알았습니다.<br>열쇠는 바로 교무부장 선생님께 드렸고, <b>‘아침에 내가 연다’</b>고 하셨습니다.<br>그 문은 아침까지 열리지 않았습니다.”<br><br>— 이준호, 서명 대신 이름을 세 번 또박또박 말했다.' },
+    n_fund_receipt: { title: '교장실 금고 — 재단 송금 확인서 (2008.10.13)', text: '<b>[서린학원 재단 → 학교 · 긴급 집행]</b><br>• 일자: 2008년 10월 13일 (사고 다음 날)<br>• 항목: <b>“언론 대응비”</b> 3,000만 원 · <b>“유가족 합의 선지급”</b> 2,000만 원<br>• 비고: <i>“B1 관련 기록 일체 재단 보관. 교무부장 전보 조치.”</i><br><br>결재란 서명 — 교장, 재단 이사장.' },
+    n_attend: { title: '3-2 출석부 — 마지막 칸', text: '<b>[2008.10.12 · 3학년 2반]</b><br>윤하늘 — <b>출석</b><br><br>일주일 만에 채워진 칸. 펜 자국 아래로, 지워진 연필 글씨가 비친다.<br><i>“결석 처리 요망 — 교무부”</i>' },
+    n_junho_testimony: { title: '증언 녹음 — 이준호 (전 방송부)', text: '<b>[카세트 녹음 · 실명 증언]</b><br>“저는 2008년 10월 12일 밤, 교무부장 선생님 지시로 펌프실 철문을 잠갔습니다. 안에 하늘이가 있는 걸 알았습니다.<br>열쇠는 바로 교무부장 선생님께 드렸고, <b>‘아침에 내가 연다’</b>고 하셨습니다.<br>그 문은 아침까지 열리지 않았습니다.”<br><br>— 이준호, 서명 대신 이름을 세 번 또박또박 말했다.' },
   });
   const paperMat = new THREE.MeshStandardMaterial({ color: 0x6b3b2a, roughness: .8 }), recMat = new THREE.MeshStandardMaterial({ color: 0x1d1f22, roughness: .5, metalness: .3 });
   const mk = kind => { const g = new THREE.Group();
@@ -4604,10 +4604,10 @@ async function useProp(p) {
     const radio = p.kind === 'gradio', id = (radio ? 'gd_radio' : 'gd_log') + (p.n % 3 + 1); p.n++;
     stopSpeak(); radio ? sfx.staticNoise(.6) : sfx.paper(); storyCalm(30);
     if (radio && p.led) p.led.material.color.setHex(0xff3020);
-    setTimeout(() => line(id, radio ? 'radio' : 'none', '🔦 당직 경비원 · 박종철 (1998)').then(() => { if (radio && p.led) p.led.material.color.setHex(0x401010); }), 250);
+    setTimeout(() => line(id, radio ? 'radio' : 'none', '🔦 당직 경비원 · 박종철 (2008)').then(() => { if (radio && p.led) p.led.material.color.setHex(0x401010); }), 250);
     p.label = radio ? `경비 무전기 — 다음 교신 듣기 (${p.n % 3 + 1}/3)` : `경비 근무 일지 — 다음 장 (${p.n % 3 + 1}/3)`;
-    if (radio && !guardGift) { guardGift = true; inv.battery += 2; sfx.pickup(); toast('건전지 2개', '무전기 옆 서랍에 건전지 2개와 누렇게 바랜 쪽지 — “혹시 누가 또 들어오믄 쓰라고 남겨 둬유. 열한 시 사십 분 전엔 나가유. —경비 박종철, 1999.2”', 'info'); }
-    if (!docs.find(d => d.id === id)) { addDoc({ id, kind: 'tape' }); if (CLUES[id]) addClue(id); refreshHud(); toast(radio ? '📻 1998.10.12 경비 무전 교신' : '📒 경비 근무 일지', world.TAPES[id]?.title || '', 'info'); }
+    if (radio && !guardGift) { guardGift = true; inv.battery += 2; sfx.pickup(); toast('건전지 2개', '무전기 옆 서랍에 건전지 2개와 누렇게 바랜 쪽지 — “혹시 누가 또 들어오믄 쓰라고 남겨 둬유. 열한 시 사십 분 전엔 나가유. —경비 박종철, 10.14”', 'info'); }
+    if (!docs.find(d => d.id === id)) { addDoc({ id, kind: 'tape' }); if (CLUES[id]) addClue(id); refreshHud(); toast(radio ? '📻 2008.10.12 경비 무전 교신' : '📒 경비 근무 일지', world.TAPES[id]?.title || '', 'info'); }
     return;
   }
   if (p.kind === 'look') { const msg = p.fn(p); if (msg) say(msg, 3200); return; }
@@ -4674,7 +4674,7 @@ async function useProp(p) {
     it.locked = false; setTarget({ type: 'item', it, label: '' }); interact();
   } else if (p.kind === 'passSwitch') { usePassSwitch();
   } else if (p.kind === 'roofDoor') { roofDoor(!!p.roof);
-  } else if (p.kind === 'megaRadio') { const ok = await megaMini('radio'); if (ok) { megaP.advanceStoryAct(2, m => megaNotify(m)); if (!p.got) { p.got = true; giveItem('battery', 1, true); } say('98.4MHz — 잡음 너머로 목소리: “교장실 괘종시계… 자정… 금고…”', 4200); }
+  } else if (p.kind === 'megaRadio') { const ok = await megaMini('radio'); if (ok) { megaP.advanceStoryAct(2, m => megaNotify(m)); if (!p.got) { p.got = true; giveItem('battery', 1, true); } say('08.4MHz — 잡음 너머로 목소리: “교장실 괘종시계… 자정… 금고…”', 4200); }
   } else if (p.kind === 'piano') {
     const r = await mini('piano', { melody: [4, 4, 5, 5, 4, 4, 2], sheet: (docs.some(d => d.id === 'n18') || (p.fails || 0) >= 2) ? '솔 솔 라 라 솔 솔 미' : null, onFail: () => { p.fails = (p.fails || 0) + 1; } });
     if (!r.ok) return;
@@ -4683,10 +4683,10 @@ async function useProp(p) {
     toast('피아노 속 숨은 칸', '사진 — 방송부 앨범 · 건전지 · 머리핀'); refreshHud(); save(true);
     setTimeout(() => { if (state === 'playing') showNote({ ...world.PHOTOS.p4, kind: 'photo' }); }, 900);
   } else if (p.kind === 'easel') {
-    const r = await mini('sketchLine', { img: 'assets/img/old_lab.webp', title: '🎨 미술실 이젤 — 1998 과학실 목탄 크로키 선긋기 복원' });
+    const r = await mini('sketchLine', { img: 'assets/img/old_lab.webp', title: '🎨 미술실 이젤 — 2008 과학실 목탄 크로키 선긋기 복원' });
     if (!r.ok) return;
     p.done = true; talk('slideOk', 3000); inv.medkit++; newItems.add('medkit'); addDoc({ id: 'p5', kind: 'photo' }); unlockOptional();
-    toast('그림 뒤에서', '사진 — 과학실 (10년 전) · 응급 밴드'); refreshHud(); save(true);
+    toast('그림 뒤에서', '사진 — 과학실 (그날 오후) · 응급 밴드'); refreshHud(); save(true);
     setTimeout(() => { if (state === 'playing') showNote({ ...world.PHOTOS.p5, kind: 'photo' }); }, 900);
   } else if (p.kind === 'phone') {
     p.done = true; p.ring = false; sfx.click(); fx.glitch(.5); shake = .3;
@@ -5204,8 +5204,8 @@ addNoteAt('n26', 8, ANNEX.slots[4] - .2, .77, -8.45, .1);           // 별관 1F
 // 보충 문서 (더빙 없음 — UNVOICED_NOTES: 자막 · 번역만)
 addNoteAt('nx_memo08', 0, 6.6, .02, 1.0, -.3);                // 1층 복도 — 행사 안내문 옆, 민아가 떨어뜨린 지도교사 메모 (2008)
 addNoteAt('nx_paper08', 2, SLOTS[1] - .4, .02, -2.6, .2);     // 방송실 — 『서현고 소식』 스크랩 (2008)
-addNoteAt('nx_diary98', 2, SLOTS[6] - 2.3, .02, -1.6, -.2);   // 3-5 교실 사물함 앞 — 교환일기 옆, 수아의 일기 한 장 (1998)
-addNoteAt('nx_ups', 4, SLOTS[7] - 1.5, .02, -3.4, .4);        // 지하 기계실 정비 작업대 아래 — UPS 작업 확인서 (1998)
+addNoteAt('nx_diary98', 2, SLOTS[6] - 2.3, .02, -1.6, -.2);   // 3-5 교실 사물함 앞 — 교환일기 옆, 수아의 일기 한 장 (2008)
+addNoteAt('nx_ups', 4, SLOTS[7] - 1.5, .02, -3.4, .4);        // 지하 기계실 정비 작업대 아래 — UPS 작업 확인서 (2008)
 addNoteAt('nx_slip', 4, SLOTS[8] + .45, .02, -1.95, .25);     // 지하 펌프실 철문(x SLOTS[8]±1, z -1.56) 바로 안쪽 문틈 — 설명대로 '철문 아래 틈에 끼어' (예전엔 방 한가운데 2.2m 안쪽)
 // B1 복도 누수 얼룩 · 녹물 자국 · 미끄럼 주의 표지 (한 메시로 합침 · 저사양/낮음에서는 생략)
 if (!/^(low|igpu)$/.test(SET.quality)) {
@@ -5218,10 +5218,10 @@ if (!/^(low|igpu)$/.test(SET.quality)) {
   const sg = new THREE.Mesh(new THREE.PlaneGeometry(.42, .3), new THREE.MeshBasicMaterial({ map: makeSign('⚠ 미끄럼 주의 · 누수', '#e8c020', '#1a1408', 24), color: 0xa8a090 }));
   sg.position.set(SLOTS[8] - 1.6, 1.5, -1.44); sg.name = 'B1_slipSign'; F4.interior.add(sg);   // 펌프실 철문 서쪽 복도 벽면 (벽면 z -1.45 에 1cm 앞)
 }
-addNoteAt('nx_guard98', 0, SLOTS[2] + .6, .02, -3.0, .3);     // 본관 1층 교실 — 경비원 무전 수첩 한 장 (1998, 2장 중반 · 경비원은 기록으로만 등장)
+addNoteAt('nx_guard98', 0, SLOTS[2] + .6, .02, -3.0, .3);     // 본관 1층 교실 — 경비원 무전 수첩 한 장 (2008, 2장 중반 · 경비원은 기록으로만 등장)
 addNoteAt('nx_cam1', 1, SLOTS[1] + .8, .02, -3.0, -.4);       // 본관 2층 — 민아의 캠코더 테이프 #2 (3장 중반: 23:40 스피커)
 addNoteAt('nx_cam2', 2, SLOTS[2] - .6, .02, -2.8, .5);        // 본관 3층 — 민아의 캠코더 테이프 #3 (4~5장: 방송실 타이머 · 장비실 철문)
-// 신문 스크랩 4장 (noteArt.js NEWS_NOTES): 1998 실종 보도 → 내사 종결 → 1999 교지 → 2008 10주기 기사
+// 신문 스크랩 4장 (noteArt.js NEWS_NOTES): 10.14 실종 보도 → 10.17 내사 종결 → 10.16 서현고 소식 → 10.18 엿새째 기사
 Object.assign(world.NOTES, NEWS_NOTES);
 addNoteAt('np_9810', 0, 4.6, .02, 1.4, -.2);                      // 1층 복도 — 행사 안내문 옆
 addNoteAt('np_9811', 4, SLOTS[5] + 1.85, .02, -6.4, .3);          // 지하 기록실 — 봉인 서약서 책상 아래
@@ -5342,7 +5342,7 @@ function placeSiteTapes() {
 { const t = setInterval(() => { if (window.__modelsDone) { clearInterval(t); whenIdle(() => { try { placeSiteTapes(); } catch (e) { console.warn('[site tapes]', e); } }, 20000); } }, 500); }
 // 지하 기계실 원심 송풍기: 조사 지점이 송풍기 몸체와 옆 설비 사이 0.3m 틈에 끼어 다가설 수 없었다 → 송풍기 남쪽 앞면으로
 { const t = setInterval(() => { const p = world.props.find(q => q.floor === 4 && /원심 송풍기 터빈/.test(q.label || '')); if (!p) return; clearInterval(t); if (p.z < -5) { p.x = -22.4; p.z = -4.6; } }, 1500); setTimeout(() => clearInterval(t), 60000); }
-// 반장 증언 녹음기 (1998.10.13 학급 조사): 새 본관 1 · 2학년 교실마다 반장 자리(앞줄 책상) 위에 — 일부는 거짓 증언(연표에서 다른 증언과 어긋남 표시)
+// 반장 증언 녹음기 (2008.10.13 학급 조사): 새 본관 1 · 2학년 교실마다 반장 자리(앞줄 책상) 위에 — 일부는 거짓 증언(연표에서 다른 증언과 어긋남 표시)
 async function placeClassReps() {
   if (!RBG || !RBG.classRooms) return; const st = { t: performance.now() };
   const meshes = []; scene.traverse(o => { if (o.isMesh && o.geometry && o.visible !== false) meshes.push(o); }); const near = nearSolids(meshes);
@@ -5371,7 +5371,7 @@ async function placeClassReps() {
 { let n = 0; const t = setInterval(() => { if (RBG && (window.__modelsDone || ++n > 40)) { clearInterval(t); whenIdle(() => placeClassReps().catch(e => console.warn('[class reps]', e)), 20000); } }, 600); }
 
 world.PHOTOS.p4 = { img: 'old_music', title: '사진 — 방송부 앨범', text: '음악실 피아노 앞에서 웃고 있는 3학년 2반 윤하늘.<br>뒷면: <b>“기념 방송 반주는 내 몫! — 방송부 하늘”</b>' };
-world.PHOTOS.p5 = { img: 'old_lab', title: '사진 — 과학실 (10년 전)', text: '방과 후 과학실. 창가에 교복 차림의 아이가 흐릿하게 서 있다.<br>뒷면: <b>“10.12 담력 체험 — 4명. 하늘이는 빼자고 했는데…”</b>' };
+world.PHOTOS.p5 = { img: 'old_lab', title: '사진 — 과학실 (그날 오후)', text: '방과 후 과학실. 창가에 교복 차림의 아이가 흐릿하게 서 있다.<br>뒷면: <b>“10.12 담력 체험 — 4명. 하늘이는 빼자고 했는데…”</b>' };
 
 // 미니게임 실행: 게임을 멈추고(사물함처럼 안전) 결과를 돌려준다
 async function mini(kind, opts) {
@@ -5770,7 +5770,7 @@ function applySettings() {
   { const bc = document.body.classList; bc.toggle('hud-diegetic', !SET.classicBars); bc.toggle('map-off', SET.minimap === false); bc.toggle('map-paper', !!SET.paperMap); }   // 상태 막대 대신 숨소리 · 화면 가장자리 / 미니맵 끄기 · 종이 지도
   $('fps').classList.toggle('on', SET.showFps || TEST); $('ptime').classList.toggle('off', SET.showPlay === false); $('hints').style.display = SET.hints ? '' : 'none';
   document.documentElement.style.setProperty('--subBg', SET.subBg);
-  document.body.classList.toggle('noNames', !SET.subNames); document.body.classList.toggle('contrast', !!SET.contrast); document.body.classList.toggle('cb-safe', !!SET.cbSafe); document.body.classList.toggle('reduce-motion', !!SET.reduceMotion || REDUCED.on); document.body.classList.toggle('flash-reduce', !!(SET.flashReduce || SET.noFlicker));   // uiVivid.css: 1998 자료 깜박임 끄기
+  document.body.classList.toggle('noNames', !SET.subNames); document.body.classList.toggle('contrast', !!SET.contrast); document.body.classList.toggle('cb-safe', !!SET.cbSafe); document.body.classList.toggle('reduce-motion', !!SET.reduceMotion || REDUCED.on); document.body.classList.toggle('flash-reduce', !!(SET.flashReduce || SET.noFlicker));   // uiVivid.css: 2008 자료 깜박임 끄기
   document.documentElement.style.setProperty('--ui', SET.ui);
   if (state !== 'playing') { camera.fov = SET.fov; camera.updateProjectionMatrix(); }
 }
@@ -5819,7 +5819,7 @@ const sqProps = [];
     ctx.strokeStyle = '#3b2818'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 502, 374);
     ctx.fillStyle = '#1d4430'; ctx.fillRect(18, 18, 476, 54);
     ctx.fillStyle = '#f8efd8'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('★ 1998학년도 3년 개근 도전 현황판 ★', 256, 53);
+    ctx.fillText('★ 2008학년도 3년 개근 도전 현황판 ★', 256, 53);
     ctx.fillStyle = '#2c2218'; ctx.font = 'bold 17px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText('성명 : 윤 하 늘 (무결석 개근 도전 중)', 28, 100);
     ctx.strokeStyle = '#7a6c55'; ctx.lineWidth = 2;
@@ -5860,8 +5860,8 @@ const sqProps = [];
     }
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
   };
-  const bookCoverTex = mkLabelTex('#4e2022', '#d4af37', '1998 학급 출석부', '서린고등학교 제3학년', ['담임 : 정 은 수', '학급 인원 : 36명', '10월 13일 : 윤하늘']);
-  const docSheetTex = mkLabelTex('#f3ebd8', '#3c4e5c', '1998 방송부 기록서', '창립 30주년 기념방송', ['일시 : 1998. 10. 12', '장소 : 4층 방송실 / B1', '담당 : 3-2 윤하늘']);
+  const bookCoverTex = mkLabelTex('#4e2022', '#d4af37', '2008 학급 출석부', '서린고등학교 제3학년', ['담임 : 정 은 수', '학급 인원 : 36명', '10월 13일 : 윤하늘']);
+  const docSheetTex = mkLabelTex('#f3ebd8', '#3c4e5c', '2008 방송부 기록서', '창립 30주년 기념방송', ['일시 : 2008. 10. 12', '장소 : 4층 방송실 / B1', '담당 : 3-2 윤하늘']);
   const letterEnvTex = mkLabelTex('#f6efe0', '#8c3b32', '하늘이 어머님께', '3학년 2반 담임 정은수 올림', ['학교의 발표는 사실이', '아닙니다. 하늘이는', '그날 밤 학교에 있었습니다.']);
 
   // 받침대 상판 높이 = 0.472m 에 모든 오브젝트 바닥이 오차 0.0mm 로 완벽히 밀착되도록 설계 (공중부양 · 깨진 블록 현상 100% 제거!)
@@ -6170,8 +6170,8 @@ function sqEvent(ev, ci, p) {
   else if (ev === 'truth') { sfx.staticNoise(.8); fx.glitch(.4); setTimeout(() => caption('두 진술이 모두 사실이었다 — 문은 두 개였다'), 900); }
   else if (ev === 'post') { sfx.paper(); setTimeout(() => sfx.click(), 500); setTimeout(() => caption('편지가 우편함 바닥에 닿는 소리'), 900); }
   else if (ev === 'mina') { sfx.tape && sfx.tape(); setTimeout(() => caption('📼 민아: “언니. 하늘 언니 방송, 내가 끝까지 들었어.”'), 900); }
-  else if (ev === 'light') { sfx.lightOn ? sfx.lightOn() : sfx.click(); setTimeout(() => caption('10년 늦은 불빛'), 900); }
-  else if (ev === 'library') { sfx.lightsOff ? sfx.lightsOff() : sfx.click(); setTimeout(() => caption('반납함 바닥에 1998년 10월자 대출 카드 한 장이 남아 있다'), 1500); }
+  else if (ev === 'light') { sfx.lightOn ? sfx.lightOn() : sfx.click(); setTimeout(() => caption('일주일 늦은 불빛'), 900); }
+  else if (ev === 'library') { sfx.lightsOff ? sfx.lightsOff() : sfx.click(); setTimeout(() => caption('반납함 바닥에 2008년 10월자 대출 카드 한 장이 남아 있다'), 1500); }
 }
 /* ---------- 제4장 · 열쇠의 머리 (별관) — story.js HEADQUEST · 진행은 FL.sq.head ---------- */
 async function useHead(p) {
@@ -6208,7 +6208,7 @@ function headEvent(ev, p) {
   } else if (ev === 'cctv') {
     sfx.staticNoise(1.4); fx.glitch(.6);
     setTimeout(() => caption('화면 속 자율학습실 진열장 — 녹화가 중간에 잘려 있다. 누군가 지운 흔적이다'), 1000);
-    setTimeout(() => { sfx.staticNoise && sfx.staticNoise(.4); caption('…녹화 시각이 1998.10.12 23:10으로 찍혀 있다'); }, 2200);
+    setTimeout(() => { sfx.staticNoise && sfx.staticNoise(.4); caption('…녹화 시각이 2008.10.12 23:10으로 찍혀 있다'); }, 2200);
   } else if (ev === 'head') {
     FL.keyhead = true; newItems.add('keyhead'); sfx.key(); setFace('resolve', 3); if (p.keyMeshes) p.keyMeshes.forEach(m => { m.visible = false; });
     toast('교장 직인 마스터 코어를 확보했습니다!', '소지품(Tab)에서 5대 비밀 증거와 조합하면 『서린고 진상 규명 기록부』가 완성된다', 'opt'); setTimeout(() => talk('headFound', 3200), 400);
@@ -6384,8 +6384,8 @@ const XT = { search: null, para: 75 + Math.random() * 40, paraLast: [], mbox: nu
     { id: 'bcast', f: 2, x: -20.45, z: -2.72, onTop: .7, look: 'radioTop', label: '오실로스코프 수신기 — 파형 동조하기', game: 'oscilloscope', opts: { title: '방송실 오실로스코프 — 주파수·진폭·위상 동조' }, reward: { col: 'c28', item: { candy: 1 } }, cap: '파형이 겹쳐지자 잡음 너머로 목소리가 또렷해졌다. “…고마워.”' },
     { id: 'lab', f: 1, room: '과학실', dx: 1.4, d: 4.2, look: 'beaker', label: '실험대 — 시약 중화 적정 실험 (pH 7.2)', game: 'chemMix', opts: { title: '과학실 실험대 — 시약 중화 적정 (목표 pH 7.2)' }, reward: { col: 'c27', item: { medkit: 1 } }, cap: '중화된 비커 바닥에 순백색 결정이 맺혔다 — 굵은 소금과 발광 시약이다.' },
     { id: 'gym', f: 5, x: 32.4, z: 18.5, look: 'hoop', label: '농구공 — 물리 궤적 자유투 슛 (3골)', game: 'hoopShot', opts: { title: '체육관 코트 — 물리 포물선 자유투 (3골 성공)' }, reward: { item: { candy: 2, battery: 1 } }, replay: true, cap: '마지막 슛이 림을 통과하자, 2층 관람석에서 환호성이 아주 작게 들렸다.' },
-    { id: 'gymBooth', f: 5, x: 44.9, z: 26.4, onTop: 1.6, look: 'radioTop', label: '체육관 2층 방송부스 콘솔 — 리허설 릴테이프 파형 복원', game: 'oscilloscope', opts: { title: '체육관 방송·조명 제어부스 — 1998 학예제 리허설 파형 동조' }, reward: { col: 'c31', item: { candy: 1, battery: 1 } }, cap: '스포트라이트가 무대를 비추며 그날의 리허설 음성이 울려 퍼진다 — “하늘아, 내일 본방송 꼭 성공하자!”' },
-    { id: 'poolValve', f: 6, x: -51.6, z: 33.3, onTop: .85, look: 'beaker', label: '수질관리실 제어반 — 3연동 다이빙풀 수압 밸브 동조', game: 'valveBalance', opts: { title: '수질관리실 — 3연동 다이빙풀 배수 수압 동조 (42~58 PSI)' }, reward: { col: 'c24', item: { medkit: 1, battery: 1 } }, cap: '다이빙 보조풀의 배수 밸브가 열리며 바닥에 가라앉아 있던 1998년 수영부 초시계가 모습을 드러냈다!' },
+    { id: 'gymBooth', f: 5, x: 44.9, z: 26.4, onTop: 1.6, look: 'radioTop', label: '체육관 2층 방송부스 콘솔 — 리허설 릴테이프 파형 복원', game: 'oscilloscope', opts: { title: '체육관 방송·조명 제어부스 — 2008 학예제 리허설 파형 동조' }, reward: { col: 'c31', item: { candy: 1, battery: 1 } }, cap: '스포트라이트가 무대를 비추며 그날의 리허설 음성이 울려 퍼진다 — “하늘아, 내일 본방송 꼭 성공하자!”' },
+    { id: 'poolValve', f: 6, x: -51.6, z: 33.3, onTop: .85, look: 'beaker', label: '수질관리실 제어반 — 3연동 다이빙풀 수압 밸브 동조', game: 'valveBalance', opts: { title: '수질관리실 — 3연동 다이빙풀 배수 수압 동조 (42~58 PSI)' }, reward: { col: 'c24', item: { medkit: 1, battery: 1 } }, cap: '다이빙 보조풀의 배수 밸브가 열리며 바닥에 가라앉아 있던 2008년 수영부 초시계가 모습을 드러냈다!' },
     { id: 'poolSauna', f: 6, x: -54.8, z: 23.2, onTop: .42, look: 'radioTop', label: '체온유지실 온열 제어기 — 회로 복구', game: 'fuse', opts: { title: '체온유지실 맥반석 스토브 — 온열 회로 켜기', N: 4 }, reward: { col: 'c32', item: { thermos: 1 } }, cap: '스토브에 따뜻한 온기가 돌며 얼어붙었던 숨이 가라앉는다.' },
     { id: 'cafe', f: 7, x: -34.6, z: 21.1, look: 'gacha', label: '뽑기 기계 돌리기', game: 'gacha', replay: true },
     { id: 'art', f: 2, room: '미술실', dx: -1.2, d: 4.0, look: 'easel', label: '이젤 — 그림 조각 짝 맞추기', game: 'memory', opts: { title: '찢긴 그림 조각 짝 맞추기', icons: ['🎨', '🖌', '🗿', '🖼', '✏', '📐', '🌙'] }, reward: { col: 'c06', item: { thermos: 1 } }, cap: '맞춰진 그림 속 소녀가, 눈을 깜빡인 것 같다.' },
@@ -6446,7 +6446,7 @@ const XT = { search: null, para: 75 + Math.random() * 40, paraLast: [], mbox: nu
           promptText: '[E] 방송편집실 2008년형 NLE 영상편집 PC — 미송출 DV 테이프 타임라인 확인',
           onInteract: () => {
             sfx.click(); fx.glitch(.2);
-            toast('2008 NLE 영상편집 워크스테이션', '듀얼 4:3 LCD 모니터 타임라인에 「1998.10.12_30주년_하교방송_미송출원본.avi (TC 01:11:40:12)」 클립이 정지해 있다.', 'info');
+            toast('2008 NLE 영상편집 워크스테이션', '듀얼 4:3 LCD 모니터 타임라인에 「2008.10.12_30주년_하교방송_미송출원본.avi (TC 01:11:40:12)」 클립이 정지해 있다.', 'info');
           }
         }, f, -34.55, -6.55, 1.0, { r: 1.85 });
       }
@@ -6676,9 +6676,9 @@ function camShoot() {
 // ── 사진 미션: 「사라진 앨범」 (사진부 의뢰 · 6단계 연계) ──
 // 제2장부터. 단계마다 힌트가 오고, 그 장소를 야간 카메라(X)로 겨누고 찍으면(클릭 · R) 다음 단계가 열린다. 단계마다 다른 대사 · 마지막에 수집품
 const PHOTOQ = [
-  { f: 0, x: -10.2, z: 17.2, r: 7, hint: '운동장 조회대 — 10년 전 아침 조회 사진과 같은 자리', where: '운동장 조회대', ok: '찰칵— 10년 전 조회 사진과 겹쳐 보니, 조회대 옆 게시판만 새로 칠해져 있다' },
+  { f: 0, x: -10.2, z: 17.2, r: 7, hint: '운동장 조회대 — 지난 월요일 아침 조회 사진과 같은 자리', where: '운동장 조회대', ok: '찰칵— 지난 월요일 조회 사진과 겹쳐 보니, 조회대 옆 게시판만 새로 칠해져 있다' },
   { f: 0, x: -10.4, z: -8.6, r: 5, hint: '교무실 금고 앞 — “선생님들이 숨긴 것”', where: '본관 1층 교무실', ok: '찰칵— 확대하니 금고 문 아래 긁힌 자국. 최근에 누군가 억지로 연 흔적이다' },
-  { f: 10, x: -5.8, z: -6.6, r: 5, hint: '별관 1층 음악실 피아노 — 반주 연습하던 자리', where: '별관 1층 음악실', ok: '찰칵— 피아노 보면대에 1998년 10월 반주 악보가 그대로 꽂혀 있다', col: 'c21' },
+  { f: 10, x: -5.8, z: -6.6, r: 5, hint: '별관 1층 음악실 피아노 — 반주 연습하던 자리', where: '별관 1층 음악실', ok: '찰칵— 피아노 보면대에 2008년 10월 반주 악보가 그대로 꽂혀 있다', col: 'c21' },
   { f: 1, x: -.4, z: -15.2, r: 5, hint: '본관 ↔ 별관 2층 구름다리 — 증기 배관이 지나는 곳', where: '2층 연결 구름다리', ok: '찰칵— 플래시에 비친 유리창 구석, 오래전 긁어 새긴 글씨: “나 여기 있었어”' },
   { f: 6, x: -41.5, z: 46.4, r: 6, hint: '수영장 배수구 — 물이 빠지지 않는 곳', where: '수영장', ok: '찰칵— 배수구 철망에 새 자물쇠가 채워져 있다. 사건 뒤에 누군가 바꿔 단 것이다' },
   { f: 3, x: 14.5, z: 4.6, r: 7, hint: '옥상 발전기 옆 — 마지막 롤', where: '옥상', ok: '찰칵— 노을 진 옥상, 세 아이가 웃고 있다. 그리고 그날 찍은 원본과 달리, 이 자리에 있던 네 번째 아이가 빠져 있다', col: 'c22' },
@@ -6752,7 +6752,7 @@ function buildCamClues() {
   const V = (f, x, y, z) => new THREE.Vector3(x, floors[f].y0 + y, z);
   ghostCam.createHiddenWallClue({ position: V(0, -5.4, 1.75, -9.5), rotationY: 0, text: '금고: 그날의 날짜', subText: '10월 12일 — 네 자리 숫자', clueId: 'sp_safe' });
   ghostCam.createHiddenWallClue({ position: V(1, -35.88, 1.6, .5), rotationY: Math.PI / 2, text: `조각 → ${KEY_WHERE[2]}`, subText: '약품장 맨 아래 칸을 봐', clueId: 'sp_key' });
-  ghostCam.createHiddenWallClue({ position: V(0, -28.2, 2.0, -3.0), rotationY: -Math.PI / 2, text: '3번 칸 — 1998.10.12 23:10', subText: '“관리인 아저씨가 열쇠 꾸러미를 들고 지나감” — 낙서', clueId: 'sp_toilet' });
+  ghostCam.createHiddenWallClue({ position: V(0, -28.2, 2.0, -3.0), rotationY: -Math.PI / 2, text: '3번 칸 — 2008.10.12 23:10', subText: '“관리인 아저씨가 열쇠 꾸러미를 들고 지나감” — 낙서', clueId: 'sp_toilet' });
   // 목표 방향 화살표 (매 프레임 위치 갱신)
   const ar = new THREE.Mesh(new THREE.ConeGeometry(.12, .4, 12).rotateX(Math.PI / 2), glowM(0xffe070)); ar.layers.set(CAM.layer); ar.userData.dynamic = true; scene.add(ar); CAM.arrow = ar;
 }
@@ -7061,7 +7061,7 @@ function fzFloor(parent, tex, x1, x2, z1, z2, y, rep, rough = .9) {
   pmesh(new THREE.CircleGeometry(.55, 20), PM(0x2a2016, 1), -21.6, .075, 59.3, hole, { rx: -Math.PI / 2, cast: false });
   pmesh(new THREE.TorusGeometry(.62, .12, 6, 20), PM(0x8a7454, 1), -21.6, .06, 59.3, hole, { rx: Math.PI / 2 });
   const tin = pcyl(.13, .13, .38, PM(0x6a5034, .5, .7), -20.75, .16, 58.85, hole, { rz: Math.PI / 2, ry: .4 });
-  pmesh(new THREE.PlaneGeometry(.28, .1), new THREE.MeshBasicMaterial({ map: makeSign('1998 졸업', '#c8b890', '#3a2a18', 26) }), -20.75, .3, 58.85, hole, { rx: -Math.PI / 2, rz: .4, cast: false });
+  pmesh(new THREE.PlaneGeometry(.28, .1), new THREE.MeshBasicMaterial({ map: makeSign('2008 졸업', '#c8b890', '#3a2a18', 26) }), -20.75, .3, 58.85, hole, { rx: -Math.PI / 2, rz: .4, cast: false });
   FZ.hole = hole; FZ.trowel = trowel;
   fzProp(IA(fzP, 'yard_mic'), 0, -10.2, 18.0, 2.2, { r: 1.6 });
   fzProp(IA(fzP, 'yard_sandpit_capsule'), 0, -21.6, 59.3, .4, { r: 1.7 });
@@ -7218,7 +7218,7 @@ function zoneMissions() {
   return [
     ['A · 정문 전력 복구', [['과학실 실험대에서 강산성 부식액 조합', M.scienceAcidCrafted], ['옥상 발전기 구역 녹슨 철문 녹이기', M.rooftopDoorMelted], ['옥상 비상발전기 가동', M.rooftopGeneratorOn], [`경비실 정문 개폐기 작동${P.keys < TOTAL && !FL.gatekey ? ` (비밀 증거 ${P.keys}/${TOTAL} 필요)` : ''}`, !!FL.gatePower]]],
     ['B · 냉동창고의 비밀 증거', [['급식실 냉동창고 — 얼어붙은 기밀 캡슐 꺼내기', M.frozenKeyObtained], ['비상 레버로 냉동창고 탈출', M.frozenKeyObtained && !fzP.events.freezerLocked], ['조리실 가스 화구로 얼음 녹이기 (학교 비밀 증거 조각)', M.frozenKeyMelted]]],
-    ['C · 1998 타임캡슐', [['운동장 모래밭 파헤치기 (학교 비밀 증거 조각)', M.yardCapsuleDug]]],
+    ['C · 2008 타임캡슐', [['운동장 모래밭 파헤치기 (학교 비밀 증거 조각)', M.yardCapsuleDug]]],
     ['D · 구조 신호', [['옥상 안테나에서 휴대폰 전파 잡기 (진 엔딩)', M.rooftopSignalSent]]],
   ];
 }
@@ -7312,7 +7312,7 @@ function inPassage() { if (RBG) return RBG.inWalkway(P); return (P.floor === 1 |
   const annexTone = new THREE.MeshStandardMaterial({ map: tw, color: 0xa8c0b8, roughness: .8 });
   [[-.79, Math.PI / 2], [2.39, -Math.PI / 2]].forEach(([x, ry]) => { pmesh(new THREE.PlaneGeometry(PASS.doorZ - WALKWAY.z1 - .02, 2.9), annexTone, x, 1.45, (WALKWAY.z1 + PASS.doorZ) / 2, O, { ry, cast: false });
     pmesh(new THREE.PlaneGeometry(.32, 2.6), PM(0x8a8a84, .95), x + (x < 0 ? .002 : -.002), 1.35, PASS.doorZ + .3, O, { ry, cast: false }); });
-  pmesh(new THREE.PlaneGeometry(1.2, .32), new THREE.MeshBasicMaterial({ map: makeSign('별관 (증축 1998)', '#1e2a2e', '#d9e4d0', 24), color: 0x9aa59a }), .8, 2.62, PASS.doorZ + .115, O, { cast: false });
+  pmesh(new THREE.PlaneGeometry(1.2, .32), new THREE.MeshBasicMaterial({ map: makeSign('별관 (증축 2008)', '#1e2a2e', '#d9e4d0', 24), color: 0x9aa59a }), .8, 2.62, PASS.doorZ + .115, O, { cast: false });
   // 천장 형광등 3개 (점광원 대신 발광 메시) — 별관 쪽부터 순서대로 꺼지게 배열 순서를 맞춘다
   ipP.ceilingLights.forEach(l => pg.remove(l));
   ipP.ceilingLights = [0, 1, 2, 3, 4].map(k => WALKWAY.z1 + .65 + k * (WALKWAY.z2 - WALKWAY.z1 - 1.3) / 4).map(z => {   // 별관 끝부터 5개
@@ -7323,7 +7323,7 @@ function inPassage() { if (RBG) return RBG.inWalkway(P); return (P.floor === 1 |
   // 졸업 앨범 액자 · 학급 게시판 (비뚤게) — 소등이 끝나는 순간 하나가 떨어져 깨진다
   const photo = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 192; const x = c.getContext('2d'); x.fillStyle = '#8a7a5a'; x.fillRect(0, 0, 256, 192); x.fillStyle = '#d8cca8'; x.fillRect(10, 10, 236, 150);
     for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) { x.fillStyle = '#3a3226'; x.beginPath(); x.arc(30 + k * 25 + (r % 2) * 6, 55 + r * 34, 8, 0, 7); x.fill(); x.fillRect(22 + k * 25 + (r % 2) * 6, 63 + r * 34, 16, 18); }
-    x.fillStyle = '#2a2016'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.fillText('제 47 회 졸업 · 1998', 128, 182); return srgb(new THREE.CanvasTexture(c)); })();
+    x.fillStyle = '#2a2016'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.fillText('제 37 회 졸업 · 2008', 128, 182); return srgb(new THREE.CanvasTexture(c)); })();
   const frame = (z, rz) => { const f = new THREE.Group(); f.position.set(2.38, 1.78, z); f.rotation.set(0, -Math.PI / 2, rz); f.userData.dynamic = true; O.add(f);
     pbox(.72, .56, .04, PM(0x3a2416, .6), 0, 0, 0, f); pmesh(new THREE.PlaneGeometry(.64, .48), new THREE.MeshStandardMaterial({ map: photo, roughness: .3 }), 0, 0, .022, f, { cast: false }); return f; };
   frame(-10.55, .05); frame(PASS_DOOR + 2.2, .03); PASS.frame = frame(PASS.frameZ, -.07);
@@ -7980,7 +7980,7 @@ function installBcastDetail() {
       [[XP - 2.5, 3.0], [XP - 2.5, 4.8], [X1 + 3.6, 8.6], [X1 + 16.5, 2.5], [X1 + 16.5, 3.8]].forEach(([x, z]) => { const e = new THREE.Mesh(new THREE.CircleGeometry(.42, 20), WM); e.rotation.x = -Math.PI / 2; e.scale.set(1.2, .8, 1); e.position.set(x, Y + .034, z); g.add(e); }); }
   }
   const add = (x, z, y, label, fn) => world.props.push({ kind: 'look', floor: 0, rbY: Y, x, z, y: Y + y, r: 1.4, label, fn, n: 0, _rb: true });
-  add(X1 + 2.5, Z1 + 2.8, .3, '바닥의 큐시트 주워 보기', p => { sfx.paper(); return p.n++ % 2 ? '“23:40 — 하교 방송 (윤하늘) / 끝곡: 학교종” 그 줄에만 빨간 펜으로 동그라미가 쳐져 있다.' : '1998.10.12 리허설 큐시트. “22:00 마이크 체크 · 22:30 담력 체험(?) · 23:40 본방” — 누군가 물음표를 꾹꾹 눌러 썼다.'; });
+  add(X1 + 2.5, Z1 + 2.8, .3, '바닥의 큐시트 주워 보기', p => { sfx.paper(); return p.n++ % 2 ? '“23:40 — 하교 방송 (윤하늘) / 끝곡: 학교종” 그 줄에만 빨간 펜으로 동그라미가 쳐져 있다.' : '2008.10.12 리허설 큐시트. “22:00 마이크 체크 · 22:30 담력 체험(?) · 23:40 본방” — 누군가 물음표를 꾹꾹 눌러 썼다.'; });
   add(X1 + 2.25, Z1 + 1.1, 1.4, '걸어 둔 헤드폰 써 보기', () => { sfx.staticNoise(.6); P.fear = Math.min(1, (P.fear || 0) + .06); return pk(['지직거리는 잡음 사이로 숨소리가 들린다. 아주 가까이서.', '“…들려? 수아야, 다은아…” 헤드폰을 벗자 방 안이 너무 조용하다.', '아무 소리도 나지 않는다. 그런데 오른쪽 귀만 차갑다.']); });
   // 방송실 안에서 허공에 뜬 소비 아이템을 받침 위로 (감사: 건전지 1.11m · 응급 밴드 0.39m 가 아무것도 없는 자리에 떠 있었다)
   for (const it of world.items) { if (it.taken || !it.pos || !it.mesh || Math.abs(it.pos.y - Y - .8) > 1.2 || it.pos.x < X1 || it.pos.x > X1 + 17.8 || it.pos.z < Z1 || it.pos.z > Z1 + 10) continue;
@@ -8017,7 +8017,7 @@ function useEqKeyBox(p) {
   if (FL.eqKeyGot) { say('「방송실-장비실 (예비)」 고리는 비어 있다. 다른 고리엔 녹슨 열쇠들뿐.', 2600); return; }
   FL.eqKeyGot = true; giveItem('eqKey', 1); setTimeout(() => talk('eqKeyGot', 5600), 2600); say('「방송실-장비실 (예비)」 — 먼지 쌓인 고리에서 열쇠를 뺐다. 경비 일지 옆에 연필 메모: “10.12 밤 이 열쇠 쓴 사람 없음.”', 4000); save(true);
 }
-const BC_SCRIPT = '<b>[서린고 방송부 · 하교 방송 원고]</b><br><br>“오늘 하루도 수고 많았습니다. 지금은 오후 11시 40분 —<br>10년 전 오늘 밤, 이 방송을 끝까지 하지 못한 친구가 있었습니다.<br>3학년 2반 윤하늘. 이 학교는 그 이름을 지웠지만, 우리는 기억합니다.<br>…모두, 집으로 돌아가세요.”';
+const BC_SCRIPT = '<b>[서린고 방송부 · 하교 방송 원고]</b><br><br>“오늘 하루도 수고 많았습니다. 지금은 오후 11시 40분 —<br>일주일 전 오늘 밤, 이 방송을 끝까지 하지 못한 친구가 있었습니다.<br>3학년 2반 윤하늘. 이 학교는 그 이름을 지웠지만, 우리는 기억합니다.<br>…모두, 집으로 돌아가세요.”';
 async function useBcRead() {
   if (FL.calm) { showNote({ title: '하교 방송 원고 (낭독 완료)', text: BC_SCRIPT }); return; }
   if (!(FL.tag && power)) { showNote({ title: '앵커석 위의 하교 방송 원고', text: BC_SCRIPT + '<br><br><span style="color:#9a9488">(아직 읽을 때가 아니다 — ' + (power ? '그 아이의 이름을 증명할 무언가가 필요하다' : '먼저 전력을 복구하고 조정실 콘솔을 켜야 한다') + ')</span>' }); return; }
@@ -8062,7 +8062,7 @@ function installGuardWall0() {
     q.fillStyle = '#a01818'; q.font = 'bold 11px sans-serif'; q.fillText('※ 22:30 본관 시건 확인 후 서명', 12, 250);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.21, .28), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); m.rotation.set(0, Math.PI / 2, .03); m.position.set(wx + .012, 2.22, zK); m.userData.gw = true; g.add(m);
     [-.08, .08].forEach(dz => bx(mk(0xc02020, .5), wx + .016, 2.34, zK + dz, .008, .012, .012)); }
-  world.props.push({ kind: 'look', floor: 0, x: vx + .6, z: zV, y: 1.3, r: 1.0, label: '방문객 출입 대장 넘겨 보기', n: 0, fn: p => { sfx.paper(); return p.n++ % 2 ? '1998.10.12 — 22:20 “교무부장 권○○ · 용무: 방송실 점검” 퇴실 시각 칸은 비어 있다.' : '2008.10.12 — 마지막 줄에 낯익은 글씨: “박다은 · 동생 찾으러 옴.” 퇴실 칸은 비어 있다.'; } });
+  world.props.push({ kind: 'look', floor: 0, x: vx + .6, z: zV, y: 1.3, r: 1.0, label: '방문객 출입 대장 넘겨 보기', n: 0, fn: p => { sfx.paper(); return p.n++ % 2 ? '2008.10.12 — 22:20 “교무부장 권○○ · 용무: 방송실 점검” 퇴실 시각 칸은 비어 있다.' : '2008.10.19 — 마지막 줄에 낯익은 글씨: “박다은 · 동생 찾으러 옴.” 퇴실 칸은 비어 있다.'; } });
   try { upgradePlainMaterials(g); } catch (e) {}
 }
 function refinishB1() {
@@ -8217,23 +8217,23 @@ registerLines({
   mc_ghost_m: { spk: 'mina', text: '뒤돌아보지 마. 그냥 계속 걸어.' }, mc_ghost_j: { spk: 'jihun', text: '알았어… 손 놓지 마.' }, mc_ghost_s: { spk: 'seoyeon', text: '네… 선배, 손 놓지 마세요.' },
   mc_idle_m: { spk: 'mina', text: '…방금 무슨 소리 들리지 않았어?' }, mc_idle_j: { spk: 'jihun', text: '아니… 바람 소리일 거야. 가자.' }, mc_idle_s: { spk: 'seoyeon', text: '아무것도요… 바람 소리일 거예요. 가요.' },
   mc_bcast_m: { spk: 'mina', text: '아까 그 방송… 하늘 언니 목소리, 언니가 말하던 그대로였어.' }, mc_bcast_j: { spk: 'jihun', text: '응. 이번엔 끝까지 나갔어.' }, mc_bcast_s: { spk: 'seoyeon', text: '네. 이번엔 끝까지 나갔어요.' },
-  mc_outdoor_m: { spk: 'mina', text: '십 년 동안 언니는 이 문을 못 나갔어. 우리가 대신 나가는 거야.' }, mc_outdoor_j: { spk: 'jihun', text: '밖이다. 공기가 다르네.' }, mc_outdoor_s: { spk: 'seoyeon', text: '밖이에요… 공기가 달라요.' },
+  mc_outdoor_m: { spk: 'mina', text: '일주일 동안 언니는 이 문을 못 나갔어. 우리가 대신 나가는 거야.' }, mc_outdoor_j: { spk: 'jihun', text: '밖이다. 공기가 다르네.' }, mc_outdoor_s: { spk: 'seoyeon', text: '밖이에요… 공기가 달라요.' },
   mc_gate_m: { spk: 'mina', text: '나가면 제일 먼저 언니한테 전화할 거야. 다 끝났다고.' }, mc_gate_j: { spk: 'jihun', text: '정문까지 조금만 더.' }, mc_gate_s: { spk: 'seoyeon', text: '정문까지 조금만 더요.' },
   call_mina1: { spk: 'mina', text: '……여보세요? 들려? 나야, 민아! 아직 학교 안이지? 복도에서 계속 누가 발소리를 내며 걸어 다녀. 내가 나올 때까지 4층 복도 끝은 조심해야 해.' },
   call_mina2: { spk: 'mina', text: '……여보세요? 아직 거기 있어? 방금 본관 뒤쪽 별관 건물에 불이 켜졌어. 아무도 없는 곳인데 누가 켠 거야…… 제발 끊지 마, 나 지금 방송실 장비실 안에 숨어 있어……' },
-  call_unk1: { spk: 'junho', text: '……누군지는 묻지 마. 해마다 23시 40분에 나오는 그 방송, 귀신 같은 거 아니야. 방송실 장비실 선반 위를 봐. 타이머가 있을 거야.' },
-  call_unk2: { spk: 'guard', text: '학생, 지금 3-2 교실 의자에 앉아 있지? 경비실 CCTV에 다 보여. 그 자리… 하늘이 자리여. 십 년째 아무도 못 치웠어.' },
+  call_unk1: { spk: 'junho', text: '……누군지는 묻지 마. 밤마다 23시 40분에 나오는 그 방송, 귀신 같은 거 아니야. 방송실 장비실 선반 위를 봐. 타이머가 있을 거야.' },
+  call_unk2: { spk: 'guard', text: '학생, 지금 3-2 교실 의자에 앉아 있지? 경비실 CCTV에 다 보여. 그 자리… 하늘이 자리여. 일주일째 아무도 못 치웠어.' },
   call_guard: { spk: 'guard', text: '어이, 학생! 나 경비실이여. 아직도 본관 안에 있는 겨? 해가 다 떨어졌는디 거기 혼자 돌아댕기믄 큰일 나유! 복도에서 무슨 소리가 나도 절대 대답허지 말고, 어서 정문 쪽으로 나와유!' },
   call_home: { spk: 'mom', text: '여보세요? 얘, 너 지금 어디야! 왜 이렇게 전화가 끊겨…… 서린고 앞이라고? 거기 위험하니까 꼼짝 말고 정문 쪽에 나와 있어, 엄마가 지금 바로 갈게!' },
   // 4단계: 은폐를 밝히는 사람들 — 문서에서 번호를 찾으면 연락처가 생긴다 (외부 번호라 신호 필요)
-  call_rep_a1: { spk: 'reporter', text: '서린일보 사회부입니다. …서린고요? 그 사건이라면, 십 년 전에 제가 쓴 기사가 하루 만에 내려갔습니다.' },
+  call_rep_a1: { spk: 'reporter', text: '서린일보 사회부입니다. …서린고요? 그 사건이라면, 일주일 전에 제가 쓴 기사가 하루 만에 내려갔습니다.' },
   call_rep_a2: { spk: 'reporter', text: '증거 없이는 한 줄도 못 씁니다. 학교가 뭘 숨겼는지, 손에 잡히는 걸 가져오세요. 기록이든, 녹화든.' },
   call_rep_a3: { spk: 'reporter', text: '그리고 학생, 거기 오래 있지 말아요. 그 학교는… 아직 그날 밤을 안 끝냈습니다.' },
-  call_rep_b1: { spk: 'reporter', text: 'CCTV 캡처라고요? 열쇠를 쥔 교무부장이 문을 안 열었다… 십 년 동안 바로 그 한 장면이 없었어요.' },
+  call_rep_b1: { spk: 'reporter', text: 'CCTV 캡처라고요? 열쇠를 쥔 교무부장이 문을 안 열었다… 일주일 동안 바로 그 한 장면이 없었어요.' },
   call_rep_b2: { spk: 'reporter', text: '숙직 일지, 장비 수령부, 펌프실 자물쇠까지 모이면 재단도 더는 못 덮습니다.' },
   call_rep_b3: { spk: 'reporter', text: '학생 목소리로, 지금 본 걸 그대로 남겨 두세요. 그게 제일 강한 증언이 됩니다.' },
   call_rep_c1: { spk: 'reporter', text: '들었습니다. 방송이요. 우리 신문사 라디오에서도 잡혔어요. 데스크가 1면을 통째로 비워 두라네요.' },
-  call_rep_c2: { spk: 'reporter', text: '십 년 만에 기사 제목을 다시 씁니다. 실종이 아니라, 은폐라고.' },
+  call_rep_c2: { spk: 'reporter', text: '일주일 만에 기사 제목을 다시 씁니다. 실종이 아니라, 은폐라고.' },
   call_rep_c3: { spk: 'reporter', text: '고마워요. 그리고… 윤하늘 학생에게도. 이제 집에 갈 수 있겠네요.' },
   call_og1: { spk: 'guard', text: '여보세유? …서린고? 아이고, 이 밤에 그 학교 얘기를 누가 묻는댜.' },
   call_og2: { spk: 'guard', text: '경비실 열쇠함 말이여? 그거 번호는 경비장이 바꾸랬어. 마지막으로 나간 열쇠 시각으로. 장부 보면 나와유.' },
@@ -8244,20 +8244,20 @@ registerLines({
   call_hr3: { spk: 'homeroom', text: '부탁 하나만 할게요. 출석부 마지막 칸, 하늘이 이름 옆에… 출석이라고 적어 주세요. 저 대신.' },
   call_jh1: { spk: 'junho', text: '…이준호입니다. 이 번호로 전화가 올 줄은 몰랐어요.' },
   call_jh2: { spk: 'junho', text: '잠근 건 저예요. 열쇠는 교무부장님께 드렸고요. 꺼내 주신다고 했어요. 그 말을 믿었어요.' },
-  call_jh3: { spk: 'junho', text: '증언이 필요하면 할게요. 제 이름 걸고요. 십 년 동안, 하고 싶었던 말이에요.' },
+  call_jh3: { spk: 'junho', text: '증언이 필요하면 할게요. 제 이름 걸고요. 일주일 동안, 하고 싶었던 말이에요.' },
   call_jh4: { spk: 'junho', text: '하늘이한테… 미안하다고 전해 줄 수 있어요? 저는 아직, 그 이름을 소리 내서 못 부르겠어요.' },
   call_hn1: { spk: 'mother', text: '……방송 들었어요. 우리 하늘이 이름, 끝까지 불러 줬지요.' },
-  call_hn2: { spk: 'mother', text: '십 년 동안 아무도 대답해 주지 않았어요. 고마워요. 이제 그 애를… 제대로 보내 줄 수 있겠어요.' },
+  call_hn2: { spk: 'mother', text: '일주일 동안 아무도 대답해 주지 않았어요. 고마워요. 이제 그 애를… 제대로 보내 줄 수 있겠어요.' },
   // 엄마와의 통화 — 진행에 따라 세 번 (처음 · 증거를 모은 뒤 · 폭로 방송 뒤)
   call_home_a1: { spk: 'mom', text: '여보세요? 얘, 너 지금 어디야! 왜 이렇게 전화가 자꾸 끊겨……' },
-  call_home_a2: { spk: 'mom', text: '서린고? 이 밤에 거길 왜 들어가. 거기서 십 년 전에 애 하나 없어졌던 거, 너도 알잖아.' },
+  call_home_a2: { spk: 'mom', text: '서린고? 이 밤에 거길 왜 들어가. 거기서 일주일 전에 애 하나 없어졌던 거, 너도 알잖아.' },
   call_home_a3: { spk: 'mom', text: '민아가 거길 왜 들어가…… 알았어. 엄마가 지금 바로 차 끌고 갈게. 정문 쪽에서 절대 움직이지 마.' },
   call_home_a4: { spk: 'mom', text: '그리고 얘…… 누가 이름 불러도 대답하지 마. 그 학교 얘긴…… 아니다. 그냥, 조심해. 알았지?' },
   call_home_b1: { spk: 'mom', text: '또 너구나…… 엄마 지금 고가도로 위야. 비가 와서 차가 꼼짝도 안 해.' },
   call_home_b2: { spk: 'mom', text: '뭐? 그 애가 실종된 게 아니라고? 그때 교장이 뉴스에 나와서 그랬어. 아이가 하교하다가 사라졌다고…… 다들 그 말을 믿었어.' },
   call_home_b3: { spk: 'mom', text: '그게 정말 증거면…… 사진 찍어 둬, 전부. 엄마 친구가 신문사에 있어. 근데 너부터 살아서 나와야 해. 약속해.' },
   call_home_c1: { spk: 'mom', text: '방금 라디오에서…… 네 목소리가 나왔어. 서린고등학교 방송실이라고.' },
-  call_home_c2: { spk: 'mom', text: '그 애 엄마도 지금 이 방송을 듣고 있겠지…… 십 년 동안, 얼마나 기다렸을까.' },
+  call_home_c2: { spk: 'mom', text: '그 애 엄마도 지금 이 방송을 듣고 있겠지…… 일주일 동안, 얼마나 기다렸을까.' },
   call_home_c3: { spk: 'mom', text: '정문 앞에 경찰차가 와 있어. 천천히, 침착하게 나와. 엄마 여기 있어. 장하다, 우리 애.' },
   // 119 종합상황실 — 처음 신고 · 지하 펌프실 기록을 찾은 뒤
   call_119_a1: { spk: 'dispatcher', text: '네, 119 종합상황실입니다. 신고자분, 천천히 말씀해 주세요.' },
@@ -8265,14 +8265,14 @@ registerLines({
   call_119_a3: { spk: 'dispatcher', text: '위치 추적 들어갑니다. 잠시만요…… 확인됐습니다. 본관 쪽이네요. 서린소방서 구조대에 출동 지시했습니다.' },
   call_119_a4: { spk: 'dispatcher', text: '도착까지 이십 분 정도 걸립니다. 잠긴 공간에는 들어가지 마시고, 휴대폰 배터리를 아끼세요.' },
   call_119_a5: { spk: 'dispatcher', text: '혹시 거기 다른 분도 계십니까? …… 여보세요? 신고자분? 방금 뒤에서 들린 목소리는…… 누구죠?' },
-  // 112 경찰 상황실 — 위치 확인 · 1998년 사건 기록 조회 (상황에 따라 대사가 달라진다)
+  // 112 경찰 상황실 — 위치 확인 · 10월 12일 사건 기록 조회 (상황에 따라 대사가 달라진다)
   call_112_a1: { spk: 'police', text: '네, 112 경찰입니다. 무슨 일이십니까? …… 여보세요? 목소리가 작게 들리세요. 크게 말씀하실 수 없는 상황이면 숫자 버튼을 눌러 주세요.' },
   call_112_a2: { spk: 'police', text: '서린고등학교 안이라고요? 지금 혼자 계십니까? …… 알겠습니다. 침착하세요. 휴대폰 위치 확인하고 있습니다.' },
   call_112_a3: { spk: 'police', text: '위치 잡혔습니다. 서린지구대 순찰차 바로 보내겠습니다. 정문 쪽으로 나올 수 있으면 불 켜진 곳으로 이동하시고, 전화는 끊지 말고 계세요.' },
   call_112_b1: { spk: 'police', text: '112입니다. 아까 서린고 신고하신 분 맞으시죠? 순찰차가 정문에 도착했는데 문이 안에서 잠겨 있답니다.' },
-  call_112_b2: { spk: 'police', text: '1998년 10월 실종 사건이요? …… 잠시만요. 조회해 보니 당시 단순 사고로 종결 처리돼 있네요. 증거가 있으시면 절대 훼손하지 마시고 사진부터 찍어 두세요.' },
+  call_112_b2: { spk: 'police', text: '2008년 10월 실종 사건이요? …… 잠시만요. 조회해 보니 당시 단순 사고로 종결 처리돼 있네요. 증거가 있으시면 절대 훼손하지 마시고 사진부터 찍어 두세요.' },
   call_119_b1: { spk: 'dispatcher', text: '네, 상황실입니다. 아까 서린고에서 신고하신 분 맞으시죠? 구조대가 정문 쇠사슬을 끊고 있습니다.' },
-  call_119_b2: { spk: 'dispatcher', text: '지하 펌프실이요? 잠시만요…… 1998년 10월 13일 새벽, 같은 학교 같은 장소로 구급 출동 기록이 있네요. 신고는 사고 일곱 시간 뒤에 들어왔습니다.' },
+  call_119_b2: { spk: 'dispatcher', text: '지하 펌프실이요? 잠시만요…… 2008년 10월 13일 새벽, 같은 학교 같은 장소로 구급 출동 기록이 있네요. 신고는 사고 일곱 시간 뒤에 들어왔습니다.' },
   call_119_b3: { spk: 'dispatcher', text: '그 기록, 저희 쪽에도 남아 있습니다. 경찰에 같이 넘기겠습니다. 지금은 신고자분 안전이 먼저입니다. 정문으로 오세요.' },
   call_119: { spk: 'narrator', text: '119 종합상황실입니다. 전파 상태가 매우 불안정합니다. 이 시간에 서린고등학교 내부라고요? 위치 추적 완료했습니다. 구조대가 정문으로 출동 중이니 즉시 정문 쪽으로 대피하십시오.' },
   call_fail: { spk: 'narrator', text: '지금 거신 전화는 전파 음영 지역이거나 연결할 수 없습니다. 옥상 중계기를 점검하거나 내선 번호를 이용해 주십시오.' },
@@ -8286,8 +8286,8 @@ const CONTACTS = [
   { id: 'ext201', name: '4층 방송실 부스', num: '내선 201', icon: '📻', role: '교내 방송국 내선' },
   { id: 'unk', name: '발신번호 표시제한', num: '000-0000-1012', icon: '❓', role: '추적 불가 주파수', hidden: true },
   // 문서에서 번호를 찾으면 생긴다
-  { id: 'reporter', name: '서린일보 한진우 기자', num: '02-735-1998', icon: '📰', role: '1998년 기사를 쓴 기자 (신호 필요)', show: () => docs.some(d => ['ts_reporter2', 'n_seomun_ilbo', 'news_rep'].includes(d.id)) || !!FL.newsRead },
-  { id: 'oldguard', name: '전 경비원 박종철 (자택)', num: '031-562-0915', icon: '🔦', role: '1998년 당직 경비원 (신호 필요)', show: () => docs.some(d => d.id === 'n_key_ledger') },
+  { id: 'reporter', name: '서린일보 한진우 기자', num: '02-735-2008', icon: '📰', role: '2008년 기사를 쓴 기자 (신호 필요)', show: () => docs.some(d => ['ts_reporter2', 'n_seomun_ilbo', 'news_rep'].includes(d.id)) || !!FL.newsRead },
+  { id: 'oldguard', name: '전 경비원 박종철 (자택)', num: '031-562-0915', icon: '🔦', role: '2008년 당직 경비원 (신호 필요)', show: () => docs.some(d => d.id === 'n_key_ledger') },
   { id: 'homeroom', name: '3-2 담임 정은수 선생님', num: '010-7331-0313', icon: '📚', role: '하늘이의 담임 · 전근 (신호 필요)', show: () => docs.some(d => /^(nv_q5|vo_homeroom_tape|nv_n7)/.test(d.id)) },
   { id: 'junho', name: '이준호 (전 방송부)', num: '010-4120-2250', icon: '🎚', role: '그날 밤 문을 잠근 학생 (신호 필요)', show: () => docs.some(d => /^(nv_q4|ts_junho)/.test(d.id)) },
 ];
@@ -8388,7 +8388,7 @@ async function callTalk(who, ids, creepy, topic = null) {
     if (topic === 'mina1') {   // 음성 메시지(연락 두절 전 녹음) — 대답할 수 없다. 주인공 혼잣말 뒤 단서만
       addClue('phone1'); calmDown(15, '선배가 남긴 목소리… 아직 늦지 않았을 거야.');
     } else if (topic === 'guard') {
-      const i = await choose('📞 정문 경비실 자동응답기', '십 년 전 녹음된 경비 아저씨의 응답기 메시지가 끝났다. 테이프 뒷면에 메모 녹음이 이어진다.', [
+      const i = await choose('📞 정문 경비실 자동응답기', '일주일 전 녹음된 경비 아저씨의 응답기 메시지가 끝났다. 테이프 뒷면에 메모 녹음이 이어진다.', [
         { label: '“민아 선배를 찾기 전엔 혼자 못 나가요.”', sub: '결의를 다진다 (마음 안정)' },
         { label: '“열쇠 조각이 잠겨 있어요. 힌트가 없을까요?”', sub: '현재 남은 열쇠 위치에 대한 조언을 듣는다' }
       ]);
@@ -8432,7 +8432,7 @@ function dialNumber(rawNum) {
   }
   if (num === '1012') {
     CALL.log.push({ who: '주파수 1012 (기억의 전파)', t: clockText(), kind: '수신', lines: ['tape4'], summary: '윤하늘의 생전 하교 방송 리허설 전파' });
-    closeUI(); calmDown(30, '수화기 너머로 10년 전 하늘이의 따뜻한 방송 연습 목소리가 흘러나온다…');
+    closeUI(); calmDown(30, '수화기 너머로 일주일 전 하늘이의 따뜻한 방송 연습 목소리가 흘러나온다…');
     callTalk('10월 12일의 전파', ['tape4'], false); return;
   }
   if (num.includes('3381')) { callOut('home'); return; }
@@ -8452,7 +8452,7 @@ function callOut(id) {
   if (id === 'guard') {
     const guardHere = DAY.k > .3 && !FL.night;
     const lines = ['gd_call'];   // 비어 있는 경비실: 낮이든 밤이든 자동응답기만 받는다 (밤에 낯선 목소리가 받던 것 삭제)
-    CALL.log.push({ who: c.name, t: clockText(), kind: '발신', lines, summary: '무인 경비실 자동응답기 (1998년 녹음)' });
+    CALL.log.push({ who: c.name, t: clockText(), kind: '발신', lines, summary: '무인 경비실 자동응답기 (2008년 녹음)' });
     callTalk(c.name, lines, false, 'guard'); return;
   }
   if (id === 'ext201') {
@@ -8466,12 +8466,12 @@ function callOut(id) {
     setTimeout(() => { sfx.pickupClick && sfx.pickupClick(); CALL.talking = null; callOut(id); }, 6900); return; }
   if (id === '112' && sig) {
     const late = FL.call112 && (P.keys >= 2 || FL.call119), lines = late ? ['call_112_b1', 'call_112_b2'] : ['call_112_a1', 'call_112_a2', 'call_112_a3'];
-    CALL.log.push({ who: '112 경찰 상황실', t: clockText(), kind: '발신', lines, summary: late ? '정문 도착 순찰차 · 1998년 사건 단순 사고 종결 기록' : '서린고 위치 확인 · 순찰차 출동' });
+    CALL.log.push({ who: '112 경찰 상황실', t: clockText(), kind: '발신', lines, summary: late ? '정문 도착 순찰차 · 10월 12일 사건 단순 사고 종결 기록' : '서린고 위치 확인 · 순찰차 출동' });
     callTalk('112 경찰 상황실', lines, false, '112'); FL.call112 = true; return;
   }
   if (id === '119' && sig) {
     const late = FL.call119 && (P.keys >= 3 || FL.tag), lines = late ? ['call_119_b1', 'call_119_b2', 'call_119_b3'] : ['call_119_a1', 'call_119_a2', 'call_119_a3', 'call_119_a4', 'call_119_a5'];
-    CALL.log.push({ who: '119 종합상황실', t: clockText(), kind: '발신', lines, summary: late ? '1998년 펌프실 구급 출동 기록 확인 · 경찰 이관' : '서린고 위치 추적 및 정문 구조대 출동 확인' });
+    CALL.log.push({ who: '119 종합상황실', t: clockText(), kind: '발신', lines, summary: late ? '2008년 펌프실 구급 출동 기록 확인 · 경찰 이관' : '서린고 위치 추적 및 정문 구조대 출동 확인' });
     callTalk('119 종합상황실', lines, false, '119'); FL.call119 = true; return;
   }
   if (id === 'home' && sig) {
@@ -8857,10 +8857,10 @@ const infirmaryExtraSlots = [], infirmaryCabinetViews = []; for (const room of S
       : /과학|보건|요리|기술/.test(rm) ? 'microscopeSlide'
       : /동아리|미술|공예|창의|진로/.test(rm) ? 'timetableRestore'
       : 'omrGrade';
-    const r = await mini(mKind, { title: rm + ' — 1998.10.12 학교 기록 복원' });
+    const r = await mini(mKind, { title: rm + ' — 2008.10.12 학교 기록 복원' });
     if (r.ok) {
       p.solved = true; P.fear = Math.max(0, P.fear - .12);
-      say(rm + ' — 1998년 10월 12일 밤의 조작된 학교 기록을 복원해 숨겨진 진실 한 조각을 확인했다', 4200);
+      say(rm + ' — 2008년 10월 12일 밤의 조작된 학교 기록을 복원해 숨겨진 진실 한 조각을 확인했다', 4200);
       return;
     }
   }
@@ -8958,13 +8958,13 @@ function n37Act(p, it, col) {
 }
 function n37Restore() { if (FL.n37) N37.props.forEach(p => { if (FL.n37[p.uid]) p.got = true; }); }
 
-/* ── 17. 메가 익스팬션 · 엔진 최적화 · 1998 사건 기록 (megaExpansionPatch.js · 사용자 제공) ──
+/* ── 17. 메가 익스팬션 · 엔진 최적화 · 2008 사건 기록 (megaExpansionPatch.js · 사용자 제공) ──
    · 캠퍼스 확장: 별관 뒤 북쪽(담장 z −33 → −64)에 ① 대강당 겸 실내체육관(18 × 26m · 층고 7.2m — 벽 · 지붕 · 출입구는 연결 코드가 짓는다)
      ② 중앙 중정(창립자 석상 정원). ③ 지하 보존서고(방공호 · 12 × 20m)는 B1 복도 북쪽 방공호 통로로 들어간다 (B1 좌표계 안, 본관 밑 바깥)
    · 최적화: 클래스의 청크 컬링(34m 밖 · 다른 층 방 가구 그룹 숨김)에 37실 · 신규 37실 · 확장 구역 그룹을 등록.
      단, 클래스의 '그림자 자동 갱신 끄기'(손전등 그림자가 멈춘다)와 '점광원 켜고 끄기 풀링'(켤 때마다 셰이더 재컴파일 → 끊김)은 이 게임과 맞지 않아 끈다
      (이 게임은 이미 점광원 대신 빛무리 · 발광 메시를 쓰고, 픽셀 비율은 설정 › 그래픽 해상도가 정한다)
-   · 1998 사건 기록 (4막 · 실종 학생 명찰 12 · 카세트테이프 6): 37실 · 확장 구역 곳곳에 배치, J 키 사건 기록 도감 (목표 바 키는 O 로 옮김)
+   · 2008 사건 기록 (4막 · 실종 학생 명찰 12 · 카세트테이프 6): 37실 · 확장 구역 곳곳에 배치, J 키 사건 기록 도감 (목표 바 키는 O 로 옮김)
      테이프는 기존 자막 · 더빙으로 녹취록을 들려준다. 명찰 12개를 모두 모아 탈출하면 TRUE END「모든 영혼의 구원」
    · 미니게임: 복도 배전반 → 전압 동기화(바늘을 초록 구간에 3번 · 빗나가면 스파크 소음), 대강당 단상 · 별관 어학실 → 주파수 동조(98.4MHz) */
 const megaP = window.megaSchoolPatch;
@@ -8984,7 +8984,7 @@ const megaFz = (i0, f, extra = {}) => megaP.interactables.slice(i0).map((it, k) 
     }
     if (it.id === 'courtyard_founder_statue') {
       const r = await mini('rings', { title: '중정 창립자 석상 — 3중 동심원 석상 암호 해독' });
-      if (r.ok) { megaNotify('🗝 석상 받침대 비밀 홈이 열리며 [1998년 카세트테이프 #5]와 비상 배터리를 획득했습니다!'); megaP.collectLoreItem('tape', 'tape_05', m => megaNotify(m)); giveItem('battery', 1, true); refreshHud(); }
+      if (r.ok) { megaNotify('🗝 석상 받침대 비밀 홈이 열리며 [2008년 카세트테이프 #5]와 비상 배터리를 획득했습니다!'); megaP.collectLoreItem('tape', 'tape_05', m => megaNotify(m)); giveItem('battery', 1, true); refreshHud(); }
       return;
     }
     it.onInteract({ notify: m => megaNotify(m) });
@@ -9063,7 +9063,7 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
     pmesh(new THREE.PlaneGeometry(3.6, .50), new THREE.MeshBasicMaterial({ map: makeSign('대강당 · 실내체육관', '#18242c', '#f2ead2', 30) }), G.x, 4.06, z1 + t + 1.11, O, { cast: false });
     // 상부 본벽 중앙 장식 현판
     pbox(3.2, .52, .08, trimM, G.x, 6.25, z1 + t + .10, O, { cast: false });
-    pmesh(new THREE.PlaneGeometry(3.0, .42), new THREE.MeshBasicMaterial({ map: makeSign('1998 · 체육관 · 대강당', '#22282e', '#d8d0bc', 24) }), G.x, 6.25, z1 + t + .15, O, { cast: false });
+    pmesh(new THREE.PlaneGeometry(3.0, .42), new THREE.MeshBasicMaterial({ map: makeSign('2008 · 체육관 · 대강당', '#22282e', '#d8d0bc', 24) }), G.x, 6.25, z1 + t + .15, O, { cast: false });
     // 출입구 문틀 + 상부 트랜섬 창 + 양쪽으로 살짝 열린 강화유리 양개문
     pbox(.16, dh + .12, t + .18, frameM, G.x - dw / 2 + .08, (dh + .12) / 2, z1 + t / 2, O);
     pbox(.16, dh + .12, t + .18, frameM, G.x + dw / 2 - .08, (dh + .12) / 2, z1 + t / 2, O);
@@ -9119,7 +9119,7 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
       O.add(texBoxes([[.14, 2.55, .14, bxB - 1.45, 1.275, bzB], [.14, 2.55, .14, bxB + 1.45, 1.275, bzB], [2.9, 1.35, .12, bxB, 1.65, bzB]], out08Mat('wood'), { grain: true, name: 'plaza-board-wood' }));   // (8차) 결 있는 원목
       pbox(3.3, .18, .85, roofDark, bxB, 2.60, bzB, O);
       pbox(2.74, 1.18, .04, PM(0x8c6d46, .9), bxB, 1.65, bzB + .05, O);
-      pmesh(new THREE.PlaneGeometry(2.65, .28), new THREE.MeshBasicMaterial({ map: makeSign('서린고 학사 공지 · 제32회 학예제 & 체육대회 안내', '#1b3228', '#f2ead2', 22) }), bxB, 2.12, bzB + .08, O, { cast: false });
+      pmesh(new THREE.PlaneGeometry(2.65, .28), new THREE.MeshBasicMaterial({ map: makeSign('서린고 학사 공지 · 제42회 학예제 & 체육대회 안내', '#1b3228', '#f2ead2', 22) }), bxB, 2.12, bzB + .08, O, { cast: false });
       [[-0.90, 1.62, '합창제 리허설 안내', '#f4eed8', '#222'], [-0.28, 1.66, '야간 자율학습 수칙', '#dcecf4', '#182838'], [0.32, 1.60, '방송부원 모집 공고', '#f8e0dc', '#481818'], [0.92, 1.64, '수영장 휴장 안내', '#e2f2e4', '#183820']].forEach(([ox, oy, txt, bg, fg]) => {
         pmesh(new THREE.PlaneGeometry(.52, .68), new THREE.MeshBasicMaterial({ map: makeSign(txt, bg, fg, 18) }), bxB + ox, oy, bzB + .085, O, { cast: false });
       });
@@ -9458,7 +9458,7 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
     [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]].forEach(([a, b]) => F0.col.push({ x1: px + a - .1, x2: px + a + .1, z1: pz + b - .1, z2: pz + b + .1 }));
     F0.col.push({ x1: px - .9, x2: px + .9, z1: pz + sz * .9 - .3, z2: pz + sz * .9 + .3, h: .5 }); });
   // ③ 지하 방공호(보존서고) 대폭 리모델링 (강화 콘크리트 늑골 아치 · 헤비 스틸 방폭문 · 수동 환기 송풍기 · 기밀 서류함 · 군용 보급상자 · 상황판)
-  //    + 지하 펌프실(cx = 24) 폴리스라인 & 1998 서린일보 지역신문 호외 GLB 배치!
+  //    + 지하 펌프실(cx = 24) 폴리스라인 & 2008 서린일보 지역신문 호외 GLB 배치!
   { const F4 = floors[4], bx = 18, bz = -24; scene.remove(bunkerC.group); FLR(4).add(bunkerC.group); bunkerC.group.position.set(bx, 0, bz); bunkerC.centerPos.set(bx, F4.y0, bz); bunkerC.floorY = F4.y0;
     bunkerC.group.traverse(o => { o.userData.dynamic = true; });
     const R = FLR(4), bw = PM(0x363a38, .92), ribM = PM(0x282c2e, .78, .35), rustPipeM = PM(0x5a3424, .65, .55), H = 3.4, x0 = bx - 6, x1 = bx + 6, z0 = bz - 10, z1 = bz + 10, t = .32;
@@ -9472,7 +9472,7 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
     });
     pcyl(.09, .09, 19.6, rustPipeM, x0 + .55, H - .35, bz, R, { rx: Math.PI / 2 });
     pcyl(.07, .07, 19.6, ribM, x1 - .55, H - .35, bz, R, { rx: Math.PI / 2 });
-    pmesh(new THREE.PlaneGeometry(3.6, 1.1), new THREE.MeshBasicMaterial({ map: makeSign('지하 방공호 · 제1특수보존서고 (CIVIL DEFENSE SHELTER & ARCHIVE) | 1998 비공개 감사 기록 봉인 구역', '#141e1a', '#98ffb8', 20) }), bx, 2.25, z0 + .08, R, { cast: false });
+    pmesh(new THREE.PlaneGeometry(3.6, 1.1), new THREE.MeshBasicMaterial({ map: makeSign('지하 방공호 · 제1특수보존서고 (CIVIL DEFENSE SHELTER & ARCHIVE) | 2008 비공개 감사 기록 봉인 구역', '#141e1a', '#98ffb8', 20) }), bx, 2.25, z0 + .08, R, { cast: false });
     for (let k = 0; k < 4; k++) { const sx = k % 2 ? x0 + .65 : x1 - .65, sz = bz - 6.5 + ((k / 2) | 0) * 8.5; pbox(.72, 2.3, 3.0, PM(0x3e4648, .5, .6), sx, 1.15, sz, R); F4.col.push({ x1: sx - .38, x2: sx + .38, z1: sz - 1.5, z2: sz + 1.5 }); }
     // 방공호 천장 산업용 트윈 형광등 3기 + 좌우 격벽 철망 벌크헤드 전등 6기 + 벽면 전등 스위치!
     const bkLampMat = new THREE.MeshStandardMaterial({ color: 0xfff5dc, emissive: 0xffe4a8, emissiveIntensity: 1.6, roughness: .2 });
@@ -9567,7 +9567,7 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
       pbox(.7, 1.8, .6, PM(0xe0ddd4, .5, .1), x0 + 1.4, .9, z1 - .4, R); F4.col.push({ x1: x0 + 1.05, x2: x0 + 1.75, z1: z1 - .7, z2: z1 - .1 });
       pbox(.7, 1.0, .25, PM(0xb81e1e, .5, .2), x1 - 1.4, 1.0, z1 - .14, R); }
     world.props.push({ kind: 'robj', k: 'bunker_audit', t: 'bunker', floor: 4, x: bx - 1.6, z: z0 + 1.4, y: 1.1, r: 2.4, label: '방공호 기밀 철제 서류함 & 수동 환기 송풍기 조사하기' });
-    world.props.push({ kind: 'robj', k: 'pump_newspaper', t: 'pump', floor: 4, x: 32.0, z: -3.45, y: .8, r: 2.5, label: '폴리스라인 안쪽 1998년 『서린일보』 지역신문 호외 읽기' });
+    world.props.push({ kind: 'robj', k: 'pump_newspaper', t: 'pump', floor: 4, x: 32.0, z: -3.45, y: .8, r: 2.5, label: '폴리스라인 안쪽 2008년 『서린일보』 지역신문 호외 읽기' });
     world.doors.push({ floor: 4, x: 13.5, z: -1.1, r: 1.6, label: '방공호 방폭문 열기 (제1특수보존서고 진입)', to: { floor: 4, x: bx, z: z1 - 1.35, yaw: 0 }, blastDoor: bdCorr });
     world.doors.push({ floor: 4, x: bx, z: z1 - .55, r: 1.6, label: '방공호 방폭문 열기 (B1 복도로 나가기)', to: { floor: 4, x: 13.5, z: -.6, yaw: Math.PI }, blastDoor: bdIn });
     pmesh(new THREE.PlaneGeometry(1.6, .34), new THREE.MeshBasicMaterial({ map: makeSign('◀ 지하 방공호 · 특수보존서고', '#1a2420', '#98ffb8', 22) }), 13.5, 2.3, -1.43, R, { cast: false }); }
@@ -9575,7 +9575,7 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
   // 37실 · 신규 37실 · 확장 구역 그룹을 청크 컬링에 등록
   [...S37.rooms.map(r => [r, r.f]), ...N37.rooms.map(r => [r, r.f])].forEach(([r, f]) => { const g = r.g || null; if (g) megaP.registerRoomChunk(`r_${f}_${r.name}`, g, V3(g.position.x, floors[f].y0, g.position.z), 6, floors[f].y0); });
 }
-// 1998 사건 기록: 명찰 · 테이프를 37실 · 확장 구역에 배치 (방 가운데가 아닌 벽 쪽 빈자리)
+// 2008 사건 기록: 명찰 · 테이프를 37실 · 확장 구역에 배치 (방 가운데가 아닌 벽 쪽 빈자리)
 {
   const cleanNm = s => String(s || '').replace(/\s*\(.*\)$/, '').trim();
   const roomPos = (f, nm) => {
@@ -9676,11 +9676,11 @@ setupAnnex(); setupCase5();
 // ── 설정 변경(학교의 은폐를 파헤치는 사실 기반 조사물) : 새 건물 주요 방 벽에 조사용 게시물 · 공문 · 스크랩을 건다 ──
 //   유령 · 초자연 현상은 폐기. 사건의 단서는 사람이 남긴 기록(공문 · 일지 · 신문 · 명단)으로만 이어진다.
 const INV_BOARDS = [
-  { b: '본관', f: 0, room: '교무실 · 행정실', id: 'inv_office', head: '교무부 공람 — 1998.10.13', title: '교무부 내부 공람 (1998.10.13 · 대외비)', text: '<b>[대외비] 10월 12일 야간 사고 관련 대응 지침</b><br>1. 외부(언론·학부모) 문의는 교무부장 단일 창구로 응대한다.<br>2. 당일 야간 자율학습 출석부는 <b>“전원 정상 하교”</b>로 정리한다.<br>3. 지하 배수실 출입 기록은 시설 점검 일지로 대체한다.<br>4. 방송실 23:40 송출분 테이프는 회수 후 교장실에 보관.<br><br><span style="color:#8a2a1a">— 결재란: 교무부장 (서명) · 교감 (서명) · 교장 (직인 누락)</span>' },
-  { b: '본관', f: 1, room: ['교장실', '회의실'], id: 'inv_principal', head: '감사 지적 사항', title: '교육청 감사 지적 사항 (1999.03 · 게시판 사본)', text: '<b>서린고 1998학년도 종합감사 지적 사항</b><br>· 10.12 야간 자율학습 감독 교사 배치 기록 <b>없음</b><br>· 지하 배수실 철문 외부 시정 장치 설치 경위 <b>소명 불충분</b><br>· 당일 출석부 정정 흔적(수정액) 확인 — <b>원본 미제출</b><br>· 개인별: 교무부장 — 펌프실 열쇠 관리 · 비상등 예산 반려 / 보건교사 — 야간 일지 뒷장 훼손 / 사서 — 대출 기록 사후 작성 / 과학부장 — 지하 비상등 점검 불이행 / 체육부장 — 야간 당직 순찰 기록 공란<br><br>조치: “기관 경고”. 관련자 징계 요구는 <b>철회됨</b> (사유란 공란).' },
-  { b: '본관', f: 1, room: '도서실', id: 'inv_library', head: '서린일보 스크랩', title: '게시판 스크랩 — 서린일보 1998.10~11', text: '<b>10.13</b> 「서린고 3학년 여학생 심야 실종… 지하 펌프실 폴리스라인」<br><b>10.15</b> 「학교 측 “자율학습은 정상 종료, 사고는 개인 일탈”」<br><b>10.21</b> 「유족 “문이 밖에서 잠겨 있었다” 진상 요구」<br><b>11.02</b> 「경찰, 단순 사고로 내사 종결」 — 기사 아래 누군가 연필로: <b>“그날 밤 열쇠는 누가 갖고 있었나?”</b><br><br>스크랩 뒤에 꽂힌 메모: 「10.13 아침, 교감 선생님이 대출 카드를 다시 쓰라고 하셨다. 다음 달이 재계약이었다. — 사서 송」' },
-  { b: '본관', f: 3, room: ['창고'], id: 'inv_broadcast', head: '송출 기록표 1998.10', title: '방송 송출 기록표 (1998년 10월분)', text: '<b>10.12 (월)</b><br>· 18:30 석식 안내 — 담당 윤하늘 ✔<br>· 21:00 자율학습 2부 안내 — 담당 윤하늘 ✔<br>· <b>23:40 하교 방송 — 담당 윤하늘 (미송출)</b><br>· 23:52 <b>“긴급 하교”</b> — 담당란 공란, 필체 다름 (전원 차단 — 미송출)<br><br>비고란: <span style="color:#8a2a1a">“23:40 테이프 원본 교장실 회수 — 10.13”</span>' },
-  { b: '본관', f: 0, room: '보건실', id: 'inv_nurse', head: '보건일지 1998.10.12', title: '보건일지 사본 (1998.10.12 · 뒷장이 찢겨 있음)', text: '<b>10.12 (월) 야간</b><br>· 23:05 3-2 학생 2명 — 과호흡, 안정 후 귀가<br>· 23:30 <b>지하에서 올라온 학생 3명 — 손바닥 찰과상, “문이 안 열린다”고 진술</b><br>· 23:48 교무부장 내방 — “일지 정리는 내일 하라”<br><br>이후 쪽은 찢겨 나갔다. 찢긴 자국 아래에 볼펜 자국만 남았다: <b>「…하늘이는 아직 아래에…」</b>' },
+  { b: '본관', f: 0, room: '교무실 · 행정실', id: 'inv_office', head: '교무부 공람 — 2008.10.13', title: '교무부 내부 공람 (2008.10.13 · 대외비)', text: '<b>[대외비] 10월 12일 야간 사고 관련 대응 지침</b><br>1. 외부(언론·학부모) 문의는 교무부장 단일 창구로 응대한다.<br>2. 당일 야간 자율학습 출석부는 <b>“전원 정상 하교”</b>로 정리한다.<br>3. 지하 배수실 출입 기록은 시설 점검 일지로 대체한다.<br>4. 방송실 23:40 송출분 테이프는 회수 후 교장실에 보관.<br><br><span style="color:#8a2a1a">— 결재란: 교무부장 (서명) · 교감 (서명) · 교장 (직인 누락)</span>' },
+  { b: '본관', f: 1, room: ['교장실', '회의실'], id: 'inv_principal', head: '감사 지적 사항', title: '교육청 긴급 감사 지적 사항 (2008.10.16 · 게시판 사본)', text: '<b>서린고 2008학년도 종합감사 지적 사항</b><br>· 10.12 야간 자율학습 감독 교사 배치 기록 <b>없음</b><br>· 지하 배수실 철문 외부 시정 장치 설치 경위 <b>소명 불충분</b><br>· 당일 출석부 정정 흔적(수정액) 확인 — <b>원본 미제출</b><br>· 개인별: 교무부장 — 펌프실 열쇠 관리 · 비상등 예산 반려 / 보건교사 — 야간 일지 뒷장 훼손 / 사서 — 대출 기록 사후 작성 / 과학부장 — 지하 비상등 점검 불이행 / 체육부장 — 야간 당직 순찰 기록 공란<br><br>조치: “기관 경고”. 관련자 징계 요구는 <b>철회됨</b> (사유란 공란).' },
+  { b: '본관', f: 1, room: '도서실', id: 'inv_library', head: '서린일보 스크랩', title: '게시판 스크랩 — 서린일보 2008.10~11', text: '<b>10.13</b> 「서린고 3학년 여학생 심야 실종… 지하 펌프실 폴리스라인」<br><b>10.15</b> 「학교 측 “자율학습은 정상 종료, 사고는 개인 일탈”」<br><b>10.21</b> 「유족 “문이 밖에서 잠겨 있었다” 진상 요구」<br><b>11.02</b> 「경찰, 단순 사고로 내사 종결」 — 기사 아래 누군가 연필로: <b>“그날 밤 열쇠는 누가 갖고 있었나?”</b><br><br>스크랩 뒤에 꽂힌 메모: 「10.13 아침, 교감 선생님이 대출 카드를 다시 쓰라고 하셨다. 다음 달이 재계약이었다. — 사서 송」' },
+  { b: '본관', f: 3, room: ['창고'], id: 'inv_broadcast', head: '송출 기록표 2008.10', title: '방송 송출 기록표 (2008년 10월분)', text: '<b>10.12 (일)</b><br>· 18:30 석식 안내 — 담당 윤하늘 ✔<br>· 21:00 자율학습 2부 안내 — 담당 윤하늘 ✔<br>· <b>23:40 하교 방송 — 담당 윤하늘 (미송출)</b><br>· 23:52 <b>“긴급 하교”</b> — 담당란 공란, 필체 다름 (전원 차단 — 미송출)<br><br>비고란: <span style="color:#8a2a1a">“23:40 테이프 원본 교장실 회수 — 10.13”</span>' },
+  { b: '본관', f: 0, room: '보건실', id: 'inv_nurse', head: '보건일지 2008.10.12', title: '보건일지 사본 (2008.10.12 · 뒷장이 찢겨 있음)', text: '<b>10.12 (일) 야간</b><br>· 23:05 3-2 학생 2명 — 과호흡, 안정 후 귀가<br>· 23:30 <b>지하에서 올라온 학생 3명 — 손바닥 찰과상, “문이 안 열린다”고 진술</b><br>· 23:48 교무부장 내방 — “일지 정리는 내일 하라”<br><br>이후 쪽은 찢겨 나갔다. 찢긴 자국 아래에 볼펜 자국만 남았다: <b>「…하늘이는 아직 아래에…」</b>' },
 ];
 function boardTex(head) { const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d');
   g.fillStyle = '#7a5a36'; g.fillRect(0, 0, 512, 320); g.fillStyle = '#b08a5a'; g.fillRect(14, 14, 484, 292);   // 코르크 게시판
@@ -9869,8 +9869,8 @@ if (RBG) setTimeout(() => { try { const n = SMART.install({ THREE, scene, world,
     const pump = async () => { if (busy) return; busy = true; while (Q.length) { const id = Q.shift(); if (state !== 'playing' || isSpeechBusy()) continue; try { await elvAnnounce(id); } catch (e) {} } busy = false; };
     RBG.onElev = (ev, E, near) => { if (!near) return; if (ev === 'open' || ev === 'close') sfx.doorSlide(.7); if (!AV.has(ev)) return; if (ev.startsWith('floor_')) Q.length = 0; if (Q[Q.length - 1] !== ev) Q.push(ev); pump(); }; }
   try { const pr = relayCampusPaths({ world, footprints: RBG.footprints }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
-  loadStoreAnchors(() => import('./storeRebuild.js?v=510')).then(A => { if (!A) return; world.props.push(...storeExamineProps(A)); STORE_AMB = createStoreAmbience(A); });   // 학우매점 조사 지점 · 주변 소리: 3D팀 STORE_ANCHORS 가 없으면 아무것도 안 함
-  import('./neighborhood2008.js?v=510').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
+  loadStoreAnchors(() => import('./storeRebuild.js?v=511')).then(A => { if (!A) return; world.props.push(...storeExamineProps(A)); STORE_AMB = createStoreAmbience(A); });   // 학우매점 조사 지점 · 주변 소리: 3D팀 STORE_ANCHORS 가 없으면 아무것도 안 함
+  import('./neighborhood2008.js?v=511').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
   { const cl = () => { try { const r = cleanupCampus({ scene, floors }); if (r.hid || r.inst) console.info('[캠퍼스 정리]', r); settleOutdoorProps(); try { setupEnv(renderer, scene); } catch (e) { console.warn('[env]', e); } if (RBG && campusCctv && RBG.cctvFeeds && !RBG._cctvSet) { RBG._cctvSet = true; removeOldCctv(); campusCctv.setFeeds(RBG.cctvFeeds()); if (RBG.oldFloors) campusCctv.setFloorRoots(floors.filter(F => F && !RBG.oldFloors.has(F)).map(F => ({ floor: F.f, interior: F.interior, shell: F.shell, windowFake: F.winFake }))); /* 옛 본관 · 별관 층 껍데기가 CCTV 바깥 화면에서 새 건물 · 마당에 겹쳐 보이던 것 */ campusCctv.restoreChannels(FL.guardCctvChannels || []); }   // CCTV: 옛 본관 · 별관 카메라 → 새 건물 복도 · 현관 · 구름다리
     const nd = autoDetail(scene); try { if (!IGPU && !ENGINE.webgpu && !/[?&]nomacro\b/.test(location.search)) { const mc = applyMacroDetail(scene, { renderer, level: macroLevel() }); if (mc.n) console.info('[표면 거시 변이]', mc); } } catch (e) { console.warn('[macro]', e); } try { if (!IGPU && !ENGINE.webgpu && !/[?&]noprop\b/.test(location.search)) { const pd = applyPropDetail(scene, { items: world.items }); if (pd.n) console.info('[소품 마모 질감]', pd); } } catch (e) { console.warn('[propDetail]', e); } try { sharpenTextures(scene, renderer); const sl = slimHeavyProps(scene); if (sl.n) console.info('[경량화]', sl); } catch (e) {} if (nd) console.info('[표면 디테일]', nd); } catch (e) { console.warn('[cleanup]', e); } }; cl(); [8000, 30000, 80000, 200000].forEach(ms => idleTimeout(cl, ms)); }   // 재배치 잔재 · 인도 위 소품 (늦게 오는 모델 포함)
   case5Place();   rel(); window.__rbRel = rel;

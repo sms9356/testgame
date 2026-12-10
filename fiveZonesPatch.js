@@ -181,7 +181,7 @@ class FiveZonesExpansionPatch {
 
         if (isScare) {
           this._addPlayerFear(20);
-          notify("📺 [CCTV CAM-03] 녹화 목록에 1998.10.12 23:10~23:50 구간이 삭제된 흔적이 있다.");
+          notify("📺 [CCTV CAM-03] 녹화 목록에 2008.10.12 23:10~23:50 구간이 삭제된 흔적이 있다.");
         } else {
           notify("📺 [CCTV 확인] 본관 복도와 급식실 채널을 스캔했습니다. 움직임은 없습니다.");
           if (revealMonsterOnMap) revealMonsterOnMap(15.0);
@@ -291,7 +291,7 @@ class FiveZonesExpansionPatch {
         }
         this.missions.yardCapsuleDug = true;
         this._playSound("dig");
-        notify("🗝 [미션 완료] 모래 속에서 녹슨 '1998년 졸업 타임캡슐'을 파냈다! 안에서 [열쇠 조각]과 빛바랜 단체 사진을 획득했다!");
+        notify("🗝 [미션 완료] 모래 속에서 녹슨 '2008년 졸업 타임캡슐'을 파냈다! 안에서 [열쇠 조각]과 빛바랜 단체 사진을 획득했다!");
         if (giveKeyPiece) giveKeyPiece();
       }
     });

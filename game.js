@@ -34,7 +34,8 @@ import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 import { out08Instances, out08Mat, texBoxes, placeMatrix, acrylicBoard } from './outdoorModels.js?v=509';
 import { outTex } from './outdoorTex.js?v=509';
-import { installElectrical } from './electrical.js?v=509';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
+import { installElectrical } from './electrical.js?v=509';
+import { installStoreRebuild } from './storeRebuild.js?v=509';   // 학우매점 리디자인 (구역 GLB · 충돌 · 조사 기준점 · 전원)   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
 import { createNPCVisuals } from './npcVisuals.js?v=509';
 import { installNPCAI } from './npcAI.js?v=509'; import { installCompanion, createTrail, trailPush, createTrailFollower, trailFollowStep, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer } from './companion.js?v=509';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
 import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=509';
@@ -339,7 +340,7 @@ const _t0 = performance.now(); bootMark('PBR 대기 시작');
 await Promise.race([loadPBR(), new Promise(r => setTimeout(r, 2500))]);   // 시작 지역 PBR 세트를 2.5초까지만 기다린다 — 늦게 오는 이미지도 자리표시 Texture 에 교체되어 쓰인다 (tex.js loadPBR)
 const _t1 = performance.now(); bootMark('buildWorld 시작');
 const world = buildWorld(scene); bootMark('buildWorld 끝'); await bootYield();
-let RBG = null, MOONFX = null, ELEC = null, NPCAI = null, COMP = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
+let RBG = null, MOONFX = null, ELEC = null, NPCAI = null, COMP = null, STORE = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
 const npcVisuals = createNPCVisuals({ THREE, GLTFLoader, prepare: async obj => {
   const tex = new Set(); obj.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'].forEach(k => m[k] && tex.add(m[k]))); });
   await textureBudget.prepareTextures(tex);
@@ -1807,7 +1808,7 @@ function findInteract() {
     // 벽 너머(복도에서 교실 안 · 바깥에서 실내) 조사 지점은 고르지 않는다: 플레이어 → 지점 쪽으로 0.35m 당긴 점까지 벽 · 닫힌 문에 막히는지
     if (dd > .45 && p.kind !== 'switch') { const k = Math.max(0, dd - .35) / dd, tx = P.x + dx * k, tz = P.z + dz * k, F = floors[P.floor];
       if (!los(F.walls, P.x, P.z, tx, tz) || !los(F.doorWalls || [], P.x, P.z, tx, tz)) continue; }
-    const f = (dx * fx + dz * fz) / Math.max(dd, .01), s = f - dd * .1 + (p.kind === 'search' ? -.05 : .1) - (P.floor === 0 && p.rbY == null && p.y != null && p.y < 2.6 && (P.jy || 0) < 2.5 ? Math.min(.15, Math.abs(1.55 + Math.tan(P.pitch || 0) * dd - p.y) * .35) : 0);   /* 높이 겨냥: 같은 자리 위아래 물건(경비실 책상 일지 ↔ 벽 열쇠함 0.1m)을 시선 높이로 가른다 */   // 수색은 숨기(사물함)보다 뒤로 — 쫓길 때 숨는 게 먼저
+    const f = (dx * fx + dz * fz) / Math.max(dd, .01), s = f - dd * .1 + (p.kind === 'search' ? -.05 : .1) + (p.prio || 0) - (P.floor === 0 && p.rbY == null && p.y != null && p.y < 2.6 && (P.jy || 0) < 2.5 ? Math.min(.15, Math.abs(1.55 + Math.tan(P.pitch || 0) * dd - p.y) * .35) : 0);   /* 높이 겨냥: 같은 자리 위아래 물건(경비실 책상 일지 ↔ 벽 열쇠함 0.1m)을 시선 높이로 가른다 */   // 수색은 숨기(사물함)보다 뒤로 — 쫓길 때 숨는 게 먼저
     if (f > (p.kind === 'search' ? .6 : dd < .8 ? .2 : .55) && s > bs) { bs = s; best = { type: 'prop', p, label: p.label + needText(p) }; }   // 그 물건을 바라볼 때만 (약 ±55°)
   }
   if (!best && NPCAI && MINA_F.on && !MINA_F.hold && P.floor === 0) { const n = NPCAI.pick(P.x, P.z, fx, fz); if (n) best = { type: 'npc', n: n.n, label: n.label }; }
@@ -3471,7 +3472,7 @@ function updateLighting(dt) {
     const baseLamps = !indoors && P.floor === 0 ? world.campusDesign.lights : F.lamps;
     const lamps=ELV.p&&ELV.cur===P.floor&&ELV.cabinLamp?[...baseLamps,ELV.cabinLamp]:baseLamps;
     const pyEye = (F ? F.y0 : 0) + (P.sh || 0) + 2.2; const c = lamps.filter(l => l.kind !== 'dead' && !l.off).map(l => ({ l, d: l.cabin&&P.inElev?-1:Math.hypot(l.x - P.x, l.z - P.z, (l.y - pyEye) * .75) })).filter(o => o.d < 16).sort((a, b) => a.d - b.d).slice(0, poolMax()); litD = c.length && !c[0].l.street ? Math.max(0, c[0].d) : 99;
-    pool.forEach((p, i) => { const o = c[i]; if (o) { p.position.set(o.l.x, o.l.y, o.l.z); p.color.setHex(o.l.cabin?0xfff0d4:o.l.street ? 0xffb468 : o.l.highbay ? 0xd2ecea : 0xdce9ee); p.distance = o.l.cabin?5:o.l.street ? 15 : o.l.highbay ? 9.5 : 12; p.decay = o.l.highbay ? 2.1 : 1.7;   /* 체육관 수은등: 푸르스름 · 짧게 떨어져 등 밑만 밝은 빛 웅덩이 (GYM 개선 1) */ p.userData.kind = o.l.kind; p.userData.lamp = o.l; p.userData.on = true; } else p.userData.on = false; });
+    pool.forEach((p, i) => { const o = c[i]; if (o) { p.position.set(o.l.x, o.l.y, o.l.z); p.color.setHex(o.l.cabin?0xfff0d4:o.l.street ? 0xffb468 : o.l.highbay ? 0xd2ecea : 0xdce9ee); p.distance = o.l.cabin?5:o.l.street ? 15 : o.l.highbay ? 9.5 : 12; p.decay = o.l.highbay ? 2.1 : 1.7; if (o.l.color != null) p.color.setHex(o.l.color); if (o.l.dist) p.distance = o.l.dist;   /* 체육관 수은등: 푸르스름 · 짧게 떨어져 등 밑만 밝은 빛 웅덩이 (GYM 개선 1) */ p.userData.kind = o.l.kind; p.userData.lamp = o.l; p.userData.on = true; } else p.userData.on = false; });
   }
   ELV.light=pool.find(p=>p.userData.on&&p.userData.lamp?.cabin)||null;
   perfMark('L.lamps'); updateGenerator(dt, indoors); perfMark('L.gen');
@@ -3483,7 +3484,7 @@ function updateLighting(dt) {
     if (st < 0) { p.intensity = 0; return; }
     // 켤 때: 스타터가 두 번 깜빡인 뒤 안정 (무작위 점멸 대신 정해진 짧은 패턴) · 고장 램프: 램프 재질과 같은 부드러운 감광
     const fl = st < .9 ? (SET.flashReduce || SET.noFlicker ? Math.min(1, st / .9) : st < .12 || (st > .3 && st < .42) ? .55 : st < .6 ? .25 + st : 1) : p.userData.kind === 'flick' ? (lp.mat && lp.mat.userData.v != null ? lp.mat.userData.v : 1) : 1;
-    p.intensity = 7 * fl * GEN.gain * (power ? 1 : .86) * (p.userData.kind === 'flick' && !(SET.flashReduce || SET.noFlicker) ? .96 + .04 * Math.sin(tNow * 754) : 1);   // 죽어 가는 관: 120Hz 미세 떨림
+    p.intensity = 7 * fl * (lp?.gain ?? 1) * GEN.gain * (power ? 1 : .86) * (p.userData.kind === 'flick' && !(SET.flashReduce || SET.noFlicker) ? .96 + .04 * Math.sin(tNow * 754) : 1);   // 죽어 가는 관: 120Hz 미세 떨림
     if (p.userData.kind === 'flick' && fl < .8 && sfx.tubeBuzz && Math.random() < dt * 3) { const dd = Math.hypot(p.position.x - P.x, p.position.z - P.z); if (dd < 6) sfx.tubeBuzz(1 - dd / 6); }   // 안정기 웅 소리 (깜빡일 때)
   });
   { let L = 0; for (const p of pool) if (p.intensity > 0) { const dx = p.position.x - P.x, dz = p.position.z - P.z, dy = p.position.y - (floors[P.floor]?.y0 ?? 0) - 1.6; L += p.intensity / (1 + dx * dx + dy * dy + dz * dz); } envLum = L + (indoors ? 0 : .6); }   // 눈의 적응(자동 노출)용 주변 조도 근사
@@ -3911,7 +3912,7 @@ function frameBody(now) {
       updatePrompt(); perfMark('prompt');
       updateEvents(dt); perfMark('events');
     }
-    updateLighting(dt); perfMark('lighting'); if (RBG) { RBG.tick(dt, P, sfx); if (ELEC) ELEC.tick(dt); RBG.setPower(blackout > 0, GEN.gain, power); }
+    updateLighting(dt); perfMark('lighting'); if (STORE) STORE.tick(dt, P); if (RBG) { RBG.tick(dt, P, sfx); if (ELEC) ELEC.tick(dt); RBG.setPower(blackout > 0, GEN.gain, power); }
     perfMark('rbg.tick'); ghostVisual(dt, tNow); perfMark('ghostVis');
     updateCamera(dt, tNow); perfMark('camera+hud');
   } else if (state === 'intro') {
@@ -9251,82 +9252,8 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
         world.props.push({ kind: 'robj', k: 'weather_box', t: 'campus', floor: 0, x: wx0, z: wz0 + .95, y: 1.3, r: 1.9, label: '백엽상 기상 관측 기록 열어보기' });
       }
 
-      // ③ 학우매점 신축 (참고 계획안 · 9.20 × 6.40m · 남측 중앙 출입구): 적벽돌 외벽 · 녹색 차양 · '학우매점' 간판 · 전면 유리창 / 북서 소형 창고 (2.0×1.8) · 직원 준비공간 (3.0×1.8) · 북동 컵라면 코너 (전자레인지 · 온수기 · 스툴) · 서벽 음료 냉장고 · 중앙 스낵 진열대 2열 · 남서 빵·간식 진열대 · 동남 판매대/계산대
-      {
-        const cxC = 63.5, czC = 18.0, cw = 9.2, cd = 6.4, ch = 3.4;
-        const x0 = cxC - cw / 2, x1 = cxC + cw / 2, z0 = czC - cd / 2, z1 = czC + cd / 2, t = .24, dg = .8;
-        const brick = PM(0x8a4a38, .85), cement = PM(0x8a8a82, .9), floorT = PM(0xcfc8b8, .55), ceilM = PM(0xe8e6de, .85), plaster = PM(0xe4dccb, .85), awnM = PM(0x1e6a46, .6), frameM = PM(0x3a3e40, .45, .6), creamM = PM(0xe8dcc0, .6);
-        const W = (ax, bx, az, bz, h = ch, y0 = 0, m = brick, col = true) => { pbox(bx - ax, h, bz - az, m, (ax + bx) / 2, y0 + h / 2, (az + bz) / 2, O); if (col && y0 === 0) F0.col.push({ x1: ax, x2: bx, z1: az, z2: bz }); };
-        pbox(cw + .6, .14, cd + .6, cement, cxC, .07, czC, O, { cast: false }); pbox(cw - .1, .03, cd - .1, floorT, cxC, .155, czC, O, { cast: false });
-        pbox(cw - .1, .06, cd - .1, ceilM, cxC, ch - .03, czC, O, { cast: false }); pbox(cw + .5, .3, cd + .5, cement, cxC, ch + .15, czC, O); pbox(cw + .7, .14, cd + .7, PM(0x5a5c58, .8), cxC, ch + .37, czC, O);
-        // 외벽: 북 · 서 · 동 (벽돌 + 하부 시멘트 띠) · 남 정면 (중앙 양개 유리문 1.6m · 좌우 대형 유리창)
-        W(x0 - t, x1 + t, z0 - t, z0); W(x0 - t, x0, z0, z1 + t); W(x1, x1 + t, z0, z1 + t);
-        [[x0 - t - .02, x1 + t + .02, z0 - t - .02, z0 - t], [x0 - t - .02, x0 - t, z0, z1 + t], [x1 + t, x1 + t + .02, z0, z1 + t]].forEach(([a, b, c, d]) => pbox(b - a, .6, d - c, cement, (a + b) / 2, .3, (c + d) / 2, O, { cast: false }));
-        W(x0, cxC - dg, z1, z1 + t, .7, 0, cement); W(cxC + dg, x1, z1, z1 + t, .7, 0, cement);
-        W(x0, cxC - dg, z1, z1 + t, ch - 2.6, 2.6, brick); W(cxC + dg, x1, z1, z1 + t, ch - 2.6, 2.6, brick); pbox(dg * 2, ch - 2.3, t, brick, cxC, 2.3 + (ch - 2.3) / 2, z1 + t / 2, O);
-        [[x0 + .1, cxC - dg - .1], [cxC + dg + .1, x1 - .1]].forEach(([a, b]) => { pmesh(new THREE.PlaneGeometry(b - a, 1.85), glassG, (a + b) / 2, 1.65, z1 + .12, O, { cast: false }); for (let k = 0; k <= 3; k++) pbox(.05, 1.9, .06, frameM, a + k * (b - a) / 3, 1.65, z1 + .12, O, { cast: false }); });
-        [-1, 1].forEach(s => { pbox(.05, 2.3, .07, frameM, cxC + s * dg, 1.15, z1 + .12, O, { cast: false }); const lp = new THREE.Group(); lp.position.set(cxC + s * dg, 0, z1 + .12); lp.rotation.y = s * .9; lp.userData.dynamic = true; O.add(lp); pmesh(new THREE.PlaneGeometry(dg - .05, 2.2), glassG, -s * dg / 2, 1.12, 0, lp, { cast: false }); pbox(.04, 2.2, .05, frameM, -s * (dg - .03), 1.12, 0, lp, { cast: false }); });
-        // 녹색 차양 · 간판 (학우매점 · 녹색/노랑 띠) · 측면 문구판
-        pbox(cw + .3, .06, 1.3, awnM, cxC, 2.55, z1 + .8, O, { rx: .22, cast: false });
-        pbox(4.6, .9, .12, PM(0xf4f4f0, .5), cxC, 3.05, z1 + .3, O, { cast: false });
-        pmesh(new THREE.PlaneGeometry(3.0, .8), new THREE.MeshBasicMaterial({ map: makeSign('학 우 매 점', '#f4f4f0', '#1e3a8a', 52) }), cxC, 3.05, z1 + .37, O, { cast: false });
-        [-1, 1].forEach(s => { pbox(.6, .12, .02, PM(0x2a8a3a, .6), cxC + s * 1.95, 3.15, z1 + .38, O, { cast: false }); pbox(.6, .12, .02, PM(0xd8b020, .6), cxC + s * 1.95, 2.98, z1 + .38, O, { cast: false }); });
-        pmesh(new THREE.PlaneGeometry(1.3, 1.5), new THREE.MeshBasicMaterial({ map: makeSign('맛있는 간식 · 행복한 학교생활', '#f6f2e6', '#2a3a2a', 18) }), x0 - t - .03, 1.9, czC + .6, O, { ry: -Math.PI / 2, cast: false });
-        // 실내 칸막이: 소형 창고 (북서 2.0×1.8) · 직원 준비공간 (3.0×1.8) — 판매장 쪽 출입구
-        const zP = z0 + 1.8, xS = x0 + 2.0, xP = xS + 3.0;
-        [[x0, xS - 1.1], [xS - .2, xP - 1.15], [xP - .25, xP]].forEach(([a, b]) => W(a, b, zP, zP + .12, ch, 0, plaster));
-        [[xS - 1.1, xS - .2], [xP - 1.15, xP - .25]].forEach(([a, b]) => pbox(b - a, ch - 2.1, .12, plaster, (a + b) / 2, 2.1 + (ch - 2.1) / 2, zP + .06, O, { cast: false }));
-        pbox(.1, ch, 1.8, plaster, xS, ch / 2, z0 + .9, O); F0.col.push({ x1: xS - .05, x2: xS + .05, z1: z0, z2: zP }); pbox(.1, ch, 1.8, plaster, xP, ch / 2, z0 + .9, O); F0.col.push({ x1: xP - .05, x2: xP + .05, z1: z0, z2: zP });
-        // 창고: 철제 선반 · 상자 / 준비공간: 싱크대 · 작업대
-        [x0 + .5, x0 + 1.45].forEach(x => { pbox(.9, 1.8, .45, PM(0x7a7e82, .5, .5), x, .9, z0 + .25, O); for (let r = 0; r < 3; r++) pbox(.75, .3, .35, PM(0xb08a58, .9), x, .35 + r * .55, z0 + .27, O); }); F0.col.push({ x1: x0, x2: x0 + 1.95, z1: z0, z2: z0 + .5 });
-        pbox(2.4, .85, .6, PM(0xc8ccd0, .35, .6), xS + 1.4, .425, z0 + .3, O); pbox(.5, .02, .4, PM(0x30363a, .3, .7), xS + .9, .86, z0 + .3, O); F0.col.push({ x1: xS + .2, x2: xS + 2.6, z1: z0, z2: z0 + .6, h: .85 });
-        // 실제 과자 포장 · 음료 캔 라벨 텍스처 (캔버스로 그린 2008년 매점 포장 · 상표 없는 일반 상품명: 바탕색 · 흰 띠 · 상품명 · 광택 띠 · 중량 표기) — 같은 재질을 진열대 전체가 나눠 쓴다
-        const pack = (name, bg, fg, sub) => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g2 = c.getContext('2d'); const gr = g2.createLinearGradient(0, 0, 128, 128); gr.addColorStop(0, bg); gr.addColorStop(1, '#000'); g2.fillStyle = bg; g2.fillRect(0, 0, 128, 128); g2.globalAlpha = .35; g2.fillStyle = gr; g2.fillRect(0, 0, 128, 128); g2.globalAlpha = 1;
-          g2.fillStyle = '#fff'; g2.beginPath(); g2.ellipse(64, 60, 60, 26, -.12, 0, 7); g2.fill(); g2.fillStyle = fg; g2.font = 'bold 24px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(name, 64, 60); g2.fillStyle = '#fff'; g2.font = '11px sans-serif'; g2.fillText(sub, 64, 108);
-          g2.fillStyle = 'rgba(255,255,255,.25)'; g2.fillRect(0, 14, 128, 6); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({ map: t, roughness: .32, metalness: .05 }); };
-        const SNACK = [['새우칩', '#d8261c', '#d8261c', '90g'], ['초코 케이크', '#b0141c', '#5a2a10', '12개입'], ['꽈배기 스낵', '#e8a810', '#8a4a00', '80g'], ['감자칩', '#2a5ad8', '#1a3a8a', '66g'], ['땅콩과자', '#e86a20', '#8a2a00', '95g'], ['막대과자', '#c8102e', '#3a1a10', '52g']].map(a => pack(...a));
-        const CAN = [['콜라', '#c8102e', '#c8102e', '250ml'], ['사이다', '#2a8a3a', '#1a6a2a', '250ml'], ['식혜', '#e8b020', '#7a4a00', '238ml'], ['이온음료', '#2a6ad8', '#1a4aa8', '245ml']].map(a => pack(...a));
-        const CUP = [['매운라면', '#c81414', '#c81414', '컵'], ['육개장', '#e8a010', '#8a3a00', '사발'], ['튀김우동', '#2a5ad8', '#1a3a8a', '컵']].map(a => pack(...a));
-        // 서벽 음료 냉장고 (1200×700×2000 · 유리문)
-        { const fx = x0 + .35, fz = zP + 1.3; pbox(.7, 2.0, 1.2, PM(0x1a3a6a, .4, .3), fx, 1.0, fz, O); pmesh(new THREE.PlaneGeometry(1.1, 1.75), new THREE.MeshStandardMaterial({ color: 0xc8e4f0, emissive: 0x8ac8e8, emissiveIntensity: .45, transparent: true, opacity: .55 }), fx + .36, 1.05, fz, O, { ry: Math.PI / 2, cast: false });
-          for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) pcyl(.035, .035, .22, CAN[(r + k) % 4], fx + .2, .35 + r * .42, fz - .45 + k * .18, O);
-          pbox(1.1, .24, .04, PM(0x1e3a8a, .5), fx + .37, 1.98, fz, O, { ry: Math.PI / 2, cast: false }); F0.col.push({ x1: x0, x2: x0 + .72, z1: fz - .6, z2: fz + .6 }); }
-        // 중앙 스낵 · 간식 진열대 2열 (900×450×1500 × 3) · 남서 빵 · 간식 진열대
-        const snackC = [0xd83a2a, 0xe8b020, 0x2a8a3a, 0x3a6ad8, 0xe86a20, 0x8a3ab0];
-        const gondola = (x, z, len, alongX = true) => { const n = Math.round(len / .9); pbox(alongX ? len : .45, 1.5, alongX ? .45 : len, creamM, x, .75, z, O);
-          for (let r = 0; r < 4; r++) for (let k = 0; k < n * 3; k++) { const tt = -len / 2 + (k + .5) * len / (n * 3); [-1, 1].forEach(sd => pbox(alongX ? .26 : .06, .24, alongX ? .06 : .26, SNACK[(k + r + (sd > 0 ? 2 : 0)) % 6], x + (alongX ? tt : sd * .2), .32 + r * .33, z + (alongX ? sd * .2 : tt), O, { cast: false })); }
-          F0.col.push({ x1: x - (alongX ? len / 2 : .23), x2: x + (alongX ? len / 2 : .23), z1: z - (alongX ? .23 : len / 2), z2: z + (alongX ? .23 : len / 2) }); };
-        gondola(cxC - .7, zP + 1.35, 2.7); gondola(cxC - .7, zP + 2.65, 2.7);
-        gondola(x0 + 1.2, z1 - .35, 1.8);
-        // 동남 판매대 / 계산대 (1800×700×850) + 금전등록기 · POS 모니터 · 가격표
-        { const kx = x1 - 1.4, kz = z1 - 1.45; pbox(1.8, .85, .7, creamM, kx, .425, kz, O); pbox(1.84, .04, .74, PM(0x2a6a46, .5), kx, .87, kz, O); pbox(.3, .14, .3, PM(0x2a2c2e, .4, .5), kx - .4, .96, kz, O); pbox(.36, .26, .04, PM(0x101418, .4, .5), kx + .3, 1.06, kz - .1, O); pbox(.32, .22, .01, new THREE.MeshBasicMaterial({ color: 0x3a8ad8 }), kx + .3, 1.06, kz - .07, O, { cast: false });
-          F0.col.push({ x1: kx - .9, x2: kx + .9, z1: kz - .35, z2: kz + .35, h: .9 });
-          pmesh(new THREE.PlaneGeometry(1.0, 1.2), new THREE.MeshBasicMaterial({ map: makeSign('학우매점 · 라면 600 · 삼각김밥 700 · 빵 800 · 음료수 1,000', '#f2f2ea', '#1e3a8a', 14) }), x1 - .03, 1.8, kz, O, { ry: -Math.PI / 2, cast: false }); }
-        world.props.push({ kind: 'robj', k: 'canteen_counter', t: 'campus', floor: 0, x: x1 - 1.4, z: z1 - .7, y: 1.15, r: 2.3, label: '학우매점 계산대 금전등록기 · 호빵 온장고 조사하기' });
-        // 북동 컵라면 코너: 컵라면 진열대 · 전자레인지 2 · 온수기 · 바 카운터 + 스툴 3
-        { const rx = x1 - .35; pbox(.6, .9, 2.4, woodM, rx, .45, z0 + 1.4, O); F0.col.push({ x1: x1 - .65, x2: x1, z1: z0 + .2, z2: z0 + 2.6, h: .9 });
-          [z0 + .6, z0 + 1.2].forEach(z => { pbox(.42, .3, .52, PM(0xe8e8e4, .4, .3), rx, 1.05, z, O); pbox(.01, .2, .32, PM(0x1a1a1a, .3), rx - .22, 1.05, z - .05, O, { cast: false }); });
-          pcyl(.15, .15, .52, PM(0xc8ccd0, .25, .8), rx, 1.16, z0 + 2.0, O);
-          pbox(.45, 1.5, .9, creamM, x1 - .3, .75, z0 + 3.3, O); for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) pcyl(.06, .05, .1, CUP[k], x1 - .52, .35 + r * .33, z0 + 3.0 + k * .3, O); F0.col.push({ x1: x1 - .55, x2: x1, z1: z0 + 2.85, z2: z0 + 3.75 });
-          pmesh(new THREE.PlaneGeometry(1.4, .3), new THREE.MeshBasicMaterial({ map: makeSign('컵라면 코너', '#f2e8c8', '#a82020', 22) }), x1 - .03, 2.3, z0 + 1.4, O, { ry: -Math.PI / 2, cast: false });
-          [z0 + .7, z0 + 1.4, z0 + 2.1].forEach(z => { pcyl(.17, .17, .05, PM(0x3a4a4a, .5), x1 - 1.1, .65, z, O); pcyl(.03, .03, .63, darkF, x1 - 1.1, .32, z, O); }); }
-        // 천장 형광등 · 실외 쓰레기통 · 화분 · 벤치
-        const lampM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: 1.1 });
-        [[-2, .3], [1.6, .3], [-2, 2], [1.6, 2]].forEach(([dx, dz]) => pbox(1.2, .04, .3, lampM, cxC + dx, ch - .08, czC + dz - .6, O, { cast: false }));
-        [[x1 - 1.0, 0x2a5aa8], [x1 - .55, 0x7a7e82]].forEach(([x, c]) => { pbox(.4, .7, .4, PM(c, .5, .3), x, .35, z1 + .7, O); F0.col.push({ x1: x - .2, x2: x + .2, z1: z1 + .5, z2: z1 + .9 }); });
-        [[cxC - 2.2, z1 + .7], [cxC + 2.2, z1 + .7]].forEach(([x, z]) => { pbox(.9, .4, .4, cement, x, .2, z, O); pmesh(new THREE.DodecahedronGeometry(.32, 1), leafM, x, .62, z, O); F0.col.push({ x1: x - .45, x2: x + .45, z1: z - .2, z2: z + .2 }); });
-        pbox(1.6, .42, .45, cement, x0 - .8, .21, z1 + 1.6, O); F0.col.push({ x1: x0 - 1.6, x2: x0, z1: z1 + 1.37, z2: z1 + 1.83, h: .45 });
-        // 매점 양옆 야외 파라솔 테이블 세트 2조
-        [56.8, 66.8].forEach((tx, ti) => {
-          const tz = 24.5;
-          pcyl(.68, .68, .06, PM(0x4e4c46, .85), tx, .74, tz, O);
-          pcyl(.06, .08, .74, darkF, tx, .37, tz, O);
-          pcyl(.04, .04, 2.15, darkF, tx, 1.08, tz, O);
-          pmesh(new THREE.ConeGeometry(1.45, .48, 12), ti % 2 ? PM(0x2e3c36, .85) : PM(0x4c2824, .85), tx, 2.28, tz, O);
-          [0, 1.57, 3.14, 4.71].forEach(a => pbox(.38, .44, .38, woodM, tx + Math.cos(a) * 1.05, .22, tz + Math.sin(a) * 1.05, O));
-          F0.col.push({ x1: tx - .85, x2: tx + .85, z1: tz - .85, z2: tz + .85 });
-        });
-      }
+      // ③ 학우매점 (리디자인 · 목업 v2 → 구역 5개 GLB): 예전 껍데기 · 가구 · 소품 · 파라솔을 모두 storeRebuild.js 가 대신한다 (충돌 · 조사 지점 · 조명 풀 후보 · 전원 포함)
+      try { STORE = installStoreRebuild({ O, F0, world, igpu: () => IGPU, elec: () => ELEC, blackout: () => blackout > 0, dark: () => DAY.k < .45, noFlicker: () => !!(SET.flashReduce || SET.noFlicker) }); window.__store = STORE; } catch (e) { console.warn('[store rebuild]', e); }
       // ④ 북동쪽 공터: 「해교 야외 원형 음악당(Amphitheater) & 야외 공연 무대」 (x: 30.6 ~ 39.4, z: -52.5 ~ -40.5 — 북부 메인 보행로 z=-35.2~-32.4 북쪽에 배치하여 도로·별관 침범 0건!)
       {
         // 야외음악당 리모델링 (참고 평면도 · 7.60 × 7.00m · 철골 + 방수 아치 지붕 · 높이 약 4.0m): 북측 목재 데크 무대 (약 6.0 × 3.0m · 걸어 오를 수 있는 높이) · 무대 뒷벽 · 아치형 캐노피 + 기둥 4 · 조명 트러스 (PAR 조명) · 메인 스피커 2 · 드럼 · 마이크 스탠드 · 장비 보관함 · 전기 분전함 / 남측 계단식 관람석 3열 (목재 벤치 · 중앙 통로) · 화단

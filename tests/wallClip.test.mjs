@@ -14,3 +14,10 @@ test('현관 CCTV: 받침 팔이 벽에 닿게 (벽에서 0.3m 이하)', () => {
   assert.equal((m.match(/zd \+ \.3, 0\)/g) || []).length, 2);
   assert.match(m, /zN \+ \.2, sx > 0/);
 });
+
+test('복도 끝벽 CCTV(층마다 2대 · 14대): 받침(모델 뒤 0.30m)이 끝벽에 닿게 L/2 - .31', async () => {
+  const b = JSON.parse((await readFile(new URL('../modelBounds.js', import.meta.url), 'utf8')).match(/"security_camera_01":\s*(\[[^\]]*\])/)[1]);
+  const back = -b[2];   // 모델 뒤(-z) 깊이
+  const off = +m.match(/mdl\('security_camera_01', sx \* \(LY\.L \/ 2 - ([\d.]+)\)/)[1];
+  assert.ok(off - back >= 0 && off - back <= .03, `끝벽과 틈 ${(off - back).toFixed(3)}m`);
+});

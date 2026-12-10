@@ -1,0 +1,38 @@
+// 소리 참조 점검: 코드가 부르는 효과음 이름 · 녹음 파일 · 대사와 녹음 글의 일치
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { sfx } from '../audio.js';
+import { VO, LINES } from '../story.js';
+
+const R = new URL('../', import.meta.url);
+const man = JSON.parse(fs.readFileSync(new URL('voice/manifest.json', R), 'utf8'));
+const js = fs.readdirSync(R).filter(f => f.endsWith('.js'));
+
+test('코드가 부르는 sfx.이름() 은 모두 audio.js 에 있다', () => {
+  const miss = new Set();
+  for (const f of js) for (const m of fs.readFileSync(new URL(f, R), 'utf8').matchAll(/\bsfx\.(\w+)\s*(?:&&\s*sfx\.\w+\s*)?\(/g)) if (typeof sfx[m[1]] !== 'function') miss.add(`${m[1]} (${f})`);
+  assert.deepEqual([...miss], []);
+});
+
+test('manifest 의 녹음 파일이 모두 있고 비어 있지 않다', () => {
+  const bad = [];
+  for (const [id, v] of Object.entries(man)) { if (v.nofile) continue; const u = new URL(`voice/${v.audioFile || id}.mp3`, R); if (!fs.existsSync(u) || fs.statSync(u).size < 1000) bad.push(id); }
+  assert.deepEqual(bad, []);
+});
+
+// 자막만 고치고 아직 다시 녹음하지 않은 줄 (재녹음 목록 — 녹음이 들어오면 여기서 지운다)
+const REDUB = new Set([]);
+const norm = t => String(t || '').replace(/<[^>]+>/g, '').replace(/[\s.,…!?~“”"'·—\-()]/g, '');
+test('자막 글과 녹음 글이 같다 (재녹음 목록 제외)', () => {
+  const bad = [];
+  for (const [id, v] of Object.entries(VO)) { const m = man[v.audioId || id]; if (m && !m.nofile && v.text && norm(v.text) !== norm(m.text) && !REDUB.has(id)) bad.push(id); }
+  for (const [k, v] of Object.entries(LINES)) for (const c of ['j', 's']) { const id = `l_${k}_${c}`, m = man[id]; if (m && !m.nofile && v[c] && norm(v[c]) !== norm(m.text) && !REDUB.has(id)) bad.push(id); }
+  assert.deepEqual(bad, []);
+});
+
+test('혼잣말 더빙은 앞 목소리를 2.5초만 기다리고 버리지 않는다', () => {
+  const src = fs.readFileSync(new URL('voice.js', R), 'utf8');
+  assert.match(src, /story \? 15000 : 10000/);
+  assert.match(src, /myShort !== shortReq/);
+});

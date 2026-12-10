@@ -653,6 +653,11 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
   bell() { if (schoolCue('school-bell', .65)) return; for (let i = 0; i < 16; i++) setTimeout(() => { tone(1250, .09, 'square', .12); tone(1880, .09, 'square', .06); }, i * 110); },
   tape() { noiseBurst(.25, 800, 'bandpass', .4); tone(60, .15, 'square', .06); },
   photo() { noiseBurst(.06, 3000, 'highpass', .4); tone(2200, .05, 'square', .04); },
+  // 코드가 부르던 이름인데 정의가 없어 소리가 안 나던 것들 (sfx.door · camera · breath · radio — 호출부가 '있으면' 조건이라 조용히 무음)
+  door() { sfx.doorHinge(.8); },
+  camera() { if (sample('sfx-keys', .12, 2.2, .08)) { noiseBurst(.05, 3200, 'highpass', .35); return; } sfx.photo(); },   // 셔터: 짧은 금속 딸깍 + 기계음
+  breath() { noiseBurst(1.1, 700, 'bandpass', .12); later(1300, () => noiseBurst(1.4, 500, 'bandpass', .09)); },   // 길게 들이쉬고 내쉬는 숨
+  radio() { sfx.staticNoise(.35); },
   ui() { tone(880, .05, 'sine', .05); },
   // 미니게임 · 상호작용
   pick() { noiseBurst(.02, 5200, 'highpass', .18); tone(2600 + Math.random() * 600, .03, 'square', .02); },

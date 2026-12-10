@@ -1,7 +1,7 @@
 // 더빙 · 자막: voice/manifest.json 의 사전 생성 음성(내장) + 캐릭터별 성도 포먼트/피치 변조 및 브라우저 신경망 음성 합성(Web Speech) 하이브리드 엔진
-import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=498';
-import { isSeen, markSeen } from './seenLines.js?v=498';
-export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=498';
+import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=499';
+import { isSeen, markSeen } from './seenLines.js?v=499';
+export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=499';
 
 const SPEAKER = {
   seoyeon: '🎙 김서연 (방송부 2학년)',
@@ -151,7 +151,7 @@ applySubSize();
 let manifestPromise = null;
 export async function loadManifest() {
   if (!manifestPromise) {
-    manifestPromise = fetch('voice/manifest.json?v=498').then(r => r.json()).then(m => {
+    manifestPromise = fetch('voice/manifest.json?v=499').then(r => r.json()).then(m => {
       manifest = { ...manifest, ...m };
       for (const [k, val] of Object.entries(manifest)) {
         if (val && val.audioFile && m[val.audioFile]) {
@@ -259,13 +259,15 @@ export const isSpeechBusy = () => storyPending > 0 || isVoicePlaying() || !!(typ
 
 // 더빙 순번: 앞 목소리가 끝날 때까지 기다렸다가 재생한다 (예전엔 새 대사가 앞 대사를 그 자리에서 끊었다)
 //   이야기 대사는 최대 15초 기다린다 · 혼잣말 같은 짧은 대사는 2.5초 안에 차례가 안 오면 소리만 건너뛴다 (자막은 그대로)
-let gate = Promise.resolve(), gateEpoch = 0;
+let gate = Promise.resolve(), gateEpoch = 0, shortReq = 0;
 export async function speak(id, fx = 'none', story = false) {
   if (!story && (storyPending || performance.now() < protectedUntil)) return 0;
-  const myEpoch = gateEpoch, prev = gate; let release; gate = new Promise(r => { release = r; });
-  const late = await Promise.race([prev.then(() => false), new Promise(r => setTimeout(() => r(true), story ? 15000 : 2500))]);
+  const myEpoch = gateEpoch, prev = gate, myShort = story ? 0 : ++shortReq; let release; gate = new Promise(r => { release = r; });
+  // 혼잣말: 예전엔 앞 목소리가 2.5초 안에 안 끝나면 소리를 버렸다 → 줍기 · 문 같은 혼잣말이 연달아 나오면 대부분 무음(자막만)이었다.
+  //   이제 앞 목소리가 끝날 때까지(최대 10초) 기다린다. 그 사이 더 새 혼잣말이 오면 오래된 것만 건너뛴다 (밀린 혼잣말이 줄줄이 나오지 않게)
+  const late = await Promise.race([prev.then(() => false), new Promise(r => setTimeout(() => r(true), story ? 15000 : 10000))]);
   if (myEpoch !== gateEpoch) { release(); return 0; }
-  if (late && !story) { prev.then(release); return 0; }
+  if (!story && (late || myShort !== shortReq || storyPending > 0)) { prev.then(release); return 0; }
   let sec = 0;
   try { sec = await speakNow(id, fx); } catch (e) { release(); throw e; }
   if (!VS.dub) { release(); return sec; }

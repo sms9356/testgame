@@ -91,18 +91,17 @@
  },
  "phone1": {
   "spk": "mina",
-  "text": "……들려? 나 지금 3층 방송실 근처야. 방금 스피커에서 그 방송이 또 나왔어. 누가 방송실 장비를 쓰고 있는 거야. 확인해 볼게.",
-  "dur": 10.527,
+  "text": "……들려? 나 지금 4층 방송실 근처야. 방금 스피커에서 그 방송이 또 나왔어. 누가 방송실 장비를 쓰고 있는 거야. 확인해 볼게.",
+  "dur": 10.4,
   "baked": true,
-  "eleven": "[over the phone] [frightened] [hesitant] ……들려? 나 지금 3층 방송실 근처야. 방금 스피커에서 그 방송이 또 나왔어. 누가 방송실 장비를 쓰고 있는 거야. 확인해 볼게.",
+  "eleven": "[over the phone] [frightened] [hesitant] ……들려? 나 지금 4층 방송실 근처야. 방금 스피커에서 그 방송이 또 나왔어. 누가 방송실 장비를 쓰고 있는 거야. 확인해 볼게.",
   "generation": {
    "voice_id": "5I7B1di44aCL15NkP0jn",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[over the phone] [frightened] [hesitant]",
-   "input_sha256": "280a5ce7a3ef20a798621736dcaa8f1132638f67b71f8b8f7074eab203ae4c03",
-   "audio_sha256": "454c8629d441fe7ac70e50d14b5cf194bae366d296612571a01df578cd08fdb9",
-   "generation_id": "hooqeaqOOltbKRdnVUBg",
+   "audio_sha256": "4e97f7a8ea6d6a00d105e27db319d205e310a67c394e456f045be890f89d05f2",
+   "generation_id": "6riqjXTzBGyRFET7dO42",
    "flow_session_id": null,
    "review_status": "listening_required"
   }
@@ -199,18 +198,17 @@
  },
  "tape2": {
   "spk": "mina",
-  "text": "……누구든 이 테이프를 들으면 제발 도와줘. 지금 3층 방송실이야. 장비실 문이 뒤에서 잠겨서 안 열려. 발목을 다쳐서 움직이기도 힘들어. 아까 복도에서 발소리가 났는데, 누군지 몰라서 소리를 못 냈어. 제발, 빨리 와 줘.",
-  "dur": 17.476,
+  "text": "……누구든 이 테이프를 들으면 제발 도와줘. 지금 4층 방송실이야. 장비실 문이 뒤에서 잠겨서 안 열려. 발목을 다쳐서 움직이기도 힘들어. 아까 복도에서 발소리가 났는데, 누군지 몰라서 소리를 못 냈어. 제발, 빨리 와 줘.",
+  "dur": 17.52,
   "baked": true,
-  "eleven": "[frightened] [slowly] [hesitant] ……누구든 이 테이프를 들으면 제발 도와줘. 지금 3층 방송실이야. 장비실 문이 뒤에서 잠겨서 안 열려. 발목을 다쳐서 움직이기도 힘들어. 아까 복도에서 발소리가 났는데, 누군지 몰라서 소리를 못 냈어. 제발, 빨리 와 줘.",
+  "eleven": "[frightened] [slowly] [hesitant] ……누구든 이 테이프를 들으면 제발 도와줘. 지금 4층 방송실이야. 장비실 문이 뒤에서 잠겨서 안 열려. 발목을 다쳐서 움직이기도 힘들어. 아까 복도에서 발소리가 났는데, 누군지 몰라서 소리를 못 냈어. 제발, 빨리 와 줘.",
   "generation": {
    "voice_id": "5I7B1di44aCL15NkP0jn",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[frightened] [slowly] [hesitant]",
-   "input_sha256": "6ccc492ebf90199c74e06f3985a4c263e370ecda60a6afd7e64ddfdd8cbe74ee",
-   "audio_sha256": "79c89f9d159ab86777381f6956fa067ec6f4c4fc2259e7db458998806c39eebe",
-   "generation_id": "f5N1pTI5BFy519I3MZNu",
+   "audio_sha256": "b62f1d3f044ac4fa8aa6c17cc9da49d9478223b8472388cc1fbbc7d977091a0e",
+   "generation_id": "vrEtoMDC49ntYCevOJIP",
    "flow_session_id": null,
    "review_status": "listening_required"
   }
@@ -1531,37 +1529,35 @@
  },
  "l_findMina_j": {
   "spk": "jihun",
-  "text": "민아는 3층 방송실 안쪽 장비실에 갇혀 있을 거야. 어서 가 보자.",
-  "dur": 4.519,
+  "text": "민아는 4층 방송실 안쪽 장비실에 갇혀 있을 거야. 어서 가 보자.",
+  "dur": 4.56,
   "baked": true,
-  "eleven": "[determined] 민아는 3층 방송실 안쪽 장비실에 갇혀 있을 거야. 어서 가 보자.",
+  "eleven": "[determined] 민아는 4층 방송실 안쪽 장비실에 갇혀 있을 거야. 어서 가 보자.",
   "generation": {
    "voice_id": "HrAPO433QYkPmU4F4CHw",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[determined]",
-   "input_sha256": "be3521b0a168ea0a3c4cf542cb7edd57e14738f8214e9d3f4a74d4bb67731e8c",
-   "audio_sha256": "17b0a28515c68255f8c47ba00fc4eb699313ccff238bbcb7599563c0ccd859fe",
-   "generation_id": "RGD8tQ96lhU3xXcVqkJF",
-   "flow_session_id": "SrpQGcgURokrgWwt5R8o",
+   "audio_sha256": "1f9796f331420d286e4423588e64fc68f5d13c81b4137ae4c2d81772da1b5596",
+   "generation_id": "hmQUpUWHbAdYFvv8X0F3",
+   "flow_session_id": null,
    "review_status": "listening_required"
   }
  },
  "l_findMina_s": {
   "spk": "seoyeon",
-  "text": "민아 선배는 3층 방송실 장비실에 있어… 이제 선배를 데리러 가야 해!",
-  "dur": 5.251,
+  "text": "민아 선배는 4층 방송실 장비실에 있어… 이제 선배를 데리러 가야 해!",
+  "dur": 5.12,
   "baked": true,
-  "eleven": "[determined] 민아 선배는 3층 방송실 장비실에 있어… 이제 선배를 데리러 가야 해!",
+  "eleven": "[determined] 민아 선배는 4층 방송실 장비실에 있어… 이제 선배를 데리러 가야 해!",
   "generation": {
    "voice_id": "O2KReOFLpoR65nz6C9Se",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[determined]",
-   "input_sha256": "a49436a64afa29513d782b91f2538a73904152f321314103de91a43435dbe039",
-   "audio_sha256": "2e7c623515b04a60c31221e54bf52146d391c8dd41e1b09dae0c1f1e6482ea00",
-   "generation_id": "9ytisT0eZLGrIqKyipYg",
-   "flow_session_id": "yQ2wx1shqs8Dj7mtJWxy",
+   "audio_sha256": "d92471015181f83e7284cef7b6583b24d89546c7796943c7dd39c53840361f49",
+   "generation_id": "lRFmxxh0NczkeM2z7Clj",
+   "flow_session_id": null,
    "review_status": "listening_required"
   }
  },

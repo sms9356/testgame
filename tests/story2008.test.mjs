@@ -36,19 +36,29 @@ test('지금은 2008.10.19 (일) 저녁 — 사건은 일주일 전 10월 12일 
   assert.doesNotMatch(read('story.js').replace(/\/\/.*$/gm, ''), /폐교/);
 });
 
-test('글이 바뀐 녹음(stale)은 재녹음 전까지 자막만 — 목록은 voice/REDUB_2008.md', () => {
+test('글이 바뀐 녹음(stale)은 재녹음 전까지 자막만 — 재녹음한 줄은 녹음 원문이 자막과 같다 (voice/REDUB_2008.md)', () => {
   const m = JSON.parse(read('voice/manifest.json')), redub = read('voice/REDUB_2008.md');
-  const stale = Object.entries(m).filter(([, v]) => v && v.stale);
-  assert.ok(stale.length > 0);
-  for (const [id, v] of stale) {
+  for (const [id, v] of Object.entries(m).filter(([, v]) => v && v.stale)) {
     assert.equal(v.stale, '2008', id);
     assert.ok(redub.includes('`' + id + '`'), `REDUB_2008.md 에 ${id} 없음`);
   }
-  // 재녹음 목록의 줄은 모두 stale 표시가 있다
-  for (const [, id] of redub.matchAll(/^\| `([\w-]+)` \|/gm)) assert.ok(m[id] && m[id].stale, id);
-  // speakNow: 번역 음성(브라우저) 다음, 한국어 녹음 재생 전에 stale 이면 자막 시간만 돌려준다
+  // 재녹음 목록의 줄: 아직 stale 이거나, 새 녹음(eleven_v4) 의 프롬프트가 지금 자막과 같은 글이다
+  const norm = s => s.replace(/\[[a-z][a-z ,'-]*\]/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[\[\]()（）“”"'‘’,.…·—–\-:;!?。、]/g, ' ').replace(/\s+/g, ' ').trim();
+  const ids = [...redub.matchAll(/^\| `([\w-]+)` \|/gm)].map(x => x[1]);
+  assert.ok(ids.length >= 80);
+  for (const id of ids) {
+    const v = m[id];
+    assert.ok(v, id);
+    if (v.stale) continue;
+    assert.equal(v.generation.model_id, 'eleven_v4', id);
+    assert.equal(norm(v.eleven), norm(v.text), id);
+    assert.ok(fs.existsSync(new URL('../voice/' + id + '.mp3', import.meta.url)), id);
+  }
+  // 이준호는 2008 개편 뒤 18세 방송부장 — 재녹음한 줄은 새 목소리
+  for (const id of ['call_unk1', 'nv_q4b', 'ts_junho', 'call_jh3']) if (!m[id].stale) assert.equal(m[id].generation.voice_id, 'wTXdkXzGU9ms1BO1l9Vj', id);
   const v = read('voice.js'), at = v.indexOf('async function speakNow');
   const body = v.slice(at, v.indexOf('\n}', at));
+  // speakNow: 번역 음성(브라우저) 다음, 한국어 녹음 재생 전에 stale 이면 자막 시간만 돌려준다
   assert.match(v, /export const isStale = id =>/);
   assert.ok(body.indexOf('if (isStale(id)) return est;') > body.indexOf('VHOOK.speak'));
   assert.ok(body.indexOf('if (isStale(id)) return est;') < body.indexOf('playVoice('));

@@ -18,7 +18,7 @@ teen roles are cast from the Korean voice library instead.
 | headTeacher / teacher (교무부장) | 4JJwo477JUAx3HV0T7n7 | Yohan Koo – Confident authority | cold, precise authority for the man who held the key |
 | principal / witness_principal (교장) | kiVK4omWhBQ9AzwcaRq7 | Hyeonwoo | refined mid-50s voice, kept; direction changed to [regretful] |
 | scienceTeacher / witness_science | l6fNdLYgoqjfTIPUeFc9 | MJ – Calm, Clear, Versatile | thoughtful, expressive without theatrics |
-| junho (이준호 — 2008 개편 뒤 18세 3학년 방송부장, 재캐스팅 필요: REDUB_2008.md) | Ir7oQcBXWiq4oFGROCfj | taemin | warm 20s male with emotional delivery |
+| junho (이준호, 남 18 — 3학년 방송부장) | wTXdkXzGU9ms1BO1l9Vj | 한동균 | 2008 개편 재캐스팅 (버전 512). 평범한 또래 남학생 톤의 한국어 라이브러리 목소리. Taehyung(m3gJBS8OofDJfycyA2Ip) · LIJ 는 이미 반장(classRep cr_1_1 · cr_1_3)이 써서 겹치지 않게 골랐다. 옛 taemin(Ir7oQcBXWiq4oFGROCfj, 20대) 대신. **남은 일:** 글이 안 바뀌어 재녹음 목록에 없던 9줄(nv_n14 · nv_q4a · call_jh1 · call_jh2 · call_jh4 · nd_n23 · nd_q4a · nd_n14 · ts_auditor, 약 545자)은 아직 옛 taemin 녹음 — 목소리를 맞추려면 따로 승인받아 재녹음 |
 | mother (하늘 어머니) | tbMC7ogaglVnkFQgUOta | Anisia – Calm, natural, warm | middle-aged warm female for grief lines |
 | cook, dormMother | 0oqpliV6dVSr9XomngOW | Jini – Warm & Intelligent | middle-aged female |
 | mom (주인공 엄마) | 9cino9hfS3ougiPeFvp1 | 수진 – 밝고 친근한 여성 | late-30s natural mother voice |

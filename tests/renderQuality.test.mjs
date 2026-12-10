@@ -39,3 +39,12 @@ test('손전등 그림자 완화 · 나무 잎 카드 (정적)', async () => {
   assert.doesNotMatch(body, /\b(rnd|rr|pick)\(/, '전역 난수열을 건드리면 월드 배치가 바뀐다');
   const wb = w.slice(w.indexOf('잎 카드:'), w.indexOf("cards.name = 'campusCrownCards'")); assert.doesNotMatch(wb, /\b(rnd|rr|pick)\(/);
 });
+
+test('성능 수정 (정적): AO 깊이 재사용 · 달빛 그림자 간헐 갱신 · 손전등 그림자 14m · 셰이더 검사 생략 · ?perfbase 로 되돌림', async () => {
+  const g = await readFile(new URL('../game.js', import.meta.url), 'utf8'), fx = await readFile(new URL('../fx.js', import.meta.url), 'utf8');
+  assert.match(g, /const PERFBASE = .*perfbase/); assert.match(g, /renderer\.debug\.checkShaderErrors = false/);
+  assert.match(g, /moonLight\.shadow\.needsUpdate = true/); assert.match(g, /Math\.round\(P\.x \/ 4\) \* 4/); assert.match(g, /MOON_SH\.k >= 6/);
+  assert.match(g, /indoors \? \(PERFBASE \? 26 : 14\) : 6/);
+  assert.match(fx, /ao\.setGBuffer\(composer\.readBuffer\.depthTexture\)/); assert.match(fx, /rt\.depthTexture = new THREE\.DepthTexture/); assert.match(fx, /const d = rb\.depthTexture/);
+  assert.match(fx, /perfbase/);
+});

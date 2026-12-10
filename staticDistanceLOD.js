@@ -1,6 +1,7 @@
 // Render-only distance LOD for small baked static geometry.
 // Never edits visibility, geometry, collision, saves, or dynamic actors.
 import * as THREE from './vendor/three.module.js';
+const PERFBASE = typeof location !== 'undefined' && /[?&]perfbase\b/.test(location.search);
 export function createStaticDistanceLOD(scene) {
   let entries = [], scanAt = -Infinity, tickAt = -Infinity, scans = 0;
   const SCAN_AT = [0, 8000, 25000, 60000, 120000];   // 늦게 불러오는 모델까지 몇 번만 다시 훑는다 (2초마다 씬 전체 1만 7천 개를 훑던 것이 주기적 끊김의 원인)
@@ -20,16 +21,16 @@ export function createStaticDistanceLOD(scene) {
   }
   return {
     render(camera, now, quality, draw) {
-      // High quality remains unchanged. Other settings retain structural
-      // silhouettes, but omit small static detail beyond 40 metres.
-      const enabled = quality !== 'high';
+      // 낮음 · 보통: 40m 밖 작은 정적 조각 생략. 높음 · 최고도 이제 켠다(60m, 밤안개 너머) — GTX 1650 실측에서 바깥 드로우가 병목이었다.
+      // 구조 실루엣(벽 · 바닥 · 지붕 · 12m 이상 묶음)은 그대로. ?perfbase 면 예전처럼 높음에선 끔
+      const hi = quality === 'high' || quality === 'ultra', enabled = !hi || !PERFBASE, R = hi ? 60 : 40;
       if (enabled && scans < SCAN_AT.length && now - scanAt >= (SCAN_AT[scans] - (SCAN_AT[scans - 1] || 0))) { scan(); scanAt = now; scans++; }
       if (enabled && now - tickAt >= 200) {
         camera.getWorldPosition(position);
         for (const e of entries) {
           const dx = Math.max(e.box.min.x - position.x, 0, position.x - e.box.max.x);
           const dz = Math.max(e.box.min.z - position.z, 0, position.z - e.box.max.z);
-          e.far = dx * dx + dz * dz > (e.far ? 35 * 35 : 40 * 40);
+          e.far = dx * dx + dz * dz > (e.far ? (R - 5) * (R - 5) : R * R);
         }
         tickAt = now;
       }

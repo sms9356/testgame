@@ -5,7 +5,7 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=514';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=515';
 
 const FinalShader = {
   uniforms: {
@@ -267,6 +267,15 @@ export function createFX(renderer, scene, camera) {
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
       // 알파 잘라내기 카드(수관 잎 · 풀 · 철망)는 법선 패스(MeshNormalMaterial 로 덮어 그림)에서 사각형 통째로 찍혀 하늘에 푸른 네모 유령이 떴다 → 법선 · 깊이 패스에서 뺀다 (점 · 선 숨기는 원래 순회에 조건만 추가 · 순회 1회 그대로)
       ao._overrideVisibility = function () { const c = this._visibilityCache; this.scene.traverse(o => { if ((o.isPoints || o.isLine || o.isLine2 || (o.isMesh && o.material && o.material.alphaTest > 0)) && o.visible) { o.visible = false; c.push(o); } }); };
+      // 깊이 재사용: 원래 GTAO 는 법선 · 깊이를 얻으려 장면 전체를 한 번 더 그렸다(드로우 · 삼각형 2배 — GTX 1650 실측 바깥 3600 드로우 중 1700).
+      //   본 렌더 타깃(합성기 두 버퍼)에 깊이 텍스처를 달고 그 깊이에서 법선을 복원한다 → 장면 재렌더 없음. ?perfbase 면 예전 방식
+      if (!(typeof location !== 'undefined' && /[?&]perfbase\b/.test(location.search))) {
+        for (const rt of [composer.renderTarget1, composer.renderTarget2]) if (!rt.depthTexture) { rt.depthTexture = new THREE.DepthTexture(rt.width, rt.height); rt.dispose(); }
+        ao.setGBuffer(composer.readBuffer.depthTexture); ao.gtaoMaterial.needsUpdate = ao.pdMaterial.needsUpdate = true;   // _renderGBuffer = false · NORMAL_VECTOR_TYPE 0 (깊이에서 법선)
+        const r0 = ao.render.bind(ao);
+        ao.render = (rd, wb, rb, dt, mask) => { const d = rb.depthTexture; if (d && ao.depthTexture !== d) { ao.depthTexture = d; ao.gtaoMaterial.uniforms.tDepth.value = d; ao.pdMaterial.uniforms.tDepth.value = d; } r0(rd, wb, rb, dt, mask); };   // 합성기가 버퍼를 바꿔 가며 그리므로 그 프레임 장면이 그려진 쪽 깊이
+        ao.depthReuse = true;
+      }
       composer.insertPass(ao, 1); ao.enabled = aoWant; } catch (e) { console.warn('[AO]', e); } finally { aoLoading = false; } }
   function resize(w, h, pr) { composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w / 2, h / 2); if (ao) ao.setSize(w * pr, h * pr); }
 

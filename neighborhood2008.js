@@ -4,8 +4,8 @@
 //   ── 상호작용 없는 배경: 충돌 상자 없음(플레이어는 기존 보이지 않는 벽 안) · 진짜 조명 없음(나트륨 빛은 정점 속성으로 구움 + 가산 바닥 웅덩이) ·
 //      구역(동서남북 × 앞줄/뒷줄)마다 재질별로 합친 메시 몇 개 · 거리 컬링 · 저사양(low/igpu)은 뒷줄 빌라를 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
-import { SET } from './settings.js?v=508';
-import { carParts, carPlateNumber } from './carKit.js?v=508';
+import { SET } from './settings.js?v=509';
+import { carParts, carPlateNumber } from './carKit.js?v=509';
 let KIT_GEO = null;
 
 let seed = 20081012 ^ 0x5e11;
@@ -120,20 +120,47 @@ const SHOPS = [
 const UPPER = [['한빛 수학학원', '#0d3c8a', '#ffffff'], ['영어 전문학원', '#b0181c', '#ffffff'], ['태권도장', '#1a1a1a', '#ffd040'], ['피아노 교습소', '#f2efe6', '#1a2a6a'], ['독서실', '#2a6a3a', '#ffffff'],
   ['서린 치과', '#ffffff', '#0a5aa0'], ['당구장', '#1a5a2a', '#ffffff'], ['컴퓨터 학원', '#20306a', '#7ff0ff'], ['내과 의원', '#ffffff', '#1a7a3a'], ['보습학원', '#e86a10', '#ffffff']];
 const CELL = { shop0: 0, upper0: 16, bus: 26, ad: 27, sodium: 28, glass: 29, sign: 30, plates: 31 };
+// (8차) 2배 해상도 (2048 아틀라스 · 칸 512 × 256 — 경비실 창 · 정문에서 가까이 보인다): 그리는 좌표는 예전 칸 256 × 128 그대로 두고 확대만
+//   간판 = 아크릴 라이트박스(위아래 그러데이션 · 테두리 · 전화번호) · 영업 중 = 알루미늄 새시 유리문 너머 진열대 · 닫힌 가게 = 롤러 셔터(CC0 painted_metal_shutter) + 녹 · 때
+//   무늬 세부는 칸마다 따로 씨앗을 둔 난수로 (동네 배치용 rnd() 소비 횟수는 예전과 같게 — 건물 · 가게 순서가 바뀌지 않게)
+const SHUTTER_URL = new URL('./assets/tex/shutter_map.webp', import.meta.url).href;
 function shopTextures() {
-  const CW = 256, CH = 128, [cm, gm] = canvas(CW * 4, CH * 8), [ce, ge] = canvas(CW * 4, CH * 8);
-  const cell = (k, fn) => { const x = (k % 4) * CW, y = (k / 4 | 0) * CH; [[gm, 0], [ge, 1]].forEach(([g, em]) => { g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, CW, CH); g.clip(); fn(g, em); g.restore(); }); };
+  const CW = 256, CH = 128, SC = 2, [cm, gm] = canvas(CW * 4 * SC, CH * 8 * SC), [ce, ge] = canvas(CW * 4 * SC, CH * 8 * SC);
+  const cell = (k, fn, only) => { const x = (k % 4) * CW, y = (k / 4 | 0) * CH; [[gm, 0], [ge, 1]].forEach(([g, em]) => { if (only != null && only !== em) return; g.save(); g.scale(SC, SC); g.translate(x, y); g.beginPath(); g.rect(0, 0, CW, CH); g.clip(); fn(g, em); g.restore(); }); };
   const text = (g, t, x, y, px, col, w) => { g.font = `bold ${px}px ${FONT}`; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle'; const m = g.measureText(t).width; g.save(); g.translate(x, y); if (m > w) g.scale(w / m, 1); g.fillText(t, 0, 0); g.restore(); };
+  const shade = (h, f) => { const c = new THREE.Color(h); c.multiplyScalar(f); return '#' + c.getHexString(); };
+  const lrng = k => { let q = (k * 2654435761 ^ 0x2008) >>> 0; return () => { q = (Math.imul(q, 1664525) + 1013904223) >>> 0; return q / 4294967296; }; };
+  const shutter = (g, img) => {   // 롤러 셔터 (50 ~ 128)
+    if (img) { g.save(); g.globalAlpha = .95; for (let x = 0; x < CW; x += 64) g.drawImage(img, 0, 0, img.width, img.height, x, 52, 64, CH - 52); g.restore(); }
+    else { g.fillStyle = '#6a6e70'; g.fillRect(0, 52, CW, CH - 52); for (let y = 54; y < CH; y += 3) { g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, y, CW, 1); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, y + 1, CW, .7); } }
+    const gr = g.createLinearGradient(0, 52, 0, CH); gr.addColorStop(0, 'rgba(30,26,20,.05)'); gr.addColorStop(1, 'rgba(40,30,18,.45)'); g.fillStyle = gr; g.fillRect(0, 52, CW, CH - 52);   // 아래쪽 때 · 녹
+    g.fillStyle = '#3a3c3e'; g.fillRect(0, 50, CW, 3); g.fillRect(0, CH - 4, CW, 4); g.fillStyle = '#9aa0a2'; g.fillRect(CW / 2 - 8, CH - 9, 16, 3);   // 셔터 통 · 바닥 레일 · 손잡이
+  };
+  const closed = [];
   SHOPS.forEach(([name, sub, bg, fg, open], k) => cell(CELL.shop0 + k, (g, em) => {
-    g.fillStyle = bg; g.fillRect(0, 0, CW, 50); text(g, name, CW / 2, sub ? 21 : 26, 30, fg, CW - 20); if (sub) text(g, sub, CW / 2, 42, 13, fg, CW - 30);
-    if (!open) { g.fillStyle = em ? 'rgba(0,0,0,.9)' : 'rgba(0,0,0,.25)'; g.fillRect(0, 0, CW, 50); }
+    if (open) for (let i = 0; i < 16; i++) rnd(); else if (!em) rnd();   // 예전 그림이 쓰던 rnd() 개수 그대로 소비
+    const r = lrng(k);
+    // 아크릴 라이트박스 간판 (0 ~ 48)
+    const gr = g.createLinearGradient(0, 0, 0, 48); gr.addColorStop(0, shade(bg, 1.18)); gr.addColorStop(.55, bg); gr.addColorStop(1, shade(bg, .78)); g.fillStyle = gr; g.fillRect(0, 0, CW, 48);
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(3, 3, CW - 6, 2); g.strokeStyle = 'rgba(20,20,20,.6)'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, CW - 3, 45);
+    text(g, name, CW / 2 + 1.2, (sub ? 19 : 24) + 1.2, 28, 'rgba(0,0,0,.4)', CW - 30); text(g, name, CW / 2, sub ? 19 : 24, 28, fg, CW - 30);
+    if (sub) text(g, sub, CW / 2, 38.5, 11, fg, CW - 60);
+    g.font = `bold 6px ${FONT}`; g.textAlign = 'right'; g.fillStyle = fg; g.globalAlpha = .8; g.fillText('☎ ' + (900 + k * 37) + '-' + (1000 + k * 613 % 8999), CW - 7, 42); g.globalAlpha = 1;
+    if (!open) { g.fillStyle = em ? 'rgba(0,0,0,.9)' : 'rgba(0,0,0,.25)'; g.fillRect(0, 0, CW, 48); }
+    g.fillStyle = '#2a2c2e'; g.fillRect(0, 48, CW, 4);   // 간판 아래 처마 띠
     if (open) {
-      const gr = g.createLinearGradient(0, 50, 0, CH); gr.addColorStop(0, '#fff2c8'); gr.addColorStop(1, '#d8b070'); g.fillStyle = gr; g.fillRect(0, 50, CW, CH - 50);
-      g.fillStyle = 'rgba(80,50,30,.55)'; for (let s = 0; s < 4; s++) g.fillRect(10 + s * 60 + rnd() * 10, 64 + rnd() * 20, 30 + rnd() * 18, 40 + rnd() * 20);   // 진열대 · 손님 그림자
-      g.fillStyle = '#3a3a3a'; for (let s = 0; s <= 4; s++) g.fillRect(s * CW / 4 - 2, 50, 4, CH - 50); g.fillRect(0, 50, CW, 4);
+      const ig = g.createLinearGradient(0, 52, 0, CH); ig.addColorStop(0, '#fff4d2'); ig.addColorStop(1, '#d4a868'); g.fillStyle = ig; g.fillRect(0, 52, CW, CH - 52);
+      for (let s = 0; s < 3; s++) { const y = 66 + s * 18; g.fillStyle = 'rgba(90,64,40,.6)'; g.fillRect(6, y, CW - 12, 2);   // 진열대 선반 + 물건
+        for (let x = 8; x < CW - 10; x += 4 + r() * 5) { g.fillStyle = `hsl(${r() * 360 | 0},${45 + r() * 35 | 0}%,${38 + r() * 30 | 0}%)`; const h = 4 + r() * 9; g.fillRect(x, y - h, 2.5 + r() * 3, h); } }
+      for (let s = 0; s < 2; s++) { const px = 30 + r() * (CW - 60); g.fillStyle = 'rgba(50,34,24,.55)'; g.beginPath(); g.ellipse(px, 92, 7, 8, 0, 0, 7); g.fill(); g.fillRect(px - 9, 98, 18, 30); }   // 손님 · 주인 그림자
+      g.fillStyle = 'rgba(255,255,255,.08)'; g.beginPath(); g.moveTo(20, CH); g.lineTo(70, 52); g.lineTo(96, 52); g.lineTo(46, CH); g.fill();   // 유리 반사
+      g.fillStyle = em ? '#000' : '#a8aeb2'; for (let s = 0; s <= 4; s++) g.fillRect(s * CW / 4 - 2, 52, 4, CH - 52); g.fillRect(0, 52, CW, 3); g.fillRect(0, 104, CW, 2);   // 알루미늄 새시
+      g.fillStyle = em ? '#000' : '#d8dcdc'; g.fillRect(CW / 2 - 7, 84, 2, 14); g.fillRect(CW / 2 + 5, 84, 2, 14);   // 문 손잡이
+      g.fillStyle = em ? '#000' : '#3a3836'; g.fillRect(0, CH - 3, CW, 3);
+      if (r() < .6) { g.fillStyle = em ? 'rgba(255,240,200,.9)' : '#fbf4dc'; g.fillRect(CW * .62, 70, 26, 16); g.fillStyle = '#c42020'; g.font = `bold 6px ${FONT}`; g.textAlign = 'center'; g.fillText(pick2(r, ['OPEN', '영업중', '배달', '할인']), CW * .62 + 13, 80); }   // 유리문 안내문
     } else {
-      g.fillStyle = em ? '#000' : '#4e5052'; g.fillRect(0, 50, CW, CH - 50);
-      if (!em) { g.fillStyle = 'rgba(0,0,0,.35)'; for (let y = 54; y < CH; y += 5) g.fillRect(0, y, CW, 1.5); g.fillStyle = 'rgba(200,200,190,.25)'; g.font = `bold 13px ${FONT}`; g.fillText(pick(['임대 문의', '정기 휴일', '', '']), CW / 2, 100); }
+      if (em) { g.fillStyle = '#000'; g.fillRect(0, 52, CW, CH - 52); }
+      else { shutter(g, null); if (r() < .5) { g.fillStyle = '#f2eee2'; g.fillRect(CW * .3, 74, 30, 22); g.fillStyle = '#333'; g.font = `bold 6px ${FONT}`; g.textAlign = 'center'; g.fillText(pick2(r, ['임대 문의', '정기 휴일', '내부 수리']), CW * .3 + 15, 87); } closed.push(k); }
     }
   }));
   UPPER.forEach(([name, bg, fg], k) => cell(CELL.upper0 + k, (g, em) => { g.fillStyle = bg; g.fillRect(0, 0, CW, CH); g.strokeStyle = fg; g.lineWidth = 4; g.strokeRect(6, 6, CW - 12, CH - 12); text(g, name, CW / 2, CH / 2 + 2, 46, fg, CW - 30); if (em && rnd() < .3) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(0, 0, CW, CH); } }));
@@ -147,8 +174,12 @@ function shopTextures() {
     for (let i = 0; i < 8; i++) { const x = (i % 2) * 128, y = (i >> 1) * 32;
       g.fillStyle = i % 3 === 2 ? '#d8d6cc' : '#eeeee6'; g.fillRect(x + 1, y + 1, 126, 30); g.strokeStyle = '#1a1a1a'; g.lineWidth = 1.5; g.strokeRect(x + 3, y + 3, 122, 26);
       text(g, carPlateNumber(40 + i), x + 64, y + 17, 20, '#111', 104); } });
-  return [ctex(cm), ctex(ce)];
+  const [ce2, ge2] = canvas(CW * 4, CH * 8); ge2.drawImage(ce, 0, 0, CW * 4, CH * 8);   // 발광 맵은 예전 해상도 (빛 번짐뿐)
+  const mapT = ctex(cm);
+  if (typeof Image !== 'undefined') { const img = new Image(); img.onload = () => { closed.forEach(k => cell(CELL.shop0 + k, g => { g.save(); g.beginPath(); g.rect(0, 52, CW, CH - 52); g.clip(); shutter(g, img); g.restore(); const r = lrng(k); if (r() < .5) { g.fillStyle = '#f2eee2'; g.fillRect(CW * .3, 74, 30, 22); g.fillStyle = '#333'; g.font = `bold 6px ${FONT}`; g.textAlign = 'center'; g.fillText(pick2(r, ['임대 문의', '정기 휴일', '내부 수리']), CW * .3 + 15, 87); } }, 0)); mapT.needsUpdate = true; }; img.src = SHUTTER_URL; }
+  return [mapT, ctex(ce2)];
 }
+const pick2 = (r, a) => a[r() * a.length | 0];
 const cellUV = k => { const c = k % 4, r = k / 4 | 0, e = .002; return [c / 4 + e, 1 - (r + 1) / 8 + e, (c + 1) / 4 - e, 1 - r / 8 - e]; };
 const plateUV = i => { const k = CELL.plates, u0 = (k % 4) / 4 + (i % 2) / 8, top = 1 - (k / 4 | 0) / 8, r = (i % 8) >> 1, h = 1 / 32; return [u0 + .002, top - (r + 1) * h + .002, u0 + 1 / 8 - .002, top - r * h - .002]; };   // 번호 칸 i (0~7)
 const cellPt = k => { const [a, b, c, d] = cellUV(k), u = (a + c) / 2, v = (b + d) / 2; return [u, v, u, v]; };

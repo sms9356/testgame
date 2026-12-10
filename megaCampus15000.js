@@ -1,8 +1,9 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=508';
-import { pbr } from './tex.js?v=508';
-import { chainlinkMaterial } from './outdoorTex.js?v=508';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=509';
+import { pbr } from './tex.js?v=509';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=509';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=509';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -591,8 +592,15 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     iwall(g, x0, zS, xA, zS, [[x0 + 2.0, x0 + 3.2], [x0 + 7.4, x0 + 8.6]]); iwall(g, x0 + 5.2, zS, x0 + 5.2, z1);
     iwall(g, xA, z0, xA, zA); iwall(g, xA, zB, xA, z1); iwall(g, xA, zA, x1, zA, [[xA + 1.0, xA + 2.2]]); iwall(g, xA, zB, x1, zB, [[xA + 1.0, xA + 2.2]]);
     const bookColors = [PM(0x7a2420, .8), PM(0x1e3c58, .8), PM(0x284e34, .8), PM(0x8a6832, .8), PM(0x4a3248, .8)];
+    // (8차) 철제 서류함 (예전: 무늬 없는 회색 기둥처럼 보였다): 도장 강판 텍스처 + 앞면 서랍 4단 (손잡이 · 이름표 홈)
+    const cabM = out08Mat('grey', 0xb4b8b6), cabFront = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const q = c.getContext('2d');
+      q.fillStyle = '#a9aeac'; q.fillRect(0, 0, 256, 512); for (let i = 0; i < 4; i++) { const y = 8 + i * 125; q.fillStyle = '#b8bcba'; q.fillRect(8, y, 240, 117); q.strokeStyle = '#5c605e'; q.lineWidth = 3; q.strokeRect(8, y, 240, 117);
+        q.fillStyle = '#e8e4d4'; q.fillRect(98, y + 18, 60, 22); q.strokeStyle = '#6a6e6c'; q.strokeRect(96, y + 16, 64, 26); q.fillStyle = '#3a3c3e'; q.fillRect(88, y + 56, 80, 14); q.fillStyle = 'rgba(80,60,40,.18)'; q.fillRect(8, y + 100, 240, 17); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .5, metalness: .35, name: 'lib-cabinet-front' }); })();
+    // (8차) 책 묶음 = 책등 아틀라스 (Blender 에서 구운 2 × 2 칸 · 한 칸 = 0.4 × 0.3m 묶음: 두께 · 높이 · 색 · 금박 띠 · 라벨 · 청구기호가 다른 책들) — 예전 단색 상자 5색
+    const spineM = [[0, 0], [.5, 0], [0, .5], [.5, .5]].map((o, i) => Object.assign(new THREE.MeshStandardMaterial({ map: outTex('books', 'map', [.5, .5], o), roughness: .78 }), { name: 'lib-spines-' + i }));
     const bookcase = (x, z, len, alongZ, dbl = true) => { const w = alongZ ? (dbl ? .6 : .32) : len, d = alongZ ? len : (dbl ? .6 : .32); pbox(w, 2.1, d, woodDark, x, 1.05, z, g);
-      for (let r = 0; r < 5; r++) for (let k = 0; k < Math.floor(len / .45); k++) { const t = -len / 2 + .25 + k * .45; pbox(alongZ ? w + .02 : .4, .3, alongZ ? .4 : d + .02, bookColors[(k + r * 2) % 5], x + (alongZ ? 0 : t), .3 + r * .4, z + (alongZ ? t : 0), g, { cast: false }); }
+      for (let r = 0; r < 5; r++) for (let k = 0; k < Math.floor(len / .45); k++) { const t = -len / 2 + .25 + k * .45; pbox(alongZ ? w + .02 : .4, .3, alongZ ? .4 : d + .02, spineM[(k + r * 3 + (Math.abs(x * 7 + z * 3) | 0)) % 4], x + (alongZ ? 0 : t), .3 + r * .4, z + (alongZ ? t : 0), g, { cast: false }); }
       addCol(x - w / 2, x + w / 2, z - d / 2, z + d / 2); };
     // 열람실 A · B: 벽면 서가 + 양면 서가 2열 + 열람 테이블 (1800×900) + 의자
     [[z0, zA, 1], [zB, z1, -1]].forEach(([za, zb, s]) => { const zw = s > 0 ? za : zb;
@@ -606,8 +614,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     pbox(.6, .06, 2.7, PM(0x3a3e42, .4, .6), x1 - 4.6, .95, cz - 1.38, g, { cast: false });
     // 자료정리실 (북서) · 사무실 (북측) · 기록보관실 (남서) · 멀티미디어실 (남측, 마이크로필름 판독기)
     [x0 + .5, x0 + 1.5, x0 + 2.5, x0 + 3.5].forEach(x => bookcase(x, z0 + .2, .9, false, false)); deskT(g, x0 + 2.6, z0 + 2.8, 1.8, .9);
-    deskT(g, x0 + 7.8, z0 + 2.0, 1.6, .8); monitor(g, x0 + 7.8, .74, z0 + 1.8, 0); addChair(g, x0 + 7.8, z0 + 2.8, Math.PI, blueFabric); pbox(.9, 1.8, .45, PM(0x8a8e90, .5, .4), x0 + 10.2, .9, z0 + .3, g); addCol(x0 + 9.75, x0 + 10.65, z0, z0 + .55);
-    for (let k = 0; k < 4; k++) { pbox(.9, 1.8, .45, PM(0xa8aab0, .5, .45), x0 + .6 + k * 1.0, .9, z1 - .3, g); } addCol(x0, x0 + 4.2, z1 - .55, z1);
+    deskT(g, x0 + 7.8, z0 + 2.0, 1.6, .8); monitor(g, x0 + 7.8, .74, z0 + 1.8, 0); addChair(g, x0 + 7.8, z0 + 2.8, Math.PI, blueFabric); pbox(.9, 1.8, .45, cabM, x0 + 10.2, .9, z0 + .3, g); pmesh(new THREE.PlaneGeometry(.86, 1.74), cabFront, x0 + 10.2, .9, z0 + .53, g, { cast: false }); addCol(x0 + 9.75, x0 + 10.65, z0, z0 + .55);
+    for (let k = 0; k < 4; k++) { pbox(.9, 1.8, .45, cabM, x0 + .6 + k * 1.0, .9, z1 - .3, g); pmesh(new THREE.PlaneGeometry(.86, 1.74), cabFront, x0 + .6 + k * 1.0, .9, z1 - .53, g, { ry: Math.PI, cast: false }); } addCol(x0, x0 + 4.2, z1 - .55, z1);
     for (let k = 0; k < 3; k++) { const x = x0 + 6.4 + k * 1.4; deskT(g, x, z1 - 1.0, 1.2, .7); monitor(g, x, .74, z1 - .8, Math.PI); }
     pbox(1.0, .82, .9, woodDark, x0 + 9.8, .41, zS + 1.4, g); pbox(.55, .62, .55, darkMetal, x0 + 9.8, 1.12, zS + 1.4, g); addCol(x0 + 9.3, x0 + 10.3, zS + .95, zS + 1.85);
     pmesh(new THREE.PlaneGeometry(.46, .38), new THREE.MeshBasicMaterial({ map: makeSign('1998.10.13 호외 — 서린고 심야 실종 사건 특보', '#101814', '#80ffb8', 18) }), x0 + 9.8, 1.15, zS + 1.11, g, { ry: Math.PI, cast: false });
@@ -1216,11 +1224,9 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     placeGlb('assets/models/sf/sf_anim_orrery_planetarium.glb', [
       [84.0, 0, -34.0, 0, 1, 1, 1]
     ]);
-    placeGlb('assets/models/sf/sf_anim_vending_arcade.glb', [
-      [58.0, 0, 20.8, 0, 1, 1, 1],
-      [-74.2, 0, -36.5, Math.PI / 2, 1, 1, 1],
-      [-76.2, 0, 36.5, Math.PI / 2, 1, 1, 1]
-    ]);
+    // (8차) 발광 자판기 → 2008 음료 자판기 모델 (out08 vending · 진열창 캔 3단 6열 발광 · 동전부 · 꺼내는 곳) — 같은 세 자리 · 같은 방향 (재질 3 InstancedMesh)
+    out08Instances(OUT, 'vending', [[58.0, 0, 20.8, 0], [-74.2, 0, -36.5, Math.PI / 2], [-76.2, 0, 36.5, Math.PI / 2]]
+      .filter(([px, , pz]) => !REBUILT.some(([x1, x2, z1, z2]) => px > x1 && px < x2 && pz > z1 && pz < z2)).map(([x, y, z, ry]) => placeMatrix(x, y, z, ry)), { cast: true });
     placeGlb('assets/models/sf/sf_anim_trophy_clock.glb', [
       [75.2, 0, 31.2, 0, 1, 1, 1],
       [-76.5, 0, -47.8, 0, 1, 1, 1],

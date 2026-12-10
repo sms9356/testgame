@@ -11,11 +11,11 @@ export const OUT_TILE = { track: 4, masato: 2, lawn: 8, paver: 4, asph: 8, curb:
 // 거칠기 맵은 굽고 보니 거의 한 값(표준편차 < 7/255)이라 받지 않고 평균값만 쓴다 (GPU 메모리 · 내려받기 절약)
 export const OUT_ROUGH = { masato: .79, lawn: .95, paver: .89, asph: .87, curb: .54 };
 
-export function outTex(name, kind = 'map', repeat = null) {
-  const key = name + '|' + kind + '|' + (repeat ? repeat.join(',') : ''); if (CACHE.has(key)) return CACHE.get(key);
+export function outTex(name, kind = 'map', repeat = null, offset = null) {
+  const key = name + '|' + kind + '|' + (repeat ? repeat.join(',') : '') + (offset ? '@' + offset.join(',') : ''); if (CACHE.has(key)) return CACHE.get(key);
   let t;
   if (repeat) {   // 반복만 다른 사본: 원본과 이미지(Source)를 나눠 GPU 에 한 번만 올린다 — 원본이 도착하면 사본도 갱신
-    const base = outTex(name, kind); t = base.clone(); t.version = 0; t.repeat.set(repeat[0], repeat[1]);   // clone() 이 needsUpdate 를 켜 이미지 오기 전 매 프레임 경고 → 0 으로
+    const base = outTex(name, kind); t = base.clone(); t.version = 0; t.repeat.set(repeat[0], repeat[1]); if (offset) t.offset.set(offset[0], offset[1]);   // clone() 이 needsUpdate 를 켜 이미지 오기 전 매 프레임 경고 → 0 으로
     if (base.image) t.needsUpdate = true; else (base.userData.copies ||= []).push(t);
   } else {
     t = TL.load(new URL(`./assets/tex/${name}_${kind}.webp`, import.meta.url).href, tx => (tx.userData.copies || []).forEach(c => { c.needsUpdate = true; }));

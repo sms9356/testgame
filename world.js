@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=508';
-import * as PT from './rebuild/periodTex.js?v=508';
-import { rnd, rr, pick } from './tex.js?v=508';
-import { bakeStatic } from './bake.js?v=508';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=508';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=508';
-import { NOTES } from './story.js?v=508';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=508';
-import { elevatorBay } from './elevatorLayout.js?v=508';
-import { removeDuplicateModels } from './placement.js?v=508';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=508';
-import { buildSafe } from './safeModel.js?v=508';
-import { loadSurfaceTexture } from './materialTextures.js?v=508'; import { sharedOutMat, outMat } from './outdoorTex.js?v=508'; import { buildWindowFakes } from './windowInteriors.js?v=508';
+import * as T from './tex.js?v=509';
+import * as PT from './rebuild/periodTex.js?v=509';
+import { rnd, rr, pick } from './tex.js?v=509';
+import { bakeStatic } from './bake.js?v=509';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=509';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=509';
+import { NOTES } from './story.js?v=509';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=509';
+import { elevatorBay } from './elevatorLayout.js?v=509';
+import { removeDuplicateModels } from './placement.js?v=509';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=509';
+import { buildSafe } from './safeModel.js?v=509';
+import { loadSurfaceTexture } from './materialTextures.js?v=509'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=509'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=509'; import { buildWindowFakes } from './windowInteriors.js?v=509';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -4990,7 +4990,9 @@ export function buildWorld(scene) {
   }
   // 야외 농구장 리모델링 (참고 평면도 · 14.0 × 15.0m · 아크릴 하드코트 녹색/적색): 녹색 코트 + 적색 외곽 띠 · 코트 라인 · 지면 고정식 농구 골대 2 (아크릴 백보드) · 펜스 (H4000) + 북측 양개 출입문 · 관람 벤치 4 · 공 보관함 · 쓰레기통 · 조명 폴 (H6000) 4 · 안내 표지판
   { const cx = 36, cz = 46, cw = 14, cd = 15, x0 = cx - cw / 2, x1 = cx + cw / 2, z0 = cz - cd / 2, z1 = cz + cd / 2;
-    const redC = S(null, { color: 0x9a3a2c, roughness: .8 }), greenC = S(null, { color: 0x2a6a4c, roughness: .75 }), postM = S(null, { color: 0x2a4a34, roughness: .5, metalness: .5 });
+    // (8차) 아크릴 하드코트 = 닳은 콘크리트(연석 텍스처) 위 도장 — 발길 잦은 곳이 바랜 결 · 기둥 · 펜스 틀 = 녹 흐른 초록 도장 (green_metal_rust)
+    const courtTex = outTex('curb', 'map', [1.5, 1.5]), courtN = outTex('curb', 'normal', [1.5, 1.5]);
+    const redC = new THREE.MeshStandardMaterial({ color: 0xb0483a, roughness: .78, map: courtTex, normalMap: courtN, normalScale: new THREE.Vector2(.5, .5) }), greenC = new THREE.MeshStandardMaterial({ color: 0x387a5c, roughness: .72, map: courtTex, normalMap: courtN, normalScale: new THREE.Vector2(.5, .5) }), postM = out08Mat('paint', 0x8aa090);
     flat(OUT, redC, x0, x1, z0, z1, .006, 3); flat(OUT, greenC, cx - 5.6, cx + 5.6, cz - 6.2, cz + 6.2, .008, 3);
     const lm = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: .8, transparent: true, opacity: .85, depthWrite: false });
     const ln = (w, d, x, z) => { const l = new THREE.Mesh(new THREE.PlaneGeometry(w, d), lm); l.rotation.x = -Math.PI / 2; l.position.set(x, .012, z); OUT.add(l); };
@@ -5000,7 +5002,7 @@ export function buildWorld(scene) {
       ln(3.2, .07, cx, kz - sd * 1.9); ln(.07, 3.8, cx - 1.6, kz); ln(.07, 3.8, cx + 1.6, kz); cArc(1.5, cx, kz - sd * 1.9, sd > 0 ? 0 : Math.PI, Math.PI); cArc(4.6, cx, cz + sd * 5.6, sd > 0 ? Math.PI + .25 : .25, Math.PI - .5);
       const hz = cz + sd * 6.4; model('sf_basketball_hoop', cx, 0, hz, sd > 0 ? Math.PI : 0, { out: true }); col(cx - .3, cx + .3, hz - .3, hz + .3); });   // 6.9 → 6.4: 기둥 뒤끝(받침 팔 0.98m)이 펜스(코트 끝 7.5m)를 뚫고 밖으로 나가 있었다
     // 펜스 (H4.0) — 북측 서쪽에 양개 출입문 (보행로 쪽)
-    const fenceM = new THREE.MeshStandardMaterial({ color: 0x2a5a3a, roughness: .6, metalness: .3, transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false }), FH = 4.0;
+    const fenceM = chainlinkMaterial({ color: 0x4f8a62, roughness: .6, metalness: .25 }), FH = 4.0;   // (8차) 초록 피복 철망 (Fence006 알파 · 월드 UV) — 예전: 반투명 초록 판
     const fenceSeg = (ax, az, bx2, bz) => { const L = Math.hypot(bx2 - ax, bz - az), alongX = Math.abs(bz - az) < .01; const p = new THREE.Mesh(new THREE.PlaneGeometry(L, FH), fenceM); p.position.set((ax + bx2) / 2, FH / 2, (az + bz) / 2); if (!alongX) p.rotation.y = Math.PI / 2; OUT.add(p);
       const P = []; const n = Math.ceil(L / 2.5); for (let k = 0; k <= n; k++) P.push(tube(.04, ax + (bx2 - ax) * k / n, 0, az + (bz - az) * k / n, ax + (bx2 - ax) * k / n, FH, az + (bz - az) * k / n)); P.push(tube(.03, ax, FH, az, bx2, FH, bz), tube(.025, ax, 1.2, az, bx2, 1.2, bz)); meshAt(merge(P), postM, 0, 0, 0, 0, OUT);
       col(Math.min(ax, bx2) - .05, Math.max(ax, bx2) + .05, Math.min(az, bz) - .05, Math.max(az, bz) + .05, true); };
@@ -5412,6 +5414,8 @@ export function buildWorld(scene) {
     add2(L, .12, .1, dir * L / 2, .2, 0); add2(L, .12, .1, dir * L / 2, 2.2, 0); add2(.12, 2.3, .1, dir * .06, .1, 0); add2(.12, 2.3, .1, dir * (L - .06), .1, 0);
     for (let k = 1; k < 14; k++) add2(.04, 2.3, .04, dir * k * L / 14, .1, 0);
     add2(L, .06, .06, dir * L / 2, 1.2, 0);
+    // (8차) 정문 철문 모델 (out08 gate_leaf · 창날 창살 19 · 가운데 고리 띠 · 아래 철판 · 녹 흐른 도장): 들어오면 위 단순 막대를 치운다 (경첩 · 크기 · 여닫이 그대로)
+    const old = [...leaf.children], gm = out08Mesh(leaf, 'gate_leaf', { colors: { paint: 0x7a8a7c }, onReady: ok => { if (ok) old.forEach(o => leaf.remove(o)); } }); if (dir < 0) gm.rotation.y = Math.PI;
     OUT.add(piv); return { piv, dir };
   };
   gate.leaves = [mkLeaf(-4, 1), mkLeaf(4, -1)];

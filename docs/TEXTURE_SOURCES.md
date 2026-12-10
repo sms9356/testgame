@@ -54,3 +54,32 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 운동장 트랙은 사용자 결정으로 붉은 우레탄을 되살렸다(흰 레인 선 그대로), 안쪽 운동장만 마사토.
 외벽(facade · extconc · brick)은 이미 CC0 실사 세트라 그대로 두었다.
 거칠기 맵은 트랙(PBR 세트라 세 장 필요)만 두고, 나머지는 구운 결과가 거의 한 값이라 평균값(OUT_ROUGH)으로 대신했다.
+
+## 5차 (바깥 소품 모델 — outdoorModels.js · assets/models/out08/out08.glb)
+
+8차 감사 후속. 모델은 Blender 5.3 라이브 창에서 bpy 로 직접 만들었다 (외부 모델 없음 · 이미지 없이 모양 · UV · 재질 이름만 GLB 로).
+게임은 재질 이름(wood · paint · grey · iron · conc · lens · leaf · signs)으로 아래 CC0 텍스처 재질을 입히고, 모델 · 재질마다 InstancedMesh 하나로 그린다.
+자리 · 방향은 예전 배치 그대로 (streetV2 는 기존 인스턴스 행렬을 그대로 옮겨 쓴다). 가로등 빛만 새 렌즈 아래로 옮겼다.
+
+| 세트 (assets/tex) | 원본 | 출처 | 라이선스 | 가공 | 쓰는 곳 |
+|---|---|---|---|---|---|
+| timber_map (1K) · timber_normal (512) | rough_wood | https://polyhaven.com/a/rough_wood | CC0 | 1m 한 칸, 회색 풍화 원목 → 오일스테인 갈색 (1.18, .74, .44) · 채도 .55 | 파고라 기둥 · 보 · 살대 · 평상, 벤치 살, 야외 게시판 (결 = 긴 축) |
+| paintmetal_map (1K) · paintmetal_normal (512) | green_metal_rust | https://polyhaven.com/a/green_metal_rust | CC0 | 1m 한 칸, 원본 초록 그대로 (녹 흘러내림) | 휴지통 · 분리수거장 가림막 · 파고라 철 기둥 · 정문 철문 · 농구장 기둥 · 펜스 틀 |
+| greymetal_map (1K) | green_metal_rust | https://polyhaven.com/a/green_metal_rust | CC0 | 같은 원본을 채도 .12 · 밝게 (녹 자국만 남은 회색 도장) | 코브라 가로등 · 자판기 옆판 · 주철 벤치 다리(어둡게) · 자전거 보관소 틀 · 도서관 철제 서류함 |
+| shutter_map (512) · shutter_normal (512) | painted_metal_shutter | https://polyhaven.com/a/painted_metal_shutter | CC0 | 512 로 줄임 | 동네 상가 닫힌 가게 롤러 셔터 (neighborhood2008.js 간판 아틀라스) · 자전거 보관소 골진 폴리카보네이트 지붕 법선 |
+| vine_leaf_map (1K, 알파) | LeafSet009 | https://ambientcg.com/a/LeafSet009 | CC0 | 줄기 9가닥에 잎을 늘어뜨린 등나무 카드 (10월: 초록 · 연두 · 노란 잎), 위쪽은 시렁 위 잎 무더기 | 파고라 덩굴 묶음 (out08 vine) |
+| books_map (1024 × 768) | (직접 그림) | Blender 절차 생성 | — | 2 × 2 칸, 한 칸 = 0.4 × 0.3m 책 묶음 (두께 · 높이 · 색 · 금박 띠 · 라벨 · 청구기호 스티커 무작위) | 대도서관 서가 (megaCampus15000.js) |
+| signs08_map (1K) · signs08_em (512) | (직접 그림) | Blender 절차 생성 · 글꼴 맑은 고딕 (Windows 시스템 글꼴로 글자를 그림) | — | 왼쪽 절반 = 2008 음료 자판기 앞판 (캔 3단 6열 · 가격 · 동전부 · 꺼내는 곳) · 오른쪽 = 분리수거장 현판 + 분류 라벨 4 · 남는 칸 교명 동판, 발광 맵은 진열창 · 버튼만 | 자판기 · 분리수거장 (out08 vending · recycle_station) |
+
+| 모델 (out08.glb 노드) | 삼각형 | 재질 | 자리 (예전 것) |
+|---|---|---|---|
+| lamp_cobra — 2008 나트륨 코브라 가로등 (콘크리트 기초 · 앵커 볼트 · 팔각 받침 · 테이퍼 기둥 · 굽은 팔 · 물방울 등갓 · 볼록 렌즈) | 1028 | conc · grey · iron · lens | streetV2 가로등 (기둥 · 받침 · 팔 · 등갓 상자) · campusVisuals 캠퍼스 가로등 14 |
+| bench — 주철 다리 목재 벤치 (좌판 살 4 · 등받이 살 3 · 팔걸이) | 588 | iron · wood | streetV2 벤치 (좌판 · 등받이 · 다리 상자) |
+| bin — 원통 도장 철판 휴지통 (돔 뚜껑 · 투입구 · 띠) | 504 | paint · iron | streetV2 휴지통 (원통 · 뚜껑) |
+| recycle_station — 분리수거장 (초록 철판 가림막 · 현판 · 뚜껑 달린 분류함 4 · 라벨) | 796 | paint · signs · iron | game.js 서편 광장 (E) 분리수거함 (상자 · 판) |
+| vending — 2008 음료 자판기 (진열창 발광) | 168 | grey · iron · signs | megaCampus15000.js 발광 자판기 GLB 3곳 (sf_anim_vending_arcade) |
+| gate_leaf — 정문 철문 한 짝 (창날 창살 19 · 고리 띠 · 아래 철판) | 1278 | paint | world.js 정문 철문 두 짝 (막대 상자) |
+| vine — 등나무 덩굴 묶음 (세로 카드 3 + 시렁 위 카드) | 8 | leaf | campusGrounds2008 파고라 (예전 공 덩어리 26 자리) · game.js 서편 광장 파고라 (F) 6 |
+
+같은 차수에 재질만 바꾼 것: 농구장 펜스 = 초록 피복 철망 (chainlink_map · 월드 UV), 코트 = 닳은 콘크리트(curb) 위 도장, 기둥 · 틀 = paint, 백보드 = 투명 아크릴 (흰 바탕만 비침 · 선은 불투명),
+본관 정면 층 띠 · 캐노피 = 노출 콘크리트(curb) + 알루미늄 앞판 · 교명판 = 화강석 위 청동 글씨 (2048 캔버스), 동네 상가 간판 아틀라스 2배 (2048 · 라이트박스 · 알루미늄 새시 · 셔터).

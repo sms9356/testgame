@@ -3,10 +3,11 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=508';
-import { outTex, OUT_TILE } from './outdoorTex.js?v=508';
-import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=508';
-import { clutterKit } from './decorKit.js?v=508';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import * as PT from './rebuild/periodTex.js?v=509';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=509';
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=509';
+import { clutterKit } from './decorKit.js?v=509';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=509';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -170,14 +171,18 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       // (2) 등나무 그늘막 5 × 3m: 각관 기둥 6 · 보 · 나무 살대 · 살대 위 마른 등나무 덩굴 · 아래 마주 보는 벤치 2 (가운데 통로 1.3m)
       { const [cx, cz] = LAWN_GARDEN.perg, W = 5, D = 3, H = 2.5;
         if (free(cx, cz, 2.4)) {
-          for (const dx of [-W / 2, 0, W / 2]) for (const dz of [-D / 2, D / 2]) { K.box(.12, H, .12, steel, cx + dx, 0, cz + dz); col(cx + dx - .08, cx + dx + .08, cz + dz - .08, cz + dz + .08); }
-          for (const dz of [-D / 2, D / 2]) K.box(W + .3, .14, .1, wood, cx, H, cz + dz);
-          for (let x = -W / 2; x <= W / 2 + .01; x += .42) K.box(.07, .09, D + .5, wood, cx + x, H + .14, cz);
-          for (let k = 0; k < 26; k++) K.sph(.22 + rnd() * .16, k % 3 ? leaf : 0x5a4a2a, cx + (rnd() - .5) * W, H + .3, cz + (rnd() - .5) * D, 6, 4);   // 마른 덩굴 덩어리
+          // (8차) 목재 = rough_wood 결 텍스처 (보 · 살대 · 벤치), 철 기둥 = 녹 흐른 초록 도장, 덩굴 = 등나무 잎 카드 묶음 (out08 vine · 예전 공 덩어리 자리 그대로)
+          const WB = [], ST = [], VN = [];
+          for (const dx of [-W / 2, 0, W / 2]) for (const dz of [-D / 2, D / 2]) { ST.push([.12, H, .12, cx + dx, H / 2, cz + dz]); col(cx + dx - .08, cx + dx + .08, cz + dz - .08, cz + dz + .08); }
+          for (const dz of [-D / 2, D / 2]) WB.push([W + .3, .14, .1, cx, H + .07, cz + dz]);
+          for (let x = -W / 2; x <= W / 2 + .01; x += .42) WB.push([.07, .09, D + .5, cx + x, H + .185, cz]);
+          for (let k = 0; k < 26; k++) { const r = .22 + rnd() * .16, x = cx + (rnd() - .5) * W, z = cz + (rnd() - .5) * D; VN.push(placeMatrix(x, H + .23, z, k * 1.7, [.62 + r, .42 + r, .62 + r])); }   // 덩굴 묶음 (늘어짐 .65 ~ .8m)
           for (const s of [-1, 1]) { const bz = cz + s * .85;   // 벤치: 좌판 · 등받이(바깥쪽) · 다리
-            K.box(3.2, .05, .42, wood, cx, .42, bz); K.box(3.2, .32, .05, wood, cx, .5, bz + s * .2);
-            for (const lx of [-1.4, 0, 1.4]) K.box(.06, .42, .38, steel, cx + lx, 0, bz);
+            WB.push([3.2, .05, .42, cx, .445, bz], [3.2, .32, .05, cx, .66, bz + s * .2]);
+            for (const lx of [-1.4, 0, 1.4]) ST.push([.06, .42, .38, cx + lx, .21, bz]);
             col(cx - 1.6, cx + 1.6, bz - .25, bz + .25, .8); }
+          root.add(texBoxes(WB, out08Mat('wood'), { grain: true, name: 'pergola-wood' }), texBoxes(ST, out08Mat('paint'), { name: 'pergola-steel' }));
+          out08Instances(root, 'vine', VN);
           // 디딤돌: 서쪽 산책로(x 30) → 그늘막 (나무가 디딤돌 위에 서지 않게 자리 잡아 둔다)
           for (let x = 30.6; x < cx - W / 2 - .2; x += .75) { K.box(.55, .05, .45, stone, x, 0, cz + (rnd() - .5) * .12, rnd() * .3); used.push([x, cz, .4]); }
           // 기증 표석 (화강석 · 글씨는 멀리서 안 보이니 판석만)

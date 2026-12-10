@@ -46,7 +46,7 @@ export function initAudio() {
   // 지속 저주파 드론 제거: 대사와 필요한 효과음은 별도 버스로 유지.
   ['school-bell', 'class-chime', 'pa-chime'].forEach(name => loadVoice(`assets/sfx/${name}.mp3`).then(b => { if (b) schoolSamples.set(name, b); }));
   // 실제 녹음 효과음 (ElevenLabs 생성): 발소리 3종 · 문 · 사물함 · 철문 · 종이 · 열쇠 · 줍기 · 물방울 · 물튀김 — 없으면 합성음으로
-  ['sfx-step-tile', 'sfx-step-wood', 'sfx-step-metal', 'sfx-door-creak', 'sfx-door-slam', 'sfx-locker', 'sfx-steel-door', 'sfx-paper', 'sfx-keys', 'sfx-pickup', 'sfx-drip', 'sfx-splash', 'sfx-flicker', 'sfx-heartbeat', 'sfx-wind', 'sfx-piano-c4'].forEach(name => loadVoice(`assets/sfx/${name}.mp3`).then(b => { if (!b) return; schoolSamples.set(name, b);
+  ['sfx-step-tile', 'sfx-step-wood', 'sfx-step-metal', 'sfx-door-creak', 'sfx-door-slam', 'sfx-locker', 'sfx-steel-door', 'sfx-paper', 'sfx-keys', 'sfx-pickup', 'sfx-drip', 'sfx-splash'].forEach(name => loadVoice(`assets/sfx/${name}.mp3`).then(b => { if (!b) return; schoolSamples.set(name, b);
   }));
   buildAmbience();
   // 유령 근접음(숨소리/속삭임)
@@ -421,11 +421,9 @@ function schoolCue(name, volume = .5, rate = 1) {
   return true;
 }
 // 녹음 효과음 재생: 같은 소리가 겹쳐도 되며(발소리) 길이를 잘라 쓸 수 있다 · 재생 속도를 살짝 흔들어 매번 다르게
-// 밤바람 배경음: 소리가 처음 날 때(오디오가 풀린 뒤) 아주 작게 반복으로 깐다
-let windOn = false;
-function windLoop() { if (windOn || !schoolSamples.has('sfx-wind')) return; windOn = true; const src = ac.createBufferSource(); src.buffer = schoolSamples.get('sfx-wind'); src.loop = true; const g = out(0, .05); src.connect(g); src.start(); }
+// 밤바람: 예전 녹음 반복(sfx-wind, 출처 미상이라 뺐다) 대신 buildAmbience 의 합성 바람(windG · 바깥 배경)만 쓴다
 function sample(name, volume = .5, rate = 1, maxDur = 0, pan = 0) {
-  if (!ok()) return false; windLoop(); const buffer = schoolSamples.get(name); if (!buffer) return false;
+  if (!ok()) return false; const buffer = schoolSamples.get(name); if (!buffer) return false;
   const src = ac.createBufferSource(); src.buffer = buffer; src.playbackRate.value = rate; const gain = out(pan, volume); src.connect(gain);
   if (maxDur > 0) { src.start(0, 0, maxDur); gain.gain.setTargetAtTime(0, ac.currentTime + maxDur * .7, maxDur * .1); } else src.start();
   src.addEventListener('ended', () => { src.disconnect(); gain.disconnect(); }); return true;
@@ -568,7 +566,7 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
     return sfx.lastStep;
   },
   ghostStep(dist, pan) { const vv = Math.max(0, 1 - dist / 22); if (vv > .02 && sample('sfx-ghost-step', .7 * vv, .9 + Math.random() * .15, 0, pan)) return; const v = Math.max(0, 1 - dist / 22); if (v > 0.02) { noiseBurst(0.14, 300, 'lowpass', 0.9 * v, pan); tone(70, 0.12, 'sine', 0.5 * v, pan); } },
-  heartbeat(v = 1) { if (sample('sfx-heartbeat', .55 * v)) return; tone(58, 0.14, 'sine', 0.8 * v); setTimeout(() => tone(46, 0.18, 'sine', 0.6 * v), 130); },
+  heartbeat(v = 1) { tone(58, 0.14, 'sine', 0.8 * v); setTimeout(() => tone(46, 0.18, 'sine', 0.6 * v), 130); },
   pickup() { if (sample('sfx-pickup', .45, .95 + Math.random() * .1)) return;
     noiseBurst(.06, 2200, 'bandpass', .28);
     tone(520, .09, 'triangle', .12, 0, 1, 680);
@@ -646,7 +644,7 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
   ball() { [0, 520, 960, 1330, 1640, 1890, 2090, 2250].forEach((t, i) => setTimeout(() => { noiseBurst(.12, 220, 'lowpass', .9 - i * .09); tone(85, .14, 'sine', .7 - i * .07); }, t)); },
   drip() { if (sample('sfx-drip', .45)) return; for (let i = 0; i < 6; i++) setTimeout(() => tone(1500 + Math.random() * 600, .12, 'sine', .08, Math.random() - .5, 1, 700), i * 800 + Math.random() * 400); },
   splash() { if (sample('sfx-splash', .55)) return; noiseBurst(1.2, 1200, 'bandpass', .5); noiseBurst(.6, 400, 'lowpass', .5); },
-  lightsOff() { if (sample('sfx-flicker', .5)) return; for (let i = 0; i < 6; i++) setTimeout(() => { noiseBurst(.05, 3000, 'highpass', .4); tone(60, .1, 'square', .05); }, i * 260); },
+  lightsOff() { for (let i = 0; i < 6; i++) setTimeout(() => { noiseBurst(.05, 3000, 'highpass', .4); tone(60, .1, 'square', .05); }, i * 260); },
   thunder(far = 2) { const v = Math.max(.25, 1.2 - far * .3); noiseBurst(2.8 + far, 140, 'lowpass', v, 0, 1); noiseBurst(.4, 900, 'lowpass', v * .7, 0, 1); setTimeout(() => noiseBurst(2.2, 90, 'lowpass', v * .8), 300); },
   spark() { for (let i = 0; i < 5; i++) setTimeout(() => { noiseBurst(.04, 4000, 'highpass', .35); tone(120, .05, 'square', .04); }, i * 45 + Math.random() * 40); },
   classBell() { if (!schoolCue('class-chime', .65)) sfx.bell(); },
@@ -681,7 +679,6 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
     for (let i = 0; i < n; i++) later(120 + i * 90 + Math.random() * 60, () => { noiseBurst(.04, 900 + Math.random() * 1200, 'bandpass', .14); if (Math.random() < .4) tone(600 + Math.random() * 500, .08, 'triangle', .025); });
   },
   fluoroFlicker() {   // 형광등 점등 깜빡임: 스타터 틱 · 안정기 웅 끊김 몇 번 → 안정된 웅 소리
-    sample('sfx-flicker', .3);
     [0, 140, 230, 520, 610, 980].forEach((d, i) => later(d, () => { tone(120, .09 + (i % 2) * .05, 'sawtooth', .02, 0, 1, 117); noiseBurst(.02, 5200, 'highpass', .12); }));
     later(1150, () => { tone(120, 1.4, 'sawtooth', .012, 0, 1, 118); tone(240, 1.2, 'sine', .006); });
   },
@@ -705,7 +702,7 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
   pinBreak() { noiseBurst(.08, 6000, 'highpass', .5); tone(3200, .06, 'square', .05, 0, 1, 1800); },
   tumbler() { noiseBurst(.12, 900, 'bandpass', .5); tone(180, .2, 'square', .08, 0, 1, 120); setTimeout(() => { noiseBurst(.08, 2400, 'bandpass', .4); tone(520, .12, 'square', .05); }, 120); },
   dial() { noiseBurst(.025, 3800, 'bandpass', .3); tone(1900, .02, 'square', .02); },
-  note(f) { if (!ac) initAudio(); if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); if (sample('sfx-piano-c4', .7, f / 261.7)) return; tone(f, 1.8, 'triangle', .22); tone(f * 2.003, 1.2, 'sine', .06); tone(f * 3.01, .5, 'sine', .02); },   // 실제 업라이트 피아노 녹음(가운데 도)을 음높이만큼 재생 속도로 바꿔 친다 — 없으면 합성음
+  note(f) { if (!ac) initAudio(); if (ac && ac.state === 'suspended') ac.resume().catch(() => {}); tone(f, 1.8, 'triangle', .22); tone(f * 2.003, 1.2, 'sine', .06); tone(f * 3.01, .5, 'sine', .02); },   // 실제 업라이트 피아노 녹음(가운데 도)을 음높이만큼 재생 속도로 바꿔 친다 — 없으면 합성음
   clank(v = 1) { tone(1250, .25, 'square', .05 * v, 0, 1, 1100); tone(1840, .18, 'square', .03 * v); noiseBurst(.15, 3000, 'bandpass', .35 * v); setTimeout(() => { tone(1150, .15, 'square', .03 * v); noiseBurst(.08, 3000, 'bandpass', .2 * v); }, 160); },
   throwIt() { noiseBurst(.18, 1400, 'bandpass', .12); },
   hook() { noiseBurst(.4, 700, 'bandpass', .3); tone(240, .3, 'triangle', .06, 0, 1, 180); },

@@ -50,3 +50,20 @@ test('동행 반응 · 혼잣말 녹음(cp_*)은 지금 자막 글과 같고, �
   const c = fs.readFileSync(new URL('companion.js', R), 'utf8'), g = fs.readFileSync(new URL('game.js', R), 'utf8');
   assert.match(c, /ctx\.voice\?\.\(`cp_r_/); assert.match(c, /ctx\.voice\?\.\(`cp_m_/); assert.match(g, /voice: id => \{ if \(lineInfo\(id\)\) speak\(id\); \}/);
 });
+
+test('출처 미상으로 뺀 효과음 샘플(flicker · heartbeat · wind · piano-c4)은 파일도 참조도 없다', () => {
+  const gone = ['sfx-flicker', 'sfx-heartbeat', 'sfx-wind', 'sfx-piano-c4'];
+  for (const n of gone) assert.equal(fs.existsSync(new URL(`assets/sfx/${n}.mp3`, R)), false, n);
+  const re = new RegExp(gone.join('|'));
+  for (const f of js) assert.doesNotMatch(fs.readFileSync(new URL(f, R), 'utf8').replace(/\/\/.*$/gm, ''), re, f);
+  for (const f of fs.readdirSync(new URL('assets/sfx/', R)).filter(f => f.endsWith('.mp3'))) assert.ok(!gone.includes(f.replace('.mp3', '')), f);
+});
+
+test('audio.js 가 불러오는 효과음 샘플 파일이 모두 있다', () => {
+  const a = fs.readFileSync(new URL('audio.js', R), 'utf8');
+  const list = a.match(/\[([^\]]*)\]\.forEach\(name => loadVoice\(`assets\/sfx\//);
+  assert.ok(list, '효과음 샘플 목록을 못 찾음');
+  const names = [...list[1].matchAll(/'([\w-]+)'/g)].map(m => m[1]);
+  assert.ok(names.length > 0);
+  for (const n of new Set(names)) assert.ok(fs.existsSync(new URL(`assets/sfx/${n}.mp3`, R)), n);
+});

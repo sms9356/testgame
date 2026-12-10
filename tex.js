@@ -397,6 +397,17 @@ export const makeGrass = () => ctex(128, 128, (g, w, h) => {
     g.beginPath(); g.moveTo(x - bw, h); g.quadraticCurveTo(x + lean * .3, h - bh * .5, x + lean, h - bh); g.quadraticCurveTo(x + lean * .3 + bw * .3, h - bh * .5, x + bw, h); g.fill();
   }
 }, { repeat: false });
+// 잎 뭉치 카드 (알파): 수관 겉면에 흩뿌리는 십자 카드용 — 흰 잎 + 밝기 차이만 그리고 색은 개체색(instanceColor)이 정한다
+//   전역 rnd() 를 쓰지 않는다 (월드 배치 난수열이 밀리면 나무 · 소품 위치가 바뀜) → 자체 LCG
+export const makeLeafCluster = () => ctex(128, 128, (g, w, h) => {
+  let sd = 917; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  g.clearRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    const a = R() * 6.283, r = Math.pow(R(), .5) * w * .46, x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r * .92, s = 4 + R() * 5, v = 195 + (R() * 60 | 0) - (r / w) * 50 | 0;
+    g.save(); g.translate(x, y); g.rotate(R() * 6.283); g.fillStyle = `rgb(${v},${v},${v})`;
+    g.beginPath(); g.moveTo(0, s * .25); g.arc(0, 0, s, -2.5, -.64); g.closePath(); g.fill(); g.restore();   // 부채꼴 은행잎 한 장
+  }
+}, { repeat: false, aniso: 4 });
 export const makeLocker = () => ctex(128, 256, (g, w, h) => {
   g.fillStyle = '#7a8a8e'; g.fillRect(0, 0, w, h);
   speckle(g, w, h, 500, ['#4a585c', '#9aaaae'], 2, 8, .3);

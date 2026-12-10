@@ -2,7 +2,7 @@
 import * as THREE from './vendor/three.module.js';
 import './gltfSetup.js?v=510';
 import { MeshBVH } from './vendor/addons/bvh/three-mesh-bvh.module.js';
-import { createRenderer, ENGINE } from './engine.js?v=510';
+import { createRenderer, ENGINE, isDiscreteGPU, gpuName } from './engine.js?v=512';
 import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=510';
 import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=510';
 import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=510';
@@ -124,8 +124,8 @@ function syncGuardDevices() {
 function toggleGuardCCTV(persist = true) { FL.guardCctvOn = !(FL.guardCctvOn ?? true); sfx.click(); syncGuardDevices(); if (persist) save(true); return FL.guardCctvOn; }
 function toggleGuardLight() { FL.guardLightOn = !(FL.guardLightOn ?? false); sfx.click(); syncGuardDevices(); say(FL.guardLightOn ? '경비실 전등을 켰다' : '경비실 전등을 껐다', 1800); save(true); return FL.guardLightOn; }
 
-import { run as runMini, MG } from './minigames.js?v=510';
-import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=510';
+import { run as runMini, MG } from './minigames.js?v=511';
+import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=511';
 const NOTE_CAST = {
   n_seomun_ilbo: { spk: 'reporter', audioId: 'call_119', stage: '(📰 서린일보 사회부 한진우 기자의 긴급 특보 리포팅)' },
   n_guard_diary: { spk: 'guard', audioId: 'mtape_2', stage: '(🔦 당직 경비원 박종철 아저씨의 순찰 기록 증언)' },
@@ -288,6 +288,10 @@ const hemi = new THREE.HemisphereLight(0x8aa0d0, 0x2a2018, 0.4);
 scene.add(hemi);
 const moonLight = new THREE.DirectionalLight(0x7f9ae0, 1.0);
 moonLight.position.set(-40, 90, -120); scene.add(moonLight);
+// 외장 GPU(최소 사양 GTX 1650): '높음'이 기본 · 달빛 PCF 그림자(플레이어를 따라가는 2048 맵, 실내에선 갱신 멈춤) · GTAO · 주변광 조금 낮춤(AO 가 접촉 그림자를 맡는다)
+const DGPU = isDiscreteGPU(window.__gpu && window.__gpu !== 'WebGPU' ? window.__gpu : gpuName());
+const MOON_SH = { on: DGPU && !ENGINE.webgpu, dir: new THREE.Vector3() }, AMB_K = DGPU ? .82 : 1;
+if (MOON_SH.on) { moonLight.castShadow = true; const sc = moonLight.shadow; sc.mapSize.set(2048, 2048); Object.assign(sc.camera, { left: -38, right: 38, top: 38, bottom: -38, near: 1, far: 220 }); sc.camera.updateProjectionMatrix(); sc.bias = -.0004; sc.normalBias = .035; sc.radius = 3; sc.blurSamples = 12; scene.add(moonLight.target); }
 const fillLight = new THREE.DirectionalLight(0x8a9ac8, 0); fillLight.position.set(30, 50, 150); scene.add(fillLight);   // 운동장 쪽 건물 정면을 비추는 보조 달빛
 // 하늘 돔: 위 · 지평선 · 아래 세 색 + 해 주변 노을 — 낮(흐린 늦은 오후) → 해 질 녘 → 밤
 const skyU = { uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() }, uBot: { value: new THREE.Color() }, uSun: { value: new THREE.Vector3(-.8, .12, .55).normalize() }, uGlow: { value: 0 } };
@@ -327,8 +331,12 @@ if (!ENGINE.webgpu) { const c = document.createElement('canvas'); c.width = c.he
     id.data[o] = 255 * t; id.data[o + 1] = 246 * t; id.data[o + 2] = 222 * t; id.data[o + 3] = 255; }
   g.putImageData(id, 0, 0); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; flash.map = tx; }
 camera.add(flash, flash.target);
-flash.castShadow = true; flash.shadow.mapSize.set(1024, 1024); flash.shadow.camera.near = .15; flash.shadow.camera.far = 26;
-flash.shadow.bias = -.0004; flash.shadow.normalBias = .06; flash.shadow.radius = 2.5;   // 천장 얼룩(shadow acne) · 핫스팟 완화: normalBias 상향 + PCF 반경 (비용 거의 없음)
+const FLASH_SH = { bias: -.0006, nb: .08 };   // 손전등 그림자 기준값 (applyQuality 가 맵 크기에 맞춰 배율)
+flash.castShadow = true; flash.shadow.mapSize.set(1024, 1024); flash.shadow.camera.far = 26;
+// 손전등 바로 앞(45cm 안) 소품은 그림자를 드리우지 않는다: 손전등이 카메라 옆에 달려 있어 신발장 · 문틀 같은 코앞 물체가 복도 한쪽을 통째로 새까맣게 덮었다(after_03)
+flash.shadow.camera.near = .45;
+// 그림자 속도 손전등 빛 28% 는 남긴다(intensity .72) — 실내엔 환경광이 거의 없어 그림자가 완전한 검정 덩어리가 되던 문제 · PCF 반경 2.5→4 로 가장자리 계단 완화
+flash.shadow.bias = FLASH_SH.bias; flash.shadow.normalBias = FLASH_SH.nb; flash.shadow.radius = 4; flash.shadow.intensity = .72;   // 천장 얼룩(shadow acne) · 핫스팟 완화: normalBias 상향 + PCF 반경 (비용 거의 없음)   // 천장 얼룩(shadow acne) · 핫스팟 완화: normalBias 상향 + PCF 반경 (비용 거의 없음)
 const pool = []; let envLum = 1;
 for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xcfe6d6, 0, 12, 1.7); scene.add(l); pool.push(l); }
 let IGPU = false; const IGPU_FAR = 170, BASE_FAR = 320;
@@ -3432,9 +3440,10 @@ function updateLighting(dt) {
   const dk = DAY.k;
   moonLight.color.copy(MOON_COL).lerp(SUN_COL, dk); moonLight.position.copy(MOON_POS).lerp(SUN_POS, dk);
   moonLight.intensity = lerp(moonLight.intensity, indoors ? 0 : lerp(1.6, 2.3, dk), k);
+  if (MOON_SH.on) { MOON_SH.dir.copy(moonLight.position).normalize(); moonLight.position.set(P.x, 0, P.z).addScaledVector(MOON_SH.dir, 90); moonLight.target.position.set(P.x, 0, P.z); moonLight.target.updateMatrixWorld(); moonLight.shadow.autoUpdate = !indoors && renderer.shadowMap.enabled; }   // 그림자 상자가 플레이어를 따라간다
   lightFlash = Math.max(0, lightFlash - dt * 3);
   updateWindowFakes(dk); hemi.color.copy(HEMI_SKY_N).lerp(HEMI_SKY_D, dk); hemi.groundColor.copy(HEMI_GND_N).lerp(HEMI_GND_D, dk);
-  hemi.intensity = BRIGHT ? 1.5 : lerp(hemi.intensity, indoors ? lerp(.34, .66, dk) * (P.floor === 5 ? .6 : 1) : lerp(.68, 1.15, dk), k) + (indoors && P.floor <= 2 ? lightFlash * (Math.sin(tNow * 60) > 0 ? .9 : .3) : 0);
+  hemi.intensity = BRIGHT ? 1.5 : lerp(hemi.intensity, (indoors ? lerp(.34, .66, dk) * (P.floor === 5 ? .6 : 1) : lerp(.68, 1.15, dk)) * AMB_K, k) + (indoors && P.floor <= 2 ? lightFlash * (Math.sin(tNow * 60) > 0 ? .9 : .3) : 0);
   if (scene.environment) scene.environmentIntensity = Math.min(.3, hemi.intensity * .28);   // 반사 환경광은 밝기를 따라간다 (어두운 밤 실내는 거의 0)
   fillLight.intensity = lerp(fillLight.intensity, indoors ? 0 : lerp(.85, .5, dk), k);
   scene.fog.density = lerp(scene.fog.density, (indoors ? lerp(.042, .028, dk) : lerp(.014, .0075, dk)) * (IGPU ? (indoors ? 1.1 : 1.6) : 1), k);   // 실내 밤 .05 → .042: 20m 앞이 43% · 35m 끝이 9% 남는다 (예전엔 25m 넘으면 거의 검게 뭉개짐) — 안개색이 거의 검정이라 씻겨 보이지 않는다
@@ -3949,7 +3958,7 @@ function frameBody(now) {
   updatePings(dt); perfMark('pings'); updateObjDir(dt); perfMark('objDir'); tickHudV2(dt); perfMark('hudV2'); tickPartnerRadio(dt); perfMark('radio');
   { const on = cctvPowered(); RBG?.setCctvPower?.(on); campusCctv?.tick(dt,{powered:on,near:shouldStreamGuardCctv(P,state,GUARD_LAYOUT),quality:qCur}); perfMark('cctv'); }
   if (texWarm && !NORENDER && state === 'playing') { if (!texWarm._on) { texWarm._on = 1; texWarm.after(textureBudget.ready()); } texWarm.tick(dt); }
-  if (!NORENDER) staticLOD.render(camera, now, qCur, () => fx.render(dt, { fear: P.fear || 0, flash: flash.intensity / 95, outdoors: outdoorsNow, floorY: floors[P.floor].y0, hurt: hurtFx, rain: 0, lum: envLum, yaw: P.yaw, pitch: P.pitch, dof: state === 'note', sta: SET.classicBars ? 1 : (P.stamina ?? 100) / 100 }));
+  if (!NORENDER) staticLOD.render(camera, now, qCur, () => fx.render(dt, { floor: P.floor, fear: P.fear || 0, flash: flash.intensity / 95, outdoors: outdoorsNow, floorY: floors[P.floor].y0, hurt: hurtFx, rain: 0, lum: envLum, yaw: P.yaw, pitch: P.pitch, dof: state === 'note', sta: SET.classicBars ? 1 : (P.stamina ?? 100) / 100 }));
   perfMark('render');
   if (SHOT.req) shotGrab();   // 카메라 앨범: 방금 그린 화면
 }
@@ -5730,7 +5739,7 @@ function libraryReturn() {
 const QUAL = { ultra: { pr: 2, sh: 2048, label: '최고' }, high: { pr: 1.5, sh: 1024, label: '높음' }, mid: { pr: 1, sh: 512, label: '보통' }, low: { pr: 1, sh: 0, label: '낮음' }, igpu: { pr: 1, sh: 512, label: '저사양' } };
 // iGPU / 저사양: 후처리 · 달빛 기둥 · 먼지 · LOD 는 '낮음' 단계로, 그림자는 끄지 않고(셰이더 재컴파일 방지) 512 맵, 텍스처 512 상한, 시야 거리 · 안개 단축, 풀 조명 2개, 동적 해상도 0.6~1.0
 let perfUp = 0; const perfDowned = {};
-let qCur = SET.quality === 'auto' ? 'mid' : SET.quality, perfAcc = 0, perfN = 0, perfWin = 0, fpsShown = 60;
+let qCur = SET.quality === 'auto' ? (DGPU ? 'high' : 'mid') : SET.quality, perfAcc = 0, perfN = 0, perfWin = 0, fpsShown = 60;
 const macroLevel = () => IGPU ? 0 : (qCur === 'low' ? 1 : 2);   // 바닥 · 벽 · 천장 거시 변이: igpu 는 끄고, 낮음은 법선 요철 생략
 function applyQuality(q) {
   const ig = q === 'igpu'; const c = ig ? QUAL.igpu : SET.quality === 'auto' && q === 'low' ? { pr: .85, sh: 256 } : QUAL[q]; if (ig) q = 'low';
@@ -5738,11 +5747,11 @@ function applyQuality(q) {
   qCur = q; setMacroLevel(macroLevel());   // 자동 조정: 그림자를 끄면 모든 재질 셰이더를 다시 만들어 수 초 멈춘다 → 끄지 않고 해상도 · 그림자 크기만 줄인다
   const q3 = q === 'ultra' ? 'high' : q;   // 텍스처 예산 · 후처리는 high 와 같은 단계 (픽셀 비율 · 그림자만 더 높다)
   if (SET.quality !== 'auto' || !textureBudget._autoSet) { textureBudget._autoSet = SET.quality === 'auto'; textureBudget.setQuality(SET.quality === 'auto' ? 'high' : IGPU ? 'low' : q === 'ultra' ? 'ultra' : q3).catch(e => console.warn('[texture budget]', e)); }   // 자동 품질이 오르내릴 때마다 모든 텍스처를 줄였다 다시 올리며(수백 장 재업로드) 렉이 반복됐다 → 자동 조정은 해상도 · 그림자만
-  dynBasePR = Math.min(devicePixelRatio, c.pr); renderer.setPixelRatio(dynBasePR * SET.scale * dynRes.scale); renderer.setSize(innerWidth, innerHeight); fx.resize(innerWidth, innerHeight, renderer.getPixelRatio()); fx.setQuality(q3); if (fx.setAO) fx.setAO(q === 'ultra' && SET.quality === 'ultra');   // 최고 품질을 직접 고른 경우에만 주변광 차폐
+  dynBasePR = Math.min(devicePixelRatio, c.pr); renderer.setPixelRatio(dynBasePR * SET.scale * dynRes.scale); renderer.setSize(innerWidth, innerHeight); fx.resize(innerWidth, innerHeight, renderer.getPixelRatio()); fx.setQuality(q3); if (fx.setAO) fx.setAO(q === 'ultra' ? SET.quality === 'ultra' || DGPU : q === 'high' && DGPU && !IGPU);   // GTAO: 외장 GPU 는 '높음'에서도   // 최고 품질을 직접 고른 경우에만 주변광 차폐
   if (MOONFX) MOONFX.setQuality(q); if (texWarm) texWarm.setQuality(q); dynRes.setTarget(IGPU ? 1000 / 30 : 25); dynRes.setEnabled(SET.dynRes !== false);   // 달빛 기둥 · 먼지: 높음 이상만
   const sh = c.sh > 0;
   if (sh && flash.shadow.mapSize.x !== c.sh) { flash.shadow.mapSize.set(c.sh, c.sh); if (flash.shadow.map) { flash.shadow.map.dispose(); flash.shadow.map = null; } }
-  if (sh) { const k = Math.max(1, 1024 / c.sh); flash.shadow.normalBias = .06 * k; flash.shadow.bias = -.0004 * k; }   // 작은 그림자 맵(보통 512 · 저사양 256): 텍셀이 커져 바닥 · 벽 접선에 점선 같은 밝은 점(shadow acne) → 편향을 텍셀 크기에 비례
+  if (sh) { const k = Math.max(1, 1024 / c.sh); flash.shadow.normalBias = FLASH_SH.nb * k; flash.shadow.bias = FLASH_SH.bias * k; }   // 작은 그림자 맵(보통 512 · 저사양 256): 텍셀이 커져 바닥 · 벽 접선에 점선 같은 밝은 점(shadow acne) → 편향을 텍셀 크기에 비례
   if (renderer.shadowMap.enabled !== sh || flash.castShadow !== sh) {
     renderer.shadowMap.enabled = sh; flash.castShadow = sh;
     scene.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.needsUpdate = true; }); });
@@ -9596,7 +9605,7 @@ try { console.info('[캠퍼스 재배치]', relayoutCampus({ scene, floors, worl
 try { installFacilityRebuild({ THREE, scene, floors, world }); } catch (e) { console.error('[facility rebuild]', e); }
 initSaveIds();
 document.addEventListener('visibilitychange', () => setAudioHidden(document.hidden));   // 숨겨진 탭: 오디오 그래프 정지 (CPU 절약)
-applyQuality(SET.quality === 'auto' ? 'mid' : SET.quality);   // 자동: 보통(해상도 1배)에서 시작해 여유가 있으면 올린다 (높음 1.5배로 시작하면 저사양에서 처음부터 버벅였다)
+applyQuality(SET.quality === 'auto' ? (DGPU ? 'high' : 'mid') : SET.quality);   // 자동: 보통(해상도 1배)에서 시작해 여유가 있으면 올린다 (높음 1.5배로 시작하면 저사양에서 처음부터 버벅였다)
 applySettings();
 // 로딩 화면을 즉시 닫고(동기식), 텍스처 예산·성능 풀·모델 로드는 백그라운드에서 비동기로 진행한다 (초기 로딩 멈춤 원천 차단)
 setupAnnex(); setupCase5();
@@ -9869,7 +9878,7 @@ document.querySelectorAll('#setTabs button').forEach(b => { b.onclick = () => sh
 $('setBtn2').onclick = () => openSettings('pause');
 const setS = (k, v) => { SET[k] = v; saveSET(); applySettings(); vals(); };
 $('setScreen').onchange = e => { try { if (e.target.value === 'full') document.documentElement.requestFullscreen(); else if (document.fullscreenElement) document.exitFullscreen(); } catch (err) { /* ignore */ } };
-$('quality2').onchange = e => { setS('quality', e.target.value); applyQuality(SET.quality === 'auto' ? 'mid' : SET.quality); };
+$('quality2').onchange = e => { setS('quality', e.target.value); applyQuality(SET.quality === 'auto' ? (DGPU ? 'high' : 'mid') : SET.quality); };
 $('setScale').oninput = e => { setS('scale', e.target.value / 100); };
 $('setScale').onchange = () => applyQuality(IGPU ? 'igpu' : qCur);
 $('setBright').oninput = e => setS('bright', e.target.value / 100);
@@ -9921,7 +9930,7 @@ addEventListener('keydown', e => {
 }, true);
 function refreshHints() { const k = SET.keys; $('hints').innerHTML = `<div>이동 <kbd>WASD</kbd></div><div>달리기 <kbd>${keyLabel(k.run)}</kbd></div><div>손전등 <kbd>${keyLabel(k.flash)}</kbd></div><div>상호작용 <kbd>${keyLabel(k.interact)}</kbd></div><div>던지기 <kbd>${keyLabel(k.throwCan)}</kbd></div><div>앉기 <kbd>${keyLabel(k.crouch)}</kbd> · 점프 <kbd>${keyLabel(k.jump)}</kbd></div><div>시점 <kbd>${keyLabel(k.view)}</kbd></div><div>추리 보드 <kbd>${keyLabel(k.board)}</kbd></div><div>주변 살피기 <kbd>${keyLabel(k.scan)}</kbd> · 빠른 저장 <kbd>${keyLabel(k.quickSave)}</kbd> · 빠른 불러오기 <kbd>${keyLabel(k.quickLoad)}</kbd></div><div>일시정지 <kbd>Esc</kbd></div>`; }
 refreshHints();
-$('setReset').onclick = () => { resetSET(); compURLOff = false; if (COMP) COMP.setEnabled(true); setVolumes({ master: 1, sfx: 1, voice: 1, amb: 1, music: 1 }); VS.dub = true; VS.engine = 'auto'; VS.subs = true; VS.readNotes = true; VS.subSize = 1; VS.skipSeen = false; saveVS(); applySettings(); applyQuality(SET.quality === 'auto' ? 'mid' : SET.quality); fillSettings(); refreshHints(); toast('설정', '기본값으로 되돌렸습니다', 'info'); };
+$('setReset').onclick = () => { resetSET(); compURLOff = false; if (COMP) COMP.setEnabled(true); setVolumes({ master: 1, sfx: 1, voice: 1, amb: 1, music: 1 }); VS.dub = true; VS.engine = 'auto'; VS.subs = true; VS.readNotes = true; VS.subSize = 1; VS.skipSeen = false; saveVS(); applySettings(); applyQuality(SET.quality === 'auto' ? (DGPU ? 'high' : 'mid') : SET.quality); fillSettings(); refreshHints(); toast('설정', '기본값으로 되돌렸습니다', 'info'); };
 document.querySelectorAll('.btn').forEach(b => b.addEventListener('mouseenter', () => sfx.ui()));
 
 /* ---------- 테스트 모드 (?test) ---------- */

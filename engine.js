@@ -12,8 +12,17 @@ function want(pref) {
   if (q.has('webgl')) return 'webgl';
   if (q.has('webgpu')) return 'webgpu';
   try { if (localStorage.getItem('engineFallback') === 'webgl') return 'webgl'; } catch (e) {}   // 지난번 WebGPU 장치가 끊겨(화면이 새까매짐) 자동으로 WebGL 로 바꾼 상태
+  if ((pref || 'auto') === 'auto' && preferWebGL(gpuName())) return 'webgl';   // 외장 GPU: 높음 품질 후처리(GTAO · MSAA · 블룸)가 다 있는 WebGL 경로 — GTX 1650 실측에서 WebGPU 경로보다 빨랐다
   return pref || 'auto';
 }
+// GPU 이름 (WEBGL_debug_renderer_info) — 작은 캔버스 하나로 한 번만 읽는다
+let _gpuName = null;
+export function gpuName() { if (_gpuName != null) return _gpuName; _gpuName = '';
+  try { const c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl'), e = gl && gl.getExtension('WEBGL_debug_renderer_info'); if (e) _gpuName = String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)); const lo = gl && gl.getExtension('WEBGL_lose_context'); if (lo) lo.loseContext(); } catch (e) {}
+  return _gpuName; }
+// 외장 GPU(NVIDIA · AMD Radeon · Intel Arc)인가: 소프트웨어 · 내장(UHD · Iris · Vega 내장)은 아니다
+export function isDiscreteGPU(name) { const n = String(name || ''); if (/swiftshader|llvmpipe|software|basic render/i.test(n)) return false; return /nvidia|geforce|quadro|rtx|gtx|radeon(?!.*(vega \d|graphics\b))|\barc\b/i.test(n) && !/intel\(r\) (uhd|hd|iris)/i.test(n); }
+export function preferWebGL(name) { return isDiscreteGPU(name); }
 
 function shim(r) {
   if (!r.extensions) r.extensions = { has: () => false, get: () => null };

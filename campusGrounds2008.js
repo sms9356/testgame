@@ -3,11 +3,11 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=510';
-import { outTex, OUT_TILE } from './outdoorTex.js?v=510';
-import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=510';
-import { clutterKit } from './decorKit.js?v=510';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
-import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=510';
+import * as PT from './rebuild/periodTex.js?v=511';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=511';
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=511';
+import { clutterKit } from './decorKit.js?v=511';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=511';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -230,7 +230,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
           else if (rnd() < .4) cc.setHSL(.10 + rnd() * .03, .6, .2 + rnd() * .08);                  // 은행 · 느티 노란 잎
           else cc.setHSL(.13 + rnd() * .07, .38, .09 + rnd() * .06);                                // 마른 올리브 (밤 실루엣)
           o.setColorAt(i, cc); }
-        o.instanceColor.needsUpdate = true; if (o.material.emissive) { o.material.emissive.set(0x3a2208); o.material.emissiveIntensity = .22; } n++; });
+        o.instanceColor.needsUpdate = true; for (const m of [o.material, o.userData.cards?.material]) if (m && m.emissive) { m.emissive.set(0x3a2208); m.emissiveIntensity = .22; } o.userData.cards?.instanceColor && (o.userData.cards.instanceColor.needsUpdate = true); n++; });   // 잎 카드(world.js)도 같은 가을빛
       info.autumnCrowns = n; }
     info.ginkgo = ginkgo.length; info.juniper = jun.length; info.leaves = leaves.length; }
 

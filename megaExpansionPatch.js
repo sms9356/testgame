@@ -1,5 +1,6 @@
 // 사용자 제공 「메가 익스팬션 & 엔진 최적화」 패치 — 클래스 원문 그대로 (모듈로 감싸기만 함). 게임 연결: game.js §17
 import * as THREE from './vendor/three.module.js';
+import { vegCarrier } from './vegModels.js?v=514';
 /**
  * ============================================================================
  * 〈서린고 : 잊혀진 시간〉 대규모 공간 확장 · 60FPS 성능 안정화 · 광대한 스토리 · 미니게임 · 수집품 패치
@@ -241,13 +242,14 @@ class MegaSchoolExpansionAndOptimizer {
     const graniteM = new THREE.MeshStandardMaterial({ color: 0xb8b2a8, roughness: 0.6 }), stoneM2 = new THREE.MeshStandardMaterial({ color: 0x9a968e, roughness: 0.8 });
     const soilM = new THREE.MeshStandardMaterial({ color: 0x4a3424, roughness: 1 }), leafM2 = new THREE.MeshStandardMaterial({ color: 0x3a7a3a, roughness: 0.85 }), flowerM = new THREE.MeshStandardMaterial({ color: 0xe86a9a, roughness: 0.8 });
     const woodP = new THREE.MeshStandardMaterial({ color: 0x7a5232, roughness: 0.75 }), ironM = new THREE.MeshStandardMaterial({ color: 0x1a1c1e, roughness: 0.5, metalness: 0.6 });
+    // 조경수 · 관목 · 덩굴: 다면체 덩어리 → 실물 모델(veg09 — 느티 · 회양목 · 철쭉) 인스턴스. 자리 그대로 · 색은 예전 재질 색
+    const vegE = [], vegAt = (k, x, y, z, ry, s, col, sy = s) => vegE.push({ k, m: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(s, sy, s)), c: col.clone() });
     g.add(ground);
     [[0, 0, 3.2, 16], [0, 0, 16, 3.2]].forEach(([x, z, w, d]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(w, .03, d), graniteM); p.position.set(x, .04, z); g.add(p); });   // 십자 화강석 산책로
     // 중앙 원형 화단 (지름 5m · 높이 0.6m) + 조경수 + 꽃 + 원형 벤치 4
     { const rim = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, .6, 32), stoneM2); rim.position.y = .3; const soil = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, .05, 32), soilM); soil.position.y = .61; g.add(rim, soil);
-      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.18, .26, 2.8, 10), woodP); trunk.position.y = 2.0; g.add(trunk);
-      [[0, 4.0, 0, 1.9], [.9, 3.4, .5, 1.3], [-.8, 3.5, -.4, 1.3], [.2, 4.8, -.3, 1.2]].forEach(([x, y, z, r]) => { const c = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), leafM2); c.position.set(x, y, z); g.add(c); });
-      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, f = new THREE.Mesh(new THREE.SphereGeometry(.18, 8, 6), k % 2 ? flowerM : leafM2); f.position.set(Math.cos(a) * 1.9, .75, Math.sin(a) * 1.9); g.add(f); }
+      vegAt('zelkova', 0, .61, 0, .4, .8, leafM2.color);   // 예전 줄기 + 수관 덩어리 4 (꼭대기 6m)
+      for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; vegAt('shrub_azalea', Math.cos(a) * 1.9, .6, Math.sin(a) * 1.9, a * 2.3, .3, (k % 2 ? flowerM : leafM2).color); }   // 꽃 · 잎 포기 14
       [Math.PI / 4, 3 * Math.PI / 4, 5 * Math.PI / 4, 7 * Math.PI / 4].forEach(a => { const b = new THREE.Group(); b.position.set(Math.cos(a) * 3.0, 0, Math.sin(a) * 3.0); b.rotation.y = -a + Math.PI / 2; g.add(b);
         const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, .06, .5), woodP); seat.position.y = .45; const back = new THREE.Mesh(new THREE.BoxGeometry(1.8, .4, .06), woodP); back.position.set(0, .72, .24); b.add(seat, back); [-.8, .8].forEach(d => { const l = new THREE.Mesh(new THREE.BoxGeometry(.06, .44, .45), ironM); l.position.set(d, .22, 0); b.add(l); }); }); }
     // 네 모서리 퍼걸러 (3 × 3 × 2.5m) + 벤치 + L자 석재 화단
@@ -255,10 +257,11 @@ class MegaSchoolExpansionAndOptimizer {
       [[-1.4, -1.4], [1.4, -1.4], [-1.4, 1.4], [1.4, 1.4]].forEach(([a, b]) => { const p = new THREE.Mesh(new THREE.BoxGeometry(.16, 2.5, .16), woodP); p.position.set(px + a, 1.25, pz + b); g.add(p); });
       for (let k = 0; k < 7; k++) { const r = new THREE.Mesh(new THREE.BoxGeometry(3.2, .1, .08), woodP); r.position.set(px, 2.55, pz - 1.5 + k * .5); g.add(r); }
       [-1.5, 1.5].forEach(d => { const r = new THREE.Mesh(new THREE.BoxGeometry(.1, .14, 3.2), woodP); r.position.set(px + d, 2.45, pz); g.add(r); });
-      for (let k = 0; k < 10; k++) { const v = new THREE.Mesh(new THREE.DodecahedronGeometry(.32, 0), leafM2); v.position.set(px - 1.4 + (k % 5) * .7, 2.7, pz + (k < 5 ? -1 : 1) * .9); g.add(v); }
+      for (let k = 0; k < 10; k++) vegAt('shrub_azalea', px - 1.4 + (k % 5) * .7, 2.58, pz + (k < 5 ? -1 : 1) * .9, k * 1.7, .42, leafM2.color, .32);   // 퍼걸러 위 덩굴 뭉치
       const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, .06, .5), woodP); seat.position.set(px, .45, pz + sz * .9); const back = new THREE.Mesh(new THREE.BoxGeometry(1.8, .4, .06), woodP); back.position.set(px, .72, pz + sz * 1.15); g.add(seat, back);
       [[sx * 7.0, pz, 1.8, 3.4], [px, sz * 7.0, 3.4, 1.8]].forEach(([x, z, w, d]) => { const pl = new THREE.Mesh(new THREE.BoxGeometry(w, .6, d), stoneM2); pl.position.set(x, .3, z); const sl = new THREE.Mesh(new THREE.BoxGeometry(w - .2, .05, d - .2), soilM); sl.position.set(x, .61, z); g.add(pl, sl);
-        for (let k = 0; k < 4; k++) { const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(.35, 0), k % 2 ? leafM2 : flowerM); b2.position.set(x + (w > d ? (k - 1.5) * .7 : 0), .85, z + (w > d ? 0 : (k - 1.5) * .7)); g.add(b2); } }); });
+        for (let k = 0; k < 4; k++) vegAt(k % 2 ? 'shrub_box' : 'shrub_azalea', x + (w > d ? (k - 1.5) * .7 : 0), .62, z + (w > d ? 0 : (k - 1.5) * .7), k * 2.1 + x, k % 2 ? .5 : .42, (k % 2 ? leafM2 : flowerM).color); }); });
+    vegCarrier(g, 'courtyard', vegE, { near: 30, far: 200 });   // 위 조경수 · 관목 · 덩굴 (원본은 숨김 InstancedMesh)
     // 가로등 4 (H3.5)
     [[-2.2, -6.8], [2.2, 6.8], [-6.8, 2.2], [6.8, -2.2]].forEach(([x, z]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .08, 3.5, 8), ironM); p.position.set(x, 1.75, z); const l = new THREE.Mesh(new THREE.BoxGeometry(.3, .4, .3), new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffd898, emissiveIntensity: .9 })); l.position.set(x, 3.6, z); g.add(p, l); });
     // 창립자 흉상 (남측 · 중앙 화단 앞)

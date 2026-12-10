@@ -28,3 +28,14 @@ test('후처리 연결 (정적): WebGL · WebGPU 둘 다 색보정 · 높음 기
   assert.match(g, /SET\.quality === 'auto' \? \(DGPU \? 'high' : 'mid'\)/); assert.match(g, /moonLight\.castShadow = true/); assert.match(g, /q === 'high' && DGPU && !IGPU/);
   assert.match(g, /fx\.render\(dt, \{ floor: P\.floor/);
 });
+
+test('손전등 그림자 완화 · 나무 잎 카드 (정적)', async () => {
+  const g = await readFile(new URL('../game.js', import.meta.url), 'utf8'), w = await readFile(new URL('../world.js', import.meta.url), 'utf8'), cg = await readFile(new URL('../campusGrounds2008.js', import.meta.url), 'utf8'), tx = await readFile(new URL('../tex.js', import.meta.url), 'utf8');
+  const near = +g.match(/flash\.shadow\.camera\.near = ([.\d]+)/)[1], si = +g.match(/flash\.shadow\.intensity = ([.\d]+)/)[1];
+  assert.ok(near >= .4, '코앞 소품(45cm 안)은 그림자 제외'); assert.ok(si > .5 && si < .9, '그림자 속도 손전등 빛 일부는 남김');
+  assert.match(g, /flash\.shadow\.normalBias = FLASH_SH\.nb \* k/, '품질별 배율도 같은 기준값');
+  assert.match(w, /cards\.instanceColor = crowns\.instanceColor/); assert.match(w, /makeLeafCluster\(\), alphaTest/); assert.match(cg, /o\.userData\.cards\?\.material/);
+  const body = tx.slice(tx.indexOf('export const makeLeafCluster'), tx.indexOf('export const makeLocker'));
+  assert.doesNotMatch(body, /\b(rnd|rr|pick)\(/, '전역 난수열을 건드리면 월드 배치가 바뀐다');
+  const wb = w.slice(w.indexOf('잎 카드:'), w.indexOf("cards.name = 'campusCrownCards'")); assert.doesNotMatch(wb, /\b(rnd|rr|pick)\(/);
+});

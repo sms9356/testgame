@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=510';
-import * as PT from './rebuild/periodTex.js?v=510';
-import { rnd, rr, pick } from './tex.js?v=510';
-import { bakeStatic } from './bake.js?v=510';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=510';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=510';
-import { NOTES } from './story.js?v=510';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=510';
-import { elevatorBay } from './elevatorLayout.js?v=510';
-import { removeDuplicateModels } from './placement.js?v=510';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=510';
-import { buildSafe } from './safeModel.js?v=510';
-import { loadSurfaceTexture } from './materialTextures.js?v=510'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=510'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=510'; import { buildWindowFakes } from './windowInteriors.js?v=510';
+import * as T from './tex.js?v=511';
+import * as PT from './rebuild/periodTex.js?v=511';
+import { rnd, rr, pick } from './tex.js?v=511';
+import { bakeStatic } from './bake.js?v=511';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=511';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=511';
+import { NOTES } from './story.js?v=511';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=511';
+import { elevatorBay } from './elevatorLayout.js?v=511';
+import { removeDuplicateModels } from './placement.js?v=511';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=511';
+import { buildSafe } from './safeModel.js?v=511';
+import { loadSurfaceTexture } from './materialTextures.js?v=511'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=511'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=511'; import { buildWindowFakes } from './windowInteriors.js?v=511';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -5473,6 +5473,31 @@ export function buildWorld(scene) {
   inst(OUT, trunkG, S(T.makeWood([52, 38, 26])), treeM);
   const crowns = inst(OUT, crownG, Object.assign(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true }), { userData: { campusCrown: true } }), treeM);
   const tc = new THREE.Color(); treeM.forEach((m, i) => { if (tpos[i][3]) tc.setHSL(rr(.9, .95), rr(.35, .5), rr(.32, .42)); else tc.setHSL(rr(.2, .3), rr(.2, .35), rr(.045, .085)); crowns.setColorAt(i, tc); }); crowns.instanceColor.needsUpdate = true;
+  // 잎 카드: 매끈한 저폴리 수관 덩어리만으로는 실루엣이 각진 바위처럼 보였다 → 덩어리 겉면에 알파 잎 뭉치 카드(나무당 55장)를 흩뿌려 가장자리를 잎으로 깬다
+  //   법선은 수관 중심에서 바깥(둥근 잎 뭉치 음영) · 정점색은 덩어리와 같은 아래쪽 어둡기 · 개체색은 수관과 같은 instanceColor 를 공유(campusGrounds 가을색 재채색이 그대로 반영)
+  //   전역 난수열(rnd)은 건드리지 않는다(이후 풀 · 소품 배치 난수열 보존) → 자체 LCG · 그림자는 드리우지 않음(덩어리가 대신) · 추가 드로우 1회
+  { let sd = 4242; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const pos = [], nor = [], uvs = [], cl = [], ix = [], q = new THREE.Quaternion(), e = new THREE.Euler(), U = new THREE.Vector3(), V = new THREE.Vector3(), D = new THREE.Vector3(), Cn = new THREE.Vector3(), W = new THREE.Vector3();
+    for (const [r, lx, ly, lz] of [[1.7, 0, 4.3, 0], [1.3, .9, 5.2, .4], [1.2, -.8, 4.9, -.5], [.9, .1, 5.9, -.1]]) {
+      const n = Math.round(r * r * 8);
+      for (let k = 0; k < n; k++) {
+        const th = R() * 6.283, cz = R() * 2 - 1, sr = Math.sqrt(1 - cz * cz); D.set(sr * Math.cos(th), cz, sr * Math.sin(th));
+        if (D.y < -.55) D.y = -.55 - (D.y + .55) * .3;   // 아래쪽엔 덜(밑에서 올려다볼 때 카드 판이 드러나지 않게)
+        D.normalize(); const rad = r * (.8 + R() * .25); Cn.set(lx + D.x * rad, ly + D.y * rad * .85, lz + D.z * rad);
+        e.set(R() * 6.283, R() * 6.283, R() * 6.283); q.setFromEuler(e); U.set(1, 0, 0).applyQuaternion(q); V.set(0, 1, 0).applyQuaternion(q);
+        const sz = r * (1.1 + R() * .4) * .5, b = pos.length / 3;
+        for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          W.copy(Cn).addScaledVector(U, su * sz).addScaledVector(V, sv * sz); pos.push(W.x, W.y, W.z); uvs.push((su + 1) / 2, (sv + 1) / 2);
+          const nn = W.clone().sub(new THREE.Vector3(lx, ly, lz)).setY((W.y - ly) / .85).normalize(); nor.push(nn.x, nn.y, nn.z);
+          const kk = .55 + .45 * THREE.MathUtils.smoothstep((W.y - ly) / r, -.9, .8); cl.push(kk, kk, kk);
+        }
+        ix.push(b, b + 1, b + 2, b, b + 2, b + 3, b, b + 2, b + 1, b, b + 3, b + 2);   // 뒷면은 감은 순서를 뒤집은 삼각형으로 (DoubleSide 는 뒷면 법선을 안쪽으로 뒤집어 카드 절반이 시커멓게 됐다)
+      }
+    }
+    const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    cg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); cg.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); cg.setIndex(ix);
+    const cards = inst(OUT, cg, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true, map: T.makeLeafCluster(), alphaTest: .5 }), treeM);
+    cards.name = 'campusCrownCards'; cards.instanceColor = crowns.instanceColor; crowns.userData.cards = cards; }
   // 풀: 십자형 풀잎 카드 (알파 텍스처)
   const grassG = merge([new THREE.PlaneGeometry(.8, .55).translate(0, .27, 0), new THREE.PlaneGeometry(.8, .55).rotateY(Math.PI / 2).translate(0, .27, 0)]);
   const grM = [];

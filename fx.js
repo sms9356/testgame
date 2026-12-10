@@ -5,7 +5,7 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=510';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=511';
 
 const FinalShader = {
   uniforms: {
@@ -265,6 +265,8 @@ export function createFX(renderer, scene, camera) {
       ao = new GTAOPass(scene, camera, size.x * pr, size.y * pr); ao.blendIntensity = 1.0;
       ao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.5, thickness: 1.2, scale: 1.1, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
       ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+      // 알파 잘라내기 카드(수관 잎 · 풀 · 철망)는 법선 패스(MeshNormalMaterial 로 덮어 그림)에서 사각형 통째로 찍혀 하늘에 푸른 네모 유령이 떴다 → 법선 · 깊이 패스에서 뺀다 (점 · 선 숨기는 원래 순회에 조건만 추가 · 순회 1회 그대로)
+      ao._overrideVisibility = function () { const c = this._visibilityCache; this.scene.traverse(o => { if ((o.isPoints || o.isLine || o.isLine2 || (o.isMesh && o.material && o.material.alphaTest > 0)) && o.visible) { o.visible = false; c.push(o); } }); };
       composer.insertPass(ao, 1); ao.enabled = aoWant; } catch (e) { console.warn('[AO]', e); } finally { aoLoading = false; } }
   function resize(w, h, pr) { composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w / 2, h / 2); if (ao) ao.setSize(w * pr, h * pr); }
 

@@ -4782,18 +4782,18 @@
  "nv_n14": {
   "spk": "junho",
   "text": "방송부 회의록이요. 10월 12일 담력 체험, 참가 네 명, 장소 지하 펌프실. 문 잠그는 사람 칸은… 아무도 안 적었어요. 다들 알면서도요.",
-  "dur": 13.009,
+  "dur": 12.08,
   "baked": true,
   "eleven": "[regretful] 방송부 회의록이요. 10월 12일 담력 체험, 참가 네 명, 장소 지하 펌프실. 문 잠그는 사람 칸은… 아무도 안 적었어요. 다들 알면서도요.",
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
    "input_sha256": "afc6a95cd61452a51339687efc238a06680871834ca4cfc8d0ed63e447153663",
-   "audio_sha256": "8c1c1f55cfe4c1c65d0df2503b0c89ace4e311f001b34c5173361f4a6bcae187",
-   "generation_id": "NuJCPkOPhXm9mACf8ZVC",
-   "flow_session_id": null,
+   "audio_sha256": "36586e7be811f7baf3a91330ab897589f86e0130ccdacf6600a12900937fec6c",
+   "generation_id": "Zn2Wdf5ADoWhh1C5n377",
+   "flow_session_id": "SWn4wM5Aq15UyaUv4tWu",
    "review_status": "listening_required"
   }
  },
@@ -4836,18 +4836,18 @@
  "nv_q4a": {
   "spk": "junho",
   "text": "담력 체험 명단은 제가 썼어요. 이준호, 박세진, 최유리, 한동민. 대상은 윤하늘. 긴장 풀어 주자는 거였어요. 진짜 그것뿐이었어요.",
-  "dur": 12.434,
+  "dur": 12.08,
   "baked": true,
   "eleven": "[regretful] 담력 체험 명단은 제가 썼어요. 이준호, 박세진, 최유리, 한동민. 대상은 윤하늘. 긴장 풀어 주자는 거였어요. 진짜 그것뿐이었어요.",
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
    "input_sha256": "59ccdea93061752dfb18a07770332546021dd178d0e56480540a4e4fcdefea1e",
-   "audio_sha256": "475fd0fb663e080cc7366ad472c1af8e20bb7ea3efe76ba94f0da7df82bc6308",
-   "generation_id": "Xh2EfabSEBN0tpeHmgrO",
-   "flow_session_id": null,
+   "audio_sha256": "3000087b042be2f19199329d7e39e07fc2c7dd27fb219f7fbba5197e0c5d4feb",
+   "generation_id": "2USzWpGjSkKtr8EcCwPB",
+   "flow_session_id": "2cdV7MqqtqZkrrgHo7JV",
    "review_status": "listening_required"
   }
  },
@@ -6654,17 +6654,17 @@
  "call_jh1": {
   "spk": "junho",
   "text": "…이준호입니다. 이 번호로 전화가 올 줄은 몰랐어요.",
-  "dur": 4.206,
+  "dur": 3.92,
   "baked": true,
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[over the phone] [regretful]",
    "input_sha256": "c4c544ea1ad645387e1f85e247b7fb13c8c85bcbfd3c057dacef777ec8e21f37",
-   "audio_sha256": "6219749cecd207fae36116d0b49ea4137446149cfb450542afbca1aa9fd5c69f",
-   "generation_id": "PFF1xCyapnU7FL6M6th0",
-   "flow_session_id": null,
+   "audio_sha256": "8fad8b92bd520020bb33bec2f070b89e52b43ce35d0b0aab4f6507877f3f4666",
+   "generation_id": "PwSJjAUfPy305QPI95Fz",
+   "flow_session_id": "kOq8e0RC61eG86yLSWVg",
    "review_status": "listening_required"
   },
   "eleven": "[over the phone] [regretful] …이준호입니다. 이 번호로 전화가 올 줄은 몰랐어요."
@@ -6672,17 +6672,17 @@
  "call_jh2": {
   "spk": "junho",
   "text": "잠근 건 저예요. 열쇠는 교무부장님께 드렸고요. 꺼내 주신다고 했어요. 그 말을 믿었어요.",
-  "dur": 7.393,
+  "dur": 7.04,
   "baked": true,
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[over the phone] [regretful]",
    "input_sha256": "1166e430cfbea47e2ea31dcd846a9b7816393615b711ba9952bb48909763d7c5",
-   "audio_sha256": "f202191078fc8883e59fcd4ece076d1d34b4c6b874ecad2cbd32e9bc3fb45577",
-   "generation_id": "0K6FcRf02kBExhAjuVPU",
-   "flow_session_id": null,
+   "audio_sha256": "365393d4cc36e743d0a470b5689d7fff25508d9efb69945e1b622d3ad74e8457",
+   "generation_id": "BAynxo8ktmHxY7sohv2d",
+   "flow_session_id": "eonPW9L88zwqAKhmiknD",
    "review_status": "listening_required"
   },
   "eleven": "[over the phone] [regretful] 잠근 건 저예요. 열쇠는 교무부장님께 드렸고요. 꺼내 주신다고 했어요. 그 말을 믿었어요."
@@ -6708,17 +6708,17 @@
  "call_jh4": {
   "spk": "junho",
   "text": "하늘이한테… 미안하다고 전해 줄 수 있어요? 저는 아직, 그 이름을 소리 내서 못 부르겠어요.",
-  "dur": 7.471,
+  "dur": 7.12,
   "baked": true,
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[over the phone] [regretful]",
    "input_sha256": "1e58e0dfd14c43c88caf9063a98290af632bff027b0bb8cf063557eae75862cc",
-   "audio_sha256": "e32eb45fea608266f766f2c0b76043e53e8b71b897320f3e46d274558c90b130",
-   "generation_id": "5JIqbZCKUCAPZb8AOwZs",
-   "flow_session_id": null,
+   "audio_sha256": "8c407f3d53eaeb865c578e870f705e734abda8d36061163845f8261d3c221ff4",
+   "generation_id": "PFbGbAHotmf41B1I3LRA",
+   "flow_session_id": "tjGLUW88uWo8CrVrFNY2",
    "review_status": "listening_required"
   },
   "eleven": "[over the phone] [regretful] 하늘이한테… 미안하다고 전해 줄 수 있어요? 저는 아직, 그 이름을 소리 내서 못 부르겠어요."
@@ -7158,18 +7158,18 @@
  "nd_n23": {
   "spk": "junho",
   "text": "“우리는 10분 만에 돌아왔어요. 그런데 펌프실 문은 이미 열려 있었고, 하늘이는 없었어요. 그래서 먼저 집에 간 줄 알았어요.” — 방송부 2학년 (진술 일시: 10.13)",
-  "dur": 13.636,
+  "dur": 12.88,
   "baked": true,
   "eleven": "[regretful] “우리는 10분 만에 돌아왔어요. 그런데 펌프실 문은 이미 열려 있었고, 하늘이는 없었어요. 그래서 먼저 집에 간 줄 알았어요.” — 방송부 2학년 (진술 일시: 10.13)",
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
    "input_sha256": "0510e2982b0246d5de93ab9905b52c227cba808fe4b890bd7ef0cc6b5d363779",
-   "audio_sha256": "1a38f3977e02369ae9ad300d49a2950bbf84550233544c6bed06061353727682",
-   "generation_id": "7fGBlsdeJ2snGQAUdFE2",
-   "flow_session_id": null,
+   "audio_sha256": "79ff0a5c738596dcf4c3f89a581acbfe67d799a439ce9247d12aef6e18ba6319",
+   "generation_id": "j61LfajjcEt9FKfXkksa",
+   "flow_session_id": "f8ymlJfnEeQYhBI2HCuu",
    "review_status": "listening_required"
   }
  },
@@ -7392,18 +7392,18 @@
  "nd_q4a": {
   "spk": "junho",
   "text": "10.12 담력 체험 — 3학년 이준호(부장) · 2학년 박세진 · 최유리 · 1학년 한동민. 장소: 지하 펌프실. 대상: 윤하늘 (기념 방송 진행자 — “긴장 풀어 주기”) 문 잠그는 사람: ___ (빈칸)",
-  "dur": 17.711,
+  "dur": 16.96,
   "baked": true,
   "eleven": "[regretful] 10.12 담력 체험 — 3학년 이준호(부장) · 2학년 박세진 · 최유리 · 1학년 한동민. 장소: 지하 펌프실. 대상: 윤하늘 (기념 방송 진행자 — “긴장 풀어 주기”) 문 잠그는 사람: ___ (빈칸)",
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
    "input_sha256": "81bd373073a3b0b9bdbcd1b9baa569425169fd7df7e145ff50524a6b5c4162a5",
-   "audio_sha256": "e36104f494c3b6c28a59deae97ba2c774745b3c6c396da62a5da311524723c7b",
-   "generation_id": "wDVbKE42mVICrYhcySDh",
-   "flow_session_id": null,
+   "audio_sha256": "d83126c2b9faf3dc6d34530897bb7a37f242c6015c0b207d3ce9a1afe3c43bd7",
+   "generation_id": "7tQgJPASeBCS9MA8GMZS",
+   "flow_session_id": "fNxghEIiS5D5IAjRRFi9",
    "review_status": "listening_required"
   }
  },
@@ -7644,18 +7644,18 @@
  "nd_n14": {
   "spk": "junho",
   "text": "10월 12일 담력 체험 계획. 참가 4명. 장소: 지하 펌프실. 문 잠그는 사람: ___ …아무도 그 다음 줄을 쓰지 않았다.",
-  "dur": 12.434,
+  "dur": 11.28,
   "baked": true,
   "eleven": "[regretful] 10월 12일 담력 체험 계획. 참가 4명. 장소: 지하 펌프실. 문 잠그는 사람: ___ …아무도 그 다음 줄을 쓰지 않았다.",
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
    "input_sha256": "310dc3f993577f1a3214478022105357f1130dd68891dc247f592e152afec4fa",
-   "audio_sha256": "e464e18da222df2a42bb3acdec93c0ee46177c7e5ec1ce0d6f90e9e463ead4b2",
-   "generation_id": "zh3CtlTeKcyHn2Ugj1MU",
-   "flow_session_id": "gAd3Wv1nRU2DOgwHgitY",
+   "audio_sha256": "e87e1d74093f6d650f2bd8c38b1e89c3d58f4de9caa0d27e17033f063f1df32a",
+   "generation_id": "MC26Fc6Zvf4w9GPvwMUq",
+   "flow_session_id": "T7Z9k3cnrOcoMmGBoMaY",
    "review_status": "listening_required"
   }
  },
@@ -7770,18 +7770,18 @@
  "ts_auditor": {
   "spk": "junho",
   "text": "리허설 끝나고 대강당 음향 조정실에서 장비를 정리하고 있었어. 열 시 반쯤 하늘이가 지하에 있는 걸 알고 경비실로 뛰어갔지. 박 아저씨가 무전으로 몇 번이나 보고했는데, 위에서 그냥 기다리라고만 했어. 정전이 나고 나서야 모두 조용해졌어. 나는 그 조용함을 아직도 못 잊어.",
-  "dur": 22.047,
+  "dur": 21.6,
   "baked": true,
   "eleven": "[regretful] [slowly] 리허설 끝나고 대강당 음향 조정실에서 장비를 정리하고 있었어. 열 시 반쯤 하늘이가 지하에 있는 걸 알고 경비실로 뛰어갔지. 박 아저씨가 무전으로 몇 번이나 보고했는데, 위에서 그냥 기다리라고만 했어. 정전이 나고 나서야 모두 조용해졌어. 나는 그 조용함을 아직도 못 잊어.",
   "generation": {
-   "voice_id": "Ir7oQcBXWiq4oFGROCfj",
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful] [slowly]",
    "input_sha256": "3ea40f25ccfdbf257459eb605360cfd435c48d9631b4a36820b2c7e3f0bdee57",
-   "audio_sha256": "db648ee4af276994306224f18d4eae5dacc7fc05b3e34c806fc2d15d313c9897",
-   "generation_id": "WjhZKzr8qeZ2TL9UALhu",
-   "flow_session_id": "UrHNnabSA6ayR4BZrhkm",
+   "audio_sha256": "8be990904183ae0268356911f9eafda084953e3045f0fd011148256b46e8ce9c",
+   "generation_id": "GfY5xjODT8zpNJPZ1DcT",
+   "flow_session_id": "86mIC9AFPbWsuGhHhixu",
    "review_status": "listening_required"
   }
  },

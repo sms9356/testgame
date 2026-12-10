@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import {
   STORE_COLLIDERS, STORE_ANCHORS, STORE_BOUNDS, STORE_ZONES, STORE_DIR, STORE_LAMPS, POOL_FENCE, ZONE_D, WEST_PARASOL, CANTEEN_COUNTER, CASSETTE_SPOTS, COUNTER_PRIO,
-  DOOR, doorLeafBoxes, doorClearance, parseNode, zoneVisible, LOD, flickVal, surfaceAt, installStoreRebuild,
+  DOOR, doorLeafBoxes, doorClearance, parseNode, zoneVisible, LOD, flickVal, surfaceAt, installStoreRebuild, BAKE_ZONES, LM_ZONES,
 } from '../storeRebuild.js';
 
 // 학우매점 리디자인 (목업 v2 → 게임): 충돌 · 기준점 · 문 여유폭 · 담장 · GLB 예산 · game.js 연결
@@ -86,20 +86,28 @@ test('LOD (E4): 실내 20m · 작은 소품 10m · 바깥 40m', () => {
   assert.ok(zoneVisible('yard', false, 30, 30) && !zoneVisible('yard', true, 30, 30));
 });
 
-test('GLB 5개: 노드 = <구역>[_d]__<묶음> · 이미지 없음 · 정점색 · 삼각형 합계 약 27k · 아틀라스 webp 2048/1024', async () => {
-  let tris = 0, nodes = 0; const groups = new Set();
+test('GLB 5개 + 소품: 노드 = <구역>[_d]__<묶음> · 정점색 · 베벨 뒤 삼각형 ≤ 3배 예산 · 굽기 둘째 UV · 아틀라스 · 굽기 텍스처', async () => {
+  let tris = 0, nodes = 0, uv1 = 0; const groups = new Set();
   for (const z of STORE_ZONES) {
     const b = await readFile(new URL('../' + STORE_DIR + 'store_' + z + '.glb', import.meta.url)); assert.equal(b.toString('ascii', 0, 4), 'glTF');
     const n = b.readUInt32LE(12), j = JSON.parse(b.toString('utf8', 20, 20 + n));
     assert.ok(!j.images && !j.textures, z + ': 이미지는 게임 쪽');
     for (const d of j.nodes) { const p = parseNode(d.name); assert.ok(p && p.zone === z, d.name); groups.add(p.group); nodes++;
       for (const pr of j.meshes[d.mesh].primitives) { assert.ok('COLOR_0' in pr.attributes && 'TEXCOORD_0' in pr.attributes, d.name); tris += j.accessors[pr.indices].count / 3;
+        if (!p.detail && !p.group.startsWith('glow')) { assert.ok('TEXCOORD_1' in pr.attributes, d.name + ': 굽기용 둘째 UV'); uv1++; }
         assert.ok(j.materials[pr.material].name === 'g_' + p.group, d.name); } }
   }
-  assert.ok(tris > 20000 && tris < 29000, 'tris ' + tris);
-  assert.ok(nodes <= 60, 'nodes ' + nodes);
+  assert.ok(tris > 50000 && tris < 82000, 'tris ' + tris);   // v1 27k → 베벨 · 가중 법선 (예산 2~3배)
+  assert.ok(nodes <= 60 && uv1 > 30, 'nodes ' + nodes + ' uv1 ' + uv1);
   assert.ok(['trans', 'glowS', 'glowN'].every(g => groups.has(g)), '투명 · 가산 묶음');
-  for (const k of ['labels', 'print']) for (const s of [2048, 1024]) { const st = await stat(new URL(`../${STORE_DIR}${k}_${s}.webp`, import.meta.url)); assert.ok(st.size > 10_000 && st.size < 600_000, k + s); }
+  const pb = await readFile(new URL('../' + STORE_DIR + 'store_props.glb', import.meta.url)), pj = JSON.parse(pb.toString('utf8', 20, 20 + pb.readUInt32LE(12)));
+  assert.ok(pj.nodes.every(d => /^(yard|back)__ph_/.test(d.name)) && pj.images.length >= 6, 'Poly Haven 소품 (CC0) · 텍스처 포함');
+  const sz = async f => (await stat(new URL(`../${STORE_DIR}${f}`, import.meta.url))).size;
+  for (const k of ['labels', 'print']) for (const s of [2048, 1024]) { const n = await sz(`${k}_${s}.webp`); assert.ok(n > 10_000 && n < 600_000, k + s); }
+  assert.ok(await sz('labels_4096.webp') < 1_200_000, '라벨 4096');
+  for (const z of BAKE_ZONES) assert.ok(await sz(`bake_${z}_ao.webp`) > 5_000, 'AO ' + z);
+  for (const z of LM_ZONES) assert.ok(await sz(`bake_${z}_lm.webp`) > 5_000, '조명맵 ' + z);
+  for (const f of ['grime_map.webp', 'labels_n.webp', 'bake_scale.json']) assert.ok(await sz(f) > 10, f);
 });
 
 test('설치 (DOM 없이): 충돌 · 계산대 조사 지점 (prio) · 조명 풀 후보 · tick', () => {
@@ -114,4 +122,16 @@ test('설치 (DOM 없이): 충돌 · 계산대 조사 지점 (prio) · 조명 �
   assert.ok(world.campusDesign.lights.every(l => l.off));
   const S2 = installStoreRebuild({ O, F0: { col: [] }, world: { props: [], campusDesign: { lights: [] } }, igpu: () => true });
   S2.tick(.1, { x: 63.5, z: 23, floor: 0 }); assert.ok(S2.lamps.every(l => l.off), 'iGPU: 발광 재질만');
+});
+
+test('매점 문구 텍스처: 2008 연표 (사건 밤 10/12(일) 개교기념 · 10.14~ 임시 휴업) · store_text.json 만 고치면 다시 굽는다', async () => {
+  const cfg = JSON.parse(await rd('tools/store/store_text.json')), gen = await rd('tools/store/mk_store_tex.py'), K = cfg.calendar, N = cfg.notice;
+  assert.equal(K.year, 2008); assert.equal(K.month, 10); assert.equal(K.crossed_through, 13); assert.equal(K.circle_day, 12); assert.equal(K.circle_label, '개교기념일');
+  assert.ok(K.notes.some(n => n.day === 14 && n.label === '임시휴업'));
+  assert.equal(`${N.date_line} ${N.head1} — ${N.head2} ${N.body1}`, '10/12(일) 개교기념 행사 — 야간 연장 영업! (밤 11시까지)');
+  assert.equal(cfg.notice2.head, '임시 휴업 안내 (10.14~)');
+  assert.deepEqual(cfg.ledger_last.row.slice(0, 3), ['10/12', '3-2 윤하늘', '바나나우유 1']); assert.equal(cfg.ledger_last.note, "밤 9:40 '내일 갚을게요'");
+  const yy = String(9 * 11 - 1), old = ['1' + '9' + yy, String.fromCharCode(39) + yy, '1' + '0년 전'];   // 옛 연표 흔적 (이 파일에도 글자 그대로 두지 않는다)
+  for (const t of [gen, JSON.stringify(cfg), src]) for (const o of old) assert.ok(!t.includes(o), '옛 연표: ' + o);
+  assert.match(gen, /CFG\['calendar'\]/); assert.match(gen, /CFG\['notice'\]/); assert.match(gen, /CFG\['ledger_last'\]/);
 });

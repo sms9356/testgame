@@ -9253,7 +9253,7 @@ function megaNotify(m) { const t = String(m).split('\n'); say(t[0].replace(/^\S+
       }
 
       // ③ 학우매점 (리디자인 · 목업 v2 → 구역 5개 GLB): 예전 껍데기 · 가구 · 소품 · 파라솔을 모두 storeRebuild.js 가 대신한다 (충돌 · 조사 지점 · 조명 풀 후보 · 전원 포함)
-      try { STORE = installStoreRebuild({ O, F0, world, igpu: () => IGPU, elec: () => ELEC, blackout: () => blackout > 0, dark: () => DAY.k < .45, noFlicker: () => !!(SET.flashReduce || SET.noFlicker) }); window.__store = STORE; } catch (e) { console.warn('[store rebuild]', e); }
+      try { STORE = installStoreRebuild({ O, F0, world, engine: () => ENGINE, igpu: () => IGPU, elec: () => ELEC, blackout: () => blackout > 0, dark: () => DAY.k < .45, noFlicker: () => !!(SET.flashReduce || SET.noFlicker) }); window.__store = STORE; } catch (e) { console.warn('[store rebuild]', e); }
       // ④ 북동쪽 공터: 「해교 야외 원형 음악당(Amphitheater) & 야외 공연 무대」 (x: 30.6 ~ 39.4, z: -52.5 ~ -40.5 — 북부 메인 보행로 z=-35.2~-32.4 북쪽에 배치하여 도로·별관 침범 0건!)
       {
         // 야외음악당 리모델링 (참고 평면도 · 7.60 × 7.00m · 철골 + 방수 아치 지붕 · 높이 약 4.0m): 북측 목재 데크 무대 (약 6.0 × 3.0m · 걸어 오를 수 있는 높이) · 무대 뒷벽 · 아치형 캐노피 + 기둥 4 · 조명 트러스 (PAR 조명) · 메인 스피커 2 · 드럼 · 마이크 스탠드 · 장비 보관함 · 전기 분전함 / 남측 계단식 관람석 3열 (목재 벤치 · 중앙 통로) · 화단

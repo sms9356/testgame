@@ -88,6 +88,16 @@ export const STORE_LOADS = [['fridge', 'lamp'], ['tube', 'lamp'], ['steamer', 'l
 const EMIS_LOAD = { emisF: 'fridge', emisT: 'tube', emisS: 'steamer', glowS: 'steamer', emisP: 'pos', emisN: 'sodium', glowN: 'sodium' };
 const EMIS_GAIN = { emisF: 1.1, emisT: 1.3, emisS: 1.4, emisP: 1.1, emisN: 2.4, glowS: 1.4, glowN: 4.5 };
 const TX_ROUGH = { brick_map: .9, extconc_map: .92, tfloor_map: .5, ceil_map: .9, plaster_map: .85, shutter_map: .55, greymetal_map: .5, varnish_map: .55, timber_map: .85, d2_tex_paint_map: .7, rust_map: .8, paintmetal_map: .6, d2_th102_wood_edge_BaseColor: .75 };
+// PBR (품질 기준: 모든 면에 albedo · normal · roughness · AO): 타일 텍스처의 짝 (assets/tex) · 정점색 소품의 디테일
+const TX_PBR = { brick_map: ['brick_normal', 'brick_rough'], extconc_map: ['extconc_normal', 'extconc_rough'], tfloor_map: ['tfloor_normal', 'tfloor_rough'], ceil_map: ['ceil_normal', 'ceil_rough'],
+  plaster_map: ['plaster_normal', 'plaster_rough'], shutter_map: ['shutter_normal', 'bc_metal_rough'], greymetal_map: ['bc_metal_normal', 'bc_metal_rough'], varnish_map: ['varnish_normal', 'varnish_rough'],
+  timber_map: ['timber_normal', 'paint_rough'], d2_tex_paint_map: ['d2_tex_paint_normal', 'd2_tex_paint_rough'], rust_map: ['rust_normal', 'rust_rough'], paintmetal_map: ['paintmetal_normal', 'bc_metal_rough'],
+  d2_th102_wood_edge_BaseColor: ['d2_th102_wood_edge_Normal', 'd2_th102_wood_edge_Roughness'] };
+const DETAIL = { plain: ['paint_normal', 'paint_rough', .45], plainM: ['bc_metal_normal', 'bc_metal_rough', .35] };   // 상자 투영 UV (1m) · 무채색 때 grime_map
+// 굽기 (Blender Cycles · 둘째 UV): AO + 모서리 마모 + 먼지 (모든 구역) · 형광등 조명맵 (실내)
+export const BAKE_ZONES = ['sales', 'counter', 'back', 'facade', 'yard'];
+export const LM_ZONES = ['sales', 'counter', 'back'];
+export const LM_GAIN = 1.1;
 const TX_METAL = { greymetal_map: .35, shutter_map: .3, paintmetal_map: .3, rust_map: .4 };
 
 // 노드 이름 → { zone, detail, group }
@@ -109,7 +119,7 @@ export function flickVal(t) {
 }
 
 export function installStoreRebuild(ctx) {
-  const { O, F0, world } = ctx;
+  const { O, F0, world } = ctx; const eng = ctx.engine ? ctx.engine() : null;
   const igpu = ctx.igpu || (() => false), elec = ctx.elec || (() => null);
   // 1) 충돌 · 조사 지점 · 조명 풀 후보 (동기)
   F0.col.push(...STORE_COLLIDERS.map(c => ({ ...c, store: true })));
@@ -135,27 +145,58 @@ export function installStoreRebuild(ctx) {
     const t = new THREE.Texture(cv || undefined); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; if (cv) t.needsUpdate = true; return t; };
   const ATLAS = { labels: placeholder('#9a9488'), print: placeholder('#8c8a82') }; let atlasState = 'none';
   const txCache = new Map();
-  const tileTex = name => { if (txCache.has(name)) return txCache.get(name); const t = new THREE.TextureLoader().load('assets/tex/' + name + '.webp'); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; txCache.set(name, t); return t; };
+  const tileTex = (name, data = false, dir = 'assets/tex/') => { const key = dir + name; if (txCache.has(key)) return txCache.get(key); const t = typeof document === 'undefined' ? new THREE.Texture() : new THREE.TextureLoader().load(dir + name + '.webp'); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8; txCache.set(key, t); return t; };
+  const pbr = (m, nrm, rgh, ns) => { if (nrm) { m.normalMap = tileTex(nrm, true); m.normalScale.set(ns, ns); } if (rgh) { m.roughnessMap = tileTex(rgh, true); m.roughness = Math.min(1, m.roughness / .6); } return m; };
   const MATS = new Map();
   function groupMat(g) {
     if (MATS.has(g)) return MATS.get(g);
     let m;
-    if (g === 'labels' || g === 'print') m = new THREE.MeshStandardMaterial({ map: ATLAS[g], vertexColors: true, roughness: g === 'labels' ? .5 : .7 });
-    else if (g.startsWith('tx_')) { const n = g.slice(3); m = new THREE.MeshStandardMaterial({ map: tileTex(n), vertexColors: true, roughness: TX_ROUGH[n] ?? .7, metalness: TX_METAL[n] ?? 0 }); }
-    else if (g === 'plainM') m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .35, metalness: .65 });
+    if (g === 'labels' || g === 'print') { m = new THREE.MeshStandardMaterial({ map: ATLAS[g], vertexColors: true, roughness: g === 'labels' ? .5 : .7 }); if (g === 'labels') { m.normalMap = tileTex('labels_n', true, STORE_DIR); m.normalMap.wrapS = m.normalMap.wrapT = THREE.ClampToEdgeWrapping; m.normalScale.set(.8, .8); } }   // 과자 봉지 구김
+    else if (g.startsWith('tx_')) { const n = g.slice(3), pp = TX_PBR[n] || []; m = pbr(new THREE.MeshStandardMaterial({ map: tileTex(n), vertexColors: true, roughness: TX_ROUGH[n] ?? .7, metalness: TX_METAL[n] ?? 0 }), pp[0], pp[1], .8); }
+    else if (g === 'plainM') m = pbr(new THREE.MeshStandardMaterial({ map: tileTex('grime_map', false, STORE_DIR), vertexColors: true, roughness: .35, metalness: .65 }), ...DETAIL.plainM);
     else if (g === 'trans') m = new THREE.MeshStandardMaterial({ map: ATLAS.print, vertexColors: true, transparent: true, depthWrite: false, roughness: .12, metalness: .1, side: THREE.DoubleSide });   // E6: 유리 · 김 서린 유리 · 과자 데칼 · 얼룩 = 재질 하나
     else if (g.startsWith('glow')) m = new THREE.MeshBasicMaterial({ map: ATLAS.print, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, side: THREE.DoubleSide });
     else if (g.startsWith('emis')) m = new THREE.MeshBasicMaterial({ map: g === 'emisP' ? ATLAS.print : null, vertexColors: true });
-    else m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .62 });
+    else m = pbr(new THREE.MeshStandardMaterial({ map: tileTex('grime_map', false, STORE_DIR), vertexColors: true, roughness: .62 }), ...DETAIL.plain);
     m.name = 'store-' + g; if (EMIS_GAIN[g]) { m.userData.gain = EMIS_GAIN[g]; m.color.setScalar(EMIS_GAIN[g]); }
     MATS.set(g, m); return m;
+  }
+  // 구역 굽기 재질: 묶음 재질을 구역마다 복제해 aoMap(+lightMap) 을 둘째 UV 로 · AO 를 직접광에도 일부 · 모서리 마모 · 먼지
+  const bakeTex = (z, k) => { const t = tileTex('bake_' + z + '_' + k, k === 'ao', STORE_DIR); t.channel = 1; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; return t; };
+  let lmScale = {}; const ZMATS = [];
+  if (typeof fetch !== 'undefined' && typeof document !== 'undefined') fetch(STORE_DIR + 'bake_scale.json').then(r => r.json()).then(j => { lmScale = j; }).catch(() => {});
+  function wear(m, ao) {
+    if (eng && eng.webgpu && eng.W && eng.TSL) {   // WebGPU: 노드 재질 (onBeforeCompile 없음)
+      const T = eng.TSL, n = new eng.W.MeshStandardNodeMaterial();
+      for (const k of ['map', 'vertexColors', 'roughness', 'metalness', 'normalMap', 'roughnessMap', 'aoMap', 'lightMap', 'lightMapIntensity', 'transparent', 'depthWrite', 'side', 'opacity', 'name']) n[k] = m[k];
+      n.color.copy(m.color); n.normalScale.copy(m.normalScale);
+      const A = T.texture(ao, T.uv(1)); let c = T.materialColor.rgb.mul(T.mix(T.float(1), A.r, .45)); c = T.mix(c, c.mul(1.45).add(.05), A.g.mul(.5)); c = T.mix(c, T.vec3(.4, .38, .34), A.b.mul(.3));
+      n.colorNode = T.vec4(c, T.materialColor.a); n.userData = m.userData; return n;
+    }
+    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_AOMAP\n{ vec3 wz = texture2D( aoMap, vAoMapUv ).rgb; diffuseColor.rgb *= mix( 1.0, wz.r, 0.45 ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.45 + 0.05, wz.g * 0.5 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.38, 0.34 ), wz.b * 0.3 ); }\n#endif'); };
+    m.customProgramCacheKey = () => 'storeWear'; return m;
+  }
+  function zoneMat(g, z) {
+    const key = g + '@' + z; if (MATS.has(key)) return MATS.get(key);
+    const base = groupMat(g); if (!base.isMeshStandardMaterial || !BAKE_ZONES.includes(z)) return base;
+    let m = base.clone(); const ao = bakeTex(z, 'ao'); m.aoMap = ao; m.aoMapIntensity = 1;
+    if (LM_ZONES.includes(z)) { m.lightMap = bakeTex(z, 'lm'); m.lightMapIntensity = 0; }
+    m.name = 'store-' + key; m = wear(m, ao); m.userData = { zone: z, lm: LM_ZONES.includes(z) }; MATS.set(key, m); if (m.userData.lm) ZMATS.push(m); return m;
+  }
+  const PHM = new Map();
+  function phMat(m, g) {   // 병 상자는 노랑으로 (원본 회색 × 색) · 텍스처 이방성
+    const key = g + ':' + m.uuid; if (PHM.has(key)) return PHM.get(key);
+    const n = /crate/.test(g) ? m.clone() : m; if (n !== m) n.color.setHex(0xf0c040);
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (n[k]) n[k].anisotropy = 8;
+    PHM.set(key, n); return n;
   }
   const meshes = [];   // { mesh, zone, detail, group }
   function adopt(gltf) {
     const list = []; gltf.scene.traverse(o => { if (o.isMesh) list.push(o); });
     for (const o of list) {
       const info = parseNode(o.name) || parseNode(o.parent && o.parent.name); if (!info) continue;
-      o.material = groupMat(info.group); o.castShadow = false; o.receiveShadow = !info.group.startsWith('glow') && !info.group.startsWith('emis'); o.userData.dynamic = true;
+      if (info.group.startsWith('ph_')) o.material = phMat(o.material, info.group);   // Poly Haven CC0 소품: GLB 의 PBR 재질 (albedo · normal · ARM) 그대로
+      else o.material = o.geometry && o.geometry.attributes.uv1 ? zoneMat(info.group, info.zone) : groupMat(info.group); o.castShadow = false; o.receiveShadow = !info.group.startsWith('glow') && !info.group.startsWith('emis'); o.userData.dynamic = true;
       if (info.group === 'trans') o.renderOrder = 2; else if (info.group.startsWith('glow')) o.renderOrder = 3;
       o.updateMatrixWorld(true); const m = o; m.removeFromParent(); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
       if (o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
@@ -169,10 +210,10 @@ export function installStoreRebuild(ctx) {
   }
   function loadAtlases(small) {
     if (typeof document === 'undefined') return; atlasState = small ? 'small' : 'big'; const sz = small ? 1024 : 2048;
-    for (const k of ['labels', 'print']) new THREE.ImageLoader().load(`${STORE_DIR}${k}_${sz}.webp`, img => { const t = ATLAS[k]; t.dispose(); t.image = img; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; });   // dispose: 자리 표시 4px 로 이미 올라간 GPU 텍스처는 크기를 못 바꾼다 (texStorage) → 지우고 새로 올림
+    for (const k of ['labels', 'print']) new THREE.ImageLoader().load(`${STORE_DIR}${k}_${k === 'labels' && !small ? 4096 : sz}.webp`, img => { const t = ATLAS[k]; t.dispose(); t.image = img; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; });   // dispose: 자리 표시 4px 로 이미 올라간 GPU 텍스처는 크기를 못 바꾼다 (texStorage) → 지우고 새로 올림
   }
   // 바깥(간판 · 차양 · 마당)은 바로, 실내 구역은 가까워지면 불러온다
-  loadZone('facade'); loadZone('yard');
+  loadZone('facade'); loadZone('yard'); loadZone('props');
 
   // 4) 전원 (E7): 분전반 모델에 매점 분전반 · 회로 · 부하
   let gridDone = false;
@@ -214,6 +255,8 @@ export function installStoreRebuild(ctx) {
     // 깜빡이는 관 (발광 + 조명 풀 세기)
     const v = power.tube ? (ctx.noFlicker && ctx.noFlicker() ? 1 : flickVal(t)) : 0; tubeLoad.userData.v = v;
     const tm = MATS.get('emisT'); if (tm) tm.color.setScalar(power.tube ? tm.userData.gain * Math.max(.08, v) : .05);
+    const lmMax = Math.max(1e-6, ...Object.values(lmScale), 0);   // 형광등 조명맵: 전원 · 깜빡임을 따라 (구역 사이 밝기 비율은 굽기 배율)
+    for (const m of ZMATS) m.lightMapIntensity = power.tube && lmMax > 1e-5 ? LM_GAIN * (lmScale[m.userData.zone] || 0) / lmMax * Math.max(.05, v) : 0;
     // 조명 풀 슬롯: 15m 안 · 전원 · iGPU 아님 (E1)
     const ig = igpu();
     for (const l of lamps) { const on = power[l.store] && !ig && P.floor === 0 && Math.hypot(l.x - P.x, l.z - P.z) < LOD.lightSlot; l.off = !on; }

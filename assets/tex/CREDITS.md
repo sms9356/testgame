@@ -32,3 +32,6 @@
 
 - terrazzo_*, plaster_*: Poly Haven terrazzo_tiles / plastered_wall_02 (CC0). 상세: docs/TEXTURE_SOURCES.md
 - wainpc_* / extconc_* / rust_* / asphalt_* (Poly Haven painted_concrete, painted_concrete_02, rusty_metal_02, asphalt_02) — 모두 CC0
+
+## 학우매점 소품 (assets/models/store/store_props.glb)
+- Poly Haven (CC0): plastic_monobloc_chair_01, painted_wooden_bench, plastic_crate_02 — https://polyhaven.com (1k 텍스처, webp 로 변환 · 감량)

@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=505';
-import * as PT from './rebuild/periodTex.js?v=505';
-import { rnd, rr, pick } from './tex.js?v=505';
-import { bakeStatic } from './bake.js?v=505';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=505';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=505';
-import { NOTES } from './story.js?v=505';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=505';
-import { elevatorBay } from './elevatorLayout.js?v=505';
-import { removeDuplicateModels } from './placement.js?v=505';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=505';
-import { buildSafe } from './safeModel.js?v=505';
-import { loadSurfaceTexture } from './materialTextures.js?v=505'; import { buildWindowFakes } from './windowInteriors.js?v=505';
+import * as T from './tex.js?v=506';
+import * as PT from './rebuild/periodTex.js?v=506';
+import { rnd, rr, pick } from './tex.js?v=506';
+import { bakeStatic } from './bake.js?v=506';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=506';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=506';
+import { NOTES } from './story.js?v=506';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=506';
+import { elevatorBay } from './elevatorLayout.js?v=506';
+import { removeDuplicateModels } from './placement.js?v=506';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=506';
+import { buildSafe } from './safeModel.js?v=506';
+import { loadSurfaceTexture } from './materialTextures.js?v=506'; import { buildWindowFakes } from './windowInteriors.js?v=506';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -296,6 +296,9 @@ export function buildWorld(scene) {
   const matLampDead = new THREE.MeshBasicMaterial({ color: 0x2b2b28 });
   for (let i = 0; i < 4; i++) flickerMats.push(new THREE.MeshBasicMaterial({ color: 0xdfeaff }));
   const lampHousing = S(null, { color: 0x555550, roughness: .7 });
+  const lampHousingDS = S(null, { color: 0x6a6e66, roughness: .45, metalness: .5, side: THREE.DoubleSide });   // 수은등 법랑 갓 (안쪽도 보인다)
+  const HB_DISC = new THREE.CylinderGeometry(.19, .19, .02, 18), HB_HOOD = new THREE.CylinderGeometry(.13, .44, .34, 18, 1, true);
+  const gymTex = (f, rep) => { const tx = new THREE.TextureLoader().load(new URL('./assets/tex/' + f, import.meta.url).href); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; if (rep) { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(rep[0], rep[1]); } return tx; };
   const mSwitchPlate = S(null, { color: 0xd8d4c8, roughness: .5 }), mSwitchKey = S(null, { color: 0xeeeae0, roughness: .4 });
 
   // h: 윗면 높이 (점프로 올라설 수 있는 가구). 없으면 벽처럼 막힌다
@@ -4269,9 +4272,14 @@ export function buildWorld(scene) {
     plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('🚻 ' + label, '#1f3f6f', '#ffffff', 26) }), .9, .24, xa - sx * .08, 2.3, (d1 + d2) / 2, sx > 0 ? -Math.PI / 2 : Math.PI / 2);
     props.push({ kind: 'robj', k: 'campus_wc', floor: cur.f, x: tx + sx * .6, z: tz - sz * .4, y: .6, r: 1.3, label: label + ' 세면대 · 변기 살펴보기' });
   };
-  function areaLamp(x, z, y, room = null) {
+  function areaLamp(x, z, y, room = null, style = null) {
     const r = rnd(); const kind = room ? (r < .62 ? 'on' : r < .85 ? 'flick' : 'dead') : (r < .45 ? 'on' : r < .75 ? 'flick' : 'dead');
     const m = kind === 'on' ? matLampOn : kind === 'dead' ? matLampDead : flickerMats[(rnd() * 4) | 0];
+    if (style === 'highbay') {   // 고천장 수은등: 발광 원판 + 법랑 반사갓(열린 원뿔) — 철망 가드는 facilityDetail2 가 한 메시로
+      const t = dyn(new THREE.Mesh(HB_DISC, m)); t.position.set(x, y, z); cur.interior.add(t);
+      const hs = new THREE.Mesh(HB_HOOD, lampHousingDS); hs.position.set(x, y + .17, z); cur.interior.add(hs);
+      cur.lamps.push({ x, y: cur.y0 + y - .3, z, kind, mat: m, mesh: t, room, highbay: true }); return;
+    }
     const t = dyn(new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .12), m)); t.position.set(x, y, z); cur.interior.add(t);
     const hs = new THREE.Mesh(new THREE.BoxGeometry(1.4, .075, .22), lampHousing); hs.position.set(x, y + .0625, z); cur.interior.add(hs);   // 관과 반자 사이를 메운다 (예전엔 관 · 등기구 · 천장 사이가 1.5cm씩 떠 있었다)
     cur.lamps.push({ x, y: cur.y0 + y - .4, z, kind, mat: m, mesh: t, room });
@@ -4320,10 +4328,9 @@ export function buildWorld(scene) {
 
   function buildGym() {
     const F = areaFloor(5, 60), x0 = 28, x1 = 48, z0 = 8, z1 = 30, H = 8, t = .3;
-    const mCourt = new THREE.MeshStandardMaterial({ map: T.makeCourt(), roughness: .42, metalness: .06, userData: { surface: 'sportwood' } });
+    const mCourt = new THREE.MeshStandardMaterial({ map: gymTex('gym_floor_map.webp'), roughness: .36, metalness: .04, userData: { surface: 'sportwood' } });   // 낡은 바니시 마루 + 코트선 (Blender 굽기, 예전 캔버스의 검은 얼룩 제거)
     const mBall = S(null, { color: 0xb04a20 }), mGreen = S(null, { color: 0x244838 }), mScore = new THREE.MeshBasicMaterial({ map: T.makeScore() });
     const mBanner = new THREE.MeshStandardMaterial({ map: T.makeBanner(), roughness: .85 });
-    const mCurt = S(T.makeCurtain(), { side: THREE.DoubleSide });
     const mPadBlue = S(null, { color: 0x1e3f66, roughness: .75 }), mPadGold = S(null, { color: 0xc89a28, roughness: .6 });
     plane(F.interior, mCourt, x1 - x0 - 2 * t, z1 - z0 - 2 * t, 38, .01, 19, 0, -Math.PI / 2);
     flat(F.interior, mCeil, x0, x1, z0, z1, H - .1, 4, false);
@@ -4340,9 +4347,9 @@ export function buildWorld(scene) {
     plane(F.interior, mClockM, .9, .9, 43, 5.4, z1 - t - .02, Math.PI);
     plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('제 32회 서린 체육대회 · 학예제', '#1b2c46', '#f0e4b8', 22), roughness: .85 }), 3.8, .85, 33, 3.6, z1 - t - .03, Math.PI);
     // 벽면 충격방지 안전 쿠션 매트 (코트 남벽·서벽 하단)
-    for (let x = 29.2; x <= 35.4; x += 1.55) add(mPadBlue, 1.42, 1.65, .08, x, .15, z1 - t - .05);
-    for (let x = 40.6; x <= 42.4; x += 1.55) add(mPadBlue, 1.42, 1.65, .08, x, .15, z1 - t - .05);
-    for (let z = 12.8; z <= 16.0; z += 1.55) add(mPadBlue, .08, 1.65, 1.42, x0 + t + .05, .15, z);
+    for (let x = 29.2; x <= 35.4; x += 1.55) add(mPadBlue, 1.42, 1.85, .08, x, .15, z1 - t - .05);
+    for (let x = 40.6; x <= 42.4; x += 1.55) add(mPadBlue, 1.42, 1.85, .08, x, .15, z1 - t - .05);
+    for (let z = 12.8; z <= 16.0; z += 1.55) add(mPadBlue, .08, 1.85, 1.42, x0 + t + .05, .15, z);
     [11, 15, 19, 23, 27].forEach(z => win3D(F.interior, 2.4, 1.8, x0 + t + .02, 5.2, z, Math.PI / 2));
     [11, 15, 19, 23].forEach(z => win3D(F.interior, 2.4, 1.8, x1 - t - .02, 5.2, z, -Math.PI / 2));
     // 천장 입체 철골 트러스 & 음향 어레이 스피커
@@ -4359,7 +4366,7 @@ export function buildWorld(scene) {
     }
     // 무대 위 강연대(훈화 단상) & 스포트라이트 빔
     add(mWoodDark, .85, 1.15, .55, 38, 1.1, z0 + t + 3.2); add(mPadGold, .75, .22, .04, 38, 1.95, z0 + t + 3.49);
-    plane(F.interior, mCurt, 6.5, 5.2, 32.5, 3.7, z0 + t + .12); plane(F.interior, mCurt, 6.5, 5.2, 43.5, 3.7, z0 + t + .12); plane(F.interior, mCurt, 19.4, .9, 38, 6.45, z0 + t + .14);
+    // 무대 막: 평면 3장 대신 facilityDetail2 gym() 의 주름 커튼 메시 (GYM 개선 7)
     plane(F.interior, mBanner, 7.6, 1.8, 38, 7.0, z0 + t + .05);
     // 농구 골대 2기
     // 백보드 앞면 (11차): 예전엔 무늬 없는 흰 판 + 붉은 상자. 캔버스 한 장 — 흰 판 · 검정 테두리 · 슈터 사각형(붉은 선) · 아래 패드 · 손때
@@ -4375,9 +4382,7 @@ export function buildWorld(scene) {
     });
     // 배구 지주 2개 + 그물 (GYM-007) · 쌓인 체육 매트 (GYM-008)
     model('h133/GYM-007', 31.4, 0, 20, 0, { col: [.26, .26] }); model('h133/GYM-007', 41.6, 0, 20, 0, { col: [.26, .26] });
-    { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.strokeStyle = '#d8d8d0'; g.lineWidth = 3; for (let i = 0; i <= 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); }
-      const t2 = new THREE.CanvasTexture(c); t2.wrapS = t2.wrapT = THREE.RepeatWrapping; t2.repeat.set(70, 6); const net = plane(F.interior, new THREE.MeshStandardMaterial({ map: t2, alphaTest: .45, side: THREE.DoubleSide, roughness: .9 }), 10.0, .95, 36.5, 1.95, 20);
-      add(S(null, { color: 0xe8e4d8, roughness: .8 }), 10.0, .06, .02, 36.5, 2.4, 20); net.material.map.colorSpace = THREE.SRGBColorSpace; }
+    // 배구 그물: 캔버스 판 대신 facilityDetail2 gym() 의 그물 메시 (GYM 개선 4)
     [0, 1, 2].forEach(k => model('h133/GYM-008', 30.2 + k * .04, k * .085, 28.4, Math.PI / 2 + k * .05)); col(29.8, 30.6, 27.6, 29.2, false, .26);
 
     /* ── 동쪽 관람석 (z: 14.4 ~ 25.2 — 북쪽 무대 z 8.3~12.3 과 완전히 분리!) & 남동쪽 상단 「방송 · 조명 제어실」 (z: 25.2 ~ 29.6) ── */
@@ -4455,8 +4460,7 @@ export function buildWorld(scene) {
     add(mWood, .4, .45, 2.2, 33.5, 0, 28.3, { col: true });
     add(mBlack, .5, .8, .4, x0 + t + .3, 4.8, 12); add(mBlack, .5, .8, .4, x1 - t - .3, 4.8, 12);
     for (let k = 0; k < 3; k++) { const c = new THREE.Mesh(new THREE.ConeGeometry(.15, .45, 8), S(null, { color: 0xc05a20 })); c.position.set(rr(32, 42), .22, rr(15, 26)); cur.interior.add(c); }
-    const pud = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false });
-    [[35, 18], [41, 23], [37, 15]].forEach(([x, z]) => { const p = new THREE.Mesh(new THREE.CircleGeometry(rr(.8, 1.6), 18), pud); p.rotation.x = -Math.PI / 2; p.position.set(x, .03, z); cur.interior.add(p); });
+    // 바닥 검은 웅덩이 판 제거 (GYM 개선 5)
     papers(38, 12, 28, 18, 8);
     // 기구함 사물함 (파밍용)
     for (let k = 0; k < 3; k++) add(mLockerT, .55, 1.85, .62, x0 + t + .28, 0, 24.2 + k * .66, { col: true });
@@ -4490,7 +4494,7 @@ export function buildWorld(scene) {
       // 전광판 틀 (서벽 · 점수판 둘레): 검은 하우징 테두리 + 아래 HOME · GUEST 구분 띠
       { const sx = 28.36, sy = 3.2, sz = 21.4; K.box(.07, .1, 3.2, 0x1a1c1e, sx, sy + .55, sz); K.box(.07, .1, 3.2, 0x1a1c1e, sx, sy - .65, sz); K.box(.07, 1.3, .1, 0x1a1c1e, sx, sy - .65, sz - 1.55); K.box(.07, 1.3, .1, 0x1a1c1e, sx, sy - .65, sz + 1.55); K.box(.05, .5, .05, 0x3a3c3e, sx - .01, sy + .65, sz - 1.0); K.box(.05, .5, .05, 0x3a3c3e, sx - .01, sy + .65, sz + 1.0); }
       // 관람석 단 위: 생수병 · 수건 · 가방 (몇 자리만)
-      for (let k = 0; k < 5; k++) { const sx0 = 43.2 + k * .65, sy = (k + 1) * .32; for (let q = 0; q < 6; q++) { const z = 15.2 + q * 1.7 + hsh(k, q, 1) * .8, g = hsh(k, q, 2); if (g < .18) K.cyl(.032, .034, .2, 0x9ec8d8, sx0 + .32, sy + .06, z, 8); else if (g < .3) K.box(.4, .025, .25, [0xe8e4d8, 0x3a6ab0, 0xc84848][q % 3], sx0 + .3, sy + .06, z, g * 4); else if (g < .36) K.box(.34, .22, .16, [0x1c1e24, 0x24304a][q % 2], sx0 + .32, sy + .06, z, g * 3); } }
+      for (let k = 0; k < 5; k++) { const sx0 = 43.2 + k * .65, sy = (k + 1) * .32; for (let q = 0; q < 6; q++) { const z = 15.2 + q * 1.7 + hsh(k, q, 1) * .8, g = hsh(k, q, 2); if (g < .18) K.cyl(.032, .034, .2, 0x9ec8d8, sx0 + .32, sy + .095, z, 8); else if (g < .3) K.box(.4, .025, .25, [0xe8e4d8, 0x3a6ab0, 0xc84848][q % 3], sx0 + .3, sy + .095, z, g * 4); else if (g < .36) K.box(.34, .22, .16, [0x1c1e24, 0x24304a][q % 2], sx0 + .32, sy + .095, z, g * 3); } }
       K.finish(F.interior); col(41.1, 42.1, 28.5, 29.2, false, .86); col(31.1, 32.1, 14.25, 14.95, false, .86);
       // 세로 현수막 3 (남벽 높은 곳, 창 · 비상구 · 시계를 피해) — 텍스처 한 장 · 메시 하나
       { const A = bannerAtlas([['페어플레이 정정당당', '#1e3a6a', '#f4ecd0'], ['서린고 화이팅', '#8a1e22', '#f8e8c8'], ['건강한 몸 바른 마음', '#24503a', '#eef2e0']]), gs = [];
@@ -4500,8 +4504,8 @@ export function buildWorld(scene) {
       for (const z of [28.7, 29.15]) GS.push({ x: 33.5, y: .45, z, wy: F.y0 + .45, floor: 5, yaw: -Math.PI / 2, kind: 'bench', building: '체육관' });   // 긴 나무 벤치 (북쪽 끝 구급상자 자리는 뺀다)
       GS.push({ x: 22.2, y: .48, z: 13.3, wy: F.y0 + .48, floor: 5, yaw: Math.PI, kind: 'officeChair', building: '체육관' }, { x: 25.4, y: .48, z: 13.3, wy: F.y0 + .48, floor: 5, yaw: Math.PI, kind: 'officeChair', building: '체육관' });
       setSeats('world:gym', GS); }
-    [33, 38, 43].forEach(x => [12, 17, 22, 27].forEach(z => areaLamp(x, z, H - .9, 'gym')));
-    { const rods = []; [33, 38, 43].forEach(x => [12, 17, 27].forEach(z => [-.55, .55].forEach(d => rods.push(new THREE.CylinderGeometry(.008, .008, .8, 5).translate(x + d, H - .4, z))))); const m = new THREE.Mesh(merge(rods), mMetal); F.interior.add(m); }   // 트러스 밖 등기구 매달기 와이어 (예전엔 천장 아래 0.8m 에 떠 있었다; z22 줄은 트러스 하현재 위에 얹힌다) lightSwitch(39.6, z1 - t - .02, Math.PI, 'gym', '체육관');
+    [33, 38, 43].forEach(x => [12, 17, 22, 27].forEach(z => areaLamp(x, z, H - 1.5, 'gym', 'highbay')));   // 철망 갓 수은등 (GYM 개선 2)
+    { const rods = []; [33, 38, 43].forEach(x => [12, 17, 22, 27].forEach(z => { const y0 = H - 1.16, y1 = z === 22 ? H - 1.05 : H; rods.push(new THREE.CylinderGeometry(.012, .012, y1 - y0, 5).translate(x, (y0 + y1) / 2, z)); })); const m = new THREE.Mesh(merge(rods), mMetal); F.interior.add(m); }   // 트러스 밖 등기구 매달기 와이어 (예전엔 천장 아래 0.8m 에 떠 있었다; z22 줄은 트러스 하현재 위에 얹힌다) lightSwitch(39.6, z1 - t - .02, Math.PI, 'gym', '체육관');
     const xs = [33, 38, 41], zs = [14, 20, 26];
     xs.forEach(x => zs.forEach(z => F.nodes.push({ x, z })));
     F.nodes.push({ x: 38, z: 28.4 }); F.entrance = 9;

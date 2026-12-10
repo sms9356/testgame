@@ -1,7 +1,7 @@
 // 추리 보드 화면 — 코르크 보드 · 폴라로이드/포스트잇 카드 · 빨간 실(SVG) · 추리 질문
 // 판정은 deductionBoard.js (순수 로직). 이 파일은 열려 있을 때만 일한다: 프레임 루프 없음 · 드래그 중에만 pointermove 를 듣는다.
 // 한국어 문구는 화면에 들어가는 순간 i18n 이 lang/*.json 으로 바꾼다 (원문이 키).
-import { CARDS, foundCards, makeCtx, normalizeBoard, tryLink, linkedPairs, linkOf, cardById, deductionList, answerDeduction, DEDUCTIONS, markCardsSeen, newCardIds, boardSummary } from './deductionBoard.js?v=505';
+import { CARDS, foundCards, makeCtx, normalizeBoard, tryLink, linkedPairs, linkOf, cardById, deductionList, answerDeduction, DEDUCTIONS, markCardsSeen, newCardIds, boardSummary } from './deductionBoard.js?v=506';
 
 const KIND_ORDER = { photo: 0, item: 1, doc: 2, person: 3, place: 4 };
 const WRONG_LINK = ['이 둘 사이의 연결은 아직 보이지 않는다.', '실을 걸어 봤지만 맞물리지 않는다 — 다른 카드와 이어 보자.', '서로 이어지는 단서가 떠오르지 않는다. 조급해하지 말자.'];

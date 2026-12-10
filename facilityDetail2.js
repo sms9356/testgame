@@ -13,7 +13,17 @@ const P = {
   amber: () => M('amber', 0x3a1a08, .3, 0, { emissive: 0xff7a18, emissiveIntensity: .9 }), puddle: () => M('puddle', 0x0e1012, .04, .3), stain: () => M('stain', 0x3a3228, .95),
   pipeR: () => M('pipeR', 0x8a2018, .5, .4), pipeB: () => M('pipeB', 0x2a4a7a, .5, .4), pipeG: () => M('pipeG', 0x5a6a5a, .5, .4), blue: () => M('blue', 0x2a5aa8, .6),
   grate: () => M('grate', 0x2a2c2e, .4, .7), conc: () => M('conc', 0x9a9890, .9), lineW: () => M('lineW', 0xf2f0e6, .6),
+  // 체육관 개선 (Blender 로 구운 CC0 텍스처 · docs/TEXTURE_SOURCES.md): 창 보호 철망(알파) · 무대 앞 나무 판재
+  wire: () => M('wire', 0x8e9294, .45, .6, { map: tex('gym_wire_map.webp', 2.6 / .6, 2.0 / .6), transparent: true, opacity: 2.6, depthWrite: false, alphaTest: .01, side: THREE.DoubleSide }),   // 알파 테스트(.5)는 밉맵에서 가는 철사가 사라져 반투명 섞기 · opacity > 1: 멀리서 평균난 알파(≈.13)를 올려 철망이 회색 막으로 읽히게 (가까이선 1 로 잘린다)
+  apron: () => M('apron', 0xffffff, .62, 0, { map: tex('gym_apron_map.webp', 19.4 / 2, 1) }),
 };
+function tex(f, rx, ry) { const t = new THREE.TextureLoader().load(new URL('./assets/tex/' + f, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); return t; }
+// 주름 커튼 한 폭: 가로로 사인 물결(주기 per · 진폭 amp)을 준 판. 아래로 갈수록 주름이 조금 더 깊다 (자락이 모인다)
+function pleat(w, h, per, amp, segPer = 8) {
+  const nx = Math.max(2, Math.round(w / per * segPer)), g = new THREE.PlaneGeometry(w, h, nx, 6), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin((x + w / 2) / per * Math.PI * 2) * amp * (1.15 - .3 * (y / h + .5))); }
+  g.computeVertexNormals(); return g;
+}
 const SIGN = {};
 function signMat(text, sub, bg, fg, w = 512, h = 160) {
   const key = [text, sub, bg, fg, w, h].join('|'); if (SIGN[key]) return SIGN[key];
@@ -54,8 +64,49 @@ function gym(F) {   // 5층 공간: x 28 ~ 48, z 8 ~ 30, 천장 8m · 무대 북
   { const x = 33.0, z = 29.15; K.box('steel', .9, .03, .52, x, .3, z); [-1, 1].forEach(s => { K.box('steel', .9, .5, .02, x, .55, z + s * .26); K.box('steel', .02, .5, .52, x + s * .45, .55, z); });
     for (let i = 0; i < 4; i++) K.box('steel', .02, .5, .52, x - .3 + i * .2, .55, z); [[-.4, -.22], [.4, -.22], [-.4, .22], [.4, .22]].forEach(([a, b]) => K.cyl('black', .05, .05, .04, x + a, .05, z + b, Math.PI / 2));
     for (let i = 0; i < 6; i++) K.put(i % 2 ? 'orange' : 'white', new THREE.SphereGeometry(.12, 10, 8), x - .3 + (i % 3) * .3, .45 + (i > 2 ? .22 : 0), z + (i % 2 ? .08 : -.08)); addCol(F, x - .48, x + .48, z - .3, z + .3, .82); }
-  // 무대 커튼 주름 (세로 접힘 · 커튼 판 앞 8cm)
-  [[29.4, 35.6], [40.4, 46.6]].forEach(([a, b]) => { for (let x = a; x <= b; x += .42) K.box('velvet', .26, 5.1, .08, x, 3.7, 8.52 + ((Math.round(x * 10) % 2) ? .03 : 0)); });
+  // ── GYM 개선 7: 무대 막 — 주름진 벨벳 커튼 두 폭(가운데 4.4m 열림) + 위 가림막(밸런스) · 나무 판재 무대 앞판 · 벽 걸레받이
+  [[32.2, 7.2], [43.8, 7.2]].forEach(([cx, w]) => K.put('velvet', pleat(w, 5.18, .34, .075), cx, 3.71, 8.62));
+  K.put('velvet', pleat(19.4, .95, .5, .045), 38, 6.42, 8.82);
+  K.put('apron', new THREE.PlaneGeometry(19.4, 1.1), 38, .55, 12.306);
+  K.box('dark', 19.4, .05, .05, 38, 1.085, 12.33);   // 무대 앞 모서리 쇠 띠
+  [[28.3, 12.3, 17.2], [28.3, 19.6, 29.7], [47.7, 12.3, 14.4]].forEach(([x, a, b]) => K.box('black', .016, .1, b - a, x + (x < 38 ? .008 : -.008), .05, (a + b) / 2));
+  [[28.3, 36.5], [39.5, 47.7]].forEach(([a, b]) => K.box('black', b - a, .1, .016, (a + b) / 2, .05, 29.692));
+  // ── GYM 개선 2: 수은등 철망 가드 (world.js areaLamp 'highbay' 의 갓 아래) — 링 2 · 세로살 8 · 바닥 십자
+  [33, 38, 43].forEach(x => [12, 17, 22, 27].forEach(z => {
+    K.tor('steel', .45, .009, x, 6.49, z, Math.PI / 2); K.tor('steel', .36, .009, x, 6.2, z, Math.PI / 2);
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; K.put('steel', new THREE.CylinderGeometry(.007, .007, .3, 4), x + Math.cos(a) * .405, 6.345, z + Math.sin(a) * .405, Math.sin(a) * .3, 0, -Math.cos(a) * .3); }
+    K.box('steel', .74, .012, .012, x, 6.2, z); K.box('steel', .012, .012, .74, x, 6.2, z);
+  }));
+  // ── GYM 개선 3: 창 보호 철망 (공 맞음 방지) — 창 앞 12cm, 알파 철망 판 + 각관 틀
+  const winGuard = (x, z, ry) => { const g = new THREE.PlaneGeometry(2.6, 2.0); K.put('wire', g, x, 5.2, z, 0, ry);
+    const s = Math.sign(ry); K.box('steel', .04, .04, 2.64, x, 6.22, z); K.box('steel', .04, .04, 2.64, x, 4.18, z); [-1, 0, 1].forEach(d => K.box('steel', .04, 2.08, .04, x, 5.2, z + d * 1.3)); K.box('steel', .03, .03, 2.6, x, 5.2, z); K.box('steel', .1, .03, .03, x - s * .05, 6.22, z); };
+  [11, 15, 19, 23, 27].forEach(z => winGuard(28.42, z, Math.PI / 2)); [11, 15, 19, 23].forEach(z => winGuard(47.58, z, -Math.PI / 2));
+  // ── GYM 개선 4: 배구 그물 — 그물코 10cm 검은 실(가로 · 세로)을 한 메시로 + 위 흰 띠 · 아래 띠 · 양끝 줄
+  { const xa = 31.6, xb = 41.4, ya = 1.5, yb = 2.38, z = 20;
+    for (let x = xa; x <= xb + 1e-6; x += .1) K.box('black', .005, yb - ya, .005, x, (ya + yb) / 2, z);
+    for (let y = ya; y <= yb + 1e-6; y += .1) K.box('black', xb - xa, .005, .005, (xa + xb) / 2, y, z);
+    K.box('white', xb - xa + .04, .07, .012, (xa + xb) / 2, 2.41, z); K.box('white', xb - xa + .04, .035, .01, (xa + xb) / 2, ya, z);
+    [xa, xb].forEach(x => K.box('white', .02, .95, .02, x, 1.94, z)); }
+  // ── GYM 개선 6: 관람석 파란 플라스틱 개별 좌석 (단마다 21석 · 앉는 자리 z 15.3 + 1.75q 와 맞춘다) — 좌판 + 등받이(동쪽)
+  for (let k = 0; k < 5; k++) { const sx = 43.2 + k * .65 + .32, sy = (k + 1) * .32 + .06;
+    for (let j = 0; j < 21; j++) { const z = 15.3 + j * .4375; K.box('blue', .36, .03, .38, sx - .01, sy + .02, z); K.box('blue', .03, .3, .36, sx + .2, sy + .19, z, 0, 0, -.14); K.box('dark', .05, .03, .05, sx + .2, sy - .005, z); } }
+  // ── GYM 개선 8: 용구보관실 선반 채우기 (world.js shelf3D(20.6, 22.8, π/2) — 칸 윗면 y .0625 + r · .505, 앞면 x 20.87, 폭 z 21.4 ~ 24.2)
+  { const sv = r => .0625 + r * .505, X = 20.6;
+    // 0단: 파란 플라스틱 공 바구니 2 (뚜껑 없음 · 공이 위로 보인다) + 굴러 나온 농구공
+    [21.85, 22.68].forEach((z, i) => { const y = sv(0); K.box('blue', .44, .02, .62, X, y + .01, z); [-1, 1].forEach(d => { K.box('blue', .44, .26, .02, X, y + .13, z + d * .3); K.box('blue', .02, .26, .62, X + d * .21, y + .13, z); });
+      for (let b = 0; b < 6; b++) K.put(i ? 'white' : 'orange', new THREE.SphereGeometry(i ? .105 : .115, 12, 9), X - .1 + (b % 2) * .2, y + .14 + (b > 3 ? .12 : 0), z - .19 + ((b >> 1) % 3) * .19); });
+    for (let b = 0; b < 3; b++) K.put('orange', new THREE.SphereGeometry(.12, 12, 9), X + .05, sv(0) + .12, 23.3 + b * .27);
+    // 1단: 배구공 줄 + 콘 탑 2
+    for (let b = 0; b < 5; b++) K.put('white', new THREE.SphereGeometry(.105, 12, 9), X + .04 + (b % 2) * .05, sv(1) + .105, 21.65 + b * .23);
+    [23.2, 23.75].forEach(z => { for (let c = 0; c < 5; c++) K.put('orange', new THREE.ConeGeometry(.11, .26, 10, 1, true), X + .05, sv(1) + .13 + c * .035, z); K.box('orange', .2, .012, .2, X + .05, sv(1) + .006, z); });
+    // 2단: 배드민턴 라켓 다발(누운) · 셔틀콕 통 · 줄넘기 상자
+    for (let r = 0; r < 4; r++) { const z = 22.0 + r * .1; K.tor(r % 2 ? 'red' : 'black', .1, .008, X + .12, sv(2) + .012 + r * .018, z + .02, Math.PI / 2); K.cyl('steel', .006, .006, .42, X - .06, sv(2) + .012 + r * .018, z - .3, Math.PI / 2, 0, 0, 5); K.cyl('black', .013, .013, .16, X - .06, sv(2) + .016 + r * .018, z - .5, Math.PI / 2, 0, 0, 6); }
+    for (let c = 0; c < 3; c++) K.cyl('white', .045, .045, .38, X + .1, sv(2) + .045, 22.72 + c * .1, 0, 0, Math.PI / 2, 10);
+    { const z = 23.6; K.box('wood', .45, .2, .5, X, sv(2) + .1, z); [['red', 0], ['yellow', .08], ['blue', -.08]].forEach(([k, d]) => K.tor(k, .1, .01, X + d * .5, sv(2) + .205, z + d, Math.PI / 2)); for (let h = 0; h < 2; h++) K.cyl('wood', .016, .016, .13, X + .12, sv(2) + .23, z - .18 + h * .3, 0, 0, 1.1, 6); }
+    // 3단: 조끼(팀 구분) 개어 쌓기 · 호루라기 줄 · 콘 탑
+    [['yellow', 21.75], ['red', 22.3], ['blue', 22.85]].forEach(([k, z]) => { for (let l = 0; l < 4; l++) K.box(k, .34, .028, .3, X + .02 + (l % 2) * .02, sv(3) + .014 + l * .03, z + (l % 3) * .015, 0, l * .05); });
+    for (let c = 0; c < 6; c++) K.put('orange', new THREE.ConeGeometry(.11, .26, 10, 1, true), X + .05, sv(3) + .13 + c * .035, 23.6);
+    K.tor('rope', .12, .006, X + .1, sv(3) + .01, 23.15, Math.PI / 2); }
   // 코트 선 닳음: 자주 밟는 자리(골밑 · 중앙)의 바랜 흰 칠 조각
   for (let k = 0; k < 18; k++) { const x = 32 + (k * 3.7) % 12, z = 14 + (k * 5.3) % 13; K.box('lineW', .3 + (k % 4) * .12, .002, .05, x, .012, z, 0, (k % 5) * .6); }
   K.done();

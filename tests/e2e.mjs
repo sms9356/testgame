@@ -513,6 +513,86 @@ async function companionRun() {
   ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
 }
 
+// 오디오 (E2E_ONLY=audio): 등록된 더빙 전 줄 · 효과음 전부 · BGM 이 실제로 재생되는지 — 참조하는 녹음 파일이 없거나(404) 디코딩 · 재생이 안 되면 실패.
+//   녹음이 없는 줄은 docs/vo_redub.json(재녹음 목록)에 올라 있어야 한다(새 대사를 녹음 없이 넣으면 여기서 걸린다).
+//   AUDIO_DUMP=<경로> 를 주면 줄별 결과(화면 글 · 녹음 대본 · 파일 · 길이 · 재생 여부)를 JSON 으로 남긴다 → node tools/vo-audit.mjs <경로> 가 docs/AUDIO_2008.md · docs/vo_redub.json 을 만든다
+async function audioRun() {
+  sec('오디오 — 더빙 전 줄 · 효과음 · BGM 실제 재생');
+  const fs = await import('node:fs');
+  const redub = JSON.parse(fs.readFileSync(new globalThis.URL('../docs/vo_redub.json', import.meta.url), 'utf8'));
+  const sfxFiles = fs.readdirSync(new globalThis.URL('../assets/sfx/', import.meta.url))   /* 이 파일의 URL 은 게임 주소 문자열이다 */.filter(f => /\.(mp3|ogg|wav)$/.test(f));
+  const p = await page('?debug&norender');
+  const bad = [], isAudio = u => /\.(mp3|ogg|wav)(\?|$)/.test(u);
+  p.on('response', r => { if (r.status() >= 400 && isAudio(r.url())) bad.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+\//, '')); });
+  p.on('requestfailed', r => { if (isAudio(r.url())) bad.push('failed ' + r.url().replace(/^https?:\/\/[^/]+\//, '')); });
+  await E(p, () => { localStorage.clear(); localStorage.setItem('haegyo_char', 'jihun'); }); await reloadP(p); await ready(p);
+  // 재생 계측: 버퍼 소스(더빙 · 녹음 효과음) · 오실레이터(합성 효과음) 시작, <audio>.play() 결과(BGM)
+  await E(p, () => {
+    const A = window.__A = { buf: [], osc: 0, play: [], els: [] };
+    const s0 = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { A.buf.push({ d: this.buffer ? this.buffer.duration : -1, loop: this.loop }); return s0.apply(this, a); };
+    const o0 = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { A.osc++; return o0.apply(this, a); };
+    const p0 = HTMLMediaElement.prototype.play; HTMLMediaElement.prototype.play = function () { const r = p0.apply(this, arguments), e = { src: this.currentSrc || this.src, ok: null }; A.play.push(e); A.els.push(this); r.then(() => { e.ok = true; }, x => { e.ok = false; e.err = String(x); }); return r; };
+    window.__mods = async () => { const v = document.querySelector('script[src*="net.js?v="]').src.match(/v=(\d+)/)[1]; return { V: await import(`./voice.js?v=${v}`), AU: await import(`./audio.js?v=${v}`) }; };   // 게임과 같은 주소 = 같은 모듈 인스턴스
+  });
+  await E(p, () => __g.newGame()); await started(p); await skipIntro(p); await p.waitForFunction(() => __g.state === 'note', null, { timeout: 20000 }).catch(() => {}); await closeNote(p);
+  await E(p, () => { __g.ghost.active = false; __g.FL.prDone = ['start', 'inside', 'cam', 'ch2', 'ch3', 'ch4', 'ch5', 'ch6', 'mina', 'battery']; });   // 2인 대화 장면이 점검 중에 끼어들지 않게(들은 것으로)
+  await W(p, 2500);
+  const base = await E(p, async () => { const { V, AU } = await __mods(); V.stopSpeak(); const el = __A.els[__A.els.length - 1], t1 = el ? el.currentTime : -1; await new Promise(r => setTimeout(r, 2500));
+    return { vol: AU.getVolumes(), dub: V.VS.dub, engine: V.engineLabel(), play: __A.play.map(x => ({ src: x.src.split('/').pop(), ok: x.ok, err: x.err })), bgm: el ? { paused: el.paused, adv: el.currentTime - t1 } : null, comp: __g.comp() ? __g.comp().stats.mode : null }; });
+  ok(['master', 'sfx', 'voice', 'amb', 'music'].every(k => base.vol[k] > .05) && base.dub && base.engine === '내장 성우 더빙', `기본 설정: 볼륨 0 없음 · 더빙 켬 · 내장 성우 더빙 (${JSON.stringify(base.vol)})`);
+  ok(base.play.some(x => /bgm_shadow\.mp3/.test(x.src) && x.ok) && base.bgm && !base.bgm.paused && base.bgm.adv > 1, `BGM 스트리밍 재생 중 (play() 성공 · 2.5초에 ${base.bgm ? base.bgm.adv.toFixed(1) : '?'}초 진행)`);
+  // ① 더빙: 등록된 모든 줄을 speak() 로 — 그 녹음 길이의 버퍼가 실제로 시작돼야 한다
+  const vo = await E(p, async () => {
+    const { V } = await __mods(); await V.loadManifest();
+    const raw = await (await fetch('voice/manifest.json')).json(), all = V.allLines(), wait = ms => new Promise(r => setTimeout(r, ms)), out = [];
+    __g.state = 'note';   // 진행을 멈춰 둔다(혼잣말 · 잡담이 끼어들지 않게)
+    for (const id of Object.keys(all)) {
+      const info = all[id], file = info.nofile && !info.audioFile ? null : (info.audioFile || id);
+      const row = { id, spk: info.spk, text: info.text, parts: info.parts || null, file, recText: file && raw[file] ? raw[file].text : null, voiceId: file && raw[file] && raw[file].generation ? raw[file].generation.voice_id : null, dur: file && raw[file] ? raw[file].dur : null, played: false };
+      for (let k = 0; file && k < 2 && !row.played; k++) { V.stopSpeak(); const n0 = __A.buf.length; const sec = await Promise.race([V.speak(id, 'none', true), wait(10000).then(() => -1)]); row.sec = sec; row.played = __A.buf.slice(n0).some(x => !x.loop && Math.abs(x.d - info.dur) < .3); }
+      out.push(row);
+    }
+    V.stopSpeak(); __g.state = 'playing'; return out;
+  });
+  const recorded = vo.filter(x => x.file), silent = recorded.filter(x => !x.played), norec = vo.filter(x => !x.file);
+  const allowed = new Set(redub.filter(x => x.reason === 'never_recorded').map(x => x.id)), unlisted = norec.filter(x => !allowed.has(x.id));
+  ok(recorded.length >= 740 && silent.length === 0, `녹음이 있는 더빙 ${recorded.length}줄 전부 재생 시작 (실패 ${silent.length}${silent.length ? ': ' + silent.slice(0, 8).map(x => x.id).join(' ') : ''})`);
+  ok(unlisted.length === 0, `녹음 없는 줄 ${norec.length}개는 모두 docs/vo_redub.json 에 있음${unlisted.length ? ' — 빠진 줄: ' + unlisted.slice(0, 8).map(x => x.id).join(' ') : ''}`);
+  // ② 문서 낭독 · 고정 id: 게임이 부르는 더빙 id 가 등록돼 있는가
+  const notes = await E(p, async () => { const { V } = await __mods(); const S = await import('./story.js?v=' + document.querySelector('script[src*="net.js?v="]').src.match(/v=(\d+)/)[1]); return Object.keys(S.NOTES).filter(k => S.NOTES[k].text).map(k => { const nv = __g.noteVoiceFor(k), info = V.lineInfo(nv.id); return { note: k, id: nv.id, known: !!info, file: info ? (info.nofile && !info.audioFile ? null : (info.audioFile || nv.id)) : null }; }); });
+  const lost = notes.filter(n => !n.known);
+  ok(notes.length >= 60 && lost.length === 0, `문서 ${notes.length}개의 낭독 id 가 모두 등록됨 (녹음 있음 ${notes.filter(n => n.file).length} · 글로만 ${notes.filter(n => n.known && !n.file).length})${lost.length ? ' — 없는 id: ' + lost.map(n => n.id).join(' ') : ''}`);
+  // ③ 주인공 대사 순번: 잇달아 부른 두 줄 · 이야기 대사 중에 부른 줄도 (기다렸다가) 목소리가 나온다
+  const q = await E(p, async () => {
+    const { V } = await __mods(), wait = ms => new Promise(r => setTimeout(r, ms)), all = V.allLines(), dOf = id => all[id].dur, hit = (n0, id) => __A.buf.slice(n0).some(x => !x.loop && Math.abs(x.d - dOf(id)) < .05);
+    V.stopSpeak(); __g.state = 'playing'; await wait(300);
+    let n0 = __A.buf.length; __g.talk('m_main'); await wait(250); __g.talk('m_locked'); await wait((dOf('l_m_main_j') + 1.5) * 1000);
+    const back = { first: hit(n0, 'l_m_main_j'), second: hit(n0, 'l_m_locked_j') };
+    V.stopSpeak(); await wait(400); n0 = __A.buf.length;
+    const story = Object.keys(all).find(id => /^pr_/.test(id) && all[id].dur > 3 && all[id].dur < 5.5); V.line(story); await wait(600); __g.talk('m_note'); await wait((dOf(story) + 2) * 1000);
+    const during = { story, storyPlayed: hit(n0, story), talkPlayed: hit(n0, 'l_m_note_j') };
+    V.stopSpeak(); return { back, during };
+  });
+  ok(q.back.first && q.back.second, '잇달아 부른 주인공 대사 두 줄 모두 목소리가 나온다 (뒤 줄은 앞 줄이 끝난 뒤)');
+  ok(q.during.storyPlayed && q.during.talkPlayed, `이야기 대사(${q.during.story}) 중에 부른 주인공 대사도 끝난 뒤 목소리가 나온다`);
+  // ④ 효과음: sfx 함수 전부 — 소리 노드(녹음 버퍼 · 합성)가 하나라도 시작돼야 한다. 귀신 소리 6종 + whisper 는 설정상 빈 함수
+  const fxr = await E(p, async files => {
+    const { V, AU } = await __mods(), wait = ms => new Promise(r => setTimeout(r, ms)); V.stopSpeak(); await wait(400);
+    const samples = []; for (const f of files) samples.push({ f, ok: !!(await AU.loadVoice('assets/sfx/' + f)) });
+    const ARGS = { note: [261.7], ghostStep: [3, 0], dtmf: ['5'] }, out = [];
+    for (const k of Object.keys(AU.sfx)) { if (typeof AU.sfx[k] !== 'function') continue; const b0 = __A.buf.length, o0 = __A.osc; let err = null; try { AU.sfx[k](...(ARGS[k] || [])); } catch (e) { err = String(e); } await wait(620); out.push({ k, n: __A.buf.length - b0 + __A.osc - o0, err }); }
+    return { samples, out };
+  }, sfxFiles);
+  const MUTED = ['whisper', 'ghostLaugh', 'ghostGiggle', 'ghostSob', 'ghostWhisper', 'ghostDrag', 'ghostBreath'];
+  const dead = fxr.out.filter(x => !MUTED.includes(x.k) && (x.n === 0 || x.err)), badSmp = fxr.samples.filter(x => !x.ok);
+  ok(fxr.samples.length >= 19 && badSmp.length === 0, `녹음 효과음 파일 ${fxr.samples.length}개 전부 받아서 디코딩${badSmp.length ? ' — 실패: ' + badSmp.map(x => x.f).join(' ') : ''}`);
+  ok(fxr.out.length >= 100 && dead.length === 0, `효과음 ${fxr.out.length}종 중 ${fxr.out.length - MUTED.length}종 소리 남 (설정상 무음 ${MUTED.length}종 제외)${dead.length ? ' — 무음/오류: ' + dead.map(x => x.k + (x.err ? '!' : '')).join(' ') : ''}`);
+  ok(fxr.out.filter(x => MUTED.includes(x.k)).every(x => x.n === 0), '폐기된 귀신 효과음 7종은 소리가 나지 않는다 (설정)');
+  ok(bad.length === 0, `오디오 요청 404 · 실패 없음${bad.length ? ' — ' + bad.slice(0, 6).join(' · ') : ''}`);
+  if (process.env.AUDIO_DUMP) fs.writeFileSync(process.env.AUDIO_DUMP, JSON.stringify({ base, vo, notes, sfx: fxr, bad }, null, 1));
+  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
+}
+
 // E2E_ONLY=reach,extras … 처럼 일부만 돌릴 수 있다
 const ONLY = (process.env.E2E_ONLY || '').split(',').filter(Boolean);
 // 구역 이름은 여러 개일 수 있다: 'true' 는 TRUE 세 갈래(민아 · 구조 문자 · 명찰) 전부, 'truesos' · 'truetags' 는 하나만. 'coverup' 은 'cover' 와 같다
@@ -528,6 +608,7 @@ await run('reach', reachAudit);
 await run('save', saveEdgeCases);
 await run('board', boardRun);
 await run('companion', companionRun);
+await run('audio', audioRun);
 for (const S of SEC) console.log(`  ${S.f ? '✘' : '✔'} ${S.p + S.f}건 (실패 ${S.f}) — ${S.t}`);
 console.log(`\n결과: 통과 ${pass} · 실패 ${fail} · 저장/복원 ${restores}회`);
 await b.close();

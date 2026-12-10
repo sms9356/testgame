@@ -148,7 +148,7 @@ export function saveVS() { try { localStorage.setItem('haegyo_voice', JSON.strin
 function applySubSize() { if (typeof document !== 'undefined') document.documentElement.style.setProperty('--subScale', VS.subSize); }
 applySubSize();
 
-let manifestPromise = null;
+let manifestPromise = null, manifestLoaded = false;
 export async function loadManifest() {
   if (!manifestPromise) {
     manifestPromise = fetch('voice/manifest.json?v=482').then(r => r.json()).then(m => {
@@ -160,8 +160,12 @@ export async function loadManifest() {
           val.generation = src.generation;
           val.baked = true;
           val.nofile = false;
+        } else if (val && val.audioFile && !m[val.audioFile] && !m[k]) {
+          // 녹음 목록에 없는 파일을 가리키던 대사(예: note_n_timer) — 없는 mp3 를 매번 요청(404)하지 않고 '녹음 없음'으로 돌린다(자막 · 브라우저 음성)
+          val.audioFile = null; val.baked = false; val.nofile = true;
         }
       }
+      manifestLoaded = true;
       return manifest;
     }).catch(() => manifest);
   }
@@ -194,15 +198,17 @@ export function registerLines(map) {
         audioFile: v.audioId || id,
       };
     } else if (!manifest[id] || manifest[id].nofile) {
+      // audioId 가 녹음 목록에 없으면(목록을 읽은 뒤 기준) 녹음 없는 대사로 등록한다 — 없는 파일을 요청하지 않는다
+      const aid = v.audioId && (!manifestLoaded || (manifest[v.audioId] && !manifest[v.audioId].nofile)) ? v.audioId : null;
       manifest[id] = {
         spk: v.spk,
         text: cleanText,
         rawHtml: v.text || cleanText,
         stage: v.stage || '',
         dur: Math.max(2.2, cleanText.length * .115),
-        nofile: !v.audioId,
-        baked: !!v.audioId,
-        audioFile: v.audioId || null,
+        nofile: !aid,
+        baked: !!aid,
+        audioFile: aid,
         ...(manifest[id] && !manifest[id].nofile ? manifest[id] : {}),
       };
     } else if (manifest[id]) {
@@ -255,21 +261,36 @@ let speechRequest = 0, playbackDone = null;
 let protectedUntil = 0, storyTail = Promise.resolve(), storyEpoch = 0;
 let storyPending = 0;
 const pendingLines = new Map();
-export const isSpeechBusy = () => storyPending > 0 || isVoicePlaying() || !!(typeof window !== 'undefined' && window.speechSynthesis?.speaking);
+let queued = 0;   // 차례(이야기 대사 · 앞 목소리)를 기다리는 주인공 대사 수 — 그동안은 '말하는 중'으로 친다(혼잣말 · 잡담이 끼어들지 않게)
+export const isSpeechBusy = () => storyPending > 0 || queued > 0 || isVoicePlaying() || !!(typeof window !== 'undefined' && window.speechSynthesis?.speaking);
 
 // 더빙 순번: 앞 목소리가 끝날 때까지 기다렸다가 재생한다 (예전엔 새 대사가 앞 대사를 그 자리에서 끊었다)
 //   이야기 대사는 최대 15초 기다린다 · 혼잣말 같은 짧은 대사는 2.5초 안에 차례가 안 오면 소리만 건너뛴다 (자막은 그대로)
+//   maxWait(ms): 주인공 대사(talk)처럼 화면에 글이 뜨는 줄은 이야기 대사 · 앞 목소리가 끝날 때까지 그만큼 기다렸다가 재생한다 —
+//   예전엔 증언 · 녹화가 나오는 동안, 또는 앞 대사가 2.5초 넘게 남았을 때 부른 주인공 대사는 글만 뜨고 목소리가 통째로 빠졌다
 let gate = Promise.resolve(), gateEpoch = 0;
-export async function speak(id, fx = 'none', story = false) {
-  if (!story && (storyPending || performance.now() < protectedUntil)) return 0;
-  const myEpoch = gateEpoch, prev = gate; let release; gate = new Promise(r => { release = r; });
-  const late = await Promise.race([prev.then(() => false), new Promise(r => setTimeout(() => r(true), story ? 15000 : 2500))]);
+export async function speak(id, fx = 'none', story = false, maxWait = 0) {
+  if (!VS.dub) maxWait = 0;
+  const myEpoch = gateEpoch, t0 = performance.now(), blocked = () => storyPending || performance.now() < protectedUntil;
+  if (!story && blocked()) {
+    if (!maxWait) return 0;
+    queued++;
+    try { while (blocked()) { if (myEpoch !== gateEpoch || performance.now() - t0 > maxWait) return 0; await new Promise(r => setTimeout(r, 100)); } } finally { queued--; }
+    if (myEpoch !== gateEpoch) return 0;
+  }
+  const prev = gate; let release; gate = new Promise(r => { release = r; });
+  const turn = story ? 15000 : Math.max(2500, maxWait - (performance.now() - t0));
+  if (maxWait) queued++;
+  const late = await Promise.race([prev.then(() => false), new Promise(r => setTimeout(() => r(true), turn))]);
+  if (maxWait) queued--;
   if (myEpoch !== gateEpoch) { release(); return 0; }
   if (late && !story) { prev.then(release); return 0; }
   let sec = 0;
   try { sec = await speakNow(id, fx); } catch (e) { release(); throw e; }
   if (!VS.dub) { release(); return sec; }
-  const done = playbackDone, cap = new Promise(r => setTimeout(r, (sec || 0) * 1000 + 1200)), sk = skipSig.p;
+  // 넘기기 신호: 이미 쓰인(stopSpeak · 넘기기로 끝난) 신호는 보지 않는다 — 예전엔 stopSpeak 뒤 다음 이야기 대사가 나올 때까지
+  //   순번이 곧바로 풀려, 이어 부른 대사가 앞 대사를 중간에 끊었다
+  const done = playbackDone, cap = new Promise(r => setTimeout(r, (sec || 0) * 1000 + 1200)), sk = skipSig.done ? new Promise(() => {}) : skipSig.p;
   (done ? Promise.race([done, cap, sk]) : Promise.race([new Promise(r => setTimeout(r, (sec || 0) * 1000)), sk])).then(release);
   return sec;
 }

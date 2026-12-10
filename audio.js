@@ -20,7 +20,7 @@ function loopNoise(freq, type, q = 1) {
 }
 
 export function initAudio() {
-  if (ac) { ac.resume(); if (bgmEl && bgmEl.paused && bgmWant > 0) bgmEl.play().catch(() => {}); return; }
+  if (ac) { if (ac.state !== 'running' && ac.state !== 'closed') ac.resume().catch(() => {}); if (bgmEl && bgmEl.paused && bgmWant > 0) bgmEl.play().catch(() => {}); return; }
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
   ac = new AC();
@@ -566,7 +566,7 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
     sfx.lastStep = { surf: S, mode: md, variant: S + '/' + md + '/' + L.join('+') };
     return sfx.lastStep;
   },
-  ghostStep(dist, pan) { const vv = Math.max(0, 1 - dist / 22); if (vv > .02 && sample('sfx-ghost-step', .7 * vv, .9 + Math.random() * .15, 0, pan)) return; const v = Math.max(0, 1 - dist / 22); if (v > 0.02) { noiseBurst(0.14, 300, 'lowpass', 0.9 * v, pan); tone(70, 0.12, 'sine', 0.5 * v, pan); } },
+  ghostStep(dist, pan) { const v = Math.max(0, 1 - dist / 22); if (v > 0.02) { noiseBurst(0.14, 300, 'lowpass', 0.9 * v, pan); tone(70, 0.12, 'sine', 0.5 * v, pan); } },
   heartbeat(v = 1) { if (sample('sfx-heartbeat', .55 * v)) return; tone(58, 0.14, 'sine', 0.8 * v); setTimeout(() => tone(46, 0.18, 'sine', 0.6 * v), 130); },
   pickup() { if (sample('sfx-pickup', .45, .95 + Math.random() * .1)) return;
     noiseBurst(.06, 2200, 'bandpass', .28);
@@ -622,7 +622,7 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
   bang(pan = 0, v = 1) { noiseBurst(0.35, 500, 'lowpass', 1.0, pan, v); tone(60, 0.4, 'sine', 1.0, pan, v, 35); },
   creak(pan = 0) { tone(150, 1.2, 'sawtooth', 0.07, pan, 1, 95); },
   alert() { tone(392, 1.8, 'sine', .025); },
-  screech() { if (sample('sfx-screech', .8)) return; flow(2.4, 780, .04, .35, 1.1); },
+  screech() { flow(2.4, 780, .04, .35, 1.1); },
   stairs() { for (let i = 0; i < 6; i++) setTimeout(() => noiseBurst(0.1, 500, 'lowpass', 0.35), i * 180); },
   win() { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 1.6, 'sine', 0.25), i * 220)); },
   broadcast() { if (schoolCue('pa-chime', .6)) { noiseBurst(.3, 1800, 'bandpass', .025); return; } noiseBurst(.4, 1800, 'bandpass', .08); tone(880, .6, 'sine', .2, 0, 1, 660); setTimeout(() => tone(660, .9, 'sine', .2, 0, 1, 440), 700); setTimeout(() => noiseBurst(1.2, 2500, 'bandpass', .4), 1500); },

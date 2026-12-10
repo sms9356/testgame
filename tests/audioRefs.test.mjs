@@ -43,7 +43,9 @@ test('동행 반응 · 혼잣말 녹음(cp_*)은 지금 자막 글과 같고, �
   for (const [k, r] of Object.entries(REACTIONS)) { cur[`cp_r_${k}_s`] = r.s; cur[`cp_r_${k}_j`] = r.j; }
   for (const r of REMARKS) { cur[`cp_m_${r.id}_s`] = r.s; cur[`cp_m_${r.id}_j`] = r.j; }
   const ids = Object.keys(man).filter(id => id.startsWith('cp_'));
-  assert.ok(ids.length >= 24);
+  assert.ok(ids.length >= 52);
+  const undubbed = Object.keys(cur).filter(id => !man[id]);   // 자막만 나오는 동행 대사가 없어야 한다
+  assert.deepEqual(undubbed, []);
   for (const id of ids) { assert.equal(man[id].text, cur[id], id); assert.equal(man[id].spk, id.endsWith('_j') ? 'jihun' : 'seoyeon', id); }
   const c = fs.readFileSync(new URL('companion.js', R), 'utf8'), g = fs.readFileSync(new URL('game.js', R), 'utf8');
   assert.match(c, /ctx\.voice\?\.\(`cp_r_/); assert.match(c, /ctx\.voice\?\.\(`cp_m_/); assert.match(g, /voice: id => \{ if \(lineInfo\(id\)\) speak\(id\); \}/);

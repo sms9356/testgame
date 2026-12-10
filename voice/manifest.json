@@ -13633,5 +13633,481 @@
    "flow_session_id": null,
    "review_status": "listening_required"
   }
+ },
+ "cp_m_lowbat_s": {
+  "spk": "seoyeon",
+  "text": "배터리 얼마 안 남았지? 아껴 써.",
+  "dur": 3.3,
+  "baked": true,
+  "eleven": "[worried] 배터리 얼마 안 남았지? 아껴 써.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[worried]",
+   "audio_sha256": "dba3a24cf6f665c859459e4dd654d1882aadaab8c10b85c095fa3cf4316eeb42",
+   "generation_id": "oX6zXw6jUvpIkwCMBuCr",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_lowbat_j": {
+  "spk": "jihun",
+  "text": "배터리 아껴. 꼭 필요할 때만 켜자.",
+  "dur": 3,
+  "baked": true,
+  "eleven": "[calm] 배터리 아껴. 꼭 필요할 때만 켜자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[calm]",
+   "audio_sha256": "280bf97eaca27d1fd399f05357613324747028821670a31c4f9adf3fff67bb05",
+   "generation_id": "NucoBSNyfsbORzzsMsbS",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_bcast_s": {
+  "spk": "seoyeon",
+  "text": "방송실… 민아 선배랑 매일 오던 곳인데, 밤에 오니까 낯설다.",
+  "dur": 6.2,
+  "baked": true,
+  "eleven": "[wistful] 방송실… 민아 선배랑 매일 오던 곳인데, 밤에 오니까 낯설다.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[wistful]",
+   "audio_sha256": "76c3d8dcade3cc5e7f01ef2244bbf932cea6e7ff2362ccc1adb80e1b762c50fb",
+   "generation_id": "n46blM1CKe6NLEQJwyME",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_bcast_j": {
+  "spk": "jihun",
+  "text": "방송실이다. 서연아, 여긴 네가 더 잘 알지?",
+  "dur": 4.2,
+  "baked": true,
+  "eleven": "[quietly] 방송실이다. 서연아, 여긴 네가 더 잘 알지?",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "audio_sha256": "fee3aa6f66ea3f816ad0211e1920d59adc3af8743bb78e0e764b0ec70afc22af",
+   "generation_id": "Wz1PuOdxXamt7BmHGv1O",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_office_s": {
+  "spk": "seoyeon",
+  "text": "교무실 서류는 함부로 섞지 말자. 순서도 단서일 수 있어.",
+  "dur": 5,
+  "baked": true,
+  "eleven": "[careful] 교무실 서류는 함부로 섞지 말자. 순서도 단서일 수 있어.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[careful]",
+   "audio_sha256": "b52fbc112130e6ca6a4393592cebdd6c804471c5122240db8c437dfd65c13ee4",
+   "generation_id": "IHvgB7mZGKxAm5vVwpuK",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_office_j": {
+  "spk": "jihun",
+  "text": "교무실이야. 서랍 하나하나 다 봐야 할 것 같아.",
+  "dur": 3.9,
+  "baked": true,
+  "eleven": "[serious] 교무실이야. 서랍 하나하나 다 봐야 할 것 같아.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[serious]",
+   "audio_sha256": "b425a9f9ea11784cfb74827e0c0ba9bee4fbb50fa3867e3185d1a9bdf29f5fd5",
+   "generation_id": "XqNd2rhKQA0RRG41nMQe",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_guard_s": {
+  "spk": "seoyeon",
+  "text": "경비실… 근무 일지가 여기 있을 거야.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[thoughtful] 경비실… 근무 일지가 여기 있을 거야.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[thoughtful]",
+   "audio_sha256": "02e4474b37f8df3d066e49925b40d4ed4c668cd396c5553a86f5e28f71fc883e",
+   "generation_id": "mCNRlCSrWd6fhpnBTAX2",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_guard_j": {
+  "spk": "jihun",
+  "text": "경비실이다. 근무 일지부터 찾아보자.",
+  "dur": 2.7,
+  "baked": true,
+  "eleven": "[determined] 경비실이다. 근무 일지부터 찾아보자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[determined]",
+   "audio_sha256": "5c7fb1cecd489fba89320b385ec4e48188ade177c891ca5676ecc14156bf616f",
+   "generation_id": "6GvrINbatbd52d65CvNq",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_basement_s": {
+  "spk": "seoyeon",
+  "text": "지하는… 숨이 막혀. 오래 있고 싶지 않아.",
+  "dur": 4.6,
+  "baked": true,
+  "eleven": "[nervous] [breathy] 지하는… 숨이 막혀. 오래 있고 싶지 않아.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[nervous] [breathy]",
+   "audio_sha256": "8a01d34646e9bbf39fd7c7cfd855b794bea1da7b29810e0601982e7ad92a4bfe",
+   "generation_id": "0HSdzz7R6ATrNZSpWDuj",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_basement_j": {
+  "spk": "jihun",
+  "text": "지하다. 물 냄새가 나. 빨리 둘러보고 나가자.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[tense] 지하다. 물 냄새가 나. 빨리 둘러보고 나가자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[tense]",
+   "audio_sha256": "6a3f2f95bab28a6d53bafc5c7e3a952d451a9b6ee7c64b3740c98345572230c1",
+   "generation_id": "LXLWnVCZo7qSc3aeDYnJ",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_annex_s": {
+  "spk": "seoyeon",
+  "text": "별관은 공기부터 다르네… 오래된 종이 냄새.",
+  "dur": 4.6,
+  "baked": true,
+  "eleven": "[curious] [quietly] 별관은 공기부터 다르네… 오래된 종이 냄새.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[curious] [quietly]",
+   "audio_sha256": "e6169bb788dcbc13f33f64cb67a9d421ba5dc9070dffc567cc1b67e46b3d4ce5",
+   "generation_id": "23puqajUaHHJCwqNlJAT",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_annex_j": {
+  "spk": "jihun",
+  "text": "별관은 더 오래된 냄새가 나. 조심하자.",
+  "dur": 3.6,
+  "baked": true,
+  "eleven": "[cautious] 별관은 더 오래된 냄새가 나. 조심하자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[cautious]",
+   "audio_sha256": "bf17492af1f957af8bd9025c8b516fca38a4386687322f8cd02c988c9b958660",
+   "generation_id": "JjDKPClwPwqAtnvdxMuL",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_stairs_s": {
+  "spk": "seoyeon",
+  "text": "계단 조심해. 난간 잡고.",
+  "dur": 2.6,
+  "baked": true,
+  "eleven": "[concerned] 계단 조심해. 난간 잡고.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[concerned]",
+   "audio_sha256": "173df3a604679c07e6826cb0b9fa087318181689bc65fe948529afae5a175bc4",
+   "generation_id": "v8oSPEdJvBzae3Ofy7cn",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_stairs_j": {
+  "spk": "jihun",
+  "text": "계단이야. 발밑 잘 봐.",
+  "dur": 2.2,
+  "baked": true,
+  "eleven": "[calm] 계단이야. 발밑 잘 봐.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[calm]",
+   "audio_sha256": "9fd19ef8ffa656ce99d3b8511eb580a24bb5bd201ebf30d2571d4b3aad5bf4e7",
+   "generation_id": "u2djb0x3bo8eBrTzCFbs",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_class_s": {
+  "spk": "seoyeon",
+  "text": "책상이 그대로야… 다들 급하게 나간 것 같아.",
+  "dur": 4.2,
+  "baked": true,
+  "eleven": "[uneasy] 책상이 그대로야… 다들 급하게 나간 것 같아.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[uneasy]",
+   "audio_sha256": "02499cb34409e369ceccacd79663e24b38a5d0e7e05c340d8b264bb1e80b180a",
+   "generation_id": "NAjDfn8XrlEDXZgQejid",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_class_j": {
+  "spk": "jihun",
+  "text": "교실은 그대로네. 누가 막 나간 것처럼.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[uneasy] 교실은 그대로네. 누가 막 나간 것처럼.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[uneasy]",
+   "audio_sha256": "fbf1c3edd82936b3454785996e51678d6b2cc935d18ebf6436838fecf63a3206",
+   "generation_id": "av5Xi7miqeNowKSlXmH2",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_corridor_s": {
+  "spk": "seoyeon",
+  "text": "복도가 이렇게 길었나… 발소리가 끝까지 울려.",
+  "dur": 4.2,
+  "baked": true,
+  "eleven": "[whispering] 복도가 이렇게 길었나… 발소리가 끝까지 울려.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[whispering]",
+   "audio_sha256": "bcfcd08af269fedef6099d2d38e1320971df78c75b9f62e453254e86827ca7fb",
+   "generation_id": "TcJlJ2G2BKtTsc9ruGzC",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_corridor_j": {
+  "spk": "jihun",
+  "text": "복도 끝까지 아무것도 안 보여. 천천히 가자.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[quietly] 복도 끝까지 아무것도 안 보여. 천천히 가자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "audio_sha256": "42e184945a6533f48b988fd6c08c250da351aa5f9627612ab6d55e986d821a29",
+   "generation_id": "Lhqfrd7NVvOHgdssXEsD",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_outside_s": {
+  "spk": "seoyeon",
+  "text": "밖은 바람이 차다. 빨리 안으로 들어가자.",
+  "dur": 4.2,
+  "baked": true,
+  "eleven": "[shivering] 밖은 바람이 차다. 빨리 안으로 들어가자.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[shivering]",
+   "audio_sha256": "681bcb127fe6d5a0768e39e92bea1158c73c4824750f2b6ad619e9cff7667016",
+   "generation_id": "CZ2uueN6yURN4d4O6viP",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_p_outside_j": {
+  "spk": "jihun",
+  "text": "밖이 더 조용하네. 오히려 그게 더 신경 쓰여.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[uneasy] 밖이 더 조용하네. 오히려 그게 더 신경 쓰여.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[uneasy]",
+   "audio_sha256": "069b42fed831453183572f19b860a2e80f04c0c74e901138195ec2405ca27579",
+   "generation_id": "jbi8rphzuUyIoQROS25t",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_late_s": {
+  "spk": "seoyeon",
+  "text": "벌써 시간이 이렇게 됐네… 서두르자.",
+  "dur": 3.3,
+  "baked": true,
+  "eleven": "[anxious] 벌써 시간이 이렇게 됐네… 서두르자.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[anxious]",
+   "audio_sha256": "1691972c34e6896f24d49668fd52c8663b9b7487d0d5b7edee3ccdd3b86411c8",
+   "generation_id": "Bq4zQLghYudl6lYf8ll2",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_late_j": {
+  "spk": "jihun",
+  "text": "밤이 깊어지고 있어. 서두르자.",
+  "dur": 2.4,
+  "baked": true,
+  "eleven": "[serious] 밤이 깊어지고 있어. 서두르자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[serious]",
+   "audio_sha256": "2ad6dbe88dca871944b67989c9a4368cb35cd181d58bc3e6b5f8978bc75dce42",
+   "generation_id": "EcH6kDg3QzLMuYXrZgq0",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_idle_s": {
+  "spk": "seoyeon",
+  "text": "…지훈아? 괜찮아? 잠깐 쉬었다 가도 돼.",
+  "dur": 3.8,
+  "baked": true,
+  "eleven": "[gentle] …지훈아? 괜찮아? 잠깐 쉬었다 가도 돼.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[gentle]",
+   "audio_sha256": "7afd54bed3792144583162c07e141b5ea583dc5070637531989f5cfad324c20b",
+   "generation_id": "b0FZX0OvJBXRWDNiOX3c",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_m_idle_j": {
+  "spk": "jihun",
+  "text": "서연아, 괜찮아? 숨 좀 돌리고 가자.",
+  "dur": 3.3,
+  "baked": true,
+  "eleven": "[gentle] 서연아, 괜찮아? 숨 좀 돌리고 가자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[gentle]",
+   "audio_sha256": "04565c89b8e7db16994ab004d07b6638e2c8d52cd716dfe0e09cbdf074c2b951",
+   "generation_id": "56jLEH5fpI68rHE6CM5D",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_ghost_near_s": {
+  "spk": "seoyeon",
+  "text": "…그쪽에 뭔가 있는 것 같아. 움직이지 마.",
+  "dur": 3.5,
+  "baked": true,
+  "eleven": "[scared] [whispering] …그쪽에 뭔가 있는 것 같아. 움직이지 마.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[scared] [whispering]",
+   "audio_sha256": "3b63f72c5d8689fb94bf8ae3a024b90ff006d8d237246948e62eda854ab65853",
+   "generation_id": "k0IfaHeT3lnjQ1CIbAA7",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_ghost_near_j": {
+  "spk": "jihun",
+  "text": "서연아, 거기서 멈춰. 천천히 물러나.",
+  "dur": 3.6,
+  "baked": true,
+  "eleven": "[tense] [whispering] 서연아, 거기서 멈춰. 천천히 물러나.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[tense] [whispering]",
+   "audio_sha256": "f1715ec448c3cca93da9a00b91d246749ad04c3431a7dedf7d24cb4dd53ff347",
+   "generation_id": "G6JiFgpxv2gbIuXXMXvB",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_ghost_gone_s": {
+  "spk": "seoyeon",
+  "text": "…갔어? 심장 터지는 줄 알았어.",
+  "dur": 3.5,
+  "baked": true,
+  "eleven": "[shaky] [relieved] …갔어? 심장 터지는 줄 알았어.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[shaky] [relieved]",
+   "audio_sha256": "d4353fa2c2dd23b0f687f72cc93506e707e013a0d1c5204588c52d4871a42201",
+   "generation_id": "6oe8v38XahwjyldIGwsV",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "cp_r_ghost_gone_j": {
+  "spk": "jihun",
+  "text": "갔어. 괜찮아? 조용히 계속 가자.",
+  "dur": 3.3,
+  "baked": true,
+  "eleven": "[quietly] [relieved] 갔어. 괜찮아? 조용히 계속 가자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly] [relieved]",
+   "audio_sha256": "cb234291bf6087e38a37cdaa4752d418e9d5ada14b56dca998286eaa068d9f8c",
+   "generation_id": "RayAvkAyKNogdhd9LlSm",
+   "flow_session_id": null,
+   "review_status": "listening_required"
+  }
  }
 }

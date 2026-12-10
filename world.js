@@ -1,18 +1,18 @@
 // 폐교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=509';
-import * as PT from './rebuild/periodTex.js?v=509';
-import { rnd, rr, pick } from './tex.js?v=509';
-import { bakeStatic } from './bake.js?v=509';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=509';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=509';
-import { NOTES } from './story.js?v=509';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=509';
-import { elevatorBay } from './elevatorLayout.js?v=509';
-import { removeDuplicateModels } from './placement.js?v=509';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=509';
-import { buildSafe } from './safeModel.js?v=509';
-import { loadSurfaceTexture } from './materialTextures.js?v=509'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=509'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=509'; import { buildWindowFakes } from './windowInteriors.js?v=509';
+import * as T from './tex.js?v=510';
+import * as PT from './rebuild/periodTex.js?v=510';
+import { rnd, rr, pick } from './tex.js?v=510';
+import { bakeStatic } from './bake.js?v=510';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=510';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=510';
+import { NOTES } from './story.js?v=510';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=510';
+import { elevatorBay } from './elevatorLayout.js?v=510';
+import { removeDuplicateModels } from './placement.js?v=510';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=510';
+import { buildSafe } from './safeModel.js?v=510';
+import { loadSurfaceTexture } from './materialTextures.js?v=510'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=510'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=510'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=510'; import { buildWindowFakes } from './windowInteriors.js?v=510';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -298,6 +298,7 @@ export function buildWorld(scene) {
   const lampHousing = S(null, { color: 0x555550, roughness: .7 });
   const lampHousingDS = S(null, { color: 0x6a6e66, roughness: .45, metalness: .5, side: THREE.DoubleSide });   // 수은등 법랑 갓 (안쪽도 보인다)
   const HB_DISC = new THREE.CylinderGeometry(.19, .19, .02, 18), HB_HOOD = new THREE.CylinderGeometry(.13, .44, .34, 18, 1, true);
+  const TROF_PANEL = new THREE.BoxGeometry(.3, .02, 1.2), TROF_FRAME = new THREE.BoxGeometry(.38, .04, 1.28);   // 급식실 매입 형광등 (발광판 · 틀)
   const gymTex = (f, rep) => { const tx = new THREE.TextureLoader().load(new URL('./assets/tex/' + f, import.meta.url).href); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; if (rep) { tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.repeat.set(rep[0], rep[1]); } return tx; };
   const mSwitchPlate = S(null, { color: 0xd8d4c8, roughness: .5 }), mSwitchKey = S(null, { color: 0xeeeae0, roughness: .4 });
 
@@ -3835,17 +3836,14 @@ export function buildWorld(scene) {
     // 2) 대형 가스 취반기 2 (3단 밥솥 캐비닛)
     [-42.15, -41.3].forEach(x => { add(mSS, .8, 1.55, .72, x, 0, zW + .38, { col: true }); for (let k = 0; k < 3; k++) { pb(mSSd, .72, .02, .02, x, .42 + k * .45, zW + .75); pb(mDark, .3, .03, .03, x, .6 + k * .45, zW + .76); } pc(mWhiteF, .045, .02, x + .25, 1.38, zW + .75); });
     // 3) 회전식 국솥 3 (틸팅 케틀): 양쪽 받침 기둥 · 반구형 솥 · 테두리 · 회전 핸들 · 급수 꼭지
-    const KZ = zW + 1.05; [-40.0, -38.55, -37.1].forEach(x => {
-      pb(mSSd, .14, .95, .7, x - .58, 0, KZ); pb(mSSd, .14, .95, .7, x + .58, 0, KZ); put(mSS, new THREE.CylinderGeometry(.05, .05, 1.02, 10).rotateZ(Math.PI / 2).translate(x, .84, KZ));
-      put(mSS, new THREE.SphereGeometry(.47, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).translate(x, 1.0, KZ)); put(mSS, new THREE.CylinderGeometry(.47, .47, .14, 18, 1, true).translate(x, 1.07, KZ));
-      put(mSSd, new THREE.TorusGeometry(.47, .025, 6, 22).rotateX(Math.PI / 2).translate(x, 1.14, KZ)); put(mDark, new THREE.TorusGeometry(.13, .015, 6, 14).rotateY(Math.PI / 2).translate(x + .7, .84, KZ));
+    const KZ = zW + 1.05; cafeInstances(F.interior, 'kettle', [-40.0, -38.55, -37.1].map(x => [x, 0, KZ, 0]));   // Blender 모델 (받침 기둥 · 반구 솥 · 핸들 휠 · 기어 박스 · 주둥이)
+    [-40.0, -38.55, -37.1].forEach(x => {
       put(mSS, tube(.018, x, 1.6, zW + .02, x, 1.6, KZ - .25)); put(mSS, tube(.018, x, 1.6, KZ - .25, x, 1.4, KZ - .25));
       col(x - .66, x + .66, KZ - .48, KZ + .48, false, 1.14); });
     sign('회전식 국솥 — 기울이기 전 배수로 확인', '#d8b020', '#1a1a1a', 1.6, .2, -38.55, 2.0, zW + .02, 0, 18);
     // 4) 대형 배기 후드 (취반기 + 국솥 위) · 그리스 필터 · 덕트 + 주방 자동소화장치 (후드 노즐 · 약제 용기 · 배관)
     const hx1 = -42.65, hx2 = -36.3, hc = (hx1 + hx2) / 2, hw2 = hx2 - hx1;
-    pb(mSS, hw2, .06, 1.75, hc, 2.6, zW + .87); pb(mSS, hw2 - .3, .45, 1.45, hc, 2.66, zW + .73); pb(mSS, .8, H - 3.1, .6, hc, 3.1, zW + .45);
-    for (let k = 0; k < 10; k++) pb(mGr, .02, .04, 1.4, hx1 + .35 + k * (hw2 - .7) / 9, 2.57, zW + .87);
+    cafeInstances(F.interior, 'hood', [cafeMatrix(hc, 2.6, zW + .87, 0, [hw2 / 2.7, 1, 1.75 / 1.3])]); cafeInstances(F.interior, 'duct', [[hc, 3.4, zW + .6, 0]]);   // Blender 모델 후드 (가로 6.35 · 깊이 1.75m 로 늘림) · 덕트
     const nz = []; for (let k = 0; k < 6; k++) { const x = hx1 + .5 + k * (hw2 - 1.0) / 5; nz.push(x); pc(mChrome, .012, .12, x, 2.47, zW + 1.0, 8); pc(mChrome, .03, .03, x, 2.44, zW + 1.0, 8, .015); }
     put(mRedF, tube(.014, nz[0], 2.62, zW + 1.0, -35.0, 2.62, zW + 1.0)); put(mRedF, tube(.014, -35.0, 2.62, zW + 1.0, -35.0, 1.55, zW + 1.0));
     pc(mRedF, .13, .62, -35.0, .9, zW + 1.0, 14); pc(mDark, .04, .08, -35.0, 1.52, zW + 1.0, 8);
@@ -3911,25 +3909,28 @@ export function buildWorld(scene) {
     awall(x0, -40.5, z1 - t, z1, H); awall(-37.5, x1, z1 - t, z1, H); awall(-40.5, -37.5, z1 - t, z1, H, 3.1); exitDoors(-40.5, -37.5, z1 - t, z1, true, 3.05);   // 출입문 폭 3m · 높이 3m (예전 2m × 2.5m 는 사람 키에 비해 낮았다)
     [-40.5, -37.5].forEach(x => add(mWoodDark, .12, 3.1, .4, x, 0, z1 - .15)); add(mWoodDark, 3.12, .12, .4, -39, 3.04, z1 - .15);
     plane(F.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('비상구', '#0a3a1a', '#7dffa0', 30) }), 1.4, .35, -39, 3.5, z1 - t - .02, Math.PI);
-    [11, 15, 19].forEach(z => win3D(F.interior, 2.4, 1.6, x0 + t + .02, 2.4, z, Math.PI / 2));
+    win3D(F.interior, 2.4, 1.6, x0 + t + .02, 2.4, 11, Math.PI / 2); [15, 19].forEach(z => win3D(F.interior, 2.8, 2.0, x0 + t + .02, 2.35, z, Math.PI / 2));   // 식당 쪽 서편 창은 크게 (2.8 × 2.0m · 창턱 1.35m — 아래 하부장 .85m · 정수기 1.3m)
     // (급식실 화장실은 철거 — 위생상 조리 공간 옆 화장실 없음 · 학생 화장실은 본관 이용)
-    [-45, -34].forEach(x => plane(F.interior, mWin, 3, 1.6, x, 2.4, z1 - t - .02, Math.PI));
+    plane(F.interior, mWin, 3, 1.6, -45, 2.4, z1 - t - .02, Math.PI);   // 동쪽 창(x -34) 자리는 자판기 2대
     // ── 급식실 리모델링 (참고 배치도 · 3D 평면도 · 가구 규격도, 18 × 14m) ──
     //   북쪽 2.8m: 조리실(주방) · 관계자 출입구(서) · 식기 보관/배식 보조(동) | 배식대 7.2m | 식사 공간 6인 식탁 16개(4×4) 96석
     //   동쪽 벽: 퇴식구(식판 반납대) · 분리수거함 · 손 씻는 곳 · 알림마당 / 서쪽 창가: 창가 하부장 · 정수기 / 남쪽: 입구 · 출구
     const mSS = S(null, { color: 0xb8bcbe, roughness: .28, metalness: .85 }), mSSd = S(null, { color: 0x8a8e90, roughness: .35, metalness: .8 }), mDkW = S(null, { color: 0x3a2618, roughness: .4 }), mTop = S(null, { color: 0xe8e6e0, roughness: .35 });
     const mPly = S(null, { color: 0x7a4a24, roughness: .5 }), mLeg = S(null, { color: 0x8a9094, roughness: .35, metalness: .75 });
-    flat(F.interior, S(T.makeWood ? T.makeWood() : null, { color: 0x4a2c1c, roughness: .35 }), x0 + t, x1 - t, z0 + 3.3, z1 - t, .015, 2);   // 다크 우드 마루 (식사 공간)
+    F.interior.add(cafeFloorMesh(x0 + t, x1 - t, z0 + 4.4, z1 - t, .015)); F.interior.add(cafeFloorAO(.017)); F.interior.add(cafeStains([[-39.6, 13.75, 1.1, 0, .4], [-36.2, 13.6, .9, 1, 1.9], [-32.3, 13.5, 1.0, 0, 2.6], [-31.5, 16.6, .8, 1, .9], [-39.2, 20.7, 1.4, 3, 0], [-43.65, 17.7, .9, 2, 1.2], [-40.15, 14.0, .7, 2, 2.2], [-36.9, 19.6, 1.0, 3, 1.6]]));   // 국물 · 물 자국 · 신발 자국 데칼   // + Blender 에서 구운 접지 그림자 (곱하기 판)   // 식사 공간 바닥: 40cm 데코타일 (예전 다크 우드 마루 · 조리실 1m 까지 깔려 있던 것 → 가벽 남쪽만)
     // 조리실 벽 (배식 창 · 문): z = z0 + 2.8 선
     const kz = z0 + 4.3;   // 조리실 깊이 4.3m (예전 3.3m → 1m 확장: 저장 선반 · 조리 동선)   // 조리실 깊이 3.3m (냉동고 · 가스 화구 · 국솥 미션이 그 안에 있다) · 서쪽 5.7m 는 관계자 통로로 열어 둔다
     // 가벽: 조리공간 | 식사공간 — 예전엔 서쪽 5.7m 가 통째로 뚫려 식당에서 조리실이 그대로 보였다 → 벽 + 조리원 전용 출입문(폭 1.1m)
     awall(x0 + t, -46.15, kz - .1, kz + .1, H); awall(-45.05, -41.4, kz - .1, kz + .1, H); awall(-46.15, -45.05, kz - .1, kz + .1, H, 2.15); awall(-34.2, x1 - t, kz - .1, kz + .1, H); awall(-41.4, -34.2, kz - .1, kz + .1, H, 2.4);   // 배식 창 위 상부벽
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('서린고등학교 급식실', '#3a2416', '#f0e4c8', 30), roughness: .8 }), 4.2, .55, -37.8, 3.3, kz + .11);
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('오늘의 메뉴 — 잡곡밥 · 김치찌개 · 제육볶음 · 콩나물무침 · 우유', '#f2ece0', '#2a2a2a', 18), roughness: .8 }), 5.8, .45, -37.8, 2.65, kz + .11);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('서린고등학교 급식실', '#3a2416', '#f0e4c8', 30), roughness: .8 }), 3.6, .48, -37.8, 3.86, kz + .11);
+    // 오늘의 급식 메뉴판 (6.4 × 1.0m): 쌀밥 · 제육볶음 · 미역국 · 계란말이 · 김치 · 샐러드 카드 — 배식 웰 순서와 같다 (cafeModels DISHES)
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: cafeMenuBoardTex(), roughness: .75 }), 6.4, 1.0, -37.8, 2.98, kz + .115);
+    add(mDkW, 6.5, .04, .05, -37.8, 2.44, kz + .12); add(mDkW, 6.5, .04, .05, -37.8, 3.48, kz + .12);
     // 배식대 (W7200 D900 H900): 스테인리스 하부장 · 배식 웰 6 · 유리 가림막 · 위 선반
-    add(mSS, 7.2, .9, .9, -37.8, 0, kz + .55, { col: true }); for (let k = 0; k < 6; k++) { add(mSSd, 1.0, .02, .55, -40.8 + k * 1.2, .9, kz + .5); add(mSS, .06, .06, .06, -40.8 + k * 1.2, .93, kz + .82); }
-    add(mGlass, 7.0, .45, .03, -37.8, 1.25, kz + .85); for (let k = 0; k <= 6; k++) add(mSS, .03, .5, .03, -41.3 + k * 1.16, .9, kz + .85); add(mSS, 7.2, .03, .35, -37.8, 1.45, kz + .7);
-    add(mSS, 7.2, .04, .25, -37.8, .9, kz + 1.12);   // 식판 레일
+    //   Blender 모델 serve_line: 스테인리스 하부장 · 웰 6 (음식 6가지) · 기울어진 유리 가림막 · 위 선반 · 둥근 봉 식판 레일 (충돌은 예전 상자 그대로)
+    cafeInstances(F.interior, 'serve_line', [[-37.8, 0, kz + .55, 0]]); col(-41.4, -34.2, kz + .1, kz + 1.0, false, .9);
+    // 식판 · 수저 놓는 곳 (배식대 서쪽 끝 — 줄이 여기서 시작한다)
+    cafeInstances(F.interior, 'tray_stack', [[-42.0, 0, 12.72, 0]]); col(-42.47, -41.53, 12.45, 12.99, false, .9);
     // 주방 안 (배식대 뒤): 조리대 · 국솥 · 오븐 · 냉장고 · 식기 보관대
     add(mMetal, 3, .9, 1, -45, 0, 10, { col: true }); add(mMetal, 2.4, .9, 1, -41, 0, 10, { col: true });   // 조리대 · 가스 화구대 (미션 위치 그대로 · 후드는 아래 전문 장비로)
     cyl(mMetal, .35, .45, -45, .9, 10); cyl(mMetal, .3, .4, -41.5, .9, 10); add(mMetal, 1.2, 1.3, 1.0, -47.1, 0, 10.6, { col: true });   // 오븐: 스틸 선반(-46.6, 11.85)과 몸통이 겹쳐 있던 것 → 서쪽 벽에 붙여 앞쪽으로
@@ -3944,7 +3945,7 @@ export function buildWorld(scene) {
       for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = -41.8 + i * .8, z = 9.75 + j * .5; add(mGrate, .5, .03, .42, x, .9, z); const rg = new THREE.Mesh(new THREE.TorusGeometry(.09, .012, 6, 18), flame); rg.rotation.x = Math.PI / 2; rg.position.set(x, .935, z); cur.interior.add(rg); cyl(knob, .025, .04, x, .45, 10.52); }
       add(S(null, { color: 0xc8a030, roughness: .4, metalness: .7 }), 2.4, .04, .04, -41, .2, 9.52);
       // 대형 후드 (가스레인지 위): 위로 좁아지는 스테인리스 몸통 · 그리스 필터 줄 · 천장 덕트
-      add(mSS, 2.7, .06, 1.3, -41, 2.75, 10); add(mSSd, 2.5, .02, 1.1, -41, 2.73, 10); for (let k = 0; k < 6; k++) add(mGrate, .02, .04, 1.0, -42.1 + k * .44, 2.71, 10); add(mSS, 1.9, .5, .9, -41, 2.81, 10); add(mSS, .6, H - 3.3, .5, -41, 3.3, 10);
+      cafeInstances(F.interior, 'hood', [[-41, 2.7, 10, 0]]); cafeInstances(F.interior, 'duct', [[-41, 3.5, 10, 0]]);   // Blender 모델 (베벨 · 그리스 필터 8 · 위로 좁아지는 몸통)
       // 식기세척 라인 (-35.9 ~ -33.2, 북벽): 애벌 세척 싱크 · 도어형 업소용 식기세척기 · 식판 적재대
       add(mSS, 1.0, .9, .7, -33.3, 0, zX + t - .3 + .65, { col: true }); add(mSSd, .8, .02, .5, -33.3, .88, zX + t - .3 + .65); cyl(mSS, .015, .5, -33.6, .9, zX + t - .3 + .4); add(mSS, .02, .02, .35, -33.6, 1.38, zX + t - .3 + .55);
       add(mSS, .75, 1.5, .75, -32.4, 0, zX + t - .3 + .7, { col: true }); add(mSSd, .7, .5, .02, -32.4, .9, zX + t - .3 + 1.08); add(knob, .2, .06, .02, -32.4, 1.42, zX + t - .3 + 1.08); add(new THREE.MeshBasicMaterial({ color: 0x30ff80 }), .04, .02, .01, -32.25, 1.43, zX + t - .3 + 1.09);
@@ -3985,11 +3986,12 @@ export function buildWorld(scene) {
     cafeKitchenX(F, { x0, x1, z0, zX, z1, H, t, kz, mSS, mSSd });
     plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('조리원 전용 · 관계자 외 출입금지', '#a01818', '#fff', 22), roughness: .8 }), 1.1, .22, -45.6, 2.42, kz + .11);
     // 6인 식탁 (W1800 D750 H740) × 16 · 학생 의자 (W420 D480 H760) 96
-    const tableC = (cx, cz) => { add(mTop, 1.8, .03, .75, cx, .71, cz, { col: true }); [[-.82, -.3], [.82, -.3], [-.82, .3], [.82, .3]].forEach(([dx, dz]) => add(mLeg, .04, .71, .04, cx + dx, 0, cz + dz)); [-.3, .3].forEach(dz => add(mLeg, 1.6, .03, .03, cx, .15, cz + dz));   // 가로대는 다리 두 개를 잇는다 (예전: 다리 사이 가운데에 떠 있었다)
-      for (const sd of [-1, 1]) for (let k = -1; k <= 1; k++) { const j1 = hsh(cx + k, cz + sd, 5), j2 = hsh(cx + k, cz + sd, 6), x = cx + k * .58 + (j2 - .5) * .06, z = cz + sd * (.62 + (j1 > .85 ? .06 : (j1 - .5) * .03)); cafeSeats.push({ x, z, sd }); add(mPly, .42, .03, .4, x, .44, z); add(mPly, .4, .32, .02, x, .47, z + sd * .2); [[-.18, -.17], [.18, -.17], [-.18, .17], [.18, .17]].forEach(([a, b]) => add(mLeg, .025, .44, .025, x + a, 0, z + b)); } };
-    const cafeSeats = [];   // 식탁 의자 자리 (앉을 자리 등록 · 의자는 자리마다 해시로 조금씩 비뚤게 — 줄 맞춘 복제 대신)
+    //   12차 리모델: 급식실 일체형 식탁 (스테인리스 상판 · 회색 철 프레임 · 주황 원형 의자 6 고정, Blender 모델 cafe_table) — 상판 충돌 · 높이 .74 · 앉을 자리 6 그대로 (의자가 프레임에 붙어 비뚤지 않다)
+    const tableC = (cx, cz) => { col(cx - .9, cx + .9, cz - .375, cz + .375, false, .74);
+      for (const sd of [-1, 1]) for (const dx of STOOLS.dx) cafeSeats.push({ x: cx + dx, z: cz + sd * STOOLS.dz, sd }); };
+    const cafeSeats = [];   // 식탁 의자 자리 (앉을 자리 등록)
     const TX = [-45.4, -41.9, -38.4, -34.9], TZ = [14.85, 16.75, 18.65];   // 출입문 쪽 맨 끝 줄(z 20.55)은 철거 — 문 앞 1.5m 에 의자 줄이 막고 서 있었다 (입장 지점이 식탁 위)   // 조리실 확장만큼 식탁 줄을 남쪽으로 · 간격 1.9m
-    TX.forEach(x => TZ.forEach(z => tableC(x, z)));
+    TX.forEach(x => TZ.forEach(z => tableC(x, z))); cafeInstances(F.interior, 'cafe_table', TX.flatMap(x => TZ.map(z => [x, 0, z, 0]))); F.interior.add(cafeTableTops(TX.flatMap(x => TZ.map(z => [x, z]))));
     TX.forEach(x => TZ.forEach(z => { for (let k = 0; k < 2; k++) if (rnd() < .45) tray(x - .5 + k + rr(-.1, .1), .74, z + (rnd() < .5 ? -.2 : .2), rr(-.3, .3)); }));
     // ── 생활감 (2008 · 정점 색 한 메시): 식탁마다 다른 냅킨 통 · 수저통 · 스테인리스 컵 · 우유갑 · 물병 / 입구 옆 주간 식단 입간판 ──
     { const K = clutterKit('cafe_clutter'), yt = .74, SS = 0xc4c8ca, CUPC = [0xc8ccce, 0xb8bcbe, 0xd0d2d2];
@@ -4007,11 +4009,12 @@ export function buildWorld(scene) {
       K.box(.86, .64, .03, 0x3a2a1c, bx, .72, bz - .02); K.box(.8, .02, .06, 0x5a4430, bx, .66, bz - .06);
       K.finish(F.interior); col(bx - .45, bx + .45, bz - .25, bz + .25);
       { const mt = cafeMenuTex(), mp = plane(F.interior, new THREE.MeshStandardMaterial({ map: mt, roughness: .85 }), .78, .58, bx, 1.04, bz - .04, Math.PI); mp.userData.dynamic = true; }
-      setSeats('world:cafe', cafeSeats.map(c => ({ x: c.x, y: .47, z: c.z, wy: F.y0 + .47, floor: 7, yaw: c.sd > 0 ? 0 : Math.PI, kind: 'cafeChair', building: '급식실' }))); }
+      setSeats('world:cafe', cafeSeats.map(c => ({ x: c.x, y: STOOLS.y, z: c.z, wy: F.y0 + .47, floor: 7, yaw: c.sd > 0 ? 0 : Math.PI, kind: 'cafeChair', building: '급식실' }))); }
     // 동쪽 벽: 퇴식구 (식판 반납대 W2400 D700 H900) · 분리수거 (W1800 D600 H900) · 손세정대 (W1800 D600 H850) · 알림마당 (W1500 H1200)
     add(mSS, .7, .9, 2.0, x1 - t - .35, 0, 13.5, { col: true }); for (let k = 0; k < 4; k++) for (let q = 0; q < 8; q++) tray(x1 - t - .35, .91 + q * .025, 12.85 + k * .43, 0);   // 퇴식구: 북쪽 끝이 조리실 벽(z 12.4) 속에 묻혀 있던 것 → 2.0m 로 줄여 벽 앞으로
     plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('퇴식구 · 식판 반납', '#2a2a2a', '#f0f0f0', 22), roughness: .8 }), 1.6, .3, x1 - t - .02, 1.9, 13.5, -Math.PI / 2);
-    [['일반쓰레기', '#2a4a7a'], ['음식물', '#b06a1a'], ['재활용', '#2a6a3a']].forEach(([n, c], k) => { const z = 14.9 + k * .6; add(mSS, .6, .9, .58, x1 - t - .3, 0, z, { col: true }); plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign(n, c, '#fff', 20), roughness: .8 }), .48, .16, x1 - t - .61, .72, z, -Math.PI / 2); });
+    cafeInstances(F.interior, 'tray_cart', [[-31.32, 0, 12.95, Math.PI], [-31.32, 0, 13.85, Math.PI]]); [12.95, 13.85].forEach(z => col(-31.62, -31.02, z - .36, z + .36, false, 1.0));   // 식판 회수 카트 (반납대 앞 · 여는 쪽이 식당)
+    cafeInstances(F.interior, 'bin_set', [[x1 - t - .26, 0, 15.5, -Math.PI / 2]]); col(x1 - t - .5, x1 - t, 14.8, 16.2, false, .82);   // 분리수거함 3 (일반 · 음식물 · 재활용 — 뚜껑 투입구 · 라벨)
     add(mSS, .6, .85, 1.8, x1 - t - .3, 0, 17.6, { col: true }); [-.55, 0, .55].forEach(dz => { add(mSSd, .4, .02, .4, x1 - t - .3, .86, 17.6 + dz); cyl(mSS, .015, .25, x1 - t - .5, .86, 17.6 + dz); });
     plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('손 씻는 곳', '#1a4a6a', '#fff', 22), roughness: .8 }), .9, .22, x1 - t - .02, 1.45, 17.6, -Math.PI / 2);
     plane(F.interior, new THREE.MeshStandardMaterial({ map: cafeBoardTex('notice'), roughness: .8 }), 1.5, 1.2, x1 - t - .02, 1.75, 15.6, -Math.PI / 2);
@@ -4020,8 +4023,19 @@ export function buildWorld(scene) {
     add(mSS, .5, 1.3, .9, x0 + t + .25, 0, 16.45, { col: true }); for (let k = 0; k < 3; k++) cyl(mSSd, .02, .06, x0 + t + .52, .95, 16.15 + k * .3);
     plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('정수기', '#1a3a5a', '#fff', 22), roughness: .8 }), .5, .15, x0 + t + .51, 1.2, 16.45, Math.PI / 2);
     // 기둥 (식사 공간 가운데) · 벽시계 · 문구 액자
-    add(mWhite, .6, H, .6, -38.4 + 1.75, 0, 16.98, { col: true }); add(mDkW, .62, 1.0, .62, -38.4 + 1.75, 0, 16.98);
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('건강한 식사 · 행복한 하루', '#f2ece0', '#3a2416', 18), roughness: .8 }), .9, .6, -45.0, 2.6, kz + .11);
+    add(mWhite, .6, H, .6, -38.4 + 1.75, 0, 16.98, { col: true });
+    { const px = -36.65, pz = 16.98;   // 기둥 징두리: 흰 유약 타일 1.2m + 위 · 아래 파란 띠 (예전 나무 띠 1m) · 남쪽 면 벽걸이 TV
+      F.interior.add(cafeTileBoxes([[.64, 1.2, .64, px, .12, pz]], cafeWainMat(), 'cafe09-pillar-wain')); F.interior.add(cafeTileBoxes([[.66, .12, .66, px, 0, pz], [.66, .1, .66, px, 1.32, pz]], cafeWainMat(0x2c5aa8), 'cafe09-pillar-band'));
+      cafeInstances(F.interior, 'tv', [[px, 2.75, pz + .32, 0]]); }
+    // 건강한 식습관 포스터 2 (가벽 서쪽 · 서편 창 사이) · 벽시계 · 현수막 (동벽 위) · 화분 2 · 입구 매트
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: cafePosterTex('habit'), roughness: .8 }), .7, 1.0, -43.2, 1.7, kz + .115);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: cafePosterTex('plate'), roughness: .8 }), .62, .88, x0 + t + .02, 2.0, 17.0, Math.PI / 2);
+    cafeInstances(F.interior, 'clock', [[-43.2, 3.05, kz + .1, 0]]);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: cafeBannerTex(), roughness: .9 }), 4.4, .7, x1 - t - .02, 3.3, 16.6, -Math.PI / 2);
+    cafeInstances(F.interior, 'plant', [[-44.0, 0, 21.36, 0], [-31.36, 0, 21.32, 1.3]]); [[-44.0, 21.36], [-31.36, 21.32]].forEach(([x, z]) => col(x - .23, x + .23, z - .23, z + .23));
+    add(S(null, { color: 0x2a2c2e, roughness: .95 }), 2.6, .012, .9, -39, .015, 21.15);
+    // 음료 자판기 2 (남벽 · 뽑기 기계 동쪽, 앞판 = 상표 없는 캔 진열창 · Noto Sans KR 글자)
+    cafeInstances(F.interior, 'vending', [[-33.55, 0, 21.3, Math.PI], [-32.5, 0, 21.3, Math.PI]]); col(-34.05, -32.0, 20.94, z1 - t);
     addMedkit(x1 - t - .3, .87, 18.35); addNote('n13', -41.9, .74, 16.75); tapeRecorder('ts_cook', -41.2, .74, 16.8, .4);
     addBattery(-34.9, .74, 18.65);   // 식탁 상판(.74) 위 — 떠 있지 않음
     // [2008 급식실 디테일] 우유 급식 상자(플라스틱 크레이트) · 급식 당번표 · 수저 소독 보관함 · 잔반 줄이기 표어
@@ -4033,7 +4047,7 @@ export function buildWorld(scene) {
     for (let k = 0; k < 8; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.28, .2), mDirtPaper); m.rotation.set(-Math.PI / 2, 0, rnd() * 6); m.position.set(rr(-46, -33), .02, rr(12.5, 21)); F.interior.add(m); }
     add(mLockerT, .62, 1.85, .55, -47.2, 0, 21.2, { col: true }); add(mLockerT, .62, 1.85, .55, -46.54, 0, 21.2, { col: true });
     lockers.push({ floor: 7, x: -47.2, z: 20.6, y: 140, dir: { x: 0, z: -1 } });
-    [-44, -39, -34].forEach(x => [10, 15, 20].forEach(z => areaLamp(x, z, H - .6, 'cafe'))); lightSwitch(-40.6, z1 - t - .02, Math.PI, 'cafe', '급식실');
+    [-44, -39, -34].forEach(x => [10, 15, 20].forEach(z => areaLamp(x, z, H - .6, 'cafe', 'troffer'))); lightSwitch(-40.6, z1 - t - .02, Math.PI, 'cafe', '급식실');
     [[-43.65, 14.5], [-40.15, 14.5], [-36.65, 14.5], [-43.65, 18.9], [-36.65, 18.9], [-40.15, 21.2], [-32.4, 13.5], [-32.4, 12.2], [-39.5, 12.8]].forEach(([x, z]) => F.nodes.push({ x, z }));   // 식탁 사이 통로
     F.entrance = 5;
     [[-45.6, 13.2], [-45.6, 11.5], [-39.3, 11.4], [-39.3, 7.6], [-44.5, 8.2], [-35.3, 7.6]].forEach(([x, z]) => F.nodes.push({ x, z }));   // 조리원 출입문 · 조리 라인 · 증축 구역
@@ -4275,6 +4289,12 @@ export function buildWorld(scene) {
   function areaLamp(x, z, y, room = null, style = null) {
     const r = rnd(); const kind = room ? (r < .62 ? 'on' : r < .85 ? 'flick' : 'dead') : (r < .45 ? 'on' : r < .75 ? 'flick' : 'dead');
     const m = kind === 'on' ? matLampOn : kind === 'dead' ? matLampDead : flickerMats[(rnd() * 4) | 0];
+    if (style === 'troffer') {   // 매입 형광등 격자 (급식실): 등 자리 둘레 4장 (x ±1.25 · z −1.2 / +1.05 — 남벽 21.7 안쪽) — 발광판은 InstancedMesh 하나(스위치가 재질을 한 번에 바꾼다) · 틀은 정적 메시(굽기에서 합침) · 빛은 등 자리 그대로
+      const yy = y + .5, P4 = [[-1.25, -1.2], [1.25, -1.2], [-1.25, 1.05], [1.25, 1.05]], im = dyn(new THREE.InstancedMesh(TROF_PANEL, m, 4)), M4 = new THREE.Matrix4();
+      P4.forEach(([dx, dz], i) => { im.setMatrixAt(i, M4.makeTranslation(x + dx, yy - .035, z + dz)); const hs = new THREE.Mesh(TROF_FRAME, lampHousing); hs.position.set(x + dx, yy - .02, z + dz); cur.interior.add(hs); });
+      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere(); im.name = 'cafe-troffer'; cur.interior.add(im);
+      cur.lamps.push({ x, y: cur.y0 + y - .4, z, kind, mat: m, mesh: im, room }); return;
+    }
     if (style === 'highbay') {   // 고천장 수은등: 발광 원판 + 법랑 반사갓(열린 원뿔) — 철망 가드는 facilityDetail2 가 한 메시로
       const t = dyn(new THREE.Mesh(HB_DISC, m)); t.position.set(x, y, z); cur.interior.add(t);
       const hs = new THREE.Mesh(HB_HOOD, lampHousingDS); hs.position.set(x, y + .17, z); cur.interior.add(hs);

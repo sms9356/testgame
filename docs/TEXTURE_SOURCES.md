@@ -83,3 +83,36 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 
 같은 차수에 재질만 바꾼 것: 농구장 펜스 = 초록 피복 철망 (chainlink_map · 월드 UV), 코트 = 닳은 콘크리트(curb) 위 도장, 기둥 · 틀 = paint, 백보드 = 투명 아크릴 (흰 바탕만 비침 · 선은 불투명),
 본관 정면 층 띠 · 캐노피 = 노출 콘크리트(curb) + 알루미늄 앞판 · 교명판 = 화강석 위 청동 글씨 (2048 캔버스), 동네 상가 간판 아틀라스 2배 (2048 · 라이트박스 · 알루미늄 새시 · 셔터).
+
+## 6차 (급식실 리모델 — cafeModels.js · assets/models/cafe09/cafe09.glb)
+
+참고 시안대로 같은 방 크기(18 × 17.4m) 안에서: 일체형 식탁(스테인리스 상판 · 주황 원형 의자 고정) · 데코타일 바닥 · 기둥 파랑/흰 타일 징두리 · 큰 서편 창 · 배식대(유리 가림막 · 웰 6 · 오늘의 급식 메뉴판) · 식판/수저 · 퇴식구 회수 카트 · 자판기 · 분리수거함 · 포스터 · 시계 · 화분 · 매입 형광등 격자 · 기둥 TV · 현수막.
+모델은 Blender 5.3 headless(bpy 스크립트, GUI 창 미사용)로 지어 모든 모서리 베벨(3.5mm · 2단) + 가중 법선(Weighted Normal)으로 다듬고, 두 번째 UV(UV2)에 Cycles(OptiX GPU) AO 를 구워 모양 · UV · UV2 · 재질 이름만 GLB 로 내보내고, 게임이 재질 이름으로 재질을 입혀 모델 × 재질마다 InstancedMesh 하나로 그린다.
+글자(메뉴판 · 포스터 · 현수막 · 분리수거 라벨 · 시계 · 자판기 앞판)는 모두 게임 안 캔버스에 OFL 글꼴(vendor/fonts — Noto Sans KR · Nanum Gothic Coding)로 그린다. 상표 · 실제 업체 이름 없음.
+
+| 세트 (assets/tex) | 원본 | 출처 | 라이선스 | 가공 | 쓰는 곳 |
+|---|---|---|---|---|---|
+| cafe_floor_map (1K) · cafe_floor_normal (512) · cafe_floor_rough (512) | floor_tiles_06 | https://polyhaven.com/a/floor_tiles_06 | CC0 | 3m 원본(75cm 체커) → 1.6m 한 장(40cm 데코타일 4 × 4), 채도 .35 · 칸 대비 .55 · 밝은 회베이지 | 급식실 식사 공간 바닥 (가벽 남쪽 · facilityRebuild F01 덮개 제외). 거칠기 맵(줄눈 거칠 · 칸마다 편차) + envMap 1.4 로 반사 |
+| cafe_steel_map (1K) · cafe_steel_normal (512) · cafe_steel_rough (512) | Metal009 (Brushed Metal) | https://ambientcg.com/a/Metal009 | CC0 | 0.6m 한 장, 채도 0 · 밝기 맞춤 | 헤어라인 스테인리스 (식탁 상판 · 배식대 · 식판 · 카트 · 국솥 · 후드 · 덕트) |
+| cafe_paint_normal (512) · cafe_paint_rough (512) | Metal012 (Painted Metal) | https://ambientcg.com/a/Metal012 | CC0 | 색 맵은 버리고 노멀 · 거칠기만 | 식탁 철 프레임 · 의자 다리 도장 |
+| cafe09_ao_<모델>_map (512, 식탁 · 배식대 1K) × 9 | (직접 구움) | 자체 제작 — Blender Cycles AO 베이크 (UV2, OptiX GPU) | CC0 (자체 제작) | 흐림 1px · webp | 모델마다 aoMap (channel 1) |
+| cafe_floor_ao_map (2048 × 1024) | (직접 구움) | 자체 제작 — Blender Cycles AO 베이크 (식당 바닥 + 식탁 · 배식대 · 벽 · 기둥 배치 그대로) | CC0 (자체 제작) | 곱하기 블렌드 판으로 직접광 아래도 접촉 그림자 | 식당 바닥 (x −47.7 ~ −30.3 · z 12.4 ~ 21.7) |
+| cafe_wain_map (512) · cafe_wain_normal (256) | (직접 그림) | 자체 제작 — Python 절차 생성 (10cm 유약 타일 8 × 8 · 줄눈 · 칸마다 색 편차) | CC0 (자체 제작) | 0.8m 한 장, 파란 띠는 같은 맵 × 파랑 재질 색 | 식당 기둥 징두리 (흰 1.2m + 위 · 아래 파란 띠) |
+| (게임 캔버스) cafe09 아틀라스 1024 · 메뉴판 · 포스터 2 · 현수막 · 자판기 앞판 | (직접 그림) | cafeModels.js 캔버스 | — | 음식 6가지 결 · 플라스틱 색 · 라벨 · 시계 문자판 · 캔 진열창 (상표 없음) | 아래 모델 · 판 |
+
+| 모델 (cafe09.glb 노드) | 삼각형 | 재질 | 자리 (예전 것) |
+|---|---|---|---|
+| cafe_table — 일체형 식탁 1.8 × .75 (스테인리스 상판 · 회색 철 프레임 · 주황 원형 의자 6 고정) × 12 | 6146 | steel · steel_dk · frame · atlas | 식탁 상자 + 다리 + 합판 의자 72 (같은 자리 · 충돌 · 상판 .74) |
+| serve_line — 배식대 7.2m (하부장 · 웰 6 = 쌀밥 · 제육볶음 · 미역국 · 계란말이 · 김치 · 샐러드 · 기울어진 유리 가림막 · 위 선반 · 둥근 봉 식판 레일) | 17082 | steel · steel_dk · glass · atlas | 배식대 상자 · 웰 판 · 유리 판 (충돌 그대로) |
+| tray_stack — 식판 24장 · 수저통 2 (배식대 서쪽 끝) | 7048 | steel · atlas | 새로 |
+| tray_cart — 식판 회수 카트 (레일 10단 · 바퀴) × 2 | 5652 | steel · atlas | 새로 (퇴식구 반납대 앞) |
+| bin_set — 분리수거함 3 (일반 · 음식물 · 재활용, 투입구 · 라벨) | 1296 | atlas | 스테인리스 상자 3 + 간판 |
+| tv — 2008 벽걸이 LCD (기둥 남쪽 면) | 432 | atlas | 새로 |
+| clock — 벽시계 (가벽 식당 면) | 284 | atlas | 새로 |
+| plant — 고무나무 화분 × 2 | 228 | atlas | 새로 |
+| vending — 음료 자판기 × 2 (남벽 동쪽, 진열창 발광) | 792 | atlas · vend | 새로 (남벽 x −34 창 그림 자리) |
+| kettle — 국솥 (원통 솥 · 뚜껑 · 손잡이 · 다리 · 기울임 축) × 3 | 3324 | steel · steel_dk · frame | 원통 솥 (같은 자리 · 충돌) |
+| hood — 후드 (경사 갓 · 테두리 · 필터) × 2 (국솥 줄은 늘려 씀 · 가스레인지) | 1096 | steel · steel_dk | 상자 후드 (소화 노즐 그대로) |
+| duct — 배기 덕트 × 2 | 456 | steel · steel_dk | 상자 덕트 |
+
+같은 차수: 식당 9등을 매입 형광등 격자(등마다 4장 = 36장)로 — 광원 · 스위치 · 전원 · 깜빡임은 등 9개 그대로 (발광판 InstancedMesh 가 등의 mesh). 서편 식당 창 2.4 × 1.6 → 2.8 × 2.0m.

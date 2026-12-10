@@ -4552,8 +4552,8 @@ export function buildWorld(scene) {
     const wallSignH = (txt, x, y, z, ry, w = 2.6) => sign(txt, '#e8e2d2', '#b01818', 30, w, w * .3, x, y, z, ry);
     // 바닥 (수조 위는 비움) · 천장
     const bx0 = -45.6, bx1 = -37.4, bz0 = 32.0, bz1 = 45.5, D = 1.6, WL = -1.3;
-    flat(F.interior, mFloorTile, x0, x1, z0, bz0 - .3, .01, 3); flat(F.interior, mFloorTile, x0, x1, bz1 + .3, z1, .01, 3);
-    flat(F.interior, mFloorTile, x0, bx0 - .3, bz0 - .3, bz1 + .3, .01, 3); flat(F.interior, mFloorTile, bx1 + .3, x1, bz0 - .3, bz1 + .3, .01, 3);
+    // 홀 바닥(데크) · 수조 · 마감석 · 배수로 · 사다리 · 출발대 · 관람석 · 감시대 · 창 · 표지는 수영장 리모델 GLB(poolRemodel.js)가 그린다 — 여기는 옆방 바닥 · 충돌 · 좌석 · 상호작용만
+    flat(F.interior, mFloorTile, x0, x1, z0, wz + t, .01, 3); flat(F.interior, mFloorTile, x0, x1, zh, z1, .01, 3); flat(F.interior, mFloorTile, x0, x0 + t, 34.0, 36.6, .01, 1);   // 탈의실 · 샤워실 / 기계실 · 창고 / 수질관리실 통로 문턱
     flat(F.interior, mCeil, x0, x1, z0, z1, H - .1, 4, false);
     restroomWC(x1 - t, z0 + t, -1, 1, 3.2, '수영장 화장실');
     // 외벽 (서벽 x0 는 체온유지실 통로 z 24.2~26.2 및 수질관리실·다이빙풀 통로 z 34.0~36.6 을 열어 공간 확장과 연결한다!)
@@ -4565,63 +4565,26 @@ export function buildWorld(scene) {
     exitSign(x1 - t - .05, 2.85, 38, -Math.PI / 2);
     sign('← 체육관 복도', '#20302a', '#d8e8d0', 26, 1.5, .38, x1 - t - .02, 3.4, 35.6, -Math.PI / 2);
     // 높은 창 (덩굴 · 깨진 유리)
-    [33, 37.5, 42, 46.5].forEach(z => win3D(F.interior, 3.0, 2.4, x0 + t + .02, 4.3, z, Math.PI / 2));
-    [-46, -42, -38].forEach(x => win3D(F.interior, 2.4, 1.4, x, 4.9, z1 - t - .02, Math.PI));
+
+    [-46, -42, -38].forEach(x => win3D(F.interior, 2.4, 1.4, x, 4.9, z1 - t - .02, Math.PI));   // 기계실 · 창고 북벽 높은 창 (홀 서벽 창은 리모델 GLB)
 
     /* ----- 메인 풀: 수조 · 고인 물 · 레인 줄 · 출발대 · 사다리 ----- */
-    flat(F.interior, mPool, bx0, bx1, bz0, bz1, -D, 2);
-    F.interior.add(boxMesh(bx0 - .3, bx0, -D, 0, bz0 - .3, bz1 + .3, mPool, 2)); F.interior.add(boxMesh(bx1, bx1 + .3, -D, 0, bz0 - .3, bz1 + .3, mPool, 2));
-    F.interior.add(boxMesh(bx0, bx1, -D, 0, bz0 - .3, bz0, mPool, 2)); F.interior.add(boxMesh(bx0, bx1, -D, 0, bz1, bz1 + .3, mPool, 2));
-    const lane = S(null, { color: 0x0a1218, roughness: .3 }), LW = (bx1 - bx0) / 4;   // 4레인 (참고 계획안)
-    for (let k = 0; k < 4; k++) flat(F.interior, lane, bx0 + (k + .5) * LW - .08, bx0 + (k + .5) * LW + .08, bz0 + 1, bz1 - 1, -D + .01, 1);
-    // 가장자리 넘침 홈 (그레이팅)
-    [[bx0 - .55, bx0 - .3, bz0 - .55, bz1 + .55], [bx1 + .3, bx1 + .55, bz0 - .55, bz1 + .55]].forEach(([a, b, c, d]) => flat(F.interior, mDrain, a, b, c, d, .015, .3));
+    const LW = (bx1 - bx0) / 4;   // 4레인 (참고 계획안)
     // 고인 물: 탁한 녹색, 낙엽 · 부유물
     const water = new THREE.Mesh(new THREE.PlaneGeometry(bx1 - bx0, bz1 - bz0), new THREE.MeshStandardMaterial({ color: 0x1e3c34, roughness: .04, metalness: .35, transparent: true, opacity: .74, depthWrite: false }));
     water.rotation.x = -Math.PI / 2; water.position.set((bx0 + bx1) / 2, WL, (bz0 + bz1) / 2); F.interior.add(water); water.userData.dynamic = true; POOL.water = water;
     { const leafG = new THREE.CircleGeometry(.07, 5); leafG.rotateX(-Math.PI / 2); const lm = [];
       for (let k = 0; k < 160; k++) lm.push(MX(rr(bx0 + .1, bx1 - .1), WL + .005, rr(bz0 + .1, bz1 - .1), rnd() * 6));
       const im = inst(F.interior, leafG, S(null, { color: 0xffffff, roughness: .9, side: THREE.DoubleSide }), lm); lm.forEach((_, i) => im.setColorAt(i, new THREE.Color(pick([0x7a6a30, 0x5a4a22, 0x8a5a2a, 0x4a5a2a])))); im.userData.dynamic = true; (POOL.floaters = POOL.floaters || []).push(im); }
-    // 레인 줄: 빨강 · 흰색 · 파랑 부표 (물 위에 뜨고, 일부는 끊어져 가라앉음)
-    { const fg = new THREE.SphereGeometry(.07, 8, 6); fg.scale(1, .8, 1.4); const ms = [], cols = [];
-      for (let k = 1; k < 4; k++) { const x = bx0 + k * LW, broken = k === 2;
-        for (let z = bz0 + .15, i = 0; z < bz1 - .1; z += .19, i++) {
-          if (broken && z > 37 && z < 40) continue;
-          const sag = broken && z > 40 && z < 41.2 ? -.18 * Math.sin((z - 40) / 1.2 * Math.PI) : 0;
-          ms.push(MX(x + Math.sin(z * 1.7 + k) * .03, WL + .03 + sag, z)); const end = z < bz0 + 4.6 || z > bz1 - 4.6;
-          cols.push(end ? (i % 2 ? 0xc02020 : 0xd8b020) : (i % 4 < 2 ? 0x2048a0 : 0xd8b020)); } }
-      const im = inst(F.interior, fg, S(null, { roughness: .45 }), ms); cols.forEach((c, i) => im.setColorAt(i, new THREE.Color(c))); im.userData.dynamic = true; (POOL.floaters = POOL.floaters || []).push(im); }
     // 출발대 1~6 (남쪽 끝)
     // 남쪽 끝은 벽과 수조 사이 통로가 좁아 출발대가 길을 막았다 → 넓은 북쪽 데크로 (사다리 자리 1 · 6 레인은 비움)
-    for (let k = 0; k < 4; k++) { const x = bx0 + (k + .5) * LW;
-      meshAt(merge([bx(.55, .7, .5, 0, .35, 0), bx(.6, .06, .62, 0, .73, .04), tube(.012, -.22, .76, .3, -.22, .9, .32), tube(.012, .22, .76, .3, .22, .9, .32)]), mWhiteP, x, 0, bz1 + .27, Math.PI);
-      plane(F.interior, S(T.makeNumber(k + 1)), .34, .34, x, .42, bz1 + .53, 0); col(x - .28, x + .28, bz1, bz1 + .52); }
-    // 배영 표시 깃발 줄 (양 끝 5m)
-    [bz0 + 5, bz1 - 5].forEach(z => { meshAt(merge([tube(.006, bx0 - .4, 1.9, z, bx1 + .4, 1.9, z), tube(.03, bx0 - .4, 0, z, bx0 - .4, 2.0, z), tube(.03, bx1 + .4, 0, z, bx1 + .4, 2.0, z)]), mSteel, 0, 0, 0); for (let k = 0; k < 16; k++) { const fl = new THREE.Mesh(new THREE.ConeGeometry(.12, .25, 3), S(null, { color: [0xc02020, 0x2048a0, 0xd8b020][k % 3], roughness: .6 })); fl.rotation.z = Math.PI; fl.position.set(bx0 - .2 + k * (bx1 - bx0 + .4) / 15, 1.76, z); F.interior.add(fl); } col(bx0 - .45, bx0 - .35, z - .05, z + .05); col(bx1 + .35, bx1 + .45, z - .05, z + .05); });
-    // 풀 사다리 (스테인리스)
-    [[bx0 + .9, bz0, -1], [bx1 - .9, bz0, -1]].forEach(([x, z, s]) => {   // 북쪽 끝은 출발대 4개 (사다리는 남쪽 끝)
-      const L = []; [-.25, .25].forEach(dx => { L.push(tube(.022, dx, -D, -s * .12, dx, .2, -s * .12), tube(.022, dx, .2, -s * .12, dx, .95, s * .25), tube(.022, dx, .95, s * .25, dx, 0, s * .45)); });
-      for (let r = 0; r < 4; r++) L.push(bx(.5, .03, .08, 0, -D + .3 + r * .4, -s * .1));
-      meshAt(merge(L), mSteel, x, 0, z); });
-    // 경고 표지 · 배너
-    wallSignH('깊은 곳 위험  뛰지 마시오', -40.5, 3.0, zh - t - .02, Math.PI, 3.4);
-    sign('안전한 수영 우리의 약속입니다', '#eeeae0', '#a82020', 26, 3.6, .9, x1 - t - .02, 2.9, 44.2, -Math.PI / 2);
-    [[-46.6, 31.0], [-36.3, 46.9]].forEach(([x, z]) => meshAt(merge([bx(.36, .6, .02, 0, .3, .1).rotateX(-.25), bx(.36, .6, .02, 0, .3, -.1).rotateX(.25)]), mYellow, x, 0, z, rnd()));   // 미끄럼 주의 A 보드
-    plane(F.interior, mSafety, 1.6, .8, x0 + t + .03, 2.2, 40.6, Math.PI / 2);
+    for (let k = 0; k < 4; k++) { const x = bx0 + (k + .5) * LW; col(x - .28, x + .28, bz1, bz1 + .52); }   // 출발대 충돌
     // 만국기 줄 (홀을 가로지르는 삼각 깃발)
     { const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-.14, 0, 0, .14, 0, 0, 0, -.3, 0], 3)); tri.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
       const fm = [], fc = []; [35, 41, 47].forEach(z => { for (let x = x0 + .6; x < x1 - .6; x += .42) { const u = (x - x0) / (x1 - x0); fm.push(MX(x, 5.4 - Math.sin(u * Math.PI) * .9, z, 0, rr(-.1, .1))); fc.push(pick([0xb02424, 0x2448a0, 0xe8d8b0, 0xc89a20, 0x2a7a4a])); } });
       const im = inst(F.interior, tri, S(null, { roughness: .9, side: THREE.DoubleSide }), fm); fc.forEach((c, i) => im.setColorAt(i, new THREE.Color(c))); }
-    // 전광판(레인 · 기록 · 순위) + 벽시계 (북쪽 벽)
-    { const sb = T.ctex(256, 200, (g, w, h) => { g.fillStyle = '#0c1210'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3a4a40'; g.lineWidth = 2; g.strokeRect(4, 4, w - 8, h - 8);
-        g.fillStyle = '#c8d8c0'; g.font = `bold 20px ${T.FONT}`; g.textAlign = 'center'; ['레인', '기록', '순위'].forEach((s2, i) => g.fillText(s2, [40, 130, 215][i], 30));
-        g.font = 'bold 20px monospace'; for (let k = 1; k <= 6; k++) { g.fillStyle = '#e8e0c0'; g.fillText(String(k), 40, 30 + k * 26); g.fillStyle = k === 4 ? '#ff4030' : '#3a4a40'; g.fillText(k === 4 ? '--:--.--' : '00:00.00', 130, 30 + k * 26); } }, { repeat: false });
-      add(mBlack, 3.0, 2.4, .12, -42.3, 2.9, zh - t - .06); plane(F.interior, new THREE.MeshBasicMaterial({ map: sb, color: 0x9aa89a }), 2.8, 2.2, -42.3, 4.1, zh - t - .125, Math.PI);
-      plane(F.interior, mClockM, .9, .9, -38.6, 4.6, zh - t - .02, Math.PI); }
     // 서쪽 관람석 (통로 z 34.0~36.6 을 비우고 z 37.4~46.6 구간에 깔끔하게 재배치)
-    for (let k = 0; k < 3; k++) { add(mStep, 2.2 - k * .7, .42 * (k + 1), 9.2, x0 + t + (2.2 - k * .7) / 2, 0, 42.0); add(mWood, .35, .05, 8.8, x0 + t + 2.2 - k * .7 - .24, .42 * (k + 1) + .02, 42.0); }
     col(x0, x0 + 2.55, 37.4, 46.6);
-    meshAt(merge([tube(.025, x0 + 2.65, 1.0, 37.4, x0 + 2.65, 1.0, 46.6), ...[37.4, 39.7, 42.0, 44.3, 46.6].map(z => tube(.02, x0 + 2.65, 0, z, x0 + 2.65, 1.0, z)), tube(.018, x0 + 2.65, .5, 37.4, x0 + 2.65, .5, 46.6)]), mRust, 0, 0, 0);
     // 천장 대형 채광 스카이라이트 트러스 빔
     for (let z = 33; z <= 47; z += 3.5) add(mSteel, x1 - x0 - .6, .22, .18, (x0 + x1) / 2, H - .22, z);
 
@@ -4675,10 +4638,7 @@ export function buildWorld(scene) {
 
     /* ----- 안전 / 관리 구역 (동쪽 · 출입구 옆) ----- */
     // 감시대 (빨간 라이프가드 의자 · 사다리)
-    { const L = [], h = 1.6; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => L.push(tube(.03, -35.8 + a * .34, 0, 44 + b * .34, -35.8 + a * .26, h, 44 + b * .2)));
-      for (let r = 1; r < 5; r++) L.push(tube(.018, -35.8 - .33 + r * .005, r * .32, 44 - .33, -35.8 + .33 - r * .005, r * .32, 44 - .33));
-      meshAt(merge(L), mRed, 0, 0, 0); add(mRed, .7, .08, .6, -35.8, h, 44); add(mRed, .7, .55, .06, -35.8, h + .08, 44.3);
-      [-1, 1].forEach(s => add(mRed, .05, .04, .5, -35.8 + s * .34, h + .35, 44.05)); col(-36.2, -35.4, 43.6, 44.4); }
+    col(-36.2, -35.4, 43.6, 44.4);   // 감시대 (모델은 리모델 GLB · 좌석 윗면 1.6 — 열쇠 1.68 그대로)
     addKey('pool', 4, -35.8, 1.68, 44);
     // 구명 튜브(벽) · 구급함 · 방송 스피커 · 비상 전화 · 소화기 · 안전요원 의자
     const ringG = new THREE.TorusGeometry(.28, .08, 10, 20), ringM = S(null, { color: 0xe05a20, roughness: .55 });
@@ -4701,7 +4661,6 @@ export function buildWorld(scene) {
     [[-36.9, 45.6, 2.6], [-47.6, 31.3, .3]].forEach(([x, z, r]) => meshAt(chairP, mWhiteP, x, 0, z, r));
     add(mWood, .5, .45, 2.2, -35.2, 0, 40.4, { col: true }); addNote('n10', -35.2, .47, 40.0); addMedkit(-35.2, .47, 41.0);   // (벤치 윗면 .45 위 — 바닥에서 재면 0.5m 위지만 떠 있는 것 아님)
     // [2008 수영장 디자인] 이용 수칙 게시판 · 수질 측정 기록부 · 수영모 바구니 · 벽 시계 아래 잔류염소 측정 키트
-    sign('수영장 이용 수칙 — 1. 입수 전 샤워  2. 수영모 착용  3. 안전요원 없을 때 입수 금지  4. 식후 30분 휴식', '#f2f0e8', '#1a3a6a', 14, 1.2, 1.5, x1 - t - .02, 1.9, 43.8, -Math.PI / 2);
     add(S(null, { color: 0x2a4a2a, roughness: .7 }), .22, .025, .3, -35.55, .94, 35.38, { ry: .15 });   // 수질 측정 기록부 (데스크 위)
     { const mBsk = S(null, { color: 0x3a7ac0, roughness: .6 }); add(mBsk, .42, .3, .34, -34.62, 0, 33.0, { col: true });
       for (let k = 0; k < 5; k++) { const c = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2), S(null, { color: pick([0xd8d8d0, 0x1a2a6a, 0xc02828, 0xd8b020]), roughness: .4 })); c.position.set(-34.75 + (k % 3) * .12, .3, 32.92 + ((k / 3) | 0) * .14); F.interior.add(c); } }

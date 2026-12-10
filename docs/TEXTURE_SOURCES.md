@@ -147,3 +147,6 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 | shrub_box — 회양목 공 | 500 / 176 | core · leaf | 1.0 × 1.5 | 광장 · 매점 앞 화단 |
 | shrub_azalea — 철쭉 둔덕 | 460 / 176 | core · leaf | .9 × 1.85 | 광장 화단 · 퍼걸러 덩굴 · 음악당 화단 |
 | potted — 토분 + 고무나무 | 302 / 177 | pot · soil · stem · leaf | 높이 .95 | 생태온실 재배대 화분 10 |
+## 수영장 리모델 (assets/models/pool)
+
+외부 CC0 원본 없음 — 타일 · 데칼 · 코스틱 · 물결 법선은 tools/pool/mk_pool_tex.py 가 절차로 만든 원본, 표지 글꼴은 vendor/fonts 의 OFL 글꼴(Noto Sans KR · Nanum Gothic Coding), AO · 조명맵 · 반사 파노라마는 Blender Cycles 굽기. 자세한 표: assets/models/pool/CREDITS.md

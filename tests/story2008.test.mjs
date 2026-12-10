@@ -54,8 +54,10 @@ test('글이 바뀐 녹음(stale)은 재녹음 전까지 자막만 — 재녹음
     assert.equal(norm(v.eleven), norm(v.text), id);
     assert.ok(fs.existsSync(new URL('../voice/' + id + '.mp3', import.meta.url)), id);
   }
-  // 이준호는 2008 개편 뒤 18세 방송부장 — 재녹음한 줄은 새 목소리
-  for (const id of ['call_unk1', 'nv_q4b', 'ts_junho', 'call_jh3']) if (!m[id].stale) assert.equal(m[id].generation.voice_id, 'wTXdkXzGU9ms1BO1l9Vj', id);
+  // 이준호는 2008 개편 뒤 18세 방송부장 — 녹음한 줄은 모두 새 목소리 (한 인물에 두 목소리가 섞이지 않게)
+  const junho = Object.entries(m).filter(([, v]) => v && v.spk === 'junho' && v.generation && !v.stale);
+  assert.ok(junho.length >= 13);
+  for (const [id, v] of junho) assert.equal(v.generation.voice_id, 'wTXdkXzGU9ms1BO1l9Vj', id);
   const v = read('voice.js'), at = v.indexOf('async function speakNow');
   const body = v.slice(at, v.indexOf('\n}', at));
   // speakNow: 번역 음성(브라우저) 다음, 한국어 녹음 재생 전에 stale 이면 자막 시간만 돌려준다

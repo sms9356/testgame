@@ -1,6 +1,7 @@
 // 저장 시스템 — 스키마 버전 · 고유 ID 기반 월드 상태 · 백업 슬롯 · 구버전 변환 · 구조 검증
 // DOM/Three.js 에 의존하지 않는 순수 함수만 둔다 (tests/save.test.mjs 에서 node 로 검증).
-export const SCHEMA = 5;
+import { fromLegacy } from './storyState.js?v=522';
+export const SCHEMA = 6;   // 6: progress.FL.story (이야기 v2 — 선택 · 고발)
 export const BUILD = '2026.10.14';
 
 // 저장소 키: 테스트 모드는 실제 세이브를 오염시키지 않도록 분리한다
@@ -42,11 +43,17 @@ export function validate(d) {
   return err;
 }
 
-// v4(배열 인덱스 기반) → v5(고유 ID 기반). ctx: 현재 빌드의 itemUids / propUids 순서
+// v4(배열 인덱스 기반) → v6(고유 ID 기반 + 이야기 상태), v5 → v6(이야기 상태만 덧붙임). ctx: 현재 빌드의 itemUids / propUids 순서
 export function migrate(d, ctx) {
   if (!d || typeof d !== 'object') return null;
   if (d.schemaVersion === SCHEMA) return d;
   if (d.schemaVersion != null && d.schemaVersion > SCHEMA) return null;   // 미래 버전은 읽지 않는다
+  if (d.schemaVersion === 5) {   // v5 → v6: 구조는 같다 — 이야기 상태(FL.story)만 덧붙인다 (선택은 아직 없음)
+    if (!isRecord(d.progress)) return null;
+    const FL = isRecord(d.progress.FL) ? { ...d.progress.FL } : {};
+    if (!isRecord(FL.story)) FL.story = fromLegacy(FL);
+    return { ...d, schemaVersion: SCHEMA, progress: { ...d.progress, FL } };
+  }
   if (!isRecord(d.P) || !Array.isArray(d.got)) return null;
   if ((d.taken != null && !Array.isArray(d.taken)) || (d.props != null && !Array.isArray(d.props))) return null;
   if (!ctx || !Array.isArray(ctx.itemUids) || !Array.isArray(ctx.propUids)) return null;
@@ -57,7 +64,7 @@ export function migrate(d, ctx) {
     schemaVersion: SCHEMA, build: 'migrated-v4',
     meta: { char: d.char || (d.meta && d.meta.char) || 'seoyeon', ch: d.meta ? d.meta.ch : 1, time: d.playTime || 0, savedAt: d.meta ? d.meta.at : Date.now(), where: '' },
     player: { ...d.P },
-    progress: { got: d.got, FL: d.FL || {}, power: !!d.power, gateClosed: !!d.gateClosed, introDone: !!d.introDone, playTime: d.playTime || 0 },
+    progress: { got: d.got, FL: { ...(d.FL || {}), story: fromLegacy(d.FL) }, power: !!d.power, gateClosed: !!d.gateClosed, introDone: !!d.introDone, playTime: d.playTime || 0 },
     inv: d.inv || {}, docs: d.docs || [], msgs: d.msgs || [], clues: d.clues || [],
     events: [], tips: [], cards: [],
     world: { items, props, doors: {} },
@@ -112,7 +119,8 @@ export function writeSlot(storage, keys, data) {
   if (prev) {
     let parsed = null; try { parsed = JSON.parse(prev); } catch (e) { /* 손상 */ }
     // 백업 쓰기가 저장 공간 부족으로 실패해도 본 세이브는 써야 한다(예전엔 여기서 예외 → 본 세이브까지 못 씀)
-    if (parsed && validate(parsed).length === 0) { try { storage.setItem(keys.backup, prev); } catch (e) { if (!isQuota(e)) throw e; } }
+    const oldOk = isRecord(parsed) && Number(parsed.schemaVersion) < SCHEMA && validate(migrate(parsed, null) || {}).length === 0;   // 이전 스키마(v5)의 멀쩡한 세이브도 백업으로
+    if (parsed && (validate(parsed).length === 0 || oldOk)) { try { storage.setItem(keys.backup, prev); } catch (e) { if (!isQuota(e)) throw e; } }
     else if (isRecord(parsed) && Number(parsed.schemaVersion) > SCHEMA) keepRaw(storage, keys.future, prev);
     else keepRaw(storage, keys.corrupt, prev);
   }

@@ -5,7 +5,7 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=521';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=522';
 
 const FinalShader = {
   uniforms: {

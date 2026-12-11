@@ -6,7 +6,7 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=521';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=522';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -479,7 +479,7 @@ export function createSmart() {
     show(`${head(T('intranet'))}${rows}<div style="margin-top:8px"><button data-act="close">${esc(T('close'))}</button></div>`, 'pc'); syncLabel(o); applyVisual(o); mina(o); }
   // 책 — 펼쳐 읽기 + 자세히 보기(돌려 보기)
   const BOOK = [
-    ['『서린고 30년사』 — 1974년 3월 2일 개교. 방송부는 1968년 지역 청소년 방송반에서 이어졌다.', '"Seorin High: 30 Years" — opened March 2, 1974. The broadcast club grew out of a 1968 youth radio group.', '『ソリン高校30年史』— 1974年3月2日開校。放送部は1968年の地域青少年放送班から。', '《瑞林高中三十年史》——1974年3月2日建校。广播社源自1968年的地区青少年广播班。', ['annex']],
+    ['『서린고 40년사』 — 1974년 3월 2일 개교. 방송부는 1968년 지역 청소년 방송반에서 이어졌다.', '"Seorin High: 30 Years" — opened March 2, 1974. The broadcast club grew out of a 1968 youth radio group.', '『ソリン高校30年史』— 1974年3月2日開校。放送部は1968年の地域青少年放送班から。', '《瑞林高中三十年史》——1974年3月2日建校。广播社源自1968年的地区青少年广播班。', ['annex']],
     ['2008년 학교 일지 — 10월 12일 칸: “개교 기념 방송 리허설. 이상 없음.” 볼펜 자국이 두 번 덧칠돼 있다.', '2008 school log — Oct 12: "Founding broadcast rehearsal. No issues." The pen strokes were traced twice.', '2008年学校日誌 — 10月12日：「開校記念放送リハーサル。異常なし。」ペン跡が二度なぞられている。', '2008年校务日志——10月12日：“校庆广播彩排，无异常。”笔迹被描过两遍。', ['1012', 'bcast']],
     ['책 사이에 끼워진 대출증 — 윤하늘, 『집으로 가는 길』, 반납 예정 10.19.', 'A library slip tucked inside — Yoon Ha-neul, "The Way Home", due 10/19.', '本に挟まった貸出票 — ユン・ハヌル、『家へ帰る道』、返却予定10.19。', '书里夹着借书条——尹夏娜，《回家的路》，应还日期10.19。', ['haneul', 'library']],
   ];

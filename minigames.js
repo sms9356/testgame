@@ -1,7 +1,7 @@
 // 미니게임: 자물쇠 따기 · 다이얼 자물쇠 · 배선 퍼즐 · 피아노 · 슬라이딩 퍼즐 · 갈고리 낚기 · 녹음 순서 · 짝 맞추기 · 주파수 · 순서 따라 하기 · 타이밍 · 테이프 판독
 //          + 증기 배관(압력) · 어둠 속 미로(경비원 순찰) · 맞물린 고리 암호 · 틀린 그림 찾기 · 퓨즈판
 // run(kind, opts) → Promise<{ ok }>. 열려 있는 동안 MG.active 가 true 이고, 키 입력은 여기서 처리한다.
-import { sfx } from './audio.js?v=521';
+import { sfx } from './audio.js?v=522';
 import * as THREE from './vendor/three.module.js';
 
 export const MG = { active: false, win: () => { if (finish) close(true); } };   // win: 디버그용 즉시 성공
@@ -1741,7 +1741,7 @@ function libraryCatalog({ title = '도서실 — KDC 청구기호 도서 대출 
   const books = [
     { code: 400, label: '400 자연과학', sub: '화학실험 편람', col: '#244a38', tagLv: 1, au: '이상훈', yr: '1994' },
     { code: 100, label: '100 철학·심리', sub: '융의 그림자 원형', col: '#4a2c38', tagLv: 0, au: '정민수', yr: '1991' },
-    { code: 900, label: '900 역사·교사', sub: '서린고 30년사', col: '#5a3a22', tagLv: 2, au: '서린고', yr: '2008' },
+    { code: 900, label: '900 역사·교사', sub: '서린고 40년사', col: '#5a3a22', tagLv: 2, au: '서린고', yr: '2008' },
     { code: 300, label: '300 사회·교육', sub: '2008 학생생활규정', col: '#243c58', tagLv: 1, au: '교무부', yr: '2008' },
     { code: 800, label: '800 문학·희곡', sub: '제30회 해교제 대본', col: '#544626', tagLv: 0, au: '방송부', yr: '2008' },
   ];

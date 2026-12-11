@@ -6,8 +6,9 @@
 
 // code: 가릴 숫자 · reveal: 이 중 하나라도 알면 보여 준다 (문서 id · 단서 id · 게임이 넣는 표식)
 export const SPOILER_CODES = [
-  { code: '1012', reveal: ['n3', 'got0'] },   // 교무회의록 — 금고 번호
-  { code: '314', reveal: ['n17', 'got2'] },   // 과학실 칠판 메모 — 약품장 다이얼
+  { code: '0100', reveal: ['n3', 'got0'] },   // 교무회의록 — 금고 번호 (회의를 연 시각)
+  { code: '417', reveal: ['n17', 'got2'] },   // 과학부장 메모 — 약품장 다이얼 (반려된 요청서 번호)
+  { code: '2247', reveal: ['n9', 'got3'] },   // 체육 일지 — 기구함 다이얼 (관람석 소등 시각)
 ];
 
 export function maskSpoilers(text, known = []) {

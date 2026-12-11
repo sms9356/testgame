@@ -27,7 +27,7 @@ test('loading during a puzzle cancels its stale result without restoring an unre
  vm.createContext(ctx);vm.runInContext(method('async function mini(kind, opts) {','function usePassSwitch()'),ctx);const result=ctx.mini('order',{});ctx.storySession=2;ctx.state='ui';resolve({ok:true});assert.deepEqual(JSON.parse(JSON.stringify(await result)),{ok:false,cancelled:true});assert.equal(ctx.state,'ui');
 });
 test('a broadcast cancelled by load cannot later play dialogue or change the restored scene',async()=>{
- let release;const ctx={storySession:1,state:'playing',voBusy:false,FL:{tapesDone:true},sfx:{broadcast(){}},storyCalm(){},refreshHud(){},save(){},toast(){},wait:()=>new Promise(r=>release=r),line(){assert.fail('stale voice');},ghost:{active:true}};
+ let release;const ctx={storySession:1,state:'playing',voBusy:false,FL:{tapesDone:true},sfx:{broadcast(){}},storyCalm(){},refreshHud(){},save(){},toast(){},wait:()=>new Promise(r=>release=r),line(){assert.fail('stale voice');},ghost:{active:true},ST:()=>({accused:{hold:true},choices:{c8:0}}),CHOICE_TEXT:{c8:{reply:['']}},storySub(){}};
  vm.createContext(ctx);vm.runInContext(method('async function haneulBroadcast() {','// 민아 깨우기:'),ctx);const pending=ctx.haneulBroadcast();assert.equal(ctx.voBusy,true);ctx.storySession=2;ctx.voBusy=false;release();await pending;assert.equal(ctx.ghost.active,true);assert.equal(ctx.voBusy,false);
 });
 globalThis.window={};globalThis.document={getElementById:()=>({})};
@@ -37,7 +37,7 @@ test('rescuing the senior before collecting her recording does not regress to th
 });
 function keypadContext(){
  const timers=[],pad={key:{locked:true,mesh:{visible:false}}};let unlocks=0;
- const ctx={kpOpening:false,kpProp:pad,kpBuf:'1012',state:'ui',keypadSequence:1,storySession:1,$:()=>({className:'',style:{}}),sfx:{unlock(){unlocks++;}},setTimeout:f=>{timers.push(f);return 0;},closeUI(){ctx.state='playing';ctx.keypadSequence++;},toast(){},talk(){},addClue(){},renderKeypad(){},headAdvance(){}};
+ const ctx={kpOpening:false,kpProp:pad,kpBuf:'0100',state:'ui',keypadSequence:1,storySession:1,$:()=>({className:'',style:{}}),sfx:{unlock(){unlocks++;}},setTimeout:f=>{timers.push(f);return 0;},closeUI(){ctx.state='playing';ctx.keypadSequence++;},toast(){},talk(){},addClue(){},renderKeypad(){},headAdvance(){}};
  vm.createContext(ctx);vm.runInContext(method('function keypadCheck() {','function keypadKey('),ctx);return {ctx,timers,pad,unlocks:()=>unlocks};
 }
 test('Enter and auto-check cannot schedule a keypad reward twice',()=>{

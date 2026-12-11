@@ -2,6 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { CARDS, LINKS, DEDUCTIONS, makeCtx, foundCards, normalizeBoard, tryLink, deductionStatus, answerDeduction, newCardIds, markCardsSeen, boardSummary, LINK_REWARD_EVERY, linkOf } from '../deductionBoard.js';
 import { NOTES } from '../story.js';
+import { NOTES_V2 } from '../storyV2.js';
 
 const ctxOf = (docs, flags = {}, got = []) => makeCtx({ docs: docs.map(id => ({ id })), flags, got });
 
@@ -17,7 +18,7 @@ test('데이터 무결성: 연결 · 질문의 카드 id 가 모두 있고, 문�
   const ids = new Set(CARDS.map(c => c.id));
   for (const l of LINKS) { assert.ok(ids.has(l.a) && ids.has(l.b), l.a + '|' + l.b); }
   for (const d of DEDUCTIONS) for (const s of d.slots) for (const a of s.ans) assert.ok(ids.has(a), d.id + ':' + a);
-  for (const c of CARDS) for (const n of c.need) if (n.startsWith('doc:') && !/^doc:(ts_|q4b)/.test(n)) assert.ok(NOTES[n.slice(4)], n);
+  for (const c of CARDS) for (const n of c.need) if (n.startsWith('doc:') && !/^doc:(ts_|q4b)/.test(n)) assert.ok(NOTES[n.slice(4)] || NOTES_V2[n.slice(4)], n);
 });
 
 test('빨간 실: 맞는 연결은 저장 · 틀린 연결은 저장 안 함(벌칙 없음) · 4개마다 건전지', () => {
@@ -41,7 +42,7 @@ test('추리 질문: 장 · 카드로 잠금, 틀리면 칸별 피드백, 맞히
   assert.equal(deductionStatus(d, null, all, 2).st, 'open');
   let r = answerDeduction(null, 'night', ['n21', 'n7'], all, 2); assert.equal(r.why, 'empty');
   r = answerDeduction(null, 'night', ['n21', 'n2', 'n7', 'n8'], all, 2); assert.equal(r.ok, false); assert.deepEqual(r.right, [true, false, false, true]); assert.deepEqual(r.state.solved, []);
-  r = answerDeduction(null, 'night', ['n21', 'n7', 'n2', 'n8'], all, 2); assert.ok(r.ok && r.first); assert.deepEqual(r.reward, { medkit: 1 });
+  r = answerDeduction(null, 'night', ['n21', 'n7', 'n2', 'n8'], all, 2); assert.ok(r.ok && r.first); assert.deepEqual(r.reward, { battery: 1 });   // 체력 · 구급상자는 없앴다 (추리 장르)
   const r2 = answerDeduction(r.state, 'night', ['n21', 'n7', 'n2', 'n8'], all, 2); assert.ok(r2.ok && !r2.first && !r2.reward);
   assert.equal(deductionStatus(d, r.state, all, 2).st, 'solved');
   assert.equal(answerDeduction(null, 'night', ['n21', 'n7', 'n2', 'n8'], all, 1).why, 'locked');

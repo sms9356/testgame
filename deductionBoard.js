@@ -5,14 +5,16 @@
 //   · 상태는 세이브의 FL.board 에 저장 (버전 · 손상 허용, 옛 세이브엔 없음 → 빈 보드)
 // 판정 문맥 ctx = { docs: Set|Array(문서 id), clues: Set|Array, flags: FL, got: [bool×5] }
 
+import { BOARD_V2 as B2 } from './storyV2.js?v=522';
+
 // kind: photo(폴라로이드) · doc(문서 쪽지) · person(인물 포스트잇) · place(장소 메모) · item(증거물)
 // icon: assets/ui/<이름>.webp 가 있으면 그 이미지, 아니면 이모지
 // need: 'doc:id' · 'clue:id' · 'flag:name' · 'got:i' · 'gotAny'  (하나라도 참이면 발견)
 export const CARDS = [
   { id: 'cam', kind: 'photo', icon: 'bd_cam', title: '민아의 캠코더', sub: '1학년 1반 · 마지막 녹화', need: ['flag:cam'] },
-  { id: 'ev', kind: 'item', icon: 'it_keypiece', title: '비밀 증거 조각', sub: '다섯 사람이 나눠 숨긴 조각', need: ['gotAny'] },
-  { id: 'core', kind: 'item', icon: '🔏', title: '교장 직인 코어', sub: '“개교 기념 인장”', need: ['flag:keyhead'] },
-  { id: 'record', kind: 'item', icon: 'bd_record', title: '진상 규명 기록부', sub: '증거 다섯 + 직인 코어', need: ['flag:gatekey'] },
+  { id: 'ev', kind: 'item', icon: 'it_keypiece', title: '증거 조각', sub: '다섯 사람이 나눠 숨긴 조각', need: ['gotAny'] },
+  { id: 'core', kind: 'item', icon: '🔏', title: '교장 직인 카드', sub: '정문 전자 잠금을 푸는 카드', need: ['flag:keyhead'] },
+  { id: 'record', kind: 'item', icon: 'bd_record', title: '고발 기록부', sub: '증거 조각 + 직인 카드', need: ['flag:gatekey'] },
   { id: 'n21', kind: 'doc', icon: '📄', title: '기념 방송 안내문', sub: '22:00 리허설 · 23:40 하교 방송', need: ['doc:n21'] },
   { id: 'n7', kind: 'doc', icon: '📄', title: '옥상 일지', sub: '담력 체험 — 펌프실에 가둠', need: ['doc:n7'] },
   { id: 'nx_diary98', kind: 'doc', icon: '📓', title: '수아의 일기', sub: '“겁만 주자고 한 건 나였다”', need: ['doc:nx_diary98'] },
@@ -26,7 +28,7 @@ export const CARDS = [
   { id: 'n3', kind: 'doc', icon: '📄', title: '교무회의록', sub: '“하교 후 단순 실종”', need: ['doc:n3'] },
   { id: 'n22', kind: 'doc', icon: '📜', title: '은폐 봉인 서약서', sub: '다섯 명의 서명', need: ['doc:n22'] },
   { id: 'n25', kind: 'doc', icon: '📄', title: '사서의 메모', sub: '대출 기록은 나중에 적었다', need: ['doc:n25'] },
-  { id: 'h1', kind: 'doc', icon: '📒', title: '교장 비밀 수첩', sub: '직인 마스터 코어', need: ['doc:h1'] },
+  { id: 'h1', kind: 'doc', icon: '📒', title: '교장 비밀 수첩', sub: '직인 카드의 행방', need: ['doc:h1'] },
   { id: 'h4', kind: 'photo', icon: 'bd_cctv', title: '진열장 CCTV 기록', sub: '23:34 교장의 통화', need: ['doc:h4'] },
   { id: 'n11', kind: 'doc', icon: '📄', title: '보일러실 점검표', sub: '기록부가 완성되면 봉인이 풀린다', need: ['doc:n11'] },
   { id: 'n5', kind: 'doc', icon: '📄', title: '방송 장비 점검 기록', sub: '축전지 배선 · 예약 타이머', need: ['doc:n5'] },
@@ -40,6 +42,7 @@ export const CARDS = [
   { id: 'l_pump', kind: 'place', icon: 'bd_pump', title: '지하 B1 펌프실', sub: '밖에서 잠기는 철문', need: ['doc:n7', 'doc:n10', 'doc:n24', 'doc:nx_slip'] },
   { id: 'l_office', kind: 'place', icon: 'bd_office', title: '본관 교무실', sub: '열쇠가 모이는 곳', need: ['doc:n3', 'doc:n24', 'doc:n_guard_diary'] },
   { id: 'l_annex', kind: 'place', icon: 'bd_annex', title: '불 켜진 별관', sub: '본관 정전에도 조명 정상', need: ['doc:h3', 'doc:h4'] },
+  ...Object.entries(B2.cards).map(([id, [title, sub]]) => ({ id, kind: 'doc', icon: id.startsWith('ts_') ? '📼' : '📄', title, sub, need: ['doc:' + id] })),
   { id: 'l_bcast', kind: 'place', icon: 'bd_bcast', title: '본관 4층 방송실', sub: '하교 방송 · 장비실', need: ['doc:n5', 'doc:n21', 'doc:n_timer'] },
 ];
 const CARD = Object.fromEntries(CARDS.map(c => [c.id, c]));
@@ -59,15 +62,16 @@ export const LINKS = [
   { a: 'n21', b: 'l_bcast', t: '그날 밤 방송부는 22:00부터 방송실에서 리허설을 했다.' },
   { a: 'h4', b: 'p_principal', t: '23:34 교장은 통화로 “펌프실 열쇠는 자네가 갖고 있게”라고 했다.' },
   { a: 'h4', b: 'l_annex', t: '교장은 불 켜진 별관에서 꺼진 본관 쪽을 바라보고만 있었다.' },
-  { a: 'h1', b: 'core', t: '직인 코어는 교장이 진열장에 “개교 기념 인장”으로 숨긴 것이다.' },
+  { a: 'h1', b: 'core', t: '직인 카드는 교장이 진열장에 “개교 기념 인장”으로 숨긴 것이다.' },
   { a: 'h1', b: 'p_principal', t: '교장은 그 자리에 없었던 사람으로 남기로 했다.' },
   { a: 'n3', b: 'ev', t: '다섯 책임자가 원본 기록과 인장을 다섯 조각으로 나눠 숨겼다.' },
   { a: 'n22', b: 'ev', t: '서약서의 다섯 서명 — 조각 하나에 사람 하나.' },
   { a: 'n25', b: 'n3', t: '“하교 후 실종”에 맞추려고 대출 기록까지 꾸며졌다.' },
-  { a: 'n11', b: 'record', t: '증거 다섯과 직인 코어를 묶은 기록부가 봉인을 푼다.' },
+  { a: 'n11', b: 'record', t: '증거 조각과 직인 카드를 묶은 기록부가 정문 잠금을 푼다.' },
   { a: 'n_timer', b: 'p_junho', t: '밤마다 23:40의 방송은 준호가 맞춰 둔 예약 타이머였다.' },
   { a: 'n5', b: 'l_bcast', t: '방송실 앰프에 물린 축전지 배선과 예약 타이머 — 사람이 남긴 장치다.' },
   { a: 'cam', b: 'p_mina', t: '민아는 그날 밤을 취재하러 혼자 이 학교에 들어왔다.' },
+  ...Object.entries(B2.links).map(([k, t]) => { const [a, b] = k.split('|'); return { a, b, t }; }),
 ];
 const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 const LINK = Object.fromEntries(LINKS.map(l => [pairKey(l.a, l.b), l]));
@@ -77,7 +81,7 @@ export const linkOf = (a, b) => (a && b && a !== b ? LINK[pairKey(a, b)] || null
 export const DEDUCTIONS = [
   { id: 'night', ch: 2, q: '그날 밤의 순서 — 시각에 맞는 카드를 놓아라', slots: [
     { label: '22:00', ans: ['n21'] }, { label: '22:40', ans: ['n7', 'nx_diary98'] }, { label: '23:20', ans: ['n2', 'nx_slip'] }, { label: '23:40', ans: ['n8'] }],
-    reward: { medkit: 1 }, end: '리허설 → 펌프실 감금 → 정전 → 나가지 못한 방송. 장난은 10분짜리였지만, 불이 꺼졌다.',
+    reward: { battery: 1 }, end: '리허설 → 펌프실 감금 → 정전 → 나가지 못한 방송. 장난은 10분짜리였지만, 불이 꺼졌다.',
     epi: '그날 밤은 10분짜리 장난과 한 번의 정전으로 무너졌다.' },
   // 모순 지적: 방송부원 진술(열린 문)과 경비 일지(잠긴 문)가 어긋난다 → 둘 다 사실인 이유를 도면(q4c)으로 밝힌다
   { id: 'doors', ch: 3, q: '“문은 열려 있었다”와 “밖에서 잠겨 있었다” — 어떻게 둘 다 사실일 수 있나?', slots: [
@@ -96,10 +100,16 @@ export const DEDUCTIONS = [
     { label: '인물', ans: ['p_principal'] }, { label: '장소', ans: ['l_annex'] }],
     reward: { battery: 1 }, end: '교장은 불 켜진 별관에 있었다. 내려가지 않았다.',
     epi: '23:34, 교장은 불 켜진 별관에 있었고 끝내 내려가지 않았다.' },
-  { id: 'core', ch: 4, q: '직인 코어는 무엇을 위한 것인가?', slots: [
-    { label: '코어를 숨긴 사람', ans: ['p_principal'] }, { label: '코어와 함께 묶을 것', ans: ['ev'] }],
-    reward: { medkit: 1 }, end: '증거 다섯과 직인 코어가 모여야 진상 규명 기록부가 완성된다 — 그날 밤을 세상에 꺼낼 열쇠다.',
-    epi: '교장의 직인 코어는 다섯 조각을 하나로 묶는 마지막 증거였다.' },
+  { id: 'core', ch: 4, q: '직인 카드는 무엇을 위한 것인가?', slots: [
+    { label: '카드를 숨긴 사람', ans: ['p_principal'] }, { label: '카드와 함께 묶을 것', ans: ['ev'] }],
+    reward: { battery: 1 }, end: '증거 조각과 직인 카드가 모여야 고발 기록부가 완성된다 — 그날 밤을 세상에 꺼낼 열쇠다.',
+    epi: '교장의 직인 카드는 증거 조각을 하나로 묶는 마지막 증거였다.' },
+  { id: 'blackout', ch: 3, q: B2.blackout.q, slots: [
+    { label: B2.blackout.s[0], ans: ['n2'] }, { label: B2.blackout.s[1], ans: ['nx_ups', 'ts_electric'] }],
+    reward: { battery: 1 }, end: B2.blackout.end, epi: B2.blackout.epi },
+  { id: 'dawn', ch: 4, q: B2.dawn.q, slots: [
+    { label: B2.dawn.s[0], ans: ['p_dean'] }, { label: B2.dawn.s[1], ans: ['q4c'] }, { label: B2.dawn.s[2], ans: ['n_backgate', 'n_cctv_gap'] }],
+    reward: { battery: 1 }, end: B2.dawn.end, epi: B2.dawn.epi },
 ];
 const DED = Object.fromEntries(DEDUCTIONS.map(d => [d.id, d]));
 export const LINK_REWARD_EVERY = 4;   // 맞는 연결 4개마다 건전지 1

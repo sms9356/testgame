@@ -45,6 +45,7 @@ test('늦은 배칭: 색만 다른 소품을 한 메시로 · 원본은 그릴 �
   assert.equal(st.cells, 1, '한 칸'); assert.equal(st.merged, 12, '아이템은 빼고 12개');
   const merged = world.OUT.children.find(o => o.userData.lateBatch); assert.ok(merged);
   assert.equal(merged.material.vertexColors, true); assert.equal(merged.geometry.attributes.position.count, 12 * 24);
+  for (const k in merged.geometry.attributes) assert.ok(merged.geometry.attributes[k].onUploadCallback.toString().indexOf('null') < 0 && merged.geometry.attributes[k].array, '정점 배열을 남긴다 (surfaceDetail 등이 읽는다)');
   // 그리는 동안: 원본 빠짐 · 아이템 · 합친 메시는 보임
   r.onRender = () => { assert.equal(ms[0].layers.test(cam.layers), false); assert.equal(item.layers.test(cam.layers), true); assert.equal(merged.layers.test(cam.layers), true); };
   r.render(scene, cam); assert.equal(renderDepth.depth, 0);

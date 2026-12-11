@@ -1,5 +1,5 @@
 // 길찾기 워커 (navWorker.js): npcAI.js 의 격자 A* 를 메인 스레드 밖에서 돌린다 — navAsync.js 가 부른다
-import { createNavGrid, astar } from './npcAI.js?v=517';
+import { createNavGrid, astar } from './npcAI.js?v=518';
 const grids = new Map();
 self.onmessage = e => {
   const m = e.data;

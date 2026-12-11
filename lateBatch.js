@@ -262,9 +262,9 @@ export function createLateBatch(ctx) {
     if (cell.cdm) mesh.customDepthMaterial = cell.cdm; if (cell.cdd) mesh.customDistanceMaterial = cell.cdd;
     mesh.userData.baked = true; mesh.userData.lateBatch = true; mesh.userData.keepShadow = true; mesh.raycast = () => {};
     if (cell.gi) gate(mesh).ig = cell.gi;
-    for (const k in geo.attributes) geo.attributes[k].onUpload(function () { this.array = null; });
-    if (geo.index) geo.index.onUpload(function () { this.array = null; });
-    return { mesh, items: cell.items, cont, snaps: null, recolor, alive: false, v: geo.attributes.position.count };
+    // 정점 배열은 남겨 둔다: 다른 코드(surfaceDetail 의 UV 길이 계산 등)가 장면 메시의 속성을 읽는다 (측정 중 [cleanup] getX(null) 오류로 확인)
+    const at = cell.items.map(o => { const e = o.matrixWorld.elements; return [e[0], e[1], e[5], e[10], e[12], e[13], e[14], o.material, o.material.version, o.material.color ? o.material.color.getHex() : 0]; });   // 만든 순간의 상태 — 붙이기 전에 바뀌었으면 버린다
+    return { mesh, items: cell.items, cont, snaps: null, recolor, alive: false, v: geo.attributes.position.count, at };
   }
   // 원본 상태 기록 (감시용): 원본과 묶음 사이 모든 조상 노드
   function snapshot(c) {
@@ -320,20 +320,21 @@ export function createLateBatch(ctx) {
     const hasPar = renderer.extensions && renderer.extensions.has && renderer.extensions.has('KHR_parallel_shader_compile'); if (!hasPar) return;
     const proxy = { traverse: f => meshes.forEach(f), traverseVisible: () => {} }, prev = renderer.getRenderTarget(), pend = [], rt = getRT();
     try { for (const t of [null, ...(rt ? [rt] : [])]) { renderer.setRenderTarget(t); pend.push(renderer.compileAsync(proxy, camera, scene)); } } catch (e) { /* 실제 그리기에서 다시 */ } finally { renderer.setRenderTarget(prev); }
-    await Promise.race([Promise.all(pend).catch(() => {}), new Promise(r => setTimeout(r, 8000))]);
+    await Promise.race([Promise.all(pend).catch(() => {}), new Promise(r => setTimeout(r, 20000))]);
   }
   const yieldNow = () => new Promise(r => { if (typeof MessageChannel !== 'undefined') { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); } else setTimeout(r, 0); });
   async function run(budget = 24) {
     if (S.busy) return S.stats; S.busy = true; const t0 = performance.now(); S.stats.runs++;
     try {
       const list = collect(); const cells = plan(list); S.stats.pending = cells.length; let ts = performance.now();
+      // 전부 만들고(프레임 예산으로 나눠) → 셰이더를 한 번에 비동기 준비 → 붙인다. 예전엔 조각마다 컴파일 완료를 기다려 1 FPS 에서 첫 배칭이 4분 넘게 걸렸다
+      const made = [];
       for (let i = 0; i < cells.length;) {
-        const made = [];
-        while (i < cells.length && (performance.now() - ts < budget || !made.length)) { const c = cells[i++]; if (c.items.some(o => S.batched.has(o) || !o.parent)) continue; made.push(build(c)); S.stats.pending = cells.length - i; }
-        await warm(made.map(c => c.mesh));
-        for (const c of made) { if (c.items.some(o => !o.parent || !o.visible)) { c.mesh.geometry.dispose(); continue; } activate(c); }
+        while (i < cells.length && (performance.now() - ts < budget)) { const c = cells[i++]; if (c.items.some(o => S.batched.has(o) || !o.parent)) continue; made.push(build(c)); S.stats.pending = cells.length - i; }
         await yieldNow(); ts = performance.now();
       }
+      await warm(made.map(c => c.mesh));
+      for (let i = 0; i < made.length; i++) { const c = made[i]; if (c.items.some((o, k) => { const e = o.matrixWorld.elements, a = c.at[k]; return !o.parent || !o.visible || S.batched.has(o) || e[0] !== a[0] || e[1] !== a[1] || e[5] !== a[2] || e[10] !== a[3] || e[12] !== a[4] || e[13] !== a[5] || e[14] !== a[6] || o.material !== a[7] || o.material.version !== a[8] || (o.material.color ? o.material.color.getHex() : 0) !== a[9]; })) { c.mesh.geometry.dispose(); S.dirty = true; continue; } activate(c); if (performance.now() - ts > budget) { await yieldNow(); ts = performance.now(); } }
       S.stats.pending = 0; S.dirty = false;
     } finally { S.busy = false; S.stats.ms += Math.round(performance.now() - t0); }
     try { onBatched(S.stats); } catch (e) { /* 후속 등록 실패는 무시 */ }

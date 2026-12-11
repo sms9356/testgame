@@ -3,12 +3,12 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=519';
-import { outTex, OUT_TILE } from './outdoorTex.js?v=519';
-import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=519';
-import { clutterKit } from './decorKit.js?v=519';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
-import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=519';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=519';
+import * as PT from './rebuild/periodTex.js?v=520';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=520';
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=520';
+import { clutterKit } from './decorKit.js?v=520';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=520';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=520';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -214,7 +214,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     const fol = outTex('ginkgo_leaf'), mCrown = S(0xfff0c8, .9, 0, { emissive: 0x8a5a10, emissiveIntensity: .42, map: fol, emissiveMap: fol });   /* 은행잎 수관: ambientCG LeafSet009 잎 1700장을 Blender 에서 노랗게 흩뿌려 1.6m 한 칸으로 구움 */   // 부채꼴 잎 무더기 · 그늘 틈 (예전 민무늬 노랑 덩어리) mCrown.userData.noDetail = true; mCrown.name = 'ginkgo-crown-2008';
     const gTrunk = inst(trunkG, S(0xa89e90, .95, 0, { map: outTex('bark'), normalMap: outTex('bark', 'normal') }), ginkgo, true, null, 1.2);   /* 실사 줄기 (tree_bark_03 CC0, 1.2m 한 칸) */ const gCrown = inst(crown, mCrown, ginkgo, true, null, 1.6);
     // 실물 은행 모델 (veg09): 위 줄기 · 수관 InstancedMesh 는 행렬 원본(숨김)으로 남는다 — 자리 · 난수열 · 재배치 그대로, 모델이 뜨면 덩어리를 숨긴다
-    if (gCrown) { vegFromInstanced(root, gCrown, 'grounds', { species: () => 'ginkgo', scale: { ginkgo: 1 }, hideWith: [gTrunk].filter(Boolean), glow: 0x2a1a06 }); installVegTick(scene); }
+    if (gCrown) { vegFromInstanced(root, gCrown, 'grounds', { species: () => 'ginkgo', scale: { ginkgo: 1 }, hideWith: [gTrunk].filter(Boolean), color: new THREE.Color(0x8a6420) }); installVegTick(scene); }   // 잎 색: 짙은 금빛 (수관 원본엔 개체 색이 없다)
     inst(juniper, S(0x1f3a24, .9, 0, { flatShading: true, map: PT.shared('needleFoliage', PT.needleFoliage) }), jun, true, null, .8);
     // 낙엽: 은행잎 · 마른 잎 — 나무 밑에 많이, 인도 위로도 조금 날린다 (평평한 작은 판 한 벌)
     const leafG = new THREE.PlaneGeometry(.11, .09).rotateX(-Math.PI / 2); const leaves = [];

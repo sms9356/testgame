@@ -4,9 +4,9 @@
 //   ── 상호작용 없는 배경: 충돌 상자 없음(플레이어는 기존 보이지 않는 벽 안) · 진짜 조명 없음(나트륨 빛은 정점 속성으로 구움 + 가산 바닥 웅덩이) ·
 //      구역(동서남북 × 앞줄/뒷줄)마다 재질별로 합친 메시 몇 개 · 거리 컬링 · 저사양(low/igpu)은 뒷줄 빌라를 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
-import { SET } from './settings.js?v=519';
-import { carParts, carPlateNumber } from './carKit.js?v=519';
-import { VegSet, installVegTick, VEG_H } from './vegModels.js?v=519';
+import { SET } from './settings.js?v=520';
+import { carParts, carPlateNumber } from './carKit.js?v=520';
+import { VegSet, installVegTick, VEG_H } from './vegModels.js?v=520';
 let KIT_GEO = null;
 
 let seed = 20081012 ^ 0x5e11;
@@ -461,7 +461,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
     const along = Math.abs(cz) > Math.abs(cx); for (let k = 0; k < n; k++) apt(cx + (along ? (k - (n - 1) / 2) * 75 + rr(-8, 8) : rr(-25, 25)), cz + (along ? rr(-25, 25) : (k - (n - 1) / 2) * 75), along, 12 + (rnd() * 9 | 0));
   });
   // 가로수 묶음: 동네 루트 아래 (실내 깊은 층에서는 루트째 꺼진다) · 거리 컬링은 구역과 같은 거리 · 나트륨 바탕 빛 대신 약한 자체 빛
-  const vegHood = new VegSet(root, 'hood', { far: () => (camera.far < 300 || SET.quality === 'low' || SET.quality === 'igpu') ? 150 : 250, leafGain: 1.35, glow: 0x0d0904, glowBark: 0x070503 }).setEntries(hoodTrees); installVegTick(scene);
+  const vegHood = new VegSet(root, 'hood', { far: () => (camera.far < 300 || SET.quality === 'low' || SET.quality === 'igpu') ? 150 : 250, leafGain: 1.35 }).setEntries(hoodTrees); installVegTick(scene);
   const farMesh = new THREE.Mesh(far.build([]), M.far); farMesh.name = 'hood_far_apts'; farMesh.matrixAutoUpdate = false; root.add(farMesh);
 
   // ── 산 능선 + 도시 불빛 (카메라를 따라다니는 배경 고리) ──

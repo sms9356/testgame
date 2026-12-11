@@ -73,76 +73,90 @@ function partsOf(gltf, name) {
 }
 const blank = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3)); g.computeBoundingSphere(); return g; };
 
-// ── LOD 틱: 장면 onBeforeRender 에 한 번만 걸고, 만든 VegSet 을 모두 돈다 (본 카메라만 · 약 8 프레임마다) ──
+// ── 공용 그리기 풀: 모든 배치(캠퍼스 · 동네 · 광장 · 화단 · 운동장 · 호수)가 모델 × LOD × 재질마다 InstancedMesh 하나를 같이 쓴다 ──
+//   배치(VegSet)는 자리 · 색 원본과 기준 그룹(g: 부모 아래 빈 그룹 — 재배치 · 청크 숨김을 그대로 받는다)만 갖고,
+//   틱마다(약 8 프레임 · 카메라 2m 이동 · 원본 · 기준 그룹 행렬 · 보임이 바뀔 때만) 전부 모아 월드 행렬로 풀에 다시 채운다.
+//   → 드로콜 = 지금 보이는 (모델 × LOD × 재질) 수, 최대 28 (배치 수와 무관)
 const SETS = new Set(); let hooked = null, fr = 0; if (typeof window !== 'undefined') window.__veg = SETS;
+export const VEG_POOL = new THREE.Group(); VEG_POOL.name = 'veg09:pool';
+Object.assign(VEG_POOL.userData, { veg09: 'pool', relaid: true, facNew: true, facKeep: true, rbKeep: true, dynamic: true, noCull: true });
+const POOL = {}; let GEO = null, poolDirty = true; const lastCam = new THREE.Vector3(1e9, 0, 0);
 export function installVegTick(scene) {
-  if (hooked === scene) return; hooked = scene;
+  if (hooked === scene) return; hooked = scene; scene.add(VEG_POOL);
   const prev = scene.onBeforeRender;
   scene.onBeforeRender = function (r, s, cam, ...rest) {
     if (prev) prev.call(this, r, s, cam, ...rest);
     const main = typeof window !== 'undefined' && window.__g && window.__g.camera; if (main ? cam !== main : !cam.isPerspectiveCamera) return;
     if (fr++ % 8) return;
-    for (const v of SETS) v.update(cam);
+    vegUpdate(cam);
   };
 }
+loadVeg().then(gltf => { if (!gltf) return; GEO = {}; for (const k in VEG_PARTS) for (const l of [0, 1]) { const p = partsOf(gltf, `${k}_l${l}`); if (p) GEO[`${k}_l${l}`] = p; }
+  for (const id in POOL) POOL[id].forEach(im => { const ge = GEO[id] && GEO[id][im.userData.vegPart]; if (ge) { im.geometry.dispose(); im.geometry = ge; } }); poolDirty = true; });
 
-const _m = new THREE.Matrix4(), _c = new THREE.Color(), _v = new THREE.Vector3(), _inv = new THREE.Matrix4();
-// 인스턴스 묶음: entries = [{ k: 모델, m: Matrix4(부모 기준), c: Color|null }] — 모델 · LOD · 재질마다 InstancedMesh
-//   o.far: 숫자 또는 () => 숫자 · o.near · o.lod(false = LOD0 만) · o.cast · o.leafColor · o.leafGain · o.glow · o.glowBark · o.onReady(ok)
+// 풀 InstancedMesh (모델 × LOD 의 재질 부품들) — 용량은 모든 배치의 그 모델 개체 수 합 (모자랄 때만 새로)
+//   잎 재질은 한 벌 (배치마다 다른 밝기는 개체 색에 곱한다) · 그림자: 화분만 (o.cast 배치) — 공용 나무 · 관목은 안 드리운다
+function poolMeshes(k, lod, cap, cast) {
+  const id = `${k}_l${lod}`; let ims = POOL[id];
+  if (ims && ims[0].instanceMatrix.count >= cap) { ims.forEach(im => { im.castShadow = cast && im.userData.vegPart !== 'leaf'; }); return ims; }
+  if (ims) ims.forEach(im => { VEG_POOL.remove(im); im.dispose(); });
+  ims = POOL[id] = VEG_PARTS[k].map(part => {
+    const leaf = part === 'leaf', ge = GEO && GEO[id] && GEO[id][part];
+    const im = new THREE.InstancedMesh(ge || blank(), vegMat(part, leaf ? { glow: 0x0d0904 } : {}), Math.max(1, cap));
+    if (leaf) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, cap) * 3).fill(1), 3);
+    im.name = `veg09_${id}_${part}`; im.userData.vegModel = id; im.userData.vegPart = part; im.frustumCulled = true; im.castShadow = cast && !leaf; im.receiveShadow = true; im.count = 0; im.visible = false;
+    VEG_POOL.add(im); return im; });
+  return ims;
+}
+// 기준 그룹이 지금 그려지는가 (부모 사슬이 모두 보이고 장면(또는 틱이 없을 때는 아무 뿌리)에 붙어 있다)
+function shown(g) { let a = g; for (; a; a = a.parent) { if (!a.visible) return false; if (!a.parent) return !hooked || a === hooked; } return false; }
+const _c = new THREE.Color(), _v = new THREE.Vector3(), _w = new THREE.Matrix4(), _m = new THREE.Matrix4();
+export function vegUpdate(cam) {
+  let dirty = poolDirty;
+  for (const s of SETS) { if (s.sync) s.sync(); const on = shown(s.g); if (on !== s.on) { s.on = on; dirty = true; }
+    if (on && !s.gm.equals(s.g.matrixWorld)) { s.gm.copy(s.g.matrixWorld); dirty = true; } if (s.dirty) { s.dirty = false; dirty = true; } }
+  _v.setFromMatrixPosition(cam.matrixWorld);
+  if (!dirty && _v.distanceToSquared(lastCam) < 4) return;
+  lastCam.copy(_v); poolDirty = false;
+  const by = {}, total = {}, cast = {};
+  for (const s of SETS) {
+    for (const k in s.total) total[k] = (total[k] || 0) + s.total[k];
+    if (s.o.cast && s.total.potted) cast.potted = true;   // 그림자는 화분만 (공용 관목 · 나무 메시는 모든 배치 몫이라 그림자 패스를 늘린다)
+    if (!s.on) continue;
+    const o = s.o, far = typeof o.far === 'function' ? o.far() : (o.far ?? LOD_FAR), near = o.lod === false ? far : (o.near ?? LOD_NEAR), far2 = far * far, near2 = near * near, gain = o.leafGain ?? 1;
+    for (const e of s.entries) {
+      const a = e.m.elements; if (a[0] === 0 && a[5] === 0 && a[10] === 0) continue; if (a[13] < -100) continue;
+      const w = _w.multiplyMatrices(s.gm, e.m).elements, dx = w[12] - _v.x, dz = w[14] - _v.z, d2 = dx * dx + dz * dz; if (d2 > far2) continue;
+      (by[`${e.k}|${d2 < near2 ? 0 : 1}`] ||= []).push([w.slice(), e.c || o.color || null, gain]);
+    }
+  }
+  const seen = new Set();
+  for (const key in by) {
+    const [k, l] = key.split('|'), list = by[key], ims = poolMeshes(k, +l, Math.max(list.length, total[k] || 0), !!cast[k]); seen.add(`${k}_l${l}`);
+    ims.forEach(im => { const ma = im.instanceMatrix.array, ca = im.instanceColor && im.instanceColor.array;
+      list.forEach(([w, c, gain], i) => { ma.set(w, i * 16); if (ca) { const cc = c || _c.setRGB(1, 1, 1); ca[i * 3] = cc.r * gain; ca[i * 3 + 1] = cc.g * gain; ca[i * 3 + 2] = cc.b * gain; } });
+      im.count = list.length; im.visible = true; im.instanceMatrix.needsUpdate = true; if (ca) im.instanceColor.needsUpdate = true;
+      im.computeBoundingSphere(); });   // 지금 그리는 개체만 감싸는 경계구 → 시야 밖이면 통째로 빠진다
+  }
+  for (const id in POOL) if (!seen.has(id)) POOL[id].forEach(im => { im.count = 0; im.visible = false; });
+}
+
+// 배치 하나: entries = [{ k: 모델, m: Matrix4(부모 기준), c: Color|null }] — 그리기는 공용 풀이 한다
+//   o.far: 숫자 또는 () => 숫자 · o.near · o.lod(false = LOD0 만) · o.cast(화분 · 관목 그림자) · o.leafGain(잎 밝기 배율 → 개체 색) · o.color(개체 색이 없을 때 잎 색) · o.onReady(ok)
 export class VegSet {
   constructor(parent, name, o = {}) {
-    this.o = o; this.name = name; this.entries = []; this.total = {}; this.ims = {}; this.dirty = true; this.last = new THREE.Vector3(1e9, 0, 0); this.geo = null;
+    this.o = o; this.name = name; this.entries = []; this.total = {}; this.dirty = true; this.on = false; this.gm = new THREE.Matrix4();
     const g = this.g = new THREE.Group(); g.name = 'veg09:' + name;
-    // 재배치 · 시설 정리 · 담장 밖 숨김이 이 묶음을 다시 옮기지 않게 (원본 쪽에서 이미 옮겨진다)
-    //   dynamic: 정적 배칭(bakeStatic)이 지을 때 비어 있는 이 그룹을 '빈 그룹'으로 치우지 않게 (인스턴스는 첫 프레임에 채운다)
-    //   noCull: 성능 안정기의 안개 컬링이 처음 잰 경계구(빈 · 일부 인스턴스)로 묶음을 숨기지 않게 — 거리 컬링은 여기서 직접 한다
+    // 기준 그룹: 재배치 · 시설 정리 · 담장 밖 숨김이 다시 옮기지 않게 (원본 쪽에서 이미 옮겨진다)
+    //   dynamic: 정적 배칭(bakeStatic)이 빈 그룹으로 치우지 않게 · noCull: 성능 안정기의 안개 컬링 대상 아님 (거리 컬링은 풀이 한다)
     Object.assign(g.userData, { veg09: name, relaid: true, facNew: true, facKeep: true, rbKeep: true, dynamic: true, noCull: true });
     parent.add(g); SETS.add(this);
-    this.ready = loadVeg().then(gltf => {
-      if (!gltf) { o.onReady && o.onReady(false); return false; }
-      this.geo = {}; for (const k in VEG_PARTS) for (const l of [0, 1]) { const p = partsOf(gltf, `${k}_l${l}`); if (p) this.geo[`${k}_l${l}`] = p; }
-      for (const id in this.ims) this.ims[id].forEach(im => { const ge = this.geo[im.userData.vegModel] && this.geo[im.userData.vegModel][im.userData.vegPart]; if (ge) { im.geometry.dispose(); im.geometry = ge; } });
-      this.dirty = true; o.onReady && o.onReady(true); return true; });
+    this.ready = loadVeg().then(gltf => { const ok = !!gltf; this.dirty = true; o.onReady && o.onReady(ok); return ok; });
   }
-  // 같은 모델 × LOD 의 재질 부품 InstancedMesh 들 — 용량은 처음부터 그 모델 개체 수 전부 (LOD 가 바뀔 때마다 새로 만들지 않게)
-  _meshes(k, lod, need) {
-    const id = `${k}_l${lod}`; let ims = this.ims[id];
-    if (ims && ims[0].instanceMatrix.count >= need) return ims;
-    const cap = Math.max(need, this.total[k] || 0);
-    if (ims) ims.forEach(im => { this.g.remove(im); im.dispose(); });
-    ims = this.ims[id] = VEG_PARTS[k].map(part => {
-      const leaf = part === 'leaf', ge = this.geo && this.geo[id] && this.geo[id][part];
-      const im = new THREE.InstancedMesh(ge || blank(), vegMat(part, leaf ? { leafColor: this.o.leafColor, glow: this.o.glow, gain: this.o.leafGain } : { glow: this.o.glowBark }), Math.max(1, cap));
-      if (leaf && this.o.colors !== false) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, cap) * 3).fill(1), 3);
-      im.name = `veg09_${id}_${part}`; im.userData.vegModel = id; im.userData.vegPart = part; im.frustumCulled = true; im.castShadow = !!this.o.cast && !leaf; im.receiveShadow = true; im.count = 0; im.visible = false;
-      this.g.add(im); return im; });
-    return ims;
-  }
+  get ims() { return POOL; }   // 풀 (모든 배치 공용) — 진단 · 테스트용
   setEntries(list) { this.entries = list; this.dirty = true; const t = this.total = {}; for (const e of list) t[e.k] = (t[e.k] || 0) + 1; return this; }
-  update(cam) {
-    if (this.sync) this.sync();
-    if (!this.g.parent) return;
-    _inv.copy(this.g.matrixWorld).invert(); _v.copy(cam.position).applyMatrix4(_inv);
-    if (!this.dirty && _v.distanceToSquared(this.last) < 4) return;
-    this.last.copy(_v); this.dirty = false;
-    const far = typeof this.o.far === 'function' ? this.o.far() : (this.o.far ?? LOD_FAR), near = this.o.lod === false ? far : (this.o.near ?? LOD_NEAR), far2 = far * far, near2 = near * near;
-    const by = {};
-    for (const e of this.entries) {
-      const a = e.m.elements; if (a[0] === 0 && a[5] === 0 && a[10] === 0) continue; if (a[13] < -100) continue;
-      const dx = a[12] - _v.x, dz = a[14] - _v.z, d2 = dx * dx + dz * dz; if (d2 > far2) continue;
-      const lod = d2 < near2 ? 0 : 1; (by[`${e.k}|${lod}`] ||= []).push(e);
-    }
-    const seen = new Set();
-    for (const key in by) {
-      const [k, l] = key.split('|'), list = by[key], ims = this._meshes(k, +l, list.length); seen.add(`${k}_l${l}`);
-      ims.forEach(im => { const ma = im.instanceMatrix.array, ca = im.instanceColor && im.instanceColor.array;
-        list.forEach((e, i) => { ma.set(e.m.elements, i * 16); if (ca) { const c = e.c || _c.setRGB(1, 1, 1); ca[i * 3] = c.r; ca[i * 3 + 1] = c.g; ca[i * 3 + 2] = c.b; } });
-        im.count = list.length; im.visible = true; im.instanceMatrix.needsUpdate = true; if (ca) im.instanceColor.needsUpdate = true;
-        im.computeBoundingSphere(); });   // 지금 그리는 개체만 감싸는 경계구 → 시야 밖 묶음 · 그림자 패스에서 통째로 빠진다
-    }
-    for (const id in this.ims) if (!seen.has(id)) this.ims[id].forEach(im => { im.count = 0; im.visible = false; });
-  }
-  dispose() { SETS.delete(this); if (this.g.parent) this.g.parent.remove(this.g); for (const id in this.ims) this.ims[id].forEach(im => im.dispose()); }
+  update(cam) { this.g.updateWorldMatrix(true, false); vegUpdate(cam); }
+  dispose() { SETS.delete(this); poolDirty = true; if (this.g.parent) this.g.parent.remove(this.g); }
 }
 
 // 캠퍼스 나무: 예전 수관 InstancedMesh(src, 숨김)를 원본으로 — 행렬 · 색이 바뀌면(재배치 · 담장 밖 숨김 · 가을 재채색) 따라 그린다.
@@ -155,8 +169,8 @@ export function vegFromInstanced(parent, src, name, o = {}) {
   set.sync = () => {
     const iv = src.instanceMatrix.version, icv = src.instanceColor ? src.instanceColor.version : 0; if (iv === mv && icv === cv) return; mv = iv; cv = icv;
     const list = []; for (let i = 0; i < src.count; i++) {
-      const m = new THREE.Matrix4(); src.getMatrixAt(i, m); const c = new THREE.Color(1, 1, 1); if (src.instanceColor) src.getColorAt(i, c);
-      const k = o.species ? o.species(i, c) : speciesOfColor(c), s = S[k] ?? 1; if (s !== 1) m.multiply(_m.makeScale(s, s, s));
+      const m = new THREE.Matrix4(); src.getMatrixAt(i, m); const c = src.instanceColor ? new THREE.Color() : null; if (c) src.getColorAt(i, c);   // 개체 색 없음 → 배치 색(o.color)
+      const k = o.species ? o.species(i, c) : speciesOfColor(c || _c.setRGB(1, 1, 1)), s = S[k] ?? 1; if (s !== 1) m.multiply(_m.makeScale(s, s, s));
       list.push({ k, m, c }); }
     set.setEntries(list);
   };

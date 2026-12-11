@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
 import * as THREE from '../vendor/three.module.js';
-import { VEG_URL, VEG_PARTS, VEG_H, TREE_SPECIES, LOD_NEAR, LOD_FAR, VegSet, speciesOfColor, vegCarrier } from '../vegModels.js';
+import { VEG_URL, VEG_PARTS, VEG_H, TREE_SPECIES, LOD_NEAR, LOD_FAR, VegSet, speciesOfColor, vegCarrier, VEG_POOL } from '../vegModels.js';
 
 // 나무 · 관목 실물 모델 (veg09): 저폴리 덩어리 → Blender headless GLB (줄기 · 가지 메시 + 알파 잎 뭉치 카드 · LOD 2) · 모델 × LOD × 재질 InstancedMesh
 //   자리 · 전역 난수 순서 그대로 · 가을 재채색(instanceColor) 그대로 — 캠퍼스 원본 수관 InstancedMesh 를 숨김 원본으로 남긴다
@@ -117,4 +117,23 @@ test('운동장 가장자리 은행 · 호수 외곽 수목: 덩어리 수관 �
   assert.ok(!/Dodecahedron|pcyl/.test(l));
   assert.match(l, /x = cx \+ Math\.cos\(t2\) \* 16\.3, z = cz \+ Math\.sin\(t2\) \* 9\.3; if \(Math\.abs\(x - cx\) < 2\.5 && z > cz\) continue;/);
   assert.match(l, /vegCarrier\(g, 'lake', lake, /); assert.ok(!/rnd\(|Math\.random/.test(l));
+});
+
+test('공용 풀: 배치가 늘어도 (모델 × LOD × 재질) InstancedMesh 는 하나 — 드로콜이 배치 수와 무관 · 숨은 청크는 빠진다', () => {
+  const cam = new THREE.PerspectiveCamera(); cam.updateMatrixWorld();
+  const e = (k, x, z) => ({ k, m: new THREE.Matrix4().makeTranslation(x, 0, z), c: null });
+  const A = new THREE.Group(), B = new THREE.Group(); B.position.set(5, 0, 0); A.updateMatrixWorld(true); B.updateMatrixWorld(true);
+  const n0 = VEG_POOL.children.length;
+  const sa = new VegSet(A, 'pa', { color: new THREE.Color(0x8a6420) }).setEntries([e('zelkova', 1, 1), e('zelkova', 2, 2)]);
+  const sb = vegCarrier(B, 'pb', [e('zelkova', 0, 3), e('cherry', 0, 4)]);
+  sa.update(cam); sb.update(cam);
+  const z0 = VEG_POOL.children.filter(o => o.userData.vegModel === 'zelkova_l0');
+  assert.equal(z0.length, VEG_PARTS.zelkova.length, '두 배치가 같은 InstancedMesh 를 쓴다'); assert.equal(z0[0].count, 3);
+  assert.ok(Math.abs(z0[0].instanceMatrix.array[2 * 16 + 12] - 5) < 1e-6, '기준 그룹(부모) 이동이 월드 행렬에 들어간다');
+  const leaf = z0.find(o => o.userData.vegPart === 'leaf'); assert.ok(Math.abs(leaf.instanceColor.array[0] - new THREE.Color(0x8a6420).r) < 1e-6, '개체 색이 없으면 배치 색');
+  assert.ok(VEG_POOL.children.length - n0 <= 4 * 2, '새로 생긴 풀 메시는 zelkova · cherry 부품뿐');
+  assert.ok(Object.keys(VEG_PARTS).reduce((n, k) => n + VEG_PARTS[k].length * 2, 0) <= 28, '최대 28 드로콜');
+  const leafM = new Set(VEG_POOL.children.filter(o => o.userData.vegPart === 'leaf').map(o => o.material)); assert.equal(leafM.size, 1, '잎 재질 한 벌');
+  B.visible = false; sb.update(cam); assert.equal(z0[0].count, 2, '숨은 부모(청크) 아래 배치는 그리지 않는다');
+  for (const s of [sa, sb]) s.dispose();
 });

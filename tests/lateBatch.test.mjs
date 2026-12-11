@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.js';
-import { createLateBatch, mergeInto, materialKey, outdoorCasts, indoorCasts, renderDepth } from '../lateBatch.js';
+import { createLateBatch, mergeInto, materialKey, paramSig, outdoorCasts, indoorCasts, renderDepth } from '../lateBatch.js';
 
 const fakeRenderer = () => { const r = { calls: [], render(s, c) { r.calls.push(c); if (r.onRender) r.onRender(s, c); } }; return r; };
 const world0 = (scene) => { const OUT = new THREE.Group(); scene.add(OUT); return { OUT, items: [], doors: [], props: [] }; };
@@ -24,9 +24,39 @@ test('재질 서명: 색만 다른 일반 재질은 한 묶음, 발광 · 투명
   assert.equal(materialKey(a).key, materialKey(b).key);
   assert.notEqual(materialKey(a).key, materialKey(c).key, 'rm 없으면 거칠기가 다르면 따로');
   assert.equal(materialKey(a, { rm: true }).key, materialKey(c, { rm: true }).key, 'rm 이면 거칠기도 정점으로');
-  const e = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x332200 }); assert.equal(materialKey(e).key, 'u:' + e.uuid);
+  // 성능 3차: 발광 재질은 색을 굽지 않지만, 설정이 모두 같은 다른 재질 객체끼리는 같은 서명(p…)
+  const e = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x332200 }), e2 = e.clone(), e3 = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x332201 });
+  assert.equal(materialKey(e).simple, false); assert.match(materialKey(e).key, /^p\d+$/); assert.equal(materialKey(e).key, materialKey(e2).key, '같은 설정 · 다른 객체');
+  assert.notEqual(materialKey(e).key, materialKey(e3).key, '발광색이 다르면 따로');
   const t = new THREE.MeshStandardMaterial({ transparent: true, opacity: .5 }); assert.equal(materialKey(t).simple, false);
-  const p = new THREE.MeshStandardMaterial(); p.onBeforeCompile = () => {}; assert.equal(materialKey(p).simple, false);
+  const p = new THREE.MeshStandardMaterial(); p.onBeforeCompile = () => {}; assert.equal(materialKey(p).simple, false); assert.equal(materialKey(p).key, 'u:' + p.uuid, '직접 만든 셰이더 패치는 재질 자체');
+  // 거시 변이 패치(앞선 패치 없음)는 uniform 값(macroU)까지 같으면 합친다
+  const mk = u => { const m = new THREE.MeshStandardMaterial({ color: 0x808080 }); m.userData.macroU = new THREE.Vector3(...u); m.userData.macroPrev = false; m.onBeforeCompile = function () {}; m.customProgramCacheKey = () => '|mc1'; return m; };
+  assert.equal(materialKey(mk([1, 1, 0])).key, materialKey(mk([1, 1, 0])).key); assert.notEqual(materialKey(mk([1, 1, 0])).key, materialKey(mk([.6, .22, 1])).key);
+  assert.equal(paramSig(new THREE.ShaderMaterial()), null);
+});
+
+test('늦은 배칭: 설정이 같은 발광 재질(다른 객체)끼리 한 칸 · 하나만 바뀌어도 푼다', async () => {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(); scene.add(cam);
+  const world = world0(scene), r = fakeRenderer(), ms = [];
+  for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.4, .4, .4), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x223344 })); m.position.set(i * .7, .2, 2); world.OUT.add(m); ms.push(m); }
+  const lb = createLateBatch({ THREE, renderer: r, scene, camera: cam, world, floors: [] });
+  const st = await lb.run(); assert.equal(st.cells, 1); assert.equal(st.merged, 6);
+  ms[3].material.emissiveIntensity = 2; for (let k = 0; k < 3; k++) lb.check();
+  assert.equal(lb.info().live, 0, '한 재질의 발광 세기가 바뀌면 칸을 푼다');
+});
+
+test('늦은 배칭: 한 번 옮겨진 물체는 45초 조용하면 다시 후보 (자주 움직이면 계속 뺀다)', async () => {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(); scene.add(cam);
+  const world = world0(scene), r = fakeRenderer(), ms = [];
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.4, .4, .4), new THREE.MeshStandardMaterial({ color: 0x777777 })); m.position.set(i * .7, .2, 2); world.OUT.add(m); ms.push(m); }
+  const lb = createLateBatch({ THREE, renderer: r, scene, camera: cam, world, floors: [] });
+  await lb.run(); ms[0].position.y += .1; scene.updateMatrixWorld(); for (let k = 0; k < 3; k++) lb.check(); assert.equal(lb.info().live, 0);
+  const now0 = performance.now; let fake = now0.call(performance);
+  try {
+    performance.now = () => fake; let st = await lb.run(); assert.equal(st.merged, 4 + 3, '방금 움직인 것은 빼고 3개');
+    lb.dissolveAll(); fake += 46000; st = await lb.run(); assert.equal(lb.info().live, 1, '45초 뒤엔 다시 넷 다'); assert.equal(st.merged - 7, 4);
+  } finally { performance.now = now0; }
 });
 
 test('그림자 규칙: 바깥은 큰(1.5m+) 납작하지 않은 물체만, 실내는 0.18~2.2m', () => {

@@ -76,7 +76,7 @@ export function materialKey(m, { recolor = true, rm = false } = {}) {
   const own = k => Object.prototype.hasOwnProperty.call(m, k);
   const simple = recolor && SIMPLE.has(m.type) && !own('onBeforeCompile') && !own('customProgramCacheKey') && !m.clippingPlanes &&
     !m.transparent && m.opacity >= 1 && !(m.emissive && (m.emissive.r || m.emissive.g || m.emissive.b) && m.emissiveIntensity > 0) && !m.emissiveMap && !m.aoMap && !m.lightMap && !m.wireframe;
-  if (!simple) return { key: 'u:' + m.uuid, simple: false, rm: false };
+  if (!simple) { const sig = paramSig(m); return { key: sig ? 'p' + sigId(sig) : 'u:' + m.uuid, simple: false, rm: false }; }
   const useRM = rm && m.type === 'MeshStandardMaterial';
   const o = [m.type, m.side, m.flatShading, m.fog, m.alphaTest, m.depthTest, m.depthWrite, m.polygonOffset, m.polygonOffsetFactor, m.polygonOffsetUnits, m.toneMapped, m.dithering, m.blending, m.colorWrite, m.vertexColors ? 1 : 0, m.shadowSide, m.forceSinglePass, JSON.stringify(m.defines || {})];
   if (!useRM && m.roughness !== undefined) o.push(m.roughness, m.metalness);
@@ -87,6 +87,30 @@ export function materialKey(m, { recolor = true, rm = false } = {}) {
   if (m.combine !== undefined) o.push(m.combine);
   for (const k of TEX_KEYS) o.push(texSig(m[k]));
   return { key: 's:' + o.join('|'), simple: true, rm: useRM };
+}
+
+// 성능 3차: 일반 재질이 아닌 것(발광 · aoMap · 거시 변이 패치 등)도 '설정이 모두 같은 다른 재질 객체'끼리는 한 칸으로 (예전엔 재질 uuid 가 달라 못 합쳤다 —
+//   GLB 마다 · 설치 함수마다 같은 설정으로 새로 만든 재질). 알 수 없는 값(함수 · 잘라내기 평면 · 직접 만든 셰이더 패치)이 있으면 null → 재질 자체로
+const SIG_IDS = new Map(), sigId = sig => { let i = SIG_IDS.get(sig); if (i === undefined) SIG_IDS.set(sig, i = SIG_IDS.size); return i; };   // 긴 서명 → 짧은 번호 (칸 키 문자열이 커지지 않게)
+const SIG_SKIP = new Set(['uuid', 'id', 'name', 'version', 'userData', '_listeners', 'onBeforeCompile', 'customProgramCacheKey', 'onBuild', 'onBeforeRender', 'onAfterRender']);
+export function paramSig(m) {
+  const own = k => Object.prototype.hasOwnProperty.call(m, k), ud = m.userData || {};
+  const macro = !!(ud.macroU && ud.macroPrev === false);   // surfaceMacro 패치(앞선 패치 없음)만 허용 — 차이는 uniform(macroU)뿐
+  if ((own('onBeforeCompile') || own('customProgramCacheKey')) && !macro) return null;
+  if (m.isShaderMaterial || m.isRawShaderMaterial || m.clippingPlanes) return null;
+  const o = [m.type];
+  for (const k of Object.keys(m).sort()) {
+    if (SIG_SKIP.has(k)) continue; const v = m[k];
+    if (v === null || v === undefined || typeof v === 'number' || typeof v === 'boolean' || typeof v === 'string') o.push(k + '=' + v);
+    else if (v.isColor) o.push(k + '=' + v.getHexString());
+    else if (v.isTexture) o.push(k + '=' + v.uuid);
+    else if (v.isVector2 || v.isVector3 || v.isVector4 || v.isEuler || v.isMatrix3 || v.isQuaternion) o.push(k + '=' + v.toArray().join(','));
+    else if (Array.isArray(v) && v.every(x => typeof x === 'number')) o.push(k + '=' + v.join(','));
+    else if (k === 'defines' && typeof v === 'object') o.push(k + '=' + JSON.stringify(v));
+    else return null;
+  }
+  if (macro) o.push('mc=' + ud.macroU.toArray().join(','));
+  return o.join('|');
 }
 
 // 거칠기 · 금속성을 정점 속성(lbRM)에서 읽는 재질 패치 (WebGL 전용)
@@ -103,11 +127,15 @@ function patchRM(THREE, mat) {
 
 export function createLateBatch(ctx) {
   const { THREE, renderer, scene, camera, world = null, floors = [], getRBG = () => null, getRT = () => null, onBatched = () => {} } = ctx;
+  const getTargets = ctx.getTargets || (() => { const rt = getRT(); return [null, ...(rt ? [rt] : [])]; });   // 성능 3차: 실제로 그리는 대상만
   const GatedLayers = makeGatedLayersClass(THREE);
   const WEBGL = !!renderer && !renderer.isWebGPURenderer && !(typeof ctx.webgpu === 'boolean' && ctx.webgpu);
   const RM = WEBGL && ctx.rm !== false;
   const S = { cells: [], nodes: [], nodeCells: new Map(), batched: new WeakSet(), vol: new WeakMap(), matVol: new WeakMap(), matCache: new Map(), checkI: 0,
+    volAt: new WeakMap(), singles: new WeakSet(),
     stats: { runs: 0, cells: 0, merged: 0, dissolved: 0, verts: 0, ms: 0, pending: 0, gated: 0, glows: 0, glowGroups: 0, last: null } };
+  // 성능 3차: 한 번 움직인 물체를 영원히 빼던 규칙 → 마지막 움직임 뒤 45초 조용하면 다시 후보 (4번 이상 움직이면 계속 뺀다). 정착 · 재배치로 한 번 옮겨진 소품이 끝내 안 합쳐지던 문제
+  const VOL_QUIET = 45000, volBad = o => { const v = S.vol.get(o) || 0; if (!v) return false; if (v >= 4) return true; return performance.now() - (S.volAt.get(o) || 0) < VOL_QUIET; };
   const B = [];   // 건물: { x0,x1,z0,z1 (실내 판정 상자) · fx0.. (근처 판정 상자) · y0,y1 · fh · n · near · stairs · gAll · gs[] }
   const gate = o => { if (!(o.layers instanceof GatedLayers)) { const g = new GatedLayers(o.layers.mask); o.layers = g; } return o.layers; };
   const containers = () => { const s = new Set(scene.children); for (const F of floors) if (F) { if (F.interior) s.add(F.interior); if (F.shell) s.add(F.shell); } if (world && world.OUT) s.add(world.OUT); return s; };
@@ -190,7 +218,7 @@ export function createLateBatch(ctx) {
         if (!c.visible || c.isCamera || c.isLight) continue;
         const nextCont = C.has(c) ? c : cont;
         if (c.userData && c.userData.noBatch) continue;
-        let ok2 = ok && !anim.has(c) && !refs.objs.has(c) && !NAME_SKIP.test(c.name || '') && !(c.userData && Object.keys(c.userData).some(k => UD_SKIP.test(k))) && !((S.vol.get(c) || 0) >= 1);
+        let ok2 = ok && !anim.has(c) && !refs.objs.has(c) && !NAME_SKIP.test(c.name || '') && !(c.userData && Object.keys(c.userData).some(k => UD_SKIP.test(k))) && !volBad(c);
         if (c.isMesh && ok2 && nextCont === cont && cont) { const why = reject(c, refs); if (!why) list.push({ o: c, cont }); }
         if (c.children.length) visit(c, nextCont, C.has(c) ? true : ok2);
       }
@@ -201,7 +229,7 @@ export function createLateBatch(ctx) {
   }
   function reject(o, refs) {
     if (S.batched.has(o) || o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || o.isLine || o.isPoints || o.isSprite) return 'type';
-    if ((S.vol.get(o) || 0) >= 1 || (S.matVol.get(o) || 0) >= 3) return 'vol';
+    if (volBad(o) || (S.matVol.get(o) || 0) >= 3) return 'vol';
     const g = o.geometry, m = o.material;
     if (!g || !m || Array.isArray(m) || g.isInstancedBufferGeometry || !g.attributes.position || g.morphAttributes && Object.keys(g.morphAttributes).length) return 'geo';
     if (g.drawRange && (g.drawRange.start !== 0 || g.drawRange.count !== Infinity)) return 'range';
@@ -213,7 +241,7 @@ export function createLateBatch(ctx) {
 
   // ── 칸 만들기
   function plan(list) {
-    buildings();
+    buildings(); S.singles = new WeakSet(); const mkc = new Map();
     const refsM = S.refMats || new Set(), buckets = new Map();
     for (const { o, cont } of list) {
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox(); if (!g.boundingSphere) g.computeBoundingSphere();
@@ -225,7 +253,7 @@ export function createLateBatch(ctx) {
       const out = bi < 0 && !!world && cont === world.OUT;   // 바깥 = OUT 아래 · 건물 밖 (경비실 · 방송실 소품 등 다른 묶음은 실내 규칙)
       let cast = o.castShadow; if (cast) cast = out ? outdoorCasts(r, sz.y) : indoorCasts(r);
       if (o.userData.keepShadow) cast = o.castShadow;
-      const mk = materialKey(m, { recolor: !refsM.has(m), rm: RM });
+      let mk = mkc.get(m); if (!mk) mkc.set(m, mk = materialKey(m, { recolor: !refsM.has(m), rm: RM }));   // 재질별 한 번 (같은 재질 메시 수천 개)
       const gsig = (g.index ? 'i' : 'n') + Object.keys(g.attributes).sort().map(k => k + g.attributes[k].itemSize).join(',');   // 속성 구성이 같은 것끼리만 (color 유무 포함)
       inv.copy(cont.matrixWorld).invert(); ctr.applyMatrix4(inv);
       const key = cont.uuid + '|' + Math.floor(ctr.x / CELL) + ',' + Math.floor(ctr.z / CELL) + ',' + Math.floor(ctr.y / BAND) + '|' + (gi ? bi + ':' + st : '-') + '|' + mk.key + '|' + cast + o.receiveShadow + o.frustumCulled + '|' + o.renderOrder + '|' + gsig + '|' + texSig(o.customDepthMaterial) + texSig(o.customDistanceMaterial);
@@ -234,7 +262,7 @@ export function createLateBatch(ctx) {
     }
     const cells = [];
     for (const e of buckets.values()) {
-      if (e.items.length < 2) { if (e.gi && e.items.length === 1) { const L = gate(e.items[0]); if (L.ig !== e.gi) { L.ig = e.gi; S.stats.gated++; } } continue; }   // 하나뿐이면 합치지 않고 실내 게이트만
+      if (e.items.length < 2) { for (const o of e.items) S.singles.add(o); if (e.gi && e.items.length === 1) { const L = gate(e.items[0]); if (L.ig !== e.gi) { L.ig = e.gi; S.stats.gated++; } } continue; }   // 하나뿐이면 합치지 않고 실내 게이트만
       // 정점 상한으로 나눈다
       let cur = null;
       for (const o of e.items) { const n = o.geometry.attributes.position.count; if (!cur || cur.v + n > MAX_V) { cur = { ...e, items: [], v: 0 }; cells.push(cur); } cur.items.push(o); cur.v += n; }
@@ -264,14 +292,15 @@ export function createLateBatch(ctx) {
     if (cell.gi) gate(mesh).ig = cell.gi;
     // 정점 배열은 남겨 둔다: 다른 코드(surfaceDetail 의 UV 길이 계산 등)가 장면 메시의 속성을 읽는다 (측정 중 [cleanup] getX(null) 오류로 확인)
     const at = cell.items.map(o => { const e = o.matrixWorld.elements; return [e[0], e[1], e[5], e[10], e[12], e[13], e[14], o.material, o.material.version, o.material.color ? o.material.color.getHex() : 0]; });   // 만든 순간의 상태 — 붙이기 전에 바뀌었으면 버린다
-    return { mesh, items: cell.items, cont, snaps: null, recolor, alive: false, v: geo.attributes.position.count, at };
+    const sig = !recolor && cell.items.some(o => o.material !== mat);
+    return { mesh, items: cell.items, cont, snaps: null, recolor, sig, alive: false, v: geo.attributes.position.count, at };
   }
   // 원본 상태 기록 (감시용): 원본과 묶음 사이 모든 조상 노드
   function snapshot(c) {
     const nodes = new Set();
     for (const o of c.items) for (let a = o; a && a !== c.cont; a = a.parent) nodes.add(a);
     c.snaps = [...nodes].map(n => { const e = n.matrixWorld.elements, s = { n, p: n.parent, cell: c, e0: e[0], e1: e[1], e5: e[5], e10: e[10], e12: e[12], e13: e[13], e14: e[14], lm: n.layers.mask & ~(1 | 128), o: null };
-      if (n.isMesh && c.items.includes(n)) { const m = n.material; s.o = { m, g: n.geometry, ver: m.version, r: m.color ? m.color.r : 0, gg: m.color ? m.color.g : 0, b: m.color ? m.color.b : 0, ro: m.roughness, me: m.metalness, op: m.opacity, tr: m.transparent, vis: m.visible }; }
+      if (n.isMesh && c.items.includes(n)) { const m = n.material; s.o = { m, g: n.geometry, ver: m.version, r: m.color ? m.color.r : 0, gg: m.color ? m.color.g : 0, b: m.color ? m.color.b : 0, ro: m.roughness, me: m.metalness, op: m.opacity, tr: m.transparent, vis: m.visible, em: m.emissive ? m.emissive.getHex() : 0, ei: m.emissiveIntensity }; }
       return s; });
     const ce = c.cont.matrixWorld.elements; c.ce = [ce[0], ce[5], ce[10], ce[12], ce[13], ce[14]];
   }
@@ -304,11 +333,12 @@ export function createLateBatch(ctx) {
       else if (s.o) { const q = s.o, m = o.material;
         if (m !== q.m || o.geometry !== q.g) why = 'mat';
         else if (s.cell.recolor && (m.version !== q.ver || (m.color && (m.color.r !== q.r || m.color.g !== q.gg || m.color.b !== q.b)) || m.roughness !== q.ro || m.metalness !== q.me || m.opacity !== q.op || m.transparent !== q.tr || m.visible !== q.vis || (m.emissive && (m.emissive.r || m.emissive.g || m.emissive.b) && m.emissiveIntensity > 0))) why = 'matv';
+        else if (s.cell.sig && (m.version !== q.ver || (m.color && (m.color.r !== q.r || m.color.g !== q.gg || m.color.b !== q.b)) || m.roughness !== q.ro || m.metalness !== q.me || m.visible !== q.vis || (m.emissive ? m.emissive.getHex() : 0) !== q.em || m.emissiveIntensity !== q.ei)) why = 'matv';   // 설정이 같던 다른 재질 — 하나만 바뀌어도 푼다
         else if (!s.cell.recolor && (m.transparent !== q.tr || m.opacity !== q.op)) why = 'matv'; }
       if (why) bad.push([s, why]);
     }
     for (const [s, why] of bad) { if (!s.cell.alive) continue;
-      if (why === 'mat' || why === 'matv') S.matVol.set(s.n, (S.matVol.get(s.n) || 0) + 1); else S.vol.set(s.n, (S.vol.get(s.n) || 0) + 1);
+      if (why === 'mat' || why === 'matv') S.matVol.set(s.n, (S.matVol.get(s.n) || 0) + 1); else { S.vol.set(s.n, (S.vol.get(s.n) || 0) + 1); S.volAt.set(s.n, performance.now()); }
       for (const c of [...(S.nodeCells.get(s.n) || [])]) dissolve(c, why); }
     // 묶음이 움직이면(드묾) 그 묶음 칸을 모두 푼다
     if ((S.ccI = ((S.ccI || 0) + 1) % 30) === 0) for (const c of [...S.cells]) { const ce = c.cont.matrixWorld.elements, q = c.ce; if (!c.cont.parent || ce[0] !== q[0] || ce[5] !== q[1] || ce[10] !== q[2] || ce[12] !== q[3] || ce[13] !== q[4] || ce[14] !== q[5]) dissolve(c, 'container'); }
@@ -318,8 +348,8 @@ export function createLateBatch(ctx) {
   async function warm(meshes) {
     if (!WEBGL || !renderer.compileAsync || !meshes.length) return;
     const hasPar = renderer.extensions && renderer.extensions.has && renderer.extensions.has('KHR_parallel_shader_compile'); if (!hasPar) return;
-    const proxy = { traverse: f => meshes.forEach(f), traverseVisible: () => {} }, prev = renderer.getRenderTarget(), pend = [], rt = getRT();
-    try { for (const t of [null, ...(rt ? [rt] : [])]) { renderer.setRenderTarget(t); pend.push(renderer.compileAsync(proxy, camera, scene)); } } catch (e) { /* 실제 그리기에서 다시 */ } finally { renderer.setRenderTarget(prev); }
+    const proxy = { traverse: f => meshes.forEach(f), traverseVisible: () => {} }, prev = renderer.getRenderTarget(), pend = [];
+    try { for (const t of getTargets()) { renderer.setRenderTarget(t); pend.push(renderer.compileAsync(proxy, camera, scene)); } } catch (e) { /* 실제 그리기에서 다시 */ } finally { renderer.setRenderTarget(prev); }
     await Promise.race([Promise.all(pend).catch(() => {}), new Promise(r => setTimeout(r, 20000))]);
   }
   const yieldNow = () => new Promise(r => { if (typeof MessageChannel !== 'undefined') { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); } else setTimeout(r, 0); });
@@ -415,6 +445,25 @@ export function createLateBatch(ctx) {
     tick() { check(); glowTick(); const now = performance.now(); if (now - G.scanAt > (G.scanN < 6 ? 2000 : 8000)) { G.scanAt = now; G.scanN = (G.scanN || 0) + 1; glowScan(); } },
     info: () => ({ ...S.stats, live: S.cells.length, nodes: S.nodes.length, buildings: B.map(b => ({ name: b.name, off: b.gAll.off, gs: b.gs.map(g => g.off ? 0 : 1).join('') })), busy: !!S.busy, dirty: !!S.dirty }),
     dissolveAll() { for (const c of [...S.cells]) dissolve(c, 'manual'); },
+    // 측정용: 지금 그려지는(보이는 · 합쳐지지 않은) 메시가 왜 안 합쳐졌는지, 씬 최상위 묶음별로
+    explain(max = 14) {
+      const C = containers(), refs = refsOf(), anim = new Set(), out = {};
+      scene.traverse(o => { if (o.isSkinnedMesh || o.isLOD) anim.add(o); });
+      scene.traverse(o => {
+        if (!o.isMesh || !o.material) return; for (let a = o; a; a = a.parent) if (!a.visible) return;
+        if (o.layers.lbOff || o.userData.lateBatch) return;
+        let top = o; while (top.parent && top.parent !== scene) top = top.parent;
+        let why = C.has(o) ? 'container' : null;
+        for (let a = o; a && !why && !C.has(a); a = a.parent) {
+          if (a.userData && a.userData.noBatch) why = 'noBatch'; else if (anim.has(a)) why = 'anim'; else if (refs.objs.has(a)) why = 'ref';
+          else if (NAME_SKIP.test(a.name || '')) why = 'name:' + a.name.match(NAME_SKIP)[0].toLowerCase();
+          else if (a.userData && Object.keys(a.userData).some(k => UD_SKIP.test(k))) why = 'ud:' + Object.keys(a.userData).find(k => UD_SKIP.test(k));
+          else if (volBad(a)) why = 'vol'; }
+        if (!why) why = reject(o, refs) || (S.singles.has(o) ? 'single' : 'unplanned');
+        const k = top.name || top.type, e = (out[k] ||= { n: 0 }); e.n++; e[why] = (e[why] || 0) + 1;
+      });
+      return Object.fromEntries(Object.entries(out).sort((a, b) => b[1].n - a[1].n).slice(0, max));
+    },
     get dirty() { return !!S.dirty; },
     buildings, isOutdoorObject(o) { buildings(); const C = containers(); let cont = null; for (let a = o.parent; a; a = a.parent) if (C.has(a)) { cont = a; break; } if (!cont || !world || cont !== world.OUT) return false; bb.setFromObject(o); return insideOf(bb) < 0; },
   };

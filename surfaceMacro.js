@@ -111,7 +111,8 @@ function patch(m, kind) {
   patched.add(m);
   const U = new THREE.Vector3(kind === 'out' ? .6 : 1, kind === 'out' ? .22 : 1, kind === 'out' ? 1 : 0);   // 세기 · 스케일 · 야외
   m.userData.macroU = U;
-  const prev = m.onBeforeCompile;
+  const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
+  m.userData.macroPrev = !!prev;   // 늦은 배칭(lateBatch paramSig): 앞선 패치가 없으면 설정이 같은 재질끼리 합쳐도 된다
   m.onBeforeCompile = function (shader, renderer) {
     if (prev) prev.call(this, shader, renderer);
     shader.uniforms.uMcTex = { value: NOISE }; shader.uniforms.uMc = { value: U }; shader.uniforms.uMcLevel = LEVEL; shader.uniforms.uMcGain = GAIN;

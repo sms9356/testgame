@@ -4,9 +4,9 @@
 //   ── 상호작용 없는 배경: 충돌 상자 없음(플레이어는 기존 보이지 않는 벽 안) · 진짜 조명 없음(나트륨 빛은 정점 속성으로 구움 + 가산 바닥 웅덩이) ·
 //      구역(동서남북 × 앞줄/뒷줄)마다 재질별로 합친 메시 몇 개 · 거리 컬링 · 저사양(low/igpu)은 뒷줄 빌라를 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
-import { SET } from './settings.js?v=520';
-import { carParts, carPlateNumber } from './carKit.js?v=520';
-import { VegSet, installVegTick, VEG_H } from './vegModels.js?v=520';
+import { SET } from './settings.js?v=521';
+import { carParts, carPlateNumber } from './carKit.js?v=521';
+import { VegSet, installVegTick, VEG_H } from './vegModels.js?v=521';
 let KIT_GEO = null;
 
 let seed = 20081012 ^ 0x5e11;
@@ -61,26 +61,30 @@ const faces = (x1, x2, z1, z2) => [[[x2, z1], [x1, z1], [0, -1]], [[x1, z2], [x2
 
 // 나트륨 빛 굽기: 정점의 aGlow 만큼 주황빛을 스스로 낸다 (+ 아주 약한 바탕 빛 — 11차: 외벽 .1 → .035, 가게 .05 → .02. 밤에 벽이 낮처럼 밝았다)
 function glowPatch(m, amb, dim = 1) {
+  // 성능 3차: 값(amb · dim)은 uniform — 예전엔 값을 셰이더 글자로 박아 값마다 프로그램이 따로 생겼다 (재질 3종 → 셰이더 3벌)
+  const U = { hoodAmb: { value: amb }, hoodDim: { value: dim } };
   m.onBeforeCompile = s => {
-    if (dim !== 1) s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= ${dim.toFixed(3)};`);   // 11차: 반사광만 줄인다 (발광 맵 · 불 켜진 창은 그대로)
+    s.uniforms.hoodAmb = U.hoodAmb; s.uniforms.hoodDim = U.hoodDim;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlow;\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (${amb.toFixed(3)} + vGlow * vec3(.8, .45, .18));`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlow;\nuniform float hoodAmb;\nuniform float hoodDim;')
+      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= hoodDim;')   // 11차: 반사광만 줄인다 (발광 맵 · 불 켜진 창은 그대로)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * (hoodAmb + vGlow * vec3(.8, .45, .18));');
   };
-  m.customProgramCacheKey = () => 'hood08_' + amb + '_' + dim;
+  m.customProgramCacheKey = () => 'hood08u';
   return m;
 }
-// 먼 배경: 안개를 일부만 먹인다 (완전히 지워지지 않게 · 실루엣에 공기 원근)
+// 먼 배경: 안개를 일부만 먹인다 (완전히 지워지지 않게 · 실루엣에 공기 원근) — 상한(cap)은 uniform
 function partialFog(m, cap) {
-  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <fog_fragment>', `#ifdef USE_FOG
+  const U = { value: cap };
+  m.onBeforeCompile = s => { s.uniforms.hoodFogCap = U; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float hoodFogCap;').replace('#include <fog_fragment>', `#ifdef USE_FOG
   #ifdef FOG_EXP2
     float hoodFog = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
   #else
     float hoodFog = smoothstep( fogNear, fogFar, vFogDepth );
   #endif
-  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, min( hoodFog, ${cap.toFixed(2)} ) );
+  gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, min( hoodFog, hoodFogCap ) );
 #endif`); };
-  m.customProgramCacheKey = () => 'hood08fog' + cap; return m;
+  m.customProgramCacheKey = () => 'hood08fogu'; return m;
 }
 const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const ctex = (c, rep) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };

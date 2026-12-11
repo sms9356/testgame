@@ -1,5 +1,5 @@
 // 절차적(프로시저럴) 텍스처 — 외부 이미지 없이 캔버스로 휴업 중인 학교의 낡은 질감을 만든다.
-import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=520';
+import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=521';
 
 let seed = 90210;
 export const rnd = () => {
@@ -13,8 +13,10 @@ export const pick = a => a[(rnd() * a.length) | 0];
 export const FONT = "'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif";
 
 // 캔버스 텍스처는 2배 해상도로 그려 가까이서 봐도 흐려지지 않게 한다 (작은 텍스처만, 큰 것은 그대로)
+//   성능 3차: 2배는 256×256 이하만 (512×512 를 1024×1024 로 그리던 것이 캔버스 VRAM 의 대부분 — 장당 1→5.3MB). ?perfbase · ?nopass2 · ?nopass3 이면 예전대로
+const CTEX2 = typeof location !== 'undefined' && /[?&](perfbase|nopass2|nopass3)\b/.test(location.search) ? 512 * 512 : 256 * 256;
 export function ctex(w, h, fn, { repeat = true, aniso = 8, scale } = {}) {
-  const k = scale ?? (w * h <= 512 * 512 ? 2 : 1);
+  const k = scale ?? (w * h <= CTEX2 ? 2 : 1);
   const c = document.createElement('canvas');
   c.width = w * k; c.height = h * k;
   const g = c.getContext('2d');

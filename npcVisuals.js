@@ -1,5 +1,5 @@
 // 서린고 : 잊혀진 시간 — 초실사 캐릭터 피부 모공·홍채·직물 탄젠트 노멀맵(NormalMap) + 생체역학 본 IK 엔진 (v144)
-import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=520';
+import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=521';
 export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
   const loader = new GLTFLoader();
   const mixers = new Map();
@@ -19,7 +19,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
   let preMaps = null;
   try {
     if (typeof Worker !== 'undefined') {
-      const w = new Worker(new URL('./normalMapWorker.js?v=520', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./normalMapWorker.js?v=521', import.meta.url), { type: 'module' });
       w.onmessage = e => { if (e.data && e.data.ok && !normalMaps) preMaps = e.data.maps; w.terminate(); };
       w.onerror = () => w.terminate();
       w.postMessage(0);
@@ -81,13 +81,14 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     const uMouth = { value: face ? face.mouth.clone() : new THREE.Vector3(0, -99, 0) };
     const uFace = { value: new THREE.Vector4(face ? face.lip : 0, face ? face.blush : 0, face ? face.cheekX : 0.04, face ? face.scale : 1) };
     const uCheek = { value: new THREE.Vector2(face ? face.cheekDY : 0.03, 0) };
+    const uWarm = { value: new THREE.Vector3(warm[0], warm[1], warm[2]) };   // 성능 3차: 인물마다 다른 피부 온기 값은 uniform (값마다 셰이더가 따로 생기던 것)
     mat.userData.faceUniforms = { uMouth, uFace, uCheek };
     mat.onBeforeCompile = sh => {
-      sh.uniforms.uMouth = uMouth; sh.uniforms.uFace = uFace; sh.uniforms.uCheek = uCheek;
+      sh.uniforms.uMouth = uMouth; sh.uniforms.uFace = uFace; sh.uniforms.uCheek = uCheek; sh.uniforms.uWarm = uWarm;
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBindP;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBindP = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vBindP; uniform vec3 uMouth; uniform vec4 uFace; uniform vec2 uCheek; float fLip = 0.0;`)
+        varying vec3 vBindP; uniform vec3 uMouth; uniform vec4 uFace; uniform vec2 uCheek; uniform vec3 uWarm; float fLip = 0.0;`)
         .replace('#include <map_fragment>', `#include <map_fragment>
         {
           vec3 d = (vBindP - uMouth) / uFace.w;
@@ -100,10 +101,10 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
         }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.32, clamp(fLip, 0.0, 1.0));')
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(${warm.map(v => v.toFixed(3)).join(',')});
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * uWarm;
         reflectedLight.directDiffuse *= vec3(1.0, 0.96, 0.93) + vec3(0.06, 0.02, 0.0) * (1.0 - smoothstep(0.0, 0.6, length(reflectedLight.directDiffuse)));`);
     };
-    mat.customProgramCacheKey = () => 'skinScatterFace' + warm.join();
+    mat.customProgramCacheKey = () => 'skinScatterFace2';
   }
   // 입 중심 (바인드 공간): 치아 메시 경계 상자의 앞쪽 중심. 볼 간격은 눈 메시 폭에서 얻는다
   function findFaceAnchor(model) {
@@ -507,15 +508,17 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
       const g = o.geometry; g.computeBoundingBox(); const bb = g.boundingBox;
       const ribbon = /Ribbon/.test(o.name), top = ribbon ? bb.max.y : bb.max.y - (bb.max.y - bb.min.y) * .25, len = Math.max(.02, top - bb.min.y);
       const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey && mat.customProgramCacheKey.bind(mat);
+      // 성능 3차: 메시마다 다른 길이 · 세기(top · len · 리본 여부)는 uniform — 예전엔 값을 셰이더 글자로 넣어 메시마다 프로그램이 따로 생겼다
+      const uSwayP = { value: new THREE.Vector4(top, len, ribbon ? .0035 : .0022, ribbon ? 1.6 : 1) };
       mat.onBeforeCompile = (sh, r) => {
         if (prev) prev.call(mat, sh, r);
-        sh.uniforms.uSwayT = sw.u.uSwayT; sh.uniforms.uSway = sw.u.uSway;
-        sh.vertexShader = 'uniform float uSwayT;\nuniform vec3 uSway;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-          { float w = clamp((${top.toFixed(4)} - position.y) / ${len.toFixed(4)}, 0.0, 1.0); w *= w;
-            transformed.xz += (uSway.xz + vec2(sin(uSwayT * 1.7 + position.y * 23.0), cos(uSwayT * 1.3 + position.x * 17.0)) * ${ribbon ? '0.0035' : '0.0022'}) * w * ${ribbon ? '1.6' : '1.0'};
+        sh.uniforms.uSwayT = sw.u.uSwayT; sh.uniforms.uSway = sw.u.uSway; sh.uniforms.uSwayP = uSwayP;
+        sh.vertexShader = 'uniform float uSwayT;\nuniform vec3 uSway;\nuniform vec4 uSwayP;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          { float w = clamp((uSwayP.x - position.y) / uSwayP.y, 0.0, 1.0); w *= w;
+            transformed.xz += (uSway.xz + vec2(sin(uSwayT * 1.7 + position.y * 23.0), cos(uSwayT * 1.3 + position.x * 17.0)) * uSwayP.z) * w * uSwayP.w;
             transformed.y += abs(uSway.x + uSway.z) * w * -0.25; }`);
       };
-      mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + 'sway' + top.toFixed(3);
+      mat.customProgramCacheKey = () => (prevKey ? prevKey() : '') + 'sway2';
       mat.needsUpdate = true;
     });
     return done.size ? sw : null;

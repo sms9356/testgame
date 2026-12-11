@@ -39,6 +39,7 @@
     if (window.__bootProgress != null && !window.__gameReady) p = Math.min(1, window.__bootProgress);   // 게임 본체 준비 단계 (game.js bootMark)
     else if (s && s.total) p = Math.min(1, s.completed / s.total);
     else p = Math.min(.94, 1 - Math.exp(-(now - t0) / 16000));   // 진행 수를 모르는 첫 로딩: 시간 기준 추정 (끝에서 멈추지 않게 94%까지만)
+    if (window.__gameReady && window.__gateProgress != null) p = Math.min(1, window.__gateProgress);   // 성능 3차: 시작 전 준비(모델 · 텍스처 · 배칭 · 셰이더) 실제 진행
     if (!window.__gameReady) { p = Math.max(p, tick.hi || 0); tick.hi = p; } else tick.hi = 0;   // 시간 추정 → 실제 단계로 넘어갈 때 막대가 뒤로 가지 않게
     if (fill) fill.style.width = (p * 100).toFixed(1) + '%';
   }

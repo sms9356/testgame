@@ -6,7 +6,7 @@ export function createTextureBudget({ quality = 'mid', batchSize = 2,
     (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap),
 } = {}) {
   const caps = { low: 512, mid: 1024, high: 1024, ultra: Infinity };   // 높음도 1K: 2K · 4K 텍스처 한 장 올리는 데 수십~수백 ms 씩 멈췄다 (최고 품질만 원본)
-  const records = new Map(), originals = new WeakMap();
+  const records = new Map(), originals = new WeakMap(), limits = new WeakMap();   // limits: 원본(Source)별 최대 변 (성능 3차 VRAM 예산 — vramBudget.js)
   let revision = 0, pending = Promise.resolve();
   function register(texture) {
     if (!texture?.isTexture || texture.isRenderTargetTexture || texture.isVideoTexture ||
@@ -38,7 +38,7 @@ export function createTextureBudget({ quality = 'mid', batchSize = 2,
     for (const record of records.values()) {
       if (version !== revision) return;
       let image;
-      try { image = resized(record.shared, caps[quality]); } catch { continue; }
+      try { image = resized(record.shared, Math.min(caps[quality], limits.get(record.source) ?? Infinity)); } catch { continue; }
       if (record.source.data !== image) {
         // Release all known GPU variants before replacing a shared Three.Source.
         for (const texture of record.textures) texture.dispose();
@@ -68,6 +68,13 @@ export function createTextureBudget({ quality = 'mid', batchSize = 2,
       quality = value; return enqueue();
     },
     ready() { return pending; },
+    // 성능 3차: 원본별 한도 (예산 계획) — 품질 단계 한도와 둘 중 작은 쪽
+    setLimits(plan) { let n = 0; for (const [source, dim] of plan) if (records.has(source) && limits.get(source) !== dim) { limits.set(source, dim); n++; } return n ? enqueue() : pending; },
+    clearLimits() { for (const r of records.values()) limits.delete(r.source); return enqueue(); },
+    originalDim(source) { const r = records.get(source); return r ? Math.max(r.shared.image.width, r.shared.image.height) : 0; },
+    has(source) { return records.has(source); },
+    // 같은 그림 합치기로 텍스처의 원본이 바뀌었을 때: 예전 원본 기록에서 빼고 새 원본에 등록
+    relink(texture, oldSource) { const r = records.get(oldSource); if (r) { r.textures.delete(texture); if (!r.textures.size) records.delete(oldSource); } register(texture); },
     stats() {
       const current = new Map(), original = new Map();
       for (const record of records.values()) {

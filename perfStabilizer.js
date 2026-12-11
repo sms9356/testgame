@@ -4,9 +4,9 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=520';
-import { whenIdle } from './idleTasks.js?v=520';
-import { dropTransmission } from './rebuild/modelRetex.js?v=520';
+import { perfMark } from './perfProfiler.js?v=521';
+import { whenIdle } from './idleTasks.js?v=521';
+import { dropTransmission } from './rebuild/modelRetex.js?v=521';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -180,6 +180,21 @@ export function perfTick(dt, indoors) {
 // 다른 모듈(예전 건물 정리)이 인스턴스를 걷어 낼 때: 컬링이 들고 있는 원본 행렬에도 반영해야 다시 살아나지 않는다
 // 늦은 배칭(lateBatch)이 새 메시를 만든 뒤: 안개 거리 컬링 목록에 바로 넣는다 (다음 rebuild 를 기다리지 않게)
 export function perfRescanBig() { if (C) scanBig(); }
+// 성능 3차: 셰이더를 준비할 대상 — 실제로 그리는 곳 하나만(후처리 렌더 타깃 또는 화면). 예전엔 늘 화면 · 렌더 타깃 둘 다 → 프로그램 2배
+export function setWarmTargets(fn) { if (C) C.warmTargets = fn; }
+// 성능 3차: 새 점조명은 붙는 즉시 풀로 흡수 — 예전엔 다음 조명 훑기(최대 6초)까지 카메라 레이어에 남아, 그 사이 그린 모든 재질이
+//   '점조명 7개' 변형으로 한 번 더 컴파일됐다(프로그램 수 증가 · 끊김). 메인 씬 아래에 붙는 것만 (미니게임 씬 조명은 건드리지 않는다)
+export function installLightAddHook(THREE) {
+  if (!C || C.addHook) return; C.addHook = true;
+  const add0 = THREE.Object3D.prototype.add, scene = C.scene;
+  const inScene = o => { for (let a = o; a; a = a.parent) if (a === scene) return true; return false; };
+  const absorb = o => { if (!o.isPointLight || o.userData.perfPool) return; if (o.layers.test(C.camera.layers)) { o.layers.disable(0); o.layers.enable(HIDE); } if (!C.src.includes(o)) C.src.push(o); };
+  THREE.Object3D.prototype.add = function (...objs) {
+    const r = add0.apply(this, objs);
+    if (C && (this === scene || inScene(this))) for (const o of objs) { if (!o || !o.isObject3D) continue; if (o.isPointLight) absorb(o); else if (o.children.length) o.traverse(absorb); }
+    return r;
+  };
+}
 export function perfInstanceSource(im) { if (!C) return null; const e = C.ims.find(x => x.im === im); return e || null; }
 export function perfInfo() { return C ? { R: C.R, avg: Math.round(C.avg), units: C.units.length, ims: C.ims.length, big: C.big.length, transDropped: C.transDropped || 0, bigFar: C.big.filter(e => e.far).length, lights: C.src.length, cullMs: C.cullMs, rebuildMs: C.rebuildMs, nearWarm: C.nearWarm ? { ...C.nearWarm, busy: !!C.nwBusy } : null } : null; }
 
@@ -197,7 +212,7 @@ export async function prewarmFloors(force = false, rt = null) {
   scene.traverse(o => { if (!o.visible && !o.isLight) { o.visible = true; shown.push(o); } if (o.isMesh && !o.layers.test(camera.layers)) { o.layers.enable(0); hid.push(o); } });
   const restore = () => { shown.forEach(o => { o.visible = false; }); hid.forEach(o => o.layers.disable(0)); };
   // 실제 화면은 후처리 렌더 타깃에 그린다 → 톤매핑 · 색공간이 달라 셰이더가 따로 생긴다. 화면 직접 · 렌더 타깃 두 경우 모두 예열
-  const prevRT = renderer.getRenderTarget(), targets = [null, ...(rt ? [rt] : [])], pend = [];
+  const prevRT = renderer.getRenderTarget(), targets = C.warmTargets ? C.warmTargets() : [null, ...(rt ? [rt] : [])], pend = [];
   try {
     const par = renderer.compileAsync && renderer.extensions.has('KHR_parallel_shader_compile');
     for (const t of targets) { renderer.setRenderTarget(t); if (par) pend.push(renderer.compileAsync(scene, camera)); else renderer.compile(scene, camera); }
@@ -225,7 +240,7 @@ function nearWarmJob() {
   if (!objs.length) return;
   // compile(scene) 대신 목록만 훑는 대리 객체 — 조명은 실제 씬(target)에서 모은다. 화면에 그리는 대상(후처리 렌더 타깃 · 화면)마다 셰이더가 달라 둘 다
   const proxy = { traverse: f => objs.forEach(f), traverseVisible: () => {} }, prev = renderer.getRenderTarget(), t0 = performance.now(), p0 = renderer.info.programs ? renderer.info.programs.length : 0, pend = [];
-  try { for (const t of [null, ...(C.warmRT ? [C.warmRT] : [])]) { renderer.setRenderTarget(t); pend.push(renderer.compileAsync(proxy, camera, scene)); } }
+  try { for (const t of (C.warmTargets ? C.warmTargets() : [null, ...(C.warmRT ? [C.warmRT] : [])])) { renderer.setRenderTarget(t); pend.push(renderer.compileAsync(proxy, camera, scene)); } }
   catch (e) { /* 컴파일 실패는 실제 그리기에서 다시 보고된다 */ }
   finally { renderer.setRenderTarget(prev); }
   C.nwBusy = true; Promise.all(pend).catch(() => {}).finally(() => { C.nwBusy = false; });

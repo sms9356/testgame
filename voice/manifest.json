@@ -2789,24 +2789,6 @@
    "review_status": "listening_required"
   }
  },
- "guard1": {
-  "spk": "guard",
-  "text": "어이, 거기 학생! 이 시간에 학교엔 왜 자꾸 기어들어 오는 겨. 해 지믄 여긴 위험혀. 올핸 또 누구 찾으러 온 모양인디, 내 말 듣고 얼른 집으로 가유.",
-  "dur": 11.233,
-  "baked": true,
-  "eleven": "[sad] 어이, 거기 학생! 이 시간에 학교엔 왜 자꾸 기어들어 오는 겨. 해 지믄 여긴 위험혀. 올핸 또 누구 찾으러 온 모양인디, 내 말 듣고 얼른 집으로 가유.",
-  "generation": {
-   "voice_id": "UmYoqGlufKxhJ6NCx5Mv",
-   "model_id": "eleven_v4",
-   "language_code": "ko",
-   "delivery": "[sad]",
-   "input_sha256": "f9e38b4c6bc3c5c2a48d95e12b4391853f9718c30ae3f89e7b8c42db99de3d04",
-   "audio_sha256": "2fff66cc590f1067723181217699406176168736f8c358c4fcf4ec7b4dfd218f",
-   "generation_id": "VzpoaGrN4y9f6VTHmpr3",
-   "flow_session_id": null,
-   "review_status": "listening_required"
-  }
- },
  "tape5": {
   "spk": "headTeacher",
   "text": "사실 그날 밤, 지하 펌프실 철문 열쇠는 내 주머니 속에 있었다. 준호 녀석이 장난이라며 가져온 열쇠를, 버릇 좀 고쳐 주겠다며 내가 쥐고 있었어. 정전이 났을 때 바로 내려가 문만 열어 줬어도, 그 아이는 살아서 마이크 앞에 섰을 거다. 학교 명예를 지킨다는 핑계로 내가 그 아이를 죽였다. 누군가 이 녹음을 듣는다면, 부디 내 대신 그 아이의 이름을 불러 다오.",
@@ -4182,7 +4164,7 @@
  },
  "nv_n27": {
   "spk": "homeroom",
-  "text": "10월 13일 조회 시간. 하늘이 자리가 비어 있었어요. 교감 선생님은 결석이라고 적으라고 했죠. 저는 끝까지 안 썼습니다. 3년 동안 단 하루도 빠지지 않은 아이였으니까. 그 얘기를 꺼낸 다음 주에, 전근 발령이 났어요.",
+  "text": "10월 13일 조회 시간. 하늘이 자리가 비어 있었어요. 교감 선생님은 결석이라고 적으라고 했죠. 저는 끝까지 안 썼습니다. 3년 동안 단 하루도 빠지지 않은 아이였으니까. 그 얘기를 꺼낸 지 사흘 만에, 전근 발령이 났어요.",
   "dur": 18.129,
   "baked": true,
   "eleven": "[tearful] 10월 13일 조회 시간. 하늘이 자리가 비어 있었어요. 교감 선생님은 결석이라고 적으라고 했죠. 저는 끝까지 안 썼습니다. 3년 동안 단 하루도 빠지지 않은 아이였으니까. 그 얘기를 꺼낸 다음 주에, 전근 발령이 났어요.",
@@ -4196,7 +4178,8 @@
    "generation_id": "CfPbf7kSr5LujaeMs7TI",
    "flow_session_id": null,
    "review_status": "listening_required"
-  }
+  },
+  "stale": "v2"
  },
  "nv_q5a": {
   "spk": "homeroom",

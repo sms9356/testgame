@@ -5,7 +5,7 @@
 //   · 상태는 세이브의 FL.board 에 저장 (버전 · 손상 허용, 옛 세이브엔 없음 → 빈 보드)
 // 판정 문맥 ctx = { docs: Set|Array(문서 id), clues: Set|Array, flags: FL, got: [bool×5] }
 
-import { BOARD_V2 as B2 } from './storyV2.js?v=522';
+import { BOARD_V2 as B2 } from './storyV2.js?v=523';
 
 // kind: photo(폴라로이드) · doc(문서 쪽지) · person(인물 포스트잇) · place(장소 메모) · item(증거물)
 // icon: assets/ui/<이름>.webp 가 있으면 그 이미지, 아니면 이모지
@@ -32,7 +32,7 @@ export const CARDS = [
   { id: 'h4', kind: 'photo', icon: 'bd_cctv', title: '진열장 CCTV 기록', sub: '23:34 교장의 통화', need: ['doc:h4'] },
   { id: 'n11', kind: 'doc', icon: '📄', title: '보일러실 점검표', sub: '기록부가 완성되면 봉인이 풀린다', need: ['doc:n11'] },
   { id: 'n5', kind: 'doc', icon: '📄', title: '방송 장비 점검 기록', sub: '축전지 배선 · 예약 타이머', need: ['doc:n5'] },
-  { id: 'n_timer', kind: 'photo', icon: 'bd_timer', title: '장비실의 카세트 타이머', sub: '23:40 · “하늘아, 올해도”', need: ['doc:n_timer'] },
+  { id: 'n_timer', kind: 'photo', icon: 'bd_timer', title: '장비실의 카세트 타이머', sub: '23:40 · “하늘아, 오늘 밤도”', need: ['doc:n_timer'] },
   { id: 'p_haneul', kind: 'person', icon: '👤', title: '윤하늘', sub: '3학년 2반 · 방송부', need: ['doc:n7', 'doc:n8', 'doc:n12', 'doc:n4', 'doc:n1', 'doc:nx_slip'] },
   { id: 'p_junho', kind: 'person', icon: '👤', title: '이준호', sub: '2008 방송부장', need: ['doc:nx_diary98', 'doc:n_timer', 'doc:q4b', 'doc:ts_junho'] },
   { id: 'p_dean', kind: 'person', icon: '👤', title: '교무부장', sub: '2008 교무실', need: ['doc:n24', 'doc:nx_guard98', 'doc:n_guard_diary', 'doc:n22'] },
@@ -96,11 +96,11 @@ export const DEDUCTIONS = [
     { label: '장치', ans: ['n_timer', 'n5'] }, { label: '그것을 맞춘 사람', ans: ['p_junho'] }],
     reward: { battery: 1 }, end: '귀신이 아니었다 — 매일 같은 시각, 같은 테이프를 튼 사람이 있었다.',
     epi: '밤마다 23:40에 들리던 방송은 귀신이 아니라 이준호가 맞춰 둔 예약 타이머였다.' },
-  { id: 'principal', ch: 4, q: '23:34, 교장은 어디에 있었나?', slots: [
+  { id: 'principal', ch: 5, q: '23:34, 교장은 어디에 있었나?', slots: [
     { label: '인물', ans: ['p_principal'] }, { label: '장소', ans: ['l_annex'] }],
     reward: { battery: 1 }, end: '교장은 불 켜진 별관에 있었다. 내려가지 않았다.',
     epi: '23:34, 교장은 불 켜진 별관에 있었고 끝내 내려가지 않았다.' },
-  { id: 'core', ch: 4, q: '직인 카드는 무엇을 위한 것인가?', slots: [
+  { id: 'core', ch: 5, q: '직인 카드는 무엇을 위한 것인가?', slots: [
     { label: '카드를 숨긴 사람', ans: ['p_principal'] }, { label: '카드와 함께 묶을 것', ans: ['ev'] }],
     reward: { battery: 1 }, end: '증거 조각과 직인 카드가 모여야 고발 기록부가 완성된다 — 그날 밤을 세상에 꺼낼 열쇠다.',
     epi: '교장의 직인 카드는 증거 조각을 하나로 묶는 마지막 증거였다.' },

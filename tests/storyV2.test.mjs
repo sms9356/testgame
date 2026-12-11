@@ -69,3 +69,19 @@ test('글이 바뀐 녹음(stale v2)은 모두 REDUB_V2.md 에 있고, 자막은
   }
   assert.match(md, /크레딧/);
 });
+
+// v2 시간 정본: 사건은 일주일 전(2008-10-12), 지금은 2008-10-19 밤, 10-13 부터 휴업 — 옛 '10년 전 · 해마다' 틀의 문장이 다시 나오면 실패
+test('실려 나가는 글에 옛 시간 틀(10년 · 십 년 · 올해도 · 매년 그날 밤 · ten years …)이 없다', () => {
+  const STALE = /(?<!\d)10 ?년|(?<![이삼사오육칠팔구])십 ?년|올해도|올핸|매년|해마다|[Tt]en years|10 years|[Dd]ecade|this year too|again this year|every year|(?<![二三四五六七八九])十年|(?<!\d)10年|今年も|今年也|毎年|每年/;
+  const ls = d => fs.readdirSync(new URL('../' + d, import.meta.url)).filter(f => /\.(m?js|html)$/.test(f)).map(f => (d ? d + '/' : '') + f);
+  const SHIPPED = [...ls(''), ...ls('rebuild')];
+  const ALLOW = [/2010년/g];
+  const bad = [];
+  for (const f of SHIPPED) {
+    const s = ALLOW.reduce((a, r) => a.replace(r, ''), read(f));
+    s.split('\n').forEach((l, i) => { const m = l.match(STALE); if (m) bad.push(`${f}:${i + 1}: …${l.slice(Math.max(0, m.index - 30), m.index + 30)}…`); });
+  }
+  for (const l of LANGS) for (const [k, v] of Object.entries(dict[l])) if (STALE.test(k) || STALE.test(String(v))) bad.push(`lang/${l}: ${k.slice(0, 40)} → ${String(v).slice(0, 60)}`);
+  for (const [id, v] of Object.entries(JSON.parse(read('voice/manifest.json')))) if (v && STALE.test(v.text || '')) bad.push(`voice/manifest: ${id}`);
+  assert.deepEqual(bad, []);
+});

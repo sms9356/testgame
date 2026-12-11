@@ -27,7 +27,7 @@ test('loading during a puzzle cancels its stale result without restoring an unre
  vm.createContext(ctx);vm.runInContext(method('async function mini(kind, opts) {','function usePassSwitch()'),ctx);const result=ctx.mini('order',{});ctx.storySession=2;ctx.state='ui';resolve({ok:true});assert.deepEqual(JSON.parse(JSON.stringify(await result)),{ok:false,cancelled:true});assert.equal(ctx.state,'ui');
 });
 test('a broadcast cancelled by load cannot later play dialogue or change the restored scene',async()=>{
- let release;const ctx={storySession:1,state:'playing',voBusy:false,FL:{tapesDone:true},sfx:{broadcast(){}},storyCalm(){},refreshHud(){},save(){},toast(){},wait:()=>new Promise(r=>release=r),line(){assert.fail('stale voice');},ghost:{active:true}};
+ let release;const ctx={storySession:1,state:'playing',voBusy:false,FL:{tapesDone:true},sfx:{broadcast(){}},storyCalm(){},refreshHud(){},save(){},toast(){},wait:()=>new Promise(r=>release=r),line(){assert.fail('stale voice');},ghost:{active:true},ST:()=>({accused:{hold:true},choices:{c8:0}}),CHOICE_TEXT:{c8:{reply:['']}},storySub(){},storyVoice:async()=>0,CK:()=>'j'};
  vm.createContext(ctx);vm.runInContext(method('async function haneulBroadcast() {','// 민아 깨우기:'),ctx);const pending=ctx.haneulBroadcast();assert.equal(ctx.voBusy,true);ctx.storySession=2;ctx.voBusy=false;release();await pending;assert.equal(ctx.ghost.active,true);assert.equal(ctx.voBusy,false);
 });
 globalThis.window={};globalThis.document={getElementById:()=>({})};
@@ -37,7 +37,7 @@ test('rescuing the senior before collecting her recording does not regress to th
 });
 function keypadContext(){
  const timers=[],pad={key:{locked:true,mesh:{visible:false}}};let unlocks=0;
- const ctx={kpOpening:false,kpProp:pad,kpBuf:'1012',state:'ui',keypadSequence:1,storySession:1,$:()=>({className:'',style:{}}),sfx:{unlock(){unlocks++;}},setTimeout:f=>{timers.push(f);return 0;},closeUI(){ctx.state='playing';ctx.keypadSequence++;},toast(){},talk(){},addClue(){},renderKeypad(){},headAdvance(){}};
+ const ctx={kpOpening:false,kpProp:pad,kpBuf:'0100',state:'ui',keypadSequence:1,storySession:1,$:()=>({className:'',style:{}}),sfx:{unlock(){unlocks++;}},setTimeout:f=>{timers.push(f);return 0;},closeUI(){ctx.state='playing';ctx.keypadSequence++;},toast(){},talk(){},addClue(){},renderKeypad(){},headAdvance(){}};
  vm.createContext(ctx);vm.runInContext(method('function keypadCheck() {','function keypadKey('),ctx);return {ctx,timers,pad,unlocks:()=>unlocks};
 }
 test('Enter and auto-check cannot schedule a keypad reward twice',()=>{
@@ -54,4 +54,12 @@ test('leaving a pool memory clears its tint; a replaced session is never touched
   const pending=ctx.poolFlashback();if(changed==='floor')ctx.P.floor=0;else ctx.storySession++;
   release(1);await pending;assert.equal(removed,changed==='floor'?1:0);
  }
+});
+test('장 순서(v2): 증거 조각 → 4장 민아 구출 → 5장 직인 코어 · 기록부 → 6장 방송 — 중간 세이브(코어 먼저 얻음)도 4장으로',()=>{
+ const run=FL=>{const ctx={FL,P:{keys:3},docs:[],got:[true,true,true,false,false],LOC:{office:{},gate:{}},NEED_PIECES:3,world:{items:[],props:[]},HEADQUEST:{steps:[{goal:'g',where:'w'}]},compText:t=>t,compOn:()=>false,power:false,
+  optSteps:()=>[!!FL.tag,!!ctx.power,!!FL.mina,!!FL.calm],optLoc:()=>null};vm.createContext(ctx);vm.runInContext(method('function objective() {','function missionGroups()'),ctx);return ctx.objective();};
+ assert.equal(run({cam:true}).ch,4);assert.match(run({cam:true}).main,/민아/);
+ assert.equal(run({cam:true,keyhead:true}).ch,4);   // 예전 순서로 직인 코어를 먼저 얻은 세이브
+ assert.equal(run({cam:true,mina:true}).ch,5);assert.equal(run({cam:true,mina:true,keyhead:true}).ch,5);
+ assert.equal(run({cam:true,mina:true,keyhead:true,gatekey:true}).ch,6);assert.equal(run({cam:true,mina:true,gatekey:true,calm:true}).ch,6);
 });

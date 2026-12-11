@@ -1,7 +1,7 @@
 // 추리 보드 화면 — 코르크 보드 · 폴라로이드/포스트잇 카드 · 빨간 실(SVG) · 추리 질문
 // 판정은 deductionBoard.js (순수 로직). 이 파일은 열려 있을 때만 일한다: 프레임 루프 없음 · 드래그 중에만 pointermove 를 듣는다.
 // 한국어 문구는 화면에 들어가는 순간 i18n 이 lang/*.json 으로 바꾼다 (원문이 키).
-import { CARDS, foundCards, makeCtx, normalizeBoard, tryLink, linkedPairs, linkOf, cardById, deductionList, answerDeduction, DEDUCTIONS, markCardsSeen, newCardIds, boardSummary } from './deductionBoard.js?v=523';
+import { CARDS, foundCards, makeCtx, normalizeBoard, tryLink, linkedPairs, linkOf, cardById, deductionList, answerDeduction, DEDUCTIONS, markCardsSeen, newCardIds, boardSummary } from './deductionBoard.js?v=525';
 
 const KIND_ORDER = { photo: 0, item: 1, doc: 2, person: 3, place: 4 };
 const WRONG_LINK = ['이 둘 사이의 연결은 아직 보이지 않는다.', '실을 걸어 봤지만 맞물리지 않는다 — 다른 카드와 이어 보자.', '서로 이어지는 단서가 떠오르지 않는다. 조급해하지 말자.'];
@@ -15,7 +15,7 @@ export function installBoard(g) {
   ov.innerHTML = `<div class="win" id="boardWin">
   <div class="head"><b>추리 보드</b><span class="qjHint" id="bdCount"></span><span class="qjHint bdHelp">카드를 끌어 다른 카드에 놓으면 빨간 실 · 터치는 두 카드를 차례로</span><button class="x" id="bdClose">닫기 <kbd id="bdKey">L</kbd></button></div>
   <div id="bdBody"><div id="bdCork"><svg id="bdStr" xmlns="http://www.w3.org/2000/svg"></svg><div id="bdCards"></div></div>
-  <aside id="bdSide"><div id="bdMsg" aria-live="polite"></div><h4>추리 노트</h4><div id="bdDed"></div></aside></div></div>`;
+  <aside id="bdSide"><div id="bdMsg" aria-live="polite"></div><div id="bdReady"></div><h4>추리 노트</h4><div id="bdDed"></div></aside></div></div>`;
   document.body.appendChild(ov);
   const $ = s => ov.querySelector(s), cork = $('#bdCork'), svg = $('#bdStr'), wrap = $('#bdCards');
   let pos = {}, sel = null, arm = null, fresh = new Set(), drag = null, wrongN = 0, flashPair = null;
@@ -52,6 +52,7 @@ export function installBoard(g) {
     const sum = boardSummary(st, c, ch);
     $('#bdCount').innerHTML = `<span>카드</span> <b>${sum.cards}/${sum.total}</b> · <span>실</span> <b>${sum.links}/${sum.linkTotal}</b> · <span>추리</span> <b>${sum.solved}/${DEDUCTIONS.length}</b>`;
     $('#bdKey').textContent = g.keyLabel();
+    if (g.ready) { try { $('#bdReady').innerHTML = g.ready(); } catch (e) { /* 준비도는 없어도 보드는 쓴다 */ } }   // 고발 준비도 (이야기 v2)
     const { w, h } = layout(list);
     wrap.style.height = h + 'px'; svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     const linked = new Set(linkedPairs(st).flat());

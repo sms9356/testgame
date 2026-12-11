@@ -37,13 +37,14 @@ test('지금은 2008.10.19 (일) 저녁 — 사건은 일주일 전 10월 12일 
 });
 
 test('글이 바뀐 녹음(stale)은 재녹음 전까지 자막만 — 재녹음한 줄은 녹음 원문이 자막과 같다 (voice/REDUB_2008.md)', () => {
-  const m = JSON.parse(read('voice/manifest.json')), redub = read('voice/REDUB_2008.md');
+  const m = JSON.parse(read('voice/manifest.json')), redub = read('voice/REDUB_2008.md'), redub2 = read('voice/REDUB_V2.md');
   for (const [id, v] of Object.entries(m).filter(([, v]) => v && v.stale)) {
-    assert.equal(v.stale, '2008', id);
-    assert.ok(redub.includes('`' + id + '`'), `REDUB_2008.md 에 ${id} 없음`);
+    assert.ok(['2008', 'v2'].includes(v.stale), id);   // 2008: 연도 개편 · v2: 이야기 v2 (목록: voice/REDUB_V2.md)
+    const list = v.stale === 'v2' ? redub2 : redub;
+    assert.ok(list.includes('`' + id + '`'), `${v.stale === 'v2' ? 'REDUB_V2' : 'REDUB_2008'}.md 에 ${id} 없음`);
   }
-  // 재녹음 목록의 줄: 아직 stale 이거나, 새 녹음(eleven_v4) 의 프롬프트가 지금 자막과 같은 글이다
-  const norm = s => s.replace(/\[[a-z][a-z ,'-]*\]/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[\[\]()（）“”"'‘’,.…·—–\-:;!?。、]/g, ' ').replace(/\s+/g, ' ').trim();
+  // 재녹음 목록의 줄 (괄호 안 글은 소리 내 읽지 않는다): 아직 stale 이거나, 새 녹음(eleven_v4) 의 프롬프트가 지금 자막과 같은 글이다
+  const norm = s => s.replace(/\([^)]*\)/g, ' ').replace(/\[[a-z][a-z ,'-]*\]/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[\[\]()（）“”"'‘’,.…·—–\-:;!?。、]/g, ' ').replace(/\s+/g, ' ').trim();
   const ids = [...redub.matchAll(/^\| `([\w-]+)` \|/gm)].map(x => x[1]);
   assert.ok(ids.length >= 80);
   for (const id of ids) {
@@ -56,7 +57,7 @@ test('글이 바뀐 녹음(stale)은 재녹음 전까지 자막만 — 재녹음
   }
   // 이준호는 2008 개편 뒤 18세 방송부장 — 녹음한 줄은 모두 새 목소리 (한 인물에 두 목소리가 섞이지 않게)
   const junho = Object.entries(m).filter(([, v]) => v && v.spk === 'junho' && v.generation && !v.stale);
-  assert.ok(junho.length >= 13);
+  assert.ok(junho.length + Object.values(m).filter(v => v && v.spk === 'junho' && v.stale === 'v2').length >= 13);   // v2 에서 글이 바뀐 줄(명단)은 재녹음 대기
   for (const [id, v] of junho) assert.equal(v.generation.voice_id, 'wTXdkXzGU9ms1BO1l9Vj', id);
   const v = read('voice.js'), at = v.indexOf('async function speakNow');
   const body = v.slice(at, v.indexOf('\n}', at));

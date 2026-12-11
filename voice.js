@@ -1,15 +1,15 @@
 // 더빙 · 자막: voice/manifest.json 의 사전 생성 음성(내장) + 캐릭터별 성도 포먼트/피치 변조 및 브라우저 신경망 음성 합성(Web Speech) 하이브리드 엔진
-import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=523';
-import { isSeen, markSeen } from './seenLines.js?v=523';
-export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=523';
+import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=525';
+import { isSeen, markSeen } from './seenLines.js?v=525';
+export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=525';
 
 const SPEAKER = {
-  seoyeon: '🎙 김서연 (방송부 2학년)',
-  jihun: '🎙 박지훈 (서현고 2학년)',
+  seoyeon: '🎙 김서연 (서현고 방송부 2학년)',
+  jihun: '🎙 박지훈 (서현고 방송부 2학년)',
   narrator: '📖 내레이션',
   reporter: '📰 서린일보 사회부 한진우 기자',
-  principal: '📼 제9대 교장 · 한석규',
-  witness_principal: '📼 제9대 교장 · 한석규',
+  principal: '📼 제9대 교장 · 한경수',
+  witness_principal: '📼 제9대 교장 · 한경수',
   nurse: '📼 보건교사 · 임소연 선생님',
   witness_nurse: '📼 보건교사 · 임소연 선생님',
   homeroom: '📼 3-2 담임 · 정은수 선생님',
@@ -19,8 +19,8 @@ const SPEAKER = {
   headTeacher: '📼 교무부장 · 권오현',
   teacher: '📼 교무부장 · 권오현',
   librarian: '📼 도서실 사서 · 송지혜 선생님',
-  counselor: '📼 상담교사 · 오유진 선생님',
-  witness_counselor: '📼 상담교사 · 오유진 선생님',
+  counselor: '📼 상담교사 · 오미경 선생님',
+  witness_counselor: '📼 상담교사 · 오미경 선생님',
   mina: '📱 선배 박민아 (방송부 3학년)',
   haneul: '📼 윤하늘 (2008년 3-2 방송부 · 리허설 녹음)',
   pa: '📢 서린고 교내 방송',
@@ -28,7 +28,7 @@ const SPEAKER = {
   guard: '🔦 당직 경비원 · 박종철 아저씨',
   friend: '📼 단짝 친구 · 이수아',
   friend2: '📼 단짝 친구 · 박다은',
-  junho: '📼 전 방송부 3학년 · 이준호',
+  junho: '📼 방송부장 3학년 · 이준호',
   snackLady: '📼 매점 아주머니',
   mother: '📼 윤하늘 어머니',
   paramedic: '📻 서린소방서 구급대',
@@ -151,7 +151,7 @@ applySubSize();
 let manifestPromise = null;
 export async function loadManifest() {
   if (!manifestPromise) {
-    manifestPromise = fetch('voice/manifest.json?v=523').then(r => r.json()).then(m => {
+    manifestPromise = fetch('voice/manifest.json?v=525').then(r => r.json()).then(m => {
       manifest = { ...manifest, ...m };
       for (const [k, val] of Object.entries(manifest)) {
         if (val && val.audioFile && m[val.audioFile]) {

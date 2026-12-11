@@ -1,19 +1,19 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=523';
-import * as PT from './rebuild/periodTex.js?v=523';
-import { rnd, rr, pick } from './tex.js?v=523';
-import { bakeStatic } from './bake.js?v=523';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=523';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=523';
-import { NOTES } from './story.js?v=523';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=523';
-import { elevatorBay } from './elevatorLayout.js?v=523';
-import { removeDuplicateModels } from './placement.js?v=523';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=523';
-import { buildSafe } from './safeModel.js?v=523';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=523';
-import { loadSurfaceTexture } from './materialTextures.js?v=523'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=523'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=523'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=523'; import { buildWindowFakes } from './windowInteriors.js?v=523';
+import * as T from './tex.js?v=525';
+import * as PT from './rebuild/periodTex.js?v=525';
+import { rnd, rr, pick } from './tex.js?v=525';
+import { bakeStatic } from './bake.js?v=525';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=525';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=525';
+import { NOTES } from './story.js?v=525';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=525';
+import { elevatorBay } from './elevatorLayout.js?v=525';
+import { removeDuplicateModels } from './placement.js?v=525';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=525';
+import { buildSafe } from './safeModel.js?v=525';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=525';
+import { loadSurfaceTexture } from './materialTextures.js?v=525'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=525'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=525'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=525'; import { buildWindowFakes } from './windowInteriors.js?v=525';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -683,7 +683,7 @@ export function buildWorld(scene) {
     tape_science: { title: '녹음 테이프 — 과학부장 최동혁 선생님', spk: '과학부장 최동혁', fx: 'radio', minSh: 0 },
     tape_pe: { title: '녹음 테이프 — 체육부장 강태식 선생님 (기록석)', spk: '체육부장 강태식', fx: 'radio', minSh: 0 },
     // 2008년 민아가 모은 증언 카세트 — 서로 엇갈리는 진술을 맞춰 보며 가설을 검증한다
-    ts_junho: { title: '증언 카세트 — 방송부 3학년 이준호 (2008 인터뷰)', spk: '이준호 (전 방송부 3학년)', fx: 'radio', minSh: 0 },
+    ts_junho: { title: '증언 카세트 — 방송부 3학년 이준호 (2008 인터뷰)', spk: '이준호 (방송부장 3학년)', fx: 'radio', minSh: 0 },
     ts_snack: { title: '증언 카세트 — 학우매점 아주머니', spk: '매점 아주머니 최순덕', fx: 'radio', minSh: 0 },
     ts_snack2: { title: '증언 카세트 — 매점 외상 장부', spk: '매점 아주머니 최순덕', fx: 'radio', minSh: 0 },
     ts_cook: { title: '증언 카세트 — 급식실 조리실장', spk: '조리실장 하정숙', fx: 'radio', minSh: 0 },
@@ -694,11 +694,11 @@ export function buildWorld(scene) {
     ts_mother: { title: '증언 카세트 — 윤하늘 어머니', spk: '윤하늘 어머니', fx: 'radio', minSh: 0 },
     ts_vice: { title: '증언 카세트 — 교감 노태수 (취재 녹취)', spk: '교감 노태수', fx: 'radio', minSh: 0 },
     cr_1_1: { title: '반장 녹음 — 1학년 1반 반장 김민수', spk: '1학년 1반 반장 김민수', fx: 'radio', minSh: 0 },
-    cr_1_2: { title: '반장 녹음 — 1학년 2반 반장 이서연', spk: '1학년 2반 반장 이서연', fx: 'radio', minSh: 0 },
-    cr_1_3: { title: '반장 녹음 — 1학년 3반 반장 박지훈', spk: '1학년 3반 반장 박지훈', fx: 'radio', minSh: 0 },
+    cr_1_2: { title: '반장 녹음 — 1학년 2반 반장 송아름', spk: '1학년 2반 반장 송아름', fx: 'radio', minSh: 0 },
+    cr_1_3: { title: '반장 녹음 — 1학년 3반 반장 오태경', spk: '1학년 3반 반장 오태경', fx: 'radio', minSh: 0 },
     cr_1_4: { title: '반장 녹음 — 1학년 4반 반장 최유진', spk: '1학년 4반 반장 최유진', fx: 'radio', minSh: 0 },
     cr_1_5: { title: '반장 녹음 — 1학년 5반 반장 강도윤', spk: '1학년 5반 반장 강도윤', fx: 'radio', minSh: 0 },
-    cr_2_1: { title: '반장 녹음 — 2학년 1반 반장 조수아', spk: '2학년 1반 반장 조수아', fx: 'radio', minSh: 0 },
+    cr_2_1: { title: '반장 녹음 — 2학년 1반 반장 조은채', spk: '2학년 1반 반장 조은채', fx: 'radio', minSh: 0 },
     cr_2_2: { title: '반장 녹음 — 2학년 2반 반장 윤재현', spk: '2학년 2반 반장 윤재현', fx: 'radio', minSh: 0 },
     cr_2_3: { title: '반장 녹음 — 2학년 3반 반장 장예린', spk: '2학년 3반 반장 장예린', fx: 'radio', minSh: 0 },
     cr_2_4: { title: '반장 녹음 — 2학년 4반 반장 임태호', spk: '2학년 4반 반장 임태호', fx: 'radio', minSh: 0 },
@@ -708,7 +708,7 @@ export function buildWorld(scene) {
     ts_astro: { title: '증언 카세트 — 과학천문관 지도교사', spk: '천문부 지도교사 서재훈', fx: 'radio', minSh: 0 },
     ts_history: { title: '증언 카세트 — 역사관 전시 관리인', spk: '역사관 관리인 최만석', fx: 'radio', minSh: 0 },
     ts_union: { title: '증언 카세트 — 2008 서현고 학생회장 인터뷰 (민아 취재)', spk: '서현고 학생회장 한유리 (2008 · 옛 서린고 학생회 승계)', fx: 'radio', minSh: 0 },
-    ts_auditor: { title: '증언 카세트 — 대강당 음향 담당 (2008)', spk: '방송부 음향 담당 이준호', fx: 'radio', minSh: 0 },
+    ts_auditor: { title: '증언 카세트 — 대강당 음향 담당 (2008)', spk: '방송부장 이준호', fx: 'radio', minSh: 0 },
     ts_lake: { title: '증언 카세트 — 호심정 산책하던 주민', spk: '인근 주민 송경자', fx: 'radio', minSh: 0 },
     ts_pool2: { title: '증언 카세트 — 수영부 코치 (기계실 기록)', spk: '수영부 코치 강태식', fx: 'radio', minSh: 0 },
     ts_bunker: { title: '증언 카세트 — 방공호 서고 봉인 기록', spk: '교무부장 권오현 (봉인 녹취)', fx: 'radio', minSh: 0 },
@@ -725,8 +725,8 @@ export function buildWorld(scene) {
     gd_log3: { title: '경비 근무 일지 — 10.14 휴업 전 마지막 근무', spk: '당직 경비원 박종철', fx: 'none' },
     ts_guard: { title: '증언 카세트 — 전 당직 경비원 박종철 (2008, 민아 녹음)', spk: '전 경비원 박종철', fx: 'radio', minSh: 0 },
     ts_mina: { title: '증언 카세트 — 민아의 취재 녹음 (셋째 날)', spk: '선배 박민아', fx: 'radio', minSh: 0 },
-    tape_librarian: { title: '녹음 테이프 — 방송부 후배 박다은의 눈물의 참회록', spk: '방송부 2학년 박다은', fx: 'radio', minSh: 0 },
-    tape_counselor: { title: '녹음 테이프 — 상담교사 오유진 선생님', spk: '상담교사 오유진', fx: 'radio', minSh: 0 },
+    tape_librarian: { title: '녹음 테이프 — 하늘의 단짝 박다은의 눈물의 참회록', spk: '3학년 2반 박다은', fx: 'radio', minSh: 0 },
+    tape_counselor: { title: '녹음 테이프 — 상담교사 오미경 선생님', spk: '상담교사 오미경', fx: 'radio', minSh: 0 },
   };
   const mTape = S(null, { color: 0x2a2a2c, roughness: .5, metalness: .3 });
   function tapeRecorder(id, x, y, z, ry = 0) {
@@ -1285,7 +1285,7 @@ export function buildWorld(scene) {
     model('sf_water_cooler', cx - 3.55, 0, -2.5, Math.PI / 2, { col: [.45, .45] }); glowAt(cx - 3.38, .92, -2.45, .11, glowRed); glowAt(cx - 3.38, .92, -2.55, .11, glowGreen);
     model('wooden_bookshelf_worn', cx - 2.15, 0, -2.02, Math.PI, { col: [.9, .42] });
 
-    // ⑤ 금고 (비밀번호: 그날의 날짜 MMDD = 1012)
+    // ⑤ 금고 (비밀번호: 교무회의를 연 시각 HHMM = 0100)
     { const sx = cx - 3.5, sz = -8.6;
       // 1990년대 교무실 내화 금고 (safeModel.js): 국방색 법랑 강판 · 크롬 테두리 · 숫자 다이얼 · 3살 손잡이 · 경첩 핀 · 내부 선반/서랍/장부
       const SM = buildSafe({ W: .64, H: .92, D: .64, variant: 'olive' });

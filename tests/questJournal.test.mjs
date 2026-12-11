@@ -2,16 +2,17 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, progressOf } from '../questJournal.js';
 import { migrate, validate, SCHEMA } from '../saveSystem.js';
 
-const MAIN2 = '교무회의록과 경비실·교장실 기록으로 참사 당일(1012) 금고를 열어 제1비밀 증거를 확보하라';
+const MAIN2 = '교무회의록에서 회의를 연 시각(0100)을 찾아 금고를 열어 제1비밀 증거를 확보하라';
 test('puzzle codes stay hidden until the clue that reveals them is known', () => {
-  assert.equal(maskSpoilers(MAIN2, []), MAIN2.replace('(1012)', '(????)'));
-  assert.equal(maskSpoilers('교무실 금고(1012) 열기', new Set(['n3'])), '교무실 금고(1012) 열기');
-  assert.equal(maskSpoilers('교무실 금고(1012) 열기', ['got0']), '교무실 금고(1012) 열기');
-  assert.equal(maskSpoilers('다이얼 — 칠판 원주율 메모(314)', []), '다이얼 — 칠판 원주율 메모(???)');
-  assert.equal(maskSpoilers('다이얼 — 칠판 원주율 메모(314)', ['n17']), '다이얼 — 칠판 원주율 메모(314)');
+  assert.equal(maskSpoilers(MAIN2, []), MAIN2.replace('(0100)', '(????)'));
+  assert.equal(maskSpoilers('교무실 금고(0100) 열기', new Set(['n3'])), '교무실 금고(0100) 열기');
+  assert.equal(maskSpoilers('교무실 금고(0100) 열기', ['got0']), '교무실 금고(0100) 열기');
+  assert.equal(maskSpoilers('다이얼 — 반려된 요청서 번호(417)', []), '다이얼 — 반려된 요청서 번호(???)');
+  assert.equal(maskSpoilers('다이얼 — 반려된 요청서 번호(417)', ['n17']), '다이얼 — 반려된 요청서 번호(417)');
+  assert.equal(maskSpoilers('다이얼 — 관람석 불을 끈 시각(2247)', []), '다이얼 — 관람석 불을 끈 시각(????)');
   // translated text is masked the same way; other numbers that merely contain the code are untouched
-  assert.equal(maskSpoilers('Open the safe with the date of the tragedy (1012)', []), 'Open the safe with the date of the tragedy (????)');
-  assert.equal(maskSpoilers('사건번호 98-1012 · 010-2481-1012 · 3140원', []), '사건번호 98-1012 · 010-2481-1012 · 3140원');
+  assert.equal(maskSpoilers('Open the safe with the time the meeting opened (0100)', []), 'Open the safe with the time the meeting opened (????)');
+  assert.equal(maskSpoilers('사건번호 08-1012 · 010-2481-1012 · 4170원 · 22470', []), '사건번호 08-1012 · 010-2481-1012 · 4170원 · 22470');
   assert.equal(maskSpoilers(null), '');
 });
 

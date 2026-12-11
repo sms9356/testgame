@@ -16,7 +16,7 @@ export const STORE_ZONES = ['facade', 'sales', 'counter', 'back', 'yard'];
 export const STORE_ORIGIN = { x: 63.5, y: 0, z: 18 };
 export const STORE_BOUNDS = { x1: 58.66, x2: 68.34, z1: 14.56, z2: 21.44 };   // 바깥벽 바깥면
 export const YARD_BOUNDS = { x1: 56.1, x2: 69.6, z1: 21.44, z2: 25.6 };
-export const LOD = { interior: 20, detail: 10, exterior: 40, atlas: 45, lightSlot: 15 };
+export const LOD = { interior: 20, detail: 10, exterior: 40, atlas: 45, lightSlot: 15, lod1: 12 };   // lod1: 무거운 소품(의자 · 병 상자 · 벤치)은 12m 밖에서 <구역>_l1__ 노드로
 export const FL = .15;   // 실내 바닥 높이
 
 // 출입문: 양개 유리문 · 바깥으로 1.45 rad 고정 (0.9 rad 이면 문짝 끝 사이 0.58m — 회의 E2 불합격 → 사용자 승인으로 1.45)
@@ -79,8 +79,8 @@ export function surfaceAt(x, z) { const s = STORE_SURFACES.find(r => x > r.x1 &&
 
 // 조명 풀 후보 (fac: 캠퍼스 시설 등) — 새 PointLight 를 만들지 않는다
 export const STORE_LAMPS = [
-  { id: 'fridge', x: 59.95, y: 1.4, z: 17.5, kind: 'on', color: 0x9ef2ff, dist: 7, gain: .8 },
-  { id: 'tube', x: 66.5, y: 3.15, z: 19.6, kind: 'flick', color: 0xd6e8ff, dist: 9, gain: 1 },
+  { id: 'fridge', x: 59.95, y: 1.4, z: 17.5, kind: 'on', color: 0xcdeef2, dist: 4.5, gain: .5 },   // 청록 · 7m 이던 빛이 천장까지 닿아 조명맵(냉장고 청록)과 겹쳤다 → 옅게 · 가깝게
+  { id: 'tube', x: 66.5, y: 3.15, z: 19.6, kind: 'flick', color: 0xd6e8ff, dist: 9, gain: .7 },
 ];
 export const STORE_LOADS = [['fridge', 'lamp'], ['tube', 'lamp'], ['steamer', 'lamp'], ['pos', 'console']];
 
@@ -98,10 +98,16 @@ const DETAIL = { plain: ['paint_normal', 'paint_rough', .45], plainM: ['bc_metal
 export const BAKE_ZONES = ['sales', 'counter', 'back', 'facade', 'yard'];
 export const LM_ZONES = ['sales', 'counter', 'back'];
 export const LM_GAIN = 1.1;
+export const SLOT_LM = .6;   // 형광등이 조명 풀 슬롯(동적 광원)을 빌린 동안 조명맵 세기 배율 — 굽힌 형광등 빛과 같은 빛이 두 번 더해지지 않게
+// 차양 (인쇄물 아틀라스 칸 · glTF UV): 밑에서 볼 때 줄무늬가 보이도록 양면 + 천 투과광 (밤에는 외등 · 보안등 빛이 비쳐 드는 정도)
+export const AWNING_UV = { u0: 0, u1: .5, v0: .195, v1: .3205 };
+export const AWNING_GLOW = { night: .3, day: .14 };
 const TX_METAL = { greymetal_map: .35, shutter_map: .3, paintmetal_map: .3, rust_map: .4 };
 
 // 노드 이름 → { zone, detail, group }
-export function parseNode(name) { const m = /^([a-z]+)(_d)?__(.+)$/.exec(name || ''); return m ? { zone: m[1], detail: !!m[2], group: m[3] } : null; }
+export function parseNode(name) { const m = /^([a-z]+)(_d|_l1)?__(.+)$/.exec(name || ''); return m ? { zone: m[1], detail: m[2] === '_d', lod1: m[2] === '_l1', group: m[3] } : null; }
+// 12m LOD: LOD1 짝이 있는 묶음은 가까우면 LOD0, 멀면 LOD1 (dist: 마당 소품은 마당까지, 나머지는 건물까지)
+export function lodPick(lod1, hasL1, dist) { return lod1 ? dist >= LOD.lod1 : !hasL1 || dist < LOD.lod1; }
 // 점과 직사각형 사이 거리 (바닥 평면)
 export function distRect(x, z, r) { const dx = Math.max(r.x1 - x, 0, x - r.x2), dz = Math.max(r.z1 - z, 0, z - r.z2); return Math.hypot(dx, dz); }
 // 구역 · 소품 보이기 규칙 (E4) — d: 매점 건물까지 거리, dy: 마당까지 거리
@@ -165,23 +171,31 @@ export function installStoreRebuild(ctx) {
   const bakeTex = (z, k) => { const t = tileTex('bake_' + z + '_' + k, k === 'ao', STORE_DIR); t.channel = 1; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; return t; };
   let lmScale = {}; const ZMATS = [];
   if (typeof fetch !== 'undefined' && typeof document !== 'undefined') fetch(STORE_DIR + 'bake_scale.json').then(r => r.json()).then(j => { lmScale = j; }).catch(() => {});
-  function wear(m, ao) {
+  const AWN = { value: AWNING_GLOW.night }; let awnN = null;
+  function wear(m, ao, awn = false) {
     if (eng && eng.webgpu && eng.W && eng.TSL) {   // WebGPU: 노드 재질 (onBeforeCompile 없음)
       const T = eng.TSL, n = new eng.W.MeshStandardNodeMaterial();
       for (const k of ['map', 'vertexColors', 'roughness', 'metalness', 'normalMap', 'roughnessMap', 'aoMap', 'lightMap', 'lightMapIntensity', 'transparent', 'depthWrite', 'side', 'opacity', 'name']) n[k] = m[k];
       n.color.copy(m.color); n.normalScale.copy(m.normalScale);
       const A = T.texture(ao, T.uv(1)); let c = T.materialColor.rgb.mul(T.mix(T.float(1), A.r, .45)); c = T.mix(c, c.mul(1.45).add(.05), A.g.mul(.5)); c = T.mix(c, T.vec3(.4, .38, .34), A.b.mul(.3));
-      n.colorNode = T.vec4(c, T.materialColor.a); n.userData = m.userData; return n;
+      n.colorNode = T.vec4(c, T.materialColor.a);
+      if (awn) { awnN = awnN || T.uniform(AWN.value); const u = T.uv(), A = AWNING_UV; n.emissiveNode = c.mul(T.step(u.x, A.u1).mul(T.step(A.v0, u.y)).mul(T.step(u.y, A.v1))).mul(awnN); }
+      n.userData = m.userData; return n;
     }
     m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n#ifdef USE_AOMAP\n{ vec3 wz = texture2D( aoMap, vAoMapUv ).rgb; diffuseColor.rgb *= mix( 1.0, wz.r, 0.45 ); diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * 1.45 + 0.05, wz.g * 0.5 ); diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.40, 0.38, 0.34 ), wz.b * 0.3 ); }\n#endif'); };
-    m.customProgramCacheKey = () => 'storeWear'; return m;
+    if (awn) {   // 차양: 천 투과광 (아틀라스의 차양 칸만)
+      const A = AWNING_UV, f = x => x.toFixed(4), ob = m.onBeforeCompile;
+      m.onBeforeCompile = sh => { ob(sh); sh.uniforms.uAwn = AWN; sh.fragmentShader = 'uniform float uAwn;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n#ifdef USE_MAP\nif ( vMapUv.x < ${f(A.u1)} && vMapUv.y > ${f(A.v0)} && vMapUv.y < ${f(A.v1)} ) totalEmissiveRadiance += diffuseColor.rgb * uAwn;\n#endif`); };
+    }
+    m.customProgramCacheKey = () => awn ? 'storeWearAwn' : 'storeWear'; return m;
   }
   function zoneMat(g, z) {
     const key = g + '@' + z; if (MATS.has(key)) return MATS.get(key);
     const base = groupMat(g); if (!base.isMeshStandardMaterial || !BAKE_ZONES.includes(z)) return base;
     let m = base.clone(); const ao = bakeTex(z, 'ao'); m.aoMap = ao; m.aoMapIntensity = 1;
     if (LM_ZONES.includes(z)) { m.lightMap = bakeTex(z, 'lm'); m.lightMapIntensity = 0; }
-    m.name = 'store-' + key; m = wear(m, ao); m.userData = { zone: z, lm: LM_ZONES.includes(z) }; MATS.set(key, m); if (m.userData.lm) ZMATS.push(m); return m;
+    const awn = g === 'print' && z === 'facade'; if (awn) m.side = THREE.DoubleSide;   // 차양은 한쪽 면(아래)만 있었다 → 위 · 아래 모두
+    m.name = 'store-' + key; m = wear(m, ao, awn); m.userData = { zone: z, lm: LM_ZONES.includes(z) }; MATS.set(key, m); if (m.userData.lm) ZMATS.push(m); return m;
   }
   const PHM = new Map();
   function phMat(m, g) {   // 병 상자는 노랑으로 (원본 회색 × 색) · 텍스처 이방성
@@ -190,7 +204,8 @@ export function installStoreRebuild(ctx) {
     for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (n[k]) n[k].anisotropy = 8;
     PHM.set(key, n); return n;
   }
-  const meshes = [];   // { mesh, zone, detail, group }
+  const meshes = [];   // { mesh, zone, detail, lod1, group }
+  const hasL1 = new Set();   // LOD1 짝이 있는 <구역>__<묶음>
   function adopt(gltf) {
     const list = []; gltf.scene.traverse(o => { if (o.isMesh) list.push(o); });
     for (const o of list) {
@@ -200,7 +215,7 @@ export function installStoreRebuild(ctx) {
       if (info.group === 'trans') o.renderOrder = 2; else if (info.group.startsWith('glow')) o.renderOrder = 3;
       o.updateMatrixWorld(true); const m = o; m.removeFromParent(); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
       if (o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
-      m.name = 'STORE_' + o.name; root.add(m); meshes.push({ mesh: m, ...info });
+      m.name = 'STORE_' + o.name; root.add(m); meshes.push({ mesh: m, ...info }); if (info.lod1) hasL1.add(info.zone + '__' + info.group);
     }
   }
   const loaded = new Set(); let loading = 0;
@@ -249,17 +264,18 @@ export function installStoreRebuild(ctx) {
     if (atlasState === 'small' && !igpu() && d < LOD.atlas) loadAtlases(false);
     proxy.visible = d >= LOD.exterior && P.floor === 0;
     let vis = 0;
-    for (const e of meshes) { const on = zoneVisible(e.zone, e.detail, d, dy); e.mesh.userData.zoneOn = on; const g = e.group, ld = EMIS_LOAD[g];
+    for (const e of meshes) { const on = zoneVisible(e.zone, e.detail, d, dy) && lodPick(e.lod1, hasL1.has(e.zone + '__' + e.group), e.zone === 'yard' ? dy : d); e.mesh.userData.zoneOn = on; const g = e.group, ld = EMIS_LOAD[g];
       e.mesh.visible = on && !(g.startsWith('glow') && ld && !power[ld]); if (e.mesh.visible) vis++; }
     st.visible = vis;
     // 깜빡이는 관 (발광 + 조명 풀 세기)
     const v = power.tube ? (ctx.noFlicker && ctx.noFlicker() ? 1 : flickVal(t)) : 0; tubeLoad.userData.v = v;
     const tm = MATS.get('emisT'); if (tm) tm.color.setScalar(power.tube ? tm.userData.gain * Math.max(.08, v) : .05);
-    const lmMax = Math.max(1e-6, ...Object.values(lmScale), 0);   // 형광등 조명맵: 전원 · 깜빡임을 따라 (구역 사이 밝기 비율은 굽기 배율)
-    for (const m of ZMATS) m.lightMapIntensity = power.tube && lmMax > 1e-5 ? LM_GAIN * (lmScale[m.userData.zone] || 0) / lmMax * Math.max(.05, v) : 0;
     // 조명 풀 슬롯: 15m 안 · 전원 · iGPU 아님 (E1)
     const ig = igpu();
     for (const l of lamps) { const on = power[l.store] && !ig && P.floor === 0 && Math.hypot(l.x - P.x, l.z - P.z) < LOD.lightSlot; l.off = !on; }
+    const lmMax = Math.max(1e-6, ...Object.values(lmScale), 0), slotK = lamps.some(l => l.store === 'tube' && !l.off) ? SLOT_LM : 1;   // 형광등 조명맵: 전원 · 깜빡임 · 슬롯 겹침 (구역 사이 밝기 비율은 굽기 배율)
+    for (const m of ZMATS) m.lightMapIntensity = power.tube && lmMax > 1e-5 ? LM_GAIN * slotK * (lmScale[m.userData.zone] || 0) / lmMax * Math.max(.05, v) : 0;
+    AWN.value = ctx.dark && !ctx.dark() ? AWNING_GLOW.day : AWNING_GLOW.night; if (awnN) awnN.value = AWN.value;
     if ((slow -= dt) <= 0) { slow = .5; hookGrid(); readPower(); applyPower(false); fixTapes(); }
   }
   // 카세트가 모델보다 먼저 놓여 바닥(0)에 떨어졌으면 물건 윗면으로 올린다

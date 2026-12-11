@@ -4,6 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import {
   STORE_COLLIDERS, STORE_ANCHORS, STORE_BOUNDS, STORE_ZONES, STORE_DIR, STORE_LAMPS, POOL_FENCE, ZONE_D, WEST_PARASOL, CANTEEN_COUNTER, CASSETTE_SPOTS, COUNTER_PRIO,
   DOOR, doorLeafBoxes, doorClearance, parseNode, zoneVisible, LOD, flickVal, surfaceAt, installStoreRebuild, BAKE_ZONES, LM_ZONES,
+  lodPick, SLOT_LM, AWNING_UV, AWNING_GLOW,
 } from '../storeRebuild.js';
 
 // 학우매점 리디자인 (목업 v2 → 게임): 충돌 · 기준점 · 문 여유폭 · 담장 · GLB 예산 · game.js 연결
@@ -97,11 +98,11 @@ test('GLB 5개 + 소품: 노드 = <구역>[_d]__<묶음> · 정점색 · 베벨 
         if (!p.detail && !p.group.startsWith('glow')) { assert.ok('TEXCOORD_1' in pr.attributes, d.name + ': 굽기용 둘째 UV'); uv1++; }
         assert.ok(j.materials[pr.material].name === 'g_' + p.group, d.name); } }
   }
-  assert.ok(tris > 50000 && tris < 82000, 'tris ' + tris);   // v1 27k → 베벨 · 가중 법선 (예산 2~3배)
+  assert.ok(tris > 45000 && tris < 60000, 'tris ' + tris);   // v1 27k → 베벨 · 가중 법선 · 작은 소품 접기 (decimate_store.py)
   assert.ok(nodes <= 60 && uv1 > 30, 'nodes ' + nodes + ' uv1 ' + uv1);
   assert.ok(['trans', 'glowS', 'glowN'].every(g => groups.has(g)), '투명 · 가산 묶음');
   const pb = await readFile(new URL('../' + STORE_DIR + 'store_props.glb', import.meta.url)), pj = JSON.parse(pb.toString('utf8', 20, 20 + pb.readUInt32LE(12)));
-  assert.ok(pj.nodes.every(d => /^(yard|back)__ph_/.test(d.name)) && pj.images.length >= 6, 'Poly Haven 소품 (CC0) · 텍스처 포함');
+  assert.ok(pj.nodes.every(d => /^(yard|back)(_l1)?__ph_/.test(d.name)) && pj.images.length >= 6, 'Poly Haven 소품 (CC0) · 텍스처 포함 · 12m LOD1');
   const sz = async f => (await stat(new URL(`../${STORE_DIR}${f}`, import.meta.url))).size;
   for (const k of ['labels', 'print']) for (const s of [2048, 1024]) { const n = await sz(`${k}_${s}.webp`); assert.ok(n > 10_000 && n < 600_000, k + s); }
   assert.ok(await sz('labels_4096.webp') < 1_200_000, '라벨 4096');
@@ -134,4 +135,38 @@ test('매점 문구 텍스처: 2008 연표 (사건 밤 10/12(일) 개교기념 �
   const yy = String(9 * 11 - 1), old = ['1' + '9' + yy, String.fromCharCode(39) + yy, '1' + '0년 전'];   // 옛 연표 흔적 (이 파일에도 글자 그대로 두지 않는다)
   for (const t of [gen, JSON.stringify(cfg), src]) for (const o of old) assert.ok(!t.includes(o), '옛 연표: ' + o);
   assert.match(gen, /CFG\['calendar'\]/); assert.match(gen, /CFG\['notice'\]/); assert.match(gen, /CFG\['ledger_last'\]/);
+});
+
+// ── 다듬기 (예산 · 조명맵 색 · 차양 · LOD1) ──
+const glbJson = async f => { const b = await readFile(new URL('../' + STORE_DIR + f, import.meta.url)); return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))); };
+const triOf = (j, filt) => j.nodes.filter(d => d.mesh != null && filt(d.name)).reduce((a, d) => a + j.meshes[d.mesh].primitives.reduce((s, p) => s + j.accessors[p.indices].count / 3, 0), 0);
+
+test('예산: 매점 전체 LOD0 ≤ 65k (의자 12 · 병 상자 · 작은 소품 접기) · 12m 밖 LOD1 짝', async () => {
+  let lod0 = 0, lod1 = 0;
+  for (const f of [...STORE_ZONES.map(z => 'store_' + z + '.glb'), 'store_props.glb']) { const j = await glbJson(f); lod0 += triOf(j, n => !parseNode(n).lod1); lod1 += triOf(j, n => parseNode(n).lod1); }
+  assert.ok(lod0 <= 65000, 'LOD0 ' + lod0); assert.ok(lod0 > 50000, '너무 많이 깎음 ' + lod0);
+  const pj = await glbJson('store_props.glb'), chair = triOf(pj, n => n === 'yard__ph_plastic_monobloc_chair'), chair1 = triOf(pj, n => n === 'yard_l1__ph_plastic_monobloc_chair');
+  assert.ok(chair <= 5000 && chair1 < chair * .45, 'chair ' + chair + ' / ' + chair1);
+  for (const g of ['ph_plastic_monobloc_chair', 'ph_plastic_crate', 'ph_painted_wooden_bench']) assert.ok(pj.nodes.some(d => d.name === 'yard_l1__' + g), g);
+  assert.ok(pj.nodes.some(d => d.name === 'back_l1__ph_plastic_crate'));
+  // 고른 규칙: LOD1 짝이 있으면 12m 를 경계로 하나만
+  assert.equal(LOD.lod1, 12);
+  for (const dist of [0, 11.9, 12, 30]) { assert.notEqual(lodPick(false, true, dist), lodPick(true, true, dist), 'dist ' + dist); }
+  assert.ok(lodPick(false, false, 30), 'LOD1 없는 묶음은 거리 무관');
+  assert.deepEqual(parseNode('yard_l1__ph_plastic_crate'), { zone: 'yard', detail: false, lod1: true, group: 'ph_plastic_crate' });
+});
+
+test('조명맵 색: 천장이 청록으로 읽히지 않는다 (채도 낮춤 · 형광등 백색) · 슬롯과 겹치지 않게 줄인다', async () => {
+  const gen = await rd('tools/store/mk_bake_tex.py'); assert.match(gen, /def lm_neutral/); assert.match(gen, /LM_SAT, LM_WHITE = \.45/);
+  // 냉장고 슬롯은 옅고 짧게 (천장까지 청록이 닿지 않게) · 형광등 슬롯이 켜진 동안 조명맵 × SLOT_LM
+  const fr = STORE_LAMPS.find(l => l.id === 'fridge'); assert.ok(fr.dist <= 5 && fr.gain <= .5);
+  assert.ok((fr.color >> 16) / 255 > .75, '청록 아님 (sRGB 빨강 > .75) ' + fr.color.toString(16));
+  assert.ok(SLOT_LM > .3 && SLOT_LM < .9); assert.match(src, /slotK = lamps\.some\(l => l\.store === 'tube' && !l\.off\) \? SLOT_LM : 1/);
+});
+
+test('차양: 양면 · 아틀라스 차양 칸에만 천 투과광 (WebGL onBeforeCompile · WebGPU emissiveNode)', () => {
+  assert.ok(AWNING_UV.u1 === .5 && AWNING_UV.v0 < AWNING_UV.v1); assert.ok(AWNING_GLOW.night > AWNING_GLOW.day);
+  assert.match(src, /const awn = g === 'print' && z === 'facade'; if \(awn\) m\.side = THREE\.DoubleSide/);
+  assert.match(src, /totalEmissiveRadiance \+= diffuseColor\.rgb \* uAwn/); assert.match(src, /n\.emissiveNode = c\.mul\(T\.step\(u\.x, A\.u1\)/);
+  assert.match(src, /awn \? 'storeWearAwn' : 'storeWear'/);
 });

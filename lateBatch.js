@@ -12,7 +12,7 @@
 //   3) 그림자: 바깥 소품은 큰 물체(반경 1.5m 이상, 납작하지 않은 것)만 그림자를 드리운다. 실내 규칙(0.18~2.2m)은 그대로.
 //   4) 가산 혼합 글로우 스프라이트(등 · 표지 · 경광등 수백 개)는 텍스처 · 안개 설정별로 인스턴스 한 번에 그린다. 투명도 · 위치 · 보임은 매 프레임 따라간다.
 //   ?perfbase 면 아무것도 하지 않는다 (같은 세션에서 전후 비교).
-const CELL = 24, BAND = 4, MAX_V = 196608, NEAR_RB = 12, NEAR_FAC = 14, CHECK_SLICE = 6000;
+const CELL = 24, CELL_OUT = 64, BAND = 4, MAX_V = 196608, NEAR_RB = 12, NEAR_FAC = 14, CHECK_SLICE = 6000;
 const RENDER = { depth: 0 };
 const NAME_SKIP = /door|item|btn|button|switch|key|clue|elev|lift|hand|needle|fan|blade|flag|spin|rotor|ghost|npc|mina|anim|swing|wave|flicker|blink/i;
 const UD_SKIP = /anim|spin|rot|sway|flick|blink|bob|door|item|pick|grab|clue|interact|npc|ghost|move|follow/i;
@@ -127,6 +127,7 @@ function patchRM(THREE, mat) {
 
 export function createLateBatch(ctx) {
   const { THREE, renderer, scene, camera, world = null, floors = [], getRBG = () => null, getRT = () => null, onBatched = () => {} } = ctx;
+  const BIG_OUT = !!ctx.pass4, REFS_LEAN = !!ctx.pass4;   // 성능 4차 규칙 (game.js 가 ?nopass4 가 아니면 켠다)
   const getTargets = ctx.getTargets || (() => { const rt = getRT(); return [null, ...(rt ? [rt] : [])]; });   // 성능 3차: 실제로 그리는 대상만
   const GatedLayers = makeGatedLayersClass(THREE);
   const WEBGL = !!renderer && !renderer.isWebGPURenderer && !(typeof ctx.webgpu === 'boolean' && ctx.webgpu);
@@ -202,8 +203,9 @@ export function createLateBatch(ctx) {
       if (val.isTexture || val.isBufferGeometry || val.isBufferAttribute || ArrayBuffer.isView(val)) return;
       if (Array.isArray(val)) { for (const x of val) walk(x, d + 1); return; }
       for (const k of Object.keys(val)) { if (k === 'OUT' || k === 'interior' || k === 'shell' || k === 'root') continue; walk(val[k], d + 1); } };
-    if (world) { walk(world.items, 0); walk(world.doors, 0); walk(world.props, 0); walk(world.ghosts, 0); walk(world.notes, 0); }
-    for (const F of floors) if (F) { walk(F.lamps, 0); walk(F.doors, 0); walk(F.items, 0); walk(F.props, 0); }
+    // 성능 4차: 조사 지점(props) 기록이 쥔 물체는 대부분 움직이지 않는 가구 · 벽 장식이라 빼지 않는다 — 움직이거나 숨기면 감시가 그 칸을 바로 푼다 (?nopass4 면 예전처럼 뺀다)
+    if (world) { walk(world.items, 0); walk(world.doors, 0); if (!REFS_LEAN) walk(world.props, 0); walk(world.ghosts, 0); walk(world.notes, 0); }
+    for (const F of floors) if (F) { walk(F.lamps, 0); walk(F.doors, 0); walk(F.items, 0); if (!REFS_LEAN) walk(F.props, 0); }
     const R = getRBG(); if (R) { walk(R.MAIN && R.MAIN.doors, 0); walk(R.ANX && R.ANX.doors, 0); walk(R.switches, 0); walk(R.lamps, 0); walk(R.gate, 0); }
     return { objs, mats };
   }
@@ -256,7 +258,8 @@ export function createLateBatch(ctx) {
       let mk = mkc.get(m); if (!mk) mkc.set(m, mk = materialKey(m, { recolor: !refsM.has(m), rm: RM }));   // 재질별 한 번 (같은 재질 메시 수천 개)
       const gsig = (g.index ? 'i' : 'n') + Object.keys(g.attributes).sort().map(k => k + g.attributes[k].itemSize).join(',');   // 속성 구성이 같은 것끼리만 (color 유무 포함)
       inv.copy(cont.matrixWorld).invert(); ctr.applyMatrix4(inv);
-      const key = cont.uuid + '|' + Math.floor(ctr.x / CELL) + ',' + Math.floor(ctr.z / CELL) + ',' + Math.floor(ctr.y / BAND) + '|' + (gi ? bi + ':' + st : '-') + '|' + mk.key + '|' + cast + o.receiveShadow + o.frustumCulled + '|' + o.renderOrder + '|' + gsig + '|' + texSig(o.customDepthMaterial) + texSig(o.customDistanceMaterial);
+      const cs = bi < 0 && BIG_OUT ? CELL_OUT : CELL, band = bi < 0 && BIG_OUT ? BAND * 4 : BAND;   // 성능 4차: 건물 밖은 64m 칸 · 16m 띠 (드로콜이 병목 — 칸마다 재질 수만큼 드로가 생겼다)
+      const key = cont.uuid + '|' + Math.floor(ctr.x / cs) + ',' + Math.floor(ctr.z / cs) + ',' + Math.floor(ctr.y / band) + '|' + (gi ? bi + ':' + st : '-') + '|' + mk.key + '|' + cast + o.receiveShadow + o.frustumCulled + '|' + o.renderOrder + '|' + gsig + '|' + texSig(o.customDepthMaterial) + texSig(o.customDistanceMaterial);
       let e = buckets.get(key); if (!e) buckets.set(key, e = { cont, gi, mk, cast, recv: o.receiveShadow, fc: o.frustumCulled, ro: o.renderOrder, cdm: o.customDepthMaterial, cdd: o.customDistanceMaterial, items: [], v: 0 });
       e.items.push(o); e.v += g.attributes.position.count;
     }

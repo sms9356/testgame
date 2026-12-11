@@ -25,7 +25,7 @@ test('구역별 색보정: 구역 판정 · 서서히 섞임 · 끄면 중립', 
 test('후처리 연결 (정적): WebGL · WebGPU 둘 다 색보정 · 높음 기본 · 달빛 그림자 · GTAO', async () => {
   const fx = await readFile(new URL('../fx.js', import.meta.url), 'utf8'), wg = await readFile(new URL('../fxWebGPU.js', import.meta.url), 'utf8'), g = await readFile(new URL('../game.js', import.meta.url), 'utf8');
   assert.match(fx, /uniform vec3 uTint/); assert.match(fx, /log2\(\.18\)\) \* uCon/); assert.match(wg, /U\.uTint/); assert.match(wg, /U\.uCon/);
-  assert.match(g, /SET\.quality === 'auto' \? \(DGPU \? 'high' : 'mid'\)/); assert.match(g, /moonLight\.castShadow = true/); assert.match(g, /q === 'high' && DGPU && !IGPU/);
+  assert.match(g, /SET\.quality === 'auto' \? autoQ\(\)/); assert.match(g, /const autoQ = \(\) => \(DGPU && !LOW_DGPU \? 'high' : 'mid'\);/, '외장 GPU 는 높음, 보급형 외장(최소 사양급)만 보통'); assert.match(g, /moonLight\.castShadow = true/); assert.match(g, /q === 'high' && DGPU && !IGPU/);
   assert.match(g, /fx\.render\(dt, \{ floor: P\.floor/);
 });
 
@@ -43,7 +43,7 @@ test('손전등 그림자 완화 · 나무 잎 카드 (정적)', async () => {
 test('성능 수정 (정적): AO 깊이 재사용 · 달빛 그림자 간헐 갱신 · 손전등 그림자 14m · 셰이더 검사 생략 · ?perfbase 로 되돌림', async () => {
   const g = await readFile(new URL('../game.js', import.meta.url), 'utf8'), fx = await readFile(new URL('../fx.js', import.meta.url), 'utf8');
   assert.match(g, /const PERFBASE = .*perfbase/); assert.match(g, /renderer\.debug\.checkShaderErrors = false/);
-  assert.match(g, /moonLight\.shadow\.needsUpdate = true/); assert.match(g, /Math\.round\(P\.x \/ 4\) \* 4/); assert.match(g, /MOON_SH\.k >= 6/);
+  assert.match(g, /moonLight\.shadow\.needsUpdate = true/); assert.match(g, /Math\.round\(P\.x \/ 4\) \* 4/); assert.match(g, /MOON_SH\.k >= \(P4 && qCur !== 'high' && qCur !== 'ultra' \? 12 : 6\)/);
   assert.match(g, /indoors \? \(PERFBASE \? 26 : 14\) : 6/);
   assert.match(fx, /ao\.setGBuffer\(composer\.readBuffer\.depthTexture\)/); assert.match(fx, /rt\.depthTexture = new THREE\.DepthTexture/); assert.match(fx, /const d = rb\.depthTexture/);
   assert.match(fx, /perfbase/);

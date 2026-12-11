@@ -22,6 +22,9 @@ export function gpuName() { if (_gpuName != null) return _gpuName; _gpuName = ''
   return _gpuName; }
 // 외장 GPU(NVIDIA · AMD Radeon · Intel Arc)인가: 소프트웨어 · 내장(UHD · Iris · Vega 내장)은 아니다
 export function isDiscreteGPU(name) { const n = String(name || ''); if (/swiftshader|llvmpipe|software|basic render/i.test(n)) return false; return /nvidia|geforce|quadro|rtx|gtx|radeon(?!.*(vega \d|graphics\b))|\barc\b/i.test(n) && !/intel\(r\) (uhd|hd|iris)/i.test(n); }
+// 성능 4차: 보급형 외장 GPU (최소 사양 GTX 1650 Max-Q 급 이하) — 자동 품질을 '보통'으로 시작. 이름으로만 판단하고, 모르는 이름은 보급형으로 보지 않는다(강한 GPU 품질을 낮추지 않게)
+export function isLowEndDiscrete(name) { const n = String(name || ''); if (!isDiscreteGPU(n)) return false;
+  return /GTX\s*(7\d\d|9[0-6]\d|10[0-5]\d|16[0-5]0)|\bMX\s*\d{3}\b|\bGT\s*\d{3,4}\b|Quadro\s*(P|T|M|K)\d{3,4}\b|\bT(5|6|12)00\b|RX\s*(4[0-6]0|5[0-5]0|540|550|560|6400|6500)\b|Radeon\s*(RX\s*)?(5300M|5500M|6300M|6500M|R[5-7]\s)/i.test(n); }
 export function preferWebGL(name) { return isDiscreteGPU(name); }
 
 function shim(r) {

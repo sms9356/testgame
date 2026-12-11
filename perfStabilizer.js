@@ -4,16 +4,17 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=521';
-import { whenIdle } from './idleTasks.js?v=521';
-import { dropTransmission } from './rebuild/modelRetex.js?v=521';
+import { perfMark } from './perfProfiler.js?v=522';
+import { whenIdle } from './idleTasks.js?v=522';
+import { dropTransmission } from './rebuild/modelRetex.js?v=522';
 const POOL = 6, HIDE = 7;
 let C = null;
 
 export function installPerf(ctx) {
   const { THREE, scene } = ctx;
   const rig = new THREE.Group(); rig.name = 'perfLightPool'; rig.userData.dynamic = true; scene.add(rig);
-  const pool = Array.from({ length: POOL }, () => { const l = new THREE.PointLight(0xffffff, 0, 10, 2); l.userData.perfPool = true; rig.add(l); return l; });
+  const pool = Array.from({ length: ctx.poolSize || POOL }, () =>   // 성능 4차: 보통 이하는 3개 (픽셀마다 계산하는 점조명 수 — 부팅 때 정해 셰이더 변형이 바뀌지 않게)
+ { const l = new THREE.PointLight(0xffffff, 0, 10, 2); l.userData.perfPool = true; rig.add(l); return l; });
   C = { ...ctx, pool, src: [], units: [], ims: [], big: [], seen: new WeakSet(), seenIm: new WeakSet(), seenBig: new WeakSet(), unitMesh: new WeakSet(), adopt: [], R: 18, avg: 33, t: 0, rebuildT: 0, v: new THREE.Vector3(), b: new THREE.Box3(), s: new THREE.Sphere(), indoors: false };
   rebuild();
   // 늦게 불러오는 실사 소품 인스턴스(rebuild/models.js 의 RBM_*): 예전엔 다음 rebuild(3 · 8 · 15 · 30 · 60 · 120 · 240초, 그것도 멈춰 섰을 때)까지
@@ -149,7 +150,7 @@ function lightStep() {
     cand.push([d, l, wp]);
   }
   cand.sort((a, b) => a[0] - b[0]);
-  for (let i = 0; i < POOL; i++) {
+  for (let i = 0; i < C.pool.length; i++) {
     const q = C.pool[i], c = cand[i];
     if (!c) { q.intensity = 0; continue; }
     const l = c[1]; q.position.copy(c[2]); q.color.copy(l.color); q.intensity = l.intensity; q.distance = l.distance; q.decay = l.decay;

@@ -5,7 +5,7 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=521';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=522';
 
 const FinalShader = {
   uniforms: {
@@ -257,7 +257,7 @@ export function createFX(renderer, scene, camera) {
   function glitch(s = .6) { glitchT = Math.max(glitchT, Math.min(.12,s) * opt.glitch); }
   // 후처리 경로에서도 계단 현상이 없도록 MSAA (높음: 4x, 중간: 2x)
   function setMSAA(n) { [composer.renderTarget1, composer.renderTarget2].forEach(rt => { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } }); }
-  function setQuality(q) { mode = q; rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; setMSAA(q === 'high' ? 4 : q === 'mid' ? 2 : 0); }
+  function setQuality(q, o = {}) { mode = q; rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; setMSAA(o && o.msaa != null ? o.msaa : q === 'high' ? 4 : q === 'mid' ? 2 : 0); }   // 성능 4차: 보통 프리셋은 MSAA 끔 (o.msaa)
   // 주변광 차폐(GTAO): 그래픽 '최고'에서만 — 벽 모서리 · 책상 밑 · 걸레받이에 부드러운 접촉 그림자 (장면 깊이 · 법선을 한 번 더 그리므로 그래픽카드 전용)
   let ao = null, aoWant = false, aoLoading = false;
   async function setAO(on) { aoWant = !!on; if (ao) { ao.enabled = aoWant; return; } if (!aoWant || aoLoading) return; aoLoading = true;

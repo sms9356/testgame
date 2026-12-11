@@ -1,19 +1,20 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=526';
-import * as PT from './rebuild/periodTex.js?v=526';
-import { rnd, rr, pick } from './tex.js?v=526';
-import { bakeStatic } from './bake.js?v=526';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=526';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=526';
-import { NOTES } from './story.js?v=526';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=526';
-import { elevatorBay } from './elevatorLayout.js?v=526';
-import { removeDuplicateModels } from './placement.js?v=526';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=526';
-import { buildSafe } from './safeModel.js?v=526';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=526';
-import { loadSurfaceTexture } from './materialTextures.js?v=526'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=526'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=526'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=526'; import { buildWindowFakes } from './windowInteriors.js?v=526';
+import * as T from './tex.js?v=527';
+import * as PT from './rebuild/periodTex.js?v=527';
+import { rnd, rr, pick } from './tex.js?v=527';
+import { bakeStatic } from './bake.js?v=527';
+import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=527';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=527';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=527';
+import { NOTES } from './story.js?v=527';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=527';
+import { elevatorBay } from './elevatorLayout.js?v=527';
+import { removeDuplicateModels } from './placement.js?v=527';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=527';
+import { buildSafe } from './safeModel.js?v=527';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=527';
+import { loadSurfaceTexture } from './materialTextures.js?v=527'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=527'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=527'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=527'; import { buildWindowFakes } from './windowInteriors.js?v=527';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -2047,23 +2048,11 @@ export function buildWorld(scene) {
     //   치수를 1:1 로 맞춘 콘크리트 일체 계단: 단마다 바닥부터 꽉 찬 콘크리트 덩어리(하부 빈틈 · 떠 있는 판 없음) + 테라조 디딤판 캡 + 노란 논슬립,
     //   층참 매스 · 중앙 내력벽 · 동쪽 난간 · 서쪽 벽 손잡이 · 천장 위 계단 샤프트(벽 · 덮개 슬래브) · 꼭대기 '본관 1층' 철문
     function b1Pour() {
-      const n = 10, RS = LND / n, RN = run, zS = -2.9, zL = -7.7, x1a = cx - 3.85, x1b = cx - 2.56, x2a = cx - 2.44, x2b = cx - 1.25;
+      const n = 10, RS = LND / n, RN = run, G = b1PourBoxes({ cx, FH, LND, run, n }), { zS, zL, x1a, x1b, x2a, x2b } = G;   // 치수는 b1StairGeom.js (테스트 공용)
       const mConc = P(T.pbr('step', () => T.pbrConcrete(512))), mPour = mConc.clone(); mPour.color = new THREE.Color(0x9a978f);
       const mTread = S(null, { color: 0xb8b4aa, roughness: .55 }), mNs = S(null, { color: 0xd8b020, roughness: .5 }), mDark = S(null, { color: 0x2e3236, roughness: .45, metalness: .7 }), mDoorB1 = S(null, { color: 0x4a5a52, roughness: .55, metalness: .5 });
-      const pour = [], caps = [], ns = [], steel = [], wood = [];
-      const B = (arr, x1, x2, y1, y2, z1, z2) => arr.push(bx(x2 - x1, y2 - y1, z2 - z1, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
-      for (let i = 0; i < n; i++) {   // 1번 비행 (북쪽으로 오름)
-        const za = zS - RN * i, zb = za - RN, top = RS * (i + 1);
-        B(pour, x1a, x1b, 0, top - .03, zb, za); B(caps, x1a, x1b, top - .03, top, zb - .005, za + .02); B(ns, x1a + .06, x1b - .06, top, top + .004, za - .07, za - .01);
-      }
-      B(pour, x1a, x2b + .06, 0, LND - .03, -9.6, zL); B(caps, x1a, x2b + .06, LND - .03, LND, -9.6, zL + .005);   // 층참 매스 (바닥부터 꽉 채움)
-      B(ns, x2a + .06, x2b - .06, LND, LND + .004, zL - .07, zL - .01);
-      for (let i = 0; i < n; i++) {   // 2번 비행 (남쪽으로 오름 → 본관 1층)
-        const za = zL + RN * i, zb = za + RN, top = LND + RS * (i + 1);
-        B(pour, x2a, x2b, 0, top - .03, za, zb); B(caps, x2a, x2b, top - .03, top, za - .02, zb + .005); B(ns, x2a + .06, x2b - .06, top, top + .004, za + .01, za + .07);
-      }
-      B(pour, x1b, x2a, 0, LND + .95, zL, zS);   // 두 비행 사이 중앙 내력벽 (콘크리트 · 1번 비행 쪽 난간벽 겸용)
-      B(caps, x2a, x2b, FH - .03, FH, zS, -1.9); B(pour, x2a, x2b, 0, FH - .03, zS, -1.9);   // 꼭대기 층참 (철문 앞)
+      const toBx = a => a.map(([x1, x2, y1, y2, z1, z2]) => bx(x2 - x1, y2 - y1, z2 - z1, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
+      const pour = toBx(G.pour), caps = toBx(G.caps), ns = toBx(G.ns), steel = [], wood = [];
       // 손잡이: 서쪽 벽 (1번 비행) · 동쪽 열린 쪽 (2번 비행 · 층참 가장자리) — 브래킷 · 동자 기둥 · 원목 레일
       const H = .9; wood.push(tube(.025, x1a + .06, H, zS, x1a + .06, LND + H, zL), tube(.025, x1b - .06, H, zS, x1b - .06, LND + H, zL));
       for (let k = 0; k <= 4; k++) { const t = k / 4, z = zS + (zL - zS) * t, y = LND * t + H; steel.push(tube(.01, x1a, y - .02, z, x1a + .06, y - .02, z)); }
@@ -2185,11 +2174,8 @@ export function buildWorld(scene) {
     } else if (hasUp && !cur.basement) { core(FH, true, !!cur.annex && cur.f === 9); room(FH); flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, FH + CH, 4, false); }   // B1 위로는 옛 1층 계단실 미리보기를 짓지 않는다 (옛 1층은 새 본관으로 바뀌었다 — b1Pour 의 계단 샤프트가 맡는다)
     else flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, CH, 4, false);
     if (hasDown) { liner(-(FH - CH), 0); core(-FH, false, false); room(-FH); floorPiece(cx - 4, cx + 4, -9.6, -1.75, -FH); }
-    if (!hasUp) {
-      col(cx - 3.85, cx - 2.45, -9.6, z0 + .15);
-    }
     if (cur.stairCx == null) cur.stairCx = cx;
-    col(cx - 2.56, cx - 2.44, -7.7, z0 + .1); col(cx - 1.25, cx - 1.15, -9.6, z0 + .1);
+    for (const [x1, x2, z1, z2] of stairCols(cx, z0, hasUp)) col(x1, x2, z1, z2);   // b1StairGeom.js (테스트 공용)
     elevator(cx);
     if (cur.f === 0 || cur.f === 4) plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign(cur.f === 0 ? '↓ B1 지하층' : 'B1 지하 설비층  ↑ 본관 1층', '#1a1a1a', '#e8d070', 26), color: 0xb0a890 }), 1.2, .3, cx - 3.83, 2.3, -4.2, Math.PI / 2);
     if (cur.f <= 2 && !cur.annex && !cur.basement) {

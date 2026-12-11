@@ -1,19 +1,19 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=525';
-import * as PT from './rebuild/periodTex.js?v=525';
-import { rnd, rr, pick } from './tex.js?v=525';
-import { bakeStatic } from './bake.js?v=525';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=525';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=525';
-import { NOTES } from './story.js?v=525';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=525';
-import { elevatorBay } from './elevatorLayout.js?v=525';
-import { removeDuplicateModels } from './placement.js?v=525';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=525';
-import { buildSafe } from './safeModel.js?v=525';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=525';
-import { loadSurfaceTexture } from './materialTextures.js?v=525'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=525'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=525'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=525'; import { buildWindowFakes } from './windowInteriors.js?v=525';
+import * as T from './tex.js?v=526';
+import * as PT from './rebuild/periodTex.js?v=526';
+import { rnd, rr, pick } from './tex.js?v=526';
+import { bakeStatic } from './bake.js?v=526';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=526';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=526';
+import { NOTES } from './story.js?v=526';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=526';
+import { elevatorBay } from './elevatorLayout.js?v=526';
+import { removeDuplicateModels } from './placement.js?v=526';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=526';
+import { buildSafe } from './safeModel.js?v=526';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=526';
+import { loadSurfaceTexture } from './materialTextures.js?v=526'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=526'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=526'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=526'; import { buildWindowFakes } from './windowInteriors.js?v=526';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];

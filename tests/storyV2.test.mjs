@@ -109,3 +109,14 @@ test('녹음 원문과 소리 파일이 기록과 맞고, 녹음 원문에 옛 �
   }
   assert.deepEqual(bad, []);
 });
+
+// 하늘의 행방은 열려 있다 — 교무부장 참회 테이프(tape5)는 하늘을 죽었다고 말하지 않고, 06:02 승합차 · 후문 · 서명 "권" 을 고백한다
+test('tape5: 하늘이 죽었다는 말이 없고, 새벽 승합차 고백이 있다', () => {
+  const m = JSON.parse(read('voice/manifest.json')).tape5;
+  for (const s of [m.text, m.eleven]) {
+    assert.doesNotMatch(s, /죽였|죽었|살아서|숨이 끊|시신|주검|사체/);
+    assert.match(s, /여섯 시 이 분/); assert.match(s, /승합차/); assert.match(s, /후문/); assert.match(s, /‘권’/); assert.match(s, /새벽 한 시 회의/);
+  }
+  assert.doesNotMatch(read('story.js'), /그 아이를 죽였|살아서 마이크/);
+  for (const l of LANGS) assert.ok(dict[l][m.text], l);
+});

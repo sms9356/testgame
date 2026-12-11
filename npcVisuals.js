@@ -1,5 +1,5 @@
 // 서린고 : 잊혀진 시간 — 초실사 캐릭터 피부 모공·홍채·직물 탄젠트 노멀맵(NormalMap) + 생체역학 본 IK 엔진 (v144)
-import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=525';
+import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=526';
 export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
   const loader = new GLTFLoader();
   const mixers = new Map();
@@ -19,7 +19,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
   let preMaps = null;
   try {
     if (typeof Worker !== 'undefined') {
-      const w = new Worker(new URL('./normalMapWorker.js?v=525', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./normalMapWorker.js?v=526', import.meta.url), { type: 'module' });
       w.onmessage = e => { if (e.data && e.data.ok && !normalMaps) preMaps = e.data.maps; w.terminate(); };
       w.onerror = () => w.terminate();
       w.postMessage(0);

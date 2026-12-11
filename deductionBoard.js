@@ -5,7 +5,7 @@
 //   · 상태는 세이브의 FL.board 에 저장 (버전 · 손상 허용, 옛 세이브엔 없음 → 빈 보드)
 // 판정 문맥 ctx = { docs: Set|Array(문서 id), clues: Set|Array, flags: FL, got: [bool×5] }
 
-import { BOARD_V2 as B2 } from './storyV2.js?v=523';
+import { BOARD_V2 as B2 } from './storyV2.js?v=524';
 
 // kind: photo(폴라로이드) · doc(문서 쪽지) · person(인물 포스트잇) · place(장소 메모) · item(증거물)
 // icon: assets/ui/<이름>.webp 가 있으면 그 이미지, 아니면 이모지

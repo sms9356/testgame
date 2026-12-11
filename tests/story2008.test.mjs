@@ -43,8 +43,8 @@ test('글이 바뀐 녹음(stale)은 재녹음 전까지 자막만 — 재녹음
     const list = v.stale === 'v2' ? redub2 : redub;
     assert.ok(list.includes('`' + id + '`'), `${v.stale === 'v2' ? 'REDUB_V2' : 'REDUB_2008'}.md 에 ${id} 없음`);
   }
-  // 재녹음 목록의 줄: 아직 stale 이거나, 새 녹음(eleven_v4) 의 프롬프트가 지금 자막과 같은 글이다
-  const norm = s => s.replace(/\[[a-z][a-z ,'-]*\]/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[\[\]()（）“”"'‘’,.…·—–\-:;!?。、]/g, ' ').replace(/\s+/g, ' ').trim();
+  // 재녹음 목록의 줄 (괄호 안 글은 소리 내 읽지 않는다): 아직 stale 이거나, 새 녹음(eleven_v4) 의 프롬프트가 지금 자막과 같은 글이다
+  const norm = s => s.replace(/\([^)]*\)/g, ' ').replace(/\[[a-z][a-z ,'-]*\]/g, ' ').replace(/<[^>]+>/g, ' ').replace(/[\[\]()（）“”"'‘’,.…·—–\-:;!?。、]/g, ' ').replace(/\s+/g, ' ').trim();
   const ids = [...redub.matchAll(/^\| `([\w-]+)` \|/gm)].map(x => x[1]);
   assert.ok(ids.length >= 80);
   for (const id of ids) {

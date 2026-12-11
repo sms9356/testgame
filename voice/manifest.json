@@ -522,40 +522,38 @@
  "l_safeHint_j": {
   "spk": "jihun",
   "text": "금고 비밀번호는 네 자리… 교무회의록에 회의를 연 시각이 적혀 있었어.",
-  "dur": 6.426,
+  "dur": 5.84,
   "baked": true,
-  "eleven": "[nervous] 금고 비밀번호는 그날의 날짜 네 자리… 벽에 걸린 달력이랑 기록을 확인해 보자.",
+  "eleven": "[nervous] 금고 비밀번호는 네 자리… 교무회의록에 회의를 연 시각이 적혀 있었어.",
   "generation": {
    "voice_id": "HrAPO433QYkPmU4F4CHw",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[nervous]",
-   "input_sha256": "38dfa15d2f3de3037ebe4bc41ef7f6998e5ef9e63884ef9db1d0ea311dafbfa1",
-   "audio_sha256": "c3b3666aa7613447750dc4e960d88e010c01a359b73fbfff428ee91cb60d3f0b",
-   "generation_id": "saeGOXhW4JNzfy7eJN26",
-   "flow_session_id": "WzBca26iAs1mVCchsrwB",
+   "input_sha256": "ed08b04755349647819f49ef01ead836bda914f5a14cd51ea60da157382d2385",
+   "audio_sha256": "05b8c395bdb95ed1c0db8c14d09015154faeab1b92f25e66cd2a11f943385496",
+   "generation_id": "ebOjgX0udoCS8kDCS2R7",
+   "flow_session_id": "DEIlb5KkCdbyrn8B5q01",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "l_safeHint_s": {
   "spk": "seoyeon",
   "text": "비밀번호는 그 회의를 연 시각이래… 교무회의록을 다시 보자.",
-  "dur": 5.878,
+  "dur": 5.68,
   "baked": true,
-  "eleven": "[nervous] 비밀번호가 그날의 날짜라고 했어… 교무실 달력에 표시된 날을 찾아보자.",
+  "eleven": "[nervous] 비밀번호는 그 회의를 연 시각이래… 교무회의록을 다시 보자.",
   "generation": {
    "voice_id": "O2KReOFLpoR65nz6C9Se",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[nervous]",
-   "input_sha256": "75de7ec70eea7879e55c20ec3afb7d7d72615332fbd3114f9d6d5ee9a24866c4",
-   "audio_sha256": "8e68b73693916805b18313ded6020d34875142e6a1f29edaf610f40b24be3d77",
-   "generation_id": "6C7a0Ta2ChQmRlpTuxzd",
-   "flow_session_id": "NMG2mCCKkmEO8waSghQ2",
+   "input_sha256": "7ff298ef5d04fa724410e3bb2fd9ba0ebb389bf07c0233e4740d8277f06edc1c",
+   "audio_sha256": "39648a86dcb495d9430079008c93000d0a0f4432c03723699cc791ab21bbedbb",
+   "generation_id": "ZMw1U38NBD71R6OhuK2f",
+   "flow_session_id": "n1JoJvUbUOwtdn4YMBwh",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "l_safeOpen_j": {
   "spk": "jihun",
@@ -1852,21 +1850,20 @@
  "note_n3": {
   "spk": "narrator",
   "text": "교무회의록 (2008.10.13 대외비). 2008년 10월 12일 밤 지하 펌프실 사고 경위는 대외적으로 “하교 후 단순 실종”으로 정리한다. 펌프실은 즉시 폐쇄. 그날 밤 학교에 남아 있던 다섯 명의 책임자가 사건 원본 기록과 마스터 봉인 인장을 5개의 비밀 증거 조각으로 나누어 은닉한다 — 다섯이 모두 모이기 전엔 누구도 그날 밤의 진실을 세상에 폭로할 수 없도록. 은닉 장소: 교무실 금고 · 도서실 · 과학실 · 체육관 · 수영장. 회의 시각: 10월 13일 01:00. 교무실 금고 비밀번호는 이 회의를 연 시각(4자리)으로 바꾼다.",
-  "dur": 28.761,
+  "dur": 40.8,
   "baked": true,
-  "eleven": "[quietly] [slowly] 교무회의록. 사고 경위는  “실종” 으로 정리한다. 펌프실은 폐쇄. 그날 밤 학교에 남아 있던  다섯 명 이 정문 열쇠를 한 조각씩 나눠 맡는다 — 다섯이 모두 동의하기 전엔 누구도 그날을 다시 열 수 없도록. 조각은 각자의 자리에: 교무실 금고, 도서실, 과학실, 체육관, 수영장. 금고 비밀번호는  그날의 날짜 (월일 4자리).",
+  "eleven": "[quietly] [slowly] 교무회의록 . 2008년 10월 12일 밤 지하 펌프실 사고 경위는 대외적으로 “하교 후 단순 실종”으로 정리한다. 펌프실은 즉시 폐쇄. 그날 밤 학교에 남아 있던 다섯 명의 책임자가 사건 원본 기록과 마스터 봉인 인장을 5개의 비밀 증거 조각으로 나누어 은닉한다 — 다섯이 모두 모이기 전엔 누구도 그날 밤의 진실을 세상에 폭로할 수 없도록. 은닉 장소: 교무실 금고 · 도서실 · 과학실 · 체육관 · 수영장. 회의 시각: 10월 13일 01:00. 교무실 금고 비밀번호는 이 회의를 연 시각 으로 바꾼다.",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "8b40a3383ed47b093cb7d431e7558dbc0375f1533234303cba939e934ba0d21b",
-   "audio_sha256": "eafcc10e39d8e5b1dc40c5a187ad26e4b9e6ebf4820574b94e8dd40911fef406",
-   "generation_id": "mmvw1pAIVLB6Z3CeZVFR",
-   "flow_session_id": null,
+   "input_sha256": "ff02eef908237d517527076c5d5b940ec8865677324f851e8619c472a0037f14",
+   "audio_sha256": "a7f57a43ccb50b2920fed86cc4f519cb39f48bbbe3c1e9ba1df9d4ae80d0ef0d",
+   "generation_id": "YKSrCHRkjtzoY1Kw65E1",
+   "flow_session_id": "GWvykCjuHl3i26UniGIA",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_n4": {
   "spk": "narrator",
@@ -1961,21 +1958,20 @@
  "note_n9": {
   "spk": "narrator",
   "text": "체육 일지. 10월 12일, 기념 방송 리허설 날 밤. 22시 47분, 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. ※ 기록석 기구함 다이얼은 그날 밤 관람석 불을 끈 시각으로 맞춰 둠.",
-  "dur": 16.666,
+  "dur": 18.96,
   "baked": true,
-  "eleven": "[quietly] [slowly] 체육 일지. 10월 12일, 기념 방송 리허설 날 밤. 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. ※ 기록석 기구함 다이얼은  전광판의 마지막 경기 점수 로 맞춰 둠.",
+  "eleven": "[quietly] [slowly] 체육 일지. 10월 12일, 기념 방송 리허설 날 밤. 22시 47분, 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. ※ 기록석 기구함 다이얼은 그날 밤 관람석 불을 끈 시각으로 맞춰 둠.",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "c48d62bef18dd36cc0d32eeb9f983de191760c86c883d4971ae75be4037bd625",
-   "audio_sha256": "067f5155811577eab58f250533725a7a860300c49222fda740006d70797ceb02",
-   "generation_id": "Ta4BCLxNKrMUhE85hXPl",
-   "flow_session_id": null,
+   "input_sha256": "ff8f8b6b481aa9450d3dd35bcf04a87396c10df18e4809afd1404ef42fc96fd2",
+   "audio_sha256": "a768b7733e9c9ab0fbfd3ac0d2f18b31fa4cea90a1e98d589685eedf48172dca",
+   "generation_id": "4ndkzJcSSyx2Wd2c1Qnr",
+   "flow_session_id": "qrfGH09qv4ZbP22oqnF1",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_n10": {
   "spk": "narrator",
@@ -2610,21 +2606,20 @@
  "note_n17": {
   "spk": "narrator",
   "text": "과학실 칠판 메모. 약품장 자물쇠 번호 바꿈 — 세 번째로 반려된 비상등 배터리 요청서 번호(과학-417)의 끝 세 자리. 다시는 잊지 말자고. — 과학부장",
-  "dur": 11.729,
+  "dur": 12.8,
   "baked": true,
-  "eleven": "[quietly] [slowly] 과학실 칠판 메모. 약품장 자물쇠 번호 바꿈 —  원주율 앞 세 자리 . 잊어버리는 사람은 수학 선생님께 혼남. — 과학부",
+  "eleven": "[quietly] [slowly] 과학실 칠판 메모. 약품장 자물쇠 번호 바꿈 — 세 번째로 반려된 비상등 배터리 요청서 번호 의 끝 세 자리. 다시는 잊지 말자고. — 과학부장",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "77b838106ef02a935dac37be1b7599b5f0dfd2b52b01b5cb4c3510e9843236fe",
-   "audio_sha256": "d90515e52785c00a4e7bc281be347d96aeb589c932ef62d92b687430d92742fe",
-   "generation_id": "W56vFkffTsfdTJ03C1Ae",
-   "flow_session_id": null,
+   "input_sha256": "7dd4dbd373cacd8f77557db16308639fbc90e1f62fb63b93c14638a73d5afbca",
+   "audio_sha256": "afda2be2da97ff10f53c7f2e8bac2b06bc2cbd61f316e2cd2cebb1bf8485e64a",
+   "generation_id": "D6s1zCpgc3iiLobOaxKo",
+   "flow_session_id": "XUG9RjuZxMzuLVFJ45rv",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_n18": {
   "spk": "narrator",
@@ -2683,21 +2678,20 @@
  "note_n21": {
   "spk": "narrator",
   "text": "학교 행사 안내문. [가정통신문] 10월 12일(일) 방송부 창립 30주년 기념 특별 하교 방송. 방송부원은 밤 10시부터 방송실에서 리허설을 진행하며, 하교 방송은 밤 11시 40분에 송출됩니다. — 서린고등학교장",
-  "dur": 15.804,
+  "dur": 17.12,
   "baked": true,
-  "eleven": "[quietly] [slowly] 학교 행사 안내문. 가정통신문, 10월 12일(목)  방송부 창립 30주년 기념 특별 하교 방송 . 방송부원은 밤 10시까지 방송실에서 리허설을 진행합니다. — 서린고등학교장",
+  "eleven": "[quietly] [slowly] 학교 행사 안내문. [가정통신문] 10월 12일 방송부 창립 30주년 기념 특별 하교 방송. 방송부원은 밤 10시부터 방송실에서 리허설을 진행하며, 하교 방송은 밤 11시 40분에 송출됩니다. — 서린고등학교장",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "68d516e7ed92a4a7589b2d12d03e415774ed47161e456849993d0cd7dcb94432",
-   "audio_sha256": "60fb6c637ea25351f24fb8b71a7dcb3dfe72ba3d97007f5295893eeaee0e1aea",
-   "generation_id": "W5wdBkJUuun70B6u6zec",
-   "flow_session_id": null,
+   "input_sha256": "7e61ef4e99c7e9536ff1d8b8389718a7f3b503875059c68a46906dad9dd94be8",
+   "audio_sha256": "0c3bcc1e9d6ffe835ab76fcd3ee0ed4de9e69ae7225495ef6dd4ea08b6e084a2",
+   "generation_id": "xgUnQsWslScgz1C8ERIc",
+   "flow_session_id": "OsnKSucHDKalQDdfPiWs",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_n22": {
   "spk": "narrator",
@@ -3080,21 +3074,20 @@
  "note_q3b": {
   "spk": "narrator",
   "text": "배수구 앞에서. 조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실과 같은 배관으로 이어진 배수구를 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
-  "dur": 14.602,
+  "dur": 15.44,
   "baked": true,
-  "eleven": "[quietly] [slowly] 물길 앞에서. 조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실로 이어진 물길을 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
+  "eleven": "[quietly] [slowly] 배수구 앞에서. 조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실과 같은 배관으로 이어진 배수구를 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "2615f8aaf05b1b2bd56a989f8531a89100891989cb7451ee3eae9a5500105b1f",
-   "audio_sha256": "891c4604e25f790e0bd1fe00bdb0a4e1f4e0cefd9631b5647743474068676fbe",
-   "generation_id": "clZu7FCUJAgIGxTB9KTA",
-   "flow_session_id": null,
+   "input_sha256": "fb2b678f3996584180802aa6d22fbd3ceab445e700e968e43c54c3f5f1d50964",
+   "audio_sha256": "3a62c3bc0dc99f0001382a456e61738e7f4a53b88cabdb667ed8a07d6e630f5a",
+   "generation_id": "9Vm8VLF4dJnlP1hBAA42",
+   "flow_session_id": "sHLTWa8LIiXy3WKY9jGZ",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_q2b": {
   "spk": "narrator",
@@ -3135,59 +3128,56 @@
  "note_q3a": {
   "spk": "narrator",
   "text": "보건교사 임소연의 편지. 봉인 서약서에 서명한 날, 나는 내 몫의 은폐 증거 조각을 차마 보관할 수 없었다. 그날 밤 펌프실로 달려갔을 땐 이미 물이 차 있었다. 나는 아무것도 하지 못했다. 그래서 내 몫의 비밀 증거 조각을 수영장 배수구에 던졌다. 그날 밤 내가 끝내 내려가지 못한 펌프실과 같은 배관이다. — 다섯 번째 학교 비밀 증거가 왜 물속에 있는지, 이제 안다.",
-  "dur": 29.962,
+  "dur": 32.88,
   "baked": true,
-  "eleven": "[quietly] [slowly] 보건교사 임소연의 편지. 봉인 서약서에 서명한 날, 나는 내 몫의 열쇠 조각을 지키지 못했다. 그날 밤 펌프실로 달려갔을 땐 이미 물이 차 있었다. 나는 아무것도 하지 못했다. 그래서 조각을  수영장 배수구 에 던졌다. 펌프실로 이어진 그 물길이 그 아이에게 데려다주기를. — 정문 열쇠의 다섯 번째 조각이 왜 물속에 있는지, 이제 안다.",
+  "eleven": "[quietly] [slowly] 보건교사 임소연의 편지. 봉인 서약서에 서명한 날, 나는 내 몫의 은폐 증거 조각을 차마 보관할 수 없었다. 그날 밤 펌프실로 달려갔을 땐 이미 물이 차 있었다. 나는 아무것도 하지 못했다. 그래서 내 몫의 비밀 증거 조각을 수영장 배수구에 던졌다. 그날 밤 내가 끝내 내려가지 못한 펌프실과 같은 배관이다. — 다섯 번째 학교 비밀 증거가 왜 물속에 있는지, 이제 안다.",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "d786dffeacdc37962a34d70afa863faf2ab1e49ee80f182677a3c6708bbd31c9",
-   "audio_sha256": "22618ebaa201d847899d0959f663d444c2dabb56207e029a71babf352a6c433a",
-   "generation_id": "yOE605TQB61FmHi5A2Fk",
-   "flow_session_id": null,
+   "input_sha256": "b630ac820f2390dd773ac009384497031b354f7a9e302a6a518ca6685a18899e",
+   "audio_sha256": "9f38471d92e2e68e7666c5259a70293ea7a883a47e3d7d84483a27cbc03004f0",
+   "generation_id": "Ti5uHyRWFeD7EviEMVXH",
+   "flow_session_id": "q9GKS3rqRjE9Qf4gPGPa",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_q4b": {
   "spk": "narrator",
   "text": "봉인된 진술서 3장. [세진 · 가영] “문은 준호 선배가 잠갔어요. 10분 뒤에 가 보니 문이 열려 있었어요.” [준호] “잠근 건 저예요. 그런데 열쇠는 바로 교무부장님께 드렸어요. ‘버릇 좀 고쳐 주마, 이따 내가 꺼내마’ 하셔서.” — 진술서 위에 붉은 도장: 외부 유출 금지",
-  "dur": 24.451,
+  "dur": 21.44,
   "baked": true,
-  "eleven": "[quietly] [slowly] 봉인된 진술서 4장. 세진 · 유리 · 동민, “문은 준호 선배가 잠갔어요. 10분 뒤에 가 보니 문이 열려 있었어요.” 준호, “잠근 건 저예요. 그런데 열쇠는 바로  교무부장님께 드렸어요 . ‘버릇 좀 고쳐 주마, 이따 내가 꺼내마’ 하셔서.” — 진술서 위에 붉은 도장:  외부 유출 금지",
+  "eleven": "[quietly] [slowly] 봉인된 진술서 3장. [세진 · 가영] “문은 준호 선배가 잠갔어요. 10분 뒤에 가 보니 문이 열려 있었어요.” [준호] “잠근 건 저예요. 그런데 열쇠는 바로 교무부장님께 드렸어요. ‘버릇 좀 고쳐 주마, 이따 내가 꺼내마’ 하셔서.” — 진술서 위에 붉은 도장: 외부 유출 금지",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "e217f377b1d3c8b1f641f6d130be3c4648fbc76492544de91b484ec295805ed3",
-   "audio_sha256": "d27bd69b574c4e9905c3401edbb0ede1b84f8a519c82968a5a06f6ce451295a2",
-   "generation_id": "JA0XR7xshQI6wugIWicM",
-   "flow_session_id": null,
+   "input_sha256": "20959406debe57cca30bec7a7a0298a8164e7ea3eac593a66f56db855ae1bbb6",
+   "audio_sha256": "e6b7a0b5c3f3a97032baa873578b43daa6d9e356ea6d0a573fb7b38a1ddebef3",
+   "generation_id": "9a4kNWI09rZeRlm1LnB9",
+   "flow_session_id": "A9l4CNOdADsoSmN2jhL1",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_q4a": {
   "spk": "narrator",
   "text": "방송부 담력 체험 명단. 10.12 담력 체험 — 3학년 방송부 이준호(부장) · 박세진 · 문가영 · 백수아 · 박다은. 장소: 지하 펌프실. 대상: 윤하늘 (기념 방송 진행자 — “긴장 풀어 주기”) 문 잠그는 사람: ___ (빈칸)",
-  "dur": 21.708,
+  "dur": 16.72,
   "baked": true,
-  "eleven": "[quietly] [slowly] 방송부 담력 체험 명단. 10.12 담력 체험 — 3학년  이준호 (부장) · 2학년  박세진  ·  최유리  · 1학년  한동민 . 장소: 지하 펌프실. 대상: 윤하늘 (기념 방송 진행자 — “긴장 풀어 주기”) 문 잠그는 사람: ___ (빈칸)",
+  "eleven": "[quietly] [slowly] 방송부 담력 체험 명단. 10.12 담력 체험 — 3학년 방송부 이준호 · 박세진 · 문가영 · 백수아 · 박다은. 장소: 지하 펌프실. 대상: 윤하늘 문 잠그는 사람: ___",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "0b52a07d316b72569fcab745ad3afaa99235906260db0ad19cf3798e9cdb9402",
-   "audio_sha256": "54c17fa87ce8d347e74e6e3dd0c11efa57451bca1c75ae6a228cf552fd60f4a9",
-   "generation_id": "7OK6n4x0DDRfWlaNijeQ",
-   "flow_session_id": null,
+   "input_sha256": "581b243245b6407cc9952b09bfda4e473c3d67686e5d5d646ae76b109d481bec",
+   "audio_sha256": "50a32faa57215052b8f4e0b9d3777f64494b9c9a51159c9fc32b6220525b000b",
+   "generation_id": "7sijgcva0RNuXeUP4O4w",
+   "flow_session_id": "LLnSdq1IaUzDkql8MkcC",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_q4c": {
   "spk": "narrator",
@@ -3246,21 +3236,20 @@
  "note_q6b": {
   "spk": "narrator",
   "text": "셋, 그리고 한 명. 방송실 앞에서 찍은 사진. 하늘 · 수아 · 다은이 마이크를 들고 웃는다. 그 옆에 서현고 교복을 입은 민아 — 뒷면: 「2006년 봄, 동생 민아가 처음 우리 방송실에 놀러 온 날」",
-  "dur": 16.849,
+  "dur": 18.32,
   "baked": true,
-  "eleven": "[quietly] [slowly] 셋, 그리고 한 명. 방송실 앞에서 찍은 사진. 하늘 · 수아 · 다은이 마이크를 들고 웃는다. 그 옆에 다은의 손을 잡은 꼬마 — 뒷면: 「동생  민아 , 처음으로 방송실 구경 온 날」",
+  "eleven": "[quietly] [slowly] 셋, 그리고 한 명. 방송실 앞에서 찍은 사진. 하늘 · 수아 · 다은이 마이크를 들고 웃는다. 그 옆에 서현고 교복을 입은 민아 — 뒷면: 「2006년 봄, 동생 민아가 처음 우리 방송실에 놀러 온 날」",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "5d2210e79ec91d83e140a2e14ba6db2945de5f97b0fc567058a5500322271866",
-   "audio_sha256": "d40e0bd2a7a92a0840c57776d52823c03fed6002b9bad0f7baa371a734c777b5",
-   "generation_id": "yibPpZv2JWzAGPbPdYW7",
-   "flow_session_id": null,
+   "input_sha256": "2e56b632017486fa29a310d9a55013e5d9027eb909e7aa6884b65ece8ed45c7a",
+   "audio_sha256": "696435d31fc5745be776962e10c1e3dd5102adcc0834fcdd06d9ddb37590029b",
+   "generation_id": "n31qwDpWz1JGAaekbk9z",
+   "flow_session_id": "pHLWb2oPdWGbEjOpbRoG",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_q5c": {
   "spk": "narrator",
@@ -3337,21 +3326,20 @@
  "note_h2": {
   "spk": "narrator",
   "text": "별관 머릿돌. 서린고등학교 1968년 3월 2일 개교 「배움은 집으로 가는 길을 밝힌다」 동판 아래 누군가 못으로 긁어 놓았다: “집에 못 간 애도 있어요”",
-  "dur": 14.602,
+  "dur": 14.8,
   "baked": true,
-  "eleven": "[quietly] [slowly] 별관 머릿돌.  서린고등학교  1974년  3월 2일  개교 「배움은 집으로 가는 길을 밝힌다」  동판 아래 누군가 못으로 긁어 놓았다:  “집에 못 간 애도 있어요”",
+  "eleven": "[quietly] [slowly] 별관 머릿돌. 서린고등학교 1968년 3월 2일 개교 「배움은 집으로 가는 길을 밝힌다」 동판 아래 누군가 못으로 긁어 놓았다: “집에 못 간 애도 있어요”",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly] [slowly]",
-   "input_sha256": "13ccc207c7acd2154b4bb4c51651db20ed69f096b78cc2d3cfe69d05d94358fc",
-   "audio_sha256": "11600ab2ce44b522b7e628c3441d2d29b032b854e655a3e033f42e5c3af3c60d",
-   "generation_id": "7tBJ0Moi4gJtQ7DdEdzC",
-   "flow_session_id": null,
+   "input_sha256": "cff3b7b4026ad98732d8dec45e6fa3e6496188abb9c6ba1174b1fb85aa15521f",
+   "audio_sha256": "a2bce06b008bf6bc729c38263fd15798e7219fd2acda5262be3f05c1906ddffb",
+   "generation_id": "i4zgIsTIO3WXx7L4ULDw",
+   "flow_session_id": "X1836hsZ3cNvNQJj7nUT",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "note_q6a": {
   "spk": "narrator",
@@ -4146,40 +4134,38 @@
  "nv_q3a": {
   "spk": "nurse",
   "text": "서약서에 이름을 쓴 날, 제 몫의 증거는 도저히 집에 가져갈 수가 없었어요. 펌프실에 달려갔을 땐 이미 물이 차 있었고요. 그래서 수영장 배수구에 던졌어요. 그날 밤 끝내 내려가지 못한 곳이랑… 같은 배관이거든요.",
-  "dur": 16.353,
+  "dur": 17.04,
   "baked": true,
-  "eleven": "[softly] 서약서에 이름을 쓴 날, 제 몫의 증거는 도저히 집에 가져갈 수가 없었어요. 펌프실에 달려갔을 땐 이미 물이 차 있었고요. 그래서 수영장 배수구에 던졌어요. 그 물길이… 하늘이한테 닿기를 바라면서.",
+  "eleven": "[softly] 서약서에 이름을 쓴 날, 제 몫의 증거는 도저히 집에 가져갈 수가 없었어요. 펌프실에 달려갔을 땐 이미 물이 차 있었고요. 그래서 수영장 배수구에 던졌어요. 그날 밤 끝내 내려가지 못한 곳이랑… 같은 배관이거든요.",
   "generation": {
    "voice_id": "fO7cRyAPqxprQ3ZaVbnt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[softly]",
-   "input_sha256": "898eecb0c1996f325f815dde99aeeba110340367a21df0651da9aa64f26b92a9",
-   "audio_sha256": "5ee00b765c559c180887daaea8981ecf36d410651c8434cc1a9954843a7b0378",
-   "generation_id": "MDBljZNiixcMbh9llFF1",
-   "flow_session_id": null,
+   "input_sha256": "1aca0fdf6cac3b3e5d549f70e32820291f1a6dac99115813a41be0e50abb0c77",
+   "audio_sha256": "9f189f09d3d2c23b5bcf909def182078eead17f0208c57f67ea101a639ba6e7e",
+   "generation_id": "37My4eahzIgjAJQ5ORaj",
+   "flow_session_id": "WDeHkuSm1Ust1TTkaDwf",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_n27": {
   "spk": "homeroom",
   "text": "10월 13일 조회 시간. 하늘이 자리가 비어 있었어요. 교감 선생님은 결석이라고 적으라고 했죠. 저는 끝까지 안 썼습니다. 3년 동안 단 하루도 빠지지 않은 아이였으니까. 그 얘기를 꺼낸 지 사흘 만에, 전근 발령이 났어요.",
-  "dur": 18.129,
+  "dur": 18.88,
   "baked": true,
-  "eleven": "[tearful] 10월 13일 조회 시간. 하늘이 자리가 비어 있었어요. 교감 선생님은 결석이라고 적으라고 했죠. 저는 끝까지 안 썼습니다. 3년 동안 단 하루도 빠지지 않은 아이였으니까. 그 얘기를 꺼낸 다음 주에, 전근 발령이 났어요.",
+  "eleven": "[tearful] 10월 13일 조회 시간. 하늘이 자리가 비어 있었어요. 교감 선생님은 결석이라고 적으라고 했죠. 저는 끝까지 안 썼습니다. 3년 동안 단 하루도 빠지지 않은 아이였으니까. 그 얘기를 꺼낸 지 사흘 만에, 전근 발령이 났어요.",
   "generation": {
    "voice_id": "UqW1DivwFt1NwUMSGnTn",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[tearful]",
-   "input_sha256": "2b271cabeae04797dfaf10bb79bde0dda1e398fd9859c17c8136962f7271a285",
-   "audio_sha256": "52f48d9d2c066171c70f1ce4f0e81088bd800a13c85165da378d2ec70daed79a",
-   "generation_id": "CfPbf7kSr5LujaeMs7TI",
-   "flow_session_id": null,
+   "input_sha256": "cafa6e6c459c3b19c74492995983120eaba550d70f3d6abb6113afcaec270d10",
+   "audio_sha256": "367b7a5902edaebc3a62fb5602bf10261b9b9dc52af39a878728e92ecab8e6d1",
+   "generation_id": "PyTp3IOmtdGLPtDeL08p",
+   "flow_session_id": "AMArcBoZjJ6aCdFqc1As",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_q5a": {
   "spk": "homeroom",
@@ -4328,21 +4314,20 @@
  "nv_n3": {
   "spk": "headTeacher",
   "text": "대외비. 이번 지하 펌프실 사고는 하교 후 단순 실종으로 정리한다. 펌프실은 즉시 폐쇄. 남아 있던 다섯 명이 원본 기록과 봉인 인장을 다섯 조각으로 나눠 숨긴다. 금고 번호는… 이 회의를 연 시각으로.",
-  "dur": 13.636,
+  "dur": 14.0,
   "baked": true,
-  "eleven": "[serious] 대외비. 이번 지하 펌프실 사고는 하교 후 단순 실종으로 정리한다. 펌프실은 즉시 폐쇄. 남아 있던 다섯 명이 원본 기록과 봉인 인장을 다섯 조각으로 나눠 숨긴다. 금고 번호는… 그날의 날짜로.",
+  "eleven": "[serious] 대외비. 이번 지하 펌프실 사고는 하교 후 단순 실종으로 정리한다. 펌프실은 즉시 폐쇄. 남아 있던 다섯 명이 원본 기록과 봉인 인장을 다섯 조각으로 나눠 숨긴다. 금고 번호는… 이 회의를 연 시각으로.",
   "generation": {
    "voice_id": "4JJwo477JUAx3HV0T7n7",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[serious]",
-   "input_sha256": "82f6fd358511fe58e8ad7fdd1e5687f5844b4884ce177409c0d8acb366653d9a",
-   "audio_sha256": "243eb7cd71dac79e18f3864662efa372a3441177ae67c64c589ccaf8647e7416",
-   "generation_id": "WrP3fjAFvLJ3V80wgRGZ",
-   "flow_session_id": null,
+   "input_sha256": "1648f238b0c241b3e67942c2964d6c5cd4557031beab5fee6d2be376baeebc99",
+   "audio_sha256": "d9e49d4b8d809bdb41580140bd677646914857d97430d7119038b14bd01fb3a9",
+   "generation_id": "OEbvhtBCTpbfLZuFgh9d",
+   "flow_session_id": "5t30vbghH26u8OHlZiH7",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_n22": {
   "spk": "headTeacher",
@@ -4401,21 +4386,20 @@
  "nv_n17": {
   "spk": "scienceTeacher",
   "text": "약품장 번호 바꿨습니다. 세 번째로 반려된 비상등 배터리 요청서, 그 번호 끝 세 자리. 다시는 잊지 않으려고요. 그날 밤 이후로는, 아무도 안 열어 봤지만요.",
-  "dur": 10.031,
+  "dur": 11.84,
   "baked": true,
-  "eleven": "[serious] 약품장 번호 바꿨습니다. 원주율 앞 세 자리. 까먹는 사람은 수학 선생님한테 혼나는 겁니다. 그날 밤 이후로는, 아무도 안 열어 봤지만요.",
+  "eleven": "[serious] 약품장 번호 바꿨습니다. 세 번째로 반려된 비상등 배터리 요청서, 그 번호 끝 세 자리. 다시는 잊지 않으려고요. 그날 밤 이후로는, 아무도 안 열어 봤지만요.",
   "generation": {
    "voice_id": "l6fNdLYgoqjfTIPUeFc9",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[serious]",
-   "input_sha256": "4eb7a527941a4f2ed22de72113de3f048fc2f567cbb9ead1b8b9d28f416dfe77",
-   "audio_sha256": "6d2d67fcc543de55ddb2b561e165ef0e586e24ac7cf3c9f3fd921c531db44c53",
-   "generation_id": "FhAEoR9UEY3Sga6IcCxR",
-   "flow_session_id": null,
+   "input_sha256": "0c1baf652c988c44a465a8c7d517a4e7117277f3d17438fc43d3cbf028cb9507",
+   "audio_sha256": "c9a2c7dcf5fcb7ae3904acf318a564045ece515f9d5ecfa8589820a66b851014",
+   "generation_id": "SRe2FRgsWcTKqaQ7Wau7",
+   "flow_session_id": "DWUs9G44IFLX6Q3xUPs6",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_q7a": {
   "spk": "scienceTeacher",
@@ -4438,21 +4422,20 @@
  "nv_n9": {
   "spk": "peTeacher",
   "text": "10월 12일, 기념 방송 리허설 날 밤. 22시 47분, 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. 기록석 기구함 다이얼은 그날 밤 관람석 불을 끈 시각으로 맞춰 둠.",
-  "dur": 14.602,
+  "dur": 17.36,
   "baked": true,
-  "eleven": "[gruff] 10월 12일, 기념 방송 리허설 날 밤. 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. ※ 기록석 기구함 다이얼은 전광판의 마지막 경기 점수 로 맞춰 둠.",
+  "eleven": "[gruff] 10월 12일, 기념 방송 리허설 날 밤. 22시 47분, 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. 기록석 기구함 다이얼은 그날 밤 관람석 불을 끈 시각으로 맞춰 둠.",
   "generation": {
    "voice_id": "4tLzQecqf3Jg3zct76Fm",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[gruff]",
-   "input_sha256": "ae303fe552e2faa461acb438f4028b5a7fb576876181566dd9e745c2c3e8baa7",
-   "audio_sha256": "2c6787918213ec784f942b40b9252c67cc1acc54d326d665977aac648ce75e36",
-   "generation_id": "XioPBK0yCA9gnONR0IZo",
-   "flow_session_id": null,
+   "input_sha256": "3b0c2d531ae9b8ad64bcafe58ca13fffce13789c31ea686d67e0a3ce0af94f2d",
+   "audio_sha256": "a6b186571397c7d480b70d3f72531017a8f14b17a3a139818d570baf1cec4596",
+   "generation_id": "EfXBUMtRCyL57KcOJ3p3",
+   "flow_session_id": "uXBay4rPHTArWd63XtOg",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_n10": {
   "spk": "peTeacher",
@@ -4835,21 +4818,20 @@
  "nv_q4a": {
   "spk": "junho",
   "text": "담력 체험 명단은 제가 썼어요. 이준호, 박세진, 문가영, 백수아, 박다은. 다 3학년이에요. 대상은 윤하늘. 긴장 풀어 주자는 거였어요. 진짜 그것뿐이었어요.",
-  "dur": 12.08,
+  "dur": 13.76,
   "baked": true,
-  "eleven": "[regretful] 담력 체험 명단은 제가 썼어요. 이준호, 박세진, 최유리, 한동민. 대상은 윤하늘. 긴장 풀어 주자는 거였어요. 진짜 그것뿐이었어요.",
+  "eleven": "[regretful] 담력 체험 명단은 제가 썼어요. 이준호, 박세진, 문가영, 백수아, 박다은. 다 3학년이에요. 대상은 윤하늘. 긴장 풀어 주자는 거였어요. 진짜 그것뿐이었어요.",
   "generation": {
    "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
-   "input_sha256": "59ccdea93061752dfb18a07770332546021dd178d0e56480540a4e4fcdefea1e",
-   "audio_sha256": "3000087b042be2f19199329d7e39e07fc2c7dd27fb219f7fbba5197e0c5d4feb",
-   "generation_id": "2USzWpGjSkKtr8EcCwPB",
-   "flow_session_id": "2cdV7MqqtqZkrrgHo7JV",
+   "input_sha256": "abe80f292c9a922b3660fcf3f44066dcaed62a4078ec7d2c2f1624fb50a8b292",
+   "audio_sha256": "b9047bcc8abebe6f32ddc21fe56c7c03e7db1ae5f9ad8f1945d42e36a7d43ad9",
+   "generation_id": "auQolhCcbBWp6VZNPNa0",
+   "flow_session_id": "hrtBF83g1DkUJSG7O2ys",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_q4c": {
   "spk": "reporter",
@@ -4926,21 +4908,20 @@
  "nv_q6b": {
   "spk": "friend2",
   "text": "방송실 앞에서 찍은 사진이에요. 하늘이, 수아, 나. 옆에 서현고 교복 입은 애가 민아예요. 처음으로 우리 방송실에 놀러 온 날.",
-  "dur": 10.527,
+  "dur": 10.56,
   "baked": true,
-  "eleven": "[casual] 방송실 앞에서 찍은 사진이에요. 하늘이, 수아, 나. 내 손 꼭 잡고 있는 꼬마가 민아예요. 처음으로 방송실 구경 온 날.",
+  "eleven": "[casual] 방송실 앞에서 찍은 사진이에요. 하늘이, 수아, 나. 옆에 서현고 교복 입은 애가 민아예요. 처음으로 우리 방송실에 놀러 온 날.",
   "generation": {
    "voice_id": "j3SYRikKBpDmPJsvd1rf",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[casual]",
-   "input_sha256": "37b3044f30bbe73be3cc2cdcd374b9cfe046c901683f845dd13c18082fc47c17",
-   "audio_sha256": "a5fd382243da908bee07e00b9333389ffe6dae37274e391b0fd4389fd02c272d",
-   "generation_id": "VbjoPPGz52OoMNwhpRju",
-   "flow_session_id": null,
+   "input_sha256": "04d7f1dd085b5d2f386623764ea2f2d799d5ced9dea92d21a225cd669e282ee8",
+   "audio_sha256": "9bb01555eeea0768c1d244cb231de67394a768c65679e7c7e4ea2f721db897c9",
+   "generation_id": "qOpcMaPwAqkvq1QzLP2Y",
+   "flow_session_id": "JVcd8XCRd4B9Qw2EZC05",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_q6c": {
   "spk": "mina",
@@ -4981,40 +4962,38 @@
  "nv_h2": {
   "spk": "narrator",
   "text": "서린고등학교, 1968년 3월 2일 개교. 배움은 집으로 가는 길을 밝힌다. 동판 아래, 누군가 못으로 긁어 놓았다. 집에 못 간 애도 있어요.",
-  "dur": 13.244,
+  "dur": 13.44,
   "baked": true,
-  "eleven": "[low voice] 서린고등학교, 1974년 3월 2일 개교. 배움은 집으로 가는 길을 밝힌다. 동판 아래, 누군가 못으로 긁어 놓았다. 집에 못 간 애도 있어요.",
+  "eleven": "[low voice] 서린고등학교, 1968년 3월 2일 개교. 배움은 집으로 가는 길을 밝힌다. 동판 아래, 누군가 못으로 긁어 놓았다. 집에 못 간 애도 있어요.",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[low voice]",
-   "input_sha256": "f38888821d6e5eb9c04b996c243b2a2a6efe5bc91444bcf39d16b1ad88069f7d",
-   "audio_sha256": "ebc2743af1b0b158c759e3843644d5d02955cba90eb84f8f4d405a91e2baa3bf",
-   "generation_id": "lE4Qc5f2Fu3QQ5mBtWlN",
-   "flow_session_id": null,
+   "input_sha256": "c6040a1f1256a48b4133f1a67bd890c4a14ec01d388dd4693a5cfb651b4ef302",
+   "audio_sha256": "601ceadce03443365b647f5773016d87bc497d31ad336b561add4f5cee9e7f0a",
+   "generation_id": "GlcIdWl4VCpHnHowEUvC",
+   "flow_session_id": "lNhgrs1VAbBd9ncNhXUP",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_q3b": {
   "spk": "narrator",
   "text": "조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실과 같은 배관으로 이어진 배수구를 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
-  "dur": 12.434,
+  "dur": 12.96,
   "baked": true,
-  "eleven": "[low voice] 조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실로 이어진 물길을 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
+  "eleven": "[low voice] 조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실과 같은 배관으로 이어진 배수구를 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
   "generation": {
    "voice_id": "8G6jifm9f1BhHXadvwOt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[low voice]",
-   "input_sha256": "b6e0cd6b8a05e6e93498629c39676b1ab1e1e0672ae97ec75908cf1093e3a039",
-   "audio_sha256": "0076bac54f67d19b39771030c642d25b6ca83dede8947b593e98c7124cfcf7f7",
-   "generation_id": "zaIKsMamriUsvmKAhm9x",
-   "flow_session_id": null,
+   "input_sha256": "98ffe21a91000c6a89c0b2f362429cb1f0aa1934909fb51d584d96315a9a142e",
+   "audio_sha256": "6ec29c98884aea957def336ea385b7c8759e165ce0adc3cd40f4f44c0037ef1e",
+   "generation_id": "YxSIt0oqLHyklINjzQZs",
+   "flow_session_id": "IUOqvJZ2eZG9yPvymzWi",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nv_n11": {
   "spk": "guard",
@@ -6747,21 +6726,20 @@
  "call_hn2": {
   "spk": "mother",
   "text": "일주일 동안 아무도 대답해 주지 않았어요. 고마워요. 이제 그 애를… 끝까지 찾을 수 있겠어요.",
-  "dur": 8.32,
+  "dur": 8.56,
   "baked": true,
   "generation": {
    "voice_id": "tbMC7ogaglVnkFQgUOta",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[over the phone] [sad]",
-   "input_sha256": "516f9373c9c5fd4803b5d6e7bc0c8204056f6bb6636de43fcd591e8a7863c2f3",
-   "audio_sha256": "d1f5aa9f73389ad4273c276f5f5240da542b93a39458bb5fc30ff86c79601492",
-   "generation_id": "ieB5UKTcHUT8wWlU08lr",
-   "flow_session_id": "ydOeW0VIqfBZIf4IbKFL",
+   "input_sha256": "7add60148f7b769d502f355bd3f5de831f13ed7ea101070e57bec1c531dbba10",
+   "audio_sha256": "4244a007fc415ad8facb859f840b604d73a369ac50e8a34ea1922492867a22d0",
+   "generation_id": "hqOZ6prAofxdOcCoQbFV",
+   "flow_session_id": "Djk0S5cLGm9RhAcvI20n",
    "review_status": "listening_required"
   },
-  "eleven": "[over the phone] [sad] 일주일 동안 아무도 대답해 주지 않았어요. 고마워요. 이제 그 애를… 제대로 보내 줄 수 있겠어요.",
-  "stale": "v2"
+  "eleven": "[over the phone] [sad] 일주일 동안 아무도 대답해 주지 않았어요. 고마워요. 이제 그 애를… 끝까지 찾을 수 있겠어요."
  },
  "nd_n_guard_diary": {
   "spk": "guard",
@@ -6874,21 +6852,20 @@
  "nd_n3": {
   "spk": "headTeacher",
   "text": "2008년 10월 12일 밤 지하 펌프실 사고 경위는 대외적으로 “하교 후 단순 실종”으로 정리한다. 펌프실은 즉시 폐쇄. 그날 밤 학교에 남아 있던 다섯 명의 책임자가 사건 원본 기록과 마스터 봉인 인장을 5개의 비밀 증거 조각으로 나누어 은닉한다 — 다섯이 모두 모이기 전엔 누구도 그날 밤의 진실을 세상에 폭로할 수 없도록. 은닉 장소: 교무실 금고 · 도서실 · 과학실 · 체육관 · 수영장. 회의 시각: 10월 13일 01:00. 교무실 금고 비밀번호는 이 회의를 연 시각(4자리)으로 바꾼다.",
-  "dur": 33.92,
+  "dur": 34.64,
   "baked": true,
-  "eleven": "[serious] 2008년 10월 12일 밤 지하 펌프실 사고 경위는 대외적으로 “하교 후 단순 실종”으로 정리한다. 펌프실은 즉시 폐쇄. 그날 밤 학교에 남아 있던 다섯 명의 책임자가 사건 원본 기록과 마스터 봉인 인장을 5개의 비밀 증거 조각으로 나누어 은닉한다 — 다섯이 모두 모이기 전엔 누구도 그날 밤의 진실을 세상에 폭로할 수 없도록. 은닉 장소: 교무실 금고 · 도서실 · 과학실 · 체육관 · 수영장. 교무실 금고 비밀번호는 그날의 날짜(월일 4자리: 1012).",
+  "eleven": "[serious] 2008년 10월 12일 밤 지하 펌프실 사고 경위는 대외적으로 “하교 후 단순 실종”으로 정리한다. 펌프실은 즉시 폐쇄. 그날 밤 학교에 남아 있던 다섯 명의 책임자가 사건 원본 기록과 마스터 봉인 인장을 5개의 비밀 증거 조각으로 나누어 은닉한다 — 다섯이 모두 모이기 전엔 누구도 그날 밤의 진실을 세상에 폭로할 수 없도록. 은닉 장소: 교무실 금고 · 도서실 · 과학실 · 체육관 · 수영장. 회의 시각: 10월 13일 01:00. 교무실 금고 비밀번호는 이 회의를 연 시각 으로 바꾼다.",
   "generation": {
    "voice_id": "4JJwo477JUAx3HV0T7n7",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[serious]",
-   "input_sha256": "e079c8556ae1d84b0ca9f8b7f80911caf2febcdccf5717b0ff992d95543f16ee",
-   "audio_sha256": "717a421c4ddf14d21e516dcb915c7c91ae5825beead508f623071b63a7b00aea",
-   "generation_id": "ma1vEInN6Tzt2WtNRSh1",
-   "flow_session_id": "JtFGsgqSVscdKLlguhHP",
+   "input_sha256": "99dbb098414acfefe338004449adf2d2330a21492ddae5303094a7169c0cf8d5",
+   "audio_sha256": "f5d3acae2d0f02a0cfe9e8c2fed49b11135e0dfed0b6e767279f599c1f267fca",
+   "generation_id": "kb38OyCsDG6soXHpPbh3",
+   "flow_session_id": "pVYPIuYafxAvv0Ly28Tt",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_n4": {
   "spk": "librarian",
@@ -6965,21 +6942,20 @@
  "nd_n9": {
   "spk": "peTeacher",
   "text": "10월 12일, 기념 방송 리허설 날 밤. 22시 47분, 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. ※ 기록석 기구함 다이얼은 그날 밤 관람석 불을 끈 시각으로 맞춰 둠.",
-  "dur": 14.602,
+  "dur": 17.04,
   "baked": true,
-  "eleven": "[gruff] 10월 12일, 기념 방송 리허설 날 밤. 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. ※ 기록석 기구함 다이얼은 전광판의 마지막 경기 점수 로 맞춰 둠.",
+  "eleven": "[gruff] 10월 12일, 기념 방송 리허설 날 밤. 22시 47분, 관람석 불을 끄고 나왔다. 그날 이후 체육관 야간 조명 배선은 철거되었다. ※ 기록석 기구함 다이얼은 그날 밤 관람석 불을 끈 시각으로 맞춰 둠.",
   "generation": {
    "voice_id": "4tLzQecqf3Jg3zct76Fm",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[gruff]",
-   "input_sha256": "ae303fe552e2faa461acb438f4028b5a7fb576876181566dd9e745c2c3e8baa7",
-   "audio_sha256": "5db9c23db40b5160d0c870b18fdbeb4002b84b53d9673fe70d7baac4d2cc2edb",
-   "generation_id": "kCURfL8W1zomFvZEyvZr",
-   "flow_session_id": null,
+   "input_sha256": "8bd6154f9f3af5c89c6f08f567bcc116120f2d321d95f3e766a22150e91359d2",
+   "audio_sha256": "d84b75175e91394d9a3f6ed48936b346ad6f0ed8289d73bc5c73806ca38ff2b5",
+   "generation_id": "4sdvSWNQ4t2ISK6dXToF",
+   "flow_session_id": "RQDyiataAP695r9UQ2Ko",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_n10": {
   "spk": "peTeacher",
@@ -7056,21 +7032,20 @@
  "nd_n17": {
   "spk": "scienceTeacher",
   "text": "약품장 자물쇠 번호 바꿈 — 세 번째로 반려된 비상등 배터리 요청서 번호(과학-417)의 끝 세 자리. 다시는 잊지 말자고. — 과학부장",
-  "dur": 7.811,
+  "dur": 8.96,
   "baked": true,
-  "eleven": "[serious] 약품장 자물쇠 번호 바꿈 — 원주율 앞 세 자리. 잊어버리는 사람은 수학 선생님께 혼남. — 과학부",
+  "eleven": "[serious] 약품장 자물쇠 번호 바꿈 — 세 번째로 반려된 비상등 배터리 요청서 번호 의 끝 세 자리. 다시는 잊지 말자고. — 과학부장",
   "generation": {
    "voice_id": "l6fNdLYgoqjfTIPUeFc9",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[serious]",
-   "input_sha256": "e05810b8853f80845db11218deae311739ad11d37c6f45136e027157535395b3",
-   "audio_sha256": "ea881b0692ce506c127202472a3e8d39925ac40b989270ccb43f29c9ff322b4c",
-   "generation_id": "Xz4e9IA6mTwLnJ9F4y9j",
-   "flow_session_id": null,
+   "input_sha256": "274ad892a5b762ff2ddd7ee89d14d306149e40e4dff18f103590bb4e0bfb610c",
+   "audio_sha256": "9b8a47236ed2d0190ab1f66cdbd036d604652a09a85fdf7b77f8b8ff094b3dec",
+   "generation_id": "VC2Ow5La0hOXJ4d5IXit",
+   "flow_session_id": "IMAkqaq7i4Z8pBPVwLfn",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_n18": {
   "spk": "haneul",
@@ -7129,21 +7104,20 @@
  "nd_n21": {
   "spk": "principal",
   "text": "[가정통신문] 10월 12일(일) 방송부 창립 30주년 기념 특별 하교 방송. 방송부원은 밤 10시부터 방송실에서 리허설을 진행하며, 하교 방송은 밤 11시 40분에 송출됩니다. — 서린고등학교장",
-  "dur": 12.278,
+  "dur": 13.68,
   "baked": true,
-  "eleven": "[regretful] 가정통신문, 10월 12일(목) 방송부 창립 30주년 기념 특별 하교 방송. 방송부원은 밤 10시까지 방송실에서 리허설을 진행합니다. — 서린고등학교장",
+  "eleven": "[regretful] [가정통신문] 10월 12일 방송부 창립 30주년 기념 특별 하교 방송. 방송부원은 밤 10시부터 방송실에서 리허설을 진행하며, 하교 방송은 밤 11시 40분에 송출됩니다. — 서린고등학교장",
   "generation": {
    "voice_id": "kiVK4omWhBQ9AzwcaRq7",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
-   "input_sha256": "b0c8918659e5b5c167f1910600ed8ed00da8c458b56f9ad254f71695502000ba",
-   "audio_sha256": "c6128ff1add3a08a71f7fb1a5f8a3c0ff359dd07b314221937c1f8132d7b834d",
-   "generation_id": "FX7U5Y6EWoWpJEc8Z0cY",
-   "flow_session_id": null,
+   "input_sha256": "b664a21e856c3ece6142040d6fdf9e97c444c5b4e790c37598d407a97a2c6ccf",
+   "audio_sha256": "f23988de0e2c173b93059e1f2807d1238e1719e0d436e4496a972c3b6e2b5567",
+   "generation_id": "D2XqQcPsOJnR7lt38uK8",
+   "flow_session_id": "0YFRGrNE3ToJ5OEOZkrY",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_n22": {
   "spk": "headTeacher",
@@ -7364,78 +7338,74 @@
  "nd_q3a": {
   "spk": "nurse",
   "text": "봉인 서약서에 서명한 날, 나는 내 몫의 은폐 증거 조각을 차마 보관할 수 없었다. 그날 밤 펌프실로 달려갔을 땐 이미 물이 차 있었다. 나는 아무것도 하지 못했다. 그래서 내 몫의 비밀 증거 조각을 수영장 배수구에 던졌다. 그날 밤 내가 끝내 내려가지 못한 펌프실과 같은 배관이다. — 다섯 번째 학교 비밀 증거가 왜 물속에 있는지, 이제 안다.",
-  "dur": 27.011,
+  "dur": 28.4,
   "baked": true,
-  "eleven": "[softly] 봉인 서약서에 서명한 날, 나는 내 몫의 은폐 증거 조각을 차마 보관할 수 없었다. 그날 밤 펌프실로 달려갔을 땐 이미 물이 차 있었다. 나는 아무것도 하지 못했다. 그래서 내 몫의 비밀 증거 조각을 수영장 배수구에 던졌다. 펌프실로 이어진 그 물길이 하늘이에게 닿기를. — 다섯 번째 학교 비밀 증거가 왜 물속에 있는지, 이제 안다.",
+  "eleven": "[softly] 봉인 서약서에 서명한 날, 나는 내 몫의 은폐 증거 조각을 차마 보관할 수 없었다. 그날 밤 펌프실로 달려갔을 땐 이미 물이 차 있었다. 나는 아무것도 하지 못했다. 그래서 내 몫의 비밀 증거 조각을 수영장 배수구에 던졌다. 그날 밤 내가 끝내 내려가지 못한 펌프실과 같은 배관이다. — 다섯 번째 학교 비밀 증거가 왜 물속에 있는지, 이제 안다.",
   "generation": {
    "voice_id": "fO7cRyAPqxprQ3ZaVbnt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[softly]",
-   "input_sha256": "1a50453a6e64dbe88d141a87c535cb6560217dae17f26cef7f51190da0314bd9",
-   "audio_sha256": "d39f4575bd197b097b54a1d01c5c6e1c731226a53442b369d8f507af38fb36ca",
-   "generation_id": "qj65jhgwZWipkkYje82E",
-   "flow_session_id": null,
+   "input_sha256": "15a11fe2d7138248af043dd979899f375e3eb0e8c65e145df85ddc8be18432da",
+   "audio_sha256": "1ade1f7b585409936900213861cb04068d7db275cce0fa849eda6f483ad1265a",
+   "generation_id": "k9hHIh5LwDQJwLUmfpfT",
+   "flow_session_id": "Xc54vNJIohA5FzupChpe",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_q3b": {
   "spk": "nurse",
   "text": "조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실과 같은 배관으로 이어진 배수구를 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
-  "dur": 12.591,
+  "dur": 13.28,
   "baked": true,
-  "eleven": "[softly] 조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실로 이어진 물길을 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
+  "eleven": "[softly] 조각을 쥐고 배수구 앞에 잠시 서 있었다. 펌프실과 같은 배관으로 이어진 배수구를 오래 바라보았다. 보건교사가 이 앞에서 무엇을 빌었을지, 조금은 알 것 같았다.",
   "generation": {
    "voice_id": "fO7cRyAPqxprQ3ZaVbnt",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[softly]",
-   "input_sha256": "5f4d818bf31ef6c39f732bdef4c46c06144d359f74f4724ba9e6e92a5f80b3c1",
-   "audio_sha256": "1bb3598814a28d3ad50183b820dc6f3997e0060a319ef4e6f8fbfda12d5dc1fd",
-   "generation_id": "DZzTYFZCv4egwxY3bRzO",
-   "flow_session_id": null,
+   "input_sha256": "dc0299e84f2a829040d1372e2413baacbf88f1270e110ed02429516bde23c18f",
+   "audio_sha256": "d0f79e3a48b25abbb1f995fd8ebe72ef07c75ba95b24bb3abb310ad6a48b7503",
+   "generation_id": "BUOpw1i7qqDnzMt2yZVs",
+   "flow_session_id": "R76flx1dtLVUFKbYY32f",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_q4a": {
   "spk": "junho",
   "text": "10.12 담력 체험 — 3학년 방송부 이준호(부장) · 박세진 · 문가영 · 백수아 · 박다은. 장소: 지하 펌프실. 대상: 윤하늘 (기념 방송 진행자 — “긴장 풀어 주기”) 문 잠그는 사람: ___ (빈칸)",
-  "dur": 16.96,
+  "dur": 14.88,
   "baked": true,
-  "eleven": "[regretful] 10.12 담력 체험 — 3학년 이준호(부장) · 2학년 박세진 · 최유리 · 1학년 한동민. 장소: 지하 펌프실. 대상: 윤하늘 (기념 방송 진행자 — “긴장 풀어 주기”) 문 잠그는 사람: ___ (빈칸)",
+  "eleven": "[regretful] 10.12 담력 체험 — 3학년 방송부 이준호 · 박세진 · 문가영 · 백수아 · 박다은. 장소: 지하 펌프실. 대상: 윤하늘 문 잠그는 사람: ___",
   "generation": {
    "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[regretful]",
-   "input_sha256": "81bd373073a3b0b9bdbcd1b9baa569425169fd7df7e145ff50524a6b5c4162a5",
-   "audio_sha256": "d83126c2b9faf3dc6d34530897bb7a37f242c6015c0b207d3ce9a1afe3c43bd7",
-   "generation_id": "7tQgJPASeBCS9MA8GMZS",
-   "flow_session_id": "fNxghEIiS5D5IAjRRFi9",
+   "input_sha256": "1ded97bd29e53eb9ef006c43a4ddef6382b0cd2bc9fe6fe71304c099b0e1bf81",
+   "audio_sha256": "edac0cd1ad949e83ccd44630c2e2b41df9f9ec87cd87572272186b8c25f2fdb7",
+   "generation_id": "zSZGTiuhUpoxP7zQRohy",
+   "flow_session_id": "YKFYsxPrhNdnGyZNLWrS",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_q4b": {
   "spk": "headTeacher",
   "text": "[세진 · 가영] “문은 준호 선배가 잠갔어요. 10분 뒤에 가 보니 문이 열려 있었어요.” [준호] “잠근 건 저예요. 그런데 열쇠는 바로 교무부장님께 드렸어요. ‘버릇 좀 고쳐 주마, 이따 내가 꺼내마’ 하셔서.” — 진술서 위에 붉은 도장: 외부 유출 금지",
-  "dur": 19.644,
+  "dur": 16.96,
   "baked": true,
-  "eleven": "[serious] 세진 · 유리 · 동민, “문은 준호 선배가 잠갔어요. 10분 뒤에 가 보니 문이 열려 있었어요.” 준호, “잠근 건 저예요. 그런데 열쇠는 바로 교무부장님께 드렸어요. ‘버릇 좀 고쳐 주마, 이따 내가 꺼내마’ 하셔서.” — 진술서 위에 붉은 도장: 외부 유출 금지",
+  "eleven": "[serious] [세진 · 가영] “문은 준호 선배가 잠갔어요. 10분 뒤에 가 보니 문이 열려 있었어요.” [준호] “잠근 건 저예요. 그런데 열쇠는 바로 교무부장님께 드렸어요. ‘버릇 좀 고쳐 주마, 이따 내가 꺼내마’ 하셔서.” — 진술서 위에 붉은 도장: 외부 유출 금지",
   "generation": {
    "voice_id": "4JJwo477JUAx3HV0T7n7",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[serious]",
-   "input_sha256": "c2239de9acdd2ada06faedd37e187d0b4ad4f4a5c66ab4504efc1b01f2e524d5",
-   "audio_sha256": "98cac70ccd02decf377a1f3e2019873d0c89783691ba5e59842e2bf6f07457ee",
-   "generation_id": "lFcaZ7idO8PF5NNDct5A",
-   "flow_session_id": null,
+   "input_sha256": "59c4a50d64213ee3c53b4dfdb74969edfdaecb19e711c4fb971864cea1353766",
+   "audio_sha256": "36f330f32f009fb9b705e80a13113d943601be86e3825341f5a42be2348c8d06",
+   "generation_id": "I8iEzayweIUOXHVxtDcZ",
+   "flow_session_id": "ANUJ9tAdHy0FySj6uEph",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "nd_q4c": {
   "spk": "headTeacher",
@@ -7908,40 +7878,38 @@
  "cr_1_2": {
   "spk": "classRep",
   "text": "1학년 2반 반장 송아름이에요. 하늘 언니는요, 그날 밤 아홉 시에 정문으로 나갔어요. 제가 직접 봤어요. 빨간 우산 쓰고... 아, 근데... 그날 비가 왔었나요? 아, 아니에요. 확실해요. 집에 간 거예요. 선생님들도 그렇게 말씀하셨고요.",
-  "dur": 20.114,
+  "dur": 20.16,
   "baked": true,
-  "eleven": "[nervous] [slowly] 1학년 2반 반장 이서연이에요. 하늘 언니는요, 그날 밤 아홉 시에 정문으로 나갔어요. 제가 직접 봤어요. 빨간 우산 쓰고... 아, 근데... 그날 비가 왔었나요? 아, 아니에요. 확실해요. 집에 간 거예요. 선생님들도 그렇게 말씀하셨고요.",
+  "eleven": "[nervous] [slowly] 1학년 2반 반장 송아름이에요. 하늘 언니는요, 그날 밤 아홉 시에 정문으로 나갔어요. 제가 직접 봤어요. 빨간 우산 쓰고... 아, 근데... 그날 비가 왔었나요? 아, 아니에요. 확실해요. 집에 간 거예요. 선생님들도 그렇게 말씀하셨고요.",
   "generation": {
    "voice_id": "O2KReOFLpoR65nz6C9Se",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[nervous] [slowly]",
-   "input_sha256": "50f45e544f193f7dbd0e67598322204bb5a84bdf1e094066defe89aa8aa90394",
-   "audio_sha256": "a3646f3a94dbcb551416fdad2ae67648f01db344d7ee23f687d89c80c41bf027",
-   "generation_id": "SrfCWSBHF7RBajDw9sFu",
-   "flow_session_id": null,
+   "input_sha256": "8891f33c64171eeba11cef277b26ac80428d5f999ff0743b4ee67f6ecbdf42e0",
+   "audio_sha256": "e2eac4ce6c7c73da5b3a52cc2a6dfdf656abb19dc01836ec8eec2a666c5a0112",
+   "generation_id": "BqfT2jJ4QIPXF79XmWMX",
+   "flow_session_id": "rtgtUpp5hCJrTYTeBwxc",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "cr_1_3": {
   "spk": "classRep",
   "text": "1학년 3반 반장 오태경입니다. 정전 난 시각은 정확히 기억해요. 열한 시 이십 분. 기숙사 벽시계가 그 자리에서 멈췄거든요. 근데 이상한 게 하나 있어요. 비상등이요. 원래 정전되면 초록불이 들어오잖아요. 그날은... 하나도 안 켜졌어요. 학교 전체가요.",
-  "dur": 22.988,
+  "dur": 22.96,
   "baked": true,
-  "eleven": "[nervous] [slowly] 1학년 3반 반장 박지훈입니다. 정전 난 시각은 정확히 기억해요. 열한 시 이십 분. 기숙사 벽시계가 그 자리에서 멈췄거든요. 근데 이상한 게 하나 있어요. 비상등이요. 원래 정전되면 초록불이 들어오잖아요. 그날은... 하나도 안 켜졌어요. 학교 전체가요.",
+  "eleven": "[nervous] [slowly] 1학년 3반 반장 오태경입니다. 정전 난 시각은 정확히 기억해요. 열한 시 이십 분. 기숙사 벽시계가 그 자리에서 멈췄거든요. 근데 이상한 게 하나 있어요. 비상등이요. 원래 정전되면 초록불이 들어오잖아요. 그날은... 하나도 안 켜졌어요. 학교 전체가요.",
   "generation": {
    "voice_id": "u5V9D9qTP25lmjepYOSC",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[nervous] [slowly]",
-   "input_sha256": "29029e90c532fc24b203e0abb64477d2afa16acee1e9afbfee7162a313f59945",
-   "audio_sha256": "680aaf396f354f53f676e0ab5be16cb3a6334efa6f8ad3bb104c06b4544569ca",
-   "generation_id": "FFRWQT48MaIegJaqp3cK",
-   "flow_session_id": null,
+   "input_sha256": "2dbcc9487444fc9c0cd84b431ef7afac0aeb9ee653f9d793966f9d4a9324cf13",
+   "audio_sha256": "094a0e638873c8892dbfa447449fbfb2d48ff219f904144d890ad9ed976a39d2",
+   "generation_id": "p6wJHWWpJEPubSUL8FnW",
+   "flow_session_id": "LIMkm0Ai5VZ4W7KtioTL",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "cr_1_4": {
   "spk": "classRep",
@@ -7982,21 +7950,20 @@
  "cr_2_1": {
   "spk": "classRep",
   "text": "2학년 1반 반장 조은채예요. 다은 언니가요, 열두 시 다 돼서 기숙사로 들어왔어요. 신발도 한 짝만 신고... 계속 같은 말만 했어요. \"문 잠근 게 우리 때문이야? 우리 때문이야?\" 저는 그때 무슨 뜻인지 몰랐어요. 지금은... 알 것 같아요.",
-  "dur": 21.551,
+  "dur": 21.6,
   "baked": true,
-  "eleven": "[nervous] [slowly] 2학년 1반 반장 조수아예요. 다은 언니가요, 열두 시 다 돼서 기숙사로 들어왔어요. 신발도 한 짝만 신고... 계속 같은 말만 했어요. \"문 잠근 게 우리 때문이야? 우리 때문이야?\" 저는 그때 무슨 뜻인지 몰랐어요. 지금은... 알 것 같아요.",
+  "eleven": "[nervous] [slowly] 2학년 1반 반장 조은채예요. 다은 언니가요, 열두 시 다 돼서 기숙사로 들어왔어요. 신발도 한 짝만 신고... 계속 같은 말만 했어요. \"문 잠근 게 우리 때문이야? 우리 때문이야?\" 저는 그때 무슨 뜻인지 몰랐어요. 지금은... 알 것 같아요.",
   "generation": {
    "voice_id": "5n5gqmaQi9Ewevrz7bOS",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[nervous] [slowly]",
-   "input_sha256": "27683953e6235b14082cc18a4feecb3e6e76ae23db26b24e316959317afecd7f",
-   "audio_sha256": "6abe0fd0b76ee22dbb325fbb70a4193b3675e8519c8ad44631bde76524307234",
-   "generation_id": "cl93sauzcd5urbWX8DHc",
-   "flow_session_id": "FC5ePpr7UdVIrcSLgU8d",
+   "input_sha256": "df63d3ae327b4450e549f2ce6c8d316f69bdae6b42b6de1ee761bb3cc387d185",
+   "audio_sha256": "d2f8a328aff2f0bc556d34a03c99aab948fa3df3f6e72701551da83d453e155b",
+   "generation_id": "SGSePQ26LAwP52GVKCgs",
+   "flow_session_id": "buDOQdIkG1rx4ODCNU2J",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "cr_2_2": {
   "spk": "classRep",
@@ -8973,21 +8940,20 @@
  "vo_dorm_lookout": {
   "spk": "friend2",
   "text": "정독실 불 끄고 몰래 빠져나왔어요. 수아가… 하늘이를 펌프실에 잠깐만 가둬서 겁만 주자고 했어요. 저는 계단에서 망만 봤어요. 그런데, 그 열쇠… 교무부장 선생님이 가져가시는 걸, 제가 봤어요.",
-  "dur": 17.946,
+  "dur": 18.16,
   "baked": true,
-  "eleven": "[casual] [slowly] 정독실 불 끄고 몰래 빠져나왔어요. 수아 언니가… 하늘 언니 펌프실에 잠깐만 가둬서 겁만 주자고 했어요. 저는 계단에서 망만 봤어요. 그런데, 그 열쇠… 교무부장 선생님이 가져가시는 걸, 제가 봤어요.",
+  "eleven": "[casual] [slowly] 정독실 불 끄고 몰래 빠져나왔어요. 수아가… 하늘이를 펌프실에 잠깐만 가둬서 겁만 주자고 했어요. 저는 계단에서 망만 봤어요. 그런데, 그 열쇠… 교무부장 선생님이 가져가시는 걸, 제가 봤어요.",
   "generation": {
    "voice_id": "j3SYRikKBpDmPJsvd1rf",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[casual] [slowly]",
-   "input_sha256": "fe883f1325f140255f9cbfbc8cafa9fa95913dc438605c3a0ae4c807a7352dd3",
-   "audio_sha256": "23a767500147e2f2e8325345ebbe761fab48fc73894b0b315e551698ef56967e",
-   "generation_id": "Khhf4zbhh6qJXfROqZ4u",
-   "flow_session_id": null,
+   "input_sha256": "b5451a8170ad92ff98943ffa54020dd936d0da181cb60a155f76858469ba256a",
+   "audio_sha256": "50d66bb28f2eab0e0cadba81f77ed2d97ba5c4954cc20e1c6d0a37935f7856d4",
+   "generation_id": "m9y36Oa4ZeH0xl1Qu7SK",
+   "flow_session_id": "rmpXGyDwuDXHP6yABNgj",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "vo_astro_tune": {
   "spk": "scienceTeacher",
@@ -11734,24 +11700,21 @@
  "mn_hint_ch2_how": {
   "spk": "mina",
   "text": "금고 번호는 그 회의록에 답이 있을 거야. 회의를 몇 시에 열었는지 잘 봐.",
-  "dur": 6.922,
+  "dur": 5.92,
   "baked": true,
-  "eleven": "[softly] 금고 번호 같은 건 보통 잊으면 안 되는 날로 정하지. 기록에 자꾸 나오는 날짜를 잘 봐.",
+  "eleven": "[softly] 금고 번호는 그 회의록에 답이 있을 거야. 회의를 몇 시에 열었는지 잘 봐.",
   "srcLine": "hint_ch2_how",
   "generation": {
    "voice_id": "5I7B1di44aCL15NkP0jn",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[softly]",
-   "input_sha256": "5d81642863e20e19bbc02c1b95be0b2f346d2959491cf9d82dcefa78b44ef38c",
-   "audio_sha256": "d95b3da2e05bf69438176931b00b9385e3793286b66636f8465a6c214f0cda17",
-   "generation_id": "5UIuFCen5wrujWviYt5o",
-   "flow_id": "oMoHufUHMhwBfSJWU3Wx",
-   "flow_session_id": "jKJKdcdKOelBQeKHz181",
-   "credits": 59,
+   "input_sha256": "61c06767588ce956df73f30f58be7bb87c6a20c79be487fe07026b1dad8d1dac",
+   "audio_sha256": "1cab33f64eebf02f060cf8506cd9aec27991a5a2d0005cfe0e9f0bfa4dc47df0",
+   "generation_id": "RIdqu0wOInr7LbbOspez",
+   "flow_session_id": "GXtxbYYKxt6fEAs7plrb",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "mn_hint_ch3_vague": {
   "spk": "mina",
@@ -12701,46 +12664,40 @@
  "mn_radio_ch2_how_j": {
   "spk": "jihun",
   "text": "번호로 잠긴 거면, 회의록에 적힌 회의 시각이 열쇠일 거야.",
-  "dur": 4.676,
+  "dur": 4.56,
   "baked": true,
-  "eleven": "[quietly] 번호로 잠긴 거면, 기록마다 되풀이되는 날짜가 열쇠일 거야.",
+  "eleven": "[quietly] 번호로 잠긴 거면, 회의록에 적힌 회의 시각이 열쇠일 거야.",
   "srcLine": "radio_ch2_how",
   "generation": {
    "voice_id": "HrAPO433QYkPmU4F4CHw",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly]",
-   "input_sha256": "6bb6ffc35f2e18f86a7f12257c76fb90b8b112557ae9cb21d991efda722898da",
-   "audio_sha256": "08206b7d35dcb2fa90d2dcc39182daaa3aa838604a3c5f3f53f29c48c1eb8100",
-   "generation_id": "7kvMnq0ZQZpzLhMhqINX",
-   "flow_id": "oMoHufUHMhwBfSJWU3Wx",
-   "flow_session_id": "TMc9exrBdj3I7ZKQv9MF",
-   "credits": 43,
+   "input_sha256": "a30abd5859f34b7fa18882f502bceafe0ef374f0614f7e3d1cc5329b1ecde667",
+   "audio_sha256": "0261b9be810adbc3f2441ff154bb0917743a51250005930a3b7083c6dfec5283",
+   "generation_id": "7aq5Ap2QoE08WecjY3gg",
+   "flow_session_id": "P5sB5DoFR36x3BxghWXJ",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "mn_radio_ch2_how_s": {
   "spk": "seoyeon",
   "text": "번호로 잠긴 거면, 회의록에 적힌 회의 시각이 열쇠일 거야.",
-  "dur": 5.251,
+  "dur": 4.8,
   "baked": true,
-  "eleven": "[quietly] 번호로 잠긴 거면, 기록마다 되풀이되는 날짜가 열쇠일 거야.",
+  "eleven": "[quietly] 번호로 잠긴 거면, 회의록에 적힌 회의 시각이 열쇠일 거야.",
   "srcLine": "radio_ch2_how",
   "generation": {
    "voice_id": "O2KReOFLpoR65nz6C9Se",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[quietly]",
-   "input_sha256": "6bb6ffc35f2e18f86a7f12257c76fb90b8b112557ae9cb21d991efda722898da",
-   "audio_sha256": "577d6fd0b905c5134e5d922c72fb75966fd7863f559710eaf35a396772343731",
-   "generation_id": "iy7qgJIAhpYajwSApLEb",
-   "flow_id": "oMoHufUHMhwBfSJWU3Wx",
-   "flow_session_id": "Q91sep7coBmOSRy5AOB2",
-   "credits": 43,
+   "input_sha256": "a30abd5859f34b7fa18882f502bceafe0ef374f0614f7e3d1cc5329b1ecde667",
+   "audio_sha256": "df3fb5ca4a5e189554b4e306380ed30f27cf4bc3ad84db4ce40745b726d87caf",
+   "generation_id": "xBW2WS3PKBBfpDzNqyfr",
+   "flow_session_id": "1TJB9vILnbI9n6UetJIs",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "mn_radio_ch3_vague_j": {
   "spk": "jihun",
@@ -14127,6 +14084,816 @@
    "audio_sha256": "cb234291bf6087e38a37cdaa4752d418e9d5ada14b56dca998286eaa068d9f8c",
    "generation_id": "RayAvkAyKNogdhd9LlSm",
    "flow_session_id": null,
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c1_r0": {
+  "spk": "police",
+  "text": "순찰차를 한 번 보내 보겠습니다. 위험하면 바로 나오세요.",
+  "dur": 4.0,
+  "baked": true,
+  "eleven": "[calm] [over the phone] 순찰차를 한 번 보내 보겠습니다. 위험하면 바로 나오세요.",
+  "generation": {
+   "voice_id": "M7AHsCtFdpWTIL58I3ap",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[calm] [over the phone]",
+   "input_sha256": "50da79a2c4d0f1d3fa427a08ddbce703f4ea74fc8b251faa3fe0103b82a8eba8",
+   "audio_sha256": "d9c8d36d1d50245ebbaece140abc8225de1d20d40c3243beeffc9d7c77ea0435",
+   "generation_id": "LN5SEaygl2VGHqGFbZHd",
+   "flow_session_id": "JBIst8TGooXFY8ljJOEG",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c2_r0": {
+  "spk": "junho",
+  "text": "…너희가 뭘 알아. (뚝)",
+  "dur": 1.84,
+  "baked": true,
+  "eleven": "[over the phone] [tense] …너희가 뭘 알아.",
+  "generation": {
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [tense]",
+   "input_sha256": "f808294f231e5ec099c6c17d988dbab9ee7de128fe04ae83826ec1b1cb4fd4df",
+   "audio_sha256": "1ee4cde13fe8fdf496913aac1cd7040f0d7357f2c8f9119f3204f3255bb875bc",
+   "generation_id": "RkQybCmC8p7Or9KSFKtA",
+   "flow_session_id": "diOFNpkSTRRnJdZJscyk",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c2_r1": {
+  "spk": "junho",
+  "text": "…열 시 오십 분. 그때 열었어야 했어. 나는 열쇠를 넘겼고, 그 사람은… (뚝)",
+  "dur": 5.6,
+  "baked": true,
+  "eleven": "[over the phone] [tense] …열 시 오십 분. 그때 열었어야 했어. 나는 열쇠를 넘겼고, 그 사람은…",
+  "generation": {
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [tense]",
+   "input_sha256": "237e64c41913a104d7277bd84c5943eff9c3c9d700e4198ab91a87610ede24fe",
+   "audio_sha256": "4c230cf3b2af46a49c97df2808cfadf70f77c7832a93b96b486905de55337209",
+   "generation_id": "JpIyoma8KhDNwHiEuiy8",
+   "flow_session_id": "Hr2smxbktQOz1IUAKgVe",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c4_r0": {
+  "spk": "junho",
+  "text": "…그래. 그래야겠지. (뛰어가는 발소리)",
+  "dur": 2.56,
+  "baked": true,
+  "eleven": "[regretful] [quietly] …그래. 그래야겠지.",
+  "generation": {
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[regretful] [quietly]",
+   "input_sha256": "bb0c9e43ffa79eceda63f97efcb405c1a3614555f45f18627532ceaa45bc9d3a",
+   "audio_sha256": "098b73d97a74a43f26b1487b3e8f34407330dd9e4185980271032eb82992e976",
+   "generation_id": "aIwO1TKLrVeswDpGwdne",
+   "flow_session_id": "eVtSrFe9v4C2N1cX3aYV",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c4_r1": {
+  "spk": "junho",
+  "text": "…방송실에서 기다릴게. 이번엔 도망 안 가.",
+  "dur": 3.76,
+  "baked": true,
+  "eleven": "[regretful] [quietly] …방송실에서 기다릴게. 이번엔 도망 안 가.",
+  "generation": {
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[regretful] [quietly]",
+   "input_sha256": "b095ddce5b22caf3ee799609e48ac2fe47061625ddc9bb2087eab092dfca54da",
+   "audio_sha256": "de91a633f1865e8cded866043de96531490e968b2dd65b914c8747d3432ffd46",
+   "generation_id": "t4LazgyufE2v0CYACr7z",
+   "flow_session_id": "wsCLrKkDo9jE3XUube2X",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c4_r2": {
+  "spk": "junho",
+  "text": "이거, 가져가. 매일 밤 23:40에 맞춰 둔 거야.",
+  "dur": 5.04,
+  "baked": true,
+  "eleven": "[regretful] [quietly] 이거, 가져가. 매일 밤 23:40에 맞춰 둔 거야.",
+  "generation": {
+   "voice_id": "wTXdkXzGU9ms1BO1l9Vj",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[regretful] [quietly]",
+   "input_sha256": "befe89455e477d7f3748d94363ca92a63bb439796d551e20b5974720e91dec4c",
+   "audio_sha256": "c6773494f1a4929f09ff9e27fa248978c8e386a4a78dceb5bdd7cceca49b4730",
+   "generation_id": "pzLfbLG6VqboQiKZsqcW",
+   "flow_session_id": "BrRxhL7ta8WYALxif5oj",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c5_r0": {
+  "spk": "mina",
+  "text": "…그래. 맞는 말이야. (민아는 한동안 말이 없었다)",
+  "dur": 2.16,
+  "baked": true,
+  "eleven": "[softly] …그래. 맞는 말이야.",
+  "generation": {
+   "voice_id": "5I7B1di44aCL15NkP0jn",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[softly]",
+   "input_sha256": "ffa2777578d0782f766e2551a94c132491d79be7cd224b88745dd221d0f60e4f",
+   "audio_sha256": "019068a5581a6d266c8015da6f9145d063b684e6383d459738e43566d7f654d2",
+   "generation_id": "XJMjCTdrAWHhMRBVDsI8",
+   "flow_session_id": "suxtuO8MMHJbA8zZp4I9",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c5_r1": {
+  "spk": "mina",
+  "text": "…고마워. 문을 잠근 건 아이들이었지만, 열지 않은 건 어른들이었으니까.",
+  "dur": 6.56,
+  "baked": true,
+  "eleven": "[softly] …고마워. 문을 잠근 건 아이들이었지만, 열지 않은 건 어른들이었으니까.",
+  "generation": {
+   "voice_id": "5I7B1di44aCL15NkP0jn",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[softly]",
+   "input_sha256": "602587c43e8f41a40ebaaba5b1401f9d15523404194aad86329d2ce5fcc9c224",
+   "audio_sha256": "7829edb3d406255d6c06267be7b78f1ad4b2f06e41480fd78b2190cc16ff0c9e",
+   "generation_id": "jI1C6KkkdTlZ4yUIEOWN",
+   "flow_session_id": "kZIXx75B5SyFOs4hwrDQ",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c5_r2": {
+  "spk": "mina",
+  "text": "나도 모르겠어. …같이 끝까지 가 보고 정할게.",
+  "dur": 4.32,
+  "baked": true,
+  "eleven": "[softly] 나도 모르겠어. …같이 끝까지 가 보고 정할게.",
+  "generation": {
+   "voice_id": "5I7B1di44aCL15NkP0jn",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[softly]",
+   "input_sha256": "2fa52714724bfef0d9125aed32b6f4b352ffc9b38fd36a25be76d8e6f423bf9e",
+   "audio_sha256": "ee20d317d14228f0b0880818e574e3d79e2de665b9ddb462703b956a11ba2dd8",
+   "generation_id": "NAyhpJ5IuGABVdLt0mNU",
+   "flow_session_id": "6iAFJPl0QGTruuKKZDEd",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c6_r0": {
+  "spk": "principal",
+  "text": "…후회할 거다. (교장실 금고가 잠기는 소리)",
+  "dur": 1.52,
+  "baked": true,
+  "eleven": "[over the phone] [cold] …후회할 거다.",
+  "generation": {
+   "voice_id": "kiVK4omWhBQ9AzwcaRq7",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [cold]",
+   "input_sha256": "18c2355ff8ddf02cd37d360ea55323e04aeb11c0da248136fb869b549c04e85c",
+   "audio_sha256": "da75f9cddab2518be3fd63d2c8e17000a2ec4cee2d95b3b36a78da4ef550bee7",
+   "generation_id": "dtPu4sVCe0XHS36JwqNa",
+   "flow_session_id": "3JQkU4trV8hfyL48yZy2",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c6_r1": {
+  "spk": "principal",
+  "text": "현명하구나. 정문에서 기다려라.",
+  "dur": 2.8,
+  "baked": true,
+  "eleven": "[over the phone] [cold] 현명하구나. 정문에서 기다려라.",
+  "generation": {
+   "voice_id": "kiVK4omWhBQ9AzwcaRq7",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [cold]",
+   "input_sha256": "670d4b0f57992b4dba8f9dd7e876a46618d662064c3e2e99eca1bb8e23f76be4",
+   "audio_sha256": "0461d1a25ff078e292c91a84abf2fd2706c177c4ca60b9d8facb871bbcc077f1",
+   "generation_id": "aN3syrzLv9OyAOqi3J8d",
+   "flow_session_id": "YYu8zjI6X5h9bPq4elLo",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c6_r2": {
+  "spk": "principal",
+  "text": "…녹음? (뚝)",
+  "dur": 1.04,
+  "baked": true,
+  "eleven": "[over the phone] [cold] …녹음?",
+  "generation": {
+   "voice_id": "kiVK4omWhBQ9AzwcaRq7",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [cold]",
+   "input_sha256": "da4c934f13ca75719f0347a275558de61a9baf0096dd2f13944b51c974a55798",
+   "audio_sha256": "ee6f676bd44d12d8ee59830ca313c59d930481b3a2b3b3544a51ed1ee201c8b7",
+   "generation_id": "U0iClL4ZkkZaETigGb6G",
+   "flow_session_id": "dRxS2EH1mzVNtxx0DSpt",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c9_r0": {
+  "spk": "vicePrincipal",
+  "text": "…그래, 가 봐라. 어디까지 가나 보자.",
+  "dur": 3.76,
+  "baked": true,
+  "eleven": "[cold] [slowly] …그래, 가 봐라. 어디까지 가나 보자.",
+  "generation": {
+   "voice_id": "sQ3a15DhENXU8pKTHlcc",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[cold] [slowly]",
+   "input_sha256": "7b9d6b137b132a6b3ec2a7dd2dcff5fb4497d887bb9712f6fcb7c4f07955dc89",
+   "audio_sha256": "361c4625951e1fe7f41dd584459e41ffb3346d020d93ef3742497660afcb5888",
+   "generation_id": "arJI1Mo7w7LgbgSMdBYk",
+   "flow_session_id": "35djnrY0oE2WyahrGYpe",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c9_r1": {
+  "spk": "vicePrincipal",
+  "text": "잘 생각했다. 오늘 밤은 없던 일이다.",
+  "dur": 4.16,
+  "baked": true,
+  "eleven": "[cold] [slowly] 잘 생각했다. 오늘 밤은 없던 일이다.",
+  "generation": {
+   "voice_id": "sQ3a15DhENXU8pKTHlcc",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[cold] [slowly]",
+   "input_sha256": "3218c67c29456567988a4ad429e63a9a19c28bdc71959c7393367473c2080a26",
+   "audio_sha256": "5d9be291ade5767aacab28131ac04d714e293ef3b7c8d69856740e6e9acaba54",
+   "generation_id": "RXubci8wzqtcRrP5mKx6",
+   "flow_session_id": "ODYmpelTyvJVDPItmUOJ",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c10_r0": {
+  "spk": "friend2",
+  "text": "…나야, 박다은. 문자 보낸 거 나야. 그날 계단에서 망을 봤어. 민아한텐 거짓말했고. …하늘이 원고, 내가 끝까지 읽어도 될까.",
+  "dur": 12.72,
+  "baked": true,
+  "eleven": "[over the phone] [tearful] …나야, 박다은. 문자 보낸 거 나야. 그날 계단에서 망을 봤어. 민아한텐 거짓말했고. …하늘이 원고, 내가 끝까지 읽어도 될까.",
+  "generation": {
+   "voice_id": "j3SYRikKBpDmPJsvd1rf",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [tearful]",
+   "input_sha256": "ce95f474faaa8298849d2dbc98f1a0400c5cf23665d6c4e5eefdfb5205bd026c",
+   "audio_sha256": "39fa984f2611f6d45cbbe7578b8067359f45316beedaf6ae02147837cadb2d6e",
+   "generation_id": "ZKO16wBaGmSdWEnTeO2z",
+   "flow_session_id": "baAvOz6gkLS4RRcf4biB",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c3_dean": {
+  "spk": "headTeacher",
+  "text": "…이 번호를 어떻게 알았지? 지금 어디 있나. (뚝)",
+  "dur": 3.2,
+  "baked": true,
+  "eleven": "[over the phone] [cold] [suspicious] …이 번호를 어떻게 알았지? 지금 어디 있나.",
+  "generation": {
+   "voice_id": "4JJwo477JUAx3HV0T7n7",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [cold] [suspicious]",
+   "input_sha256": "e821f3a8566e9c74cb9c5348a5bdf5a5c4e555b5c863d82758b94c759c57dd46",
+   "audio_sha256": "9d88765a954beb7350337f8f0a94dc379f9010ee2160f6393147ca4e9251e280",
+   "generation_id": "2xsFyH4fN55U8bhhABn8",
+   "flow_session_id": "WcsunBv01BkB7vVoGKxQ",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c3_nurse": {
+  "spk": "nurse",
+  "text": "그날 밤 나는… 내려가지 못했어. 녹음을 보내 줄게. 끝까지 들어 줘.",
+  "dur": 6.4,
+  "baked": true,
+  "eleven": "[over the phone] [softly] [shaky] 그날 밤 나는… 내려가지 못했어. 녹음을 보내 줄게. 끝까지 들어 줘.",
+  "generation": {
+   "voice_id": "fO7cRyAPqxprQ3ZaVbnt",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [softly] [shaky]",
+   "input_sha256": "718c10f972003197425051b980add2b1e656c01cc32401f7b93678fec9b2ccac",
+   "audio_sha256": "844689ac3c24db10fe3858ee493be5ba560fd4fd1035a54360b6b3663120ac5e",
+   "generation_id": "Qq9y3mHZY8Q0WTgd8cS6",
+   "flow_session_id": "04gERFeHrj43l3qIzdRP",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c3_science": {
+  "spk": "scienceTeacher",
+  "text": "보고서는 세 번 올렸어. 세 번 다 돌아왔지. 그 녹음, 보내 주마.",
+  "dur": 5.76,
+  "baked": true,
+  "eleven": "[over the phone] [tired] 보고서는 세 번 올렸어. 세 번 다 돌아왔지. 그 녹음, 보내 주마.",
+  "generation": {
+   "voice_id": "l6fNdLYgoqjfTIPUeFc9",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [tired]",
+   "input_sha256": "0b1a08ae7a3b00d62c0415db0b59cc7e48b660dc94b2ae501fc40e9164efd3e2",
+   "audio_sha256": "454bd456003b439b6e32cc5fa3564a938d8cf2cde211113f6f5e3ebcfd6f5552",
+   "generation_id": "o8p7bEzMYxODsckvhWXm",
+   "flow_session_id": "JZCSsKO1kliiFZxWa4Ut",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c3_librarian": {
+  "spk": "librarian",
+  "text": "대출 카드는… 제가 나중에 적었어요. 시키는 대로. 메모를 보낼게요.",
+  "dur": 6.32,
+  "baked": true,
+  "eleven": "[over the phone] [guilty] [quietly] 대출 카드는… 제가 나중에 적었어요. 시키는 대로. 메모를 보낼게요.",
+  "generation": {
+   "voice_id": "sf8Bpb1IU97NI9BHSMRf",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [guilty] [quietly]",
+   "input_sha256": "35deaf3000b14cecf52f6cb9e213c7a44fbaa1025f5b0a97c71dbdec7efd7160",
+   "audio_sha256": "b7f2f8db4c7962eb8f0fb9576beb7bb95e9e09bda68482aef0d5e173c213161d",
+   "generation_id": "E6JsOrDkFabxbOlotkh8",
+   "flow_session_id": "eHficsbyL71DZkTU0Phx",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c3_pe": {
+  "spk": "peTeacher",
+  "text": "관람석 불을 끄면서 소리를 들었다. 못 들은 척했지. 녹음해 둔 게 있다.",
+  "dur": 6.0,
+  "baked": true,
+  "eleven": "[over the phone] [gruff] [regretful] 관람석 불을 끄면서 소리를 들었다. 못 들은 척했지. 녹음해 둔 게 있다.",
+  "generation": {
+   "voice_id": "4tLzQecqf3Jg3zct76Fm",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[over the phone] [gruff] [regretful]",
+   "input_sha256": "4a4aca9cee5729487bbad449c79533e5b8ce7b6fae26f4586f8264e357d02ba7",
+   "audio_sha256": "e699cac757a55b1392aeb587c8bc5468b46a52aeeac258cf5c4ee69f3b1db2ad",
+   "generation_id": "H3ajKpzkveFVXmcK7AqX",
+   "flow_session_id": "zM0qI61VFdit77Nr5jw8",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c8_r0_j": {
+  "spk": "jihun",
+  "text": "2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 방송부원 다섯 명이 장난으로 펌프실 문을 잠갔고, 교무부장 권오현은 열쇠를 받고도 열지 않았습니다. 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "dur": 21.28,
+  "baked": true,
+  "eleven": "[steady] [emotional] 2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 방송부원 다섯 명이 장난으로 펌프실 문을 잠갔고, 교무부장 권오현은 열쇠를 받고도 열지 않았습니다. 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[steady] [emotional]",
+   "input_sha256": "094c752583a53ef327eb9ab2dc4d723ddaec3e1b6fe6fcd2f1b87bea2623b561",
+   "audio_sha256": "06d0b9e59ba10d5a1682ecbf69c440b0b57106654f3ce5b559a4f9d58007f686",
+   "generation_id": "ofNwW3Q4Bvt7DcPa3Btx",
+   "flow_session_id": "DCy527TiNOq2Ozx7p881",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c8_r0_s": {
+  "spk": "seoyeon",
+  "text": "2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 방송부원 다섯 명이 장난으로 펌프실 문을 잠갔고, 교무부장 권오현은 열쇠를 받고도 열지 않았습니다. 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "dur": 22.96,
+  "baked": true,
+  "eleven": "[steady] [emotional] 2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 방송부원 다섯 명이 장난으로 펌프실 문을 잠갔고, 교무부장 권오현은 열쇠를 받고도 열지 않았습니다. 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[steady] [emotional]",
+   "input_sha256": "094c752583a53ef327eb9ab2dc4d723ddaec3e1b6fe6fcd2f1b87bea2623b561",
+   "audio_sha256": "0281bfa10411192bf91d81fbb3b4ff6162f204375d4971a2af7a37daa70d8b96",
+   "generation_id": "aX3KgWyXny94wOVpNBn2",
+   "flow_session_id": "HVF1k86UoYP2tmEll9lX",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c8_r1_j": {
+  "spk": "jihun",
+  "text": "2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 학생들의 장난 뒤에, 열쇠를 쥔 교무부장 권오현은 문을 열지 않았고, 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "dur": 19.28,
+  "baked": true,
+  "eleven": "[steady] [emotional] 2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 학생들의 장난 뒤에, 열쇠를 쥔 교무부장 권오현은 문을 열지 않았고, 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[steady] [emotional]",
+   "input_sha256": "8db8d612b312fcfb195492e1a362b6be60e88fa3eb65dff6dbb785f193b3913e",
+   "audio_sha256": "695b9039a1d0c5de3dee01b83f000f92d889fe9a43f84bc2dd1e30d021b638b7",
+   "generation_id": "EYd641Ij4MCb054NXZVQ",
+   "flow_session_id": "xczPnfYsgncTnS6OBfU4",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c8_r1_s": {
+  "spk": "seoyeon",
+  "text": "2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 학생들의 장난 뒤에, 열쇠를 쥔 교무부장 권오현은 문을 열지 않았고, 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "dur": 20.08,
+  "baked": true,
+  "eleven": "[steady] [emotional] 2008년 10월 12일 밤, 3학년 2반 윤하늘은 집에 가지 않았습니다. 학생들의 장난 뒤에, 열쇠를 쥔 교무부장 권오현은 문을 열지 않았고, 교장 한경수는 아침까지 두라고 했습니다. 119가 오기 전, 하늘은 학교 밖으로 옮겨졌고 아직 찾지 못했습니다.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[steady] [emotional]",
+   "input_sha256": "8db8d612b312fcfb195492e1a362b6be60e88fa3eb65dff6dbb785f193b3913e",
+   "audio_sha256": "117691786409ff524f8b9229605faec13ff651cb3716d2964f098ecbd7a26306",
+   "generation_id": "IOt6bnGBcMZ8xBsISqD0",
+   "flow_session_id": "MrDvXyNAxTuQC46vMNfC",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_cf_vice": {
+  "spk": "vicePrincipal",
+  "text": "하늘이는 아홉 시에 빨간 우산을 쓰고 정문으로 나갔다고 학생이 봤어요.",
+  "dur": 5.2,
+  "baked": true,
+  "eleven": "[dismissive] [smooth] 하늘이는 아홉 시에 빨간 우산을 쓰고 정문으로 나갔다고 학생이 봤어요.",
+  "generation": {
+   "voice_id": "sQ3a15DhENXU8pKTHlcc",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[dismissive] [smooth]",
+   "input_sha256": "89dc19b5e877785e58aecd91ad15a0402e730038c380548293ba2482a718fc53",
+   "audio_sha256": "c4bca27df1cff09ffd11dc3fe64c74ff89e4c5720776b526bce680aa5e56a8be",
+   "generation_id": "iBQgy9ZQZtLO5ocsFRXo",
+   "flow_session_id": "mJnUOHEpyTLhHQkNRPvc",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_cf_guardkey": {
+  "spk": "classRep",
+  "text": "펌프실 열쇠는 경비 아저씨가 처음부터 끝까지 갖고 계셨어요.",
+  "dur": 5.04,
+  "baked": true,
+  "eleven": "[nervous] 펌프실 열쇠는 경비 아저씨가 처음부터 끝까지 갖고 계셨어요.",
+  "generation": {
+   "voice_id": "QPFsEL6IBxlT15xfiD6C",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[nervous]",
+   "input_sha256": "91a98c227594ee9bed18eaf5973b9fbdea085dbb3314c45ac6cb820a03b823b8",
+   "audio_sha256": "2225f7205d9f2ff0f0a4d175f361f942a1240cf8622b354ca9a04c57edbfc619",
+   "generation_id": "Xd6tywHPCP0iYHxdnFgU",
+   "flow_session_id": "5dUoxdk4MZoGbuvnFGB6",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_cf_blackout": {
+  "spk": "classRep",
+  "text": "그날 밤엔 아무 일도 없었어. 정전 같은 것도 없었고.",
+  "dur": 4.32,
+  "baked": true,
+  "eleven": "[defensive] 그날 밤엔 아무 일도 없었어. 정전 같은 것도 없었고.",
+  "generation": {
+   "voice_id": "C0l1SX0ePHQUHLr8V8dF",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[defensive]",
+   "input_sha256": "a631d527eb93caab74982a041496d9aad370ec25f9733796b3af2b96108a2ccb",
+   "audio_sha256": "153a01bbfa616ddcfb6244fd8776c0e7fe8558afaaecfcf14881555082f9ac1c",
+   "generation_id": "ih4wf4ao8AdP1W6DKjfG",
+   "flow_session_id": "3SNsZivvo2IIOQNyCpeE",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c5_comp_j": {
+  "spk": "seoyeon",
+  "text": "이름을 빼면 기록이 반쪽이 돼. 그래도… 민아 선배 마음도 알아.",
+  "dur": 6.24,
+  "baked": true,
+  "eleven": "[quietly] 이름을 빼면 기록이 반쪽이 돼. 그래도… 민아 선배 마음도 알아.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "3c9c7b47fc906b103a321344d9bd3d237df64ca33280b4e0d6ce82796f307e69",
+   "audio_sha256": "f22e8d2914660f3485ae730905b19f8a8625a9c266835b75a006b8058f45beab",
+   "generation_id": "oYoQxy3sczESFjSa1ItT",
+   "flow_session_id": "Taavqb5FXH2NEl7xKGl1",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_c5_comp_s": {
+  "spk": "jihun",
+  "text": "이름을 빼면 기록이 반쪽이 돼. 그래도… 민아 선배 마음도 알아.",
+  "dur": 5.6,
+  "baked": true,
+  "eleven": "[quietly] 이름을 빼면 기록이 반쪽이 돼. 그래도… 민아 선배 마음도 알아.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "3c9c7b47fc906b103a321344d9bd3d237df64ca33280b4e0d6ce82796f307e69",
+   "audio_sha256": "478add781dd8e5e9e7237ad2669711df2608709006752e8a8c9d6dc52d5d15f2",
+   "generation_id": "ueSdtOkfOwllUCmB2cbm",
+   "flow_session_id": "2X4bXPIAAyzz7g2Y5GGl",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_recall_c1_j": {
+  "spk": "seoyeon",
+  "text": "금고엔 사본만 있어. …우리가 신고해서 교감이 원본을 갈아 버린 거야.",
+  "dur": 6.0,
+  "baked": true,
+  "eleven": "[realizing] [quietly] 금고엔 사본만 있어. …우리가 신고해서 교감이 원본을 갈아 버린 거야.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[realizing] [quietly]",
+   "input_sha256": "3aab2455c16c3ca34e5eff23e583cb81f21e0af8fdb5eaa82508f769df843599",
+   "audio_sha256": "86175d9856c6dc6f632317945b7ebd46473226930b691ebf3142388b424a06a6",
+   "generation_id": "5h0caokyguklz9IDyarj",
+   "flow_session_id": "YM27tH33YUjTvrLNRhsO",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_recall_c1_s": {
+  "spk": "jihun",
+  "text": "금고엔 사본만 있어. …우리가 신고해서 교감이 원본을 갈아 버린 거야.",
+  "dur": 5.84,
+  "baked": true,
+  "eleven": "[realizing] [quietly] 금고엔 사본만 있어. …우리가 신고해서 교감이 원본을 갈아 버린 거야.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[realizing] [quietly]",
+   "input_sha256": "3aab2455c16c3ca34e5eff23e583cb81f21e0af8fdb5eaa82508f769df843599",
+   "audio_sha256": "4281c2e7789c7b525c3e82a6666bef0e104fa13ef9faecbbdda9224cffb57002",
+   "generation_id": "wTPsc2UWvaOZOn8LEYx8",
+   "flow_session_id": "S6HlECukZSiC28kiINyS",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_recall_c2_j": {
+  "spk": "seoyeon",
+  "text": "타이머 칸이 비어 있어. 아까 통화 때문에 준호가 테이프를 빼 간 거야.",
+  "dur": 5.44,
+  "baked": true,
+  "eleven": "[realizing] [quietly] 타이머 칸이 비어 있어. 아까 통화 때문에 준호가 테이프를 빼 간 거야.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[realizing] [quietly]",
+   "input_sha256": "99fe81dbdbf71a6746fc9ed5c1219856857c0be3c8bf5ed96d020bb464fc201a",
+   "audio_sha256": "13c838c9e47ed1f498e677f368ab661629855f861621168114a52782b42e0d18",
+   "generation_id": "n1EknSY6kgCcSGe6SlM2",
+   "flow_session_id": "GR40DvHICHLROxmUX0yE",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_recall_c2_s": {
+  "spk": "jihun",
+  "text": "타이머 칸이 비어 있어. 아까 통화 때문에 준호가 테이프를 빼 간 거야.",
+  "dur": 5.12,
+  "baked": true,
+  "eleven": "[realizing] [quietly] 타이머 칸이 비어 있어. 아까 통화 때문에 준호가 테이프를 빼 간 거야.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[realizing] [quietly]",
+   "input_sha256": "99fe81dbdbf71a6746fc9ed5c1219856857c0be3c8bf5ed96d020bb464fc201a",
+   "audio_sha256": "02d3b37dce10c06e3c8c16743bb30a6c419b4daeaa8aad60d8731fd70da36f84",
+   "generation_id": "bC9VkIYW0iRla6uIWylm",
+   "flow_session_id": "VCI6aJT6czSV1VnaVP5h",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch1_j": {
+  "spk": "seoyeon",
+  "text": "시각이 적힌 기록은 수첩 연표에 끼워 두자. 같은 시각에 말이 다르면, 거기가 거짓말이야.",
+  "dur": 7.04,
+  "baked": true,
+  "eleven": "[quietly] 시각이 적힌 기록은 수첩 연표에 끼워 두자. 같은 시각에 말이 다르면, 거기가 거짓말이야.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "0cf34eaf7a376e701c09d7636f291cf4f53a871bff78dff69f761adfa1c70e2c",
+   "audio_sha256": "d9cf79db9922fa313dfbd07e5361d3eb2b15f0daefd32dd0b1956bb2ca393281",
+   "generation_id": "bWJ05GQ5hdG9n85u9Tho",
+   "flow_session_id": "r8w2ukP7IfPJZpxnGK3r",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch1_s": {
+  "spk": "jihun",
+  "text": "시각이 적힌 기록은 수첩 연표에 끼워 두자. 같은 시각에 말이 다르면, 거기가 거짓말이야.",
+  "dur": 7.04,
+  "baked": true,
+  "eleven": "[quietly] 시각이 적힌 기록은 수첩 연표에 끼워 두자. 같은 시각에 말이 다르면, 거기가 거짓말이야.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "0cf34eaf7a376e701c09d7636f291cf4f53a871bff78dff69f761adfa1c70e2c",
+   "audio_sha256": "b191d0d473841461c5d9fd1c3284806a91df1ae26cde2116713490d8815ebbae",
+   "generation_id": "4mRjoXGYVMHt00YslS1Z",
+   "flow_session_id": "DBar29MKU6EnI0U7Nez1",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch2_j": {
+  "spk": "seoyeon",
+  "text": "이제 추리 보드에서 서로 어긋나는 카드 두 장을 빨간 실로 이어 보자. 틀려도 손해는 없어.",
+  "dur": 7.04,
+  "baked": true,
+  "eleven": "[quietly] 이제 추리 보드에서 서로 어긋나는 카드 두 장을 빨간 실로 이어 보자. 틀려도 손해는 없어.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "7b01b074aa30a763e5eabb7b160c7cd117aa6b02997b7d8ea8437b6904bd1aa9",
+   "audio_sha256": "b7217ebbbd3e682351c7ac76da249d7407409894aea4765458c05d0e4373e0db",
+   "generation_id": "0IBIqksacJijxDInbPUq",
+   "flow_session_id": "JTPPsiSPGG3FSKcf3I1D",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch2_s": {
+  "spk": "jihun",
+  "text": "이제 추리 보드에서 서로 어긋나는 카드 두 장을 빨간 실로 이어 보자. 틀려도 손해는 없어.",
+  "dur": 6.88,
+  "baked": true,
+  "eleven": "[quietly] 이제 추리 보드에서 서로 어긋나는 카드 두 장을 빨간 실로 이어 보자. 틀려도 손해는 없어.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "7b01b074aa30a763e5eabb7b160c7cd117aa6b02997b7d8ea8437b6904bd1aa9",
+   "audio_sha256": "e6021e3345e92864e49778696ceb09b53429facd312e7f0dd443cbd8de64d702",
+   "generation_id": "fHXy3dIPEihscm7lgUrg",
+   "flow_session_id": "mfypwxETNJ3cv1QhmoY1",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch2b_j": {
+  "spk": "seoyeon",
+  "text": "대면이야. 저 말에서 거짓인 부분을 찾고, 맞는 기록 하나를 내밀면 돼.",
+  "dur": 5.6,
+  "baked": true,
+  "eleven": "[quietly] 대면이야. 저 말에서 거짓인 부분을 찾고, 맞는 기록 하나를 내밀면 돼.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "934c023550ade2095f3b57bf4b4ef6e4f221c195d606302249081f98985b535f",
+   "audio_sha256": "64f2f73a7fa8980f561a6862dd01a2d7aed1781313f3fb751cbfcc4123728d7a",
+   "generation_id": "0H7nrFzhqAJEvuC5SSFz",
+   "flow_session_id": "ytVzL0f2wzhw3GGWPCMU",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch2b_s": {
+  "spk": "jihun",
+  "text": "대면이야. 저 말에서 거짓인 부분을 찾고, 맞는 기록 하나를 내밀면 돼.",
+  "dur": 5.6,
+  "baked": true,
+  "eleven": "[quietly] 대면이야. 저 말에서 거짓인 부분을 찾고, 맞는 기록 하나를 내밀면 돼.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "934c023550ade2095f3b57bf4b4ef6e4f221c195d606302249081f98985b535f",
+   "audio_sha256": "034551dd734fe07dfecab9beb28f312e1298679cc175bf1cd5aa3932d32c8fe2",
+   "generation_id": "gwL51IzvuLr9JiKrATfL",
+   "flow_session_id": "WFbETa5t5Q93fPlvV0M9",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch3_j": {
+  "spk": "seoyeon",
+  "text": "가설마다 입증인지 반박인지 직접 판정하자. 보드 오른쪽 위 \"고발 준비도\"에 쌓인다.",
+  "dur": 7.6,
+  "baked": true,
+  "eleven": "[quietly] 가설마다 입증인지 반박인지 직접 판정하자. 보드 오른쪽 위 \"고발 준비도\"에 쌓인다.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "e2fc5b153dc17dd542e3c4cd8e26ceb27ad393909279fabdf7c78dc48b66c349",
+   "audio_sha256": "4df7cf221b5a6a1f44275ec147f589750695e1c7fa5eacdd022ef15ca5fdca35",
+   "generation_id": "DnvonAsiuNZS4iY8GWXg",
+   "flow_session_id": "W0vTMTAQh7QZjaLAlvAM",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch3_s": {
+  "spk": "jihun",
+  "text": "가설마다 입증인지 반박인지 직접 판정하자. 보드 오른쪽 위 \"고발 준비도\"에 쌓인다.",
+  "dur": 7.04,
+  "baked": true,
+  "eleven": "[quietly] 가설마다 입증인지 반박인지 직접 판정하자. 보드 오른쪽 위 \"고발 준비도\"에 쌓인다.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "e2fc5b153dc17dd542e3c4cd8e26ceb27ad393909279fabdf7c78dc48b66c349",
+   "audio_sha256": "31613e14fc4390e3ec7b1e330e6d1073c6dea7a80e36a2940a4fb56dbdf97cd3",
+   "generation_id": "j6W8fMTwrcMyoe5gQUFO",
+   "flow_session_id": "oZ0x9YISoydUZRqoBfYx",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch4_j": {
+  "spk": "seoyeon",
+  "text": "문이 열려 있었다는 말과 잠겨 있었다는 기록 — 둘 다 맞을 수는 없을까?",
+  "dur": 6.64,
+  "baked": true,
+  "eleven": "[quietly] 문이 열려 있었다는 말과 잠겨 있었다는 기록 — 둘 다 맞을 수는 없을까?",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "dedcaffa4d8ffbf259f2b77f24a78293a52c3fd978e19d37e5d916b13dba8459",
+   "audio_sha256": "11c8de77d8332e8d9acaf600c985c358c0a80fdbeba59f0aa53c3653ac757536",
+   "generation_id": "s6AhFiO6fvKdZ3qaIHqq",
+   "flow_session_id": "PN2NEGfb6L5rxuN4j8r6",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch4_s": {
+  "spk": "jihun",
+  "text": "문이 열려 있었다는 말과 잠겨 있었다는 기록 — 둘 다 맞을 수는 없을까?",
+  "dur": 5.84,
+  "baked": true,
+  "eleven": "[quietly] 문이 열려 있었다는 말과 잠겨 있었다는 기록 — 둘 다 맞을 수는 없을까?",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "dedcaffa4d8ffbf259f2b77f24a78293a52c3fd978e19d37e5d916b13dba8459",
+   "audio_sha256": "c9219f46db44dd446ae65075456c15a93616075929145582e514b98dd32112a3",
+   "generation_id": "LNXC5GAFQ4hYQQ0Eieyb",
+   "flow_session_id": "CJAAZWGkyzGyQ2S645RD",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch6_j": {
+  "spk": "seoyeon",
+  "text": "방송 전에 할 일이 준비도 칸에 보여. 하나씩 지워 가자.",
+  "dur": 4.48,
+  "baked": true,
+  "eleven": "[quietly] 방송 전에 할 일이 준비도 칸에 보여. 하나씩 지워 가자.",
+  "generation": {
+   "voice_id": "O2KReOFLpoR65nz6C9Se",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "61a55a4e2fbcc81c5bd34d38f843c401777efb7ab8d1c78a62c50fd8e0cdce1b",
+   "audio_sha256": "6835da35a18d23d37c727d407532d8436f5f2b40ca5da3aab46a57e1b102c9a2",
+   "generation_id": "m0XiDTiVV3GEjqOGOdhn",
+   "flow_session_id": "1wJziWaq54OcYUu1GMsp",
+   "review_status": "listening_required"
+  }
+ },
+ "v2_tut_ch6_s": {
+  "spk": "jihun",
+  "text": "방송 전에 할 일이 준비도 칸에 보여. 하나씩 지워 가자.",
+  "dur": 4.08,
+  "baked": true,
+  "eleven": "[quietly] 방송 전에 할 일이 준비도 칸에 보여. 하나씩 지워 가자.",
+  "generation": {
+   "voice_id": "HrAPO433QYkPmU4F4CHw",
+   "model_id": "eleven_v4",
+   "language_code": "ko",
+   "delivery": "[quietly]",
+   "input_sha256": "61a55a4e2fbcc81c5bd34d38f843c401777efb7ab8d1c78a62c50fd8e0cdce1b",
+   "audio_sha256": "9d5697cb0d8f8cf670d3bd37748aeac22823b9dd4aa25a694f3e7781c624dab2",
+   "generation_id": "4Xg6hNFnUxsr15FqGURp",
+   "flow_session_id": "kYUEYRuqbDvfSymvkYp2",
    "review_status": "listening_required"
   }
  }

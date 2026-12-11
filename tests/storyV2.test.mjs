@@ -59,13 +59,21 @@ test('새 문서(NOTES_V2)는 게임이 world.NOTES 에 넣고 녹음 없이 읽
   for (const [id, n] of Object.entries(V2.NOTES_V2)) { assert.ok(n.title && n.text, id); assert.ok(g.includes(`'${id}'`), '획득 경로 ' + id); }
 });
 
-test('글이 바뀐 녹음(stale v2)은 모두 REDUB_V2.md 에 있고, 자막은 사전에 있다', () => {
+test('글이 바뀐 녹음(stale v2)은 모두 REDUB_V2.md 에 있고, A · B · S 줄은 녹음됐거나 자막만 — 자막은 사전에 있다', () => {
   const m = JSON.parse(read('voice/manifest.json')), md = read('voice/REDUB_V2.md');
-  const ids = Object.entries(m).filter(([, v]) => v && v.stale === 'v2').map(([id]) => id);
-  assert.ok(ids.length >= 20, 'stale v2 ' + ids.length);
+  for (const [id, v] of Object.entries(m).filter(([, v]) => v && v.stale === 'v2')) assert.ok(md.includes('`' + id + '`'), 'REDUB_V2.md 에 ' + id);
+  // 녹음 목록 (C 자동 힌트 칸 앞까지)
+  const rec = md.slice(0, md.indexOf('## C.'));
+  const ids = [...rec.matchAll(/^\| `([\w-]+)` \|/gm)].map(x => x[1]);
+  assert.ok(ids.length >= 80, 'REDUB_V2 녹음 줄 ' + ids.length);
   for (const id of ids) {
-    assert.ok(md.includes('`' + id + '`'), 'REDUB_V2.md 에 ' + id);
-    for (const l of LANGS) assert.ok(dict[l][m[id].text], `${l} ${id}`);
+    const v = m[id];
+    if (!v) continue;   // 아직 녹음 안 된 새 줄 → game.js storyVoice 가 자막으로
+    if (!v.stale) {
+      assert.equal(v.generation.model_id, 'eleven_v4', id);
+      assert.ok(fs.existsSync(new URL('../voice/' + id + '.mp3', import.meta.url)), id);
+    }
+    for (const l of LANGS) assert.ok(dict[l][v.text], `${l} ${id}`);
   }
   assert.match(md, /크레딧/);
 });
@@ -83,5 +91,21 @@ test('실려 나가는 글에 옛 시간 틀(10년 · 십 년 · 올해도 · �
   }
   for (const l of LANGS) for (const [k, v] of Object.entries(dict[l])) if (STALE.test(k) || STALE.test(String(v))) bad.push(`lang/${l}: ${k.slice(0, 40)} → ${String(v).slice(0, 60)}`);
   for (const [id, v] of Object.entries(JSON.parse(read('voice/manifest.json')))) if (v && STALE.test(v.text || '')) bad.push(`voice/manifest: ${id}`);
+  assert.deepEqual(bad, []);
+});
+
+// 녹음된 소리 = 녹음 원문: 원문 해시 · 소리 해시가 맞고, 녹음 원문(eleven)에도 옛 시간 틀이 없다 (stale 줄은 자막만이라 제외)
+test('녹음 원문과 소리 파일이 기록과 맞고, 녹음 원문에 옛 시간 틀이 없다', async () => {
+  const { createHash } = await import('node:crypto');
+  const sha = b => createHash('sha256').update(b).digest('hex');
+  const STALE = /(?<!\d)10 ?년|(?<![이삼사오육칠팔구])십 ?년|올해도|올핸|매년|해마다|1998|1999|90년대|[‘'’]98(?![\d'])/;
+  const bad = [];
+  for (const [id, v] of Object.entries(JSON.parse(read('voice/manifest.json')))) {
+    if (!v || typeof v !== 'object' || v.stale) continue;
+    const g = v.generation || {};
+    if (g.input_sha256 && sha(v.eleven) !== g.input_sha256) bad.push(`${id}: 녹음 원문 해시`);
+    if (g.audio_sha256 && sha(fs.readFileSync(new URL('../voice/' + id + '.mp3', import.meta.url))) !== g.audio_sha256) bad.push(`${id}: 소리 해시`);
+    if (STALE.test(v.eleven || '') || STALE.test(v.text || '')) bad.push(`${id}: 옛 시간 틀`);
+  }
   assert.deepEqual(bad, []);
 });

@@ -1,6 +1,6 @@
 // 저장 시스템 — 스키마 버전 · 고유 ID 기반 월드 상태 · 백업 슬롯 · 구버전 변환 · 구조 검증
 // DOM/Three.js 에 의존하지 않는 순수 함수만 둔다 (tests/save.test.mjs 에서 node 로 검증).
-import { fromLegacy } from './storyState.js?v=527';
+import { fromLegacy } from './storyState.js?v=528';
 export const SCHEMA = 6;   // 6: progress.FL.story (이야기 v2 — 선택 · 고발)
 export const BUILD = '2026.10.14';
 

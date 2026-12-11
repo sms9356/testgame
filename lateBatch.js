@@ -363,7 +363,7 @@ export function createLateBatch(ctx) {
   }
 
   // 성능 5차: 풀린 칸을 바로 다시 묶는다 — 바뀐 물체(움직임 · 재질 변경 · 숨김)만 빼고 나머지로 (같은 재질이라 셰이더는 이미 있다). 150ms 에 한 칸
-  let redoAt = 0;
+  let redoAt = -Infinity;   // 첫 다시 묶기는 기다리지 않는다 (performance.now() 가 150 미만인 빠른 시작 · CI 에서도)
   function redoStep() {
     if (!S.redo || !S.redo.length || S.busy) return;
     const now = performance.now(); if (now - redoAt < 150) return; redoAt = now;

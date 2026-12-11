@@ -3,7 +3,7 @@
 import * as THREE from './vendor/three.module.js';
 const PERFBASE = typeof location !== 'undefined' && /[?&]perfbase\b/.test(location.search);
 export function createStaticDistanceLOD(scene) {
-  let entries = [], scanAt = -Infinity, tickAt = -Infinity, scans = 0;
+  let entries = [], farList = [], scanAt = -Infinity, tickAt = -Infinity, scans = 0;
   const SCAN_AT = [0, 8000, 25000, 60000, 120000];   // 늦게 불러오는 모델까지 몇 번만 다시 훑는다 (2초마다 씬 전체 1만 7천 개를 훑던 것이 주기적 끊김의 원인)
   const position = new THREE.Vector3(), size = new THREE.Vector3();
   function scan() {
@@ -15,7 +15,7 @@ export function createStaticDistanceLOD(scene) {
       const box = new THREE.Box3().setFromObject(mesh);
       box.getSize(size);
       // Keep walls, floors, roofs, terrain and large merged chunks.
-      if (box.isEmpty() || Math.max(size.x, size.y, size.z) >= 12) return;
+      if (box.isEmpty() || (Math.max(size.x, size.y, size.z) >= 12 && !mesh.userData.lbSmall)) return;   // 성능 5차: 늦은 배칭의 '작은 바깥 소품' 칸(lbSmall)은 커도 같은 규칙
       entries.push({ mesh, box, far: previous.get(mesh)?.far || false });
     });
   }
@@ -32,16 +32,17 @@ export function createStaticDistanceLOD(scene) {
           const dz = Math.max(e.box.min.z - position.z, 0, position.z - e.box.max.z);
           e.far = dx * dx + dz * dz > (e.far ? (R - 5) * (R - 5) : R * R);
         }
+        farList = entries.filter(e => e.far);   // 매 프레임엔 먼 것만 돈다 (예전: 프레임마다 전체 목록)
         tickAt = now;
       }
       const changed = [];
-      if (enabled) for (const e of entries) if (e.far && (e.mesh.layers.mask & 1)) {
+      if (enabled) for (const e of farList) if (e.far && (e.mesh.layers.mask & 1)) {
         changed.push([e.mesh, e.mesh.layers.mask]);
         e.mesh.layers.disable(0);
       }
       try { return draw(); }
       finally { for (const [mesh, mask] of changed) mesh.layers.mask = mask; }
     },
-    invalidate() { scanAt = tickAt = -Infinity; scans = Math.min(scans, SCAN_AT.length - 1); },
+    invalidate() { farList = []; scanAt = tickAt = -Infinity; scans = Math.min(scans, SCAN_AT.length - 1); },
   };
 }

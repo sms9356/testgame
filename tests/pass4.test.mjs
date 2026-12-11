@@ -56,8 +56,8 @@ test('성능 4차 배선: ?nopass4 · 준비 중 렌더 멈춤 · 늦은 설치 
   assert.match(g, /T\.lateRun = await flushLate\(\)/, '부팅 꼬리 설치를 기다리지 않고 바로 실행');
   assert.match(g, /const LOW_DGPU = P4 && DGPU && isLowEndDiscrete\(/);
   assert.match(g, /QUAL\.mid\.pr = \.75/, '보통: 렌더 배율 0.75');
-  assert.match(g, /fx\.setQuality\(q3, P4 && q3 === 'mid' \? \{ msaa: 0 \} : undefined\)/, '보통: MSAA 끔');
+  assert.match(g, /fx\.setQuality\(q3, P4 && q3 === 'mid' \? \{ msaa: 0, fxaa: P5 \} : undefined\)/, '보통: MSAA 끔');
   assert.match(g, /poolSize: P4 && \/\^\(mid\|low\|igpu\)\$\/\.test\(qCur\) \? 3 : 6/, '보통 이하 점조명 3개');
   assert.match(g, /pass4: P4/);
-  assert.match(fx, /setMSAA\(o && o\.msaa != null \? o\.msaa :/);
+  assert.match(fx, /const ms = o && o\.msaa != null \? o\.msaa :[^;]*; setMSAA\(ms\);/);
 });

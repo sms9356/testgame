@@ -66,3 +66,29 @@ export function normalizeMaterials(root) {
       m.alphaTest = 0; m.needsUpdate = true; n++; } });
   return n;
 }
+
+// 성능 5차: 셰이더 변형 줄이기 — 맵이 없는 기본 재질에 1×1 흰 텍스처를 채워 '맵 있음/없음' 변형을 하나로 (흰색을 곱하므로 결과는 같다)
+//   표준/물리: map · roughnessMap(g) · metalnessMap(b) / 기본 · 램버트 · 퐁: map. 노멀맵은 채우지 않는다(접선 계산이 달라질 수 있다).
+//   셰이더 패치(onBeforeCompile) · 셰이더 재질 · 투명 · alphaMap · 점 · 선 · 스프라이트 · userData.noWhiteMap 은 건드리지 않는다.
+let WHITE = null;
+export function whiteTex(THREE) { if (!WHITE) { WHITE = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); WHITE.name = 'white1'; WHITE.userData.whiteMap = true; WHITE.needsUpdate = true; } return WHITE; }
+const FILL = { MeshStandardMaterial: ['map', 'roughnessMap', 'metalnessMap'], MeshPhysicalMaterial: ['map', 'roughnessMap', 'metalnessMap'], MeshBasicMaterial: ['map'], MeshLambertMaterial: ['map'], MeshPhongMaterial: ['map'] };
+export function fillWhiteMaps(root, THREE) {
+  let n = 0; const seen = new Set(), w = whiteTex(THREE);
+  root.traverse(o => { if (!o.isMesh || !o.material) return;
+    for (const m of [].concat(o.material)) { if (!m || seen.has(m)) continue; seen.add(m);
+      const keys = FILL[m.type]; if (!keys || m.isShaderMaterial || m.transparent || m.alphaMap || (m.userData && m.userData.noWhiteMap)) continue;
+      if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) continue;
+      let ch = false; for (const k of keys) if (m[k] === null) { m[k] = w; ch = true; }
+      if (ch) { m.needsUpdate = true; n++; } } });
+  return n;
+}
+
+// 측정용: 셰이더 종류별 프로그램 키에서 칸마다 값이 몇 가지인지 (어느 설정이 변형을 늘리는지 찾기)
+export function variantSpread(renderer, kind = 'physical') {
+  const ks = ((renderer.info && renderer.info.programs) || []).map(p => String(p.cacheKey || '').split(',')).filter(a => a[0] === kind);
+  const spread = {}; if (!ks.length) return { n: 0, spread };
+  const L = Math.max(...ks.map(a => a.length));
+  for (let i = 1; i < L; i++) { const s = new Set(ks.map(a => a[i])); if (s.size > 1) spread[i] = { n: s.size, vals: [...s].slice(0, 6).map(v => String(v).slice(0, 40)) }; }
+  return { n: ks.length, spread };
+}

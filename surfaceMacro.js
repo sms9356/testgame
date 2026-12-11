@@ -156,7 +156,7 @@ export function applyMacroDetail(root, { renderer = null, level = 2 } = {}) {
     const ms = [].concat(o.material); if (!ms.some(m => m && m.isMeshStandardMaterial && m.map)) return;
     const f = bigFlat(o); if (!f.big) return;
     for (const m of ms) {
-      if (!m || !m.isMeshStandardMaterial || !m.map || m.userData.noMacro || patched.has(m)) continue;
+      if (!m || !m.isMeshStandardMaterial || !m.map || m.map.userData.whiteMap || m.userData.noMacro || patched.has(m)) continue;
       if (m.transparent || m.opacity < 1 || m.wireframe || m.vertexColors || m.alphaTest > 0 || m.metalness > .5) continue;
       if (m.emissive && m.emissiveIntensity > .2 && m.emissive.getHex() !== 0) continue;
       if (SKIP.test(m.name || '')) continue;

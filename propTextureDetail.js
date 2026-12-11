@@ -55,8 +55,8 @@ function patch(m, kind) {
   if (m.emissive && m.emissiveIntensity > .2 && m.emissive.getHex() !== 0) return false;
   const t = tex(kind); let ch = 0;
   if (!m.bumpMap) { m.bumpMap = t; m.bumpScale = kind === 'locker' || kind === 'vending' ? 2.2 : kind === 'board' ? 1 : 1.6; ch++; }
-  if (!m.map) { m.map = t; m.color.multiplyScalar(1.18); ch++; }   // 민무늬 단색 면에는 얼룩 · 긁힘을 색에도 (이미 맵이 있으면 그대로 둔다)
-  if (!m.roughnessMap) { m.roughnessMap = t; ch++; }
+  if (!m.map || (m.map.userData && m.map.userData.whiteMap)) { m.map = t; m.color.multiplyScalar(1.18); ch++; }   // 민무늬 단색 면에는 얼룩 · 긁힘을 색에도 (이미 맵이 있으면 그대로 둔다)
+  if (!m.roughnessMap || m.roughnessMap.userData.whiteMap) { m.roughnessMap = t; ch++; }
   m.userData.propDetail = kind; if (ch) m.needsUpdate = true; return !!ch;
 }
 // 장면을 훑어 해당 소품의 재질에만 붙인다 (재질당 한 번). 반환: { n, kinds }

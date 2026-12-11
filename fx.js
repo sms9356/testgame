@@ -5,7 +5,29 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=522';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=523';
+
+// 성능 5차: 보통(MSAA 끔)용 값싼 FXAA — 출력(톤매핑 · sRGB) 뒤 화면에 그리는 마지막 패스, 9탭
+export const FXAAShader = {
+  uniforms: { tDiffuse: { value: null }, resolution: { value: new THREE.Vector2(1 / 1920, 1 / 1080) } },
+  vertexShader: 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  fragmentShader: [
+    'uniform sampler2D tDiffuse; uniform vec2 resolution; varying vec2 vUv;',
+    'void main() {',
+    '  vec2 px = resolution; vec3 L = vec3(.299, .587, .114);',
+    '  vec4 cM = texture2D(tDiffuse, vUv);',
+    '  float nw = dot(texture2D(tDiffuse, vUv + vec2(-1., -1.) * px).rgb, L), ne = dot(texture2D(tDiffuse, vUv + vec2(1., -1.) * px).rgb, L);',
+    '  float sw = dot(texture2D(tDiffuse, vUv + vec2(-1., 1.) * px).rgb, L), se = dot(texture2D(tDiffuse, vUv + vec2(1., 1.) * px).rgb, L), m = dot(cM.rgb, L);',
+    '  float lo = min(m, min(min(nw, ne), min(sw, se))), hi = max(m, max(max(nw, ne), max(sw, se)));',
+    '  vec2 dir = vec2(-((nw + ne) - (sw + se)), (nw + sw) - (ne + se));',
+    '  float red = max((nw + ne + sw + se) * (.25 / 8.), 1. / 128.), rcp = 1. / (min(abs(dir.x), abs(dir.y)) + red);',
+    '  dir = clamp(dir * rcp, vec2(-8.), vec2(8.)) * px;',
+    '  vec3 a = .5 * (texture2D(tDiffuse, vUv + dir * (1. / 3. - .5)).rgb + texture2D(tDiffuse, vUv + dir * (2. / 3. - .5)).rgb);',
+    '  vec3 b = a * .5 + .25 * (texture2D(tDiffuse, vUv - dir * .5).rgb + texture2D(tDiffuse, vUv + dir * .5).rgb);',
+    '  float lb = dot(b, L);',
+    '  gl_FragColor = vec4((lb < lo || lb > hi) ? a : b, cM.a);',
+    '}'].join('\n'),
+};
 
 const FinalShader = {
   uniforms: {
@@ -110,7 +132,8 @@ export function createFX(renderer, scene, camera) {
   { const fs = output.material.fragmentShader, e = fs.lastIndexOf('}');
     output.material.fragmentShader = fs.slice(0, e) + '\tgl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.0;\n' + fs.slice(e); }
   const safe = new ShaderPass(SafeShader);
-  composer.addPass(renderPass); composer.addPass(safe); composer.addPass(bloom); composer.addPass(final); composer.addPass(output);
+  const fxaa = new ShaderPass(FXAAShader); fxaa.enabled = false;
+  composer.addPass(renderPass); composer.addPass(safe); composer.addPass(bloom); composer.addPass(final); composer.addPass(output); composer.addPass(fxaa);
   let mode = 'high';
 
   /* ----- 손전등 광선 (볼류메트릭 느낌의 원뿔) ----- */
@@ -257,7 +280,7 @@ export function createFX(renderer, scene, camera) {
   function glitch(s = .6) { glitchT = Math.max(glitchT, Math.min(.12,s) * opt.glitch); }
   // 후처리 경로에서도 계단 현상이 없도록 MSAA (높음: 4x, 중간: 2x)
   function setMSAA(n) { [composer.renderTarget1, composer.renderTarget2].forEach(rt => { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } }); }
-  function setQuality(q, o = {}) { mode = q; rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; setMSAA(o && o.msaa != null ? o.msaa : q === 'high' ? 4 : q === 'mid' ? 2 : 0); }   // 성능 4차: 보통 프리셋은 MSAA 끔 (o.msaa)
+  function setQuality(q, o = {}) { mode = q; rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; const ms = o && o.msaa != null ? o.msaa : q === 'high' ? 4 : q === 'mid' ? 2 : 0; setMSAA(ms); fxaa.enabled = !!(o && o.fxaa) && q !== 'low' && ms === 0; }   // 성능 5차: MSAA 를 끈 보통은 FXAA   // 성능 4차: 보통 프리셋은 MSAA 끔 (o.msaa)
   // 주변광 차폐(GTAO): 그래픽 '최고'에서만 — 벽 모서리 · 책상 밑 · 걸레받이에 부드러운 접촉 그림자 (장면 깊이 · 법선을 한 번 더 그리므로 그래픽카드 전용)
   let ao = null, aoWant = false, aoLoading = false;
   async function setAO(on) { aoWant = !!on; if (ao) { ao.enabled = aoWant; return; } if (!aoWant || aoLoading) return; aoLoading = true;
@@ -277,7 +300,7 @@ export function createFX(renderer, scene, camera) {
         ao.depthReuse = true;
       }
       composer.insertPass(ao, 1); ao.enabled = aoWant; } catch (e) { console.warn('[AO]', e); } finally { aoLoading = false; } }
-  function resize(w, h, pr) { composer.setPixelRatio(pr); composer.setSize(w, h); bloom.setSize(w / 2, h / 2); if (ao) ao.setSize(w * pr, h * pr); }
+  function resize(w, h, pr) { composer.setPixelRatio(pr); composer.setSize(w, h); fxaa.uniforms.resolution.value.set(1 / Math.max(1, w * pr), 1 / Math.max(1, h * pr)); bloom.setSize(w / 2, h / 2); if (ao) ao.setSize(w * pr, h * pr); }
 
   const _dir = new THREE.Vector3();
   function render(dt, c) {
@@ -327,5 +350,5 @@ export function createFX(renderer, scene, camera) {
     sparks.visible = any;
     if (mode === 'low') renderer.render(scene, camera); else composer.render(dt);
   }
-  return { getMode: () => mode, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, glitch, spark, composer, cone };
+  return { getMode: () => mode, getFXAA: () => fxaa.enabled, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, glitch, spark, composer, cone };
 }

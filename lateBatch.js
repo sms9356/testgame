@@ -128,12 +128,15 @@ function patchRM(THREE, mat) {
 export function createLateBatch(ctx) {
   const { THREE, renderer, scene, camera, world = null, floors = [], getRBG = () => null, getRT = () => null, onBatched = () => {} } = ctx;
   const BIG_OUT = !!ctx.pass4, REFS_LEAN = !!ctx.pass4;   // 성능 4차 규칙 (game.js 가 ?nopass4 가 아니면 켠다)
+  // 성능 5차: 문 · 조명 · 스위치 기록은 참조로 빼지 않는다(닫힌 문 · 문틀은 합치고, 움직이거나 바뀐 것만 감시가 풀어 따로 그린다) · 풀린 칸은 바뀐 것만 빼고 바로 다시 묶는다 · 혼자 남은 메시는 더 큰 칸에서 재질끼리 ·
+  //   바깥 작은 소품(반경 1.5m 미만)은 32m 칸 · lbSmall 표시(staticDistanceLOD 가 40/60m 밖을 생략) · 재질 버전만 바뀐 것(맵 · 패치 그대로)은 풀지 않는다 · 감시는 프레임당 2천 노드
+  const P5 = !!ctx.pass5, SLICE = P5 ? 2000 : CHECK_SLICE, SMALL_R = 1.5, CELL_SMALL = 32, SUPER_OUT = 128;
   const getTargets = ctx.getTargets || (() => { const rt = getRT(); return [null, ...(rt ? [rt] : [])]; });   // 성능 3차: 실제로 그리는 대상만
   const GatedLayers = makeGatedLayersClass(THREE);
   const WEBGL = !!renderer && !renderer.isWebGPURenderer && !(typeof ctx.webgpu === 'boolean' && ctx.webgpu);
   const RM = WEBGL && ctx.rm !== false;
   const S = { cells: [], nodes: [], nodeCells: new Map(), batched: new WeakSet(), vol: new WeakMap(), matVol: new WeakMap(), matCache: new Map(), checkI: 0,
-    volAt: new WeakMap(), singles: new WeakSet(),
+    volAt: new WeakMap(), singles: new WeakSet(), frozen: new WeakSet(),
     stats: { runs: 0, cells: 0, merged: 0, dissolved: 0, verts: 0, ms: 0, pending: 0, gated: 0, glows: 0, glowGroups: 0, last: null } };
   // 성능 3차: 한 번 움직인 물체를 영원히 빼던 규칙 → 마지막 움직임 뒤 45초 조용하면 다시 후보 (4번 이상 움직이면 계속 뺀다). 정착 · 재배치로 한 번 옮겨진 소품이 끝내 안 합쳐지던 문제
   const VOL_QUIET = 45000, volBad = o => { const v = S.vol.get(o) || 0; if (!v) return false; if (v >= 4) return true; return performance.now() - (S.volAt.get(o) || 0) < VOL_QUIET; };
@@ -204,9 +207,9 @@ export function createLateBatch(ctx) {
       if (Array.isArray(val)) { for (const x of val) walk(x, d + 1); return; }
       for (const k of Object.keys(val)) { if (k === 'OUT' || k === 'interior' || k === 'shell' || k === 'root') continue; walk(val[k], d + 1); } };
     // 성능 4차: 조사 지점(props) 기록이 쥔 물체는 대부분 움직이지 않는 가구 · 벽 장식이라 빼지 않는다 — 움직이거나 숨기면 감시가 그 칸을 바로 푼다 (?nopass4 면 예전처럼 뺀다)
-    if (world) { walk(world.items, 0); walk(world.doors, 0); if (!REFS_LEAN) walk(world.props, 0); walk(world.ghosts, 0); walk(world.notes, 0); }
-    for (const F of floors) if (F) { walk(F.lamps, 0); walk(F.doors, 0); walk(F.items, 0); if (!REFS_LEAN) walk(F.props, 0); }
-    const R = getRBG(); if (R) { walk(R.MAIN && R.MAIN.doors, 0); walk(R.ANX && R.ANX.doors, 0); walk(R.switches, 0); walk(R.lamps, 0); walk(R.gate, 0); }
+    if (world) { walk(world.items, 0); if (!P5) walk(world.doors, 0); if (!REFS_LEAN) walk(world.props, 0); walk(world.ghosts, 0); walk(world.notes, 0); }
+    for (const F of floors) if (F) { if (!P5) { walk(F.lamps, 0); walk(F.doors, 0); } walk(F.items, 0); if (!REFS_LEAN) walk(F.props, 0); }
+    const R = getRBG(); if (R) { if (!P5) { walk(R.MAIN && R.MAIN.doors, 0); walk(R.ANX && R.ANX.doors, 0); walk(R.switches, 0); walk(R.lamps, 0); } walk(R.gate, 0); }
     return { objs, mats };
   }
   function collect() {
@@ -258,10 +261,18 @@ export function createLateBatch(ctx) {
       let mk = mkc.get(m); if (!mk) mkc.set(m, mk = materialKey(m, { recolor: !refsM.has(m), rm: RM }));   // 재질별 한 번 (같은 재질 메시 수천 개)
       const gsig = (g.index ? 'i' : 'n') + Object.keys(g.attributes).sort().map(k => k + g.attributes[k].itemSize).join(',');   // 속성 구성이 같은 것끼리만 (color 유무 포함)
       inv.copy(cont.matrixWorld).invert(); ctr.applyMatrix4(inv);
-      const cs = bi < 0 && BIG_OUT ? CELL_OUT : CELL, band = bi < 0 && BIG_OUT ? BAND * 4 : BAND;   // 성능 4차: 건물 밖은 64m 칸 · 16m 띠 (드로콜이 병목 — 칸마다 재질 수만큼 드로가 생겼다)
-      const key = cont.uuid + '|' + Math.floor(ctr.x / cs) + ',' + Math.floor(ctr.z / cs) + ',' + Math.floor(ctr.y / band) + '|' + (gi ? bi + ':' + st : '-') + '|' + mk.key + '|' + cast + o.receiveShadow + o.frustumCulled + '|' + o.renderOrder + '|' + gsig + '|' + texSig(o.customDepthMaterial) + texSig(o.customDistanceMaterial);
-      let e = buckets.get(key); if (!e) buckets.set(key, e = { cont, gi, mk, cast, recv: o.receiveShadow, fc: o.frustumCulled, ro: o.renderOrder, cdm: o.customDepthMaterial, cdd: o.customDistanceMaterial, items: [], v: 0 });
+      const small = P5 && out && BIG_OUT && r < SMALL_R;
+      const cs = small ? CELL_SMALL : bi < 0 && BIG_OUT ? CELL_OUT : CELL, band = bi < 0 && BIG_OUT ? BAND * 4 : BAND;   // 성능 4차: 건물 밖은 64m 칸 · 16m 띠 (드로콜이 병목 — 칸마다 재질 수만큼 드로가 생겼다)
+      const rest = '|' + (gi ? bi + ':' + st : '-') + '|' + mk.key + '|' + cast + o.receiveShadow + o.frustumCulled + '|' + o.renderOrder + '|' + gsig + '|' + texSig(o.customDepthMaterial) + texSig(o.customDistanceMaterial) + (small ? '|s' : '');
+      const key = cont.uuid + '|' + Math.floor(ctr.x / cs) + ',' + Math.floor(ctr.z / cs) + ',' + Math.floor(ctr.y / band) + rest;
+      const k2 = P5 ? cont.uuid + '|' + (bi < 0 ? Math.floor(ctr.x / SUPER_OUT) + ',' + Math.floor(ctr.z / SUPER_OUT) : 'b' + bi) + rest : null;   // 혼자 남으면 이 키로 다시 모은다 (바깥 128m · 건물은 층 게이트별 전체)
+      let e = buckets.get(key); if (!e) buckets.set(key, e = { cont, gi, mk, cast, recv: o.receiveShadow, fc: o.frustumCulled, ro: o.renderOrder, cdm: o.customDepthMaterial, cdd: o.customDistanceMaterial, small, k2, items: [], v: 0 });
       e.items.push(o); e.v += g.attributes.position.count;
+    }
+    if (P5) {   // 혼자 남은 메시: 더 큰 칸에서 같은 재질 · 같은 설정끼리
+      const sup = new Map();
+      for (const [k, e] of buckets) if (e.items.length === 1) { let g = sup.get(e.k2); if (!g) sup.set(e.k2, g = []); g.push([k, e]); }
+      for (const g of sup.values()) if (g.length > 1) { const [k0, e0] = g[0]; for (let i = 1; i < g.length; i++) { const e = g[i][1]; e0.items.push(...e.items); e0.v += e.v; buckets.delete(g[i][0]); } e0.super = true; }
     }
     const cells = [];
     for (const e of buckets.values()) {
@@ -293,58 +304,76 @@ export function createLateBatch(ctx) {
     if (cell.cdm) mesh.customDepthMaterial = cell.cdm; if (cell.cdd) mesh.customDistanceMaterial = cell.cdd;
     mesh.userData.baked = true; mesh.userData.lateBatch = true; mesh.userData.keepShadow = true; mesh.raycast = () => {};
     if (cell.gi) gate(mesh).ig = cell.gi;
+    if (cell.small) mesh.userData.lbSmall = true;
     // 정점 배열은 남겨 둔다: 다른 코드(surfaceDetail 의 UV 길이 계산 등)가 장면 메시의 속성을 읽는다 (측정 중 [cleanup] getX(null) 오류로 확인)
     const at = cell.items.map(o => { const e = o.matrixWorld.elements; return [e[0], e[1], e[5], e[10], e[12], e[13], e[14], o.material, o.material.version, o.material.color ? o.material.color.getHex() : 0]; });   // 만든 순간의 상태 — 붙이기 전에 바뀌었으면 버린다
     const sig = !recolor && cell.items.some(o => o.material !== mat);
-    return { mesh, items: cell.items, cont, snaps: null, recolor, sig, alive: false, v: geo.attributes.position.count, at };
+    return { mesh, items: cell.items, cont, snaps: null, recolor, sig, alive: false, v: geo.attributes.position.count, at, cell };
   }
   // 원본 상태 기록 (감시용): 원본과 묶음 사이 모든 조상 노드
   function snapshot(c) {
     const nodes = new Set();
     for (const o of c.items) for (let a = o; a && a !== c.cont; a = a.parent) nodes.add(a);
     c.snaps = [...nodes].map(n => { const e = n.matrixWorld.elements, s = { n, p: n.parent, cell: c, e0: e[0], e1: e[1], e5: e[5], e10: e[10], e12: e[12], e13: e[13], e14: e[14], lm: n.layers.mask & ~(1 | 128), o: null };
-      if (n.isMesh && c.items.includes(n)) { const m = n.material; s.o = { m, g: n.geometry, ver: m.version, r: m.color ? m.color.r : 0, gg: m.color ? m.color.g : 0, b: m.color ? m.color.b : 0, ro: m.roughness, me: m.metalness, op: m.opacity, tr: m.transparent, vis: m.visible, em: m.emissive ? m.emissive.getHex() : 0, ei: m.emissiveIntensity }; }
+      if (P5 && n.isMesh) s.lp = [n.position.x, n.position.y, n.position.z, n.quaternion.x, n.quaternion.y, n.quaternion.z, n.quaternion.w, n.scale.x, n.scale.y, n.scale.z];   // 행렬 자동 갱신을 끈 원본도 움직임을 잡는다
+      if (n.isMesh && c.items.includes(n)) { const m = n.material; s.o = { m, g: n.geometry, ver: m.version, r: m.color ? m.color.r : 0, gg: m.color ? m.color.g : 0, b: m.color ? m.color.b : 0, ro: m.roughness, me: m.metalness, op: m.opacity, tr: m.transparent, vis: m.visible, em: m.emissive ? m.emissive.getHex() : 0, ei: m.emissiveIntensity, mp: m.map, ob: m.onBeforeCompile }; }
       return s; });
     const ce = c.cont.matrixWorld.elements; c.ce = [ce[0], ce[5], ce[10], ce[12], ce[13], ce[14]];
   }
   function activate(c) {
     snapshot(c); c.cont.add(c.mesh); c.mesh.updateMatrixWorld(true); c.alive = true;
-    for (const o of c.items) { gate(o).lbOff = true; S.batched.add(o); }
+    for (const o of c.items) { gate(o).lbOff = true; S.batched.add(o); if (P5 && o.matrixAutoUpdate) { o.matrixAutoUpdate = false; S.frozen.add(o); } }   // 성능 5차: 그리지 않는 원본은 매 프레임 행렬 계산을 건너뛴다 (움직이면 감시가 풀고 되돌린다)
     for (const s of c.snaps) { S.nodes.push(s); let l = S.nodeCells.get(s.n); if (!l) S.nodeCells.set(s.n, l = []); l.push(c); }
     S.cells.push(c); S.stats.cells++; S.stats.merged += c.items.length; S.stats.verts += c.v;
   }
   function dissolve(c, why) {
     if (!c.alive) return; c.alive = false; S.stats.dissolved++; S.stats.last = why;
-    for (const o of c.items) { if (o.layers.lbOff) o.layers.lbOff = false; S.batched.delete(o); }
+    for (const o of c.items) { if (o.layers.lbOff) o.layers.lbOff = false; S.batched.delete(o); if (S.frozen.has(o)) { S.frozen.delete(o); o.matrixAutoUpdate = true; o.updateMatrix(); } }
     if (c.mesh.parent) c.mesh.parent.remove(c.mesh); c.mesh.geometry.dispose();
     const i = S.cells.indexOf(c); if (i >= 0) S.cells.splice(i, 1);
     for (const s of c.snaps) { const l = S.nodeCells.get(s.n); if (l) { const k = l.indexOf(c); if (k >= 0) l.splice(k, 1); if (!l.length) S.nodeCells.delete(s.n); } }
     S.nodes = S.nodes.filter(s => s.cell !== c);
     S.dirty = true;
   }
+  const lpMoved = (o, l) => { const p = o.position, q = o.quaternion, z = o.scale; return p.x !== l[0] || p.y !== l[1] || p.z !== l[2] || q.x !== l[3] || q.y !== l[4] || q.z !== l[5] || q.w !== l[6] || z.x !== l[7] || z.y !== l[8] || z.z !== l[9]; };
   // 감시: 매 프레임 최대 CHECK_SLICE 노드 (위치 · 회전 · 크기 · 보임 · 부모 · 레이어 · 재질/색 · 지오메트리)
   function check() {
     const N = S.nodes.length; if (!N) return;
-    const n = Math.min(N, CHECK_SLICE); const bad = [];
+    const n = Math.min(N, SLICE); const bad = [];
     for (let k = 0; k < n; k++) {
       if (S.checkI >= S.nodes.length) S.checkI = 0;
       const s = S.nodes[S.checkI++], o = s.n, e = o.matrixWorld.elements;
       let why = null;
       if (o.parent !== s.p) why = 'parent'; else if (!o.visible) why = 'visible';
       else if (e[12] !== s.e12 || e[13] !== s.e13 || e[14] !== s.e14 || e[0] !== s.e0 || e[1] !== s.e1 || e[5] !== s.e5 || e[10] !== s.e10) why = 'move';
+      else if (s.lp && lpMoved(o, s.lp)) why = 'move';
       else if ((o.layers.mask & ~(1 | 128)) !== s.lm) why = 'layers';
-      else if (s.o) { const q = s.o, m = o.material;
+      else if (s.o) { const q = s.o, m = o.material, ver = P5 ? m.map !== q.mp || m.onBeforeCompile !== q.ob : m.version !== q.ver;   // 성능 5차: needsUpdate 만(맵 · 패치 그대로)으로는 풀지 않는다
         if (m !== q.m || o.geometry !== q.g) why = 'mat';
-        else if (s.cell.recolor && (m.version !== q.ver || (m.color && (m.color.r !== q.r || m.color.g !== q.gg || m.color.b !== q.b)) || m.roughness !== q.ro || m.metalness !== q.me || m.opacity !== q.op || m.transparent !== q.tr || m.visible !== q.vis || (m.emissive && (m.emissive.r || m.emissive.g || m.emissive.b) && m.emissiveIntensity > 0))) why = 'matv';
-        else if (s.cell.sig && (m.version !== q.ver || (m.color && (m.color.r !== q.r || m.color.g !== q.gg || m.color.b !== q.b)) || m.roughness !== q.ro || m.metalness !== q.me || m.visible !== q.vis || (m.emissive ? m.emissive.getHex() : 0) !== q.em || m.emissiveIntensity !== q.ei)) why = 'matv';   // 설정이 같던 다른 재질 — 하나만 바뀌어도 푼다
+        else if (s.cell.recolor && (ver || (m.color && (m.color.r !== q.r || m.color.g !== q.gg || m.color.b !== q.b)) || m.roughness !== q.ro || m.metalness !== q.me || m.opacity !== q.op || m.transparent !== q.tr || m.visible !== q.vis || (m.emissive && (m.emissive.r || m.emissive.g || m.emissive.b) && m.emissiveIntensity > 0))) why = 'matv';
+        else if (s.cell.sig && (ver || (m.color && (m.color.r !== q.r || m.color.g !== q.gg || m.color.b !== q.b)) || m.roughness !== q.ro || m.metalness !== q.me || m.visible !== q.vis || (m.emissive ? m.emissive.getHex() : 0) !== q.em || m.emissiveIntensity !== q.ei)) why = 'matv';   // 설정이 같던 다른 재질 — 하나만 바뀌어도 푼다
         else if (!s.cell.recolor && (m.transparent !== q.tr || m.opacity !== q.op)) why = 'matv'; }
       if (why) bad.push([s, why]);
     }
     for (const [s, why] of bad) { if (!s.cell.alive) continue;
       if (why === 'mat' || why === 'matv') S.matVol.set(s.n, (S.matVol.get(s.n) || 0) + 1); else { S.vol.set(s.n, (S.vol.get(s.n) || 0) + 1); S.volAt.set(s.n, performance.now()); }
-      for (const c of [...(S.nodeCells.get(s.n) || [])]) dissolve(c, why); }
+      for (const c of [...(S.nodeCells.get(s.n) || [])]) { dissolve(c, why); if (P5 && c.cell) (S.redo ||= []).push(c.cell); } }
     // 묶음이 움직이면(드묾) 그 묶음 칸을 모두 푼다
     if ((S.ccI = ((S.ccI || 0) + 1) % 30) === 0) for (const c of [...S.cells]) { const ce = c.cont.matrixWorld.elements, q = c.ce; if (!c.cont.parent || ce[0] !== q[0] || ce[5] !== q[1] || ce[10] !== q[2] || ce[12] !== q[3] || ce[13] !== q[4] || ce[14] !== q[5]) dissolve(c, 'container'); }
+  }
+
+  // 성능 5차: 풀린 칸을 바로 다시 묶는다 — 바뀐 물체(움직임 · 재질 변경 · 숨김)만 빼고 나머지로 (같은 재질이라 셰이더는 이미 있다). 150ms 에 한 칸
+  let redoAt = 0;
+  function redoStep() {
+    if (!S.redo || !S.redo.length || S.busy) return;
+    const now = performance.now(); if (now - redoAt < 150) return; redoAt = now;
+    const cell = S.redo.shift(), refsM = S.refMats || new Set();
+    const ok = o => { if (!o.parent || reject(o)) return false;
+      let a = o; for (; a && a !== cell.cont; a = a.parent) if (!a.visible || volBad(a) || (S.matVol.get(a) || 0) >= 1) return false;
+      return a === cell.cont && materialKey(o.material, { recolor: !refsM.has(o.material), rm: RM }).key === cell.mk.key; };
+    const items = cell.items.filter(ok);
+    if (items.length >= 2) { const c = build({ ...cell, items, v: items.reduce((n, o) => n + o.geometry.attributes.position.count, 0) }); activate(c); S.stats.redone = (S.stats.redone || 0) + 1; S.redoNew = true; }
+    if (!S.redo.length && S.redoNew) { S.redoNew = false; try { onBatched(S.stats); } catch (e) { /* 후속 등록 실패는 무시 */ } }
   }
 
   // 셰이더를 먼저 비동기로 준비한 뒤 붙인다 (처음 보이는 프레임에 컴파일로 멈추지 않게)
@@ -444,8 +473,8 @@ export function createLateBatch(ctx) {
   }
 
   const api = {
-    run, check, glowScan, glowTick,
-    tick() { check(); glowTick(); const now = performance.now(); if (now - G.scanAt > (G.scanN < 6 ? 2000 : 8000)) { G.scanAt = now; G.scanN = (G.scanN || 0) + 1; glowScan(); } },
+    run, check, glowScan, glowTick, redoStep,
+    tick() { check(); if (P5) redoStep(); glowTick(); const now = performance.now(); if (now - G.scanAt > (G.scanN < 6 ? 2000 : 8000)) { G.scanAt = now; G.scanN = (G.scanN || 0) + 1; glowScan(); } },
     info: () => ({ ...S.stats, live: S.cells.length, nodes: S.nodes.length, buildings: B.map(b => ({ name: b.name, off: b.gAll.off, gs: b.gs.map(g => g.off ? 0 : 1).join('') })), busy: !!S.busy, dirty: !!S.dirty }),
     dissolveAll() { for (const c of [...S.cells]) dissolve(c, 'manual'); },
     // 측정용: 지금 그려지는(보이는 · 합쳐지지 않은) 메시가 왜 안 합쳐졌는지, 씬 최상위 묶음별로

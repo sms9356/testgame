@@ -1,9 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=518';
-import { pbr } from './tex.js?v=518';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=518';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=518';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=519';
+import { pbr } from './tex.js?v=519';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=519';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=519';
+import { vegCarrier } from './vegModels.js?v=519';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -503,8 +504,13 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     [[x0 + 1.8, z0 + 1.8], [x1 - 1.8, z0 + 1.8], [x0 + 1.8, z1 - 1.8], [x1 - 1.8, z1 - 1.8], [cx, z0 + 1.6], [-14, z1 - 1.6], [-6, z1 - 1.6]].forEach(([x, z]) => { pcyl(.05, .07, 3.5, PM(0x1a1a1c, .5, .5), x, 1.75, z, g); pbox(.28, .38, .28, new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffd898, emissiveIntensity: .9 }), x, 3.6, z, g, { cast: false }); });
     [[-8.0, z1 - 1.6], [5.5, z1 - 1.6]].forEach(([x, z]) => { pbox(.4, .8, .4, woodDark, x, .4, z, g); addCol(x - .2, x + .2, z - .2, z + .2); });
     { const sx = cx + 1.8, sz = z1 - .6; pbox(.9, 1.8, .1, woodDark, sx, .9, sz, g); pmesh(new THREE.PlaneGeometry(.8, 1.0), new THREE.MeshBasicMaterial({ map: makeSign('청운호 수변공원 · 데크 전망대 · 호심정 · 산책로', '#f2ead6', '#2a4a2a', 14) }), sx, 1.2, sz + .06, g, { cast: false }); addCol(sx - .45, sx + .45, sz - .05, sz + .05); }
-    // 외곽 수목 (버드나무 · 벚나무)
-    for (let k = 0; k < 18; k++) { const t2 = k / 18 * Math.PI * 2, x = cx + Math.cos(t2) * 16.3, z = cz + Math.sin(t2) * 9.3; if (Math.abs(x - cx) < 2.5 && z > cz) continue; pcyl(.15, .2, 2.4, PM(0x5a3e28, .9), x, 1.2, z, g); pmesh(new THREE.DodecahedronGeometry(1.3, 1), k % 3 === 0 ? PM(0xf0b8cc, .8) : PM(0x4a8a3a, .85), x, 3.0, z, g); }
+    // 외곽 수목 (벚나무 · 느티) — 실물 모델 (veg09 · 예전 다면체 덩어리 자리 그대로 · 높이 약 4.4m) · 10월: 벚 붉은 단풍 · 느티 마른 올리브
+    { const lake = [], up = new THREE.Vector3(0, 1, 0);
+      for (let k = 0; k < 18; k++) { const t2 = k / 18 * Math.PI * 2, x = cx + Math.cos(t2) * 16.3, z = cz + Math.sin(t2) * 9.3; if (Math.abs(x - cx) < 2.5 && z > cz) continue;
+        const ch = k % 3 === 0, s = ch ? .92 : .66;
+        lake.push({ k: ch ? 'cherry' : 'zelkova', m: new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(up, k * 2.39), new THREE.Vector3(s, s, s)),
+          c: new THREE.Color().setHSL(ch ? .04 + (k % 2) * .02 : .14 + (k % 4) * .015, ch ? .62 : .38, ch ? .3 : .12 + (k % 3) * .015) }); }
+      vegCarrier(g, 'lake', lake, { near: 36, far: 220 }); }
     chunks.push({ id: 'chunk_lake', g, x: cx, z: cz });
   }
 

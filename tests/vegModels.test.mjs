@@ -7,7 +7,7 @@ import { VEG_URL, VEG_PARTS, VEG_H, TREE_SPECIES, LOD_NEAR, LOD_FAR, VegSet, spe
 // 나무 · 관목 실물 모델 (veg09): 저폴리 덩어리 → Blender headless GLB (줄기 · 가지 메시 + 알파 잎 뭉치 카드 · LOD 2) · 모델 × LOD × 재질 InstancedMesh
 //   자리 · 전역 난수 순서 그대로 · 가을 재채색(instanceColor) 그대로 — 캠퍼스 원본 수관 InstancedMesh 를 숨김 원본으로 남긴다
 const rd = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
-const [world, hood, mega, game, grounds, vm, doc] = await Promise.all(['world.js', 'neighborhood2008.js', 'megaExpansionPatch.js', 'game.js', 'campusGrounds2008.js', 'vegModels.js', 'docs/TEXTURE_SOURCES.md'].map(rd));
+const [world, hood, mega, game, grounds, vm, doc, mc15] = await Promise.all(['world.js', 'neighborhood2008.js', 'megaExpansionPatch.js', 'game.js', 'campusGrounds2008.js', 'vegModels.js', 'docs/TEXTURE_SOURCES.md', 'megaCampus15000.js'].map(rd));
 
 test('veg09.glb: 모델 6종 × LOD 2 · 재질 순서 = VEG_PARTS · 정점 AO · 이미지 없음 · 삼각형 예산 (나무 LOD0 ~3k / LOD1 ~600)', async () => {
   const b = await readFile(new URL('../' + VEG_URL, import.meta.url)); assert.ok(b.length < 1_000_000, 'glb ' + b.length);
@@ -103,4 +103,18 @@ test('광장 · 화단 · 화분: Dodecahedron 덩어리 없음 · 같은 자리
   assert.match(game, /vegPut\('shrub_azalea', x, \.4, z, x \* 1\.3, \.55, leafM\.color\)/);   // 음악당 화단 (매점 앞 화단은 매점 리디자인이 대신)
   assert.match(game, /vegCarrier\(O, 'planters', vegPlE, \{ near: 30, far: 160, cast: true \}\);/);
   assert.ok(!/Math\.random|rnd\(/.test(vm), 'vegModels 는 난수를 쓰지 않는다');
+});
+
+test('운동장 가장자리 은행 · 호수 외곽 수목: 덩어리 수관 → 모델 (자리 · 난수 그대로)', () => {
+  const t = grounds.slice(grounds.indexOf('// ── 6) 은행나무'), grounds.indexOf('// 낙엽:'));
+  // 줄기 · 수관 InstancedMesh 는 그대로 지어 (개체마다 rnd 두 번 · 같은 순서) 숨김 원본으로 — 모델이 그 행렬을 따라 그린다
+  assert.match(t, /L\.forEach\(\(\[x, z\], i\) => \{ const s = \.85 \+ rnd\(\) \* \.35; Q\.setFromAxisAngle\(Yv, rnd\(\) \* 6\.28\);/);
+  assert.match(t, /const gTrunk = inst\(trunkG, .*const gCrown = inst\(crown, mCrown, ginkgo, true, null, 1\.6\);/);
+  assert.match(t, /vegFromInstanced\(root, gCrown, 'grounds', \{ species: \(\) => 'ginkgo', scale: \{ ginkgo: 1 \}, hideWith: \[gTrunk\]/);
+  assert.equal((t.match(/rnd\(\)/g) || []).length, 5, '은행 · 향나무 구역 난수 호출 수 그대로');
+  // 호수: 다면체 수관 · 줄기 원기둥 없음, 같은 타원 자리 18 (입구 쪽은 비움)
+  const l = mc15.slice(mc15.indexOf('// 외곽 수목'), mc15.indexOf("chunks.push({ id: 'chunk_lake'"));
+  assert.ok(!/Dodecahedron|pcyl/.test(l));
+  assert.match(l, /x = cx \+ Math\.cos\(t2\) \* 16\.3, z = cz \+ Math\.sin\(t2\) \* 9\.3; if \(Math\.abs\(x - cx\) < 2\.5 && z > cz\) continue;/);
+  assert.match(l, /vegCarrier\(g, 'lake', lake, /); assert.ok(!/rnd\(|Math\.random/.test(l));
 });

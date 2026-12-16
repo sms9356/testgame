@@ -61,7 +61,7 @@ const pairKey = (a, b) => (a < b ? a + '|' + b : b + '|' + a);
 
 // 새 상태 · 손상 허용 정규화 (세이브의 FL.story)
 export function newStory() {
-  return { v: STORY_V, choices: {}, accused: null, rethink: 0, clock: 0, seenCh: 1, feedback: [], confront: {} };
+  return { v: STORY_V, choices: {}, accused: null, rethink: 0, clock: 0, seenCh: 1, feedback: [], confront: {}, reveal: [] };
 }
 export function normalizeStory(v) {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
@@ -83,6 +83,7 @@ export function normalizeStory(v) {
   s.seenCh = Math.max(1, Math.min(6, Math.floor(Number(o.seenCh) || 1)));
   if (o.confront && typeof o.confront === 'object') for (const [k, v] of Object.entries(o.confront)) if (CONFRONT_IDS.includes(k)) s.confront[k] = !!v;
   s.feedback = Array.isArray(o.feedback) ? o.feedback.filter(x => typeof x === 'string').slice(-20) : [];
+  s.reveal = Array.isArray(o.reveal) ? [...new Set(o.reveal.filter(x => REVEAL_KEYS.includes(x)))] : [];
   return s;
 }
 // SCHEMA 5 세이브: 선택은 아직 없음(null) — 진실은 문서 · 보드에서 다시 끌어낸다 (상태에 저장하지 않으므로 그대로 맞는다)
@@ -195,6 +196,57 @@ export function clockFor(ch, done = 0, total = 1) {
   return Math.round(r[0] + (r[1] - r[0]) * f);
 }
 export const fmtClock = m => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
+// 시각은 되돌아가지 않는다 — 장 시작 시각보다 이르지 않고, 앞서 지난 시각보다도 이르지 않다
+export function progressClock(prev, ch, done = 0, total = 1) {
+  return Math.min(24 * 60, Math.max(Math.floor(Number(prev) || 0), clockFor(ch, 0, 1), clockFor(ch, done, total)));
+}
+
+// 수첩 '선택' 쪽 — 고른 것 · 드러난 결과 · 아직 모르는 결과(?)
+//   결과가 드러나는 때: null 고른 즉시 · 'doc:id' 그 기록을 얻으면 · 'pick:cN' 그 선택을 하면 · 'rev:key' 그 장면을 보면 (state.reveal)
+export const REVEAL_KEYS = ['c2', 'end'];
+export const REVEAL = {
+  c1: ['doc:n_vice_memo', null],
+  c2: ['rev:c2', null, null],
+  c3: { dean: 'doc:tape5', nurse: null, science: null, librarian: null, pe: null },
+  c4: [null, 'pick:c8', null],
+  c5: ['rev:end', 'rev:end', 'rev:end'],
+  c6: [null, 'rev:end', null],
+  c7: { set: null, hold: null },
+  c8: [null, null, null],
+  c9: [null, null],
+  c10: [null, null],
+};
+export const reveal = (state, key) => { const s = normalizeStory(state); if (REVEAL_KEYS.includes(key) && !s.reveal.includes(key)) s.reveal.push(key); return s; };
+function revealed(cond, s, docs) {
+  if (!cond) return true;
+  const i = cond.indexOf(':'), t = cond.slice(0, i), v = cond.slice(i + 1);
+  if (t === 'doc') return docs.has(v);
+  if (t === 'rev') return s.reveal.includes(v);
+  if (t === 'pick') return v === 'c7' ? !!s.accused : s.choices[v] != null;
+  return false;
+}
+// 줄마다: reached(그 장에 왔거나 골랐다) · picked(고른 값 · c3 은 어른 id 배열 · c7 은 'set'|'hold') · results([{key, shown}]) · locked([{opt, reason}])
+//   아직 오지 않은 선택은 이름도 숨긴다 (스포일러 없음) · C10 은 결말 뒤에만 '누가 보낸 문자인지 모른다'로 남는다
+export function choiceLog(state, world) {
+  const s = normalizeStory(state), docs = toSet(world && world.docs), ended = s.reveal.includes('end');
+  return CHOICE_IDS.map(id => {
+    const C = CHOICES[id];
+    let picked = null, results = [];
+    if (id === 'c3') { const a = s.choices.c3; if (a && a.length) { picked = a; results = a.map(x => ({ key: x, shown: revealed(REVEAL.c3[x], s, docs) })); } }
+    else if (id === 'c7') { if (s.accused) { picked = s.accused.hold ? 'hold' : 'set'; results = [{ key: picked, shown: revealed(REVEAL.c7[picked], s, docs) }]; } }
+    else if (s.choices[id] != null) { picked = s.choices[id]; results = [{ key: picked, shown: revealed(REVEAL[id][picked], s, docs) }]; }
+    const reached = picked != null || (id === 'c10' ? ended : C.ch <= s.seenCh);
+    const locked = [];
+    if (reached && id !== 'c7') for (let i = 0; i < C.opts; i++) { const r = lockedReason(id, i, s, world); if (r && !(id === 'c3' && (picked || []).includes(ADULT_IDS[i]))) locked.push({ opt: i, reason: r }); }
+    if (id === 'c10' && picked == null) locked.splice(1);   // 1012 는 한 줄로만 ('누가 보낸 문자인지 모른다')
+    return { id, ch: C.ch, reached, picked, results, locked };
+  });
+}
+// 장 끝 정리 카드: 그 장에서 고른 것 (choiceLog 의 줄)
+export const chapterChoices = (state, world, ch) => choiceLog(state, world).filter(r => r.ch === ch && r.picked != null);
+// 2회차(결말을 하나라도 본 뒤): C3 전화가 세 통
+export const c3Calls = cleared => (cleared ? 3 : 2);
 
 // 자동 힌트 단계: 같은 목표에서 진전 없이 지난 초 → 0 · 1 · 2 (3 · 4 단계는 메뉴에서만)
 export const STALL_SEC = { high: 180, normal: 360, low: 600 };

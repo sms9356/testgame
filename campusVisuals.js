@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import { outTex } from './outdoorTex.js?v=528';
-import { out08Instances, placeMatrix, LAMP_LENS } from './outdoorModels.js?v=528';
+import { outTex } from './outdoorTex.js?v=529';
+import { out08Instances, placeMatrix, LAMP_LENS } from './outdoorModels.js?v=529';
 
 let turf;
 export function turfMaterial() {

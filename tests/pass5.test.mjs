@@ -23,6 +23,13 @@ test('흰 맵 채우기: 맵 없는 기본 재질만 (결과 같음) · 패치 �
   assert.deepEqual([...w.image.data], [255, 255, 255, 255]); assert.equal(w.userData.whiteMap, true);
 });
 
+test('흰 맵 채우기: uv 없는 지오메트리가 쓰는 재질은 건너뛴다 (같은 재질을 uv 있는 메시가 같이 써도)', () => {
+  const s = new THREE.Scene(), noUV = new THREE.BufferGeometry(); noUV.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3));
+  const a = new THREE.MeshStandardMaterial(), b = new THREE.MeshStandardMaterial();
+  s.add(new THREE.Mesh(noUV, a), new THREE.Mesh(new THREE.BoxGeometry(), b), new THREE.Mesh(noUV, b));
+  assert.equal(fillWhiteMaps(s, THREE), 0); assert.equal(a.map, null); assert.equal(b.map, null);
+});
+
 test('흰 맵을 "맵 없음"으로 보는 곳: 재질 보강 · 소품 질감 · 표면 거시 변이 · 표면 디테일', () => {
   assert.match(src('plainUpgrade.js'), /\(m\.map && !m\.map\.userData\.whiteMap\)/);
   assert.match(src('propTextureDetail.js'), /!m\.map \|\| \(m\.map\.userData && m\.map\.userData\.whiteMap\)/);
@@ -87,7 +94,7 @@ test('먼 거리 생략: lbSmall 칸은 12m 넘어도 대상 · 먼 것만 매 �
 test('성능 5차 배선: ?nopass5 · 흰 맵 · FXAA(보통) · 늦게 붙은 물체 20초 · 변형 진단', () => {
   const g = src('game.js'), fx = src('fx.js');
   assert.match(g, /const P5 = P4 && !\/\[\?&\]nopass5\\b\/\.test\(location\.search\);/);
-  assert.match(g, /if \(P5\) try \{ T\.whiteMaps = fillWhiteMaps\(scene, THREE\); \}/);
+  assert.match(g, /if \(P5 && !ENGINE\.webgpu\) try \{ T\.whiteMaps = fillWhiteMaps\(scene, THREE\); \}/, 'WebGPU 에서는 채우지 않는다 (파이프라인 오류)');
   assert.ok(g.indexOf('T.alphaTestOff = normalizeMaterials(scene)') < g.indexOf('T.whiteMaps = fillWhiteMaps'), 'alphaTest 정리 뒤에');
   assert.match(g, /\{ msaa: 0, fxaa: P5 \}/); assert.match(g, /pass5: P5/); assert.match(g, /EVERY = P5 \? 20000 : 45000/); assert.match(g, /window\.__variants = /);
   assert.match(fx, /fxaa\.enabled = !!\(o && o\.fxaa\) && q !== 'low' && ms === 0;/); assert.match(fx, /composer\.addPass\(output\); composer\.addPass\(fxaa\);/);

@@ -74,13 +74,15 @@ let WHITE = null;
 export function whiteTex(THREE) { if (!WHITE) { WHITE = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); WHITE.name = 'white1'; WHITE.userData.whiteMap = true; WHITE.needsUpdate = true; } return WHITE; }
 const FILL = { MeshStandardMaterial: ['map', 'roughnessMap', 'metalnessMap'], MeshPhysicalMaterial: ['map', 'roughnessMap', 'metalnessMap'], MeshBasicMaterial: ['map'], MeshLambertMaterial: ['map'], MeshPhongMaterial: ['map'] };
 export function fillWhiteMaps(root, THREE) {
-  let n = 0; const seen = new Set(), w = whiteTex(THREE);
-  root.traverse(o => { if (!o.isMesh || !o.material) return;
-    for (const m of [].concat(o.material)) { if (!m || seen.has(m)) continue; seen.add(m);
-      const keys = FILL[m.type]; if (!keys || m.isShaderMaterial || m.transparent || m.alphaMap || (m.userData && m.userData.noWhiteMap)) continue;
-      if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) continue;
-      let ch = false; for (const k of keys) if (m[k] === null) { m[k] = w; ch = true; }
-      if (ch) { m.needsUpdate = true; n++; } } });
+  // 쓰는 메시 중 하나라도 uv 가 없으면 그 재질은 건너뛴다 (WebGPU 는 uv 없는 지오메트리에 맵을 붙이면 파이프라인이 깨진다 · WebGL 도 굳이 채울 이유가 없다)
+  let n = 0; const mats = new Map(), w = whiteTex(THREE);
+  root.traverse(o => { if (!o.isMesh || !o.material) return; const uv = !!(o.geometry && o.geometry.attributes && o.geometry.attributes.uv);
+    for (const m of [].concat(o.material)) if (m) mats.set(m, (mats.get(m) ?? true) && uv); });
+  for (const [m, uv] of mats) {
+    const keys = FILL[m.type]; if (!uv || !keys || m.isShaderMaterial || m.transparent || m.alphaMap || (m.userData && m.userData.noWhiteMap)) continue;
+    if (Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') || Object.prototype.hasOwnProperty.call(m, 'customProgramCacheKey')) continue;
+    let ch = false; for (const k of keys) if (m[k] === null) { m[k] = w; ch = true; }
+    if (ch) { m.needsUpdate = true; n++; } }
   return n;
 }
 

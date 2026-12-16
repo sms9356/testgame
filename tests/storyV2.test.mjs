@@ -120,3 +120,45 @@ test('tape5: 하늘이 죽었다는 말이 없고, 새벽 승합차 고백이 �
   assert.doesNotMatch(read('story.js'), /그 아이를 죽였|살아서 마이크/);
   for (const l of LANGS) assert.ok(dict[l][m.text], l);
 });
+
+// ── story v2 남은 것 ──
+test('선택마다 모든 갈래에 결과 글이 있다 (수첩 · 정리 카드 · 결말 갈래도)', () => {
+  for (const id of Object.keys(CHOICES)) {
+    const R = V2.CHOICE_RESULT[id];
+    assert.ok(R, id);
+    if (id === 'c3') ADULT_IDS_ALL().forEach(a => assert.ok(R[a], 'c3 ' + a));
+    else if (id === 'c7') { assert.ok(R.set && R.hold); }
+    else for (let i = 0; i < CHOICES[id].opts; i++) assert.ok(R[i], `${id} ${i}`);
+  }
+  assert.match(V2.C3_NG.text, /세 사람/);
+});
+function ADULT_IDS_ALL() { return Object.keys(ADULTS); }
+
+test('휴업 중인 학교: 급식실 · 음악실 증언은 교직원이 드나든다고 말하지 않고, 재녹음 대기 목록에 있다', async () => {
+  const { VO } = await import('../story.js');
+  const m = JSON.parse(read('voice/manifest.json')), md = read('voice/REDUB_V2.md');
+  for (const id of ['ts_cook', 'ts_music']) {
+    const t = VO[id].text;
+    assert.doesNotMatch(t, /밤마다 여기 와서|매일 한 명분|그 뒤로 일주일을/, id);
+    assert.match(t, /휴업/, id);
+    assert.match(VO[id].stage, /📼/, id + ' 은 테이프');
+    assert.equal(m[id].text, t, id);
+    assert.equal(m[id].stale, 'v2', id + ' 은 재녹음 전까지 자막만');
+    assert.ok(md.slice(md.indexOf('## U.'), md.indexOf('## C.')).includes('`' + id + '`'), id);
+    for (const l of LANGS) { assert.ok(dict[l][t], `${l} ${id}`); assert.ok(dict[l][VO[id].stage], `${l} ${id} stage`); }
+  }
+});
+
+test('게임 시각은 실제 시간이 아니라 진행으로 — 수첩 선택 탭 · 장 정리 카드 · 장 고르기가 붙어 있다', () => {
+  const g = read('game.js'), h = read('index.html');
+  const gm = g.match(/const gameMin = [^\n]+/)[0];
+  assert.doesNotMatch(gm, /playTime/, gm);
+  assert.match(g, /progressClock\(s\.clock, o\.ch/);
+  assert.match(h, /data-qt="choice"/);
+  assert.match(g, /\['main', 'special', 'side', 'choice', 'done'\]/);
+  assert.match(h, /id="chSum"/); assert.match(g, /chapterSummary\(prev\)/);
+  assert.match(h, /id="mChapter"/); assert.match(h, /id="chSelWin"/);
+  assert.match(g, /CHSNAP_KEY = TEST \? 'haegyo_test_chsnap' : 'haegyo_chsnap'/);
+  assert.match(g, /c3Calls\(ngPlus\(\)\)/);
+  assert.match(g, /reveal\(ST\(\), 'end'\)/); assert.match(g, /reveal\(ST\(\), 'c2'\)/);
+});

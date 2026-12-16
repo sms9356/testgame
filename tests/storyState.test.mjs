@@ -132,3 +132,64 @@ test('세이브 정규화: 손상 · 모르는 값은 버리고, 옛 세이브�
   assert.deepEqual(T.fromLegacy({ final: 'A' }).choices, {});
   assert.deepEqual(T.normalizeStory(null).choices, {});
 });
+
+// ── story v2 남은 것: 진행 시계 · 수첩 '선택' 쪽 · 장 끝 정리 · 장 고르기 ──
+test('진행 시계: 장 시작 시각보다 이르지 않고, 한 번 지난 시각으로 되돌아가지 않는다', () => {
+  assert.equal(T.fmtClock(T.progressClock(0, 1, 0, 3)), '17:50');
+  assert.equal(T.fmtClock(T.progressClock(0, 3, 0, 4)), '19:50', '옛 세이브(clock 0) → 그 장의 시작');
+  assert.equal(T.progressClock(T.clockFor(2, 3, 3), 2, 1, 3), T.clockFor(2, 3, 3), '하위 목표가 줄어도 시계는 그대로');
+  let m = 0;
+  for (let ch = 1; ch <= 6; ch++) for (let d = 0; d <= 3; d++) { const n = T.progressClock(m, ch, d, 3); assert.ok(n >= m); m = n; }
+  assert.equal(T.fmtClock(m), '23:40');
+  assert.ok(T.progressClock(99999, 6, 3, 3) <= 24 * 60);
+});
+
+test("수첩 '선택': 오지 않은 선택은 이름도 결과도 없고, 고른 것만 결과 · 드러나기 전엔 숨김(shown:false)", () => {
+  const w = world([]);
+  let s = T.newStory();
+  let L = T.choiceLog(s, w);
+  assert.equal(L.length, T.CHOICE_IDS.length);
+  assert.ok(L.filter(r => r.ch > 1).every(r => !r.reached && r.picked == null && !r.results.length && !r.locked.length), '1장에서 뒤 장은 잠잠');
+  s = T.applyChoice(s, 'c1', 0);
+  L = T.choiceLog(s, w);
+  assert.deepEqual(L[0].results, [{ key: 0, shown: false }], 'C1 ① 결과는 교감 쪽지 전엔 ?');
+  assert.deepEqual(T.choiceLog(s, world(['n_vice_memo']))[0].results, [{ key: 0, shown: true }]);
+  s = T.applyChoice(s, 'c2', 0); s.seenCh = 2;
+  assert.equal(T.choiceLog(s, w)[1].results[0].shown, false, 'C2 ① 은 타이머 칸을 볼 때까지 ?');
+  s = T.reveal(s, 'c2');
+  assert.equal(T.choiceLog(s, w)[1].results[0].shown, true);
+  s.seenCh = 4;
+  const c4 = T.choiceLog(s, w).find(r => r.id === 'c4');
+  assert.ok(c4.reached && c4.picked == null);
+  assert.deepEqual(c4.locked, [{ opt: 1, reason: 'distrust' }], '잠긴 선택지는 이유와 함께');
+  s = T.applyChoice(s, 'c5', 1);
+  assert.equal(T.choiceLog(s, w).find(r => r.id === 'c5').results[0].shown, false, 'C5 는 결말까지 ?');
+  assert.equal(T.choiceLog(T.reveal(s, 'end'), w).find(r => r.id === 'c5').results[0].shown, true);
+  const c10 = T.choiceLog(T.reveal(s, 'end'), w).find(r => r.id === 'c10');
+  assert.ok(c10.reached && c10.locked.length === 1 && c10.locked[0].reason === 'unknown', '1012 는 결말 뒤에 한 줄로만');
+  assert.ok(!T.choiceLog(s, w).find(r => r.id === 'c10').reached, '1012 는 결말 전엔 오지 않은 선택');
+});
+
+test('C3: 고른 어른마다 결과 · 고른 어른은 잠김 목록에 없다 · 2회차 세 통', () => {
+  const s = T.applyChoice(T.newStory(), 'c3', ['dean', 'nurse', 'pe']);
+  s.seenCh = 3;
+  const r = T.choiceLog(s, world(['n3', 'tape1'])).find(x => x.id === 'c3');
+  assert.deepEqual(r.results.map(x => [x.key, x.shown]), [['dean', false], ['nurse', true], ['pe', true]]);
+  assert.ok(!r.locked.some(x => ['dean', 'nurse', 'pe'].includes(T.ADULT_IDS[x.opt])));
+  assert.equal(T.choiceLog(s, world(['n3', 'tape5'])).find(x => x.id === 'c3').results[0].shown, true, '권오현 테이프를 찾으면');
+  assert.equal(T.c3Calls(false), 2); assert.equal(T.c3Calls(true), 3);
+});
+
+test('장 끝 정리: 그 장에서 고른 것만 · 고발(C7)은 확정/보류', () => {
+  let s = T.applyChoice(T.applyChoice(T.newStory(), 'c4', 2), 'c5', 0);
+  assert.deepEqual(T.chapterChoices(s, world([]), 4).map(r => r.id), ['c4', 'c5']);
+  assert.deepEqual(T.chapterChoices(s, world([]), 2), []);
+  s = T.applyChoice(s, 'c7', { hold: true });
+  assert.deepEqual(T.chapterChoices(s, world([]), 6).map(r => [r.id, r.picked]), [['c7', 'hold']]);
+});
+
+test('세이브 정규화: reveal 은 아는 값만, 중복 없이', () => {
+  const s = T.normalizeStory({ reveal: ['c2', 'x', 'end', 'c2', 3] });
+  assert.deepEqual(s.reveal, ['c2', 'end']);
+  assert.deepEqual(T.normalizeStory({}).reveal, []);
+});

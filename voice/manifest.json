@@ -5646,40 +5646,38 @@
  "ts_cook": {
   "spk": "cook",
   "text": "급식실 조리실장이에요. 그날 저녁에 방송부 애들 먹으라고 주먹밥을 남겨 놨거든요. 하늘이가 와서 그랬어요. 아줌마, 리허설 끝나면 하나 더 먹으러 올게요. 그 주먹밥… 다음 날 아침까지 그대로 있었어요. 그날 아침에 휴업 공고가 붙고, 급식실 문도 닫혔어요. 지금도 그 쟁반이 눈에 밟혀요.",
-  "dur": 20.72,
+  "dur": 23.04,
   "baked": true,
-  "eleven": "[warmly] [slowly] 급식실 조리실장이에요. 그날 저녁에 방송부 애들 먹으라고 주먹밥을 남겨 놨거든요. 하늘이가 와서 그랬어요. 아줌마, 리허설 끝나면 하나 더 먹으러 올게요. 그 주먹밥… 다음 날 아침까지 그대로 있었어요. 그 뒤로 일주일을, 저는 매일 한 명분을 더 차려 놨어요.",
+  "eleven": "[warmly] [slowly] 급식실 조리실장이에요. 그날 저녁에 방송부 애들 먹으라고 주먹밥을 남겨 놨거든요. 하늘이가 와서 그랬어요. 아줌마, 리허설 끝나면 하나 더 먹으러 올게요. 그 주먹밥… 다음 날 아침까지 그대로 있었어요. 그날 아침에 휴업 공고가 붙고, 급식실 문도 닫혔어요. 지금도 그 쟁반이 눈에 밟혀요.",
   "generation": {
    "voice_id": "0oqpliV6dVSr9XomngOW",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[warmly] [slowly]",
-   "input_sha256": "9d073ea6d85c3e59828b3c647cffb64163ad39a8a4fd623ac164739b5e0b0bbc",
-   "audio_sha256": "60993e568c16cc120ef33fd0f3dfe1a93c7adb969a4f4b4ea5b7f79b8ebb8707",
-   "generation_id": "mP3y9Xo4oVfMDQNBXt2h",
-   "flow_session_id": "Ps8MgNYU1lVB6aBES8JU",
+   "input_sha256": "d2934633831cd0e05753dfdb9e7ad31b9e6d24dbd169fed8f4849213e7372958",
+   "audio_sha256": "c7370d1c4d241aabb2eed0f540cef3a94d6507559dca2fd7928c6b8d49293ab7",
+   "generation_id": "T53RejTZhd4laaKfr4Dx",
+   "flow_session_id": "h6f5GvjkR5Y4Oim3vFdM",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "ts_music": {
   "spk": "musicTeacher",
   "text": "음악실 열쇠는 제가 갖고 있었어요. 그날 밤 아홉 시 반, 하늘이가 피아노로 학교종을 열 번도 넘게 쳤어요. 틀릴 때마다 웃으면서요. 열 시에 문을 잠그고 나왔어요. 휴업하고는 음악실에 한 번도 못 들어가 봤어요. 그래도 눈을 감으면 들려요. 하늘이가 늘 멈추던, 솔 솔 라 라까지.",
-  "dur": 22.64,
+  "dur": 24.88,
   "baked": true,
-  "eleven": "[softly] [slowly] 음악실 열쇠는 제가 갖고 있었어요. 그날 밤 아홉 시 반, 하늘이가 피아노로 학교종을 열 번도 넘게 쳤어요. 틀릴 때마다 웃으면서요. 열 시에 문을 잠그고 나왔어요. 그 뒤로 저는 밤마다 여기 와서 학교종을 쳐요. 하늘이가 늘 멈추던, 솔 솔 라 라까지만요.",
+  "eleven": "[softly] [slowly] 음악실 열쇠는 제가 갖고 있었어요. 그날 밤 아홉 시 반, 하늘이가 피아노로 학교종을 열 번도 넘게 쳤어요. 틀릴 때마다 웃으면서요. 열 시에 문을 잠그고 나왔어요. 휴업하고는 음악실에 한 번도 못 들어가 봤어요. 그래도 눈을 감으면 들려요. 하늘이가 늘 멈추던, 솔 솔 라 라까지.",
   "generation": {
    "voice_id": "ETPP7D0aZVdEj12Aa7ho",
    "model_id": "eleven_v4",
    "language_code": "ko",
    "delivery": "[softly] [slowly]",
-   "input_sha256": "209927813b04914db2abea362cad3320344b689b3c89404a57382756b0557857",
-   "audio_sha256": "888a58794c6428bce16972f276a990c161ab41e30122a0d47999d6c1a375df47",
-   "generation_id": "JWpiXSfykRBGhFLzrEAg",
-   "flow_session_id": "f68YV3ub6CKODEiZls9D",
+   "input_sha256": "375fc45e1ae5c015000b28f140e93584bcef0296397472eec09b46ac3ff292a0",
+   "audio_sha256": "4f1e766c4589aa398bddfa7b5586912a2e9e85a9724b3b5c97c4a9957669e6bb",
+   "generation_id": "cNQb8fzd2D7YuCwgytnh",
+   "flow_session_id": "dwmhQKl6Im0Q8kRzmtsG",
    "review_status": "listening_required"
-  },
-  "stale": "v2"
+  }
  },
  "ts_art": {
   "spk": "artTeacher",

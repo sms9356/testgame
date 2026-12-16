@@ -134,7 +134,7 @@ test('선택마다 모든 갈래에 결과 글이 있다 (수첩 · 정리 카�
 });
 function ADULT_IDS_ALL() { return Object.keys(ADULTS); }
 
-test('휴업 중인 학교: 급식실 · 음악실 증언은 교직원이 드나든다고 말하지 않고, 재녹음 대기 목록에 있다', async () => {
+test('휴업 중인 학교: 급식실 · 음악실 증언은 교직원이 드나든다고 말하지 않고, 재녹음 목록(U)에 있다 — 녹음은 지금 자막 그대로', async () => {
   const { VO } = await import('../story.js');
   const m = JSON.parse(read('voice/manifest.json')), md = read('voice/REDUB_V2.md');
   for (const id of ['ts_cook', 'ts_music']) {
@@ -143,7 +143,8 @@ test('휴업 중인 학교: 급식실 · 음악실 증언은 교직원이 드나
     assert.match(t, /휴업/, id);
     assert.match(VO[id].stage, /📼/, id + ' 은 테이프');
     assert.equal(m[id].text, t, id);
-    assert.equal(m[id].stale, 'v2', id + ' 은 재녹음 전까지 자막만');
+    if (m[id].stale) assert.equal(m[id].stale, 'v2', id + ' 은 재녹음 전까지 자막만');
+    else assert.equal(m[id].eleven, m[id].generation.delivery + ' ' + t, id + ' 녹음 원문 = 지금 자막');
     assert.ok(md.slice(md.indexOf('## U.'), md.indexOf('## C.')).includes('`' + id + '`'), id);
     for (const l of LANGS) { assert.ok(dict[l][t], `${l} ${id}`); assert.ok(dict[l][VO[id].stage], `${l} ${id} stage`); }
   }

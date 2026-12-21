@@ -404,7 +404,8 @@ export function buildMainBuilding(opt = {}) {
     const h = Math.abs(Math.round(x1 * 37 + z1 * 53 + y1 * 11)) + (sel | 0) * 5, g = new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1); g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
     const c = new THREE.Color(BOOKC[h % BOOKC.length]).multiplyScalar(.85 + (h % 7) * .04), n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); G('book09', g); };
-  const clBox = (w, h, d, col, x, y, z, ry = 0, rz = 0) => cl(new THREE.BoxGeometry(w, h, d), col, x, y + h / 2, z, ry, rz);
+  // 성능 7차: 기울이지 않은(rz = 0) 잡동사니는 밑면(받친 면에 닿아 안 보임)을 뺀다 (12 → 10 삼각형)
+  const clBox = (w, h, d, col, x, y, z, ry = 0, rz = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (!rz) { const I = g.index.array; g.setIndex([...I.slice(0, 18), ...I.slice(24, 36)]); g.clearGroups(); } return cl(g, col, x, y + h / 2, z, ry, rz); };
   const shade = (hex, k) => { const c = new THREE.Color(hex); c.multiplyScalar(k); return c; };
   const hsh = (x, z, k = 0) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
   const BOOK = [0x2f4f8a, 0x8a2f2f, 0x2f7a4a, 0xd8c690, 0x6a4a8a, 0xc87830, 0x3a6a8a, 0xe8e2d0], PCASE = [0x203048, 0xd04a6a, 0x3a3a3a, 0x5a8ac8, 0xe8c040, 0x4a8a5a], BAG = [0x1c1e24, 0x24304a, 0x3a2a22, 0x4a1e22, 0x2a3a2a], JACKET = 0x1e2638, PHONE = [0x1a1a1e, 0xb8bcc4, 0x8a1e2a, 0xe0e0e8];
@@ -446,9 +447,12 @@ export function buildMainBuilding(opt = {}) {
     box('steelG', x - .01, x + .01, y - .16, y + .16, z - .59, z - .07);   // 간판 판 두께
     box('white', x - .03, x + .03, y - .18, y + .18, z - .08, z);   // 벽 브래킷
   };
-  const cyl = (key, x, y, z, r, h, r2 = r, seg = 12) => { const g = new THREE.CylinderGeometry(r2, r, h, seg); g.translate(x, y + h / 2, z); G(key, g); };
+  const cyl = (key, x, y, z, r, h, r2 = r, seg = Math.max(r, r2) < .05 ? 6 : Math.max(r, r2) < .1 ? 8 : 12) => {   // 성능 7차: 작은 원기둥은 면 수를 줄인다 (지름 10cm 미만 6각 · 20cm 미만 8각)
+  const g = new THREE.CylinderGeometry(r2, r, h, seg); g.translate(x, y + h / 2, z); G(key, g); };
   // 라디에이터: 세로 리브 + 상하 헤더관 + 받침다리
-  const radiator = (xa, xb, y, za, zb) => { for (let x = xa; x <= xb; x += .065) box('white', x - .022, x + .022, y + .05, y + .58, za, zb); box('white', xa, xb, y + .55, y + .6, za + .01, zb - .01); box('white', xa, xb, y + .03, y + .08, za + .01, zb - .01); [xa + .05, xb - .05].forEach(x => box('alu', x - .015, x + .015, y - .15, y + .03, (za + zb) / 2 - .015, (za + zb) / 2 + .015)); };
+  // 라디에이터 핀(성능 7차): 옆 두 면과 방 쪽(-z) 면만 — 위아래 끝은 레일 속, +z 는 벽 쪽이라 안 보인다 (12 → 6 삼각형)
+  const radFin = (x1, x2, y1, y2, z1, z2) => { const g = uvBox(x2 - x1, y2 - y1, z2 - z1, UVM.white || 1), I = g.index.array; g.setIndex([...I.slice(0, 12), ...I.slice(30, 36)]); g.clearGroups(); g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); G('white', g); };
+  const radiator = (xa, xb, y, za, zb) => { for (let x = xa; x <= xb; x += .065) radFin(x - .022, x + .022, y + .05, y + .58, za, zb); box('white', xa, xb, y + .55, y + .6, za + .01, zb - .01); box('white', xa, xb, y + .03, y + .08, za + .01, zb - .01); [xa + .05, xb - .05].forEach(x => box('alu', x - .015, x + .015, y - .15, y + .03, (za + zb) / 2 - .015, (za + zb) / 2 + .015)); };
   // 캐비닛: 받침 + 몸체 + 문짝 2~4(틈) + 손잡이 + 상판 — front: 앞면 방향 ('x+','x-','z+','z-')
   const cabinetD = (x1, x2, z1, z2, y, h, key, front, glassTop = false) => {
     box(key, x1 + .01, x2 - .01, y + .08, y + h - .03, z1 + .01, z2 - .01, { solid: true }); box('rubber', x1 + .03, x2 - .03, y, y + .08, z1 + .03, z2 - .03); box(key, x1, x2, y + h - .03, y + h, z1, z2);
@@ -2359,9 +2363,9 @@ export function buildMainBuilding(opt = {}) {
       if (busy < .72) {   // 교과서 · 공책 더미 (1~3권, 조금씩 비뚤게)
         const nb = 1 + ((h(2) * 3) | 0); let yy = yt; const bx = cx - .02 + (h(3) - .5) * .1, bz = cz + (h(4) - .5) * .3;
         for (let k = 0; k < nb; k++) { const t = .012 + h(10 + k) * .014, w = .18 + h(20 + k) * .04, d = .25 + h(30 + k) * .03, c = BOOK[(h(40 + k) * BOOK.length) | 0];
-          clBox(w, t, d, shade(c, .8 + h(50 + k) * .3), bx + (h(60 + k) - .5) * .03, yy, bz, (h(70 + k) - .5) * .35); clBox(w - .012, t * .7, .004, 0xefeadc, bx, yy + t * .15, bz + d / 2 + .001, 0); yy += t; } }
+          clBox(w, t, d, shade(c, .8 + h(50 + k) * .3), bx + (h(60 + k) - .5) * .03, yy, bz, (h(70 + k) - .5) * .35); { const pg = new THREE.PlaneGeometry(w - .012, t * .7); cl(pg, 0xefeadc, bx, yy + t * .15 + t * .35, bz + d / 2 + .003, 0); }   /* 책 종이 단면: 앞면 한 장 */ yy += t; } }
       if (h(5) < .55) { const px = cx + .1 + (h(6) - .5) * .06, pz = cz + (h(7) - .5) * .4, c = PCASE[(h(8) * PCASE.length) | 0];   // 필통 (지퍼 천 · 둥근 원통)
-        const g = new THREE.CylinderGeometry(.03, .03, .2, 8); g.rotateX(Math.PI / 2); cl(g, shade(c, .85 + h(9) * .25), px, yt + .028, pz, (h(11) - .5) * 1.2); }
+        const g = new THREE.CylinderGeometry(.03, .03, .2, 6); g.rotateX(Math.PI / 2); cl(g, shade(c, .85 + h(9) * .25), px, yt + .028, pz, (h(11) - .5) * 1.2); }
       if (h(12) < .45) { const n = 1 + ((h(13) * 2) | 0);   // 흩어진 시험지 · 유인물 (얇은 종이, 살짝 겹쳐)
         for (let k = 0; k < n; k++) clBox(.21, .0015, .297, shade(0xf2efe4, .9 + h(14 + k) * .1), cx + .02 + (h(15 + k) - .5) * .12, yt + .0005 + k * .0015, cz + (h(16 + k) - .5) * .25, (h(17 + k) - .5) * 1.4); }
       if (h(18) < .12) { const px = cx + .14, pz = cz + (h(19) > .5 ? .22 : -.22), c = PHONE[(h(20) * PHONE.length) | 0];   // 폴더폰 (닫힌 2단 + 외부 창)
@@ -2437,7 +2441,7 @@ export function buildMainBuilding(opt = {}) {
     box('lamp', x - a, x + a, y - .02, y, z - b, z + b); box('alu', x - a - .02, x + a + .02, y, y + .05, z - b - .02, z + b + .02); lights.push({ x, y: y - .1, z });   // 몸체(알루미늄 갓)가 반자에 붙는다 — 예전엔 발광판만 반자 아래 5cm 에 떠 있었다
   }
   // 하향식 스프링클러 헤드: 황동 몸체 + 디플렉터 (같은 재질 키로 층 끝에서 한 메시로 합친다)
-  function sprink(x, y, z) { cyl('brass', x, y - .07, z, .011, .07, .011, 6); cyl('alu', x, y - .085, z, .032, .008, .032, 10); cyl('alu', x, y - .012, z, .04, .012, .04, 10); }
+  function sprink(x, y, z) { cyl('brass', x, y - .07, z, .011, .07, .011, 6); cyl('alu', x, y - .085, z, .032, .008, .032, 8); cyl('alu', x, y - .012, z, .04, .012, .04, 8); }
   function detector(x, y, z) { const g = new THREE.CylinderGeometry(.06, .07, .04, 12); g.translate(x, y - .02, z); (geo.get('white') || geo.set('white', []).get('white')).push(g); }
   // 유도등: 흰 테 + 앞뒤 표지면. alongX = true 면 복도를 따라 보이도록(표지면이 ±x 를 향함)
   function exitSign(x, y, z, alongX = false) { const w = .2, t = .025;

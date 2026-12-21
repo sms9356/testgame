@@ -1,0 +1,65 @@
+/* 서린고 UI 움직임 — 창 열고 닫기 · 눌림 · 탭 전환을 한 박자(120~220ms)로 맞춘다 (uiDesign.css 다음, 마지막에 불러온다)
+   · transform / opacity 만 움직인다. 레이아웃 속성(크기 · 여백 · 글자 간격)은 건드리지 않는다. 프레임마다 도는 JS 없음
+   · 닫을 때도 스르르 사라진다: display 를 allow-discrete 로 함께 넘긴다 (Chromium 117+ · Electron 33).
+     지원하지 않는 브라우저는 이 선언을 버리고 예전처럼 바로 열리고 닫힌다
+   · 움직임 줄이기(설정 › 접근성 · 운영체제 prefers-reduced-motion): 미끄러짐 없이 짧은 페이드만
+   · 로딩 · 타이틀 · 결말 · 크레딧 · 사망 화면은 자기 연출이 있어 제외 */
+:root{--mo-fast:.12s;--mo-base:.18s;--mo-slow:.22s;--mo-out:.14s;--mo-ease:cubic-bezier(.2,.8,.2,1);--mo-ease-in:cubic-bezier(.4,0,1,1)}
+
+/* ── 1. 창(오버레이) · 선택지 · HUD: 열기 페이드 인, 닫기 페이드 아웃 ── */
+:is(#inv,#invZoom,#phone,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#mg,#qolConfirm,#newConfirm,#charsel,#pause,#settings,#chSelOv,#gallery,#lightbox,#noteBox,#boardOv,#smartOv),#choice,#hud{
+  transition:opacity var(--mo-out) var(--mo-ease-in),display var(--mo-out) allow-discrete}
+:is(#inv,#invZoom,#phone,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#mg,#qolConfirm,#newConfirm,#charsel,#pause,#settings,#chSelOv,#gallery,#lightbox,#noteBox,#boardOv,#smartOv,#choice):not(.show){opacity:0;pointer-events:none}
+#hud:not(.show){opacity:0}
+:is(#inv,#invZoom,#phone,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#mg,#qolConfirm,#newConfirm,#charsel,#pause,#settings,#chSelOv,#gallery,#lightbox,#noteBox,#boardOv,#smartOv,#choice,#hud).show{
+  opacity:1;transition-duration:var(--mo-base);transition-timing-function:var(--mo-ease)}
+@starting-style{
+  :is(#inv,#invZoom,#phone,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#mg,#qolConfirm,#newConfirm,#charsel,#pause,#settings,#chSelOv,#gallery,#lightbox,#noteBox,#boardOv,#smartOv,#choice,#hud).show{opacity:0}
+}
+
+/* 창 안쪽: 살짝 떠오르며 열리고, 닫힐 때는 조금 가라앉는다 (translate 만 — 보드 실 · 지도 좌표 계산에 영향 없음) */
+:is(#inv,#invZoom,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#qolConfirm,#newConfirm,#settings,#chSelOv,#gallery,#boardOv,#smartOv)>.win,#phone .phoneFrame,#choice>*{
+  transition:transform var(--mo-out) var(--mo-ease-in)}
+:is(#inv,#invZoom,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#qolConfirm,#newConfirm,#settings,#chSelOv,#gallery,#boardOv,#smartOv):not(.show)>.win{transform:translateY(6px)}
+#phone:not(.show) .phoneFrame{transform:translateY(18px)}
+#choice:not(.show)>*{transform:translateY(8px)}
+:is(#inv,#invZoom,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#qolConfirm,#newConfirm,#settings,#chSelOv,#gallery,#boardOv,#smartOv).show>.win,#phone.show .phoneFrame,#choice.show>*{
+  transform:none;transition-duration:var(--mo-slow);transition-timing-function:var(--mo-ease)}
+@starting-style{
+  :is(#inv,#invZoom,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#qolConfirm,#newConfirm,#settings,#chSelOv,#gallery,#boardOv,#smartOv).show>.win{transform:translateY(10px)}
+  #phone.show .phoneFrame{transform:translateY(28px)}
+  #choice.show>*{transform:translateY(14px)}
+}
+/* 선택지: 제목 → 글 → 버튼 순서로 아주 짧게 엇갈려 나온다 (불안하게 한 박자 늦게) */
+#choice.show>:nth-child(2){transition-delay:.03s}
+#choice.show>:nth-child(n+3){transition-delay:.06s}
+
+/* ── 2. 장 카드 · 장 끝 정리 카드: 기존 느린 페이드에 아주 작은 움직임 ── */
+#chapterCard{transform:translateY(6px);transition:opacity 1.2s,transform 1.6s var(--mo-ease)}
+#chapterCard.show{transform:none}
+#chSum{transform:translateX(12px);transition:opacity .8s,transform .6s var(--mo-ease)}
+#chSum.show{transform:none}
+
+/* ── 3. 눌림 · 머무름 · 초점: 같은 박자 ── */
+html body :is(.btn,.tabs button,#choiceBtns button,.pTabs button,#setTabs button,.win .head .x,#qjFoot button,#invActs button,#pDialGo,#cBtnEnd,.pDialChips span){
+  transition-property:background-color,border-color,color,box-shadow,opacity,transform;transition-duration:var(--mo-fast);transition-timing-function:var(--mo-ease)}
+html body :is(.btn,.tabs button,.pTabs button,#setTabs button,.win .head .x,#qjFoot button,#invActs button,#pDialGo,#cBtnEnd,.pDialChips span):not(:disabled):active{transform:translateY(1px) scale(.97);transition-duration:.06s}
+html body #choiceBtns button:not(:disabled):active{transform:translateX(4px) scale(.985);transition-duration:.06s}
+html body :is(.tabs button,.pTabs button,#setTabs button,.pDialChips span):not(:disabled):not(:focus-visible):hover{box-shadow:inset 0 -2px 0 rgba(226,179,90,.45)}
+html body :is(.btn,#choiceBtns button,.tabs button,.pTabs button,#setTabs button,.win .head .x):focus-visible{transition-duration:var(--mo-fast)}
+
+/* ── 4. 탭 전환 (uiMotion.js 가 새 탭 내용에 .moSwap 를 붙이지 않고 Web Animations 로 한 번 재생) · 설정 쪽 페이지 ── */
+html body .setPage.on{animation:moSwap var(--mo-base) var(--mo-ease) both}
+@keyframes moSwap{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ── 5. 움직임 줄이기: 미끄러짐 · 눌림 크기 변화 없이 짧은 페이드만 (이 파일이 더한 움직임만 끈다) ── */
+body.reduce-motion :is(#inv,#invZoom,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#qolConfirm,#newConfirm,#settings,#chSelOv,#gallery,#boardOv,#smartOv)>.win,body.reduce-motion #phone .phoneFrame,body.reduce-motion #choice>*,body.reduce-motion #chapterCard,body.reduce-motion #chSum{transform:none!important;transition-delay:0s!important}
+body.reduce-motion :is(#inv,#invZoom,#phone,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#mg,#qolConfirm,#newConfirm,#charsel,#pause,#settings,#chSelOv,#gallery,#lightbox,#noteBox,#boardOv,#smartOv,#choice,#hud){transition-duration:var(--mo-fast)!important}
+body.reduce-motion :is(.btn,.tabs button,#choiceBtns button,.pTabs button,#setTabs button,.win .head .x,#qjFoot button,#invActs button,#pDialGo,#cBtnEnd,.pDialChips span):active{transform:none!important}
+body.reduce-motion .setPage.on{animation:none}
+@media (prefers-reduced-motion:reduce){
+  :is(#inv,#invZoom,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#qolConfirm,#newConfirm,#settings,#chSelOv,#gallery,#boardOv,#smartOv)>.win,#phone .phoneFrame,#choice>*,#chapterCard,#chSum{transform:none!important;transition-delay:0s!important}
+  :is(#inv,#invZoom,#phone,#questOv,#mapOv,#testOv,#annexOv,#chalk,#keypad,#mg,#qolConfirm,#newConfirm,#charsel,#pause,#settings,#chSelOv,#gallery,#lightbox,#noteBox,#boardOv,#smartOv,#choice,#hud){transition-duration:var(--mo-fast)!important}
+  :is(.btn,.tabs button,#choiceBtns button,.pTabs button,#setTabs button,.win .head .x,#qjFoot button,#invActs button,#pDialGo,#cBtnEnd,.pDialChips span):active{transform:none!important}
+  .setPage.on{animation:none}
+}

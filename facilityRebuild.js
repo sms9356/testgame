@@ -5,12 +5,12 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (Poly Haven CC0 실사 스캔 텍스처, assets/tex/fac_* · 미터 단위 UV)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=541';
-import { pbr } from './tex.js?v=541';
-import { placeModels } from './rebuild/models.js?v=541';
-import * as PT from './rebuild/periodTex.js?v=541';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=541';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=541';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=542';
+import { pbr } from './tex.js?v=542';
+import { placeModels } from './rebuild/models.js?v=542';
+import * as PT from './rebuild/periodTex.js?v=542';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=542';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=542';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -694,10 +694,10 @@ function buildUnion(ctx, Z) {   // 학생회관 22 × 14m · 2층 (학생자치 
     const mz = r.z1 + 3.0; B.box(.03, 1.0, 1.5, 'BOARD', r.x1 + .08, 1.75, mz); B.sign('이번 주 식단 (10월 2주)', '월 김치볶음밥 · 화 카레 · 수 짜장 · 목 비빔밥 · 금 떡볶이', 1.36, .3, r.x1 + .1, 2.05, mz, Math.PI / 2, ['#24382e', '#f2ecd8']);   // 서쪽 칸막이벽 (남쪽 벽은 창)
     for (let k = 0; k < 4; k++) B.box(.005, .27, .2, k % 2 ? 'WHITE' : 'PANEL', r.x1 + .1, 1.6 - (k % 2) * .05, mz + .45 - k * .3, { rx: (k - 1.5) * .04 }); }
   // 매점: 진열대 4 (900×450×1800) + 계산대
-  { const r = byName(R0, '매점'); B.model('sf_beverage_fridge', r.x1 + 3.05, 0, r.z2 - .45, Math.PI); B.col(r.x1 + 2.2, r.x1 + 3.9, r.z2 - .85, r.z2 - .05, {});   // 음료 냉장 쇼케이스 (진열대 두 칸 자리)
-    B.model('sf_snack_shelf', r.x1 + 1.1, 0, r.z2 - .34, Math.PI); B.col(r.x1 + .3, r.x1 + 1.9, r.z2 - .64, r.z2 - .05, {});   // 실사 과자 진열대 (예전: 철제 선반 + 색 상자 '상품')
+  { const r = byName(R0, '매점'); B.model('sf_store_fridge08', r.x1 + 3.05, 0, r.z2 - .4, Math.PI); B.col(r.x1 + 2.2, r.x1 + 3.9, r.z2 - .85, r.z2 - .05, {});   // 음료 냉장 쇼케이스 (진열대 두 칸 자리)
+    B.model('sf_store_shelf08', r.x1 + 1.1, 0, r.z2 - .32, Math.PI); B.col(r.x1 + .3, r.x1 + 1.9, r.z2 - .64, r.z2 - .05, {});   // 실사 과자 진열대 (예전: 철제 선반 + 색 상자 '상품')
     B.model('sf_snack_counter_v2', r.x1 + 1.25, 0, r.z1 + 2.4, Math.PI); B.col(r.x1 + .05, r.x1 + 2.45, r.z1 + 1.97, r.z1 + 2.4, { h: 1.0 }); B.col(r.x1 + .05, r.x1 + .5, r.z1 + 2.4, r.z1 + 4.1, { h: 1.0 });   // ㄱ자 계산대 (금전등록기 · 팝콘기) — 문 쪽을 본다
-    B.model('sf_icecream_freezer', r.x2 - .42, 0, r.z1 + 2.7, -Math.PI / 2); B.col(r.x2 - .82, r.x2 - .05, r.z1 + 1.9, r.z1 + 3.5, { h: .9 }); }   // 아이스크림 냉동고
+    B.model('sf_store_freezer08', r.x2 - .42, 0, r.z1 + 2.7, -Math.PI / 2); B.col(r.x2 - .82, r.x2 - .05, r.z1 + 1.9, r.z1 + 3.5, { h: .9 }); }   // 아이스크림 냉동고
   { const r = byName(R0, '공용 창고'); F.shelf(B, r.x1 + 1.2, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK']); F.shelf(B, r.x2 - 1.2, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'CORK']); }
   // 학생회실: 수납장 2 (union_locker) + 회의 책상
   { const r = byName(R0, '학생회실'); F.cabinet(B, r.x1 + .9, r.z1 + .3, 0, 0, .9, .45, 1.8, 'GREYSTEEL'); F.cabinet(B, r.x1 + 1.85, r.z1 + .3, 0, 0, .9, .45, 1.8, 'WOOD');

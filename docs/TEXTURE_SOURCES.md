@@ -162,3 +162,10 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 | veg_pot_map / _normal | 테라코타 + 물레 자국 + 백화 | veg09 화분(pot) |
 | veg_soil_map / _normal | 흙 + 자갈 + 펄라이트 | veg09 흙(soil) — 상자 투영 UV |
 | veg_core_map / _normal | 어두운 잎 덩어리(잎 칸 · 틈 그늘) | veg09 관목 속(core) — 상자 투영 UV |
+
+## 매점 소품 리모델 (assets/models/sf/sf_store_fridge08 · sf_store_shelf08 · sf_store_freezer08.glb)
+
+- 시안: Google Flow(Nano Banana 3)로 만든 이미지 3장. 2008년 고교 매점의 음료 냉장고 속, 철제 과자 진열대, 아이스크림 냉동고 속을 정면·위에서 본 모습이고, 포장은 지어낸 한글 디자인이라 실제 상표가 없다. 768–1024px JPEG로 줄여 GLB에 넣었다.
+- 간판("시원한 음료") · 냉동고 띠("아이스크림")는 PIL로 그린 PNG(맑은 고딕 Bold 렌더)다.
+- 모델: Blender(MCP)에서 상자·면으로 지었다. 진열대 선반 높이는 시안 이미지의 선반 띠 픽셀 위치 그대로다. 냉장고는 유리문 2짝과 상품 판(약한 발광)이고, 냉동고는 미닫이 유리 2장과 위에서 본 상품 판이다.
+- 예전 sf_beverage_fridge · sf_snack_shelf · sf_icecream_freezer(단색 상자)는 지웠다.

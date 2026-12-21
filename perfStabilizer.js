@@ -4,9 +4,9 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=535';
-import { whenIdle } from './idleTasks.js?v=535';
-import { dropTransmission } from './rebuild/modelRetex.js?v=535';
+import { perfMark } from './perfProfiler.js?v=536';
+import { whenIdle } from './idleTasks.js?v=536';
+import { dropTransmission } from './rebuild/modelRetex.js?v=536';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -122,6 +122,7 @@ function cullStep() {
     for (const m of u.ms) { if (far) { m.layers.disable(0); m.layers.enable(HIDE); } else m.layers.enable(0); }
   }
   if (C.fullBig) bigStep(p, 0, C.big.length);   // CCTV 등 다른 카메라: 한 번에 전부 (평소엔 perfTick 이 프레임마다 조금씩)
+  const hide = C.instGate ? C.instGate(p) : null;   // 성능 6차: 건물 안이면 다른 층 · 다른 건물 가구 인스턴스는 거리와 상관없이 뺀다
   for (const e of C.ims) {
     const { im, src, col, n, r } = e, L = e.heavy ? Math.min(e.heavy, lim(e.kind)) : lim(e.kind), arr = im.instanceMatrix.array, w = im.matrixWorld.elements;
     let k = 0, changed = false;
@@ -129,7 +130,7 @@ function cullStep() {
       const o = i * 16, lx = src[o + 12], ly = src[o + 13], lz = src[o + 14];
       if (src[o] === 0 && src[o + 5] === 0 && src[o + 10] === 0 && src[o + 1] === 0 && src[o + 2] === 0) continue;   // 크기 0 으로 걷어 낸 인스턴스(예전 건물 소품)는 아예 그리지 않는다 — 안 보여도 정점은 매 프레임 처리됐다
       const dx = w[0] * lx + w[4] * ly + w[8] * lz + w[12] - p.x, dy = w[1] * lx + w[5] * ly + w[9] * lz + w[13] - p.y, dz = w[2] * lx + w[6] * ly + w[10] * lz + w[14] - p.z;
-      if (Math.sqrt(dx * dx + dy * dy + dz * dz) - r < L) {
+      if (Math.sqrt(dx * dx + dy * dy + dz * dz) - r < L && !(hide && hide(dx + p.x, dy + p.y, dz + p.z))) {
         if (arr[k * 16 + 12] !== lx || arr[k * 16 + 14] !== lz || arr[k * 16 + 13] !== ly) { arr.set(src.subarray(o, o + 16), k * 16); if (col) im.instanceColor.array.set(col.subarray(i * 3, i * 3 + 3), k * 3); changed = true; }
         k++;
       }
@@ -196,6 +197,8 @@ export function installLightAddHook(THREE) {
     return r;
   };
 }
+// 성능 6차: 인스턴스 숨김 규칙 (카메라 자리 → (x, y, z) => 숨기나) — interiorCull.instGate
+export function setInstanceGate(fn) { if (C) { C.instGate = fn || null; C.cullAt = 0; } }
 export function perfInstanceSource(im) { if (!C) return null; const e = C.ims.find(x => x.im === im); return e || null; }
 export function perfInfo() { return C ? { R: C.R, avg: Math.round(C.avg), units: C.units.length, ims: C.ims.length, big: C.big.length, transDropped: C.transDropped || 0, bigFar: C.big.filter(e => e.far).length, lights: C.src.length, cullMs: C.cullMs, rebuildMs: C.rebuildMs, nearWarm: C.nearWarm ? { ...C.nearWarm, busy: !!C.nwBusy } : null } : null; }
 

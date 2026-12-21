@@ -111,8 +111,11 @@ function poolMeshes(k, lod, cap, cast) {
 // 기준 그룹이 지금 그려지는가 (부모 사슬이 모두 보이고 장면(또는 틱이 없을 때는 아무 뿌리)에 붙어 있다)
 function shown(g) { let a = g; for (; a; a = a.parent) { if (!a.visible) return false; if (!a.parent) return !hooked || a === hooked; } return false; }
 const _c = new THREE.Color(), _v = new THREE.Vector3(), _w = new THREE.Matrix4(), _m = new THREE.Matrix4();
+// 성능 6차: 건물 안이면 나무를 그리는 거리 상한 (interiorCull — 공개 반경 · 4m 단위). 바깥이면 Infinity
+let FAR_CAP = null, lastCap = Infinity;
+export function setVegFarCap(fn) { FAR_CAP = fn || null; poolDirty = true; }
 export function vegUpdate(cam) {
-  let dirty = poolDirty;
+  let dirty = poolDirty; const cap = FAR_CAP ? FAR_CAP() : Infinity; if (cap !== lastCap) { lastCap = cap; dirty = true; }
   for (const s of SETS) { if (s.sync) s.sync(); const on = shown(s.g); if (on !== s.on) { s.on = on; dirty = true; }
     if (on && !s.gm.equals(s.g.matrixWorld)) { s.gm.copy(s.g.matrixWorld); dirty = true; } if (s.dirty) { s.dirty = false; dirty = true; } }
   _v.setFromMatrixPosition(cam.matrixWorld);
@@ -123,7 +126,7 @@ export function vegUpdate(cam) {
     for (const k in s.total) total[k] = (total[k] || 0) + s.total[k];
     if (s.o.cast && s.total.potted) cast.potted = true;   // 그림자는 화분만 (공용 관목 · 나무 메시는 모든 배치 몫이라 그림자 패스를 늘린다)
     if (!s.on) continue;
-    const o = s.o, far = typeof o.far === 'function' ? o.far() : (o.far ?? LOD_FAR), near = o.lod === false ? far : (o.near ?? LOD_NEAR), far2 = far * far, near2 = near * near, gain = o.leafGain ?? 1;
+    const o = s.o, far = Math.min(cap, typeof o.far === 'function' ? o.far() : (o.far ?? LOD_FAR)), near = o.lod === false ? far : (o.near ?? LOD_NEAR), far2 = far * far, near2 = near * near, gain = o.leafGain ?? 1;
     for (const e of s.entries) {
       const a = e.m.elements; if (a[0] === 0 && a[5] === 0 && a[10] === 0) continue; if (a[13] < -100) continue;
       const w = _w.multiplyMatrices(s.gm, e.m).elements, dx = w[12] - _v.x, dz = w[14] - _v.z, d2 = dx * dx + dz * dz; if (d2 > far2) continue;

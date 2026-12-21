@@ -139,6 +139,7 @@ export function installStoreRebuild(ctx) {
 
   // 2) 그룹 · 원거리 대역 (40m 밖: 벽돌 상자 + 지붕 + 차양 띠 — 정점색 한 메시)
   const root = new THREE.Group(); root.name = 'STORE_rebuild'; root.position.set(STORE_ORIGIN.x, STORE_ORIGIN.y, STORE_ORIGIN.z); root.userData.dynamic = true; O.add(root);
+  root.userData.p6Box = { x0: STORE_BOUNDS.x1, x1: STORE_BOUNDS.x2, z0: STORE_BOUNDS.z1, z1: STORE_BOUNDS.z2, H: 4.2, doors: [{ x: (DOOR.hinges[0] + DOOR.hinges[1]) / 2, z: STORE_BOUNDS.z2, y: 0 }] };   // 성능 6차 실내 컬링: 매점 안이면 바깥 · 다른 건물을 줄인다
   const proxy = (() => {
     const parts = [[9.68, 3.4, 6.88, 0, 1.7, -.2, 0x7e4a3a], [10.4, .44, 7.6, 0, 3.62, -.1, 0x5c5e5a], [9.8, .5, 1.2, 0, 2.62, 3.85, 0x3f6a55], [4.5, .66, .12, 0, 3.45, 4.0, 0xd8d4c4]];
     const gs = parts.map(([w, h, d, x, y, z, c]) => { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.translate(x, y, z); const col = new THREE.Color(c), a = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < a.length; i += 3) { a[i] = col.r; a[i + 1] = col.g; a[i + 2] = col.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; });

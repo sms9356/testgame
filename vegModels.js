@@ -8,6 +8,7 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
+import { boxUV } from './decorKit.js?v=541';
 
 export const VEG_URL = 'assets/models/veg09/veg09.glb';
 export const TREE_SPECIES = ['ginkgo', 'zelkova', 'cherry'];
@@ -41,10 +42,11 @@ export function vegMat(name, o = {}) {
     m.color.setScalar(LEAF_GAIN * (o.gain ?? 1)); if (o.leafColor != null) m.color.multiply(new THREE.Color(o.leafColor));
   } else if (name.startsWith('bark_')) {
     const sp = name.slice(5); m = new THREE.MeshStandardMaterial({ map: vegTex('bark_' + sp), normalMap: vegTex('bark_' + sp, 'normal'), vertexColors: true, roughness: .94, metalness: 0 });
-  } else if (name === 'core') m = new THREE.MeshStandardMaterial({ color: 0x2a3a1e, vertexColors: true, roughness: 1 });
-  else if (name === 'pot') m = new THREE.MeshStandardMaterial({ color: 0x9a5434, vertexColors: true, roughness: .82 });
-  else if (name === 'soil') m = new THREE.MeshStandardMaterial({ color: 0x2c2118, vertexColors: true, roughness: 1 });
-  else if (name === 'stem') m = new THREE.MeshStandardMaterial({ color: 0x5a4630, vertexColors: true, roughness: .9 });
+  }   // 관목 속 · 화분 · 흙: Blender 절차적 굽기(이음매 없는 512px 타일 · veg_<이름>_map / _normal) — 색은 예전 단색 밝기에 맞춘 배수
+  else if (name === 'core') m = new THREE.MeshStandardMaterial({ map: vegTex('core'), normalMap: vegTex('core', 'normal'), color: 0xa8a8a8, vertexColors: true, roughness: 1 });
+  else if (name === 'pot') m = new THREE.MeshStandardMaterial({ map: vegTex('pot'), normalMap: vegTex('pot', 'normal'), color: 0xe0e0e0, vertexColors: true, roughness: .82 });
+  else if (name === 'soil') m = new THREE.MeshStandardMaterial({ map: vegTex('soil'), normalMap: vegTex('soil', 'normal'), color: 0xadadad, vertexColors: true, roughness: 1 });
+  else if (name === 'stem') m = new THREE.MeshStandardMaterial({ map: vegTex('bark_zelkova'), normalMap: vegTex('bark_zelkova', 'normal'), color: 0xb8a890, vertexColors: true, roughness: .9 });
   else m = new THREE.MeshStandardMaterial({ color: 0x808080 });
   if (o.glow != null) { m.emissive.set(o.glow); m.emissiveIntensity = 1; }
   m.name = 'veg09-' + name; m.userData.veg09 = name;
@@ -69,6 +71,7 @@ function partsOf(gltf, name) {
     const uv = g.attributes.uv; if (uv) for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
     (by[o.material.name] ||= []).push(g); });
   const out = {}; for (const k in by) { out[k] = by[k].length > 1 ? mergeGeometries(by[k]) : by[k][0]; out[k].computeBoundingSphere(); }
+  if (out.core) boxUV(out.core, 2.5); if (out.soil) boxUV(out.soil, 6);   // 관목 속 UV 는 한 점에 몰려 있고 흙은 반원 — 상자 투영으로 새로 편다
   PARTS.set(name, out); return out;
 }
 const blank = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(6), 2)); g.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1, 1, 1, 1], 3)); g.computeBoundingSphere(); return g; };

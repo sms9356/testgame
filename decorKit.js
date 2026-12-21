@@ -26,7 +26,27 @@ export const hsh = (x, z, k = 0) => { const v = Math.sin(x * 12.9898 + z * 78.23
 export const shade = (hex, k) => { const c = new THREE.Color(hex); c.multiplyScalar(k); return c; };
 
 let MAT = null;
-const clutterMat = () => MAT || (MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0 }));
+// 소품 표면 닳음 (Blender 절차적 굽기 · 타일 512px: assets/tex/detail_wear_map · _normal) — 회색 배수(평균 .9)라 정점 색은 그대로, 얼룩 · 결만 더한다
+const WEAR = new Map();
+export function wearTex(kind = 'map') {
+  if (WEAR.has(kind)) return WEAR.get(kind);
+  const t = typeof document !== 'undefined' ? new THREE.TextureLoader().load(new URL(`./assets/tex/detail_wear_${kind}.webp`, import.meta.url).href) : new THREE.Texture();
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; WEAR.set(kind, t); return t;
+}
+// 닳음 재질 한 벌: 지도 평균 .9 를 색 1.1 로 되돌려 예전 밝기 유지
+export function wearMaterial(o = {}) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0, map: wearTex('map'), normalMap: wearTex('normal'), ...o });
+  m.color.setScalar(1.1); m.normalScale.set(.6, .6); return m;
+}
+// 상자 투영 UV: 정점 법선이 가장 큰 축으로 면을 골라 그 면의 좌표(m) × s 를 UV 로 — 물건 크기와 상관없이 같은 밀도, 어느 렌더러(WebGL · WebGPU)에서든 그대로 그려진다
+export function boxUV(g, s = 1.6) {
+  const p = g.attributes.position, n = g.attributes.normal; if (!p || !n) return g;
+  const a = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)), x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    if (ax >= ay && ax >= az) { a[i * 2] = z * s; a[i * 2 + 1] = y * s; } else if (ay >= az) { a[i * 2] = x * s; a[i * 2 + 1] = z * s; } else { a[i * 2] = x * s; a[i * 2 + 1] = y * s; } }
+  g.setAttribute('uv', new THREE.BufferAttribute(a, 2)); return g;
+}
+const clutterMat = () => MAT || (MAT = wearMaterial());
 
 export function clutterKit(name = 'clutter') {
   const list = [];
@@ -34,6 +54,7 @@ export function clutterKit(name = 'clutter') {
     if (LITE) return; if (g.index) g = g.toNonIndexed();
     if (rx) g.rotateX(rx); if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); g.translate(x, y, z);
     for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
+    boxUV(g);
     const c = col && col.isColor ? col : new THREE.Color(col), n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3)); list.push(g); };

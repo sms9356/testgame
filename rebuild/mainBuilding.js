@@ -4,11 +4,12 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=540';
-import * as PT from './periodTex.js?v=540';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=540';
-import { splitStoreys } from '../interiorCull.js?v=540';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=540';
+import { makeFlag } from '../tex.js?v=541';
+import * as PT from './periodTex.js?v=541';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=541';
+import { splitStoreys } from '../interiorCull.js?v=541';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=541';
+import { wearMaterial, boxUV } from '../decorKit.js?v=541';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -356,7 +357,7 @@ export function buildMainBuilding(opt = {}) {
     phone: M('phone', () => new THREE.MeshStandardMaterial({ color: 0xd6cfbe, roughness: .5 })),   // 누런 아이보리 사무용 전화기
     extTag: M('extTag', PT.MAT.extTag), exitPicto: M('exitPicto', PT.MAT.exitPicto), deskCal: M('deskCal', PT.MAT.deskCal), notice08: M('notice08', PT.MAT.notice08),   // 소품 라운드 2 (본관 · 별관 · 시설 공용)
     mop: M('mop', () => new THREE.MeshStandardMaterial({ color: 0xbdb6a4, roughness: 1 })), broomR: M('broomR', () => new THREE.MeshStandardMaterial({ color: 0xb8322a, roughness: .7 })),   // 회색으로 바랜 면 대걸레 · 빨간 플라스틱 빗자루
-    clutter: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .78, metalness: 0 }),   // 학생 자리 생활감 소품 (정점 색 — 물건마다 다른 색을 한 재질로)
+    clutter: wearMaterial(),   // 학생 자리 생활감 소품 (정점 색 — 물건마다 다른 색을 한 재질로)
     recycB: M('recycB',() => new THREE.MeshStandardMaterial({ color: 0x2a62a8, roughness: .6 })), recycY: M('recycY', () => new THREE.MeshStandardMaterial({ color: 0xd8b42a, roughness: .6 })), recycG: M('recycG', () => new THREE.MeshStandardMaterial({ color: 0x3a8a44, roughness: .6 })),
   });
   const uvBox = (w, h, d, u = 1) => { const g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv, n = g.attributes.normal;
@@ -393,7 +394,7 @@ export function buildMainBuilding(opt = {}) {
     if (flat) g.rotateX(-Math.PI / 2); g.rotateY({ 'z+': 0, 'z-': Math.PI, 'x+': Math.PI / 2, 'x-': -Math.PI / 2 }[face] || 0); g.translate(x, y, z); G('deco09', g); };
   const LITE = (() => { try { return /[?&]igpu\b/.test(location.search) || JSON.parse(localStorage.getItem('haegyo_set') || '{}').quality === 'igpu'; } catch (e) { return false; } })();
   const CLUT = { n: 0 };
-  const cl = (g, col, x, y, z, ry = 0, rz = 0) => { if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); g.translate(x, y, z); const c = new THREE.Color(col), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  const cl = (g, col, x, y, z, ry = 0, rz = 0) => { if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); g.translate(x, y, z); boxUV(g); const c = new THREE.Color(col), n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); G('clutter', g); CLUT.n++; };
   // 9차 책 · 서류철: 단색 상자(흰 · 빨강 · 코르크색)가 칸마다 똑같이 반복되던 것 → 등 띠 · 제목 라벨 무늬 텍스처(회색조, 공유) × 정점 색(책마다 다른 차분한 색) 한 재질
   const BOOKC = [0x2a3a5e, 0x6a2424, 0x2f4a32, 0xb08a3a, 0x5a5a60, 0xd8d2c0, 0x1f5f7a, 0x7a4a6a, 0x8a3a1a, 0x3a3a3a, 0xc8b070, 0x4a6a9a];

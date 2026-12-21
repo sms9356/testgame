@@ -150,3 +150,15 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 ## 수영장 리모델 (assets/models/pool)
 
 외부 CC0 원본 없음 — 타일 · 데칼 · 코스틱 · 물결 법선은 tools/pool/mk_pool_tex.py 가 절차로 만든 원본, 표지 글꼴은 vendor/fonts 의 OFL 글꼴(Noto Sans KR · Nanum Gothic Coding), AO · 조명맵 · 반사 파노라마는 Blender Cycles 굽기. 자세한 표: assets/models/pool/CREDITS.md
+
+## 소품 닳음 · 화분 · 관목 속 (Blender 절차적 굽기)
+
+외부 원본 없음 — tools/tex/bake_tile_tex.py 가 Blender(Cycles Emission 굽기)에서 4D 노이즈 · 보로노이를 토러스로 감아 만든 이음매 없는 512px 타일. 법선은 높이 굽기에서 numpy 로 계산(OpenGL +Y).
+`blender -b --factory-startup --python tools/tex/bake_tile_tex.py -- <출력 폴더> [wear,pot,soil,core]` → PNG → webp.
+
+| 파일 | 내용 | 쓰는 곳 |
+|---|---|---|
+| detail_wear_map / _normal | 회색 닳음 배수(평균 .9) · 얼룩 · 잔 결 | decorKit clutterKit · 본관 잡동사니(clutter) — 상자 투영 UV(boxUV) |
+| veg_pot_map / _normal | 테라코타 + 물레 자국 + 백화 | veg09 화분(pot) |
+| veg_soil_map / _normal | 흙 + 자갈 + 펄라이트 | veg09 흙(soil) — 상자 투영 UV |
+| veg_core_map / _normal | 어두운 잎 덩어리(잎 칸 · 틈 그늘) | veg09 관목 속(core) — 상자 투영 UV |

@@ -89,9 +89,11 @@ export const STORE_LOADS = [['fridge', 'lamp'], ['tube', 'lamp'], ['steamer', 'l
 // 재질 묶음 → 전원 부하 (발광 · 빛 번짐)
 const EMIS_LOAD = { emisF: 'fridge', emisT: 'tube', emisS: 'steamer', glowS: 'steamer', emisP: 'pos', emisN: 'sodium', glowN: 'sodium' };
 const EMIS_GAIN = { emisF: 1.1, emisT: 1.3, emisS: 1.4, emisP: 1.1, emisN: 2.4, glowS: 1.4, glowN: 4.5 };
-const TX_ROUGH = { brick_map: .9, extconc_map: .92, tfloor_map: .5, ceil_map: .9, plaster_map: .85, shutter_map: .55, greymetal_map: .5, varnish_map: .55, timber_map: .85, d2_tex_paint_map: .7, rust_map: .8, paintmetal_map: .6, d2_th102_wood_edge_BaseColor: .75 };
+const TX_ROUGH = { brick_map: .9, extconc_map: .92, tfloor_map: .42, ceil_map: .9, plaster_map: .85, shutter_map: .55, greymetal_map: .5, varnish_map: .55, timber_map: .85, d2_tex_paint_map: .7, rust_map: .8, paintmetal_map: .6, d2_th102_wood_edge_BaseColor: .75 };
 // PBR (품질 기준: 모든 면에 albedo · normal · roughness · AO): 타일 텍스처의 짝 (assets/tex) · 정점색 소품의 디테일
-const TX_PBR = { brick_map: ['brick_normal', 'brick_rough'], extconc_map: ['extconc_normal', 'extconc_rough'], tfloor_map: ['tfloor_normal', 'tfloor_rough'], ceil_map: ['ceil_normal', 'ceil_rough'],
+// 리모델 v543 (Flow 도면 · 구상도): 바닥은 낡은 타일 → 회색 테라조 (같은 UV · 같은 묶음 이름, 그림만 바꿈)
+const TX_SRC = { tfloor_map: 'terrazzo_map' };
+const TX_PBR = { brick_map: ['brick_normal', 'brick_rough'], extconc_map: ['extconc_normal', 'extconc_rough'], tfloor_map: ['terrazzo_normal', 'terrazzo_rough'], ceil_map: ['ceil_normal', 'ceil_rough'],
   plaster_map: ['plaster_normal', 'plaster_rough'], shutter_map: ['shutter_normal', 'bc_metal_rough'], greymetal_map: ['bc_metal_normal', 'bc_metal_rough'], varnish_map: ['varnish_normal', 'varnish_rough'],
   timber_map: ['timber_normal', 'paint_rough'], d2_tex_paint_map: ['d2_tex_paint_normal', 'd2_tex_paint_rough'], rust_map: ['rust_normal', 'rust_rough'], paintmetal_map: ['paintmetal_normal', 'bc_metal_rough'],
   d2_th102_wood_edge_BaseColor: ['d2_th102_wood_edge_Normal', 'd2_th102_wood_edge_Roughness'] };
@@ -161,7 +163,7 @@ export function installStoreRebuild(ctx) {
     if (MATS.has(g)) return MATS.get(g);
     let m;
     if (g === 'labels' || g === 'print') { m = new THREE.MeshStandardMaterial({ map: ATLAS[g], vertexColors: true, roughness: g === 'labels' ? .5 : .7 }); if (g === 'labels') { m.normalMap = tileTex('labels_n', true, STORE_DIR); m.normalMap.wrapS = m.normalMap.wrapT = THREE.ClampToEdgeWrapping; m.normalScale.set(.8, .8); } }   // 과자 봉지 구김
-    else if (g.startsWith('tx_')) { const n = g.slice(3), pp = TX_PBR[n] || []; m = pbr(new THREE.MeshStandardMaterial({ map: tileTex(n), vertexColors: true, roughness: TX_ROUGH[n] ?? .7, metalness: TX_METAL[n] ?? 0 }), pp[0], pp[1], .8); }
+    else if (g.startsWith('tx_')) { const n = g.slice(3), pp = TX_PBR[n] || []; m = pbr(new THREE.MeshStandardMaterial({ map: tileTex(TX_SRC[n] || n), vertexColors: true, roughness: TX_ROUGH[n] ?? .7, metalness: TX_METAL[n] ?? 0 }), pp[0], pp[1], .8); }
     else if (g === 'plainM') m = pbr(new THREE.MeshStandardMaterial({ map: tileTex('grime_map', false, STORE_DIR), vertexColors: true, roughness: .35, metalness: .65 }), ...DETAIL.plainM);
     else if (g === 'trans') m = new THREE.MeshStandardMaterial({ map: ATLAS.print, vertexColors: true, transparent: true, depthWrite: false, roughness: .12, metalness: .1, side: THREE.DoubleSide });   // E6: 유리 · 김 서린 유리 · 과자 데칼 · 얼룩 = 재질 하나
     else if (g.startsWith('glow')) m = new THREE.MeshBasicMaterial({ map: ATLAS.print, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: true, side: THREE.DoubleSide });
@@ -218,9 +220,11 @@ export function installStoreRebuild(ctx) {
       if (info.group === 'trans') o.renderOrder = 2; else if (info.group.startsWith('glow')) o.renderOrder = 3;
       o.updateMatrixWorld(true); const m = o; m.removeFromParent(); m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.set(1, 1, 1);
       if (o.geometry && !o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      if (info.group.startsWith('ph_fanblade')) { const g = m.geometry; g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); g.computeBoundingSphere(); m.position.copy(c); fans.push(m); }   // 천장 선풍기 날개: 허브 중심으로 돌린다
       m.name = 'STORE_' + o.name; root.add(m); meshes.push({ mesh: m, ...info }); if (info.lod1) hasL1.add(info.zone + '__' + info.group);
     }
   }
+  const fans = [];   // 리모델 v543 천장 선풍기 날개 (store_remodel.glb)
   const loaded = new Set(); let loading = 0;
   function loadZone(z) {
     if (loaded.has(z) || typeof document === 'undefined') return; loaded.add(z); loading++;
@@ -231,7 +235,7 @@ export function installStoreRebuild(ctx) {
     for (const k of ['labels', 'print']) new THREE.ImageLoader().load(`${STORE_DIR}${k}_${k === 'labels' && !small ? 4096 : sz}.webp`, img => { const t = ATLAS[k]; t.dispose(); t.image = img; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; });   // dispose: 자리 표시 4px 로 이미 올라간 GPU 텍스처는 크기를 못 바꾼다 (texStorage) → 지우고 새로 올림
   }
   // 바깥(간판 · 차양 · 마당)은 바로, 실내 구역은 가까워지면 불러온다
-  loadZone('facade'); loadZone('yard'); loadZone('props');
+  loadZone('facade'); loadZone('yard'); loadZone('props'); loadZone('remodel');   // remodel: 리모델 v543 소품 (Blender · 천장 선풍기)
 
   // 4) 전원 (E7): 분전반 모델에 매점 분전반 · 회로 · 부하
   let gridDone = false;
@@ -270,6 +274,7 @@ export function installStoreRebuild(ctx) {
     for (const e of meshes) { const on = zoneVisible(e.zone, e.detail, d, dy) && lodPick(e.lod1, hasL1.has(e.zone + '__' + e.group), e.zone === 'yard' ? dy : d); e.mesh.userData.zoneOn = on; const g = e.group, ld = EMIS_LOAD[g];
       e.mesh.visible = on && !(g.startsWith('glow') && ld && !power[ld]); if (e.mesh.visible) vis++; }
     st.visible = vis;
+    for (let i = 0; i < fans.length; i++) if (fans[i].visible && power.tube) fans[i].rotation.y -= dt * (4.2 + i * .6);   // 선풍기: 전등 회로 (정전이면 멈춤)
     // 깜빡이는 관 (발광 + 조명 풀 세기)
     const v = power.tube ? (ctx.noFlicker && ctx.noFlicker() ? 1 : flickVal(t)) : 0; tubeLoad.userData.v = v;
     const tm = MATS.get('emisT'); if (tm) tm.color.setScalar(power.tube ? tm.userData.gain * Math.max(.08, v) : .05);

@@ -50,8 +50,17 @@ class SD:
 from ofl import MF
 C = 256; A = Image.new('RGB', (C * 8 * S, C * 8 * S), (128, 128, 128)); ad = SD(ImageDraw.Draw(A), S)
 def cell(i): return (i % 8) * C, (i // 8) * C
+PKG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', 'pkg')   # 포장 사진 (Flow 시안 · 글자 없음) — 있으면 그 칸은 사진 위에 상품명만 얹는다
+def photo(i):
+    f = os.path.join(PKG, 'pk_%02d.webp' % i)
+    if not os.path.exists(f): return False
+    x0, y0 = cell(i); A.paste(Image.open(f).convert('RGB').resize((C * S, C * S), Image.LANCZOS), (x0 * S, y0 * S)); return True
 def bag(i, name, bg, fg, sub, shape):
     x0, y0 = cell(i); b = hexc(bg); d = ad
+    if photo(i):
+        d.ellipse((x0 + 22, y0 + 34, x0 + C - 22, y0 + 114), fill=(255, 255, 255), outline=hexc(fg), width=4)
+        ctext(d, (x0 + 128, y0 + 74), name, fit(d, name, HEAD, 190, 40), hexc(fg))
+        d.rounded_rectangle((x0 + 166, y0 + 206, x0 + 240, y0 + 230), 6, fill=(255, 255, 255)); ctext(d, (x0 + 203, y0 + 218), sub, F(BOLD, 15), hexc(fg)); return
     for y in range(C): d.line((x0, y0 + y, x0 + C, y0 + y), fill=mix(b, (0, 0, 0), .35 * y / C) if y > C * .5 else mix((255, 255, 255), b, min(1, .82 + y / C)))
     d.rectangle((x0, y0, x0 + C, y0 + 18), fill=mix(b, (0, 0, 0), .3)); d.rectangle((x0, y0 + C - 18, x0 + C, y0 + C), fill=mix(b, (0, 0, 0), .3))
     for k in range(0, C, 6): d.line((x0 + k, y0, x0 + k, y0 + 18), fill=mix(b, (0, 0, 0), .45)); d.line((x0 + k, y0 + C - 18, x0 + k, y0 + C), fill=mix(b, (0, 0, 0), .45))
@@ -72,6 +81,11 @@ SN = [('바삭새우칩', '#c8241c', '#c8241c', '90g', 'chip'), ('왕감자칩',
       ('치즈볼볼', '#f08a10', '#c04a00', '55g', 'ball'), ('김맛스낵', '#1e4a2a', '#123a1a', '40g', 'chip'), ('별사탕콘', '#e85a9a', '#b01a5a', '70g', 'ball'), ('참깨스틱', '#d8c090', '#6a4a20', '75g', 'stick')]
 for i, s in enumerate(SN): bag(i, *s)
 def wrap(i, name, bg, fg, sub, kind):   # 캔 · 병 라벨 (가로로 감김)
+    if photo(i):
+        x0, y0 = cell(i); d = ad; dk = mix(hexc(bg), (0, 0, 0), .55)
+        for off in (0, 128): ctext(d, (x0 + 64 + off, y0 + 112), name, fit(d, name, HEAD, 118, 34), (255, 255, 255), stroke_width=3, stroke_fill=dk)
+        for off in (0, 128): ctext(d, (x0 + 64 + off, y0 + 168), sub, F(BOLD, 17), (255, 255, 255), stroke_width=2, stroke_fill=dk)
+        return
     x0, y0 = cell(i); b = hexc(bg); d = ad; d.rectangle((x0, y0, x0 + C, y0 + C), fill=b)
     for k in range(0, C, 4): d.line((x0 + k, y0, x0 + k, y0 + C), fill=mix(b, (255, 255, 255), .12 * (1 + math.sin(k / 18))))
     d.rectangle((x0, y0 + 30, x0 + C, y0 + 40), fill=(255, 255, 255)); d.rectangle((x0, y0 + C - 40, x0 + C, y0 + C - 30), fill=(255, 255, 255))
@@ -86,6 +100,10 @@ def plain(i, bg, lines, fg='#202020', font=BOLD, sizes=None, border=None):
     n = len(lines); sizes = sizes or [40] * n
     for k, s in enumerate(lines): ctext(d, (x0 + 128, y0 + 128 + (k - (n - 1) / 2) * 62), s, fit(d, s, font, 224, sizes[k]), hexc(fg))
 def cup(i, name, bg, fg):
+    if photo(i):
+        x0, y0 = cell(i); d = ad
+        for off in (0, 128): ctext(d, (x0 + 64 + off, y0 + 74), name, fit(d, name, HEAD, 118, 36), hexc(fg), stroke_width=3, stroke_fill=(255, 255, 255))
+        return
     x0, y0 = cell(i); d = ad; b = hexc(bg); d.rectangle((x0, y0, x0 + C, y0 + C), fill=b)
     d.rectangle((x0, y0 + 150, x0 + C, y0 + C), fill=(250, 246, 236)); [d.ellipse((x0 + 20 + k * 60, y0 + 170, x0 + 70 + k * 60, y0 + 230), fill=(200, 120, 40)) for k in range(4)]
     for off in (0, 128): ctext(d, (x0 + 64 + off, y0 + 80), name, fit(d, name, HEAD, 118, 36), hexc(fg), stroke_width=3, stroke_fill=(255, 255, 255))

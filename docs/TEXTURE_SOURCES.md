@@ -169,3 +169,11 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 - 간판("시원한 음료") · 냉동고 띠("아이스크림")는 PIL로 그린 PNG(맑은 고딕 Bold 렌더)다.
 - 모델: Blender(MCP)에서 상자·면으로 지었다. 진열대 선반 높이는 시안 이미지의 선반 띠 픽셀 위치 그대로다. 냉장고는 유리문 2짝과 상품 판(약한 발광)이고, 냉동고는 미닫이 유리 2장과 위에서 본 상품 판이다.
 - 예전 sf_beverage_fridge · sf_snack_shelf · sf_icecream_freezer(단색 상자)는 지웠다.
+
+## 학우매점(야외) 리모델 v543 — 포장 사진 · 테라조 바닥 · 천장 선풍기
+
+- 설계: Google Flow(Nano Banana 3)로 지금 배치 그대로의 도면(평면도 9.2 × 6.4m) · 배치도 · 실내 구상도 · 외관 구상도를 만들어 보고 정했다. 위치 · 벽 · 충돌 상자 · 조사 지점은 바꾸지 않았다.
+- 포장 사진: Flow로 글자 없는 포장 그림 28장(과자 봉지 16 · 캔 라벨 8 · 컵라면 띠 4)을 만들어 tools/store/src/pkg/pk_00~27.webp(512px)에 두었다. mk_store_tex.py 가 라벨 아틀라스의 같은 칸(0~27)에 붙이고 상품명 · 용량은 PIL(OFL 글꼴)로 얹는다. 실제 상표 · 로고 없음. 칸 위치 · UV 는 그대로라 GLB 는 안 바뀐다.
+  - 용량 때문에 labels_4096 은 WebP 품질 76, labels_2048 은 80 으로 낮췄다(mk_atlas.py).
+- 바닥: 매점 바닥 묶음(tx_tfloor_map)의 그림만 회색 테라조(terrazzo_map · _normal · _rough, 기존 텍스처)로 바꿨다(storeRebuild.js TX_SRC).
+- 천장 선풍기 2대: Blender(MCP)에서 지은 모델(assets/models/store/store_remodel.glb, 노드 sales__ph_fan · sales__ph_fanbladeA/B). 날개는 게임에서 허브 중심으로 돌고, 매점 전등 회로가 꺼지면(정전) 멈춘다.

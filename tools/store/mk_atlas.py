@@ -21,6 +21,6 @@ A.paste(Image.new('RGBA', (64, 64), (255, 255, 255, 255)), (1024, 1600)); R['whi
 json.dump(R, open(ST + 'rects.json', 'w', newline='\n'), indent=1)
 A.save(OUT + 'print_2048.webp', 'WEBP', quality=88, method=6); A.resize((1024, 1024), Image.LANCZOS).save(OUT + 'print_1024.webp', 'WEBP', quality=88, method=6)
 L = Image.open(T + 'labels.png').convert('RGB')
-L.save(OUT + 'labels_4096.webp', 'WEBP', quality=86, method=6)
-for sz in (2048, 1024): L.resize((sz, sz), Image.LANCZOS).save(OUT + 'labels_%d.webp' % sz, 'WEBP', quality=88, method=6)
+L.save(OUT + 'labels_4096.webp', 'WEBP', quality=76, method=6)   # 포장 사진 칸(0~27)이 들어가 용량이 커져 품질을 낮춤 (시험: 4096 < 1.2MB, 2048 < 600KB)
+for sz, q in ((2048, 80), (1024, 88)): L.resize((sz, sz), Image.LANCZOS).save(OUT + 'labels_%d.webp' % sz, 'WEBP', quality=q, method=6)
 print({k: round(os.path.getsize(OUT + k) / 1024) for k in os.listdir(OUT)})

@@ -1,10 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=539';
-import { pbr } from './tex.js?v=539';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=539';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=539';
-import { vegCarrier } from './vegModels.js?v=539';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=540';
+import { pbr } from './tex.js?v=540';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=540';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=540';
+import { vegCarrier } from './vegModels.js?v=540';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -157,7 +157,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pbox(1.35, .04, .32, darkMetal, cx + lx, 3.78, cz + lz, grp, { cast: false });
       pbox(1.22, .05, .20, lampEm, cx + lx, 3.74, cz + lz, grp, { cast: false });
     });
-    { const rect = { x1: x0, x2: x1, z1: z0, z2: z1 }, o = dw / 2 + .4;
+    // 스위치: 미닫이 문짝(폭 ≈ 1.3m)이 열리면 옆 벽으로 밀려와 덮던 자리(문 옆 .4m) → 문짝이 닿지 않는 곳 (벽이 짧으면 벽 끝 .5m 안쪽)
+    { const rect = { x1: x0, x2: x1, z1: z0, z2: z1 }, o = Math.min(dw / 2 + 1.6, (doorSide === 'W' || doorSide === 'E' ? cz - z0 : cx - x0) - .5);
       if (doorSide === 'W') addRestroom(grp, x1, z0, -1, 1); else addRestroom(grp, x0, z0, 1, 1);
       if (doorSide === 'W') addSwitch(grp, x0 + .01, cz - o, Math.PI / 2, rect);
       else if (doorSide === 'E') addSwitch(grp, x1 - .01, cz - o, -Math.PI / 2, rect);
@@ -807,7 +808,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
         });
         pbox(.04, 2.1, .88, glassM, px, 1.12, pz - .44, g, { cast: false });
         pbox(.04, 2.1, .88, glassM, px, 1.12, pz + .44, g, { cast: false });
-        pbox(.88, 2.1, .04, glassM, px + .44, 1.12, pz, g, { cast: false });
+        pbox(.04, 2.1, .88, glassM, px + .44, 1.12, pz, g, { cast: false });   // 뒷벽 유리 (예전엔 가로세로가 뒤바뀌어 부스 한가운데를 가르며 전화기를 관통했다)
         // 부스 내부 은색 카드/동전 겸용 공중전화기 & 천장 조명
         pbox(.22, .42, .28, chromeM, px + .26, 1.32, pz, g);
         pbox(.65, .04, .65, lampEm, px, 2.18, pz, g, { cast: false });
@@ -1295,8 +1296,9 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     ]);
     placeGlb('assets/models/sf/sf_weathered_ac_louver.glb', [
       [ 68.3, 0,  16.8, Math.PI / 2, 1, 1, 1],
-      [-36.5, 0,  -4.5, -Math.PI / 2, 1, 1, 1],
-      [ 36.5, 0,  -4.5, Math.PI / 2, 1, 1, 1],
+      // 본관: 예전엔 북쪽 복도 창 앞에 옆으로 서서 벽 · 창을 파고들었다 → 창 없는 동 · 서 끝벽(x = ±49.8) 1층에 등을 붙인다 (모델 뒷면 = 로컬 -z 0.19m)
+      [-49.99, 0,  4.0, -Math.PI / 2, 1, 1, 1],
+      [ 49.99, 0,  4.6, Math.PI / 2, 1, 1, 1],
       [-74.1, 0, -46.5, Math.PI / 2, 1, 1, 1],
       [ 73.8, 0, -38.5, -Math.PI / 2, 1, 1, 1],
       [ 72.8, 0,  44.5, -Math.PI / 2, 1, 1, 1]

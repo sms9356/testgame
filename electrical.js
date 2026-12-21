@@ -6,8 +6,8 @@
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=539';
-import { createPowerGrid } from './powerGrid.js?v=539';
+import { SET } from './settings.js?v=540';
+import { createPowerGrid } from './powerGrid.js?v=540';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -195,13 +195,32 @@ export function installElectrical(ctx) {
   }
   function addPanel(bid, x, y, z, nx, nz, o = {}) {
     const B = BLD.get(bid); if (!B) return null;
-    if (o.visual !== false) panelVisual(x, y + .35, z, nx, nz);
+    const vis = o.visual !== false ? panelVisual(x, y + .35, z, nx, nz) : null;
     const p = { kind: 'robj', k: 'elec_panel', t: 'elec', floor: o.floor ?? 0, x: x + nx * (o.rbY != null ? .35 : .7), z: z + nz * (o.rbY != null ? .35 : .7), y: y + .3, r: 1.5, label: '분전반 열기', bld: bid, _rb: o.rbY != null };
-    if (o.rbY != null) p.rbY = o.rbY; world.props.push(p); B.panels.push(p); panelProps.push(p); return p;
+    if (o.rbY != null) p.rbY = o.rbY; if (vis) p._vis = vis; world.props.push(p); B.panels.push(p); panelProps.push(p); return p;
   }
   // 문에서 먼 쪽으로 벽을 따라 비켜 단다 (스위치 옆 · 문틀과 겹치지 않게)
   const nearDoor = (x, z) => { let best = null, bd = 4; for (const q of world.props) { if (q.k !== 'fac_door' && q.kind !== 'idoor') continue; const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = q; } } return best; };
-  function panelBeside(bid, c, o = {}) { const P = c.pose, tx = P.nz, tz = -P.nx, r = c.sw && c.sw.rect, d = nearDoor(P.x, P.z) || (r ? { x: (r.x1 + r.x2) / 2, z: (r.z1 + r.z2) / 2 } : null); let s = 1; if (d) s = ((P.x - d.x) * tx + (P.z - d.z) * tz) >= 0 ? 1 : -1; return addPanel(bid, P.x + tx * s * .45, 1.25 + (o.y0 || 0), P.z + tz * s * .45, P.nx, P.nz, o); }
+  function panelBeside(bid, c, o = {}) { const P = c.pose, tx = P.nz, tz = -P.nx, r = c.sw && c.sw.rect, d = nearDoor(P.x, P.z) || (r ? { x: (r.x1 + r.x2) / 2, z: (r.z1 + r.z2) / 2 } : null); let s = 1, off = .45; if (d) { const al = (P.x - d.x) * tx + (P.z - d.z) * tz; s = al >= 0 ? 1 : -1; off = Math.max(.45, 1.15 - Math.abs(al)); }   // 문 중심에서 벽 따라 1.15m 이상 (문짝 반폭 .66 + 함체 반폭 .21 + 여유) — 스위치가 문 바로 옆이면 유리문 위에 걸리던 것
+    // 문 목록에 없는 유리문 · 창(상가 목재 유리문 등)도 피한다: 장면의 유리 상자와 함체(.42 × .56) 자리가 겹치면 반대쪽 · 더 멀리
+    glassBoxes = null;   // 시설은 늦게 지어지기도 한다 — 부를 때마다 새로 모은다
+    const y = 1.25 + (o.y0 || 0), cand = [[s, off], [s, off + .5], [-s, Math.max(.45, off)], [s, off + 1.0], [-s, off + .9]];
+    // 시설 여닫이문: 활짝 열린 문짝이 벽에 붙는 자리(옆 벽)도 피한다 — 예전엔 열린 문짝 위에 분전반이 걸려 보였다
+    const leaves = (world.facDoors || []).map(D => { const t0 = D.t; D.t = 1; D.sync(); const c = { x1: D.col.x1, x2: D.col.x2, z1: D.col.z1, z2: D.col.z2 }; D.t = t0; D.sync(); return c; });
+    const onLeaf = (x, z) => leaves.some(c => x > c.x1 - .3 && x < c.x2 + .3 && z > c.z1 - .3 && z < c.z2 + .3);
+    const pick = cand.find(([ss, oo]) => { const x = P.x + tx * ss * oo, z = P.z + tz * ss * oo; return !glassAt(x, y + .35, z) && !onLeaf(x, z); }) || cand[0];
+    const pp = addPanel(bid, P.x + tx * pick[0] * pick[1], y, P.z + tz * pick[0] * pick[1], P.nx, P.nz, o); if (pp && pp._vis) besideQ.push({ pp, P, tx, tz, y, cand, onLeaf }); return pp; }
+  // 늦게 불러오는 문 모델(유리창 달린 목재문 GLB 등)은 분전반을 놓을 때 아직 장면에 없다 → 처음 1분 동안 5초마다 다시 보고, 유리 · 문짝과 겹치면 옆 후보로 옮긴다
+  const besideQ = [];
+  function recheckBeside() { glassBoxes = null; for (const q of besideQ) { const { pp, P, tx, tz, y } = q, g = pp._vis, nx = P.nx, nz = P.nz;
+    const cx = g.position.x - nx * .055, cz = g.position.z - nz * .055; if (!glassAt(cx, y + .35, cz)) continue;
+    const pick = q.cand.find(([ss, oo]) => { const x = P.x + tx * ss * oo, z = P.z + tz * ss * oo; return !glassAt(x, y + .35, z) && !q.onLeaf(x, z); }); if (!pick) continue;
+    const x = P.x + tx * pick[0] * pick[1], z = P.z + tz * pick[0] * pick[1]; g.position.set(x + nx * .055, y + .35, z + nz * .055); g.updateMatrixWorld(true); pp.x = x + nx * .7; pp.z = z + nz * .7; } }
+  var glassBoxes = null;   // var: panelBeside 가 먼저 불려도 TDZ 없이
+  function glassAt(x, y, z) {
+    if (!glassBoxes) { glassBoxes = []; scene.updateMatrixWorld(true); scene.traverse(m => { if (!m.isMesh || m.isInstancedMesh || !m.geometry || /^RB_|LB_/.test(m.name)) return; const mt = Array.isArray(m.material) ? m.material[0] : m.material; if (!mt || !((mt.transparent && mt.opacity < .5) || /glass|glazing/i.test(mt.name || ''))) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); if (b.max.y - b.min.y < .3 || Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > 8) return; glassBoxes.push(b); }); }
+    return glassBoxes.some(b => x > b.min.x - .3 && x < b.max.x + .3 && z > b.min.z - .3 && z < b.max.z + .3 && y > b.min.y - .3 && y < b.max.y + .3); }
   function placePanels() {
     // 본관 · 별관: 층마다 EPS 분전반(이미 있는 강판 함체) 자리에 조작 지점만
     if (RBG) for (const [bid, b] of [['main', RBG.MAIN], ['annex', RBG.ANX]]) for (const q of (b.props || [])) { if (q.kind !== 'panel') continue;
@@ -276,7 +295,7 @@ export function installElectrical(ctx) {
     if (bo !== lastBo || an !== lastAn) { lastBo = bo; lastAn = an; for (const c of circuits) if (c.type === 'grp') applyGrp(c); rbDirty = true; syncKeys(); }
     if (flickering.size) { rbDirty = true; for (const c of flickering) { if (c.type === 'grp') applyGrp(c); if (!c.flickT) flickering.delete(c); } }
     if ((extT -= dt) <= 0) { extT = 1; applyExt(); } gridTick(dt);
-    if (scanN < 12 && (scanT -= dt) <= 0) { scanT = 5; scanN++; if (scanGrp()) facPanels(); }
+    if (scanN < 12 && (scanT -= dt) <= 0) { scanT = 5; scanN++; if (scanGrp()) facPanels(); recheckBeside(); }
   }
   // 세이브 복원 · 새 게임
   function restore() { for (const c of circuits) { c.flickT = 0; if (c.sw) c.sw.on = swOn(c); } flickering.clear(); applyAll(); }

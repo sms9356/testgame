@@ -3,12 +3,12 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=539';
-import { outTex, OUT_TILE } from './outdoorTex.js?v=539';
-import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=539';
-import { clutterKit } from './decorKit.js?v=539';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
-import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=539';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=539';
+import * as PT from './rebuild/periodTex.js?v=540';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=540';
+import { carParts, carMaterials, plateGeometryFor } from './carKit.js?v=540';
+import { clutterKit } from './decorKit.js?v=540';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=540';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=540';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -279,10 +279,11 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
         bx('conc', w, h, d, cx, top + h / 2, cz); bx('conc', w + .3, .14, d + .3, cx, top + h + .07, cz); bx('steel', .9, 2.0, .05, cx - .5, top + 1.0, cz + d / 2 + .03); bx('alu', .8, .3, .04, cx + .7, top + 1.9, cz + d / 2 + .02); n++; }
       info.rooftopStairs = n; }
     // (f) 본관 동쪽 증축 날개 (2004): x = 30 신축 이음 — 외벽 앞뒤에 신축 줄눈 덮개(알루미늄 · 전체 높이) · 증축부 하단 벽돌 띠 다른 색 · 이음 옆 '증축 2004' 머릿돌
-    { const xj = 30.2; let ok = 0;
-      for (const [from, dir] of [[20, -1], [-14, 1]]) { const z = faceZ(xj + 1.5, 1.6, from, dir); if (z == null) continue; const o = -dir * .025;   // 벽 바깥으로 2.5cm
+    //   이음은 교실 창 한가운데(x 30.2)를 가로지르던 것 → 방 경계 기둥 피복(34.5 ± .27) 바로 옆 창 없는 벽, 머릿돌은 창턱(0.9) 아래 낮은 자리
+    { const xj = 34.14; let ok = 0;
+      for (const [from, dir] of [[20, -1], [-14, 1]]) { const z = faceZ(xj + 1.5, .5, from, dir);   /* 창턱 아래 벽돌 면 (창 높이에서 쏘면 유리에 맞는다) */ if (z == null) continue; const o = -dir * .025;   // 벽 바깥으로 2.5cm
         bx('alu', .18, 14.3, .05, xj, 7.15, z + o); bx('brick2', 49.6 - xj - .3, .78, .04, (xj + .15 + 49.6) / 2, .47, z + o * .8);
-        plate('증축 2004', '본관 동관 · 서린고', xj + .75, 1.55, z + o * 2, dir > 0 ? Math.PI : 0); ok++; }
+        plate('증축 2004', '본관 동관 · 서린고', xj + 1.45, .6, z + o * 2.4, dir > 0 ? Math.PI : 0); ok++; }
       info.wingJoint = ok; }
     const M = { steel: new THREE.MeshStandardMaterial({ color: 0x6a7076, roughness: .5, metalness: .6 }), roof: new THREE.MeshStandardMaterial({ color: 0x3a6a9a, roughness: .45, transparent: true, opacity: .85, side: THREE.DoubleSide }),
       brick: new THREE.MeshStandardMaterial({ color: 0x9a5a44, roughness: .9 }), plate: new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: .8 }),

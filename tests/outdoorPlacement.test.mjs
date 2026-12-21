@@ -52,3 +52,55 @@ test('야구장 · 테니스장 진입로는 펜스 출입문까지 이어지고
   assert.ok(NET.some(p => p[0] <= 88.2 && p[1] >= 90.2 && p[2] <= -6 && p[3] >= -6.5), '야구장 출입문 진입로');
   assert.ok(NET.some(p => p[0] <= 82.6 && p[1] >= 84.2 && p[2] <= -24.5 && p[3] >= -24), '테니스장 출입문 진입로');
 });
+
+// 학우매점 정면 동쪽: 분리수거함 · 동쪽 파라솔 충돌이 1.45m 지그재그 틈만 남기고, 분리수거함이 동편 대로를 20cm 침범하던 것
+const rdBin = f => (process.env.OUTDOOR_SRC_DIR ? readFile(process.env.OUTDOOR_SRC_DIR + '/' + f) : readFile(new URL('../' + f, import.meta.url)));
+// GLB → 덩어리(연결 성분)별 게임 좌표 상자 (매점 원점 63.5, 0, 18 · 노드 변환 없음)
+async function glbParts(f) {
+  const b = await rdBin(f), jl = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + jl)), bin = b.subarray(20 + jl + 8), out = [];
+  const view = (i, T, n) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView]; return new T(bin.buffer.slice(bin.byteOffset + (v.byteOffset || 0) + (a.byteOffset || 0), bin.byteOffset + (v.byteOffset || 0) + (a.byteOffset || 0) + a.count * n * T.BYTES_PER_ELEMENT)); };
+  for (const nd of j.nodes) {
+    if (nd.mesh == null) continue;
+    assert.ok(!nd.translation && !nd.rotation && !nd.scale && !nd.matrix, f + ' 노드 변환 ' + nd.name);
+    for (const pr of j.meshes[nd.mesh].primitives) {
+      const P = view(pr.attributes.POSITION, Float32Array, 3), ia = j.accessors[pr.indices], I = view(pr.indices, { 5125: Uint32Array, 5123: Uint16Array, 5121: Uint8Array }[ia.componentType], 1), n = P.length / 3;
+      const par = Int32Array.from({ length: n }, (_, i) => i), fd = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; }, un = (a, c) => { a = fd(a); c = fd(c); if (a !== c) par[a] = c; };
+      const key = new Map(); for (let i = 0; i < n; i++) { const k = P[i * 3].toFixed(4) + ',' + P[i * 3 + 1].toFixed(4) + ',' + P[i * 3 + 2].toFixed(4); if (key.has(k)) un(i, key.get(k)); else key.set(k, i); }
+      for (let i = 0; i < I.length; i += 3) { un(I[i], I[i + 1]); un(I[i], I[i + 2]); }
+      const C = new Map(); for (let i = 0; i < n; i++) { const r = fd(i); let c = C.get(r); if (!c) C.set(r, c = [1e9, -1e9, 1e9, -1e9, 1e9, -1e9]); const x = P[i * 3] + 63.5, y = P[i * 3 + 1], z = P[i * 3 + 2] + 18; c[0] = Math.min(c[0], x); c[1] = Math.max(c[1], x); c[2] = Math.min(c[2], z); c[3] = Math.max(c[3], z); c[4] = Math.min(c[4], y); c[5] = Math.max(c[5], y); }
+      for (const c of C.values()) out.push({ node: nd.name, r: c.slice(0, 4), y: c.slice(4) });
+    }
+  }
+  return out;
+}
+
+test('학우매점 출입문 → 동편 대로: 곧은 통로 ≥ 2.0m 가 비어 있고, 매점 충돌 · 모델은 대로(x 69.3)에 닿지 않는다', async () => {
+  const store = await src('storeRebuild.js');
+  const yard = lit(store, 'const YARD = [', ['[', '\n];']), walls = lit(store, 'const WALLS = [', ['[', '\n];']);
+  const W = lit(store, 'export const STORE_WALKWAY =', ['{', '}']), w = [W.x1, W.x2, W.z1, W.z2];
+  const box = c => [c.x1, c.x2, c.z1, c.z2], k = n => yard.find(c => c.k === n);
+  const avenue = NET.find(p => p[0] === 69.3 && p[1] === 71.7 && p[2] < 18 && p[3] > 25), approach = NET.find(p => p[1] === 69.3 && p[2] <= 21.2 && p[3] >= 23.6 && p[0] <= 64.3);
+  assert.ok(avenue && approach, '동편 대로 · 매점 진입로');
+  // 통로 = 문 칸 동쪽 끝(64.3) ~ 대로 · 앞벽 바깥면(21.44) ~ 진입로 남쪽 끝
+  assert.deepEqual([W.x1, W.x2, W.z2], [64.3, avenue[0], approach[3]]);
+  assert.ok(W.z1 === Math.max(...walls.filter(c => c.x2 > 64.3 && c.z1 >= 21.2).map(c => c.z2)), '앞벽 바깥면');
+  assert.ok(W.z2 - W.z1 >= 2.0, '통로 폭 ' + (W.z2 - W.z1).toFixed(2));
+  for (const c of yard) {
+    assert.ok(!overlap(box(c), w), `${c.k} 충돌 상자가 매점 앞 통로 위`);
+    assert.ok(c.x2 <= avenue[0], `${c.k} 충돌 상자가 동편 대로 위 (x2 ${c.x2})`);
+  }
+  // 분리수거함은 예전 자리 (68.5~69.5 · 21.65~22.15) 로 돌아가지 않는다
+  assert.ok(!overlap(box(k('bins')), [68.5, 69.5, 21.65, 22.15]), '분리수거함 예전 자리');
+  // 모델도 충돌과 같은 자리: 통로 위 (허리 위 2m 아래) 덩어리 없음 · 대로 위 덩어리 없음 · 분리수거함 · 파라솔 상판이 충돌 상자 안
+  const yardParts = await glbParts('assets/models/store/store_yard.glb'), props = await glbParts('assets/models/store/store_props.glb');
+  for (const p of [...yardParts, ...props]) {
+    if (/glow/.test(p.node)) continue;   // 빛 번짐 판 (충돌 없음)
+    const inner = [p.r[0] + .01, p.r[1] - .01, p.r[2] + .01, p.r[3] - .01];
+    assert.ok(!(overlap(inner, w) && p.y[0] < 2.0), `${p.node} 덩어리 ${p.r.map(v => v.toFixed(2))} 가 매점 앞 통로 위`);
+    assert.ok(p.r[1] <= avenue[0], `${p.node} 덩어리 x ${p.r[1].toFixed(2)} 가 동편 대로 위`);
+  }
+  const inside = (r, c) => r[0] >= c.x1 - .03 && r[1] <= c.x2 + .03 && r[2] >= c.z1 - .03 && r[3] <= c.z2 + .03;
+  const bins = yardParts.filter(p => p.node === 'yard__plain' && p.y[1] < .8 && p.y[1] > .7 && p.r[1] - p.r[0] > .45 && p.r[3] - p.r[2] > .45 && p.r[1] - p.r[0] < .55);
+  assert.ok(bins.length >= 4 && bins.filter(p => inside(p.r, k('bins'))).length === 4, '분리수거함 몸통 · 뚜껑 4개가 bins 충돌 안');
+  assert.ok(yardParts.some(p => p.node === 'yard__plain' && Math.abs(p.r[1] - p.r[0] - 1.2) < .02 && inside(p.r, k('parasolE'))), '동쪽 파라솔 상판이 parasolE 충돌 안');
+});

@@ -14,6 +14,7 @@ import { removeDuplicateModels } from './placement.js?v=533';
 import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=533';
 import { buildSafe } from './safeModel.js?v=533';
 import { vegFromInstanced, installVegTick } from './vegModels.js?v=533';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=533'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=533';
 import { loadSurfaceTexture } from './materialTextures.js?v=533'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=533'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=533'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=533'; import { buildWindowFakes } from './windowInteriors.js?v=533';
 
 export const FH = 4, CH = 3.6;
@@ -5420,7 +5421,7 @@ export function buildWorld(scene) {
   };
   const lumps = [lump(1.7, 0, 4.3, 0), lump(1.3, .9, 5.2, .4), lump(1.2, -.8, 4.9, -.5), lump(.9, .1, 5.9, -.1)], crownG = merge(lumps);
   crownG.setAttribute('color', new THREE.Float32BufferAttribute(lumps.flatMap(g => [...g.userData.cl]), 3));
-  const treeM = [], tpos = [[-6.2, 62.4, true, 1], [13.0, 54.6, true, 1], [-17.2, 59.2, true, 1], [12.0, 67.2, true, 1], [-11, 58.0, true, 1], [16.6, 54.6, true, 1]];   // 정문 옆 벚나무 (청운정 · 제1주차장을 비켜서)   // 정문 옆 벚나무
+  const treeM = [], tpos = [[-6.2, 62.4, true, 1], [13.0, 54.6, true, 1], [-17.2, 58.2, true, 1], [12.0, 67.2, true, 1], [-11, 58.0, true, 1], [16.6, 54.6, true, 1]];   // 정문 옆 벚나무 (청운정 · 제1주차장을 비켜서 · -17.2 는 z 58.2: 59.2 면 운동장 남쪽 산책로 안 65cm)   // 정문 옆 벚나무
   for (let i = 0; i < 260 && tpos.length < 120; i++) {
     let x, z; const inside = tpos.length < 54;
     if (inside) {
@@ -5434,7 +5435,9 @@ export function buildWorld(scene) {
     tpos.push([x, z, inside]);
   }
   const inMegaZone = (x, z) => (x < -42 && z > -46 && z < 66) || (x > 42 && z > -46 && z < 54) || (x > -30 && x < 14 && z < -58) || (x > 14 && x < 38 && z > 58) || (x > -55 && x < -28 && z > -38 && z < -10) || (x > 24 && x < 42 && z > -38 && z < -10);
-  tpos.forEach(([x, z, inside]) => { const s2 = rr(.8, 1.4), ry = rnd() * 6, sy = rr(.9, 1.25), hide = inMegaZone(x, z); _o.position.set(x, hide ? -500 : 0, z); _o.rotation.set(0, ry, 0); _o.scale.set(hide ? 0 : s2, hide ? 0 : s2 * sy, hide ? 0 : s2); _o.updateMatrix(); treeM.push(_o.matrix.clone()); if (inside && !hide) col(x - .35, x + .35, z - .35, z + .35); });
+  // 무작위 나무가 시설 건물(수관 반지름 2.4m) · 인도 · 서문 기둥 안에 서던 것 (청운학사 서쪽 벽 속 · 서문 철문 · 체육관 북벽 · 체육관 진입로) → 숨김 (난수 호출은 그대로)
+  const treeClear = (x, z) => Object.values(FAC_ZONES).some(Z => Math.abs(x - Z.cx) < Z.W / 2 + 2.4 && Math.abs(z - Z.cz) < Z.D / 2 + 2.4) || CAMPUS_NET.some(([a, b, c, d]) => x > a - .3 && x < b + .3 && z > c - .3 && z < d + .3) || (x > -116 && x < -112 && z > 50 && z < 61);
+  tpos.forEach(([x, z, inside], i) => { const s2 = rr(.8, 1.4), ry = rnd() * 6, sy = rr(.9, 1.25), hide = inMegaZone(x, z) || (i >= 6 && treeClear(x, z)); _o.position.set(x, hide ? -500 : 0, z); _o.rotation.set(0, ry, 0); _o.scale.set(hide ? 0 : s2, hide ? 0 : s2 * sy, hide ? 0 : s2); _o.updateMatrix(); treeM.push(_o.matrix.clone()); if (inside && !hide) col(x - .35, x + .35, z - .35, z + .35); });
   _o.scale.set(1, 1, 1);
   const trunks = inst(OUT, trunkG, S(T.makeWood([52, 38, 26])), treeM);
   const crowns = inst(OUT, crownG, Object.assign(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, vertexColors: true }), { userData: { campusCrown: true } }), treeM);

@@ -781,7 +781,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       world.props.push({ kind: 'robj', k: 'east_museum', t: 'mega15k', floor: 0, x: xA + 2.8, z: hzC - 1.4, y: 1.1, r: 2.4, label: '서린고 역사관 개교 40주년 기념 타임캡슐 & 2008년 졸업앨범 기록 조사하기' });
 
       // ★ 역사관 앞마당(x: 74.5, z: -4.2): 구관 청동 학교 종(銅鍾) 종각 파빌리온
-      const bxB = 72.0, bzB = -8.5;   // 역사관 진입로 · 건물 모서리와 겹치던 자리(74.8, −3.8)에서 서쪽 마당으로
+      const bxB = 66.0, bzB = -8.5;   // 동편 대로 서쪽 마당 (예전 72.0: 대로 2.4m 중 1.05m 를 기단이 막았다 · 그 전 74.8, −3.8 은 역사관 진입로 · 건물 모서리)
       pbox(2.8, .28, 2.8, stoneM, bxB, .14, bzB, g);
       [[-1.05, -1.05], [1.05, -1.05], [-1.05, 1.05], [1.05, 1.05]].forEach(([px, pz]) => {
         pcyl(.11, .13, 2.8, woodDark, bxB + px, 1.54, bzB + pz, g);
@@ -870,7 +870,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
 
     // ── (5) 동편 중앙 교차로(x: 74.8, z: 3.2): 서린 백주년 학술 시계탑 & 동편 대로 가로등 17기 ──
     {
-      const cx = 67.0, cz = -1.6;   // 옛 자리(74.8, 3.2)는 재배치된 야구장 1루 덕아웃과 겹쳤다 → 동편 대로 서쪽 농구장 북동 모서리 앞
+      const cx = 67.3, cz = -1.6;   // 67.0 이면 기단이 농구장 진입로 끝에 20cm · 옛 자리(74.8, 3.2)는 재배치된 야구장 1루 덕아웃과 겹쳤다 → 동편 대로 서쪽 농구장 북동 모서리 앞
       pbox(2.4, .42, 2.4, stoneM, cx, .21, cz, g);
       pbox(1.12, 4.5, 1.12, brickM, cx, 2.65, cz, g);
       pbox(1.42, .30, 1.42, stoneM, cx, 5.05, cz, g);

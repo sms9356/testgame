@@ -12,7 +12,7 @@ export function turfMaterial() {
 }
 
 // 캠퍼스 가로등 자리 (streetV2 휴지통 · 벤치가 피해 간다)
-export const CAMPUS_LAMPS=[[-4.3,15.5],[4.3,15.5],[-24.8,29],[24.8,29],[-24.8,50],[24.8,50],[-4.3,58.5],[4.3,58.5],[-4.3,65.5],[4.3,65.5],[-15.5,14.5],[23.5,14.5],[-11,-23],[11,-23]];
+export const CAMPUS_LAMPS=[[-4.3,15.5],[4.3,15.5],[-24.8,29],[25.9,29],[-24.8,50],[25.9,50],[-4.3,58.5],[4.3,58.5],[-4.3,65.5],[4.3,65.5],[-15.5,14.5],[23.5,14.5],[-11,-23],[11,-23]];   // 동쪽 x 25.9: 24.8 이면 운동장 동쪽 펜스(x 24.7) 가 등 기초를 지났다 (서쪽 펜스는 -26.9)
 // 1m = UV 1 상자 (긴 부재에 텍스처가 늘어나지 않게)
 const boxM=(w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i))>.5?0:Math.abs(n.getY(i))>.5?1:2,c=[p.getX(i),p.getY(i),p.getZ(i)];uv.setXY(i,ax===0?c[2]:c[0],ax===1?c[2]:c[1]);}return g;};
 export function buildCampusDesign({out,facade,brick,concrete,metal,colliders}) {

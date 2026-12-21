@@ -109,10 +109,14 @@ def cup(i, name, bg, fg):
     for off in (0, 128): ctext(d, (x0 + 64 + off, y0 + 80), name, fit(d, name, HEAD, 118, 36), hexc(fg), stroke_width=3, stroke_fill=(255, 255, 255))
 for k, s in enumerate([('얼큰사발', '#b81010', '#b81010'), ('해물짬뽕컵', '#e06010', '#a02000'), ('짜장컵', '#1a1a1a', '#1a1a1a'), ('김치큰사발', '#2a6a2a', '#b81010')]): cup(24 + k, *s)
 def carton(i, name, bg, fg):
+    if photo(i):
+        x0, y0 = cell(i); d = ad; ctext(d, (x0 + 128, y0 + 62), name, fit(d, name, HEAD, 230, 40), hexc(fg)); ctext(d, (x0 + 128, y0 + 238), '200ml · 가공유', F(BOLD, 15), (255, 255, 255), stroke_width=2, stroke_fill=(60, 40, 20)); return
     x0, y0 = cell(i); d = ad; b = hexc(bg); d.rectangle((x0, y0, x0 + C, y0 + C), fill=(250, 248, 240)); d.rectangle((x0, y0 + 120, x0 + C, y0 + C), fill=b)
     d.ellipse((x0 + 70, y0 + 130, x0 + 186, y0 + 230), fill=mix(b, (255, 255, 255), .5)); ctext(d, (x0 + 128, y0 + 70), name, fit(d, name, HEAD, 230, 40), hexc(fg)); ctext(d, (x0 + 128, y0 + 236), '200ml · 가공유', F(BOLD, 15), (60, 40, 20))
 carton(28, '바나나 우유', '#f0c828', '#6a4a00'); carton(29, '딸기맛 우유', '#f08aa8', '#a01a4a'); carton(30, '커피 우유', '#8a5a30', '#4a2a10')
-x0, y0 = cell(31); ad.rectangle((x0, y0, x0 + C, y0 + C), fill=(178, 22, 22)); ctext(ad, (x0 + 128, y0 + 110), '호빵', F(HEAD, 110), (255, 240, 200)); ctext(ad, (x0 + 128, y0 + 205), '단팥 · 야채 · 피자', F(BOLD, 22), (255, 220, 160))
+x0, y0 = cell(31)
+if photo(31): ctext(ad, (x0 + 128, y0 + 78), '호빵', F(HEAD, 100), (255, 240, 200), stroke_width=3, stroke_fill=(120, 10, 10)); ctext(ad, (x0 + 128, y0 + 146), '단팥 · 야채 · 피자', F(BOLD, 22), (255, 228, 170), stroke_width=2, stroke_fill=(120, 10, 10))
+else: ad.rectangle((x0, y0, x0 + C, y0 + C), fill=(178, 22, 22)); ctext(ad, (x0 + 128, y0 + 110), '호빵', F(HEAD, 110), (255, 240, 200)); ctext(ad, (x0 + 128, y0 + 205), '단팥 · 야채 · 피자', F(BOLD, 22), (255, 220, 160))
 plain(32, '#b89a68', ['컵라면 24입', '취급주의 ▲'], '#3a2410', HEAD, [40, 28]); plain(33, '#c8ae7a', ['생수 2L × 6', '맑은샘'], '#1a3a6a', HEAD, [40, 30]); plain(34, '#a88a58', ['과자 BOX', '바삭새우칩 20입'], '#5a1a10', HEAD, [44, 24]); plain(35, '#e8c020', ['공병 수거', '한빛음료'], '#3a2a00', HEAD, [44, 28])
 x0, y0 = cell(36); ad.rectangle((x0, y0, x0 + C, y0 + C), fill=(255, 255, 255)); ad.ellipse((x0 + 8, y0 + 8, x0 + C - 8, y0 + C - 8), fill=(220, 30, 30)); ctext(ad, (x0 + 128, y0 + 100), '유통기한', F(BOLD, 44), (255, 255, 255)); ctext(ad, (x0 + 128, y0 + 160), '경과', F(BOLD, 56), (255, 255, 255))
 x0, y0 = cell(37); ad.rectangle((x0, y0, x0 + C, y0 + C), fill=(255, 250, 200)); ad.rectangle((x0 + 14, y0 + 60, x0 + C - 14, y0 + C - 60), outline=(200, 20, 20), width=10); ctext(ad, (x0 + 128, y0 + 128), '폐 기', F(HEAD, 74), (200, 20, 20))

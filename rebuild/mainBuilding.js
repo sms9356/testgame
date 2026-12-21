@@ -4,10 +4,11 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=533';
-import * as PT from './periodTex.js?v=533';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=533';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=533';
+import { makeFlag } from '../tex.js?v=534';
+import * as PT from './periodTex.js?v=534';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=534';
+import { splitStoreys } from '../interiorCull.js?v=534';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=534';
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -2450,7 +2451,11 @@ export function buildMainBuilding(opt = {}) {
 
   // 계단실 위 슬래브 · 반자 구멍: 해당 층 위 슬래브에서 계단실 영역을 뺀다 — 단순화: 계단실 영역 위 반자 제거용 표시만 남긴다
   // 병합
-  for (const [key, list] of geo) { const g = mergeGeometries(list, false); const m = new THREE.Mesh(g, mat[key]); m.castShadow = !['glass', 'lamp', 'wear', 'streak', 'grime', 'exitHalo', 'clutter', 'deco09', 'book09'].includes(key) && !key.startsWith('trc'); m.receiveShadow = true; m.name = 'RB_' + key; if (key === 'signBd') m.userData.noCull = true; root.add(m); }   // 교명 현판: 운동장(먼 곳)에서 보라고 단 것 — perfStabilizer 거리 컬링 제외
+  //   성능 6차(opt.storeySplit): 한 층 안에만 있는 실내 조각은 층마다 따로 합친다 (이름은 그대로 'RB_' + key — 발소리 · 정리 코드가 이름으로 찾는다).
+  //   층 경계면에 닿는 것(슬래브 · 벽 · 기둥 · 계단)과 외벽 쪽 0.45m 안의 것은 '나머지' 한 덩어리 — 어느 층에서 봐도 빠지지 않게
+  const split = opt.storeySplit ?? (typeof globalThis !== 'undefined' && globalThis.__pass6 === true);   // game.js 가 ?nopass6 아니면 window.__pass6 = true
+  const parts = split ? [...geo].flatMap(([key, list]) => splitStoreys(list, { FH: S.FH, n: S.floors, x0: -LY.L / 2 + .45, x1: LY.L / 2 - .45, z0: LY.zN + .45, z1: LY.zS - .45 }).map(p => [key, p.list, p.st, p.ext])) : [...geo].map(([key, list]) => [key, list, -1, false]);
+  for (const [key, list, st, ext] of parts) { const g = mergeGeometries(list, false); const m = new THREE.Mesh(g, mat[key]); if (st >= 0) { m.userData.rbStorey = st; m.userData.rbFacade = ext; m.userData.noBatch = true; }   /* noBatch: 늦은 배칭이 다른 층 · 다른 것과 다시 섞지 않게 */ m.castShadow = !['glass', 'lamp', 'wear', 'streak', 'grime', 'exitHalo', 'clutter', 'deco09', 'book09'].includes(key) && !key.startsWith('trc'); m.receiveShadow = true; m.name = 'RB_' + key; if (key === 'signBd') m.userData.noCull = true; root.add(m); }   // 교명 현판: 운동장(먼 곳)에서 보라고 단 것 — perfStabilizer 거리 컬링 제외
   // 바닥 높이 조회 (계단 포함): 발 높이 기준으로 올라설 수 있는 가장 높은 면
   const groundAt = (x, z, feet) => { let best = null; for (const w of walk) { if (x < w.x1 || x > w.x2 || z < w.z1 || z > w.z2) continue; const h = w.h(x, z); if (h <= feet + .45 && (best == null || h > best)) best = h; } return best; };
   // 문짝: 병합하지 않은 개별 메시 (열고 닫는 애니메이션 · 닫혔을 때만 충돌)

@@ -27,11 +27,15 @@ export function outdoorCasts(r, h, instanced = false) { return !instanced && r >
 export function indoorCasts(r, instanced = false) { return !instanced && r >= .18 && r <= 2.2; }
 
 // 그릴 때만 빠지는 레이어: 레이캐스트 · 컬링 코드(layers.enable/disable/mask)는 평소처럼 동작한다
+//   p6: 성능 6차 실내 · 층 컬링 게이트 (interiorCull) — 같은 레이어 객체를 함께 쓴다 (THREE 마다 클래스 하나: instanceof 가 두 모듈에서 같게)
+const GL_CLASS = new WeakMap();
 export function makeGatedLayersClass(THREE) {
-  return class GatedLayers extends THREE.Layers {
-    constructor(mask = 1) { super(); this.mask = mask; this.lbOff = false; this.ig = null; }
-    test(l) { if (RENDER.depth > 0 && (this.lbOff || (this.ig !== null && this.ig.off))) return false; return (this.mask & l.mask) !== 0; }
+  let C = GL_CLASS.get(THREE.Layers); if (C) return C;
+  C = class GatedLayers extends THREE.Layers {
+    constructor(mask = 1) { super(); this.mask = mask; this.lbOff = false; this.ig = null; this.p6 = null; }
+    test(l) { if (RENDER.depth > 0 && (this.lbOff || (this.ig !== null && this.ig.off) || (this.p6 !== null && this.p6.off))) return false; return (this.mask & l.mask) !== 0; }
   };
+  GL_CLASS.set(THREE.Layers, C); return C;
 }
 export const renderDepth = RENDER;
 

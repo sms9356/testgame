@@ -355,7 +355,70 @@ function buildTrack() {
     const src = ac.createMediaElementSource(bgmEl); bgmG = ac.createGain(); bgmG.gain.value = 0; src.connect(bgmG); bgmG.connect(duckG);
   } catch (e) { bgmEl = null; }
 }
-export function duckMusic(on) { if (duckG) duckG.gain.setTargetAtTime(on ? .4 : 1, ac.currentTime, on ? .15 : .8); }
+let voiceDuck = false;   // 대사 중: 음악 40% · 통화 중(callLine): 22% 로 더 깊게
+export function duckMusic(on) { voiceDuck = !!on; if (duckG) { const k = callOn ? .22 : on ? .4 : 1; duckG.gain.setTargetAtTime(k, ac.currentTime, k < 1 ? .15 : .8); } }
+
+/* ----- 2008 휴대폰 · 전화 소리 — 모두 합성 (녹음 파일 없음) ----- */
+// 폴더폰 작은 스피커: 저음 · 고음을 깎고 2.5kHz 부근을 살린다 (벨 · 문자 알림)
+function phoneSpk(v) { const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 520; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; const pk = ac.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 2500; pk.Q.value = 1; pk.gain.value = 4; hp.connect(lp); lp.connect(pk); pk.connect(out(0, v)); return hp; }
+// 수화기(귀에 댄 소리): 전화망 대역 300~3400Hz
+function earpiece(v) { const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 300; const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400; hp.connect(lp); lp.connect(out(0, v)); return hp; }
+// 40화음 벨소리 한 음: 사각파 + 한 옥타브 위 삼각파, 짧게 붙었다 떨어진다
+function chip(f, t, dur, vol, dst) {
+  [[f, 'square', vol], [f * 2, 'triangle', vol * .35]].forEach(([fr, type, a]) => { const o = ac.createOscillator(); o.type = type; o.frequency.value = fr;
+    const e = ac.createGain(); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(a, t + .006); e.gain.setValueAtTime(a, t + dur * .55); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(e); e.connect(dst); o.start(t); o.stop(t + dur + .02); });
+}
+// 진동 모터: 책상 · 주머니에서 떨리는 거친 웅웅 (sfx 버스의 180Hz 고역 통과를 지나 배음만 남는다)
+function buzz(t, dur, vol) {
+  const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(172, t); o.frequency.linearRampToValueAtTime(164, t + dur);
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100;
+  const am = ac.createOscillator(); am.frequency.value = 31; const ag = ac.createGain(); ag.gain.value = .35;
+  const e = ac.createGain(); e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(vol, t + .03); e.gain.setValueAtTime(vol, t + dur - .05); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  am.connect(ag); ag.connect(e.gain); o.connect(lp); lp.connect(e); e.connect(out(0, 1)); o.start(t); o.stop(t + dur + .02); am.start(t); am.stop(t + dur + .02);
+}
+// 두 주파수 신호음(연결음 · 통화 중 신호): on 초 울림, off 초 쉼, n 번
+function pstn(f1, f2, on, off, n, vol) {
+  if (!ok()) return; const t0 = ac.currentTime + .02, dst = earpiece(1);
+  for (let i = 0; i < n; i++) { const t = t0 + i * (on + off); [f1, f2].forEach(f => { const o = ac.createOscillator(); o.frequency.value = f; const e = ac.createGain();
+    e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(vol, t + .015); e.gain.setValueAtTime(vol, t + on - .02); e.gain.exponentialRampToValueAtTime(.0001, t + on); o.connect(e); e.connect(dst); o.start(t); o.stop(t + on + .02); }); }
+}
+// 통화선: 상대 목소리를 전화망 대역으로 깎고(playVoice 'phone'), 아주 옅은 회선 잡음이 느리게 출렁인다
+let callOn = false, lineNodes = null, lineWatch = 0, lineVoiceAt = 0;
+export const isCallLine = () => callOn;
+export function callLine(on) {
+  on = !!on; if (on === callOn) return; callOn = on; clearInterval(lineWatch);
+  if (ok()) {
+    const t = ac.currentTime;
+    if (on && noiseBuf) {
+      const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2300; bp.Q.value = .55;
+      const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.0055, t + .3);
+      const lfo = ac.createOscillator(); lfo.frequency.value = .21; const lg = ac.createGain(); lg.gain.value = .0018; lfo.connect(lg); lg.connect(g.gain);
+      s.connect(bp); bp.connect(g); g.connect(bus.voice); s.start(t, Math.random()); lfo.start(t); lineNodes = { s, lfo, g };
+    } else if (!on && lineNodes) {
+      const { s, lfo, g } = lineNodes; lineNodes = null; if (g.gain.cancelAndHoldAtTime) g.gain.cancelAndHoldAtTime(t); g.gain.setTargetAtTime(.0001, t, .04);
+      try { s.stop(t + .3); lfo.stop(t + .3); } catch (e) { /* ignore */ }
+    }
+  }
+  // 안전장치: 통화가 끝났다는 신호를 놓쳐도(장면 전환 · 새 게임) 대사 없이 45초가 지나면 선을 닫는다
+  if (on) { lineVoiceAt = Date.now(); lineWatch = setInterval(() => { if (curVoice) lineVoiceAt = Date.now(); else if (Date.now() - lineVoiceAt > 45000) { phPrev = 0; callLine(false); } }, 3000); }
+  duckMusic(voiceDuck);
+}
+// 전화 상태 동기화: ring(벨이 울리는 중) · talk(통화 중: true · 'dial' = 거는 중, 신호음은 부른 쪽이 낸다) · byMe(내가 끊었다)
+//   걸려 온 전화를 받으면 딸깍 → 통화선 · 거는 전화(대기 → 통화)는 연결음 한 번 → 딸깍 → 통화선 (돌려주는 값: 상대 목소리를 기다릴 ms)
+//   상대가 끊으면 '뚜— 뚜—', 내가 끊으면 폴더 닫는 딸깍
+let phPrev = 0;   // 0 대기 · 1 벨 · 2 통화 · 3 거는 중
+export function phoneSync(ring, talk, byMe = false) {
+  const st = talk === 'dial' ? 3 : talk ? 2 : ring ? 1 : 0, was = phPrev; if (st === was) return 0; phPrev = st;
+  if (st === 2) {
+    if (was === 0) { sfx.ringback(1); setTimeout(() => { if (phPrev === 2) { sfx.pickupClick(); callLine(true); } }, 1350); return 1500; }
+    sfx.pickupClick(); callLine(true); return 0;
+  }
+  if (was === 2) { callLine(false); if (byMe) sfx.hangClick(); else { sfx.hangClick(.5); setTimeout(() => sfx.busy(2), 260); } }
+  return 0;
+}
+
 function buildMusic() {
   buildTrack();
   musG.menu = ac.createGain(); musG.menu.gain.value = 0; musG.menu.connect(bus.music);
@@ -457,7 +520,13 @@ export async function playVoice(url, fx = 'none', emo = null) {
     if (emo.trem) { const lfo = ac.createOscillator(); lfo.frequency.value = emo.trem; const lg = ac.createGain(); lg.gain.value = .14; lfo.connect(lg); lg.connect(tg.gain); lfo.start(); lfo.stop(ac.currentTime + buf.duration / rate + .2); }
     if (emo.airy) { const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 260; tg.connect(hp); node = hp; }
   }
-  if (fx === 'phone') {
+  if (fx === 'phone' && callOn) {   // 통화 중: 2008 휴대폰 음성 대역(약 300~3400Hz) · 가운데를 살짝 올려 또렷하게 · 깎인 만큼 크기 보정
+    const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 310; hp.Q.value = .8;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3500; lp.Q.value = .8;
+    const mid = ac.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1700; mid.Q.value = .8; mid.gain.value = 3;
+    const mk = ac.createGain(); mk.gain.value = 1.25;
+    node.connect(hp); hp.connect(lp); lp.connect(mid); mid.connect(mk); node = mk;
+  } else if (fx === 'phone') {
     const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 150;
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9200;
     const presence = ac.createBiquadFilter(); presence.type = 'peaking'; presence.frequency.value = 2800; presence.Q.value = 0.9; presence.gain.value = 1.6;
@@ -603,8 +672,24 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
   gurgle(sec = 8) { const n = Math.round(sec * 3); for (let i = 0; i < n; i++) setTimeout(() => { noiseBurst(.45, 300 + Math.random() * 500, 'bandpass', .32 * (1 - i / n * .6)); if (i % 2) tone(90 + Math.random() * 120, .3, 'sine', .07, 0, 1, 60); }, i * 330); },
   // 전화 신호음 (한국 PSTN): DTMF 버튼음 · 연결음(링백 440+480Hz, 1초 울림 2초 쉼) · 연결 딸깍
   dtmf(d) { const R = { 1: [697, 1209], 2: [697, 1336], 3: [697, 1477], 4: [770, 1209], 5: [770, 1336], 6: [770, 1477], 7: [852, 1209], 8: [852, 1336], 9: [852, 1477], 0: [941, 1336] }[d] || [941, 1209]; tone(R[0], .12, 'sine', .07); tone(R[1], .12, 'sine', .07); },
-  ringback(n = 2) { for (let i = 0; i < n; i++) setTimeout(() => { tone(440, 1, 'sine', .045); tone(480, 1, 'sine', .045); }, i * 3000); },
-  pickupClick() { noiseBurst(.05, 2500, 'bandpass', .35); setTimeout(() => noiseBurst(.4, 900, 'lowpass', .05), 60); },
+  ringback(n = 2) { pstn(440, 480, 1, 2, n, .05); },   // 연결음: 440+480Hz 1초 울림 · 2초 쉼
+  busy(n = 3) { pstn(480, 620, .5, .5, n, .035); },     // 통화 중 · 끊김 신호 '뚜— 뚜—': 480+620Hz 0.5초 간격
+  // 받기: 폴더를 여는 딸깍 + 선이 열리는 짧은 숨
+  pickupClick() { noiseBurst(.035, 3200, 'bandpass', .32); setTimeout(() => noiseBurst(.03, 1800, 'bandpass', .22), 45); setTimeout(() => noiseBurst(.25, 2200, 'bandpass', .03), 110); },
+  // 끊기: 종료 버튼 삑 + 폴더 닫는 딸깍
+  hangClick(v = 1) { if (!ok()) return; chip(1046.5, ac.currentTime, .07, .018 * v, phoneSpk(1)); setTimeout(() => { noiseBurst(.04, 2600, 'bandpass', .34 * v); noiseBurst(.06, 700, 'lowpass', .2 * v); }, 70); },
+  // 걸려 오는 전화 한 번: 진동 두 번 + 2008 폴더폰 40화음 벨(단조 · 작게). 1.3초 — 부르는 쪽이 2초 남짓 간격으로 되풀이한다
+  ringIn(v = 1) {
+    if (!ok()) return; const t = ac.currentTime + .02, spk = phoneSpk(v);
+    buzz(t, .42, .05 * v); buzz(t + .62, .42, .05 * v);
+    [[1318.5, 0], [987.8, .14], [1174.7, .28], [987.8, .42], [880, .56], [987.8, .84]].forEach(([f, d], i) => chip(f, t + .05 + d, i === 5 ? .3 : .12, .016, spk));
+  },
+  // 문자 도착: '띠리링' 세 음 + 짧은 진동 두 번
+  smsChime(v = 1) {
+    if (!ok()) return; const t = ac.currentTime + .02, spk = phoneSpk(v);
+    [[1568, 0], [2093, .09], [2637, .18]].forEach(([f, d], i) => chip(f, t + d, i === 2 ? .22 : .09, .014, spk));
+    buzz(t + .32, .16, .045 * v); buzz(t + .56, .16, .045 * v);
+  },
   // 소비 아이템 사용음: 사탕 깨물기 · 차 마시기(후루룩 + 꿀꺽) · 밴드 뜯기 · 건전지 끼우기
   crunch() { for (let i = 0; i < 4; i++) setTimeout(() => noiseBurst(.05 + Math.random() * .04, 2600 + Math.random() * 1800, 'bandpass', .35), i * 110 + Math.random() * 40); },
   sip() { noiseBurst(.5, 900, 'bandpass', .12); setTimeout(() => { tone(180, .12, 'sine', .08, 0, 1, 120); noiseBurst(.08, 400, 'lowpass', .2); }, 650); },

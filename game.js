@@ -79,7 +79,7 @@ import './new37UniquePatch.js?v=531';     // 37개 구역 신규 특수 설비 �
 import './megaExpansionPatch.js?v=531';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
 import './poolMachineryPatch.js?v=531';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
 import { installPoolRemodel } from './poolRemodel.js?v=531';   // 수영장 리모델 (2008 · 밤): Blender GLB (타일 수조 · 데크 · 사다리 · 출발대 · 관람석 · 표지) + 수면 · 코스틱 · 빛무리
-import { initAudio, setVoiceSpot, sfx,at, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=531'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=531'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook } from './perfStabilizer.js?v=531'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=531'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=531'; import { auditTextures, summarize as texSummary, planBudget, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=531'; import { dropTransmission } from './rebuild/modelRetex.js?v=531'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=531'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=531'; import { installStreetscape } from './streetV2.js?v=531'; import { installCampusGrounds } from './campusGrounds2008.js?v=531'; import { installHudV2, tickHudV2 } from './hudV2.js?v=531'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=531';
+import { initAudio, setVoiceSpot, sfx,at, phoneSync, isCallLine, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=531'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=531'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook } from './perfStabilizer.js?v=531'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=531'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=531'; import { auditTextures, summarize as texSummary, planBudget, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=531'; import { dropTransmission } from './rebuild/modelRetex.js?v=531'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=531'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=531'; import { installStreetscape } from './streetV2.js?v=531'; import { installCampusGrounds } from './campusGrounds2008.js?v=531'; import { installHudV2, tickHudV2 } from './hudV2.js?v=531'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=531';
 import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=531'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
 import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=531';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
 import { installRoomUI } from './roomUI.js?v=531';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
@@ -790,7 +790,7 @@ function storySms(n, epoch = storySession) {
   if (epoch !== storySession || ['won', 'dead'].includes(state)) return;
   const b = CHAPTER_BEATS[n]; if (!b || !b.sms) return;
   const L = FL.sms || (FL.sms = []); if (L.some(m => m.n === n)) return;
-  L.push({ n, t: clockText() }); sfx.phone && sfx.phone(); sfx.vibrate && sfx.vibrate();
+  L.push({ n, t: clockText() }); sfx.smsChime();
   toast('📱 ' + SMS_FROM, b.sms, 'info'); refreshHud();
 }
 // 목표 바 모드: 펼침 → 한 줄(상태 표시줄) → 숨김 → 펼침 (J 키 · 버튼). 새 목표가 생기면 접혀 있어도 4.5초 동안 펼쳐 보여 준다
@@ -2583,7 +2583,7 @@ function playOutro(fin, endId = "normal", kind = endId, extra = null) {   // ext
         card.innerHTML = `<div class="ty">${OUTRO_TYPE[c.t] || OUTRO_EXTRA_TYPE[c.t] || ''}</div><div class="meta">${c.meta}</div><div class="head">${c.head}</div><div class="body">${c.body}</div>`;
         [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
         requestAnimationFrame(() => card.classList.add('on'));
-        c.t === 'sms' || c.t === 'stinger' ? sfx.phone() : c.t === 'shot' ? (sfx.swell && sfx.swell(1.4, .3)) : c.t === 'credits' ? (sfx.musicBox && sfx.musicBox(7, .5)) : sfx.paper();
+        c.t === 'sms' ? sfx.smsChime() : c.t === 'stinger' ? sfx.phone() : c.t === 'shot' ? (sfx.swell && sfx.swell(1.4, .3)) : c.t === 'credits' ? (sfx.musicBox && sfx.musicBox(7, .5)) : sfx.paper();
       }, i ? 450 : 0);
       tm = setTimeout(next, c.d || 6500);
     }
@@ -2663,9 +2663,19 @@ function storyVoice(vid, text, fx = 'none', who) {
 }
 const V2_FX = { c1: 'phone', c2: 'phone', c6: 'phone', c10: 'phone' };
 const V2_WHO = { c1: '📞 112', c2: '📞 이준호', c4: '이준호', c5: '민아', c6: '📞 교장 한경수', c9: '교감 노태수', c10: '📞 박다은' };
+// 전화 대답(fx 'phone'): 선이 열려 있지 않으면 거는 전화(연결음 → 딸깍)로 열고, 대답이 끝나면 상대가 끊는다(뚜— 뚜—). 대답이 없으면 내가 끊는다
+//   돌려주는 Promise 는 통화가 끝날 때 풀린다 (C3 는 한 통씩 차례로)
 function storyFeedback(fb, reply, vid, fx, who) {
   const s = ST(); if (fb) { toast(fb, '', 'info'); s.feedback = [...s.feedback, fb].slice(-20); }
-  if (reply) setTimeout(() => storyVoice(vid, reply, fx, who), 900);
+  const tel = fx === 'phone';
+  if (!reply) { if (tel) phoneSync(false, false, true); return Promise.resolve(); }
+  return wait(900).then(async () => { if (tel && !isCallLine()) await storyPhone('out'); const sec = await storyVoice(vid, reply, fx, who); if (tel) { await wait((sec + .4) * 1000); phoneSync(false, false); } });
+}
+// 이야기 전화 열기: 'in' 진동 · 벨 두 번 → 받는 딸깍 · 'out' 연결음 → 받는 딸깍 (그동안 통화선 잡음 · 음악 줄임)
+async function storyPhone(dir) {
+  if (isCallLine()) return;
+  if (dir === 'in') { phoneSync(true, false); for (let k = 0; k < 2; k++) { sfx.ringIn(); await wait(2200); } }
+  const ms = phoneSync(false, true); if (ms) await wait(ms);
 }
 // 선택을 받은 녹음 · 문서 (전화 · 대면 결과) — 이미 있으면 건너뛴다
 function storyGrant(id) {
@@ -2682,7 +2692,7 @@ async function storyModal(fn) {
 async function storyChoose(id) {
   const C = CHOICE_TEXT[id], s0 = ST(); if (!C || s0.choices[id] != null) return s0.choices[id];
   const w = storyWorld(), opts = C.opts.map((o, i) => { const r = lockedReason(id, i, s0, w); return r ? { ...o, lock: CHOICE_TEXT.lock[r] } : o; });
-  if (/📞/.test(C.title)) { sfx.phone && sfx.phone(); await wait(700); }
+  if (/📞/.test(C.title)) await storyPhone('in');   // 걸려 오는 전화: 벨 → 받기 → 선택지는 통화 중에
   const i = await choose(C.title, C.text, opts);
   FL.story = applyChoice(ST(), id, i);
   storyFeedback(C.fb[i], id === 'c8' ? '' : C.reply[i], `v2_${id}_r${i}`, V2_FX[id], V2_WHO[id]);   // 방송 원고(C8)는 방송 장면에서 자막으로
@@ -2705,10 +2715,10 @@ async function storyChooseAdults() {
     const opts = ADULT_IDS.map((a, i) => { const r = lockedReason('c3', i, s, w); return { label: C.adults[a], lock: picked.includes(a) ? '✓' : r ? CHOICE_TEXT.lock[r] : null }; });
     if (opts.every(o => o.lock)) break;
     const i = await choose(C.title, `${calls > 2 ? C3_NG.text : C.text}<br><small>${C.pickN.replace('{}', n)}</small>`, opts), a = ADULT_IDS[i];
-    picked.push(a); sfx.phone && sfx.phone();
-    storyFeedback(a === 'dean' ? C.deanWarn : C.fb.replace('{}', C.adults[a].split(' ').pop()), C.reply[a], `v2_c3_${a}`, 'phone', '📞 ' + C.adults[a]);
+    picked.push(a);
+    const call = storyFeedback(a === 'dean' ? C.deanWarn : C.fb.replace('{}', C.adults[a].split(' ').pop()), C.reply[a], `v2_c3_${a}`, 'phone', '📞 ' + C.adults[a]);
     if (ADULTS[a].witness) setTimeout(() => storyGrant(ADULTS[a].grant), 2200);
-    await wait(1800);
+    await Promise.race([call, wait(20000)]); await wait(600);   // 한 통이 끝나고 다음 번호를 고른다
   }
   FL.story = applyChoice(ST(), 'c3', picked);
 }
@@ -5210,7 +5220,7 @@ function phoneMessage(n,epoch=storySession) {
   if(epoch!==storySession||['won','dead'].includes(state))return;
   const id = 'phone' + n;
   if (msgs.some(m => m.id === id) || (n === 3 && FL.calm)) return;
-  msgs.push({ id, t: clockText(), read: false }); storyCalm(35); sfx.phone(); if (n === 0) sfx.vibrate();
+  msgs.push({ id, t: clockText(), read: false }); storyCalm(35); sfx.smsChime();
   // 자동 음성 재생을 하지 않고(메인 대사 겹침 방지!), 휴대폰(P) 메시지 UI에서 클릭할 때만 재생되도록 안내
   toast('📱 새 음성 메시지 도착 — 민아 선배', '자동 재생 안 됨 · 휴대폰(P 또는 1) › [메시지] 탭에서 클릭하여 음성 듣기', 'info');
   if (CLUES[id]) addClue(id);
@@ -8674,13 +8684,14 @@ function callRender() {
   }
   callEl.classList.toggle('show', !!(CALL.ring || CALL.talking));
   callEl.classList.toggle('ring', !!CALL.ring);
+  CALL.connectMs = phoneSync(!!CALL.ring, CALL.talking ? (CALL.talking.dial ? 'dial' : true) : false);   // 받는 딸깍 · 연결음 · 통화선 · 끊김 신호 (audio.js)
 }
 function callHangup() {
   if (!CALL.talking) return;
   stopSpeak();
   CALL.talking = null;
   CALL.coolT = 65;
-  sfx.beep();
+  phoneSync(!!CALL.ring, false, true);   // 내가 끊었다: 폴더 닫는 딸깍
   callRender();
 }
 function callRing(c) {
@@ -8699,7 +8710,8 @@ function callDecline(missed) {
   CALL.coolT = 60; save(true);
 }
 async function callTalk(who, ids, creepy, topic = null) {
-  CALL.talking = { who }; CALL.talkSec = 0; callRender(); sfx.beep();
+  CALL.talking = { who }; CALL.talkSec = 0; callRender();
+  if (CALL.connectMs) { await new Promise(r => setTimeout(r, CALL.connectMs)); if (!CALL.talking) return; }   // 거는 전화: 연결음 뒤에 상대가 받는다
   if (creepy) { P.fear = Math.min(1, P.fear + .12); }
   for (const id of ids) {
     const sec = await line(id, 'phone', '📞 ' + who);
@@ -8762,7 +8774,7 @@ function dialNumber(rawNum) {
   }
   if (num.includes('3381')) { callOut('home'); return; }
   closeUI();
-  CALL.talking = { who: `발신 (${rawNum})` }; CALL.talkSec = 0; callRender(); sfx.phone();
+  CALL.talking = { who: `발신 (${rawNum})` }; CALL.talkSec = 0; callRender();
   setTimeout(() => { line('call_fail', 'phone', '📞 ' + rawNum); setTimeout(() => { CALL.talking = null; callRender(); }, 3500); }, 1200);
 }
 function callOut(id) {
@@ -8786,9 +8798,9 @@ function callOut(id) {
   }
   // 긴급 전화: 실제처럼 번호 버튼음 → 연결음 두 번 → 딸깍 받는 소리 뒤에 상황실 목소리
   if (CALL._ringWait === id) CALL._ringWait = null;
-  else if ((id === '119' || id === '112') && sig) { CALL._ringWait = id; CALL.talking = { who: `${id} 연결 중…` }; CALL.talkSec = 0; callRender();
+  else if ((id === '119' || id === '112') && sig) { CALL._ringWait = id; CALL.talking = { who: `${id} 연결 중…`, dial: true }; CALL.talkSec = 0; callRender();
     [...id].forEach((d, i) => setTimeout(() => sfx.dtmf && sfx.dtmf(+d), i * 180)); setTimeout(() => sfx.ringback && sfx.ringback(2), 700);
-    setTimeout(() => { sfx.pickupClick && sfx.pickupClick(); CALL.talking = null; callOut(id); }, 6900); return; }
+    setTimeout(() => { CALL.talking = null; callOut(id); }, 6900); return; }
   if (id === '112' && sig) {
     const late = FL.call112 && (P.keys >= 2 || FL.call119), lines = late ? ['call_112_b1', 'call_112_b2'] : ['call_112_a1', 'call_112_a2', 'call_112_a3'];
     CALL.log.push({ who: '112 경찰 상황실', t: clockText(), kind: '발신', lines, summary: late ? '정문 도착 순찰차 · 10월 12일 사건 단순 사고 종결 기록' : '서린고 위치 확인 · 순찰차 출동' });
@@ -8826,12 +8838,12 @@ function callOut(id) {
     if (FL.mina) { toast('민아 선배', '선배는 이미 구했다. 같이 정문으로 나가자.', 'info'); return; }
     // 연락 두절: 걸면 '전원이 꺼져 있어' 안내 뒤 음성 사서함으로 (민아와 실시간 통화는 되지 않는다)
     CALL.log.push({ who: '민아 선배', t: clockText(), kind: '발신 실패', lines: [], summary: '전원이 꺼져 있음 — 음성 사서함으로 연결' });
-    CALL.talking = { who: '민아 선배' }; CALL.talkSec = 0; callRender(); sfx.phone();
+    CALL.talking = { who: '민아 선배' }; CALL.talkSec = 0; callRender();
     setTimeout(() => { caption('📞 지금 거신 전화는 전원이 꺼져 있어 삐 소리 후 음성 사서함으로 연결됩니다…'); sfx.beep(); setTimeout(() => { CALL.talking = null; callRender(); toast('📵 민아 선배', '연락이 닿지 않는다. 남긴 음성 메시지가 있다면 전화 탭에서 들을 수 있다.', 'info'); }, 3200); }, 1400);
     return;
   }
   CALL.log.push({ who: c.name, t: clockText(), kind: '발신 실패', lines: ['call_fail'], summary: '전파 음영 지역 (연결 실패)' });
-  CALL.talking = { who: c.name }; CALL.talkSec = 0; callRender(); sfx.phone();
+  CALL.talking = { who: c.name }; CALL.talkSec = 0; callRender();
   setTimeout(() => { line('call_fail', 'phone', '📞 ' + c.name); setTimeout(() => { CALL.talking = null; callRender(); if (!sig) toast('📵 외부 신호 없음', '교내 내선(경비실 100 · 방송실 201)은 연결 가능하며, 외부 통화는 옥상 안테나 복구가 필요합니다.', 'info'); }, 3800); }, 1400);
 }
 function callTick(dt) {
@@ -8845,7 +8857,7 @@ function callTick(dt) {
   if (CALL.ring) {
     CALL.ringT += dt; CALL.bellT -= dt;
     if (CALL.bellT <= 0) {
-      CALL.bellT = 1.8; sfx.vibrate(); sfx.phone();
+      CALL.bellT = 2.2; sfx.ringIn();
       const G = ghost; if (G.active && G.floor === P.floor && G.state !== 'chase' && Math.hypot(G.x - P.x, G.z - P.z) < 18 && !P.hiding) { G.state = 'search'; G.target = { x: P.x, z: P.z }; G.wait = 0; G.replan = 0; if (!CALL.warned) { CALL.warned = true; caption('벨소리가 복도에 울려 퍼진다…'); } }
     }
     if (P.hiding && CALL.ringT > 1) callDecline(false);
@@ -8857,7 +8869,7 @@ function callTick(dt) {
   const c = INCALLS.find(c => !(FL.calls && FL.calls[c.id]) && c.when());
   if (c && c.vm) {   // 연락 두절된 민아 선배: 전화가 '걸려 오지' 않는다 — 신호가 잡히며 끊기기 전에 남긴 음성 메시지가 늦게 도착
     FL.calls ||= {}; FL.calls[c.id] = 'missed'; CALL.log.push({ who: c.who, t: clockText(), kind: '음성 메시지', lines: c.lines, summary: c.summary || '' });
-    sfx.beep(); toast('📩 음성 메시지 1건', `${c.who} — 휴대폰(P) › 전화 탭에서 들을 수 있습니다`, 'info'); CALL.coolT = 75; save(true); return; }
+    sfx.smsChime(); toast('📩 음성 메시지 1건', `${c.who} — 휴대폰(P) › 전화 탭에서 들을 수 있습니다`, 'info'); CALL.coolT = 75; save(true); return; }
   if (c) callRing(c); else CALL.coolT = 12;
 }
 function renderCallTab(B) {
@@ -8886,7 +8898,7 @@ function renderCallTab(B) {
   </div>`;
   const dIn = document.getElementById('pDialIn'), dGo = document.getElementById('pDialGo');
   if (dIn) {
-    dIn.oninput = () => { CALL.dialBuf = dIn.value; };
+    dIn.oninput = () => { const v = dIn.value, d = v.slice(-1); if (v.length > (CALL.dialBuf || '').length && /[0-9*#]/.test(d)) sfx.dtmf(d); CALL.dialBuf = v; };   // 버튼음
     dIn.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') dialNumber(dIn.value); };
   }
   if (dGo) dGo.onclick = () => dialNumber(dIn ? dIn.value : CALL.dialBuf);

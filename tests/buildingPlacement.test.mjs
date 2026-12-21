@@ -88,6 +88,19 @@ test('배치 회귀: 모델이 벽 (층 높이 벽 · 기둥 충돌 상자) 을 
   assert.deepEqual(bad, []);
 });
 
+// 가구 · 설비 모델이 다른 충돌 상자(기둥 · 라디에이터 · 장 · 서가)에 3cm 넘게 파묻히지 않는다
+//   자기 충돌 상자(겹친 넓이가 둘 중 작은 쪽의 절반 넘음)는 정상 — 예전: 복도 소화기 52개가 기둥에 4cm · 정수기 기둥 속 9cm · 화분 라디에이터 · 장식장 · 서가 속
+const SOLO = ['potted_plant_04', 'WetFloorSign_01', 'korean_fire_extinguisher_01', 'sf_water_cooler', 'sf_vending', 'milk_crate', 'wheelchair_01', 'medical_box', 'drawer_cabinet', 'wooden_bookshelf_worn', 'h133/CLS-014', 'h133/STO-001'];
+test('배치 회귀: 설비 · 화분 모델이 기둥이나 다른 가구 충돌 상자에 파묻히지 않는다', () => {
+  const bad = [];
+  for (const k in B) { const { b } = B[k], { walls, models } = parts(b), FH = b.spec.FH, W = new Set(walls);
+    for (const { m, a } of models) { if (!SOLO.includes(m.name)) continue; const am = (a.x2 - a.x1) * (a.z2 - a.z1);
+      for (const c of b.col) { if (W.has(c) || c.door || oy(a, c) < .05) continue; const px = ov(a, c), pz = oz(a, c); if (px <= .03 || pz <= .03) continue;
+        if (px * pz > .5 * Math.min(am, (c.x2 - c.x1) * (c.z2 - c.z1))) continue;
+        bad.push(`${where(k, b, m.x, m.z, Math.round(a.y1 / FH))} ${m.name} ↔ 상자 ${[c.x1, c.x2, c.z1, c.z2].map(v => v.toFixed(2))} ${(Math.min(px, pz) * 100).toFixed(0)}cm`); } } }
+  assert.deepEqual(bad, []);
+});
+
 // 바닥에 서는 모델: 밑면이 층 바닥 ±3cm, 아니면 받침(충돌 상자 · 형상 상자 · 다른 모델) 윗면 ±4cm 에 닿는다 — 뜨거나 박히지 않는다
 const STANDS = ['potted_plant_04', 'WetFloorSign_01', 'korean_fire_extinguisher_01', 'sf_vending', 'sf_sofa', 'sf_water_cooler', 'SchoolDesk_01', 'SchoolChair_01', 'milk_crate', 'wheelchair_01', 'wooden_bookshelf_worn', 'drawer_cabinet', 'medical_box', 'cardboard_box_01', 'h133/CLS-014', 'h133/STO-001', 'h133/ART-001', 'h133/ART-004'];
 test('배치 회귀: 바닥에 서는 모델은 바닥이나 받침 윗면에 선다 (뜸 · 박힘 없음)', () => {

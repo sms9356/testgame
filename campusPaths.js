@@ -1,10 +1,10 @@
-import { FAC_MOVES } from './campusRelayout.js?v=533';
+import { FAC_MOVES } from './campusRelayout.js?v=534';
 // 캠퍼스 인도 재배치: 예전 배치(옛 시설 · 옛 본관 기준)로 깔린 보도블록이 새 건물 벽을 뚫고 지나가거나
 // 서로 겹쳐(같은 높이 → 깜빡임) 지저분했다 → 예전 보도를 모두 걷고, 같은 경로를 격자로 합친 뒤
 // 건물 바닥 사각형을 빼고, 새 현관마다 진입로를 이어 한 장의 겹침 없는 인도로 다시 깐다 (경계엔 연석).
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { ZONES } from './facilityRebuild.js?v=533';
+import { ZONES } from './facilityRebuild.js?v=534';
 
 const CELL = .2, X0 = -130, X1 = 130, Z0 = -100, Z1 = 90;
 // 캠퍼스 재배치 후 새 인도망 (폭 2.8m 안팎): 예전 보도는 모두 걷고 동선대로 다시 깐다 — 대로 4줄 + 안쪽 종단로 + 각 건물 현관 진입로
@@ -42,7 +42,7 @@ export const NET = [
 // 길을 깔지 않는 자리: 시설 · 코트 · 경기장 · 정자 · 기념석 · 모래밭 · 운동장 잔디
 const KEEP_OUT = [[74, 94, -50, -28], [74, 94, -23, -7], [72, 96, -5, 21], [51, 65, -1.5, 13.5], [73, 95, 30, 48], [58.9, 68.1, 14.8, 21.2], [58, 65.5, -53, -47], [31.2, 38.8, -52, -45],
   [-30.6, -19.4, 55.2, 60.5], [-14.3, -8.8, 60.4, 66.6], [-22.2, -17.6, 62.4, 65.7], [3.9, 11.6, 59.3, 68.2], [-27.2, 27.2, 14.9, 53.4], [50.7, 60.2, -26.2, -16.4], [53.0, 62.8, -13.2, -9.6], [-5.2, 11.2, -60.2, -44.0], [-26.6, 8.6, -96.5, -75.5]];
-window.__pathKEEP = KEEP_OUT;
+if (typeof window !== 'undefined') window.__pathKEEP = KEEP_OUT;   // world.js 도 NET 을 읽는다 (node 시험에선 window 없음)
 const near = (a, b) => Math.abs(a - b) < .05;
 
 export function relayCampusPaths({ world, footprints = [] }) {

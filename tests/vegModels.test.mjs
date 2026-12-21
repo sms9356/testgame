@@ -44,7 +44,7 @@ test('캠퍼스 나무 120그루: 자리 · 난수 순서 그대로 · 수관 In
   const t = world.slice(world.indexOf('  // 나무: 건물/길을 피해서 배치'), world.indexOf('  // 풀: 십자형 풀잎 카드'));
   // 예전 배치 · 개체 색 줄 그대로 (rnd / rr 호출 순서 · 개수 불변)
   assert.match(t, /for \(let i = 0; i < 260 && tpos\.length < 120; i\+\+\)/);
-  assert.match(t, /tpos\.forEach\(\(\[x, z, inside\]\) => \{ const s2 = rr\(\.8, 1\.4\), ry = rnd\(\) \* 6, sy = rr\(\.9, 1\.25\), hide = inMegaZone\(x, z\);/);
+  assert.match(t, /tpos\.forEach\(\(\[x, z, inside\], i\) => \{ const s2 = rr\(\.8, 1\.4\), ry = rnd\(\) \* 6, sy = rr\(\.9, 1\.25\), hide = inMegaZone\(x, z\) \|\| \(i >= 6 && treeClear\(x, z\)\);/);
   assert.match(t, /const tc = new THREE\.Color\(\); treeM\.forEach\(\(m, i\) => \{ if \(tpos\[i\]\[3\]\) tc\.setHSL\(rr\(\.9, \.95\), rr\(\.35, \.5\), rr\(\.32, \.42\)\); else tc\.setHSL\(rr\(\.2, \.3\), rr\(\.2, \.35\), rr\(\.045, \.085\)\); crowns\.setColorAt\(i, tc\); \}\);/);
   assert.match(t, /const trunks = inst\(OUT, trunkG, S\(T\.makeWood\(\[52, 38, 26\]\)\), treeM\);/);
   assert.match(t, /userData: \{ campusCrown: true \}/);   // campusGrounds2008 가을 재채색이 찾는 표시
@@ -98,7 +98,7 @@ test('광장 · 화단 · 화분: Dodecahedron 덩어리 없음 · 같은 자리
   assert.ok(!/DodecahedronGeometry/.test(mega)); assert.ok(!/DodecahedronGeometry/.test(game));
   assert.match(mega, /vegAt\('zelkova', 0, \.61, 0, \.4, \.8, leafM2\.color\);/);
   assert.match(mega, /vegCarrier\(g, 'courtyard', vegE, \{ near: 30, far: 200 \}\);/);
-  assert.match(game, /vegPut\('ginkgo', 5\.4, \.45, -15\.2, \.7, \.56, leafM\.color\);/);
+  assert.ok(!/vegPut\('ginkgo', 5\.4,/.test(game), '필로티 기념 식수: 중앙 횡단로 위에 받침 · 충돌 없이 떠 있던 은행나무');
   assert.match(game, /const pot = \(x, y, z, s = 1\) => vegPut\('potted', x, y, z, x \* 3\.1, \.6 \* s, leafM\.color\);/);
   assert.match(game, /vegPut\('shrub_azalea', x, \.4, z, x \* 1\.3, \.55, leafM\.color\)/);   // 음악당 화단 (매점 앞 화단은 매점 리디자인이 대신)
   assert.match(game, /vegCarrier\(O, 'planters', vegPlE, \{ near: 30, far: 160, cast: true \}\);/);

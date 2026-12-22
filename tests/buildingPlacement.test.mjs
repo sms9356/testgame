@@ -40,9 +40,9 @@ THREE.BufferGeometry.prototype.translate = tr0; globalThis.setInterval = si0;
 
 const ov = (a, b) => Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1), oz = (a, b) => Math.min(a.z2, b.z2) - Math.max(a.z1, b.z1), oy = (a, b) => Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1);
 const hit = (a, b, e = .03) => oy(a, b) > .05 && ov(a, b) > e && oz(a, b) > e;
-const fp = m => { const v = MODEL_BOUNDS[m.name]; if (!v) return null; const s = m.s || 1, c = Math.cos(m.ry || 0), sn = Math.sin(m.ry || 0), xs = [], zs = [];
-  for (const x of [v[0], v[3]]) for (const z of [v[2], v[5]]) { xs.push(m.x + s * (x * c + z * sn)); zs.push(m.z + s * (-x * sn + z * c)); }
-  return { x1: Math.min(...xs), x2: Math.max(...xs), z1: Math.min(...zs), z2: Math.max(...zs), y1: m.y + s * v[1], y2: m.y + s * v[4] }; };
+const fp = m => { const v = MODEL_BOUNDS[m.name]; if (!v) return null; const s = m.s || 1, [sx, sy, sz] = m.v || [s, s, s], c = Math.cos(m.ry || 0), sn = Math.sin(m.ry || 0), xs = [], zs = [];
+  for (const x of [v[0], v[3]]) for (const z of [v[2], v[5]]) { xs.push(m.x + sx * x * c + sz * z * sn); zs.push(m.z - sx * x * sn + sz * z * c); }   // v: 축마다 다른 배율 (rmRow)
+  return { x1: Math.min(...xs), x2: Math.max(...xs), z1: Math.min(...zs), z2: Math.max(...zs), y1: m.y + sy * v[1], y2: m.y + sy * v[4] }; };
 const parts = b => {
   const walls = b.col.filter(c => !c.door && c.y2 - c.y1 >= 2.4 && Math.min(c.x2 - c.x1, c.z2 - c.z1) <= .45 && Math.max(c.x2 - c.x1, c.z2 - c.z1) >= .9), W = new Set(walls);
   const furn = b.col.filter(c => !W.has(c) && !c.door && c.y2 - c.y1 < 2.4 && Math.max(c.x2 - c.x1, c.z2 - c.z1) < 8);
@@ -102,10 +102,12 @@ test('배치 회귀: 설비 · 화분 모델이 기둥이나 다른 가구 충�
 });
 
 // 바닥에 서는 모델: 밑면이 층 바닥 ±3cm, 아니면 받침(충돌 상자 · 형상 상자 · 다른 모델) 윗면 ±4cm 에 닿는다 — 뜨거나 박히지 않는다
+//   앵글 선반(SM_RM_RACK)은 4단 판 하나하나가 받침이다 (높이 2.0 에 판 윗면 .228 + .48k — tools/tex/room_kit3.py · 이어 붙인 칸 사이 2cm 틈은 한 판으로 본다)
+const rackTops = models => models.filter(o => o.m.name === 'room/SM_RM_RACK').flatMap(({ a }) => [0, 1, 2, 3].map(k => ({ x1: a.x1 - .012, x2: a.x2 + .012, z1: a.z1 - .012, z2: a.z2 + .012, y1: a.y1, y2: a.y1 + (.228 + k * .48) * (a.y2 - a.y1) / 2 })));
 const STANDS = ['potted_plant_04', 'WetFloorSign_01', 'korean_fire_extinguisher_01', 'sf_vending', 'sf_sofa', 'sf_water_cooler', 'SchoolDesk_01', 'SchoolChair_01', 'milk_crate', 'wheelchair_01', 'wooden_bookshelf_worn', 'drawer_cabinet', 'medical_box', 'cardboard_box_01', 'h133/CLS-014', 'h133/STO-001', 'h133/ART-001', 'h133/ART-004'];
 test('배치 회귀: 바닥에 서는 모델은 바닥이나 받침 윗면에 선다 (뜸 · 박힘 없음)', () => {
   const bad = []; let n = 0;
-  for (const k in B) { const { b, boxes } = B[k], { models } = parts(b), FH = b.spec.FH, tops = [...b.col, ...boxes, ...models.map(o => o.a)];
+  for (const k in B) { const { b, boxes } = B[k], { models } = parts(b), FH = b.spec.FH, tops = [...b.col, ...boxes, ...rackTops(models), ...models.map(o => o.a)];
     for (const { m, a } of models) { if (!STANDS.includes(m.name)) continue; n++;
       const base = a.y1, fy = Math.round(base / FH) * FH, cx = (a.x1 + a.x2) / 2, cz = (a.z1 + a.z2) / 2;
       if (Math.abs(base - fy) <= .03) continue;
@@ -119,7 +121,7 @@ test('배치 회귀: 바닥에 서는 모델은 바닥이나 받침 윗면에 �
 const ON_TOP = ['cardboard_box_01', 'potted_plant_04', 'medical_box'];
 test('배치 회귀: 받침 위 물건은 받침 밖으로 삐져나오지 않는다 · 같은 자리 중복 없음', () => {
   const bad = [];
-  for (const k in B) { const { b, boxes } = B[k], { models } = parts(b), FH = b.spec.FH, tops = [...b.col, ...boxes], seen = new Set();
+  for (const k in B) { const { b, boxes } = B[k], { models } = parts(b), FH = b.spec.FH, tops = [...b.col, ...boxes, ...rackTops(models)], seen = new Set();
     for (const { m, a } of models) { const id = [m.name, m.x, m.y, m.z].map(v => (typeof v === 'number' ? Math.round(v * 50) : v)).join(); if (seen.has(id)) bad.push(`${k} 중복 ${m.name} (${m.x.toFixed(2)}, ${m.z.toFixed(2)})`); seen.add(id);
       if (!ON_TOP.includes(m.name) || Math.abs(a.y1 - Math.round(a.y1 / FH) * FH) <= .03) continue;
       const cx = (a.x1 + a.x2) / 2, cz = (a.z1 + a.z2) / 2, sup = tops.filter(t => Math.abs(t.y2 - a.y1) <= .04 && t.x1 < a.x2 && t.x2 > a.x1 && t.z1 < a.z2 && t.z2 > a.z1);

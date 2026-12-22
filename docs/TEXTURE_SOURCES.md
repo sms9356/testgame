@@ -209,6 +209,6 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | 원본 | 출처 | 라이선스 | 쓰는 곳 |
 |---|---|---|---|
 | rough_linen (1K diff) | https://polyhaven.com/a/rough_linen | CC0 | 의자 · 칸막이 천 |
-| oak_veneer_01 (fac_oak) · walnut_veneer (fac_walnut) | https://polyhaven.com/a/oak_veneer_01 · https://polyhaven.com/a/walnut_veneer | CC0 | 회의 탁자 · 행정실 책상 |
-| green_metal_rust (greymetal) | https://polyhaven.com/a/green_metal_rust | CC0 | 도장 철판 흠집 |
-| Metal009 (cafe_steel) | https://ambientcg.com/a/Metal009 | CC0 | 탕비대 스테인리스 |
+| oak_veneer_01 (fac_oak) · walnut_veneer (fac_walnut) | https://polyhaven.com/a/oak_veneer_01 · https://polyhaven.com/a/walnut_veneer | CC0 | 회의 탁자 · 행정실 책상 · 교실과 특별실 목재 가구 (`assets/models/room`) |
+| green_metal_rust (greymetal) | https://polyhaven.com/a/green_metal_rust | CC0 | 도장 철판 흠집 (교무실 · 사물함 · 청소함 · 실험실) |
+| Metal009 (cafe_steel) | https://ambientcg.com/a/Metal009 | CC0 | 탕비대 · 개수대 스테인리스 |

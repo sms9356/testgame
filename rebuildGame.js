@@ -2,20 +2,20 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=551';
-import { placeModels } from './rebuild/models.js?v=551';
-import { installArtFrames } from './rebuild/artFrames.js?v=551';
-import { carve, subdivide } from './rebuild/transplant.js?v=551';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=552';
+import { placeModels } from './rebuild/models.js?v=552';
+import { installArtFrames } from './rebuild/artFrames.js?v=552';
+import { carve, subdivide } from './rebuild/transplant.js?v=552';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=551';
-import { turfMaterial } from './campusVisuals.js?v=551';
-import { outTex } from './outdoorTex.js?v=551';
-import { ENGINE } from './engine.js?v=551';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=551';
-import { buildFireLife } from './rebuild/fireLife.js?v=551';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=551';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=551';
-import { setSeats, allSeats } from './decorKit.js?v=551';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=552';
+import { turfMaterial } from './campusVisuals.js?v=552';
+import { outTex } from './outdoorTex.js?v=552';
+import { ENGINE } from './engine.js?v=552';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=552';
+import { buildFireLife } from './rebuild/fireLife.js?v=552';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=552';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=552';
+import { setSeats, allSeats } from './decorKit.js?v=552';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -982,16 +982,17 @@ export function installRebuild({ THREE, scene, floors, world }) {
     // 벽걸이 방 장치(robj: 인터폰 · 복사 카운터 · 단말기 · 약품함 · 감정 카드판 등)가 옛 벽 자리 허공에 떠 있던 것 → 새 방에서 가장 가까운 벽면에 붙이고 방 안쪽을 보게
     // 결정적 배치: ① 장치의 기준점은 처음 본 자리(_w0)로 고정 ② 방 안 장치는 늦게 생긴 것이 있어도 매번 '고정 키 순서'로 한꺼번에 다시 놓는다 (도착 순서 무관)
     //   ③ 비교 대상은 건물이 지어질 때의 충돌 상자(_col0 · 나중 가구 보강분 제외) · 같은 방에 이미 놓은 장치 · 등록된 벽 장식(R.wallDeco: 조사 게시판 · 게시물)
-    const wallDev = p => !(p.kind !== 'robj' || p.rbY == null || !p.anim || !p.anim.g || p.k === 'light_switch' || p.k === 'radio' || p._drop);
+    const sqPanel = p => p.kind === 'sq' && p.st && p.st.look === 'panel' && p.mesh, devG = p => sqPanel(p) ? p.mesh : p.anim.g;   // 별관 분전반(본편 배선 잇기)도 벽걸이: 예전엔 가정실 통로 바닥에 내려앉아 서 있었다
+    const wallDev = p => !(p.rbY == null || p._drop) && (sqPanel(p) || !(p.kind !== 'robj' || !p.anim || !p.anim.g || p.k === 'light_switch' || p.k === 'radio'));
     const devKey = p => (p.k || '') + '|' + (p.label || '') + '|' + (p.uid || '');
     const byRoom = new Map();
-    for (const p of W.props) { if (!wallDev(p)) continue; if (!p._w0) { const wp = p.anim.g.getWorldPosition(new THREE.Vector3()); p._w0 = [wp.x, wp.z]; p.anim.g.userData.wallDev = true; }
+    for (const p of W.props) { if (!wallDev(p)) continue; if (!p._w0) { const wp = devG(p).getWorldPosition(new THREE.Vector3()); p._w0 = [wp.x, wp.z]; devG(p).userData.wallDev = true; }
       const rr = roomRect(p._w0[0], p._w0[1], p.rbY); if (!rr) { p._wall = true; continue; } const id = rr.B.name + '|' + rr.r.floor + '|' + rr.r.x1 + '|' + rr.r.z1; (byRoom.get(id) || byRoom.set(id, { rr, list: [] }).get(id)).list.push(p); }
     const decoN = (R.wallDeco || []).length;
     for (const [id, { rr, list }] of byRoom) { const sig = list.map(devKey).sort().join(',') + '#' + decoN; if ((R._wallSig ||= {})[id] === sig) continue; R._wallSig[id] = sig;
       const { B, r } = rr, col0 = B._col0 || (B._col0 = B.col.slice()), placed = [];
       list.sort((a, b) => devKey(a) < devKey(b) ? -1 : devKey(a) > devKey(b) ? 1 : 0);
-      for (const p of list) { p._wall = true; const g = p.anim.g, lx = (r.x1 + r.x2) / 2, lz = (r.z1 + r.z2) / 2;   // 기준점 = 방 한가운데 (장치가 앞 단계에서 방 안 어디로 끌려왔는지와 무관)
+      for (const p of list) { p._wall = true; const g = devG(p), lx = (r.x1 + r.x2) / 2, lz = (r.z1 + r.z2) / 2;   // 기준점 = 방 한가운데 (장치가 앞 단계에서 방 안 어디로 끌려왔는지와 무관)
         const eds = [[lx - r.x1, 'x1'], [r.x2 - lx, 'x2'], [lz - r.z1, 'z1'], [r.z2 - lz, 'z2']].sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map(e => e[1]);
         const hy1 = p.rbY + 1.05, hy2 = p.rbY + 1.7, inRoom = c => c.x2 > r.x1 + .01 && c.x1 < r.x2 - .01 && c.z2 > r.z1 + .01 && c.z1 < r.z2 - .01;   // 방 둘레 벽 자체는 '가구'가 아니다
         const deco = (x, z) => { const [wx, wz] = B.toWorld(x, z); return (R.wallDeco || []).some(d => d.y2 > hy1 - .3 && d.y1 < hy2 + .3 && wx > d.x1 - .35 && wx < d.x2 + .35 && wz > d.z1 - .35 && wz < d.z2 + .35); };   // 게시판 · 게시물 앞 금지
@@ -1005,7 +1006,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
           if (ok) break; }
         placed.push([nx, nz]);
         const [wx, wz] = B.toWorld(nx, nz), [ix, iz] = B.toWorld(nx + inn[0], nz + inn[1]);
-        if (g.parent !== group) group.attach(g); g.position.set(wx, p.rbY + 1.35, wz); g.rotation.set(0, Math.atan2(ix - wx, iz - wz), 0); g.updateMatrixWorld(true);
+        if (g.parent !== group) group.attach(g); g.position.set(wx, p.rbY + (sqPanel(p) ? 0 : 1.35), wz); if (sqPanel(p)) p.y = 1.3; g.rotation.set(0, Math.atan2(ix - wx, iz - wz), 0); g.updateMatrixWorld(true);
         const [px, pz] = B.toWorld(nx + inn[0] * .55, nz + inn[1] * .55); p.x = px; p.z = pz; if (p.px != null) { p.px = px; p.pz = pz; } up++; } }
     // 대출 카드함: 모형 없이 [E] 만 뜨던 자리 → 나무 카드 목록함 (서랍 4×3, 놋쇠 손잡이 · 이름표)
     for (const p of W.props) { if (p._cardBox || p.k !== 'cards' || p.rbY == null || objsOf(p).length) continue; p._cardBox = true;

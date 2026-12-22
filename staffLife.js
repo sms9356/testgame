@@ -3,7 +3,7 @@
 //   · 메시는 처음 만질 때 만든다. 닫힌 모델(InstancedMesh 한 칸)을 감추고 「속이 빈 몸통 + 문짝」으로 바꿔 끼운다 — 모델을 못 불러오면 닫힌 모습 그대로 글만 나온다
 //   · 전기가 필요한 것(냉장고 불 · PC · 복합기)은 전력 상태를 따른다. 새 조명 0 (빛은 가산 혼합 판)
 //   · 교무실 모델이 없는 저사양 · ?nostaff3d 에서는 아무것도 만들지 않는다
-import { makeLife, ease, localAt } from './lifeKit.js?v=551';
+import { makeLife, ease, localAt } from './lifeKit.js?v=552';
 export { ease };
 export const TXT = {
   fridge: ['냉장고 열기', 'Open the fridge', '冷蔵庫を開ける', '打开冰箱'], fridgeC: ['냉장고 닫기', 'Close the fridge', '冷蔵庫を閉める', '关上冰箱'],
@@ -54,7 +54,7 @@ export function installStaffLife({ THREE, scene, world, RBG, sfx = {}, P, power 
   const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, box } = K, get = n => K.get(M(n));
   let shared = null, count = 0;
   const mats = () => shared ||= { glow: new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide }), beam: new THREE.MeshBasicMaterial({ color: 0xc8ffe0, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }),
-    lcd: new THREE.MeshBasicMaterial({ map: canvas(180, 90, (q, w, h) => { q.fillStyle = '#9fc7a4'; q.fillRect(0, 0, w, h); q.fillStyle = '#17301c'; q.font = 'bold 22px sans-serif'; q.fillText('복사 중', 14, 36); q.font = '16px sans-serif'; q.fillText('A4   1매', 14, 66); q.fillRect(110, 52, 52, 14); }) }), water: new THREE.MeshBasicMaterial({ color: 0xbfd6de, transparent: true, opacity: .34, depthWrite: false }), post: K.pcScreen('교무업무 로그인', 0), login: K.pcScreen('교무업무 로그인', 1), sheet: new THREE.MeshStandardMaterial({ map: canvas(148, 210, timetable), roughness: .9 }) };
+    lcd: new THREE.MeshBasicMaterial({ map: canvas(180, 90, (q, w, h) => { q.fillStyle = '#9fc7a4'; q.fillRect(0, 0, w, h); q.fillStyle = '#17301c'; q.font = 'bold 22px sans-serif'; q.fillText('복사 중', 14, 36); q.font = '16px sans-serif'; q.fillText('A4   1매', 14, 66); q.fillRect(110, 52, 52, 14); }) }), water: new THREE.MeshStandardMaterial({ color: 0xc4d8de, roughness: .06, transparent: true, opacity: .46, depthWrite: false }), post: K.pcScreen('교무업무 로그인', 0), login: K.pcScreen('교무업무 로그인', 1), sheet: new THREE.MeshStandardMaterial({ map: canvas(148, 210, timetable), roughness: .9 }) };
   function timetable(q, w, h) { q.fillStyle = '#e9e6dc'; q.fillRect(0, 0, w, h); q.strokeStyle = '#555'; q.fillStyle = '#444'; q.font = 'bold 12px sans-serif'; q.fillText('수업 시간표', 40, 20); for (let r = 0; r < 8; r++) for (let c = 0; c < 6; c++) { q.strokeRect(10 + c * 21, 30 + r * 21, 21, 21); if (r && c) q.fillRect(14 + c * 21, 39 + r * 21, 8 + ((r * 3 + c * 5) % 6), 2); } }
 
   const KIND = {

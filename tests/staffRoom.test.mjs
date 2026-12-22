@@ -25,7 +25,8 @@ const ANX = { spec: MB.ANNEX_SPEC, plan: MB.ANNEX_PLAN, x: -3, z: -20, ry: Math.
 const build = (o, q = '') => { globalThis.location.search = q; const b = MB.buildMainBuilding({ ...o }); globalThis.location.search = ''; return b; };
 const on = build(MAIN), off = build(MAIN, '?nostaff3d'), anx = build(ANX);
 const room = on.props.find(p => p.kind === 'room' && p.type === 'staff' && p.floor === 0) || on.props.find(p => p.kind === 'room' && /교무실/.test(p.label) && p.floor === 0);
-const STF = on.models.filter(m => m.name.startsWith('staff/')), NAMES = [...new Set(STF.map(m => m.name))];
+const inOffice = m => m.name.startsWith('staff/') && m.y < 3 && m.x > room.x1 - .3 && m.x < room.x2 + .3;   // 회전의자 · 냉장고 · 복합기는 다른 방(roomModels.test.mjs)에서도 쓴다
+const STF = on.models.filter(inOffice), NAMES = [...new Set(STF.map(m => m.name))];
 const glb = async n => { const b = await readFile(new URL(`../assets/models/${n}.glb`, import.meta.url)); return { j: JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')), kb: b.length / 1024 }; };
 const BB = {}; for (const n of NAMES) { const { j } = await glb(n), lo = [9, 9, 9], hi = [-9, -9, -9]; for (const m of j.meshes) for (const p of m.primitives) { const a = j.accessors[p.attributes.POSITION]; for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], a.min[i]); hi[i] = Math.max(hi[i], a.max[i]); } } BB[n] = [lo, hi]; }
 const box = m => { const [lo, hi] = BB[m.name], s = m.s || 1, c = Math.cos(m.ry || 0), sn = Math.sin(m.ry || 0), X = [], Z = []; for (const x of [lo[0], hi[0]]) for (const z of [lo[2], hi[2]]) { X.push(m.x + s * (x * c + z * sn)); Z.push(m.z + s * (-x * sn + z * c)); } return { x1: Math.min(...X), x2: Math.max(...X), y1: m.y + s * lo[1], y2: m.y + s * hi[1], z1: Math.min(...Z), z2: Math.max(...Z) }; };
@@ -36,7 +37,7 @@ test('교무실 모델: 종류와 개수 · 1층 교무실 안에만 · 끄면(?
   const n = Object.fromEntries(NAMES.map(k => [k.slice(13), STF.filter(m => m.name === k).length]));
   assert.deepEqual(n, { DESK: 16, CHAIR: 25, PC: 16, PHONE: 8, CUP: 8, CLIP: 16, POD: 4, TABLE: 1, MDESK: 1, CABG: 3, CABS: 3, BOXES: 3, SINK: 1, FRIDGE: 1, COPIER: 1 });
   for (const m of STF) { const b = box(m); assert.ok(b.x1 > room.x1 - .012 && b.x2 < room.x2 + .012 && b.z1 > room.z1 && b.z2 < room.z2, `${m.name} 방 밖 ${JSON.stringify(b)}`); }
-  assert.equal(off.models.filter(m => m.name.startsWith('staff/')).length, 0);
+  assert.equal(off.models.filter(inOffice).length, 0);
 });
 
 test('모습만 바뀐다: 조사 지점 자리 · 바닥 가구 충돌 상자 · 앉을 자리 수가 예전 상자 가구와 같다', () => {
@@ -95,14 +96,14 @@ function stage(b, { power = true, lang = 'ko', load } = {}) {
 
 test('상호작용 자리: 종류와 수 · 앞에 설 수 있는 곳 · 단서 쪽지와 겹치지 않는다 · 모델이 없으면(?nostaff3d · 별관) 0', () => {
   const s = stage(on), c = Object.fromEntries(['fridge', 'cab', 'copy', 'tap', 'drw', 'pc'].map(k => [k, s.of(k).length]));
-  assert.equal(c.fridge, 1); assert.equal(c.cab, 2); assert.equal(c.copy, 1); assert.equal(c.tap, 1); assert.ok(c.drw >= 5 && c.pc >= 5, JSON.stringify(c)); assert.equal(s.n, s.world.props.length);
-  const plan = LIFE.planStaff(on.models, on.props.filter(p => p.kind === 'note')), notes = on.props.filter(p => p.kind === 'note' && p.floor === 0);
+  assert.equal(c.fridge, 2); assert.equal(c.cab, 2); assert.equal(c.copy, 2); assert.equal(c.tap, 1); assert.ok(c.drw >= 5 && c.pc >= 5, JSON.stringify(c)); assert.equal(s.n, s.world.props.length);
+  const plan = LIFE.planStaff(STF, on.props.filter(p => p.kind === 'note')), notes = on.props.filter(p => p.kind === 'note' && p.floor === 0);
   for (const q of plan) {
     assert.ok(q.lx > room.x1 && q.lx < room.x2 && q.lz > room.z1 && q.lz < room.z2, q.kind + ' 방 안');
     assert.ok(!on.col.some(k => q.lx > k.x1 && q.lx < k.x2 && q.lz > k.z1 && q.lz < k.z2 && k.y1 < 1.2 && k.y2 > .9), `${q.kind} 조사 지점이 가구 속 ${q.lx.toFixed(2)}/${q.lz.toFixed(2)}`);
     for (const n of notes) assert.ok(Math.hypot(n.x - q.lx, n.z - q.lz) > .45, `${q.kind} ↔ 쪽지 ${n.id}`);
   }
-  assert.equal(stage(off).n, 0); assert.equal(stage(anx).n, 0);
+  assert.equal(stage(off).n, 2, '교사 휴게실 냉장고 · 도서실 복합기'); assert.equal(stage(anx).n, 2, '가정실 냉장고 둘');
 });
 
 test('냉장고 · 캐비닛 · 서랍: 열면 움직이고 닫으면 제자리로 · 라벨이 바뀐다 · 닫힌 모델은 감춘다', async () => {

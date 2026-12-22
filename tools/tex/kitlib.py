@@ -57,7 +57,9 @@ def box(x0, x1, y0, y1, z0, z1, m, bev=0., seg=1, rot=None, pivot=None, skip='')
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     drop = [f for f in bm.faces if any(f.normal.dot(P(*d)) > .9 for k, d in dict(W=(-1, 0, 0), E=(1, 0, 0), B=(0, -1, 0), T=(0, 1, 0), N=(0, 0, -1), S=(0, 0, 1)).items() if k in skip)]
     if bev: bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not any(f in drop for f in e.link_faces)], offset=bev, segments=seg, profile=.6, affect='EDGES')
-    drop = [f for f in bm.faces if f.is_valid and f in drop]
+    if drop:   # 모서리를 깎으면 면이 새로 만들어진다 → 방향과 바깥 면 위치로 다시 찾는다
+        drop = []; V = dict(W=(-1, 0, 0), E=(1, 0, 0), B=(0, -1, 0), T=(0, 1, 0), N=(0, 0, -1), S=(0, 0, 1)); bm.normal_update()
+        for k in skip: n = Vector(P(*V[k])); m0 = max(q.co.dot(n) for q in bm.verts); drop += [f for f in bm.faces if f.normal.dot(n) > .99 and f.calc_center_median().dot(n) > m0 - 1e-5]
     if drop: bmesh.ops.delete(bm, geom=drop, context='FACES')
     me = bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); o = add(me, m, smooth=seg > 1)
     if rot: turn(o, rot, pivot or ((x0 + x1) / 2, y0, (z0 + z1) / 2))

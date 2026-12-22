@@ -1,7 +1,7 @@
 // 교실 · 특별실 생활 상호작용 (2008): 사물함 · 청소함 · 교탁 서랍 · 분리수거함 · 커튼 · TV · PC / 개수대 · 가스레인지 · 골격 모형 · 전자레인지 · 드릴 · 드럼 · 기타 · 독서실 등 · 책 …
 //   · assets/models/room 모델(rebuild/mainBuilding.js 의 rm)이 놓인 방에만 생긴다 — 저사양 · ?noroom3d 는 예전 글 상호작용 그대로
 //   · 움직임 · 조사 지점은 lifeKit.js. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 전력 상태를 따른다 · 새 조명 0
-import { makeLife, ease, localAt } from './lifeKit.js?v=551';
+import { makeLife, ease, localAt } from './lifeKit.js?v=552';
 export const TXT = {
   lock: ['사물함 열기', 'Open the locker', 'ロッカーを開ける', '打开储物柜'], lockC: ['사물함 닫기', 'Close the locker', 'ロッカーを閉める', '关上储物柜'],
   broom: ['청소함 열기', 'Open the broom closet', '掃除用具入れを開ける', '打开清洁柜'], broomC: ['청소함 닫기', 'Close the broom closet', '掃除用具入れを閉める', '关上清洁柜'],
@@ -9,6 +9,7 @@ export const TXT = {
   bin: ['분리수거함 들여다보기', 'Look into the recycling bin', '分別ごみ箱をのぞく', '看看分类垃圾桶'],
   curt: ['커튼 치기', 'Draw the curtains', 'カーテンを閉める', '拉上窗帘'], curtC: ['커튼 걷기', 'Open the curtains', 'カーテンを開ける', '拉开窗帘'],
   tv: ['교실 TV 켜기', 'Turn on the TV', '教室のテレビをつける', '打开教室电视'], tvC: ['교실 TV 끄기', 'Turn off the TV', '教室のテレビを消す', '关掉教室电视'],
+  tvR: ['TV 켜기', 'Turn on the TV', 'テレビをつける', '打开电视'], tvRC: ['TV 끄기', 'Turn off the TV', 'テレビを消す', '关掉电视'],
   pc: ['PC 켜기', 'Turn on the PC', 'PCをつける', '打开电脑'], pcC: ['PC 끄기', 'Turn off the PC', 'PCを消す', '关掉电脑'],
   tap: ['수도 틀기', 'Run the tap', '蛇口をひねる', '拧开水龙头'], tapC: ['수도 잠그기', 'Turn off the tap', '蛇口を閉める', '关上水龙头'],
   stove: ['가스레인지 켜기', 'Light the gas stove', 'ガスコンロをつける', '打开煤气灶'], stoveC: ['가스레인지 끄기', 'Turn off the stove', 'ガスコンロを消す', '关掉煤气灶'],
@@ -66,18 +67,18 @@ const hash = (a, b, k = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233 + k 
 const SITE = {
   LOCK: ['lock', -.179, .52, 1.0, 1.0, 2], BROOM: ['broom', 0, .52, 1.0, 1.1, 1], LECT: ['ldrw', .22, -.62, .9, 1.05, 1], TV: ['tv', 0, .95, 1.5, 1.4, 1], LCD: ['pc', 0, .62, .95, 1.05, 5],
   LABT: ['tap', 0, .86, 1.0, 1.05, 2, { x: 0, z: -.01, y0: .69, y1: 1.14 }], LABD: ['tap', -.70, -.75, 1.0, 1.05, 1, { x: -.70, z: -.04, y0: .72, y1: 1.165 }], SINKU: ['tap', 0, .60, 1.0, 1.0, 1, { x: 0, z: -.03, y0: .675, y1: 1.094 }],
-  COOK: ['stove', -.46, .78, .95, 1.0, 3], COOKD: ['stove', -.61, .78, .95, 1.0, 1], SKEL: ['skel', 0, .55, 1.3, 1.15, 1], MWV: ['mw', 0, .75, 1.0, 1.05, 1], DRLP: ['drill', 0, .60, 1.1, 1.1, 1],
-  DSET: ['drum', 0, 1.0, .9, 1.3, 1], GTR: ['gtr', 0, .55, .9, 1.0, 1], CARR: ['lamp', 0, .62, 1.0, .95, 6], BKS1: ['book', 0, .52, 1.2, 1.0, 3], BKS2: ['book', 0, .52, 1.2, 1.0, 2], NCUR: ['bed', .55, .45, 1.2, 1.1, 2],
+  COOK: ['stove', -.46, .78, .95, 1.0, 3], COOK2: ['tap', .46, .78, 1.0, 1.0, 2, { x: .46, z: -.09, y0: .665, y1: 1.084 }], CRTC: ['tv', .2, .72, 1.0, 1.2, 1], COOKD: ['stove', -.61, .78, .95, 1.0, 1], SKEL: ['skel', 0, .55, 1.3, 1.15, 1], MWV: ['mw', 0, .75, 1.0, 1.05, 1], DRLP: ['drill', 0, .60, 1.1, 1.1, 1],
+  DSET: ['drum', 0, 1.0, .9, 1.3, 1], GTR: ['gtr', 0, .55, .9, 1.0, 1], CARR: ['lamp', 0, .62, 1.0, .95, 6], BKS1: ['book', 0, .52, 1.2, 1.0, 3], BKS2: ['book', 0, .52, 1.2, 1.0, 2], NCUR: ['bed', .55, -.45, 1.2, 1.1, 2],
 };
 export function planRooms(b) {
   const out = [], FH = (b.spec && b.spec.FH) || 3.6, rooms = (b.props || []).filter(p => p.kind === 'room' && p.x1 != null), used = {};
   const free = (x, z, y0) => !(b.col || []).some(k => x > k.x1 - .1 && x < k.x2 + .1 && z > k.z1 - .1 && z < k.z2 + .1 && (k.y1 ?? 0) < y0 + 1.3 && (k.y2 ?? 9) > y0 + .3);
   const busy = (b.props || []).filter(p => p.x != null && /^(note|tape|search|piano|principalSpot)$/.test(p.kind));
-  const list = (b.models || []).filter(m => m.name.startsWith('room/') && SITE[m.name.slice(11)]).map(m => [m, hash(m.x, m.z, 5)]).sort((p, q) => (q[0].life ? 1 : 0) - (p[0].life ? 1 : 0) || p[1] - q[1]);
-  for (const [m] of list) {
-    const [kind, x, z, h, r, max, at] = SITE[m.name.slice(11)], y0 = Math.floor((m.y + .3) / FH) * FH, f = Math.round(y0 / FH); if (kind === 'lock' && !m.life) continue;
+  const list = (b.models || []).filter(m => m.name.startsWith('room/') && SITE[m.name.slice(11)]).flatMap(m => SITE[m.name.slice(11) + '2'] && m.name.endsWith('COOK') ? [[m, hash(m.x, m.z, 5), 'COOK'], [m, hash(m.x, m.z, 6), 'COOK2']] : [[m, hash(m.x, m.z, 5), m.name.slice(11)]]).sort((p, q) => (q[0].life ? 1 : 0) - (p[0].life ? 1 : 0) || p[1] - q[1]);
+  for (const [m, , site] of list) {
+    const [kind, x, z, h, r, max, at] = SITE[site], y0 = Math.floor((m.y + .3) / FH) * FH, f = Math.round(y0 / FH); if (kind === 'lock' && !m.life) continue;
     const [ix, iz] = localAt(m, 0, .3), rm = rooms.find(q => q.floor === f && ix > q.x1 - .02 && ix < q.x2 + .02 && iz > q.z1 - .02 && iz < q.z2 + .02); if (!rm) continue; const key = kind + '|' + rm.floor + '|' + rm.x1; if ((used[key] || 0) >= max) continue;
-    const spots = kind === 'tv' ? [[0, .95], [.75, 1.0], [-.75, 1.0], [0, 1.45], [.6, 1.5], [-.6, 1.5], [0, 1.9]] : kind === 'pc' && rm.type === 'class' ? [[.95, -.1], [-.95, -.1], [0, .8]] : [[x, z], [x + .25, z + .06], [x - .25, z + .06], [x, z + .18], ...(kind === 'tap' && m.name.endsWith('LABT') ? [[1.15, 0], [-1.15, 0], [0, -.86]] : [])];   // 앞이 막혔으면 옆에서
+    const spots = site === 'TV' ? [[0, .95], [.75, 1.0], [-.75, 1.0], [0, 1.45], [.6, 1.5], [-.6, 1.5], [0, 1.9]] : kind === 'pc' && rm.type === 'class' ? [[.95, -.1], [-.95, -.1], [0, .8]] : [[x, z], [x + .25, z + .06], [x - .25, z + .06], [x, z + .18], ...(kind === 'tap' && m.name.endsWith('LABT') ? [[1.15, 0], [-1.15, 0], [0, -.86]] : [])];   // 앞이 막혔으면 옆에서
     const s = spots.map(([a, c]) => localAt(m, a, c)).find(([lx, lz]) => lx > rm.x1 + .1 && lx < rm.x2 - .1 && lz > rm.z1 + .1 && lz < rm.z2 - .1 && free(lx, lz, y0)); if (!s) continue;
     if (busy.some(p => Math.abs((p.y ?? 0) - y0 - 1) < 1.3 && Math.hypot(p.x - s[0], p.z - s[1]) < .5) || out.some(q => q.y0 === y0 && Math.hypot(q.lx - s[0], q.lz - s[1]) < .55)) continue;
     used[key] = (used[key] || 0) + 1; out.push({ kind, m, lx: s[0], lz: s[1], h, r, y0, at, room: rm });
@@ -99,7 +100,8 @@ export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power =
   // 문 하나(왼쪽 경첩): 닫힌 모델 → 몸통 + 문짝
   const door = (s, b, parts, at, ang, sound = 'locker') => { const go = () => run(dt => { const to = s.open ? ang : 0; s.a = ease(s.a || 0, to, dt, s.open ? 5 : 8); if (s.d) s.d.rotation.y = -s.a; return s.a !== to; });
     return () => { s.open = !s.open; snd(s.open ? sound : 'lockerShut', .6); if (!s.rig) { s.rig = true; Promise.all(parts.map(get)).then(([body, leaf]) => { const g = rig(b, s.m, s.kind); g.add(body); s.d = add3(leaf, g, ...at); (s.onRig || (() => {}))(g); hide(b, s.m); go(); }).catch(e => K.fail(s.kind, e)); } else go(); }; };
-  const water = () => mat('water', () => new THREE.MeshBasicMaterial({ color: 0xbfd6de, transparent: true, opacity: .34, depthWrite: false }));
+  const water = () => mat('water', () => new THREE.MeshStandardMaterial({ color: 0xc4d8de, roughness: .06, transparent: true, opacity: .46, depthWrite: false }));
+  const soft = () => S1 ||= canvas(64, 64, (q, w, h) => { const g = q.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#777'); g.addColorStop(1, '#000'); q.fillStyle = g; q.fillRect(0, 0, w, h); }); let S1 = null;   // 가산 빛 번짐 (가장자리가 스러진다)
   const bars = () => mat('bars', () => new THREE.MeshBasicMaterial({ map: canvas(256, 144, (q, w, h) => { ['#c8c8c0', '#c0b820', '#20b0b8', '#28a838', '#b030a8', '#b02820', '#2030a8'].forEach((c, i) => { q.fillStyle = c; q.fillRect(i * w / 7, 0, w / 7 + 1, h * .72); }); q.fillStyle = '#101010'; q.fillRect(0, h * .72, w, h); for (let i = 0; i < 5; i++) { q.fillStyle = ['#081028', '#e8e8e0', '#200838', '#101010', '#282828'][i]; q.fillRect(i * w / 5, h * .74, w / 5, h * .26); } q.fillStyle = 'rgba(16,16,20,.85)'; q.fillRect(w * .19, h * .37, w * .62, h * .17); q.fillStyle = '#e8e8e0'; q.font = 'bold 15px sans-serif'; q.textAlign = 'center'; q.fillText('방송 시간이 아닙니다', w / 2, h * .485); }), color: 0xb8b8b8 }));
 
   const KIND = {
@@ -122,9 +124,9 @@ export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power =
         if (s.open) { s.g.visible = true; s.q.all.forEach(m => hide(b, m)); }
         run(dt => { const to = s.open ? 1 : .1; s.a = ease(s.a ?? .1, to, dt, 4); s.p.forEach(h => { h.scale.x = s.a; }); if (s.a === to) { if (!s.open) { s.g.visible = false; s.q.all.forEach(m => show(b, m)); } return false; } return true; });
         return t4(s.open ? MSG.curtOn : MSG.curtOff); }; },
-    tv(s, b) { s.label = () => s.on ? TXT.tvC : TXT.tv; const off = () => { s.on = false; if (s.scr) s.scr.visible = false; };
+    tv(s, b) { const T = s.q.room.type === 'class' ? [TXT.tv, TXT.tvC] : [TXT.tvR, TXT.tvRC]; s.label = () => T[s.on ? 1 : 0]; const off = () => { s.on = false; if (s.scr) s.scr.visible = false; };
       return () => { snd('click'); if (s.on) { off(); return t4(MSG.tvBye); } if (!power()) return t4(MSG.tvOff);
-        s.on = true; snd('staticNoise', .8); if (!s.scr) { const g = rig(b, s.m, 'tv'), h = new THREE.Group(); h.position.set(0, 0, .17); h.rotation.x = .10; g.add(h); s.scr = plane(h, bars(), .866, .486, 0, .030, .0774); s.sh = plane(h, new THREE.MeshBasicMaterial({ color: 0x050508, transparent: true, opacity: .4, depthWrite: false }), .13, .36, 0, .06, .0779); s.scr.attach(s.sh); }
+        s.on = true; snd('staticNoise', .8); if (!s.scr) { const crt = s.m.name.endsWith('CRTC'), g = rig(b, s.m, 'tv'), h = new THREE.Group(); if (crt) h.position.set(-.035, .7775, .1395); else { h.position.set(0, 0, .17); h.rotation.x = .10; } g.add(h); s.scr = plane(h, bars(), crt ? .455 : .866, crt ? .28 : .486, 0, .030, .0774); s.sh = plane(h, new THREE.MeshBasicMaterial({ color: 0x050508, transparent: true, opacity: .4, depthWrite: false }), .13, .36, 0, .06, .0779); s.scr.attach(s.sh); }
         s.scr.visible = true; let t = 0; run((dt, now) => { t += dt; if (!s.on) return false; if (!power()) { off(); return false; } const j = t < .5 ? Math.random() : 1; s.scr.scale.y = .9 + .1 * j; const u = (t - 2.2) / 1.6; s.sh.visible = u > 0 && u < 1; s.sh.position.x = -.5 + u * 1.0; if (t > 45) { off(); return false; } return true; });
         return t4(MSG.tvOn); }; },
     pc(s, b) { s.label = () => s.on ? TXT.pcC : TXT.pc; const off = () => { s.on = false; if (s.scr) s.scr.visible = false; }, title = s.q.room.type === 'computer' ? '컴퓨터실 로그온' : '학급 PC 로그인';
@@ -139,7 +141,7 @@ export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power =
     stove(s, b) { s.label = () => s.on ? TXT.stoveC : TXT.stove; const X = s.m.name.endsWith('COOKD') ? -.61 : -.46;   // 파란 불꽃 (화구 하나 · 가산 혼합) · 20초 뒤 저절로 꺼진다
       return () => { if (s.on) { s.on = false; snd('click'); return t4(MSG.stoveOff); } s.on = true; snd('spark'); setTimeout(() => snd('wind'), 260);
         if (!s.f) { const g = rig(b, s.m, 'stove'); s.f = new THREE.Group(); s.f.position.set(X - .15, .876, .125); const bl = mat('fl1', () => glow(0x2a6cff, .75, { side: THREE.DoubleSide })), wh = mat('fl2', () => glow(0x9fd0ff, .55, { side: THREE.DoubleSide })), cone = new THREE.ConeGeometry(.006, .034, 6, 1, true); cone.translate(0, .017, 0);
-          for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, m = new THREE.Mesh(cone, k % 2 ? bl : wh); m.position.set(Math.cos(a) * .040, 0, Math.sin(a) * .040); s.f.add(m); } const halo = new THREE.Mesh(new THREE.CircleGeometry(.11, 24), mat('fl3', () => glow(0x1f4fd0, .16))); halo.rotation.x = -Math.PI / 2; halo.position.y = -.002; s.f.add(halo); g.add(s.f); }
+          for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, m = new THREE.Mesh(cone, k % 2 ? bl : wh); m.position.set(Math.cos(a) * .040, 0, Math.sin(a) * .040); s.f.add(m); } const halo = new THREE.Mesh(new THREE.CircleGeometry(.11, 24), mat('fl3', () => glow(0x1f4fd0, .20, { map: soft() }))); halo.rotation.x = -Math.PI / 2; halo.position.y = -.002; s.f.add(halo); g.add(s.f); }
         s.f.visible = true; let t = 0; run((dt, now) => { t += dt; const lean = Math.min(1, Math.max(0, t - 1.2)) * .55; s.f.children.forEach((m, k) => { if (k > 15) return; m.scale.y = Math.min(1, t * 3) * (.85 + .25 * Math.sin(now * .021 + k * 1.7) + .12 * Math.sin(now * .057 + k)); m.rotation.z = lean; }); if (!s.on || t > 20) { s.on = false; s.f.visible = false; return false; } return true; }); return t4(MSG.stoveOn); }; },
     skel(s, b) { s.label = () => TXT.skel; s.k = 0;   // 흔들흔들 → 세 번째에는 천천히 이쪽을 돌아본다
       return () => { const k = Math.min(2, s.k++); snd('rattle', k === 2 ? 4 : 10); if (k === 2 && P) P.fear = Math.min(1, (P.fear || 0) + .06);
@@ -156,7 +158,7 @@ export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power =
         let t = 0; run(dt => { t += dt; const e = Math.exp(-1.6 * t); s.c.rotation.z = .16 * e * Math.sin(t * 16); s.c.rotation.x = .10 * e * Math.sin(t * 13); if (e < .02) { s.c.rotation.set(0, 0, 0); return false; } return true; }); return t4(MSG.drum[k]); }; },
     gtr(s) { s.label = () => TXT.gtr; s.k = 0; return () => { [82.4, 110, 146.8, 185, 246.9, 311.1].forEach((f, i) => setTimeout(() => snd('note', f), i * 70)); return t4(MSG.gtr[s.k++ % 2]); }; },
     lamp(s, b) { s.label = () => s.on ? TXT.lampC : TXT.lamp; const off = () => { s.on = false; if (s.l) s.l.visible = false; };   // 선반 밑 형광등 (빛은 발광판 + 책상 위 가산 판)
-      return () => { snd('click'); if (s.on) { off(); return ''; } if (!power()) return t4(MSG.lampNo); s.on = true; snd('tubeBuzz'); if (!s.l) { const g = rig(b, s.m, 'lamp'); s.l = new THREE.Group(); box(s.l, mat('tube', () => new THREE.MeshBasicMaterial({ color: 0xf2f8f0 })), -.40, .40, .984, .996, -.16, -.13); const pool = plane(s.l, mat('pool', () => glow(0xdfeee0, .30)), .92, .50, 0, .7535, -.02, -Math.PI / 2); plane(s.l, mat('pool2', () => glow(0xdfeee0, .20)), .92, .24, 0, .87, -.272); pool.renderOrder = 2; g.add(s.l); }
+      return () => { snd('click'); if (s.on) { off(); return ''; } if (!power()) return t4(MSG.lampNo); s.on = true; snd('tubeBuzz'); if (!s.l) { const g = rig(b, s.m, 'lamp'); s.l = new THREE.Group(); box(s.l, mat('tube', () => new THREE.MeshBasicMaterial({ color: 0xf2f8f0 })), -.40, .40, .951, .981, -.156, -.124); const pool = plane(s.l, mat('pool', () => glow(0xdfeee0, .17, { map: soft() })), 1.10, .62, 0, .7535, -.02, -Math.PI / 2); plane(s.l, mat('pool2', () => glow(0xdfeee0, .11, { map: soft() })), .92, .24, 0, .87, -.272); pool.renderOrder = 2; g.add(s.l); }
         let t = 0; run(dt => { t += dt; if (!s.on) return false; if (!power()) { off(); return false; } s.l.visible = t > .9 || Math.sin(t * 40) > .3; return true; }); return t4(MSG.lampOn); }; },
     book(s, b) { s.label = () => TXT.book; return () => { if (s.busy) return ''; s.busy = true; snd('paper'); if (!s.bk) { const g = rig(b, s.m, 'book'), c = [0x2f4f8a, 0x8a2f2f, 0x2f7a4a, 0x7a5a2a][s.i % 4]; s.bk = new THREE.Group(); box(s.bk, new THREE.MeshStandardMaterial({ color: c, roughness: .7 }), -.016, .016, 0, .235, -.17, 0); box(s.bk, mat('pg', () => new THREE.MeshStandardMaterial({ color: 0xe8e2d0, roughness: .95 })), -.013, .013, .004, .2355, -.168, -.004); s.bk.position.set(.06, 1.27, .10); g.add(s.bk); }
         s.bk.visible = true; let t = 0; run(dt => { t += dt; const u = t < .7 ? t / .7 : t < 3.4 ? 1 : Math.max(0, 1 - (t - 3.4) / .7), e = u * u * (3 - 2 * u); s.bk.position.z = .10 + e * .24; s.bk.rotation.y = e * .9; s.bk.rotation.x = -e * .25; if (t > 4.1) { s.bk.visible = false; s.busy = false; snd('slide'); return false; } return true; }); return t4(MSG.book[(s.i + (s.k = (s.k ?? -1) + 1)) % MSG.book.length]); }; },

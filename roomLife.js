@@ -1,0 +1,171 @@
+// 교실 · 특별실 생활 상호작용 (2008): 사물함 · 청소함 · 교탁 서랍 · 분리수거함 · 커튼 · TV · PC / 개수대 · 가스레인지 · 골격 모형 · 전자레인지 · 드릴 · 드럼 · 기타 · 독서실 등 · 책 …
+//   · assets/models/room 모델(rebuild/mainBuilding.js 의 rm)이 놓인 방에만 생긴다 — 저사양 · ?noroom3d 는 예전 글 상호작용 그대로
+//   · 움직임 · 조사 지점은 lifeKit.js. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 전력 상태를 따른다 · 새 조명 0
+import { makeLife, ease, localAt } from './lifeKit.js?v=551';
+export const TXT = {
+  lock: ['사물함 열기', 'Open the locker', 'ロッカーを開ける', '打开储物柜'], lockC: ['사물함 닫기', 'Close the locker', 'ロッカーを閉める', '关上储物柜'],
+  broom: ['청소함 열기', 'Open the broom closet', '掃除用具入れを開ける', '打开清洁柜'], broomC: ['청소함 닫기', 'Close the broom closet', '掃除用具入れを閉める', '关上清洁柜'],
+  ldrw: ['교탁 서랍 열기', 'Open the lectern drawer', '教卓の引き出しを開ける', '拉开讲台抽屉'], ldrwC: ['교탁 서랍 닫기', 'Close the lectern drawer', '教卓の引き出しを閉める', '推回讲台抽屉'],
+  bin: ['분리수거함 들여다보기', 'Look into the recycling bin', '分別ごみ箱をのぞく', '看看分类垃圾桶'],
+  curt: ['커튼 치기', 'Draw the curtains', 'カーテンを閉める', '拉上窗帘'], curtC: ['커튼 걷기', 'Open the curtains', 'カーテンを開ける', '拉开窗帘'],
+  tv: ['교실 TV 켜기', 'Turn on the TV', '教室のテレビをつける', '打开教室电视'], tvC: ['교실 TV 끄기', 'Turn off the TV', '教室のテレビを消す', '关掉教室电视'],
+  pc: ['PC 켜기', 'Turn on the PC', 'PCをつける', '打开电脑'], pcC: ['PC 끄기', 'Turn off the PC', 'PCを消す', '关掉电脑'],
+  tap: ['수도 틀기', 'Run the tap', '蛇口をひねる', '拧开水龙头'], tapC: ['수도 잠그기', 'Turn off the tap', '蛇口を閉める', '关上水龙头'],
+  stove: ['가스레인지 켜기', 'Light the gas stove', 'ガスコンロをつける', '打开煤气灶'], stoveC: ['가스레인지 끄기', 'Turn off the stove', 'ガスコンロを消す', '关掉煤气灶'],
+  skel: ['골격 모형 건드리기', 'Touch the skeleton model', '骨格模型に触れる', '碰一下骨骼模型'], mw: ['전자레인지 돌리기', 'Run the microwave', '電子レンジを回す', '启动微波炉'],
+  drill: ['드릴 프레스 켜기', 'Start the drill press', 'ボール盤を回す', '启动台钻'], drillC: ['드릴 프레스 끄기', 'Stop the drill press', 'ボール盤を止める', '关掉台钻'],
+  drum: ['드럼 쳐 보기', 'Tap the drums', 'ドラムを叩いてみる', '敲一下架子鼓'], gtr: ['기타 줄 튕기기', 'Pluck the guitar', 'ギターの弦を弾く', '拨一下吉他弦'],
+  lamp: ['책상 형광등 켜기', 'Turn on the desk light', '机の蛍光灯をつける', '打开书桌灯'], lampC: ['책상 형광등 끄기', 'Turn off the desk light', '机の蛍光灯を消す', '关掉书桌灯'],
+  book: ['책 꺼내 보기', 'Take out a book', '本を取り出す', '抽出一本书'], bed: ['침대 커튼 걷기', 'Pull back the bed curtain', 'ベッドのカーテンを開ける', '拉开床帘'], bedC: ['침대 커튼 치기', 'Draw the bed curtain', 'ベッドのカーテンを閉める', '拉上床帘'],
+};
+export const MSG = {
+  lock: [
+    ['교과서 줄 옆에 실내화 한 켤레. 문 안쪽 거울에 내 얼굴이 비친다 — 뒤쪽 책상 하나가 조금 움직인 것 같다.', 'Indoor shoes beside a row of textbooks. In the door mirror I see my face — and I think a desk behind me just shifted.', '教科書の横に上履きが一足。扉の鏡に自分の顔が映る — 後ろの机が少し動いた気がする。', '课本旁放着一双室内鞋。门内的镜子映出我的脸——身后的一张桌子好像动了一下。'],
+    ['이름표가 없는 칸이다. 공책 표지마다 이름 자리만 칼로 도려냈다.', 'No name tag on this one. On every notebook the name has been cut out with a blade.', '名札のないロッカー。ノートの表紙はどれも名前の所だけ切り抜かれている。', '没有名牌的一格。每本笔记本封面上，写名字的地方都被刀挖掉了。'],
+    ['시간표 옆에 “10/11 야자 끝나고 같이 가기”라고 적힌 분홍 쪽지. 답장은 없다.', 'Beside the timetable, a pink note: "10/11 walk home together after night study". No reply.', '時間割の横にピンクのメモ。「10/11 夜自習のあと一緒に帰ろう」。返事はない。', '课程表旁贴着粉色便条：“10/11 晚自习后一起回家”。没有回复。'],
+    ['체육복에서 섬유유연제 냄새가 난다. 며칠 전까지 누가 쓰던 칸이다.', 'The gym clothes still smell of fabric softener. Someone was using this days ago.', '体操着から柔軟剤の匂いがする。数日前まで誰かが使っていた。', '运动服上还有柔顺剂的味道。几天前还有人在用。'],
+    ['문제집 사이에 끼운 급식표. 13일 뒤 칸부터는 아무 표시도 없다.', 'A lunch menu between the workbooks. After the 13th, nothing has been marked.', '問題集に挟まった給食表。13日より後には何の印もない。', '习题册里夹着午餐表。13 号以后再没有任何记号。']],
+  ldrw: [
+    ['출석부 — 10월 12일 칸에 결석 표시 대신 작은 동그라미만 줄지어 있다.', 'The attendance book. Under October 12 there are no absence marks, only a row of small circles.', '出席簿 — 10月12日の欄に欠席印の代わりに小さな丸だけが並んでいる。', '点名册——10月12日那一栏没有缺勤记号，只有一排小圆圈。'],
+    ['분필 반 토막, 빨간 사인펜, 압수한 만화책 한 권. 표지에 “돌려받으러 안 왔음”이라고 적혀 있다.', 'Half a stick of chalk, a red pen, a confiscated comic. On the cover: "never came to get it back".', '折れたチョーク、赤ペン、没収した漫画が一冊。表紙に「取りに来なかった」とある。', '半截粉笔、红笔、一本没收的漫画。封面写着“没有来取”。'],
+    ['서랍이 뻑뻑하다. 안쪽에서 누군가 밀고 있는 것처럼 — 그러다 툭, 열렸다.', 'The drawer sticks, as if someone were pushing from inside — then it gives with a thud.', '引き出しが固い。内側から誰かが押しているように — そしてコトッと開いた。', '抽屉很紧，好像里面有人顶着——然后咚的一声开了。']],
+  binX: [
+    ['구겨진 방송 원고 한 장 — “모두, 집으로 돌아가세요.”', 'A crumpled broadcast script: "Everyone, please go home."', 'しわくちゃの放送原稿が一枚 —「みなさん、家に帰りなさい」。', '一张揉皱的广播稿——“大家，请回家吧。”'],
+    ['찢어진 기사 스크랩. “서린고 ‘단순 실종’…”', 'A torn clipping: "Seorin High: \'a simple disappearance\'..."', '破れた記事の切り抜き。「ソリン高『単なる失踪』…」', '撕破的剪报：“瑞林高中‘单纯失踪’……”'],
+    ['빈 우유팩과 매점 빵 봉지뿐이다.', 'Only empty milk cartons and bread wrappers from the school store.', '空の牛乳パックと売店のパンの袋だけだ。', '只有空牛奶盒和小卖部的面包袋。'],
+    ['종이류 칸에 가정통신문 다발 — “10월 12일 야간 자율학습 없음”.', 'In the paper bin, a bundle of notices to parents: "No night study on October 12".', '紙類の箱に保護者宛てのお知らせの束 —「10月12日 夜間自習なし」。', '纸类桶里有一叠家长通知——“10月12日 晚自习取消”。']],
+  broomX: ['빗자루와 대걸레가 가지런히 서 있다. 문 안쪽 청소 당번표의 마지막 줄만 비어 있다.', 'Brooms and a mop stand in line. On the duty chart inside the door only the last row is blank.', 'ほうきとモップが並んでいる。扉の内側の当番表は最後の行だけ空白だ。', '扫帚和拖把排得整整齐齐。门内的值日表只有最后一行空着。'],
+  curtOn: ['레일이 드르륵 울리며 커튼이 닫혔다. 바깥 불빛이 가려지자 교실이 더 어두워졌다.', 'The rail rattles and the curtains close. With the outside light gone the room feels darker.', 'レールが鳴ってカーテンが閉まった。外の明かりが消え、教室がさらに暗くなった。', '轨道哗啦一响，窗帘合上了。外面的光被挡住，教室更暗了。'],
+  curtOff: ['커튼을 걷었다. 창 너머로 운동장이 보인다.', 'I pull the curtains open. The schoolyard lies beyond the glass.', 'カーテンを開けた。窓の向こうに校庭が見える。', '拉开窗帘，窗外是操场。'],
+  tvOn: ['지지직— 화면 조정 색띠가 떴다. 교육방송이 끝난 시간이다. 색띠 사이로 사람 옆모습 같은 얼룩이 스친다.', 'Static, then colour bars. Broadcasting is over for the day. Between the bars something like a profile slides by.', 'ザザッ— カラーバーが出た。放送はもう終わっている。帯の間を人の横顔のような影がよぎった。', '滋啦——出现了彩条。节目早已结束。彩条之间掠过一个像人侧脸的影子。'],
+  tvOff: ['전원 단추를 눌러도 대기등이 들어오지 않는다. 검은 화면에 손전등 불빛만 비친다.', 'The standby lamp stays dark. The black screen only reflects my flashlight.', '電源を押しても待機ランプがつかない。黒い画面に懐中電灯の光だけが映る。', '按下电源，指示灯也不亮。黑屏上只映着手电的光。'],
+  tvBye: ['화면이 가운데 점 하나로 오그라들다 꺼졌다.', 'The picture shrinks to a dot and dies.', '画面が中央の一点に縮んで消えた。', '画面缩成一个点，熄灭了。'],
+  pcOn: ['팬이 돌고 화면이 켜졌다. 로그인 창 — 비밀번호를 모르면 더는 들어갈 수 없다.', 'The fan spins up and the screen lights: a login window. No password, no entry.', 'ファンが回り画面がついた。ログイン画面 — パスワードがなければ入れない。', '风扇转起，屏幕亮了：登录窗口。没有密码进不去。'],
+  pcOff: ['전원 단추가 헛딸깍거린다. 전기가 들어오지 않는다.', 'The power button clicks uselessly. No electricity.', '電源ボタンが空しく鳴る。電気が来ていない。', '电源键空响了一声。没有电。'], pcBye: ['화면이 꺼지고 팬 소리가 잦아든다.', 'The screen goes dark and the fan winds down.', '画面が消え、ファンの音が静まる。', '屏幕熄灭，风扇声渐渐停了。'],
+  tapOn: ['수도관이 덜컹하더니 찬물이 쏟아진다. 손을 적시자 정신이 조금 든다.', 'The pipe knocks and cold water pours out. Wetting my hands clears my head a little.', '水道管がガタンと鳴り、冷たい水が出る。手を濡らすと少し落ち着いた。', '水管咯噔一响，冷水涌出。湿了湿手，清醒了些。'], tapOff: ['수도를 잠갔다. 배수구로 마지막 물이 꾸르륵 빠져나간다.', 'I turn it off. The last of the water gurgles down the drain.', '蛇口を閉めた。最後の水が排水口へ流れていく。', '关上水龙头，最后一点水咕噜噜流走了。'],
+  stoveOn: ['딱, 딱— 파란 불꽃이 둥글게 올라왔다. 바람도 없는데 불꽃이 전부 문 쪽으로 눕는다.', 'Tick, tick — a ring of blue flame. There is no draught, yet every flame leans toward the door.', 'カチ、カチ— 青い炎が丸く上がった。風もないのに炎が全部ドアの方へ傾く。', '嗒、嗒——蓝色火苗围成一圈。没有风，火苗却全都朝门的方向倒。'], stoveOff: ['불을 껐다. 삼발이가 식으며 톡톡 소리를 낸다.', 'I turn it off. The grate ticks as it cools.', '火を消した。五徳が冷めてチリチリ鳴る。', '关了火，炉架冷却时发出轻轻的噼啪声。'],
+  skel: [
+    ['손끝이 닿자 뼈마디가 달그락거리며 흔들린다. 나사 하나가 빠져 있다.', 'At my touch the bones clatter and sway. One of the screws is missing.', '指が触れると骨がカタカタ揺れる。ねじが一本抜けている。', '指尖一碰，骨节咔嗒作响地晃动。少了一颗螺丝。'],
+    ['흔들림이 멎는 데 한참 걸린다. 턱이 아까보다 조금 더 벌어진 것 같다.', 'It takes a long time to stop swaying. The jaw seems a little wider open than before.', '揺れが止まるまで長くかかる。顎がさっきより少し開いた気がする。', '晃了很久才停。下巴好像比刚才张得更开了。'],
+    ['이번에는 흔들리지 않는다. 고개가 천천히 이쪽으로 돌아온다.', 'This time it does not sway. The skull turns slowly toward me.', '今度は揺れない。頭がゆっくりこちらを向く。', '这次它没有晃。头慢慢转向了我。']],
+  mwOn: ['웅— 노란 불이 켜지고 빈 접시가 돈다. 유리문에 비친 내 뒤가 신경 쓰인다.', 'It hums, a yellow light comes on, an empty plate turns. I keep checking the reflection behind me.', 'ブーン—黄色い明かりがつき、空の皿が回る。扉に映る背後が気になる。', '嗡——黄灯亮起，空盘子转着。玻璃门里映出的身后让人在意。'], mwOff: ['단추를 눌러도 표시창이 깜깜하다.', 'The display stays dark.', 'ボタンを押しても表示は真っ暗だ。', '按了按钮，显示屏还是黑的。'],
+  drillOn: ['모터가 울부짖는다. 온 복도가 다 들었을 것이다.', 'The motor howls. The whole hallway must have heard that.', 'モーターが唸る。廊下中に響いただろう。', '电机嘶吼起来。整条走廊都该听见了。'], drillOff: ['벨트가 헐겁게 돌다 멈췄다.', 'The belt slackens and stops.', 'ベルトが緩く回って止まった。', '皮带松松地转了几圈，停了。'], drillNo: ['스위치가 헛돈다. 전기가 없다.', 'The switch does nothing. No power.', 'スイッチが空回りする。電気がない。', '开关空转，没有电。'],
+  drum: [['둥— 하고 울린 소리가 방음벽에 먹혀 금세 사라졌다.', 'A thud, swallowed at once by the soundproof walls.', 'ドン—という音は防音壁に吸われてすぐ消えた。', '咚——声音立刻被隔音墙吞掉了。'], ['심벌이 떨린다. 떨림이 멎었는데도 어딘가에서 박자가 이어진다.', 'The cymbal shivers. Even after it stops, the beat goes on somewhere.', 'シンバルが震える。止まったのに、どこかで拍子が続いている。', '镲片颤动。它停下之后，某处的节拍还在继续。']],
+  gtr: [['쨍— 줄 하나가 반음쯤 내려앉아 있다.', 'Twang — one string has dropped about a semitone.', 'ビーン—弦が一本、半音ほど下がっている。', '铮——有一根弦低了约半个音。'], ['앰프가 꺼져 있는데 울림이 오래 남는다.', 'The amp is off, yet the note hangs in the air.', 'アンプは切れているのに、余韻が長く残る。', '音箱没开，余音却久久不散。']],
+  lampOn: ['깜빡, 깜빡— 형광등이 켜졌다. 칸막이 안쪽에 “집중!”이라고 쓴 쪽지가 붙어 있다.', 'Flicker, flicker — the tube lights up. A note inside the partition says "Focus!".', 'チカ、チカ—蛍光灯がついた。仕切りの内側に「集中！」のメモ。', '闪了两下，灯管亮了。隔板里贴着“专心！”的纸条。'], lampNo: ['스위치를 올려도 켜지지 않는다.', 'I flip the switch. Nothing.', 'スイッチを入れてもつかない。', '拨了开关，没亮。'],
+  book: [
+    ['『한국 현대 단편선』. 대출 카드 마지막 줄: 2008. 10. 10. 반납 도장이 없다.', '"Modern Korean Short Stories". Last line on the card: 2008. 10. 10. No return stamp.', '『韓国現代短編選』。貸出カードの最後の行：2008. 10. 10。返却印がない。', '《韩国现代短篇选》。借书卡最后一行：2008. 10. 10。没有归还章。'],
+    ['『수학의 기초』. 여백마다 연필로 그린 방송실 문. 전부 조금씩 열려 있다.', '"Foundations of Mathematics". In every margin, a pencil sketch of the broadcast room door, each slightly open.', '『数学の基礎』。余白ごとに鉛筆で描かれた放送室の扉。どれも少し開いている。', '《数学基础》。每页空白处都用铅笔画着广播室的门，每扇都微微开着。'],
+    ['『별자리 이야기』. 책갈피 대신 끼운 네잎클로버가 바싹 말랐다.', '"Stories of the Constellations". A four-leaf clover used as a bookmark has dried to paper.', '『星座の話』。しおり代わりの四つ葉のクローバーがからからに乾いている。', '《星座的故事》。当书签的四叶草已经干透了。'],
+    ['백과사전 한 권이 거꾸로 꽂혀 있었다. 바로 꽂았더니 옆 책이 툭, 앞으로 나온다.', 'One encyclopedia was upside down. I set it right, and the next book nudges itself forward.', '百科事典が一冊逆さまだった。直すと、隣の本がコトッと前に出てきた。', '有一本百科全书插反了。我把它插正，旁边那本却啪地往外冒了一截。']],
+  bedOn: ['커튼을 걷었다. 구겨진 시트에 누군가 누웠던 자국이 남아 있다.', 'I pull the curtain back. The creased sheet still holds the shape of someone.', 'カーテンを開けた。しわの寄ったシーツに誰かが寝ていた跡が残っている。', '拉开床帘。皱巴巴的床单上还留着有人躺过的痕迹。'], bedOff: ['커튼을 쳤다. 천 너머로 침대 용수철이 한 번 삐걱인다.', 'I draw the curtain. Beyond the cloth a bed spring creaks once.', 'カーテンを閉めた。布の向こうでベッドのばねが一度きしむ。', '拉上床帘。布后面，床的弹簧吱呀响了一声。'],
+};
+const R = n => 'room/SM_RM_' + n;
+const hash = (a, b, k = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+// 종류별 자리: 모델 이름 → [종류, 서는 곳(모델 지역 x, z), 높이, 반경, 방마다 최대 수]
+const SITE = {
+  LOCK: ['lock', -.179, .52, 1.0, 1.0, 2], BROOM: ['broom', 0, .52, 1.0, 1.1, 1], LECT: ['ldrw', .22, -.62, .9, 1.05, 1], TV: ['tv', 0, .95, 1.5, 1.4, 1], LCD: ['pc', 0, .62, .95, 1.05, 5],
+  LABT: ['tap', 0, .86, 1.0, 1.05, 2, { x: 0, z: -.01, y0: .69, y1: 1.14 }], LABD: ['tap', -.70, -.75, 1.0, 1.05, 1, { x: -.70, z: -.04, y0: .72, y1: 1.165 }], SINKU: ['tap', 0, .60, 1.0, 1.0, 1, { x: 0, z: -.03, y0: .675, y1: 1.094 }],
+  COOK: ['stove', -.46, .78, .95, 1.0, 3], COOKD: ['stove', -.61, .78, .95, 1.0, 1], SKEL: ['skel', 0, .55, 1.3, 1.15, 1], MWV: ['mw', 0, .75, 1.0, 1.05, 1], DRLP: ['drill', 0, .60, 1.1, 1.1, 1],
+  DSET: ['drum', 0, 1.0, .9, 1.3, 1], GTR: ['gtr', 0, .55, .9, 1.0, 1], CARR: ['lamp', 0, .62, 1.0, .95, 6], BKS1: ['book', 0, .52, 1.2, 1.0, 3], BKS2: ['book', 0, .52, 1.2, 1.0, 2], NCUR: ['bed', .55, .45, 1.2, 1.1, 2],
+};
+export function planRooms(b) {
+  const out = [], FH = (b.spec && b.spec.FH) || 3.6, rooms = (b.props || []).filter(p => p.kind === 'room' && p.x1 != null), used = {};
+  const free = (x, z, y0) => !(b.col || []).some(k => x > k.x1 - .1 && x < k.x2 + .1 && z > k.z1 - .1 && z < k.z2 + .1 && (k.y1 ?? 0) < y0 + 1.3 && (k.y2 ?? 9) > y0 + .3);
+  const busy = (b.props || []).filter(p => p.x != null && /^(note|tape|search|piano|principalSpot)$/.test(p.kind));
+  const list = (b.models || []).filter(m => m.name.startsWith('room/') && SITE[m.name.slice(11)]).map(m => [m, hash(m.x, m.z, 5)]).sort((p, q) => (q[0].life ? 1 : 0) - (p[0].life ? 1 : 0) || p[1] - q[1]);
+  for (const [m] of list) {
+    const [kind, x, z, h, r, max, at] = SITE[m.name.slice(11)], y0 = Math.floor((m.y + .3) / FH) * FH, f = Math.round(y0 / FH); if (kind === 'lock' && !m.life) continue;
+    const [ix, iz] = localAt(m, 0, .3), rm = rooms.find(q => q.floor === f && ix > q.x1 - .02 && ix < q.x2 + .02 && iz > q.z1 - .02 && iz < q.z2 + .02); if (!rm) continue; const key = kind + '|' + rm.floor + '|' + rm.x1; if ((used[key] || 0) >= max) continue;
+    const spots = kind === 'tv' ? [[0, .95], [.75, 1.0], [-.75, 1.0], [0, 1.45], [.6, 1.5], [-.6, 1.5], [0, 1.9]] : kind === 'pc' && rm.type === 'class' ? [[.95, -.1], [-.95, -.1], [0, .8]] : [[x, z], [x + .25, z + .06], [x - .25, z + .06], [x, z + .18], ...(kind === 'tap' && m.name.endsWith('LABT') ? [[1.15, 0], [-1.15, 0], [0, -.86]] : [])];   // 앞이 막혔으면 옆에서
+    const s = spots.map(([a, c]) => localAt(m, a, c)).find(([lx, lz]) => lx > rm.x1 + .1 && lx < rm.x2 - .1 && lz > rm.z1 + .1 && lz < rm.z2 - .1 && free(lx, lz, y0)); if (!s) continue;
+    if (busy.some(p => Math.abs((p.y ?? 0) - y0 - 1) < 1.3 && Math.hypot(p.x - s[0], p.z - s[1]) < .5) || out.some(q => q.y0 === y0 && Math.hypot(q.lx - s[0], q.lz - s[1]) < .55)) continue;
+    used[key] = (used[key] || 0) + 1; out.push({ kind, m, lx: s[0], lz: s[1], h, r, y0, at, room: rm });
+  }
+  for (const rm of rooms.filter(q => q.type === 'class')) {   // 방 단위: 분리수거함(가운데 통) · 커튼
+    const y0 = rm.floor * FH, near = (m, n) => m.name === R(n) && Math.abs(m.y - y0 - 1) < 1.5 && m.x > rm.x1 - .1 && m.x < rm.x2 + .1 && m.z > rm.z1 - .1 && m.z < rm.z2 + .1, bf = (b.models || []).filter(m => near(m, 'BINF')), cu = (b.models || []).filter(m => near(m, 'CURT'));
+    if (bf.length === 3) out.push({ kind: 'bin', m: bf[1], lx: bf[1].x, lz: bf[1].z - .45, h: .8, r: 1.2, y0, room: rm });
+    if (cu.length) out.push({ kind: 'curt', m: cu[0], all: cu, lx: (rm.x1 + rm.x2) / 2, lz: rm.z2 - .55, h: 1.6, r: 1.4, y0, room: rm });
+  }
+  return out;
+}
+
+export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power = () => false, lang = () => 'ko', cloneModel, raf }) {
+  if (!RBG || !RBG.BLD) return 0;
+  const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, show, box, plane, glow, mat, pcScreen } = K, get = n => K.get(R(n)); let count = 0;
+  const add3 = (src, dst, x, y, z) => { src.position.set(x, y, z); dst.add(src); return src; };
+  // 예전 글 상호작용(interactionsPlus.js)의 같은 자리 지점을 이어받는다 — 글은 그대로 쓰고 움직임만 얹는다
+  const take = (label, x, z, y0) => { const i = world.props.findIndex(p => p.plus && p.label === label && Math.abs(p.rbY - y0) < .1 && Math.hypot(p.x - x, p.z - z) < 1.6); return i < 0 ? null : world.props.splice(i, 1)[0]; };
+  // 문 하나(왼쪽 경첩): 닫힌 모델 → 몸통 + 문짝
+  const door = (s, b, parts, at, ang, sound = 'locker') => { const go = () => run(dt => { const to = s.open ? ang : 0; s.a = ease(s.a || 0, to, dt, s.open ? 5 : 8); if (s.d) s.d.rotation.y = -s.a; return s.a !== to; });
+    return () => { s.open = !s.open; snd(s.open ? sound : 'lockerShut', .6); if (!s.rig) { s.rig = true; Promise.all(parts.map(get)).then(([body, leaf]) => { const g = rig(b, s.m, s.kind); g.add(body); s.d = add3(leaf, g, ...at); (s.onRig || (() => {}))(g); hide(b, s.m); go(); }).catch(e => K.fail(s.kind, e)); } else go(); }; };
+  const water = () => mat('water', () => new THREE.MeshBasicMaterial({ color: 0xbfd6de, transparent: true, opacity: .34, depthWrite: false }));
+  const bars = () => mat('bars', () => new THREE.MeshBasicMaterial({ map: canvas(256, 144, (q, w, h) => { ['#c8c8c0', '#c0b820', '#20b0b8', '#28a838', '#b030a8', '#b02820', '#2030a8'].forEach((c, i) => { q.fillStyle = c; q.fillRect(i * w / 7, 0, w / 7 + 1, h * .72); }); q.fillStyle = '#101010'; q.fillRect(0, h * .72, w, h); for (let i = 0; i < 5; i++) { q.fillStyle = ['#081028', '#e8e8e0', '#200838', '#101010', '#282828'][i]; q.fillRect(i * w / 5, h * .74, w / 5, h * .26); } q.fillStyle = 'rgba(16,16,20,.85)'; q.fillRect(w * .19, h * .37, w * .62, h * .17); q.fillStyle = '#e8e8e0'; q.font = 'bold 15px sans-serif'; q.textAlign = 'center'; q.fillText('방송 시간이 아닙니다', w / 2, h * .485); }), color: 0xb8b8b8 }));
+
+  const KIND = {
+    lock(s, b) { s.label = () => s.open ? TXT.lockC : TXT.lock; const f = door(s, b, ['LOCKO', 'LOCKD'], [-.35769, .8, .196], 1.75); return () => { f(); return s.open ? t4(MSG.lock[s.i % MSG.lock.length]) : ''; }; },
+    broom(s, b) { s.label = () => s.open ? TXT.broomC : TXT.broom; take('청소함 열어 보기', ...b.toWorld(s.q.lx, s.q.lz), s.q.y0);
+      s.onRig = g => { let tag = null; const w = new THREE.Vector3(); (b.root || scene).traverse(o => { if (o.name === 'RB_cleanLabel' && Math.hypot(o.getWorldPosition(w).x - g.position.x, w.z - g.position.z) < .5 && Math.abs(w.y - g.position.y - 1.35) < .3) tag = o; }); if (tag) { g.updateMatrixWorld(true); s.d.updateMatrixWorld(true); s.d.attach(tag); } };   // 「청소함」 명패도 문을 따라 돈다
+      const f = door(s, b, ['BROOMO', 'BROOMD'], [-.275, 0, .233], 1.9); return () => { f(); return s.open ? t4(MSG.broomX) : ''; }; },
+    ldrw(s, b) { s.label = () => s.open ? TXT.ldrwC : TXT.ldrw; take('교탁 서랍 열어 보기', ...b.toWorld(s.q.lx, s.q.lz), s.q.y0);
+      const go = () => run(dt => { const to = s.open ? 1 : 0; s.a = ease(s.a || 0, to, dt, 7); if (s.d) { s.d.position.z = -.293 - s.a * .235; s.d.visible = s.a > 0; } return s.a !== to; });
+      return () => { s.open = !s.open; snd('slide'); if (!s.rig) { s.rig = true; get('LDRW').then(d => { const g = rig(b, s.m, 'ldrw'); d.rotation.y = Math.PI; s.d = add3(d, g, .219, .795, -.293); go(); }).catch(e => K.fail('ldrw', e)); } else go();
+        return s.open ? t4(MSG.ldrw[(s.i + (s.k = (s.k ?? -1) + 1)) % 3]) : ''; }; },
+    bin(s, b) { s.label = () => TXT.bin; take('분리수거함 들여다보기', ...b.toWorld(s.q.lx, s.q.lz), s.q.y0);
+      return () => { const go = () => { s.t = 0; if (!s.on) { s.on = true; run(dt => { s.t += dt; const e = Math.exp(-2.4 * s.t); s.f.rotation.x = -.66 + .95 * e * Math.cos(s.t * 7); if (e < .01) { s.f.rotation.x = -.66; s.on = false; return false; } return true; }); } };
+        if (!s.rig) { s.rig = true; get('BINF').then(f => { const g = rig(b, s.m, 'bin'); f.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.color.set(s.m.tint ?? 0xffffff); } }); g.add(f); s.f = f; hide(b, s.m); go(); }).catch(e => K.fail('bin', e)); } else if (s.f) go();
+        snd('clank', .4); return t4(MSG.binX[(s.i + (s.k = (s.k ?? -1) + 1)) % 4]); }; },
+    curt(s, b) { s.label = () => s.open ? TXT.curtC : TXT.curt; take('커튼 치기', ...b.toWorld(s.q.lx, s.q.lz), s.q.y0); const { x1, x2, z2 } = s.q.room, W = (x2 - x1 - 1.1) / 2;   // open = 친 상태
+      return () => { s.open = !s.open; snd('slide'); setTimeout(() => snd('slide'), 160);
+        if (!s.p) { const g = rig(b, { x: (x1 + x2) / 2 + .1, y: s.q.y0 + 1.72, z: z2 - .15, ry: Math.PI }, 'curt'), mt = new THREE.MeshStandardMaterial({ color: 0xa89a78, roughness: .95, side: THREE.DoubleSide }), geo = new THREE.PlaneGeometry(W, 1.55, 64, 1), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + W / 2) * 26) * .028); geo.computeVertexNormals();
+          s.p = [-1, 1].map(q => { const h = new THREE.Group(), me = new THREE.Mesh(geo, mt); me.position.x = -q * W / 2; me.receiveShadow = true; h.position.x = q * W; h.add(me); g.add(h); return h; }); s.g = g; }   // 양 끝에서 가운데로 두 폭
+        if (s.open) { s.g.visible = true; s.q.all.forEach(m => hide(b, m)); }
+        run(dt => { const to = s.open ? 1 : .1; s.a = ease(s.a ?? .1, to, dt, 4); s.p.forEach(h => { h.scale.x = s.a; }); if (s.a === to) { if (!s.open) { s.g.visible = false; s.q.all.forEach(m => show(b, m)); } return false; } return true; });
+        return t4(s.open ? MSG.curtOn : MSG.curtOff); }; },
+    tv(s, b) { s.label = () => s.on ? TXT.tvC : TXT.tv; const off = () => { s.on = false; if (s.scr) s.scr.visible = false; };
+      return () => { snd('click'); if (s.on) { off(); return t4(MSG.tvBye); } if (!power()) return t4(MSG.tvOff);
+        s.on = true; snd('staticNoise', .8); if (!s.scr) { const g = rig(b, s.m, 'tv'), h = new THREE.Group(); h.position.set(0, 0, .17); h.rotation.x = .10; g.add(h); s.scr = plane(h, bars(), .866, .486, 0, .030, .0774); s.sh = plane(h, new THREE.MeshBasicMaterial({ color: 0x050508, transparent: true, opacity: .4, depthWrite: false }), .13, .36, 0, .06, .0779); s.scr.attach(s.sh); }
+        s.scr.visible = true; let t = 0; run((dt, now) => { t += dt; if (!s.on) return false; if (!power()) { off(); return false; } const j = t < .5 ? Math.random() : 1; s.scr.scale.y = .9 + .1 * j; const u = (t - 2.2) / 1.6; s.sh.visible = u > 0 && u < 1; s.sh.position.x = -.5 + u * 1.0; if (t > 45) { off(); return false; } return true; });
+        return t4(MSG.tvOn); }; },
+    pc(s, b) { s.label = () => s.on ? TXT.pcC : TXT.pc; const off = () => { s.on = false; if (s.scr) s.scr.visible = false; }, title = s.q.room.type === 'computer' ? '컴퓨터실 로그온' : '학급 PC 로그인';
+      return () => { snd('click'); if (s.on) { off(); return t4(MSG.pcBye); } if (!power()) return t4(MSG.pcOff);
+        s.on = true; if (!s.scr) s.scr = plane(rig(b, s.m, 'pc'), pcScreen(title, 0), .378, .288, 0, .2540, .0092, -.07); s.scr.visible = true; s.scr.material = pcScreen(title, 0); let t = 0;
+        run(dt => { t += dt; if (!s.on) return false; if (!power()) { off(); return false; } if (t > 1.8 && s.scr.material !== pcScreen(title, 1)) { s.scr.material = pcScreen(title, 1); snd('click'); } return true; }); return t4(MSG.pcOn); }; },
+    tap(s, b) { const { x, z, y0, y1 } = s.q.at, L = y1 - y0; s.label = () => s.on ? TXT.tapC : TXT.tap;   // 물줄기 + 바닥 물결 · 7초 뒤 저절로 잠긴다
+      return () => { if (s.on) { s.on = false; snd('drip'); return t4(MSG.tapOff); } s.on = true; snd('faucet', 6); if (P && !(s.cd > Date.now())) { s.cd = Date.now() + 30000; P.fear = Math.max(0, (P.fear || 0) - .05); }
+        if (!s.w) { const g = rig(b, s.m, 'tap'); s.w = new THREE.Mesh(new THREE.CylinderGeometry(.0065, .0085, L, 8, 1, true), water()); s.w.position.set(x, y0 + L / 2, z); g.add(s.w); s.r = [0, 1].map(() => { const r = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 20), water()); r.rotation.x = -Math.PI / 2; r.position.set(x, y0 + .004, z); g.add(r); return r; }); }
+        s.w.visible = true; let t = 0; run((dt, now) => { t += dt; const on = s.on && t < 7, f = Math.min(1, t * 6); s.w.scale.set(1 + Math.sin(now * .05) * .12, f, 1 + Math.cos(now * .043) * .12); s.w.position.y = y1 - L / 2 * f; s.r.forEach((r, i) => { const u = (t * 1.6 + i * .5) % 1; r.visible = on && f === 1; r.scale.setScalar(.012 + u * .055); });
+          if (!on) { s.on = false; s.w.visible = false; return false; } return true; }); return t4(MSG.tapOn); }; },
+    stove(s, b) { s.label = () => s.on ? TXT.stoveC : TXT.stove; const X = s.m.name.endsWith('COOKD') ? -.61 : -.46;   // 파란 불꽃 (화구 하나 · 가산 혼합) · 20초 뒤 저절로 꺼진다
+      return () => { if (s.on) { s.on = false; snd('click'); return t4(MSG.stoveOff); } s.on = true; snd('spark'); setTimeout(() => snd('wind'), 260);
+        if (!s.f) { const g = rig(b, s.m, 'stove'); s.f = new THREE.Group(); s.f.position.set(X - .15, .876, .125); const bl = mat('fl1', () => glow(0x2a6cff, .75, { side: THREE.DoubleSide })), wh = mat('fl2', () => glow(0x9fd0ff, .55, { side: THREE.DoubleSide })), cone = new THREE.ConeGeometry(.006, .034, 6, 1, true); cone.translate(0, .017, 0);
+          for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8, m = new THREE.Mesh(cone, k % 2 ? bl : wh); m.position.set(Math.cos(a) * .040, 0, Math.sin(a) * .040); s.f.add(m); } const halo = new THREE.Mesh(new THREE.CircleGeometry(.11, 24), mat('fl3', () => glow(0x1f4fd0, .16))); halo.rotation.x = -Math.PI / 2; halo.position.y = -.002; s.f.add(halo); g.add(s.f); }
+        s.f.visible = true; let t = 0; run((dt, now) => { t += dt; const lean = Math.min(1, Math.max(0, t - 1.2)) * .55; s.f.children.forEach((m, k) => { if (k > 15) return; m.scale.y = Math.min(1, t * 3) * (.85 + .25 * Math.sin(now * .021 + k * 1.7) + .12 * Math.sin(now * .057 + k)); m.rotation.z = lean; }); if (!s.on || t > 20) { s.on = false; s.f.visible = false; return false; } return true; }); return t4(MSG.stoveOn); }; },
+    skel(s, b) { s.label = () => TXT.skel; s.k = 0;   // 흔들흔들 → 세 번째에는 천천히 이쪽을 돌아본다
+      return () => { const k = Math.min(2, s.k++); snd('rattle', k === 2 ? 4 : 10); if (k === 2 && P) P.fear = Math.min(1, (P.fear || 0) + .06);
+        const go = () => { let t = 0; const g = s.g, y = s.y0, to = P ? Math.atan2(P.x - g.position.x, P.z - g.position.z) : y, d = Math.atan2(Math.sin(to - g.rotation.y), Math.cos(to - g.rotation.y)), from = g.rotation.y; s.run = (s.run || 0) + 1; const id = s.run;
+          run(dt => { t += dt; if (id !== s.run) return false; if (k === 2) { const u = Math.min(1, t / 3.2); g.rotation.y = from + d * u * u * (3 - 2 * u); return u < 1; } const e = Math.exp(-.9 * t); g.rotation.y = from + .42 * e * Math.sin(t * 4.2); g.rotation.z = .035 * e * Math.sin(t * 6.1); if (e < .02) { g.rotation.y = from; g.rotation.z = 0; return false; } return true; }); };
+        if (!s.rig) { s.rig = true; get('SKEL').then(m => { s.g = rig(b, s.m, 'skel'); s.y0 = s.g.rotation.y; s.g.add(m); hide(b, s.m); go(); }).catch(e => K.fail('skel', e)); } else if (s.g) go(); return t4(MSG.skel[k]); }; },
+    mw(s, b) { s.label = () => TXT.mw; return () => { if (s.on) return ''; snd('beep'); if (!power()) return t4(MSG.mwOff); s.on = true; if (!s.w) { const g = rig(b, s.m, 'mw'); s.w = plane(g, mat('mw', () => glow(0xffc060, .5)), .27, .19, -.065, .163, .2072); s.pl = new THREE.Mesh(new THREE.CylinderGeometry(.075, .06, .012, 20), mat('mwp', () => new THREE.MeshBasicMaterial({ color: 0x6a5a40 }))); s.pl.scale.z = .22; s.pl.position.set(-.065, .10, .2080); g.add(s.pl); }
+        s.w.visible = s.pl.visible = true; snd('copier'); let t = 0; run(dt => { t += dt; s.pl.rotation.y += dt * 2; if (t > 5 || !power()) { if (power()) snd('ding'); s.w.visible = s.pl.visible = s.on = false; return false; } return true; }); return t4(MSG.mwOn); }; },
+    drill(s, b) { s.label = () => s.on ? TXT.drillC : TXT.drill;
+      return () => { snd('click'); if (s.on) { s.on = false; return t4(MSG.drillOff); } if (!power()) return t4(MSG.drillNo); s.on = true; snd('genChug', .5); if (P) P.fear = Math.min(1, (P.fear || 0) + .03);
+        if (!s.d) { const g = rig(b, s.m, 'drill'); s.d = new THREE.Group(); s.d.position.set(0, .985, .11); const mt = mat('bit', () => new THREE.MeshStandardMaterial({ color: 0x9a9ea2, metalness: .8, roughness: .35 })); for (let k = 0; k < 7; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.018, .012, .005), mt); m.position.y = .05 - k * .014; m.rotation.y = k * .7; s.d.add(m); } g.add(s.d); }
+        let t = 0, n = 0; run(dt => { t += dt; const on = s.on && power() && t < 6; s.v = ease(s.v || 0, on ? 1 : 0, dt, 3); s.d.rotation.y += dt * 60 * s.v; if (on && t > (n + 1) * 1.1) { n++; snd('genChug', .4); } if (!on) s.on = false; return on || s.v > 0; }); return t4(MSG.drillOn); }; },
+    drum(s, b) { s.label = () => TXT.drum; s.k = 0; return () => { const k = s.k++ % 2; k ? (snd('clank', .7), snd('thump', 1)) : snd('thump', 2); if (!s.c) { const g = rig(b, s.m, 'drum'); s.c = new THREE.Mesh(new THREE.CylinderGeometry(.242, .242, .002, 28), mat('cym', () => new THREE.MeshStandardMaterial({ color: 0xb08a3a, metalness: .9, roughness: .3 }))); s.c.position.set(.55, 1.084, .16); g.add(s.c); }
+        let t = 0; run(dt => { t += dt; const e = Math.exp(-1.6 * t); s.c.rotation.z = .16 * e * Math.sin(t * 16); s.c.rotation.x = .10 * e * Math.sin(t * 13); if (e < .02) { s.c.rotation.set(0, 0, 0); return false; } return true; }); return t4(MSG.drum[k]); }; },
+    gtr(s) { s.label = () => TXT.gtr; s.k = 0; return () => { [82.4, 110, 146.8, 185, 246.9, 311.1].forEach((f, i) => setTimeout(() => snd('note', f), i * 70)); return t4(MSG.gtr[s.k++ % 2]); }; },
+    lamp(s, b) { s.label = () => s.on ? TXT.lampC : TXT.lamp; const off = () => { s.on = false; if (s.l) s.l.visible = false; };   // 선반 밑 형광등 (빛은 발광판 + 책상 위 가산 판)
+      return () => { snd('click'); if (s.on) { off(); return ''; } if (!power()) return t4(MSG.lampNo); s.on = true; snd('tubeBuzz'); if (!s.l) { const g = rig(b, s.m, 'lamp'); s.l = new THREE.Group(); box(s.l, mat('tube', () => new THREE.MeshBasicMaterial({ color: 0xf2f8f0 })), -.40, .40, .984, .996, -.16, -.13); const pool = plane(s.l, mat('pool', () => glow(0xdfeee0, .30)), .92, .50, 0, .7535, -.02, -Math.PI / 2); plane(s.l, mat('pool2', () => glow(0xdfeee0, .20)), .92, .24, 0, .87, -.272); pool.renderOrder = 2; g.add(s.l); }
+        let t = 0; run(dt => { t += dt; if (!s.on) return false; if (!power()) { off(); return false; } s.l.visible = t > .9 || Math.sin(t * 40) > .3; return true; }); return t4(MSG.lampOn); }; },
+    book(s, b) { s.label = () => TXT.book; return () => { if (s.busy) return ''; s.busy = true; snd('paper'); if (!s.bk) { const g = rig(b, s.m, 'book'), c = [0x2f4f8a, 0x8a2f2f, 0x2f7a4a, 0x7a5a2a][s.i % 4]; s.bk = new THREE.Group(); box(s.bk, new THREE.MeshStandardMaterial({ color: c, roughness: .7 }), -.016, .016, 0, .235, -.17, 0); box(s.bk, mat('pg', () => new THREE.MeshStandardMaterial({ color: 0xe8e2d0, roughness: .95 })), -.013, .013, .004, .2355, -.168, -.004); s.bk.position.set(.06, 1.27, .10); g.add(s.bk); }
+        s.bk.visible = true; let t = 0; run(dt => { t += dt; const u = t < .7 ? t / .7 : t < 3.4 ? 1 : Math.max(0, 1 - (t - 3.4) / .7), e = u * u * (3 - 2 * u); s.bk.position.z = .10 + e * .24; s.bk.rotation.y = e * .9; s.bk.rotation.x = -e * .25; if (t > 4.1) { s.bk.visible = false; s.busy = false; snd('slide'); return false; } return true; }); return t4(MSG.book[(s.i + (s.k = (s.k ?? -1) + 1)) % MSG.book.length]); }; },
+    bed(s, b) { s.label = () => s.open ? TXT.bedC : TXT.bed; return () => { s.open = !s.open; snd('slide'); const go = () => run(dt => { const to = s.open ? .22 : 1; s.a = ease(s.a ?? 1, to, dt, 4); if (s.c) s.c.scale.x = s.a; return s.a !== to; });   // 레일을 따라 벽 쪽으로 모인다
+        if (!s.rig) { s.rig = true; get('NCUR').then(m => { const g = rig(b, s.m, 'bed'), h = new THREE.Group(); h.position.x = -.95; m.position.x = .95; h.add(m); g.add(h); s.c = h; hide(b, s.m); go(); }).catch(e => K.fail('bed', e)); } else go(); return t4(s.open ? MSG.bedOn : MSG.bedOff); }; },
+  };
+  for (const b of RBG.BLD) {
+    if (!b.models || !b.toWorld) continue; const idx = {};
+    for (const q of planRooms(b)) { const s = { m: q.m, q, kind: q.kind, i: idx[q.kind] = (idx[q.kind] ?? -1) + 1 }, fn = KIND[q.kind](s, b); K.add(b, q, s, fn); count++; }
+  }
+  return count;
+}

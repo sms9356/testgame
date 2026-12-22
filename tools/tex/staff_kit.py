@@ -63,7 +63,7 @@ def CHAIR():   # 사무용 회전의자: 천 좌판 · 등받이(뒤 플라스�
     def back(): cushion(0, .74, -.262, .43, .40, .024, black, r=.02, crown=.006, K=16, rot=(-HP, 0, 0), pivot=(0, .74, -.262)); cushion(0, .74, -.262, .425, .395, .052, cloth, r=.024, crown=.012, K=20, rot=(HP, 0, 0), pivot=(0, .74, -.262))
     group(back, (-.11, 0, 0), (0, .62, -.26))
     for q in (-1, 1): tube([(q * .20, .40, .02), (q * .262, .41, .02), (q * .272, .47, .01), (q * .272, .625, -.01)], .013, black, 6, .7); cushion(q * .272, .622, .0, .052, .25, .026, black, r=.010, crown=.003, K=12)
-def PC():   # 2008 보급형: 19인치 LCD · 키보드 · 마우스 · 책상 위 본체 (원점 = 모니터 받침 가운데, 화면 +z)
+def PC(tower=True):   # 2008 보급형: 19인치 LCD · 키보드 · 마우스 · 책상 위 본체 (원점 = 모니터 받침 가운데, 화면 +z)
     cushion(0, 0, -.02, .23, .19, .016, black, r=.008, crown=.004, K=22, ex=.8); box(-.035, .035, .014, .17, -.055, -.030, black, .006)
     def lcd():
         box(-.205, .205, .085, .415, -.018, .016, black, .007, 2); box(-.150, .150, .13, .36, -.042, -.017, black, .012, 2); box(-.190, .190, .108, .398, .0135, .0168, gloss, skip='N')
@@ -82,7 +82,9 @@ def PC():   # 2008 보급형: 19인치 LCD · 키보드 · 마우스 · 책상 �
             box(.082 + k * .0187, .0995 + k * .0187, .010, .0195, z0 + dz, z0 + dz + .0165, keys, 0, skip='B')
         for k in range(4): box(.143 + k * .0187, .1605 + k * .0187, .010, .0195, z0 + dz, z0 + dz + .0165, keys, 0, skip='B')
     box(.27, .46, 0, .003, .145, .325, rubber, .001); cushion(.365, .003, .235, .058, .105, .028, black, r=.012, crown=.006, K=16, ex=.75); box(.361, .369, .030, .040, .195, .215, keys, .002); tube([(.365, .016, .185), (.35, .006, .13), (.28, .005, .06), (.20, .005, -.06)], .0022, black, 5)
-    X0, X1, Y, Z0, Z1 = -.525, -.335, .43, -.166, .234   # 본체 .19 × .40 × .43
+    if tower: TOWER()
+def TOWER(cx=-.43, dz=0):   # 본체 (PC 옆 · 책상 밑)
+    X0, X1, Y, Z0, Z1 = cx - .095, cx + .095, .43, -.166 + dz, .234 + dz   # 본체 .19 × .40 × .43
     box(X0, X1, .008, Y, Z0, Z1 - .02, grey, .003); box(X0 - .001, X1 + .001, .006, Y + .002, Z1 - .022, Z1, black, .006); c = (X0 + X1) / 2
     for y in (.365, .318): box(X0 + .02, X1 - .02, y, y + .041, Z1 - .002, Z1 + .003, black, .002); box(X1 - .05, X1 - .033, y + .006, y + .011, Z1 + .002, Z1 + .005, alu, .0008); box(X0 + .026, X1 - .06, y + .017, y + .0185, Z1 + .0025, Z1 + .0036, rubber)
     box(X0 + .035, X1 - .035, .275, .300, Z1 - .002, Z1 + .003, black, .002); box(X0 + .045, X1 - .045, .286, .289, Z1 + .002, Z1 + .004, rubber); disc((c, .225, Z1 - .001), .016, .006, alu, seg=14); disc((c, .190, Z1 - .001), .004, .002, green, seg=6)
@@ -264,28 +266,5 @@ def DRW():   # DESK 맨 위 서랍 (원점 = 앞판 앞면 · 밑면 가운데):
     for k in range(3): disc((.135 + k * .021, .016, -.20), .009, .045, (wine, black, kraft)[k], 'y', 10)   # 도장
     tube([(.125, .018, -.13), (.150, .018, -.105), (.172, .018, -.125), (.150, .018, -.150), (.125, .018, -.13)], .004, chrome, 6); box(.150, .180, .016, .019, -.160, -.150, chrome)
 KIT = dict(DESK=(DESK, 1024), CHAIR=(CHAIR, 1024), PC=(PC, 1024), PHONE=(PHONE, 512), POD=(POD, 1024), TABLE=(TABLE, 1024), CABG=(CABG, 1024), CABS=(CABS, 1024), BOXES=(BOXES, 512), FRIDGE=(FRIDGE, 512), COPIER=(COPIER, 1024), SINK=(SINK, 1024), MDESK=(MDESK, 1024), CUP=(CUP, 256), CLIP=(CLIP, 256), CABO=(CABO, 1024), CABL=(CABL, 512), CABR=(CABR, 512), FRB=(FRB, 1024), FRD=(FRD, 512), DRW=(DRW, 512))
-GLASS = bpy.data.materials.new('MI_STF_GLASS'); GLASS.use_nodes = True; b = next(n for n in GLASS.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); inp(b, 'Base Color').default_value = (.70, .80, .80, 1); inp(b, 'Alpha').default_value = .13; inp(b, 'Roughness').default_value = .06
-try: GLASS.surface_render_method = 'BLENDED'
-except Exception: GLASS.blend_method = 'BLEND'
-DONE = []; sc.cycles.samples = 16; FAST = 'fast' in ARG[3:]
-for name, (fn, size) in KIT.items():
-    if ONLY and name not in ONLY: continue
-    PARTS.clear(); fn()
-    if FAST:   # 모양만 빨리 본다 (굽지 않고 합치기만)
-        bpy.ops.object.select_all(action='DESELECT')
-        for q in PARTS: q.select_set(True)
-        bpy.context.view_layer.objects.active = PARTS[0]; bpy.ops.object.join(); o = PARTS[0]; v = [q.co for q in o.data.vertices]; print('KIT', name, 'tris', sum(len(q.vertices) - 2 for q in o.data.polygons), 'size', ['%.3f..%.3f' % (min(q[i] for q in v), max(q[i] for q in v)) for i in range(3)])
-    else: o = finish(name, size, 'STF', True)
-    o.hide_render = True; DONE.append((name, o))
-if len(ARG) > 1 and ARG[1] != '-':   # 미리보기: 하나씩 정면 · 비스듬히
-    w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value = .55; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (.75, .78, .82, 1)
-    me = bpy.data.meshes.new('g'); me.from_pydata([P(*p) for p in ((-9, 0, 9), (9, 0, 9), (9, 0, -9), (-9, 0, -9))], [], [(0, 1, 2, 3)]); gm = bpy.data.materials.new('g'); gm.use_nodes = True; inp(next(n for n in gm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), 'Base Color').default_value = (.30, .30, .28, 1); me.materials.append(gm); sc.collection.objects.link(bpy.data.objects.new('g', me))
-    ar = bpy.data.lights.new('A', 'AREA'); ar.size = 1.5; ao = bpy.data.objects.new('A', ar); sc.collection.objects.link(ao); cam = bpy.data.cameras.new('C'); cam.lens = 45; co = bpy.data.objects.new('C', cam); sc.collection.objects.link(co); sc.camera = co
-    sc.cycles.samples = 32; sc.cycles.use_denoising = True
-    if FAST: sc.render.engine = 'BLENDER_WORKBENCH'; sc.display.shading.light = 'STUDIO'; sc.display.shading.color_type = 'MATERIAL'; sc.display.shading.show_cavity = True; sc.display.shading.show_shadows = True; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 1.0
-    sc.render.resolution_x, sc.render.resolution_y = 640, 560
-    for n, o in DONE:
-        o.hide_render = False; v = [q.co for q in o.data.vertices]; lo = [min(q[i] for q in v) for i in range(3)]; hi = [max(q[i] for q in v) for i in range(3)]; c = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); r = (Vector(hi) - Vector(lo)).length
-        ao.location = c + Vector((-.7, -.8, 1.3)) * r; ao.rotation_euler = (c - ao.location).to_track_quat('-Z', 'Y').to_euler(); ar.size = r * .6; ar.energy = 38 * r * r; o.location.z = 0
-        for t, d in (('', (.55, -.95, .55)), ('_b', (-.75, .9, .45)))[:2 if FAST else 1]: co.location = c + Vector(d).normalized() * r * 1.55; co.rotation_euler = (c - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = ARG[1] + '_%s%s.png' % (n, t); bpy.ops.render.render(write_still=True)
-        o.hide_render = True
+GLASS = glass_mat('STF')
+if __name__ == '__main__': run_kit(KIT, 'STF')

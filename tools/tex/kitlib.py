@@ -98,7 +98,7 @@ def cushion(cx, cy, cz, w, d, h, m, r=.02, crown=.008, K=20, ex=.42, rot=None, p
     if rot: turn(o, rot, pivot or (cx, cy, cz))
     return o
 def finish(name, size, prefix='DEC', normal=False):
-    glassM = bpy.data.materials.get('MI_%s_GLASS' % prefix); keep = [o for o in PARTS if o.data.materials[0] is glassM and glassM]; body = [o for o in PARTS if o not in keep]
+    keep = [o for o in PARTS if o.data.materials[0].name.endswith('_GLASS')]; body = [o for o in PARTS if o not in keep]
     bpy.ops.object.select_all(action='DESELECT')
     for o in body: o.select_set(True)
     bpy.context.view_layer.objects.active = body[0]; bpy.ops.object.join(); o = body[0]; o.name = o.data.name = 'SM_%s_%s' % (prefix, name)
@@ -124,3 +124,31 @@ def finish(name, size, prefix='DEC', normal=False):
     bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', use_selection=True, export_image_format='JPEG', export_jpeg_quality=82, export_yup=True, export_apply=True)
     v = [q.co for q in o.data.vertices]; dim = [max(q[i] for q in v) - min(q[i] for q in v) for i in range(3)]
     print('KIT', o.name, 'tris', sum(len(q.vertices) - 2 for q in o.data.polygons), 'mats', len(o.data.materials), 'w%.3f d%.3f h%.3f' % tuple(dim), 'min y %.3f z %.3f' % (min(q[2] for q in v), -max(q[1] for q in v)), 'KB', os.path.getsize(p) // 1024); return o
+def glass_mat(prefix):
+    GLASS = bpy.data.materials.new('MI_%s_GLASS' % prefix); GLASS.use_nodes = True; b = next(n for n in GLASS.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); inp(b, 'Base Color').default_value = (.70, .80, .80, 1); inp(b, 'Alpha').default_value = .13; inp(b, 'Roughness').default_value = .06
+    try: GLASS.surface_render_method = 'BLENDED'
+    except Exception: GLASS.blend_method = 'BLEND'
+    return GLASS
+def run_kit(KIT, prefix):   # -- <출력 폴더> [미리보기 앞이름 또는 -] [이름,이름] [fast]
+    DONE = []; sc.cycles.samples = 16; FAST = 'fast' in ARG[3:]
+    for name, (fn, size) in KIT.items():
+        if ONLY and name not in ONLY: continue
+        PARTS.clear(); fn()
+        if FAST:   # 모양만 빨리 본다 (굽지 않고 합치기만)
+            bpy.ops.object.select_all(action='DESELECT')
+            for q in PARTS: q.select_set(True)
+            bpy.context.view_layer.objects.active = PARTS[0]; bpy.ops.object.join(); o = PARTS[0]; v = [q.co for q in o.data.vertices]; print('KIT', name, 'tris', sum(len(q.vertices) - 2 for q in o.data.polygons), 'size', ['%.3f..%.3f' % (min(q[i] for q in v), max(q[i] for q in v)) for i in range(3)])
+        else: o = finish(name, size, prefix, True)
+        o.hide_render = True; DONE.append((name, o))
+    if len(ARG) > 1 and ARG[1] != '-':   # 미리보기: 하나씩 정면 · 비스듬히
+        w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value = .55; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (.75, .78, .82, 1)
+        me = bpy.data.meshes.new('g'); me.from_pydata([P(*p) for p in ((-9, 0, 9), (9, 0, 9), (9, 0, -9), (-9, 0, -9))], [], [(0, 1, 2, 3)]); gm = bpy.data.materials.new('g'); gm.use_nodes = True; inp(next(n for n in gm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), 'Base Color').default_value = (.30, .30, .28, 1); me.materials.append(gm); sc.collection.objects.link(bpy.data.objects.new('g', me))
+        ar = bpy.data.lights.new('A', 'AREA'); ar.size = 1.5; ao = bpy.data.objects.new('A', ar); sc.collection.objects.link(ao); cam = bpy.data.cameras.new('C'); cam.lens = 45; co = bpy.data.objects.new('C', cam); sc.collection.objects.link(co); sc.camera = co
+        sc.cycles.samples = 32; sc.cycles.use_denoising = True
+        if FAST: sc.render.engine = 'BLENDER_WORKBENCH'; sc.display.shading.light = 'STUDIO'; sc.display.shading.color_type = 'MATERIAL'; sc.display.shading.show_cavity = True; sc.display.shading.show_shadows = True; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 1.0
+        sc.render.resolution_x, sc.render.resolution_y = 640, 560
+        for n, o in DONE:
+            o.hide_render = False; v = [q.co for q in o.data.vertices]; lo = [min(q[i] for q in v) for i in range(3)]; hi = [max(q[i] for q in v) for i in range(3)]; c = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); r = (Vector(hi) - Vector(lo)).length
+            ao.location = c + Vector((-.7, -.8, 1.3)) * r; ao.rotation_euler = (c - ao.location).to_track_quat('-Z', 'Y').to_euler(); ar.size = r * .6; ar.energy = 38 * r * r; o.location.z = 0
+            for t, d in (('', (.55, -.95, .55)), ('_b', (-.75, .9, .45)))[:2 if FAST else 1]: co.location = c + Vector(d).normalized() * r * 1.55; co.rotation_euler = (c - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = ARG[1] + '_%s%s.png' % (n, t); bpy.ops.render.render(write_still=True)
+            o.hide_render = True

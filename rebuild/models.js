@@ -1,8 +1,8 @@
 // 실사 소품 모델(Poly Haven CC0, assets/models/<name>/<name>.gltf · sf_ 팩은 assets/models/sf/<name>.glb)을 이름별 InstancedMesh 로 배치한다
-//   list: [{ name, x, y, z, ry, s }]  — 같은 모델 수백 개(책상 · 의자)도 드로콜 몇 개로 끝난다
+//   list: [{ name, x, y, z, ry, s | v: [sx, sy, sz] }]  — 같은 모델 수백 개(책상 · 의자)도 드로콜 몇 개로 끝난다
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
-import { retexSchoolModel } from './modelRetex.js?v=550';
+import { retexSchoolModel } from './modelRetex.js?v=551';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 
 const loader = new GLTFLoader();
@@ -37,7 +37,7 @@ function partsOf(src) {
 export const cloneModel = name => load(name).then(src => { src.updateMatrixWorld(true); const g = new THREE.Group(); for (const o of partsOf(src)) { const m = new THREE.Mesh(o.geometry, o.material); o.matrixWorld.decompose(m.position, m.quaternion, m.scale); m.receiveShadow = true; g.add(m); } return g; });
 
 // 책상 위 작은 물건은 그림자를 따로 그리지 않는다 (책상 · 칸막이 그림자에 묻힌다 — 그림자 패스 삼각형 절약)
-const NO_SHADOW = /^staff\/SM_STF_(PC|PHONE|CUP|CLIP|BOXES)$|^decor\//;
+const NO_SHADOW = /^staff\/SM_STF_(PC|PHONE|CUP|CLIP|BOXES)$|^room\/SM_RM_(LCD|TV|AC|CURT|BINF|LOCKD)$|^decor\//;
 
 // floorH 를 주면 층별로 따로 InstancedMesh 를 만든다 (im.userData.rbFloor) — 지금 층만 그리기 위해
 export function placeModels(parent, list, { shadows = true, floorH = 0 } = {}) {
@@ -48,7 +48,7 @@ export function placeModels(parent, list, { shadows = true, floorH = 0 } = {}) {
     const _m = new THREE.Matrix4(), _p = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     partsOf(src).forEach(o => {
       const im = new THREE.InstancedMesh(o.geometry, o.material, items.length), vary = VARY[name], tint = items.some(it => it.tint != null);   // tint: 같은 모델의 색 가짓수 (가방)
-      items.forEach((it, i) => { q.setFromEuler(e.set(it.rx || 0, it.ry || 0, it.rz || 0)); _p.compose(v.set(it.x, it.y, it.z), q, sc.setScalar(it.s || 1)); _m.multiplyMatrices(_p, o.matrixWorld); im.setMatrixAt(i, _m);
+      items.forEach((it, i) => { q.setFromEuler(e.set(it.rx || 0, it.ry || 0, it.rz || 0)); _p.compose(v.set(it.x, it.y, it.z), q, it.v ? sc.set(it.v[0], it.v[1], it.v[2]) : sc.setScalar(it.s || 1)); _m.multiplyMatrices(_p, o.matrixWorld); im.setMatrixAt(i, _m);
         if (tint) im.setColorAt(i, _c.set(it.tint ?? 0xffffff)); else if (vary) { const a = hash(it.x, it.z), b = hash(it.z + 3.1, it.x - 7.7), l = 1 - vary + a * vary; _c.setRGB(l, l * (1 - (b - .5) * vary * .5), l * (1 - (b - .3) * vary)); im.setColorAt(i, _c); } });
       im.castShadow = shadows && !NO_SHADOW.test(name); im.receiveShadow = true; im.name = 'RBM_' + name; im.userData.rbFloor = fl; im.computeBoundingSphere(); parent.add(im); if (typeof window !== 'undefined' && window.__perfAdopt) window.__perfAdopt(im);   // 거리 컬링에 바로 등록 (perfStabilizer)
     });

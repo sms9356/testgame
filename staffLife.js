@@ -3,7 +3,8 @@
 //   · 메시는 처음 만질 때 만든다. 닫힌 모델(InstancedMesh 한 칸)을 감추고 「속이 빈 몸통 + 문짝」으로 바꿔 끼운다 — 모델을 못 불러오면 닫힌 모습 그대로 글만 나온다
 //   · 전기가 필요한 것(냉장고 불 · PC · 복합기)은 전력 상태를 따른다. 새 조명 0 (빛은 가산 혼합 판)
 //   · 교무실 모델이 없는 저사양 · ?nostaff3d 에서는 아무것도 만들지 않는다
-const LI = { ko: 0, en: 1, ja: 2, zh: 3 };
+import { makeLife, ease, localAt } from './lifeKit.js?v=551';
+export { ease };
 export const TXT = {
   fridge: ['냉장고 열기', 'Open the fridge', '冷蔵庫を開ける', '打开冰箱'], fridgeC: ['냉장고 닫기', 'Close the fridge', '冷蔵庫を閉める', '关上冰箱'],
   cab: ['캐비닛 열기', 'Open the cabinet', 'キャビネットを開ける', '打开铁皮柜'], cabC: ['캐비닛 닫기', 'Close the cabinet', 'キャビネットを閉める', '关上铁皮柜'],
@@ -35,7 +36,7 @@ export const MSG = {
 const M = n => 'staff/SM_STF_' + n;
 // 어디에 무엇을: 닫힌 모델 목록 → 상호작용 자리 [종류, 모델, 지역 좌표(모델 앞), 높이]. notes = 단서 쪽지 자리(그 책상은 비워 둔다)
 export function planStaff(models, notes = []) {
-  const out = [], of = n => (models || []).filter(m => m.name === M(n)), at = (m, x, z) => { const c = Math.cos(m.ry || 0), s = Math.sin(m.ry || 0); return [m.x + x * c + z * s, m.z - x * s + z * c]; };
+  const out = [], of = n => (models || []).filter(m => m.name === M(n)), at = (m, x, z) => localAt({ ...m, s: 1 }, x, z);
   const push = (kind, m, x, z, h, r) => { const [lx, lz] = at(m, x, z); out.push({ kind, m, lx, lz, h, r }); };
   of('FRIDGE').forEach(m => push('fridge', m, 0, .42, 1.0, 1.25)); of('COPIER').forEach(m => push('copy', m, .1, .45, 1.0, 1.25)); of('SINK').forEach(m => push('tap', m, -.37, .36, 1.0, 1.2));
   of('CABS').forEach((m, i) => { if (i !== 1) push('cab', m, 0, .36, 1.05, 1.15); });   // 가운데 칸은 원래 있던 「서류함 뒤지기」 자리
@@ -47,30 +48,14 @@ export function planStaff(models, notes = []) {
   });
   return out;
 }
-export const ease = (v, to, dt, k = 7) => { const n = v + (to - v) * Math.min(1, dt * k); return Math.abs(n - to) < .002 ? to : n; };
 
-export function installStaffLife({ THREE, scene, world, RBG, sfx = {}, P, power = () => false, lang = () => 'ko', cloneModel, raf = typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : null }) {
+export function installStaffLife({ THREE, scene, world, RBG, sfx = {}, P, power = () => false, lang = () => 'ko', cloneModel, raf }) {
   if (!RBG || !RBG.BLD) return 0;
-  const t4 = a => a[LI[lang()] ?? 0] ?? a[0], snd = (n, ...a) => { try { sfx[n] && sfx[n](...a); } catch (e) { /* 소리 없음 */ } };
-  const get = n => cloneModel ? cloneModel(M(n)) : import('./rebuild/models.js?v=550').then(R => R.cloneModel(M(n)));
-  const anims = new Set(); let last = 0, running = false;
-  const tick = now => { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; for (const f of [...anims]) if (f(dt, now) === false) anims.delete(f); if (anims.size) raf(tick); else running = false; };
-  const run = f => { anims.add(f); if (!running && raf) { running = true; last = 0; raf(tick); } };
+  const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, box } = K, get = n => K.get(M(n));
   let shared = null, count = 0;
   const mats = () => shared ||= { glow: new THREE.MeshBasicMaterial({ color: 0xfff2d0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide }), beam: new THREE.MeshBasicMaterial({ color: 0xc8ffe0, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false }),
-    lcd: new THREE.MeshBasicMaterial({ map: canvas(180, 90, (q, w, h) => { q.fillStyle = '#9fc7a4'; q.fillRect(0, 0, w, h); q.fillStyle = '#17301c'; q.font = 'bold 22px sans-serif'; q.fillText('복사 중', 14, 36); q.font = '16px sans-serif'; q.fillText('A4   1매', 14, 66); q.fillRect(110, 52, 52, 14); }) }), water: new THREE.MeshBasicMaterial({ color: 0xbfd6de, transparent: true, opacity: .34, depthWrite: false }), post: screen(0), login: screen(1), sheet: new THREE.MeshStandardMaterial({ map: canvas(148, 210, timetable), roughness: .9 }) };
-  function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+    lcd: new THREE.MeshBasicMaterial({ map: canvas(180, 90, (q, w, h) => { q.fillStyle = '#9fc7a4'; q.fillRect(0, 0, w, h); q.fillStyle = '#17301c'; q.font = 'bold 22px sans-serif'; q.fillText('복사 중', 14, 36); q.font = '16px sans-serif'; q.fillText('A4   1매', 14, 66); q.fillRect(110, 52, 52, 14); }) }), water: new THREE.MeshBasicMaterial({ color: 0xbfd6de, transparent: true, opacity: .34, depthWrite: false }), post: K.pcScreen('교무업무 로그인', 0), login: K.pcScreen('교무업무 로그인', 1), sheet: new THREE.MeshStandardMaterial({ map: canvas(148, 210, timetable), roughness: .9 }) };
   function timetable(q, w, h) { q.fillStyle = '#e9e6dc'; q.fillRect(0, 0, w, h); q.strokeStyle = '#555'; q.fillStyle = '#444'; q.font = 'bold 12px sans-serif'; q.fillText('수업 시간표', 40, 20); for (let r = 0; r < 8; r++) for (let c = 0; c < 6; c++) { q.strokeRect(10 + c * 21, 30 + r * 21, 21, 21); if (r && c) q.fillRect(14 + c * 21, 39 + r * 21, 8 + ((r * 3 + c * 5) % 6), 2); } }
-  function screen(login) { return new THREE.MeshBasicMaterial({ map: canvas(400, 300, (q, w, h) => { if (!login) { q.fillStyle = '#050607'; q.fillRect(0, 0, w, h); q.fillStyle = '#b8bcc0'; q.font = '13px monospace'; ['Memory Test :  1048576K OK', '', 'Primary Master   : 160GB', 'Secondary Master : DVD-ROM', '', 'Starting system ...'].forEach((l, i) => q.fillText(l, 16, 30 + i * 20)); return; }
-      const g = q.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2c5a86'); g.addColorStop(1, '#16314d'); q.fillStyle = g; q.fillRect(0, 0, w, h); q.fillStyle = '#e8eaec'; q.fillRect(80, 80, 240, 140); q.fillStyle = '#3a6ea5'; q.fillRect(80, 80, 240, 24); q.fillStyle = '#fff'; q.font = 'bold 13px sans-serif'; q.fillText('교무업무 로그인', 90, 97);
-      q.fillStyle = '#222'; q.font = '13px sans-serif'; q.fillText('사용자', 96, 134); q.fillText('비밀번호', 96, 164); q.fillStyle = '#fff'; q.fillRect(160, 120, 140, 20); q.fillRect(160, 150, 140, 20); q.strokeStyle = '#888'; q.strokeRect(160, 120, 140, 20); q.strokeRect(160, 150, 140, 20); q.fillStyle = '#d0d4d8'; q.fillRect(232, 184, 68, 22); q.strokeRect(232, 184, 68, 22); q.fillStyle = '#222'; q.fillText('확인', 252, 200); }) }); }
-  // 모델 자리에 겹쳐 놓는 그룹 (좌표 = 모델 지역 좌표)
-  function rig(b, m, kind) { const [x, z] = b.toWorld(m.x, m.z), [fx, fz] = b.toWorld(m.x + Math.sin(m.ry || 0), m.z + Math.cos(m.ry || 0)), g = new THREE.Group(); g.position.set(x, m.y, z); g.rotation.y = Math.atan2(fx - x, fz - z); g.scale.setScalar(m.s || 1); g.name = 'LIFE_' + kind; g.userData.rbKeep = true; g.userData.dynamic = true; scene.add(g); return g; }
-  // 닫힌 모델(InstancedMesh 의 한 칸)을 감춘다 — 거리 컬링(perfStabilizer)이 따로 쥔 원본 행렬(src)도 함께 (그것만 남으면 다음 컬링 때 되살아난다)
-  function hide(b, m) { let n = 0; (b.root || scene).traverse(o => { if (!o.isInstancedMesh || o.name !== 'RBM_' + m.name) return;
-      const wipe = (a, cnt) => { let k = 0; for (let i = 0; i < cnt; i++) { const j = i * 16; if (Math.abs(a[j + 12] - m.x) < .02 && Math.abs(a[j + 14] - m.z) < .02 && Math.abs(a[j + 13] - m.y) < .3) { for (let q = 0; q < 11; q++) a[j + q] = 0; k++; } } return k; };   // 자리는 두고 크기만 0
-      const e = typeof window !== 'undefined' && window.__perfInst && window.__perfInst(o); n += Math.max(wipe(o.instanceMatrix.array, o.count), e && e.src ? wipe(e.src, e.n) : 0); o.instanceMatrix.needsUpdate = true; }); return n; }
-  const box = (g, mt, x1, x2, y1, y2, z1, z2) => { const me = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1), mt); me.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); g.add(me); return me; };
 
   const KIND = {
     fridge(s, b) {   // 냉장실 문: 왼쪽 경첩 · 전기가 들어오면 안쪽이 밝다
@@ -125,10 +110,8 @@ export function installStaffLife({ THREE, scene, world, RBG, sfx = {}, P, power 
     if (!b.models || !b.toWorld) continue; const FH = (b.spec && b.spec.FH) || 3.6;
     const notes = (b.props || []).filter(p => /^n\d+$/.test(p.id || p.clue || '')).map(p => ({ x: p.x, z: p.z })), idx = {};
     for (const q of planStaff(b.models, notes)) {
-      const s = { m: q.m, i: idx[q.kind] = (idx[q.kind] ?? -1) + 1 }, fn = KIND[q.kind](s, b), [x, z] = b.toWorld(q.lx, q.lz), y0 = Math.floor((q.m.y + .3) / FH) * FH;
-      const p = { kind: 'look', floor: 0, rbY: y0, x, z, y: y0 + q.h, r: q.r, fn, n: 0, _rb: true, _rf: true, _eq: true, life: q.kind };   // _rf · _eq: 옛 조사 지점을 방 이름 · 「PC」 라벨로 다른 가구에 옮겨 붙이는 보정(rebuildGame)에서 뺀다
-      Object.defineProperty(p, 'label', { enumerable: true, configurable: true, get: () => t4(s.label()), set() {} });
-      world.props.push(p); count++;
+      const s = { m: q.m, i: idx[q.kind] = (idx[q.kind] ?? -1) + 1 }, fn = KIND[q.kind](s, b), y0 = Math.floor((q.m.y + .3) / FH) * FH;
+      K.add(b, { ...q, y0 }, s, fn); count++;
     }
   }
   return count;

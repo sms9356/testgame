@@ -5,12 +5,12 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (Poly Haven CC0 실사 스캔 텍스처, assets/tex/fac_* · 미터 단위 UV)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=544';
-import { pbr } from './tex.js?v=544';
-import { placeModels } from './rebuild/models.js?v=544';
-import * as PT from './rebuild/periodTex.js?v=544';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=544';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=544';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=545';
+import { pbr } from './tex.js?v=545';
+import { placeModels } from './rebuild/models.js?v=545';
+import * as PT from './rebuild/periodTex.js?v=545';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=545';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=545';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -504,7 +504,7 @@ const FURN = {
 function lampsGrid(B, r, step = 2.4) { const w = r.x2 - r.x1, d = r.z2 - r.z1, nx = Math.max(1, Math.round(w / step)), nz = Math.max(1, Math.round(d / step));
   const h = r.stair ? stairHoleOf(r) : null;
   for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const x = r.x1 + w * (i + .5) / nx, z = r.z1 + d * (j + .5) / nz; if (h && x > h.x1 - .3 && x < h.x2 + .3 && z < h.z2 + .3) continue; B.lamp(x, z, r.lvl, r.lvl * FH + (r.ceil ?? CEIL) - .04); } }
-function roomSign(B, r) { if (r.corridor || r.lobby || !r.doorAt) return; const y = r.lvl * FH + 2.42, [p, q] = r.doorAt, z = r.north ? r.z2 + .14 : r.z1 - .14;
+function roomSign(B, r) { if (r.corridor || r.lobby || !r.doorAt) return; const y = r.lvl * FH + 2.42, [p, q] = r.doorAt, z = r.north ? r.z2 + .195 : r.z1 - .195;   // 복도 벽 마감 겉면(.18) 앞 — 예전 .14 는 벽 속에 묻혀 이름표가 안 보였다 (v545)
   B.box(.62, .16, .02, 'FRAME', (p + q) / 2, y, z); B.sign(r.name, '', .58, .13, (p + q) / 2, y, r.north ? z + .012 : z - .012, r.north ? 0 : Math.PI, ['#f2efe6', '#1c2226']); }
 function buildRooms(B, rooms) { rooms.forEach(r => { room(B, r); if (!r.noLamps) { lampsGrid(B, r, r.corridor ? 3.0 : 2.4); fireGrid(B, r, r.corridor ? 3.0 : 2.4); } roomSign(B, r); }); }
 // 2008 소방 보강: 형광등 격자 옆 하향식 스프링클러 헤드 (등마다 0.8m 옆) + 방마다 감지기 1 (복도 = 연기식, 실 = 차동식) — 재질별 버킷에 합쳐진다
@@ -551,7 +551,7 @@ const byName = (R, n) => R.find(r => r.name === n);
 // ── 2008 소품 보강 (브랜드 · 로고 없음 · 작은 절차 생성물) ──
 //   방 종류별로 벽시계 · 월 달력 · 화분 · 정수기 · 상자 더미를 가구와 겹치지 않는 벽 · 모서리에 놓는다. 충돌 상자가 이미 있는 자리 · 출입문 앞 · 개구부는 건너뛴다.
 const D08_SKIP = /화장실|샤워|세면|계단|로비|현관|투영|돔|복도/;
-const D08_KIND = r => /창고|보관|보존|장비/.test(r.name) ? 'store' : /사무|사감|관리|학생회/.test(r.name) ? 'office' : /기숙사/.test(r.name) ? 'dorm' : /식당|부엌|매점|휴게|라운지/.test(r.name) ? 'food' : 'study';
+const D08_KIND = r => /창고|보관|보존|장비/.test(r.name) ? 'store' : /사무|사감|관리|학생회/.test(r.name) ? 'office' : /기숙사/.test(r.name) ? 'dorm' : /식당|부엌|휴게|라운지/.test(r.name) ? 'food' : 'study';
 const colLevel = (B, k) => B.levels < 2 ? 0 : k.y0 != null ? (k.y0 >= FH - .3 ? 1 : 0) : k.h != null ? (k.h >= FH - .2 ? 1 : 0) : 0;
 function colFree(B, x1, x2, z1, z2, lvl, pad = .08, tallOnly = false) {
   const a = B.wx(x1) - pad, b = B.wx(x2) + pad, c = B.wz(z1) - pad, d = B.wz(z2) + pad;
@@ -598,13 +598,15 @@ function decor08(B, rooms) {
     const openUp = r.open && r.lvl > 0 && !r.stairTop && !r.stair;
     if (r.corridor || r.lobby || r.stair || r.stairTop || (r.open && !openUp) || (!r.doorAt && !openUp) || D08_SKIP.test(r.name) || r.x2 - r.x1 < 3.6) continue; k++;
     const lvl = r.lvl, y0 = lvl * FH, kind = D08_KIND(r), W = r.gaps || {}, inGap = (arr, a, b) => (arr || []).some(([p, q]) => a < q + .3 && b > p - .3);
-    const wallSpot = zs => { for (const side of (k % 2 ? ['E', 'W'] : ['W', 'E'])) for (const z of zs) { if (z < r.z1 + .5 || z > r.z2 - .5 || inGap(W[side], z - .3, z + .3)) continue; const x = side === 'W' ? r.x1 + LIN + .02 : r.x2 - LIN - .02; if (!colFree(B, side === 'W' ? r.x1 + .08 : r.x2 - .5, side === 'W' ? r.x1 + .5 : r.x2 - .08, Math.max(r.z1 + .08, z - .3), Math.min(r.z2 - .08, z + .3), lvl, 0, true)) continue; return [x, z, side === 'W' ? Math.PI / 2 : -Math.PI / 2]; } return null; };
+    // 바깥 옆벽의 창(폭 1.6m + 틀)과 겹치는 자리는 뺀다 (v545: 창 모서리에 걸린 벽시계)
+    const onWin = (side, z) => (B.wins || []).some(([wx, wy, wz, s]) => s && Math.abs(wx - (side === 'W' ? r.x1 : r.x2)) < .5 && Math.abs(wy - 1.65 - y0) < 1 && Math.abs(wz - z) < .85 + .24);
+    const wallSpot = zs => { for (const side of (k % 2 ? ['E', 'W'] : ['W', 'E'])) for (const z of zs) { if (z < r.z1 + .5 || z > r.z2 - .5 || inGap(W[side], z - .3, z + .3) || onWin(side, z)) continue; const x = side === 'W' ? r.x1 + LIN + .02 : r.x2 - LIN - .02; if (!colFree(B, side === 'W' ? r.x1 + .08 : r.x2 - .5, side === 'W' ? r.x1 + .5 : r.x2 - .08, Math.max(r.z1 + .08, z - .3), Math.min(r.z2 - .08, z + .3), lvl, 0, true)) continue; return [x, z, side === 'W' ? Math.PI / 2 : -Math.PI / 2]; } return null; };
     const mid = (r.z1 + r.z2) / 2, q1 = r.z1 + (r.z2 - r.z1) * .3, q3 = r.z1 + (r.z2 - r.z1) * .7;
     // 위층은 침대 · 책장 · 전시장이 옆벽을 많이 차지한다 → 후보 높이 · 위치를 더 둔다 (같은 규칙: 옆벽 · 개구부 밖 · 키 큰 충돌체 없는 곳)
-    const zsA = lvl > 0 ? [mid, r.z1 + 1.3, r.z2 - 1.3, q1, q3, r.z1 + .8, r.z2 - .8] : [mid, r.z1 + 1.3, r.z2 - 1.3];
+    const zsA = lvl > 0 ? [mid, r.z1 + 1.3, r.z2 - 1.3, q1, q3, r.z1 + .8, r.z2 - .8] : [mid, r.z1 + 1.3, r.z2 - 1.3, q1, q3];
     let clockAt = null;
     if (kind !== 'store') { const w = wallSpot(zsA); if (w) { clockAt = w; wallClock08(B, w[0], y0 + 2.25, w[1], w[2], [10.17, 3.4, 7.25, 12.42, 9.08][(k + lvl) % 5]); n++; } }
-    if (kind === 'office' || kind === 'study') { const zsC = (lvl > 0 ? [r.z1 + 1.0, r.z2 - 1.0, mid, q1, q3] : [r.z1 + 1.0, r.z2 - 1.0, mid]).filter(z => !clockAt || Math.abs(z - clockAt[1]) > .7); const w = wallSpot(zsC); if (w) { wallCalendar08(B, w[0], y0 + 1.55, w[1], w[2]); n++; } }
+    if (kind === 'office' || kind === 'study') { const zsC = (lvl > 0 ? [r.z1 + 1.0, r.z2 - 1.0, mid, q1, q3] : [r.z1 + 1.0, r.z2 - 1.0, mid, q1, q3]).filter(z => !clockAt || Math.abs(z - clockAt[1]) > .7); const w = wallSpot(zsC); if (w) { wallCalendar08(B, w[0], y0 + 1.55, w[1], w[2]); n++; } }
     // 바닥 소품: 문에서 먼 모서리부터 (출입문 앞 · 기존 충돌체 · 개구부는 제외)
     const xm = (r.x1 + r.x2) / 2, dc = r.doorAt ? (r.doorAt[0] + r.doorAt[1]) / 2 : xm, ext = r.north ? r.z1 + .45 : r.z2 - .45, inn = r.north ? r.z2 - .45 : r.z1 + .45, doorZ = r.north ? r.z2 : r.z1;
     const cand = [[r.x1 + .45, ext], [r.x2 - .45, ext], ...(openUp ? [] : [[r.x1 + .45, inn], [r.x2 - .45, inn]])];
@@ -678,7 +680,7 @@ function buildUnion(ctx, Z) {   // 학생회관 22 × 14m · 2층 (학생자치 
   const B = new Fac(ctx, Z, { id: 'union', name: '학생회관', levels: 2 });
   const { R0, R1 } = buildTwoStory(B, { shell: { sign: '학 생 회 관', signSub: 'STUDENT UNION · 동아리연합회관' },
     L0: { corr: [-1.2, 1.2], N: [{ name: '중앙 로비 · 계단', w: 6.6, stair: true, open: true }, { name: '학생회실', w: 7.7 }, { name: '동아리실 1', w: 7.7 }],
-      S: [{ name: '매점', w: 4.5, door: .5 }, { name: '공용 창고', w: 5.0, fin: 'ind', door: .5 }, { name: '현관', w: 3.0, lobby: true }, { name: '학생식당', w: 9.5, door: .1 }] },
+      S: [{ name: '교지편집부실', w: 4.5, door: .5 }, { name: '공용 창고', w: 5.0, fin: 'ind', door: .5 }, { name: '현관', w: 3.0, lobby: true }, { name: '학생식당', w: 9.5, door: .1 }] },
     L1: { corr: [-1.2, 1.2], N: [{ name: '계단홀', w: 6.6, stairTop: true, open: true }, { name: '동아리실 2', w: 7.7 }, { name: '동아리실 3', w: 7.7 }],
       S: [{ name: '회의실', w: 7.0 }, { name: '다목적실', w: 8.5, F: 'F03' }, { name: '휴게공간', w: 6.5, open: true }] } });
   const F = FURN, piv = {};
@@ -693,11 +695,12 @@ function buildUnion(ctx, Z) {   // 학생회관 22 × 14m · 2층 (학생자치 
     B.box(.02, .26, .84, 'ALU', tx + .285, 1.15, tz - .1); B.sign('퇴 식 구', '식판 · 수저 분리해서 반납', .8, .2, tx + .27, 1.15, tz - .1, -Math.PI / 2, ['#2a2a2a', '#f0f0f0']);   // 탁상 안내판 (뒤 벽은 창)
     const mz = r.z1 + 3.0; B.box(.03, 1.0, 1.5, 'BOARD', r.x1 + .08, 1.75, mz); B.sign('이번 주 식단 (10월 2주)', '월 김치볶음밥 · 화 카레 · 수 짜장 · 목 비빔밥 · 금 떡볶이', 1.36, .3, r.x1 + .1, 2.05, mz, Math.PI / 2, ['#24382e', '#f2ecd8']);   // 서쪽 칸막이벽 (남쪽 벽은 창)
     for (let k = 0; k < 4; k++) B.box(.005, .27, .2, k % 2 ? 'WHITE' : 'PANEL', r.x1 + .1, 1.6 - (k % 2) * .05, mz + .45 - k * .3, { rx: (k - 1.5) * .04 }); }
-  // 매점: 진열대 4 (900×450×1800) + 계산대
-  { const r = byName(R0, '매점'); B.model('sf_store_fridge08', r.x1 + 3.05, 0, r.z2 - .4, Math.PI); B.col(r.x1 + 2.2, r.x1 + 3.9, r.z2 - .85, r.z2 - .05, {});   // 음료 냉장 쇼케이스 (진열대 두 칸 자리)
-    B.model('sf_store_shelf08', r.x1 + 1.1, 0, r.z2 - .32, Math.PI); B.col(r.x1 + .3, r.x1 + 1.9, r.z2 - .64, r.z2 - .05, {});   // 실사 과자 진열대 (예전: 철제 선반 + 색 상자 '상품')
-    B.model('sf_snack_counter_v2', r.x1 + 1.25, 0, r.z1 + 2.4, Math.PI); B.col(r.x1 + .05, r.x1 + 2.45, r.z1 + 1.97, r.z1 + 2.4, { h: 1.0 }); B.col(r.x1 + .05, r.x1 + .5, r.z1 + 2.4, r.z1 + 4.1, { h: 1.0 });   // ㄱ자 계산대 (금전등록기 · 팝콘기) — 문 쪽을 본다
-    B.model('sf_store_freezer08', r.x2 - .42, 0, r.z1 + 2.7, -Math.PI / 2); B.col(r.x2 - .82, r.x2 - .05, r.z1 + 1.9, r.z1 + 3.5, { h: .9 }); }   // 아이스크림 냉동고
+  // 교지편집부실 (v545 · 예전 매점 — 매점은 야외 학우매점 하나만): Flow 도면 · 배치도 → Blender 세트 하나 (tools/tex/mag_room.py, 원점 = 방 북서 모서리)
+  { const r = byName(R0, '교지편집부실'), X = r.x1, Z = r.z1; B.model('sf_magazine_room08', X, 0, Z, 0);
+    B.col(X + .16, X + 1.5, Z + 1.72, Z + 3.06, { h: .74 });   // 마주 붙인 편집 책상 2 (서쪽 창가)
+    B.col(X + .66, X + 1.04, Z + 1.18, Z + 1.56, { h: .45 }); B.col(X + .69, X + 1.07, Z + 3.27, Z + 3.65, { h: .45 });   // 의자 2
+    B.col(X + 3.84, X + 4.4, Z + .53, Z + 1.52, { h: .75 }); B.col(X + 3.73, X + 4.4, Z + 1.58, Z + 2.5, { h: 1.32 }); B.col(X + 4.0, X + 4.4, Z + 2.62, Z + 4.55, {});   // 프린터 수납장 · 서류함 · 책장
+    B.col(X + 1.96, X + 3.56, Z + 4.74, Z + 5.42, { h: 1.0 }); B.col(X + .1, X + .98, Z + 4.52, Z + 5.4, { h: .5 }); }   // 라이트 테이블 · 종이 묶음
   { const r = byName(R0, '공용 창고'); F.shelf(B, r.x1 + 1.2, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK']); F.shelf(B, r.x2 - 1.2, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'CORK']); }
   // 학생회실: 수납장 2 (union_locker) + 회의 책상
   { const r = byName(R0, '학생회실'); F.cabinet(B, r.x1 + .9, r.z1 + .3, 0, 0, .9, .45, 1.8, 'GREYSTEEL'); F.cabinet(B, r.x1 + 1.85, r.z1 + .3, 0, 0, .9, .45, 1.8, 'WOOD');

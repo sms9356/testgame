@@ -163,12 +163,13 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 | veg_soil_map / _normal | 흙 + 자갈 + 펄라이트 | veg09 흙(soil) — 상자 투영 UV |
 | veg_core_map / _normal | 어두운 잎 덩어리(잎 칸 · 틈 그늘) | veg09 관목 속(core) — 상자 투영 UV |
 
-## 매점 소품 리모델 (assets/models/sf/sf_store_fridge08 · sf_store_shelf08 · sf_store_freezer08.glb)
+## 학생회관 교지편집부실 v545 (assets/models/sf/sf_magazine_room08.glb)
 
-- 시안: Google Flow(Nano Banana 3)로 만든 이미지 3장. 2008년 고교 매점의 음료 냉장고 속, 철제 과자 진열대, 아이스크림 냉동고 속을 정면·위에서 본 모습이고, 포장은 지어낸 한글 디자인이라 실제 상표가 없다. 768–1024px JPEG로 줄여 GLB에 넣었다.
-- 간판("시원한 음료") · 냉동고 띠("아이스크림")는 PIL로 그린 PNG(맑은 고딕 Bold 렌더)다.
-- 모델: Blender(MCP)에서 상자·면으로 지었다. 진열대 선반 높이는 시안 이미지의 선반 띠 픽셀 위치 그대로다. 냉장고는 유리문 2짝과 상품 판(약한 발광)이고, 냉동고는 미닫이 유리 2장과 위에서 본 상품 판이다.
-- 예전 sf_beverage_fridge · sf_snack_shelf · sf_icecream_freezer(단색 상자)는 지웠다.
+- 학생회관 1층 매점은 게임 설정과 맞지 않아 없앴다(매점은 야외 학우매점 하나). 그 방을 교지편집부실로 바꾸고 매점 모델(sf_store_fridge08 · shelf08 · freezer08 · sf_snack_counter_v2)은 지웠다.
+- 시안: Google Flow(Nano Banana 3)로 평면도 · 배치도 · 실내 구상도와 교지 표지 16장(covers.webp) · 교정지 4장(proof.webp)을 만들었다. 가구 배치는 배치도를 따른다.
+- 글씨: 제호 「서린」 · 연도 · 책등 · 쪽지 · 제작 일정표는 PIL(OFL 글꼴)로 얹었다. 교정지의 자리 채움 글자는 읽히지 않게 흐렸다. 실제 상표 · 로고 없음.
+- 텍스처: `python tools/tex/mag/mag_atlas.py` → mag_atlas.jpg(2048) · mag_wood.jpg(합판 결, 절차 생성).
+- 모델: `blender -b --factory-startup --python tools/tex/mag_room.py -- <tools/tex/mag 절대 경로> <출력.glb>`. 책상 2 · CRT PC 2 · 의자 2 · 프린터 수납장 · 서류함 2 · 책장 2 · 라이트 테이블 · 게시판 · 일정표 · 교지 묶음.
 
 ## 학우매점(야외) 리모델 v543 — 포장 사진 · 테라조 바닥 · 천장 선풍기
 
@@ -179,3 +180,5 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 - 바닥: 매점 바닥 묶음(tx_tfloor_map)의 그림만 회색 테라조(terrazzo_map · _normal · _rough, 기존 텍스처)로 바꿨다(storeRebuild.js TX_SRC).
 - 천장 선풍기 2대: Blender(MCP)에서 지은 모델(assets/models/store/store_remodel.glb, 노드 sales__ph_fan · sales__ph_fanbladeA/B). 날개는 게임에서 허브 중심으로 돌고, 매점 전등 회로가 꺼지면(정전) 멈춘다.
 - v544: 냉장고 뒷줄 캔 판 6장 · 컵라면 선반 뒷줄 판 4장의 좌우 반전 UV 를 tools/store/fix_mirror_labels.py 로 바로잡았다(GLB 를 다시 내보내지 않고 u 좌표만 수정).
+
+같은 v545 에서 벽시계 · 달력은 옆벽 창문을 피해 걸고(onWin), 시설 건물 4동의 방 이름표는 벽 속에 묻혀 있던 것을 겉면으로 뺐다(.14 → .195m).

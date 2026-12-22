@@ -1,7 +1,8 @@
 // 경비동 별관: 정문 안쪽 기존 경비실 북쪽 벽에 바로 붙인 관제실 + 열쇠보관실.
 // 중앙 보도(서쪽)로 출입문이 나 있고, 남쪽 벽은 경비실 북쪽 벽과 맞닿는다.
 import * as THREE from './vendor/three.module.js';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=553';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=554';
+import { guard3D, MWALL } from './guardKit.js?v=554';
 const KEEP = new WeakMap();   // 관제실 반환값(화면 · 열쇠 · 보관함 문 …) — 근무실 정리 때도 건드리지 않는다
 
 export const ANNEX = Object.freeze({ x1: 4.8, x2: 11.4, z1: 59.6, z2: 64.95, h: 2.8, t: .15, xp: 8.0, doorZ1: 61.2, doorZ2: 62.2, innerZ1: 60.3, innerZ2: 61.3 });
@@ -37,6 +38,11 @@ function finishes() {
   const tex = canvasTex(256, 256, (g, w, h) => { g.fillStyle = '#e6e2d6'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { g.fillStyle = 'rgba(120,110,90,.22)'; g.fillRect(Math.random() * w, Math.random() * h, 1, 1); } g.strokeStyle = '#a8a294'; g.lineWidth = 4; g.strokeRect(0, 0, w, h); }, [5, 4]);
   FIN = { floor: new THREE.MeshStandardMaterial({ map: lino, roughness: .55, metalness: 0 }), paper: new THREE.MeshStandardMaterial({ map: paper, roughness: .9 }), wain: new THREE.MeshStandardMaterial({ map: green, roughness: .35 }),
     base: new THREE.MeshStandardMaterial({ color: 0x3a2618, roughness: .6 }), ceil: new THREE.MeshStandardMaterial({ map: tex, roughness: .95, side: THREE.DoubleSide }), rail: new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: .5 }) };
+  if (guard3D()) {   // 실사 마감: 비닐 타일 바닥 · 칠한 미장 벽 · 텍스 천장 (시설 건물과 같은 텍스처, 색만 바꿔 쓴다)
+    const ld = new THREE.TextureLoader(), tx = (n, k, rx, ry, srgb) => { const t = ld.load(new URL(`./assets/tex/${n}_${k}.webp`, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const set = (n, rx, ry, o, ns = 1) => new THREE.MeshStandardMaterial({ map: tx(n, 'map', rx, ry, true), normalMap: tx(n, 'normal', rx, ry), roughnessMap: tx(n, 'rough', rx, ry), normalScale: new THREE.Vector2(ns, ns), metalness: 0, ...o });
+    FIN.floor = set('fac_vinyl', .83, .83, { color: 0xc9a878, roughness: .85 }); FIN.paper = set('fac_wall', .42, .42, { color: 0xe9dfc4, roughness: 1 }, .8); FIN.wain = set('fac_wall', .42, .42, { color: 0x41695a, roughness: .62 }, .8); FIN.ceil = set('fac_ceil', 3, 2.4, { color: 0xe4e0d4, roughness: 1, side: THREE.DoubleSide });
+  }
   return FIN;
 }
 // 벽 안쪽 면 마감: 면 (x1..x2 | z1..z2), n = 실내 쪽 법선 축 ('x+','x-','z+','z-'), 문 · 창 구멍은 [a, b, y1, y2] 로 비운다
@@ -112,11 +118,21 @@ function paperPlane(G, plane, k, x, y, z, ry) {
   for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + uv.getX(j) * (u1 - u0), v0 + uv.getY(j) * (v1 - v0));
   return m;
 }
+// 형광등 두 줄 (기구 몸통은 guardKit 의 FLUO · 켜짐 · 꺼짐은 panelM 색)
+function fluoTubes(G, m, x, z) { for (const q of [-.045, .045]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, 1.19, 10), m); t.rotation.z = Math.PI / 2; t.position.set(x, 2.785 - .066, z + q); G.add(t); } }
+// 근무 수칙 액자 글 (2시간 순찰은 순찰 경로 약도와 같은 규정)
+function rulesMat() {
+  const c = document.createElement('canvas'); c.width = 640; c.height = 440; const g = c.getContext('2d'); g.fillStyle = '#efe9d6'; g.fillRect(0, 0, 640, 440); g.strokeStyle = '#8a7a50'; g.lineWidth = 3; g.strokeRect(14, 14, 612, 412);
+  g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#1c2a3a'; g.font = `bold 40px ${PAPER_FONT}`; g.fillText('경비원 근무 수칙', 320, 58); g.textAlign = 'left'; g.fillStyle = '#26221a'; g.font = `bold 23px ${PAPER_FONT}`;
+  ['1. 출입자는 빠짐없이 대장에 적고 방문증을 준다.', '2. 야간 순찰은 2시간마다 한다.', '3. 순찰 시계는 정해진 자리에서 찍는다.', '4. 열쇠는 장부에 적은 뒤 내주고 돌려받는다.', '5. 이상이 있으면 바로 행정실에 알린다.'].forEach((t, i) => g.fillText(t, 44, 126 + i * 51, 560));
+  g.textAlign = 'center'; g.font = `bold 24px ${PAPER_FONT}`; g.fillText('서린고등학교장', 320, 396); g.strokeStyle = 'rgba(180,30,30,.8)'; g.strokeRect(422, 377, 38, 38); g.fillStyle = 'rgba(180,30,30,.85)'; g.font = `bold 16px ${PAPER_FONT}`; g.fillText('직인', 441, 397);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .6, name: 'guardRules' });
+}
 // 간판: 빛을 받는 칠한 판 (예전 MeshBasic — 밤에 혼자 빛났다)
 const signMat = (map, color) => new THREE.MeshStandardMaterial({ map, color, roughness: .7, metalness: 0 });
 
 export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, makeSign, mats, model }) {
-  const A = ANNEX, G = new THREE.Group(); G.name = 'GUARD_ANNEX'; G.userData.dynamic = true; OUT.add(G);
+  const K3 = guard3D(), A = ANNEX, G = new THREE.Group(); G.name = 'GUARD_ANNEX'; G.userData.dynamic = true; OUT.add(G);
   const wall = mats.facade, inner = mats.wall || mats.white, Y0 = .02;
   const W = (x1, x2, z1, z2, y1 = 0, y2 = A.h, mat = wall, solid = true) => { const m = boxMesh(x1, x2, y1, y2, z1, z2, mat, 2); m.castShadow = m.receiveShadow = true; G.add(m); if (solid && y1 < .5) col(x1, x2, z1, z2, true); return m; };
   // 바닥 · 지붕
@@ -146,25 +162,25 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
     finishWall(G, boxMesh, A.z1 + T, A.z2 - T, A.xp - .06, 'x-', H, [[A.innerZ1, A.innerZ2, 0, 2.15]]); finishWall(G, boxMesh, A.z1 + T, A.z2 - T, A.xp + .06, 'x+', H, [[A.innerZ1, A.innerZ2, 0, 2.15]]); }
   // ── 관제실 (x 4.8 ~ 8.0): 경비실 쪽 남벽에 콘솔 · 모니터 월 ──
   const desk = mats.wood, dark = S(null, { color: 0x1c1f22, roughness: .5, metalness: .3 });
-  if (model) { model('metal_office_desk', 5.95, 0, 64.3, 0); }   // 철제 사무용 책상 (실사) + 장부 놓는 보조 상판
+  if (K3) { /* 콘솔 · 모니터 월 · 의자 · 장비 함: guardKit.js */ } else if (model) { model('metal_office_desk', 5.95, 0, 64.3, 0); }   // 철제 사무용 책상 (실사) + 장부 놓는 보조 상판
   else { G.add(boxMesh(5.1, 6.95, .74, .79, 63.95, 64.75, desk, 1)); G.add(boxMesh(5.15, 6.9, 0, .74, 64.5, 64.75, dark, 1)); }
   col(5.1, 6.95, 63.95, 64.8, false, .79);
-  G.add(boxMesh(5.05, 6.95, .95, 2.5, 64.68, 64.8, dark, 1));
+  if (!K3) G.add(boxMesh(5.05, 6.95, .95, 2.5, 64.68, 64.8, dark, 1));
   const screens = [], labels = ['CAM-01 정문', 'CAM-02 본관 1F 복도', 'CAM-03 B1 복도', 'CAM-04 교무실 앞', 'CAM-05 체육관', 'CAM-06 방송실', 'CAM-07 수영장', 'CAM-08 청운학사', 'CAM-09 옥상'];
   for (let i = 0; i < 9; i++) {
     const cx = 5.42 + (i % 3) * .6, cy = 2.17 - Math.floor(i / 3) * .52;
-    const m = plane(G, new THREE.MeshBasicMaterial({ map: screenTex(labels[i], i + 1), toneMapped: false }), .56, .4, cx, cy, 64.665, Math.PI);
+    const sm = new THREE.MeshBasicMaterial({ map: screenTex(labels[i], i + 1), toneMapped: false }), row = Math.floor(i / 3), m = K3 ? plane(G, sm, MWALL.w, MWALL.h, MWALL.x + (i % 3 - 1) * MWALL.sx, MWALL.y + .27 + (2 - row) * MWALL.sy, MWALL.sz, Math.PI) : plane(G, sm, .56, .4, cx, cy, 64.665, Math.PI);
     screens.push(m);
   }
-  G.add(boxMesh(6.15, 6.75, .79, .81, 64.05, 64.25, dark, 1));
+  if (!K3) G.add(boxMesh(6.15, 6.75, .79, .81, 64.05, 64.25, dark, 1));
   const vcr = S(null, { color: 0x2a2c2e, roughness: .4, metalness: .4 });
-  for (let k = 0; k < 3; k++) G.add(boxMesh(5.2, 5.7, .79 + k * .09, .87 + k * .09, 64.1, 64.55, vcr, 1));
+  if (!K3) for (let k = 0; k < 3; k++) G.add(boxMesh(5.2, 5.7, .79 + k * .09, .87 + k * .09, 64.1, 64.55, vcr, 1));
   const tapeM = S(null, { color: 0x111111, roughness: .6 });
-  for (let k = 0; k < 6; k++) G.add(boxMesh(5.8 + k * .04, 5.83 + k * .04, .79, .98, 64.35, 64.55, tapeM, 1));
+  if (!K3) for (let k = 0; k < 6; k++) G.add(boxMesh(5.8 + k * .04, 5.83 + k * .04, .79, .98, 64.35, 64.55, tapeM, 1));
   
-  officeChair(G, boxMesh, S, 6.45, 63.4, 0); col(6.2, 6.7, 63.1, 63.65, false, .48);
-  if (model) model('drawer_cabinet', 5.2, 0, 60.35, Math.PI / 2); else G.add(boxMesh(4.97, 5.45, 0, 1.32, 59.78, 60.6, mats.metal, 1)); col(4.95, 5.45, 59.75, 60.95, false, 1.9);   // 서류 캐비닛 (실사)
-  paperPlane(G, plane, 'patrol', 6.6, 1.6, A.z1 + .178, 0);   // 벽 마감(finishWall, A.z1+.162)보다 앞 — 예전엔 2mm 뒤에 묻혀 안 보였다
+  if (!K3) officeChair(G, boxMesh, S, 6.45, 63.4, 0); col(6.2, 6.7, 63.1, 63.65, false, .48);
+  if (K3) { /* 철제 캐비닛: guardKit.js */ } else if (model) model('drawer_cabinet', 5.2, 0, 60.35, Math.PI / 2); else G.add(boxMesh(4.97, 5.45, 0, 1.32, 59.78, 60.6, mats.metal, 1)); col(4.95, 5.45, 59.75, 60.95, false, 1.9);   // 서류 캐비닛 (실사)
+  paperPlane(G, plane, 'patrol', K3 ? 6.18 : 6.6, 1.6, A.z1 + .178, 0);   // 벽 마감(finishWall, A.z1+.162)보다 앞 — 예전엔 2mm 뒤에 묻혀 안 보였다
 
   // ── 열쇠보관실 (x 8.0 ~ 11.4) ──
   // 벽걸이 열쇠보관함 (H400 × W350 × D71 · 아이보리 철제 양문형 · 상단 손잡이 · 전자식 자동 잠금) — 문은 [E] 로 비밀번호를 넣으면 열리고, 창을 닫으면 저절로 닫혀 잠긴다
@@ -192,23 +208,23 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   const hookKeys = ANNEX_KEYS.map((k, i) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.006, .05, .016), new THREE.MeshStandardMaterial({ color: k.color, metalness: .6, roughness: .35 })); m.position.set(CX - .022, CY + .115, CZ - CW / 2 + .03 + i * ((CW - .06) / 13)); cabG.add(m); return m; });
   const cabDoor = { L: doorL, R: doorR, t: 0, target: 0, set(t) { this.t = t; doorL.rotation.y = -1.9 * t; doorR.rotation.y = 1.9 * t; } };
   { const st = S(null, { color: 0x7a8288, roughness: .45, metalness: .6 });   // 앵글 철제 선반 (기둥 6 · 선반 4단) + 보관 상자 (실사 골판지 상자)
-    for (const x of [8.32, 9.78, 11.22]) for (const z of [64.38, 64.78]) G.add(boxMesh(x - .02, x + .02, 0, 2.0, z - .02, z + .02, st, 1));
-    for (let j = 0; j < 4; j++) { const y = .12 + j * .6; G.add(boxMesh(8.3, 11.24, y, y + .025, 64.36, 64.8, st, 1)); }
+    if (!K3) for (const x of [8.32, 9.78, 11.22]) for (const z of [64.38, 64.78]) G.add(boxMesh(x - .02, x + .02, 0, 2.0, z - .02, z + .02, st, 1));
+    if (!K3) for (let j = 0; j < 4; j++) { const y = .12 + j * .6; G.add(boxMesh(8.3, 11.24, y, y + .025, 64.36, 64.8, st, 1)); }
     col(8.3, 11.25, 64.35, 64.8, true);
-    for (let j = 0; j < 3; j++) for (let k = 0; k < 6; k++) if ((j + k) % 4 !== 3) { const x = 8.55 + k * .46, y = .145 + j * .6; if (model) model('cardboard_box_01', x, y, 64.57, (k % 2) * Math.PI / 2 + j * .2); } }
-  if (model) { model('metal_office_desk', 9.5, 0, 62.0, Math.PI / 2); model('plastic_monobloc_chair_01', 8.6, 0, 62.0, Math.PI / 2); } else G.add(boxMesh(9.0, 10.0, .72, .77, 61.6, 62.4, desk, 1)); col(9.02, 9.98, 61.0, 63.0, false, .79);
+    if (!K3) for (let j = 0; j < 3; j++) for (let k = 0; k < 6; k++) if ((j + k) % 4 !== 3) { const x = 8.55 + k * .46, y = .145 + j * .6; if (model) model('cardboard_box_01', x, y, 64.57, (k % 2) * Math.PI / 2 + j * .2); } }
+  if (K3) { /* 작업 탁자 · 의자: guardKit.js */ } else if (model) { model('metal_office_desk', 9.5, 0, 62.0, Math.PI / 2); model('plastic_monobloc_chair_01', 8.6, 0, 62.0, Math.PI / 2); } else G.add(boxMesh(9.0, 10.0, .72, .77, 61.6, 62.4, desk, 1)); col(9.02, 9.98, 61.0, 63.0, false, .79);
 
   // 소품: 벽시계 · 소화기 · 화재감지기 · 분전반 · 화분 · 휴지통 · 방범 카메라
   if (model) {
     model('wall_clock', 6.6, 2.35, A.z1 + .17, 0); model('wall_clock', 9.75, 2.35, A.z2 - .17, Math.PI);
-    model('korean_fire_extinguisher_01', 7.72, 0, 60.1, -Math.PI / 2); model('korean_fire_extinguisher_01', 8.3, 0, 63.9, Math.PI / 2);
-    model('fire_alarm', A.x1 + .17, 1.5, 63.6, Math.PI / 2); model('power_box_01', A.x2 - .35, 1.3, 60.4, -Math.PI / 2);
-    model('potted_plant_04', 6.95, 0, 60.05, 0, { s: 2.4 });   // 소화기(7.72, 60.1)와 같은 자리에 겹쳐 있던 것 → 벽을 따라 0.75m 옆으로 model('security_camera_01', A.x1 - .12, 2.55, A.z1 + .25, -Math.PI / 4);
+    model('korean_fire_extinguisher_01', 7.72, 0, 60.1, -Math.PI / 2); K3 ? model('korean_fire_extinguisher_01', 8.32, 0, 59.98, 0) : model('korean_fire_extinguisher_01', 8.3, 0, 63.9, Math.PI / 2);
+    model('fire_alarm', A.x1 + .17, 1.5, 63.6, Math.PI / 2); model('power_box_01', A.x2 - .21, 1.3, 60.4, -Math.PI / 2);
+    model('potted_plant_04', 6.95, 0, 60.05, 0, { s: 2.4 });   // 소화기(7.72, 60.1)와 같은 자리에 겹쳐 있던 것 → 벽을 따라 0.75m 옆으로
   }
   { const bin = new THREE.Mesh(new THREE.CylinderGeometry(.15, .12, .36, 14, 1, true), S(null, { color: 0x3a5a7a, roughness: .5, side: THREE.DoubleSide })); bin.position.set(7.75, .18, 62.9); G.add(bin); }
   // 조명 (정전 · 전원과 함께 켜고 끈다)
   const panelM = new THREE.MeshBasicMaterial({ color: 0xdfeaff });
-  for (const cx of [6.4, 9.7]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .3), panelM); p.rotation.x = Math.PI / 2; p.position.set(cx, A.h - .02, 62.3); G.add(p); }
+  if (K3) for (const cx of [6.4, 9.7]) fluoTubes(G, panelM, cx, 62.3); else for (const cx of [6.4, 9.7]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(1.0, .3), panelM); p.rotation.x = Math.PI / 2; p.position.set(cx, A.h - .02, 62.3); G.add(p); }
   const light = new THREE.PointLight(0xe8f0ff, 1.4, 10, 1.6); light.position.set(8.0, 2.45, 62.3); G.add(light);
 
   props.push({ kind: 'ganx', k: 'live', floor: 0, x: 6.45, z: 63.4, y: 1.25, r: 1.7, label: '관제실 CCTV 모니터 월 — 실시간 화면' });
@@ -216,7 +232,7 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   props.push({ kind: 'ganx', k: 'ledger', floor: 0, x: 7.35, z: 63.45, y: .85, r: 1.4, label: '열쇠 대출 장부 읽기' });
   props.push({ kind: 'ganx', k: 'cabinet', floor: 0, x: 11.15, z: 62.8, y: 1.45, r: 1.4, label: '벽걸이 열쇠보관함 — 비밀번호 입력 (자동 잠금)' });
   props.push({ kind: 'ganx', k: 'lost', floor: 0, x: 9.5, z: 62.75, y: .85, r: 1.5, label: '보관실 분실물 상자 뒤지기' });
-  const API = { group: G, screens, cabDoor, cabPad: pad, hookKeys, light, panelM };
+  const API = { group: G, k3: K3, screens, cabDoor, cabPad: pad, hookKeys, light, panelM };
   { const refs = collectRefs({ ...API, group: null, props, mats }); KEEP.set(G, refs); dedupeMaterials(G, refs); batchStaticChildren(G, { objs: refs.objs, band: 10 }); }   // 중복 재질 · 정적 메시 합치기 (성능)
   return API;
 }
@@ -224,52 +240,58 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
 // ── 당직실: (구)경비실을 철거한 자리 (x 4.8 ~ 8.25, z 64.95 ~ 67.9). 남쪽 출입문 · 근무 책상 · 경비원 의자는 예전 자리 그대로 ──
 export const DUTY = Object.freeze({ x1: 4.8, x2: 8.25, z1: 64.95, z2: 67.9, h: 2.8, t: .15, doorX1: 6.55, doorX2: 7.4 });
 export function buildDutyRoom({ G, props, boxMesh, plane, flat, col, S, makeSign, mats, model }) {
-  const D = DUTY, wall = mats.facade, Y0 = .02;
+  const K3 = guard3D(), D = DUTY, wall = mats.facade, Y0 = .02;
   const W = (x1, x2, z1, z2, y1 = 0, y2 = D.h, solid = true) => { const m = boxMesh(x1, x2, y1, y2, z1, z2, wall, 2); m.castShadow = m.receiveShadow = true; G.add(m); if (solid && y1 < .5) col(x1, x2, z1, z2, true); return m; };
   const FN = finishes(); flat(G, FN.floor, D.x1, D.x2, D.z1, D.z2, Y0, 2);
   G.add(boxMesh(D.x1 - .2, D.x2 + .2, D.h, D.h + .14, D.z1 - .05, D.z2 + .25, wall, 2));
   const ceil = new THREE.Mesh(new THREE.PlaneGeometry(D.x2 - D.x1, D.z2 - D.z1), FN.ceil); ceil.rotation.x = Math.PI / 2; ceil.position.set((D.x1 + D.x2) / 2, D.h - .01, (D.z1 + D.z2) / 2); G.add(ceil);
   // 서벽 (보도 쪽 창) · 동벽 · 남벽 (출입문)
   W(D.x1, D.x1 + D.t, D.z1, 65.7); W(D.x1, D.x1 + D.t, 66.9, D.z2); W(D.x1, D.x1 + D.t, 65.7, 66.9, 0, 1.0); W(D.x1, D.x1 + D.t, 65.7, 66.9, 2.1, D.h, false);
-  plane(G, mats.glass, 1.2, 1.1, D.x1 + .075, 1.55, 66.3, Math.PI / 2);
+  if (!K3) plane(G, mats.glass, 1.2, 1.1, D.x1 + .075, 1.55, 66.3, Math.PI / 2);
   W(D.x2 - D.t, D.x2, D.z1, D.z2);
   W(D.x1, D.doorX1, D.z2 - .11, D.z2); W(D.doorX2, D.x2, D.z2 - .11, D.z2); W(D.doorX1, D.doorX2, D.z2 - .11, D.z2, 2.1, D.h, false);
-  plane(G, signMat(makeSign('경비실 · 당직실', '#1e2a2e', '#d9e4d0', 28), 0x9aa59a), 1.4, .3, 6.0, 2.4, D.z2 + .01, 0);
+  plane(G, signMat(makeSign('경비실 · 당직실', '#1e2a2e', '#d9e4d0', 28), 0x9aa59a), 1.4, .3, K3 ? 5.55 : 6.0, 2.4, D.z2 + .01, 0);
   { const T = D.t, H = D.h; finishWall(G, boxMesh, D.z1, D.z2 - .11, D.x1 + T, 'x+', H, [[65.7, 66.9, 1.0, 2.1]]); finishWall(G, boxMesh, D.z1, D.z2 - .11, D.x2 - T, 'x-', H); finishWall(G, boxMesh, D.x1 + T, D.x2 - T, D.z2 - .11, 'z-', H, [[D.doorX1, D.doorX2, 0, 2.1]]); finishWall(G, boxMesh, D.x1 + T, D.x2 - T, D.z1 + .005, 'z+', H, [[7.05, 7.9, 0, 2.1]]); }
   const wood = mats.wood, dark = S(null, { color: 0x1c1f22, roughness: .5, metalness: .3 }), metal = mats.metal;
   // 근무 책상 (예전 책상 자리 · 일지 · 모자 · 녹음기가 그 위에 놓인다) + CRT 모니터 · 전화 · 스탠드
-  G.add(boxMesh(4.95, 6.45, .74, .79, 66.55, 67.6, wood, 1)); G.add(boxMesh(4.98, 5.4, 0, .74, 66.6, 67.55, wood, 1)); G.add(boxMesh(6.38, 6.43, 0, .74, 66.6, 67.55, wood, 1)); col(4.95, 6.45, 66.55, 67.6, false, .79);
+  if (!K3) { G.add(boxMesh(4.95, 6.45, .74, .79, 66.55, 67.6, wood, 1)); G.add(boxMesh(4.98, 5.4, 0, .74, 66.6, 67.55, wood, 1)); G.add(boxMesh(6.38, 6.43, 0, .74, 66.6, 67.55, wood, 1)); } col(4.95, 6.45, 66.55, 67.6, false, .79);
+  if (!K3) {
   const crt = S(null, { color: 0xbdb8a8, roughness: .6 }); G.add(boxMesh(5.35, 5.95, .79, 1.25, 67.05, 67.55, crt, 1));
   plane(G, new THREE.MeshStandardMaterial({ color: 0x16201c, roughness: .18, metalness: .2 }), .46, .34, 5.65, 1.03, 67.04, Math.PI);   // 꺼진 CRT 유리 (예전 MeshBasic 녹색 — 꺼진 화면이 밤에 혼자 빛났다)
   G.add(boxMesh(5.0, 5.25, .79, .86, 66.65, 66.9, S(null, { color: 0x8a2020, roughness: .5 }), 1));
   G.add(boxMesh(6.2, 6.28, .79, 1.15, 67.35, 67.43, dark, 1));
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(.11, .12, .07, 16), S(null, { color: 0x222c44, roughness: .7 })); cap.position.set(6.23, .83, 67.01); G.add(cap);
+  }
   // 경비원 의자 (인트로 경비원이 앉는 자리)
   const chairM = S(null, { color: 0x3a3f46, roughness: .7 });
-  G.add(boxMesh(5.52, 5.96, .44, .5, 65.88, 66.32, chairM, 1)); G.add(boxMesh(5.52, 5.96, .5, 1.0, 65.84, 65.9, chairM, 1)); G.add(boxMesh(5.71, 5.77, 0, .44, 66.07, 66.13, dark, 1));
+  if (!K3) { G.add(boxMesh(5.52, 5.96, .44, .5, 65.88, 66.32, chairM, 1)); G.add(boxMesh(5.52, 5.96, .5, 1.0, 65.84, 65.9, chairM, 1)); G.add(boxMesh(5.71, 5.77, 0, .44, 66.07, 66.13, dark, 1)); }
   // 철제 사물함 (북서 구석) · 간이 찬장 + 주전자 · 소화기 · 옷걸이 + 제복
-  G.add(boxMesh(4.97, 5.5, 0, 1.8, 65.0, 65.5, S(null, { color: 0x6a7a80, roughness: .5, metalness: .5 }), 1)); col(4.97, 5.5, 65.0, 65.5, false, 1.8);
-  G.add(boxMesh(5.23, 5.25, .9, 1.7, 65.5, 65.51, dark, 1)); for (let k = 0; k < 5; k++) G.add(boxMesh(5.02 + k * .09, 5.07 + k * .09, 1.55, 1.565, 65.5, 65.505, dark, 1)); G.add(boxMesh(5.43, 5.46, .95, 1.05, 65.5, 65.53, S(null, { color: 0xb0b0a8, metalness: .8, roughness: .3 }), 1));   // 통풍구 · 손잡이
-  G.add(boxMesh(7.45, 8.08, 0, .8, 66.75, 67.3, wood, 1)); col(7.45, 8.08, 66.75, 67.3, false, .8);
+  if (!K3) G.add(boxMesh(4.97, 5.5, 0, 1.8, 65.0, 65.5, S(null, { color: 0x6a7a80, roughness: .5, metalness: .5 }), 1)); col(4.97, 5.5, 65.0, 65.5, false, 1.8);
+  if (!K3) { G.add(boxMesh(5.23, 5.25, .9, 1.7, 65.5, 65.51, dark, 1)); for (let k = 0; k < 5; k++) G.add(boxMesh(5.02 + k * .09, 5.07 + k * .09, 1.55, 1.565, 65.5, 65.505, dark, 1)); G.add(boxMesh(5.43, 5.46, .95, 1.05, 65.5, 65.53, S(null, { color: 0xb0b0a8, metalness: .8, roughness: .3 }), 1)); }   // 통풍구 · 손잡이
+  col(7.45, 8.08, 66.75, 67.3, false, .8);
+  if (!K3) { G.add(boxMesh(7.45, 8.08, 0, .8, 66.75, 67.3, wood, 1));
   const kettle = new THREE.Mesh(new THREE.CylinderGeometry(.08, .1, .2, 14), S(null, { color: 0xb8b8b0, metalness: .8, roughness: .3 })); kettle.position.set(7.65, .9, 67.0); G.add(kettle);
-  const thermos = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .26, 12), S(null, { color: 0x2a5a3a, roughness: .5 })); thermos.position.set(7.9, .93, 67.1); G.add(thermos);
+  const thermos = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .26, 12), S(null, { color: 0x2a5a3a, roughness: .5 })); thermos.position.set(7.9, .93, 67.1); G.add(thermos); }
   if (model) model('korean_fire_extinguisher_01', 7.6, 0, 67.6, Math.PI); else { const ext = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .5, 12), S(null, { color: 0xc0201a, roughness: .4 })); ext.position.set(7.6, .25, 67.62); G.add(ext); }
-  G.add(boxMesh(8.05, 8.1, 1.6, 1.65, 67.33, 67.6, dark, 1)); G.add(boxMesh(7.92, 8.08, .9, 1.6, 67.37, 67.57, S(null, { color: 0x233048, roughness: .8 }), 1));
+  if (!K3) { G.add(boxMesh(8.05, 8.1, 1.6, 1.65, 67.33, 67.6, dark, 1)); G.add(boxMesh(7.92, 8.08, .9, 1.6, 67.37, 67.57, S(null, { color: 0x233048, roughness: .8 }), 1)); }
   // 벽: 시계 · 2008년 달력 · 근무 교대표 · 비상연락망
-  if (model) { model('wall_clock', 6.9, 2.15, D.z1 + .05, 0); model('ceiling_fan', 6.5, D.h - .02, 66.4, 0, { s: .7 }); model('potted_plant_04', 5.85, 0, 65.25, 0, { s: 2.2 }); model('fire_alarm', 6.5, 2.0, D.z1 + .03, 0); }
+  if (model) { model('wall_clock', 6.9, 2.15, D.z1 + .05, 0); if (!K3) model('ceiling_fan', 6.5, D.h - .02, 66.4, 0, { s: .7 });   // 벽걸이 선풍기를 쓴다 (천장 선풍기는 형광등과 겹쳐 있었다)
+    model('potted_plant_04', 5.85, 0, 65.25, 0, { s: 2.2 }); model('fire_alarm', 6.5, 2.0, D.z1 + .03, 0); }
   else { const clock = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .04, 24), S(null, { color: 0xf0ece0, roughness: .5 })); clock.rotation.x = Math.PI / 2; clock.position.set(6.9, 2.15, D.z1 + .03); G.add(clock); }
   { const bin = new THREE.Mesh(new THREE.CylinderGeometry(.14, .11, .34, 14, 1, true), S(null, { color: 0x6a6a5a, roughness: .5, side: THREE.DoubleSide })); bin.position.set(6.62, .17, 67.55); G.add(bin); }   // 휴지통
   paperPlane(G, plane, 'calendar', 6.0, 1.55, D.z1 + .033, 0);   // 벽 마감보다 1.5cm 앞 (예전 3mm — 깜빡임)
   paperPlane(G, plane, 'roster', D.x2 - D.t - .028, 1.3, 66.3, -Math.PI / 2);   // 예전엔 벽 마감 2mm 뒤에 묻혀 안 보였다 · 확성기 아래로
   paperPlane(G, plane, 'contacts', 6.62, 1.5, D.z1 + .033, 0);   // 예전: 서벽 마감 2mm 뒤 + 철제 사물함(z 65.0~65.5) 뒤에 가려 안 보였다 → 북벽 달력 옆 (보관실 문 사이)
+  if (K3) plane(G, signMat(makeSign('관계자 외 출입금지', '#e8e2cf', '#b3201a', 28), 0xb8b8b0), .92, .20, 8.668, .73, 67.35, Math.PI / 2);   // 바깥 차단대 글씨판
   // 조명
   const panelM = new THREE.MeshBasicMaterial({ color: 0x9a9890 });
-  const panel = new THREE.Mesh(new THREE.PlaneGeometry(.9, .3), panelM); panel.rotation.x = Math.PI / 2; panel.position.set(6.5, D.h - .02, 66.4); G.add(panel);
+  if (K3) { fluoTubes(G, panelM, 6.5, 66.4); plane(G, rulesMat(), .572, .392, 8.072, 2.02, 66.36, -Math.PI / 2); }
+  else { const panel = new THREE.Mesh(new THREE.PlaneGeometry(.9, .3), panelM); panel.rotation.x = Math.PI / 2; panel.position.set(6.5, D.h - .02, 66.4); G.add(panel); }
   const light = new THREE.PointLight(0xffe7ba, 0, 6, 1.8); light.position.set(6.5, 2.45, 66.4); G.add(light);
   props.push({ kind: 'ganx', k: 'roster', floor: 0, x: 7.85, z: 66.3, y: 1.5, r: 1.5, label: '근무 교대표 읽기 (2008.10)' });
   props.push({ kind: 'ganx', k: 'calendar', floor: 0, x: 6.0, z: 65.25, y: 1.5, r: 1.4, label: '2008년 10월 달력 보기' });
   props.push({ kind: 'ganx', k: 'glocker', floor: 0, x: 5.24, z: 65.75, y: 1.0, r: 1.4, label: '경비원 사물함 열기' });
-  props.push({ kind: 'ganx', k: 'kettle', floor: 0, x: 7.65, z: 66.55, y: .9, r: 1.3, label: '보온 주전자 만져 보기' });
+  props.push({ kind: 'ganx', k: 'kettle', floor: 0, x: K3 ? 7.76 : 7.65, z: K3 ? 67.02 : 66.55, y: K3 ? 1.02 : .9, r: 1.3, label: '보온 주전자 만져 보기' });
   props.push({ kind: 'ganx', k: 'contacts', floor: 0, x: 6.62, z: 65.25, y: 1.5, r: 1.3, label: '비상연락망 읽기' });
   const API = { light, panelM };
   { const refs = collectRefs({ ...API, props, mats }), keep = KEEP.get(G); if (keep) { keep.objs.forEach(o => refs.objs.add(o)); keep.mats.forEach(m => refs.mats.add(m)); } dedupeMaterials(G, refs); batchStaticChildren(G, { objs: refs.objs, band: 10 }); }

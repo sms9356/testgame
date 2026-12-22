@@ -6,7 +6,7 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=553';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=554';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -372,10 +372,10 @@ export function createSmart() {
     // 화분 · 전화기 · PC: 상자 대신 모델 (불러올 때까지 · 실패하면 상자 그대로). [이름, x, y, z, 배율]
     const MD = { plant: ['potted_plant_04', 0, 0, 0, 2.6], phone: ['staff/SM_STF_PHONE', 0, .77, .02, 1], pc: ['staff/SM_STF_PC', .04, .742, -.08, .8] }[k];
     if (MD) { const top = k === 'plant' ? 0 : k === 'pc' ? .74 : .77, olds = g.children.filter(m => m !== o.scr && m.position.y > top); if (k === 'plant') olds.push(...g.children.filter(m => !olds.includes(m)));
-      import('./rebuild/models.js?v=553').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
+      import('./rebuild/models.js?v=554').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
         if (o.scr) { o.scr.scale.set(.30 / .36, .23 / .3, 1); o.scr.position.set(.04, .742 + .2024, -.0695); o.scr.rotation.x = -.07; } }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     // 철제 캐비닛: 속이 보이는 몸통 + 경첩 문짝 (교무실 캐비닛과 같은 모델). 불러올 때까지 · 실패하면 상자 그대로
-    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=553').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
+    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=554').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
       L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(body, L, R); o.leafL = L; o.leafR = R; o.ang = O(o.id).open ? 1.85 : 0; swing(o); }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     g.position.set(o.wx, o.y0 + (wall ? 0 : 0), o.wz); g.rotation.y = o.yaw; g.name = 'SMART_' + o.kind; g.userData.rbKeep = true; g.userData.dynamic = true;
     g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });

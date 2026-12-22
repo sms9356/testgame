@@ -1,21 +1,22 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=553';
-import * as PT from './rebuild/periodTex.js?v=553';
-import { rnd, rr, pick } from './tex.js?v=553';
-import { bakeStatic } from './bake.js?v=553';
-import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=553';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=553';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=553';
-import { NOTES } from './story.js?v=553';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=553';
-import { elevatorBay } from './elevatorLayout.js?v=553';
-import { removeDuplicateModels } from './placement.js?v=553';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=553';
-import { buildSafe } from './safeModel.js?v=553';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=553';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=553'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=553';
-import { loadSurfaceTexture } from './materialTextures.js?v=553'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=553'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=553'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=553'; import { buildWindowFakes } from './windowInteriors.js?v=553';
+import * as T from './tex.js?v=554';
+import * as PT from './rebuild/periodTex.js?v=554';
+import { rnd, rr, pick } from './tex.js?v=554';
+import { bakeStatic } from './bake.js?v=554';
+import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=554';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=554';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=554';
+import { placeGuardKit } from './guardKit.js?v=554';
+import { NOTES } from './story.js?v=554';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=554';
+import { elevatorBay } from './elevatorLayout.js?v=554';
+import { removeDuplicateModels } from './placement.js?v=554';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=554';
+import { buildSafe } from './safeModel.js?v=554';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=554';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=554'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=554';
+import { loadSurfaceTexture } from './materialTextures.js?v=554'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=554'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=554'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=554'; import { buildWindowFakes } from './windowInteriors.js?v=554';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -5348,6 +5349,7 @@ export function buildWorld(scene) {
     col(GANX.x1 - .95, GANX.x1, GANX.doorZ1 - .02, GANX.doorZ1 + .04, true);
     guardAnnex.duty = buildDutyRoom({ G: guardAnnex.group, props, boxMesh, plane, flat, col, S, model: (n, x, y, z, ry, o = {}) => model(n, x, y, z, ry, { ...o, out: true }), makeSign: T.makeSign, mats: { facade: mFacade, wall: mWall, white: mWhite, floor: mFloorTile, wood: mWood, metal: mMetal, glass: mWinIn } });
     guardAnnex.group.traverse(o => { o.userData.dynamic = true; });
+    if (guardAnnex.k3) guardAnnex.ready = placeGuardKit(guardAnnex.group, col);   // 실사 장비 · 가구 (저사양은 옛 상자)
     props.push({ kind: 'robj', k: 'guardlight', t: 'guard', floor: 0, ...GUARD_LAYOUT.lightSwitch, label: '경비실 전등 켜기' });
     // 교훈 표지석: 납작한 화강암 + 새긴 글씨 + 받침 화단
     const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1).scale(1.7, 1.0, .55), S(null, { color: 0x8a8478, roughness: .85 })); stone.position.set(-20, 1.0, 64); stone.rotation.y = .15; OUT.add(stone); col(-21.8, -18.2, 63.2, 64.8, true);

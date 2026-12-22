@@ -1,0 +1,129 @@
+// 경비동 생활 상호작용 (2008): 장비 함 · 서류 캐비닛 · 책상 스탠드 · 전기 난로 · 벽걸이 선풍기 · 냉장고 · 라디오 · 인터폰 · 접수창 · TV · 순찰 시계 · 무인경비 조작기 · 방문증 · 근무 수칙 · 화재 수신기 · 야전침대 · 근무복 · 열쇠 걸이판 · 확성기 · 무전기 충전대 + 경비원 사물함 문
+//   · guardKit.js 모델이 놓였을 때만 생긴다 (저사양 · ?noguard3d 는 옛 모습 · 옛 상호작용 그대로). 움직임은 lifeKit.js
+//   · 기존 조사 지점(CCTV · 녹화 테이프 · 장부 · 보관함 · 일지 …) · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 경비실 전력을 따른다 · 새 조명 0
+import { makeLife, ease } from './lifeKit.js?v=554';
+import { GUARD_KIT, kit } from './guardKit.js?v=554';
+export const TXT = {
+  rack: ['장비 함 문 열기', 'Open the equipment rack', '機器ラックを開ける', '打开设备柜'], rackC: ['장비 함 문 닫기', 'Close the equipment rack', '機器ラックを閉める', '关上设备柜'],
+  cab: ['서류 캐비닛 열기', 'Open the filing cabinet', '書類棚を開ける', '打开文件柜'], cabC: ['서류 캐비닛 닫기', 'Close the filing cabinet', '書類棚を閉める', '关上文件柜'],
+  lamp: ['책상 스탠드 켜기', 'Turn on the desk lamp', 'デスクライトをつける', '打开台灯'], lampC: ['책상 스탠드 끄기', 'Turn off the desk lamp', 'デスクライトを消す', '关掉台灯'],
+  heat: ['전기 난로 켜기', 'Turn on the heater', '電気ストーブをつける', '打开电暖器'], heatC: ['전기 난로 끄기', 'Turn off the heater', '電気ストーブを消す', '关掉电暖器'],
+  fan: ['벽걸이 선풍기 끈 당기기', 'Pull the wall-fan cord', '壁掛け扇風機のひもを引く', '拉壁扇的拉绳'],
+  fridge: ['소형 냉장고 열기', 'Open the mini fridge', '小型冷蔵庫を開ける', '打开小冰箱'], fridgeC: ['소형 냉장고 닫기', 'Close the mini fridge', '小型冷蔵庫を閉める', '关上小冰箱'],
+  radio: ['카세트 라디오 켜기', 'Turn on the radio', 'ラジカセをつける', '打开收音机'], radioC: ['카세트 라디오 끄기', 'Turn off the radio', 'ラジカセを消す', '关掉收音机'],
+  intp: ['인터폰 수화기 들기', 'Pick up the intercom', 'インターホンの受話器を取る', '拿起内线话筒'],
+  win: ['접수창 열기', 'Slide the service window open', '受付窓を開ける', '拉开接待窗'], winC: ['접수창 닫기', 'Slide the service window shut', '受付窓を閉める', '关上接待窗'],
+  cot: ['야전침대에 잠깐 앉기', 'Sit on the camp bed for a moment', '簡易ベッドに少し腰かける', '在行军床上坐一会儿'],
+  unif: ['경비 근무복 살펴보기', 'Look at the guard uniform', '警備の制服を調べる', '查看保安制服'],
+  keys: ['열쇠 걸이판 훑어보기', 'Look over the key board', '鍵掛けボードを見る', '看看钥匙挂板'],
+  mega: ['확성기 눌러 보기', 'Squeeze the megaphone', '拡声器を鳴らしてみる', '按一下扩音器'],
+  chg: ['무전기 충전대 살펴보기', 'Check the radio charger', '無線機の充電台を見る', '查看对讲机充电座'],
+  tv: ['텔레비전 켜기', 'Turn on the TV', 'テレビをつける', '打开电视'], tvC: ['텔레비전 끄기', 'Turn off the TV', 'テレビを消す', '关掉电视'],
+  ptck: ['순찰 시계 살펴보기', 'Examine the watchman clock', '巡回時計を調べる', '查看巡更钟'],
+  alrm: ['무인경비 조작기 눌러 보기', 'Try the alarm keypad', '機械警備の操作器を押す', '按一下安防操作器'],
+  vstr: ['방문증 살펴보기', 'Look at the visitor passes', '来校者証を見る', '查看访客证'],
+  rule: ['근무 수칙 읽기', 'Read the duty rules', '勤務規則を読む', '阅读值班守则'],
+  fire: ['화재 수신기 확인하기', 'Check the fire alarm panel', '火災受信機を確かめる', '查看火灾报警主机'],
+};
+export const MSG = {
+  tvOn: [['치이익— 화면 가득 눈발이 날린다. 정규 방송은 이미 끝났다.', 'Hiss— the screen fills with snow. Regular programming is over.', 'ザーッ—画面いっぱいに砂嵐。放送はもう終わっている。', '嘶——满屏雪花。正规节目早已结束。'], ['잡음 사이로 애국가 첫 소절 같은 것이 스치다 끊긴다.', 'Something like the opening of the sign-off anthem brushes past the static and cuts out.', '雑音の間に、放送終了の歌の出だしらしきものがかすめて途切れる。', '杂音中掠过像是收台歌曲的开头，随即断了。'], ['안테나를 만지자 화면이 한순간 맑아졌다. 텅 빈 스튜디오 의자 하나.', 'I touch the antenna and the picture clears for an instant. One chair in an empty studio.', 'アンテナに触れると一瞬だけ映る。空のスタジオに椅子が一つ。', '碰了碰天线，画面清晰了一瞬。空荡的演播室里一把椅子。']],
+  tvNo: ['전원 단추만 헛돈다. 화면은 까맣다.', 'The power button clicks for nothing. The screen stays black.', '電源ボタンが空振りする。画面は黒いままだ。', '电源键按了也没用。屏幕一片漆黑。'],
+  ptck: [['순찰 자리마다 걸린 열쇠를 꽂아 돌리면 안쪽 종이에 시각이 찍힌다. 태엽이 아직 감겨 있다.', 'Turn the key hung at each checkpoint and it stamps the time on the paper inside. It is still wound.', '巡回場所ごとの鍵を差して回すと、中の紙に時刻が打たれる。ぜんまいはまだ巻かれている。', '把每个巡逻点的钥匙插进去一转，里面的纸上就会打出时间。发条还是上紧的。'], ['귀에 대 보니 째깍 소리가 난다. 가죽 끈에 손때가 반질반질하다.', 'I hold it to my ear. It ticks. The leather strap is polished by years of hands.', '耳に当てるとカチカチ鳴る。革ひもは手あかで光っている。', '贴到耳边，滴答作响。皮带被手磨得发亮。']],
+  alrm: [['삑. 표시창에 “해제”가 뜬다. 카드를 대라는 불이 한 번 깜빡인다.', 'Beep. The display reads "disarmed". The card light blinks once.', 'ピッ。表示窓に「解除」と出る。カードをかざせと灯りが一度点滅する。', '哔。显示屏上出现“已解除”。刷卡提示灯闪了一下。'], ['삑, 삑. 비밀번호가 틀렸다는 빨간 불. 더 누르지 않는 편이 낫겠다.', 'Beep, beep. A red light for the wrong code. Better leave it alone.', 'ピッ、ピッ。暗証番号違いの赤い灯り。これ以上は押さない方がいい。', '哔、哔。密码错误的红灯亮了。还是别再按了。']],
+  alrmNo: ['표시창이 꺼져 있다. 예비 전지도 다 닳은 모양이다.', 'The display is dark. The backup battery must be dead too.', '表示窓が消えている。予備電池も切れたようだ。', '显示屏是黑的。备用电池大概也耗尽了。'],
+  vstr: [['학부모는 파란색, 공사 업체는 빨간색. 번호 순서대로 꽂혀 있다.', 'Blue for parents, red for contractors. They stand in number order.', '保護者は青、工事業者は赤。番号順に差してある。', '家长是蓝色，施工人员是红色。按编号插着。'], ['땡— 종소리가 빈 방에 오래 남는다.', 'Ding— the bell hangs in the empty room for a long time.', 'チーン—鈴の音が空の部屋に長く残る。', '叮——铃声在空房间里久久不散。']],
+  rule: ['“야간 순찰은 2시간마다 한다. 순찰 시계는 정해진 자리에서 찍는다.” 유리에 먼지가 얇게 앉았다.', '"Night patrol every two hours. Stamp the clock at each fixed point." A thin layer of dust lies on the glass.', '「夜間巡回は2時間ごと。巡回時計は決められた場所で打つ。」ガラスに薄く埃が積もっている。', '“夜间每两小时巡逻一次。在规定地点打巡更钟。”玻璃上落了薄薄一层灰。'],
+  fire: [['교류전원 표시등만 초록으로 켜져 있다. 불이 난 구역은 없다.', 'Only the AC power light glows green. No zone is reporting a fire.', '交流電源の灯りだけが緑。火災を示す区域はない。', '只有交流电源灯亮着绿光。没有区域报火警。'], ['시험 단추를 누르자 수신기 안에서 계전기가 딸깍거린다.', 'I press the test button and a relay clicks inside the panel.', '試験ボタンを押すと、中で継電器がカチッと鳴る。', '按下测试键，主机里的继电器咔嗒一响。']],
+  fireNo: ['교류전원 불은 꺼지고 예비전원으로 버티고 있다. 구역 표시는 조용하다.', 'The AC light is out; it is holding on backup power. The zone lights are quiet.', '交流電源の灯りは消え、予備電源で持ちこたえている。区域灯は静かだ。', '交流电源灯灭了，靠备用电源撑着。区域灯没有动静。'],
+  rackOn: ['문을 열자 더운 바람이 훅 끼친다. 녹화기 네 대가 쉬지 않고 돌아간다. 학교는 지금도 찍히고 있다.', 'Warm air rolls out. Four recorders are spinning without rest. The school is still being filmed.', '開けると熱い風が漏れる。録画機が四台、休まず回っている。学校は今も撮られている。', '一打开就涌出一股热气。四台录像机不停地转着。学校此刻仍在被拍摄。'],
+  rackNo: ['장비 함이 죽은 듯 조용하다. 표시등이 모두 꺼졌다.', 'The rack is dead silent. Every indicator light is out.', 'ラックは死んだように静かだ。ランプは全部消えている。', '设备柜死一般寂静。指示灯全都灭了。'],
+  cab: [['순찰 일지 철이 연도별로 꽂혀 있다. 맨 끝 한 권만 등이 구겨져 있다.', 'Patrol logs filed by year. Only the last one has a crumpled spine.', '巡回日誌が年ごとに並ぶ。最後の一冊だけ背が折れている。', '巡逻日志按年份排着。只有最后一本书脊皱了。'], ['인수인계 서류에 밑줄이 그어져 있다. “야간 순찰은 반드시 1명이 돈다.” 그 옆에 작은 물음표.', 'A handover sheet, underlined: "Night patrol is always done by one person." A tiny question mark beside it.', '引き継ぎ書類に下線。「夜間巡回は必ず一人で行う」。横に小さな疑問符。', '交接文件上画着横线：“夜间巡逻必须由一人进行。”旁边有个小小的问号。']],
+  lampOn: ['딸깍. 노란 불빛이 녹색 고무판 위에 동그랗게 고인다.', 'Click. Yellow light pools on the green desk mat.', 'カチッ。黄色い光が緑のマットに丸く落ちる。', '咔嗒。黄色的光圆圆地落在绿色桌垫上。'], lampNo: ['스위치만 딸깍거린다. 전기가 들어오지 않는다.', 'The switch only clicks. No power.', 'スイッチが鳴るだけだ。電気が来ていない。', '开关只是咔嗒作响。没有电。'],
+  heatOn: ['석영관이 천천히 붉어진다. 먼지 타는 냄새. 언 손끝이 조금 녹는다.', 'The quartz tubes slowly redden. A smell of burning dust. My numb fingertips thaw a little.', '石英管がゆっくり赤くなる。埃の焦げる匂い。かじかんだ指先が少しほぐれる。', '石英管慢慢变红。有股灰尘烧焦的味道。冻僵的指尖暖和了一些。'], heatOff: ['붉은 빛이 사그라든다. 금속이 식으며 틱, 틱 소리를 낸다.', 'The red glow fades. The metal ticks as it cools.', '赤い光が消えていく。金属が冷えてチッ、チッと鳴る。', '红光渐渐熄灭。金属冷却时发出嘀、嘀的声音。'],
+  fanOn: ['10월인데도 아직 떼지 않은 선풍기다. 날개가 마른 소리를 내며 돈다.', 'October, and no one has taken the fan down. The blades turn with a dry rattle.', '10月なのに外されていない扇風機。羽根が乾いた音を立てて回る。', '都十月了，风扇还没拆。叶片干涩地转着。'], fanOff: ['끈을 한 번 더 당기자 날개가 느려진다.', 'Another tug on the cord and the blades slow down.', 'もう一度ひもを引くと羽根が遅くなる。', '再拉一次绳，叶片慢了下来。'],
+  fridgeOn: ['노란 불이 켜진다. 보리차 병과 반찬통 하나. 뚜껑에 “야간조 것”이라고 적혀 있다.', 'A yellow light. Bottles of barley tea and one lunch box, marked "night shift".', '黄色い明かり。麦茶の瓶とおかず入れが一つ。蓋に「夜勤の分」とある。', '黄灯亮了。几瓶大麦茶和一个饭盒，盖上写着“夜班的”。'], fridgeNo: ['불이 켜지지 않는다. 미지근한 냄새만 새어 나온다.', 'No light. Only a lukewarm smell drifts out.', '明かりがつかない。ぬるい匂いだけが漏れる。', '灯没亮。只飘出一股温吞的气味。'],
+  radio: [['지직— “…오늘 밤 곳곳에 짙은 안개가…” 말끝이 잡음에 묻힌다.', 'Crackle— "...thick fog in places tonight..." The rest drowns in static.', 'ジジッ—「…今夜は所々で濃い霧が…」語尾が雑音に埋もれる。', '嗞啦——“……今晚局部有浓雾……”话尾淹没在杂音里。'], ['지직— 오래된 발라드 한 소절. 따라 부르는 목소리가 하나 더 섞여 있다.', 'Crackle— a line of an old ballad. A second voice is singing along.', 'ジジッ—古いバラードの一節。一緒に歌う声がもう一つ混じっている。', '嗞啦——一段老情歌。里面还混着另一个跟唱的声音。'], ['지직— 시보가 울린다. 세 번이어야 할 신호가 네 번 울렸다.', 'Crackle— the time signal. It should beep three times. It beeped four.', 'ジジッ—時報が鳴る。三回のはずの音が四回鳴った。', '嗞啦——报时声。本该响三下，却响了四下。']],
+  radioNo: ['건전지 칸이 비어 있고 콘센트에도 전기가 없다.', 'No batteries inside, and the socket is dead.', '電池入れは空で、コンセントにも電気がない。', '电池仓是空的，插座也没电。'],
+  intp: [['교무실 단추를 눌렀다. 신호음만 길게 이어진다. 아무도 받지 않는다.', 'I press the staff-room button. It rings on and on. Nobody answers.', '職員室のボタンを押した。呼び出し音だけが長く続く。誰も出ない。', '按下教务室的按钮。只有长长的铃声，没人接。'], ['방송실 단추. 딸깍— 누군가 받았다가 아무 말 없이 끊었다.', 'The broadcast-room button. Click— someone picks up, says nothing, hangs up.', '放送室のボタン。カチャ—誰かが出て、何も言わずに切った。', '广播室的按钮。咔嗒——有人接了，一句话没说又挂断。'], ['수화기에서 내 숨소리가 반 박자 늦게 돌아온다.', 'My own breathing comes back through the handset, half a beat late.', '受話器から自分の息が半拍遅れて返ってくる。', '话筒里传回我的呼吸声，慢了半拍。']],
+  intpNo: ['수화기에서 아무 소리도 나지 않는다.', 'Not a sound from the handset.', '受話器からは何の音もしない。', '话筒里一点声音也没有。'],
+  winOn: ['접수창을 밀자 찬 밤공기가 들어온다. 창턱에 볼펜 자국이 빼곡하다.', 'The pane slides and cold night air comes in. The sill is covered in pen marks.', '窓を滑らせると冷たい夜気が入る。窓台はペンの跡だらけだ。', '推开窗，冰凉的夜气钻进来。窗台上满是圆珠笔印。'], winOff: ['창을 닫았다. 바람 소리가 한 겹 멀어진다.', 'I shut it. The wind moves one layer away.', '窓を閉めた。風の音が一枚遠のく。', '关上窗。风声隔远了一层。'],
+  cot: ['모포 위에 잠깐 걸터앉았다. 숨이 조금 가라앉는다.', 'I sit on the blanket for a moment. My breathing settles a little.', '毛布に少し腰かけた。息が少し落ち着く。', '在毯子上坐了一会儿。呼吸平稳了一些。'], cotN: ['더 앉아 있으면 잠들 것 같다. 일어나야 한다.', 'If I stay any longer I will fall asleep. I have to get up.', 'これ以上座っていたら眠ってしまう。立たないと。', '再坐下去就要睡着了。得起来了。'],
+  unif: [['경비 근무복이다. 왼쪽 주머니의 호루라기 끈이 닳아 반질반질하다.', 'The guard uniform. The whistle cord in the left pocket is worn shiny.', '警備の制服。左ポケットの笛のひもが擦れて光っている。', '保安制服。左边口袋里的哨子绳磨得发亮。'], ['우의에서 눅눅한 비 냄새가 난다. 안감에 낙엽 한 장이 붙어 있다.', 'The raincoat smells of damp rain. A dead leaf clings to the lining.', '雨合羽から湿った雨の匂い。裏地に落ち葉が一枚ついている。', '雨衣有股潮湿的雨味。衬里粘着一片落叶。']],
+  keys: [['꼬리표마다 방 이름이 적혀 있다. 빈 고리가 몇 개 보인다.', 'Every tag has a room name. A few hooks are empty.', '札ごとに部屋の名前。空のフックがいくつかある。', '每个牌子上都写着房间名。有几个挂钩空着。'], ['손끝이 스치자 열쇠들이 한꺼번에 흔들린다. 하나만 늦게 멈췄다.', 'My fingertips brush them and all the keys sway at once. One stops later than the rest.', '指先が触れると鍵が一斉に揺れる。一つだけ遅れて止まった。', '指尖一碰，钥匙一齐晃动。只有一把停得更晚。']],
+  mega: [['삐이익— 소리가 운동장까지 굴러갔다가 돌아온다. 온 학교가 들었을 것이다.', 'A squeal rolls out to the field and back. The whole school must have heard.', 'ピーッ—音が校庭まで転がって返ってくる。学校中に聞こえただろう。', '哔——声音滚到操场又滚了回来。整个学校都该听见了。'], ['방아쇠에서 손을 뗐는데도 스피커가 한 번 더 숨을 쉰다.', 'I let go of the trigger. The speaker takes one more breath.', '引き金から指を離したのに、スピーカーがもう一度息をした。', '手已经松开扳机，喇叭却又喘了一口气。']],
+  chg: [['무전기 세 대. 두 대는 초록 불, 한 대는 빨간 불이다. 빨간 쪽에서 낮은 잡음이 샌다.', 'Three radios. Two green lights, one red. A low hiss leaks from the red one.', '無線機が三台。二台は緑、一台は赤。赤い方から低い雑音が漏れる。', '三台对讲机。两台亮绿灯，一台亮红灯。红灯那台漏出低低的杂音。'], ['충전대가 따뜻하다. 맨 끝 무전기에 손자국이 남아 있다.', 'The charger is warm. There is a handprint on the last radio.', '充電台が温かい。端の無線機に手の跡が残っている。', '充电座是温的。最边上那台留着手印。']],
+};
+// 종류 → [기준 모델, 조사 지점 x, z, 높이, 반경]
+export const SPOTS = {
+  rack: ['RKD', 5.66, 62.86, 1.15, 1.2], lamp: ['LAMP', 6.26, 67.36, 1.0, 1.3], heat: ['HEAT', 7.76, 66.34, .30, 1.2], fan: ['WFAN', 5.75, 67.30, 2.15, 1.7], fridge: ['MFD', 7.50, 67.02, .50, 1.4], radio: ['RDIO', 5.32, 67.22, .95, 1.6],
+  intp: ['INTP', 7.53, 67.58, 1.40, 1.1], win: ['SWS', 5.12, 66.08, 1.5, 1.2], cot: ['COT', 8.74, 63.30, .42, 1.3], unif: ['UNIF', 7.70, 62.20, 1.45, 1.1], keys: ['KPNL', 11.0, 61.45, 1.55, 1.3], mega: ['GEARA', 8.55, 64.30, 1.35, 1.3], chg: ['RCHG', 6.86, 64.28, .98, 1.4],
+  tv: ['TVST', 6.55, 65.50, .78, 1.2], ptck: ['PTCK', 7.92, 65.80, 1.42, 1.1], alrm: ['ALRM', 6.13, 67.60, 1.42, 1.0], vstr: ['VSTR', 5.16, 66.58, 1.06, 1.2], rule: ['RULF', 7.96, 66.36, 2.02, 1.5],
+};
+
+export function installGuardLife({ THREE, scene, world, sfx = {}, P, power = () => true, cctv = power, lang = () => 'ko', cloneModel, raf, every = typeof setInterval !== 'undefined' ? setInterval : null }) {
+  const root = world.guardAnnex && world.guardAnnex.k3 && world.guardAnnex.group; if (!root) return null;
+  const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, box, plane, glow, mat } = K, b = { root, toWorld: (x, z) => [x, z] };
+  const get = n => K.get('guard/SM_GRD_' + n), cycle = (s, l) => t4(l[s.k = ((s.k ?? -1) + 1) % l.length]); let S1 = null;
+  const soft = () => S1 ||= canvas(64, 64, (q, w, h) => { const g = q.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#777'); g.addColorStop(1, '#000'); q.fillStyle = g; q.fillRect(0, 0, w, h); });
+  // 따로 놓인 문짝 · 날개 하나를 움직이는 복제품으로 바꾼다 (처음 만질 때 한 번)
+  const part = (s, m, n, then) => { if (s.d) return then(); if (s.wait) return; s.wait = true; get(n).then(d => { const g = rig(b, m, s.kind); s.g = g; s.d = d; g.add(d); hide(b, m); then(); }).catch(e => K.fail(s.kind, e)); };
+  const hinge = (s, ang, slide) => () => run(dt => { const to = s.open ? 1 : 0; s.a = ease(s.a || 0, to, dt, s.open ? 5 : 8); slide ? s.d.position.x = s.a * slide : s.d.rotation.y = -s.a * ang; return s.a !== to; });
+  const KIND = {
+    rack(s) { s.label = () => s.open ? TXT.rackC : TXT.rack; const go = hinge(s, 1.85); return () => { s.open = !s.open; snd(s.open ? 'locker' : 'lockerShut', .5); part(s, s.m, 'RKD', go); return s.open ? t4(cctv() ? MSG.rackOn : MSG.rackNo) : ''; }; },
+    lamp(s) { s.label = () => s.on ? TXT.lampC : TXT.lamp; const off = () => { s.on = false; if (s.l) s.l.visible = false; };
+      return () => { snd('click'); if (s.on) { off(); return ''; } if (!power()) return t4(MSG.lampNo); s.on = true;
+        if (!s.l) { const g = rig(b, s.m, 'lamp'); s.l = new THREE.Group(); const bulb = new THREE.Mesh(new THREE.SphereGeometry(.021, 12, 8), mat('bulb', () => new THREE.MeshBasicMaterial({ color: 0xffe6b0 }))); bulb.position.set(0, .345, .083); s.l.add(bulb);
+          plane(s.l, mat('lampPool', () => glow(0xffd490, .42, { map: soft() })), .86, .66, 0, .006, .20, -HALF).renderOrder = 2; g.add(s.l); }
+        s.l.visible = true; run(() => { if (!s.on) return false; if (!power()) { off(); return false; } return true; }); return t4(MSG.lampOn); }; },
+    heat(s) { s.label = () => s.on ? TXT.heatC : TXT.heat;
+      return () => { snd('click'); if (s.on) { s.on = false; return t4(MSG.heatOff); } if (!power()) return t4(MSG.lampNo); s.on = true;
+        if (!s.l) { const g = rig(b, s.m, 'heat'); s.l = new THREE.Group(); const el = s.el = glow(0xff5a18, 0), fl = s.fl = glow(0xff4a12, 0, { map: soft() }); for (const y of [.20, .355]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.0095, .0095, .286, 10), el); c.rotation.z = HALF; c.position.set(0, y, .050); s.l.add(c); plane(s.l, fl, .36, .22, 0, y, .040); } plane(s.l, fl, 1.15, .95, 0, .006, .34, -HALF).renderOrder = 2; g.add(s.l); }
+        if (P && !(s.cd > Date.now())) { s.cd = Date.now() + 60000; P.fear = Math.max(0, (P.fear || 0) - .06); } let t = 0;
+        if (!s.run) { s.run = true; run(dt => { t += dt; if (s.on && !power()) s.on = false; s.v = ease(s.v || 0, s.on ? 1 : 0, dt, .9); const f = s.v * (1 + Math.sin(t * 7) * .02); s.el.opacity = .95 * f; s.fl.opacity = .30 * f; if (!s.on && s.v === 0) { s.run = false; return false; } return true; }); }
+        return t4(MSG.heatOn); }; },
+    fan(s) { s.label = () => TXT.fan; const m = kit('WFANB');
+      const go = () => { if (s.run) return; s.run = true; run(dt => { if (s.on && !power()) s.on = false; s.v = ease(s.v || 0, s.on ? 1 : 0, dt, s.on ? 1.4 : .7); s.d.rotation.z -= dt * 26 * s.v; if (!s.on && s.v === 0) { s.run = false; return false; } return true; }); };
+      return () => { snd('click'); if (s.on) { s.on = false; return t4(MSG.fanOff); } if (!power()) return t4(MSG.lampNo); s.on = true; snd('tubeBuzz'); part(s, m, 'WFANB', go); return t4(MSG.fanOn); }; },
+    fridge(s) { s.label = () => s.open ? TXT.fridgeC : TXT.fridge; const h = hinge(s, 1.65), body = kit('MFB');
+      const go = () => { if (!s.l) { s.l = box(rig(b, body, 'fridge'), mat('fridge', () => glow(0xffe2a0, .16)), -.236, .236, .08, .60, -.24, .20); s.l.visible = false; } h(); run(() => { s.l.visible = !!s.open && power(); return !!s.open || s.a > 0; }); };
+      return () => { s.open = !s.open; snd(s.open ? 'slide' : 'clank', .25); part(s, s.m, 'MFD', go); return s.open ? t4(power() ? MSG.fridgeOn : MSG.fridgeNo) : ''; }; },
+    radio(s) { s.label = () => s.on ? TXT.radioC : TXT.radio; const off = () => { s.on = false; if (s.l) s.l.visible = false; };
+      return () => { snd('click'); if (s.on) { off(); return ''; } if (!power()) return t4(MSG.radioNo); s.on = true; if (!s.l) { const g = rig(b, s.m, 'radio'); s.l = box(g, mat('dial', () => glow(0xffb040, .55)), -.153, .128, .144, .170, .0532, .0536); } s.l.visible = true;
+        let t = 0, n = 0; run(dt => { t += dt; if (!s.on) return false; if (!power() || t > 40) { off(); return false; } if (t > n * 4.2) { n++; snd('staticNoise', n === 1 ? 1.4 : .5); if (n % 3 === 2) [523, 494, 440].forEach((f, i) => setTimeout(() => snd('note', f), i * 320)); } return true; });
+        return cycle(s, MSG.radio); }; },
+    intp(s) { s.label = () => TXT.intp; return () => { snd('pickupClick'); if (!power()) return t4(MSG.intpNo); const r = cycle(s, MSG.intp); if (s.k === 0) snd('ringback', 2); else setTimeout(() => snd(s.k === 1 ? 'hangClick' : 'breath'), 700); return r; }; },
+    win(s) { s.label = () => s.open ? TXT.winC : TXT.win; const go = hinge(s, 0, .53); return () => { s.open = !s.open; snd('doorSlide', .6); if (s.open) setTimeout(() => snd('wind'), 350); part(s, s.m, 'SWS', go); return t4(s.open ? MSG.winOn : MSG.winOff); }; },
+    cot(s) { s.label = () => TXT.cot; return () => { snd('tissue'); if (s.cd > Date.now()) return t4(MSG.cotN); s.cd = Date.now() + 90000; snd('breathCalm'); if (P) P.fear = Math.max(0, (P.fear || 0) - .12); return t4(MSG.cot); }; },
+    unif(s) { s.label = () => TXT.unif; return () => { snd('tissue'); return cycle(s, MSG.unif); }; },
+    keys(s) { s.label = () => TXT.keys; return () => { snd('rattle', 10); return cycle(s, MSG.keys); }; },
+    mega(s) { s.label = () => TXT.mega; return () => { const r = cycle(s, MSG.mega); snd(s.k ? 'breath' : 'buzz'); if (!s.k) { setTimeout(() => snd('screech'), 120); if (P) P.fear = Math.min(1, (P.fear || 0) + .04); } return r; }; },
+    chg(s) { s.label = () => TXT.chg; return () => { const r = cycle(s, MSG.chg); if (!s.k) snd('staticNoise', .5); else snd('click'); return r; }; },
+    tv(s) { s.label = () => s.on ? TXT.tvC : TXT.tv; const off = () => { s.on = false; if (s.l) s.l.visible = false; };
+      return () => { snd('click'); if (s.on) { off(); return ''; } if (!power()) return t4(MSG.tvNo); s.on = true;
+        if (!s.l) { const g = rig(b, s.m, 'tv'), tx = s.tx = canvas(128, 96, (q, w, h) => { for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 2) { const v = Math.random() ** 1.6 * 200 | 0; q.fillStyle = `rgb(${v},${v + 4},${v + 12})`; q.fillRect(x, y, 2, 1); } }); tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+          s.l = new THREE.Group(); plane(s.l, new THREE.MeshBasicMaterial({ map: tx }), .285, .212, 0, .735, .1625); plane(s.l, glow(0x9fb4d8, .10, { map: soft() }), .9, .7, 0, .72, .24); g.add(s.l); }
+        s.l.visible = true; let t = 0, n = 0, k = 0; run(dt => { t += dt; if (!s.on) return false; if (!power() || t > 45) { off(); return false; } if (t > k * .06) { k++; s.tx.offset.set(Math.random(), Math.random()); } if (t > n * 6) { n++; snd('staticNoise', n === 1 ? 1.2 : .35); } return true; });
+        return cycle(s, MSG.tvOn); }; },
+    ptck(s) { s.label = () => TXT.ptck; return () => { const r = cycle(s, MSG.ptck); snd(s.k ? 'tick' : 'click'); if (s.k) for (let i = 1; i < 4; i++) setTimeout(() => snd('tick'), i * 500); return r; }; },
+    alrm(s) { s.label = () => TXT.alrm; return () => { if (!power()) { snd('click'); return t4(MSG.alrmNo); } const r = cycle(s, MSG.alrm); snd('beep'); if (s.k) setTimeout(() => snd('beep'), 170);
+      if (!s.l) { const g = rig(b, s.m, 'alrm'); s.o = glow(0x40ff80, .85); s.l = new THREE.Group(); box(s.l, s.o, -.040, .040, .048, .070, .0276, .0280); g.add(s.l); } s.o.color.setHex(s.k ? 0xff3020 : 0x40ff80); s.l.visible = true; let t = 0; if (!s.run) { s.run = true; run(dt => { t += dt; if (t > 3 || !power()) { s.l.visible = false; s.run = false; return false; } return true; }); } return r; }; },
+    vstr(s) { s.label = () => TXT.vstr; return () => { const r = cycle(s, MSG.vstr); s.k ? snd('note', 2093) : snd('paper'); return r; }; },
+    rule(s) { s.label = () => TXT.rule; return () => t4(MSG.rule); },
+    fire(s) { s.label = () => TXT.fire; return () => { snd('click'); if (!power()) return t4(MSG.fireNo); return cycle(s, MSG.fire); }; },
+    cab(s) { s.label = () => s.open ? TXT.cabC : TXT.cab; const go = () => run(dt => { const to = s.open ? 1.6 : 0; s.a = ease(s.a || 0, to, dt, s.open ? 5 : 8); if (s.L) { s.L.rotation.y = -Math.max(0, s.a * 1.12 - .19); s.R.rotation.y = s.a; } return s.a !== to; }), st = n => K.get('staff/SM_STF_' + n);
+      return () => { s.open = !s.open; snd(s.open ? 'locker' : 'lockerShut', .6); if (!s.rig) { s.rig = true; Promise.all([st('CABO'), st('CABL'), st('CABR')]).then(([o, L, R]) => { const g = rig(b, s.m, 'cab'); L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(o, L, R); s.L = L; s.R = R; hide(b, s.m); go(); }).catch(e => K.fail('cab', e)); } else go(); return s.open ? cycle(s, MSG.cab) : ''; }; },
+  };
+  const HALF = Math.PI / 2, reg = (kind, m, x, z, h, r) => { const s = { m, kind }, fn = KIND[kind](s), p = K.add(b, { kind, m, lx: x, lz: z, h, r, y0: 0 }, s, fn); p.rbY = null; return s; };   // rbY 없음 = 바깥 0층 규칙(높이까지 겨눠 고른다)
+  let count = 0; for (const [kind, [n, x, z, h, r]] of Object.entries(SPOTS)) { reg(kind, kit(n), x, z, h, r); count++; }
+  reg('cab', GUARD_KIT.find(m => m.name === 'staff/SM_STF_CABS'), 5.62, 60.18, 1.1, 1.3); count++;
+  reg('fire', { name: 'FIRE_receiver', x: 7.3, y: 1.35, z: 59.77, ry: 0 }, 7.30, 59.98, 1.35, 1.2); count++;   // 화재 수신기 (rebuild/fireLife.js 모형)
+  // 장비 함 표시등: 녹화기 줄마다 초록 · 호박색 점. 가까이 있을 때만 깜빡인다
+  const led = (() => { const m = kit('RKB'), g = rig(b, m, 'led'), rows = [.410, .510, .610, 1.250], im = new THREE.InstancedMesh(new THREE.PlaneGeometry(.0065, .0065), new THREE.MeshBasicMaterial({ color: 0xffffff }), rows.length * 8 + 12), q = new THREE.Matrix4(), c = new THREE.Color(), n = im.count; let i = 0;
+    for (const y of rows) for (let k = 0; k < 8; k++) im.setMatrixAt(i++, q.makeTranslation(.03 + k * .022, y, .2032)); for (let k = 0; k < 12; k++) im.setMatrixAt(i++, q.makeTranslation(-.19 + k * .027, .784, .2028));
+    const paint = () => { const on = cctv(); for (let k = 0; k < n; k++) im.setColorAt(k, c.setHex(!on ? 0x0a0c0a : Math.random() < .72 ? (k % 8 === 7 ? 0xffa020 : 0x38ff70) : 0x0c2a14)); im.instanceColor.needsUpdate = true; }; paint(); g.add(im); im.frustumCulled = true; im.computeBoundingSphere(); return { im, paint }; })();
+  if (every) every(() => { if (P && P.floor === 0 && Math.abs(P.x - 6) < 5 && Math.abs(P.z - 63) < 6) led.paint(); }, 420);
+  // 경비원 사물함: 기존 조사(근무복 · 사직서 쪽지)에 문이 열리는 움직임만 얹는다 — 12초 뒤 저절로 닫힌다
+  const lk = { kind: 'glocker' }, lm = kit('GLKD'), lgo = hinge(lk, 1.05); let lt = 0;
+  const locker = () => { lk.open = true; part(lk, lm, 'GLKD', lgo); clearTimeout(lt); lt = setTimeout(() => { lk.open = false; snd('lockerShut', .35); if (lk.d) lgo(); }, 12000); };
+  return { count, locker, led };
+}

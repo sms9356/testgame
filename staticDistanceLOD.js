@@ -3,7 +3,7 @@
 import * as THREE from './vendor/three.module.js';
 const PERFBASE = typeof location !== 'undefined' && /[?&]perfbase\b/.test(location.search);
 export function createStaticDistanceLOD(scene) {
-  let entries = [], farList = [], scanAt = -Infinity, tickAt = -Infinity, scans = 0;
+  let entries = [], farList = [], scanAt = -Infinity, tickAt = -Infinity, scans = 0, lastCam = null;
   const SCAN_AT = [0, 8000, 25000, 60000, 120000];   // 늦게 불러오는 모델까지 몇 번만 다시 훑는다 (2초마다 씬 전체 1만 7천 개를 훑던 것이 주기적 끊김의 원인)
   const position = new THREE.Vector3(), size = new THREE.Vector3();
   function scan() {
@@ -25,7 +25,7 @@ export function createStaticDistanceLOD(scene) {
       // 구조 실루엣(벽 · 바닥 · 지붕 · 12m 이상 묶음)은 그대로. ?perfbase 면 예전처럼 높음에선 끔
       const hi = quality === 'high' || quality === 'ultra', enabled = !hi || !PERFBASE, R = hi ? 60 : 40;
       if (enabled && scans < SCAN_AT.length && now - scanAt >= (SCAN_AT[scans] - (SCAN_AT[scans - 1] || 0))) { scan(); scanAt = now; scans++; }
-      if (enabled && now - tickAt >= 200) {
+      if (enabled && (camera !== lastCam || now - tickAt >= 200)) {   // 카메라가 바뀌면 바로 다시 잰다: 경비실 CCTV 화면(먼 카메라)을 그린 뒤 0.2초 동안 내 앞의 벽 · 소품이 사라져 깜빡였다
         camera.getWorldPosition(position);
         for (const e of entries) {
           const dx = Math.max(e.box.min.x - position.x, 0, position.x - e.box.max.x);
@@ -33,7 +33,7 @@ export function createStaticDistanceLOD(scene) {
           e.far = dx * dx + dz * dz > (e.far ? (R - 5) * (R - 5) : R * R);
         }
         farList = entries.filter(e => e.far);   // 매 프레임엔 먼 것만 돈다 (예전: 프레임마다 전체 목록)
-        tickAt = now;
+        tickAt = now; lastCam = camera;
       }
       const changed = [];
       if (enabled) for (const e of farList) if (e.far && (e.mesh.layers.mask & 1)) {

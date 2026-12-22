@@ -29,7 +29,8 @@ export function buildCctvSet({ THREE, group, MAIN, ANX, BRX, BRZ1, BRZ2, FHB, CA
   for (const b of [MAIN, ANX]) { const core = b.layout.rooms.find(r => r.kind === 'core'); if (core) add(b === MAIN ? 'rb_entrance' : 'rb_anx_entrance', b === MAIN ? '본관 1F · 중앙 현관' : '별관 1F · 현관', V(b, core.x2 - .4, (b.spec.CEIL || 2.7) - .22, b.layout.zS - .6), V(b, core.x1 + .5, .9, b.layout.zN / 2)); }
   add('rb_bridge', '2F · 본관 ↔ 별관 구름다리', [BRX + 1.4, FHB + 2.55, BRZ2 - .6], [BRX, FHB + .9, BRZ1 + 1]);
   // 바깥: 정문 (안쪽 양옆 기둥 · 정문 쪽을 본다) · 교직원 주차장 (동쪽 끝 기둥 · 주차줄 전체)
-  for (const sd of [-1, 1]) add(`rb_gate_${sd < 0 ? 'w' : 'e'}`, `정문 · ${sd < 0 ? '서쪽' : '동쪽'}`, pole(sd * 6.2, CAMPUS_GATE_Z - 2.2, 3.2, [0, 1.2, CAMPUS_GATE_Z]), [-sd * 1.5, 1.2, CAMPUS_GATE_Z + 1], { outdoor: true, mounted: true });
+  // 동쪽 기둥: x 6.2 는 경비실 안(책상 옆)을 뚫고 서 있었다 → 경비실 서쪽 벽 바깥 모퉁이
+  for (const sd of [-1, 1]) add(`rb_gate_${sd < 0 ? 'w' : 'e'}`, `정문 · ${sd < 0 ? '서쪽' : '동쪽'}`, pole(sd < 0 ? -6.2 : 4.4, CAMPUS_GATE_Z - 2.3, 3.2, [0, 1.2, CAMPUS_GATE_Z]), [-sd * 1.5, 1.2, CAMPUS_GATE_Z + 1], { outdoor: true, mounted: true });
   add('rb_parking', '교직원 주차장', pole(46.2, 66.8, 3.4, [31, 1, 64]), [29, .8, 64.2], { outdoor: true, mounted: true });
   let powered = true;
   return { feeds: out, leds, setPower(on) { on = !!on; if (on === powered) return false; powered = on; for (const l of leds) l.material = on ? ledOn : ledOff; return true; }, get powered() { return powered; } };

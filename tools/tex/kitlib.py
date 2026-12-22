@@ -31,7 +31,8 @@ def mat(name, rgb, rough=.6, metal=0., var=.10, scale=9., wear=.25, wearcol=None
         sp = N.new('ShaderNodeSeparateColor'); L.new(ti.outputs[0], sp.inputs[0]); pic = [sp.outputs[i] for i in range(3)]; bw = N.new('ShaderNodeRGBToBW'); L.new(ti.outputs[0], bw.inputs[0]); hgt = bw.outputs[0]
         if rgb is not None: q = math_('ADD', math_('MULTIPLY', math_('SUBTRACT', math_('DIVIDE', hgt, mean), 1), amt), 1); k = math_('MULTIPLY', k, q)
     if dirt:
-        sx = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sx.inputs[0]); low = math_('SUBTRACT', 1, math_('DIVIDE', sx.outputs[2], .22), True); k = math_('MULTIPLY', k, math_('SUBTRACT', 1, math_('MULTIPLY', math_('MULTIPLY', low, low), math_('MULTIPLY', f, dirt * 2))))
+        sx = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sx.inputs[0]); low = math_('MULTIPLY', math_('SUBTRACT', 1, math_('DIVIDE', sx.outputs[2], .22), True), math_('GREATER_THAN', sx.outputs[2], -.004)); low.node.inputs[1].links[0].from_node.label = 'FLOOR'   # 벽 · 천장에 다는 모델은 finish 가 이 문턱을 올려 바닥 때를 끈다
+        k = math_('MULTIPLY', k, math_('SUBTRACT', 1, math_('MULTIPLY', math_('MULTIPLY', low, low), math_('MULTIPLY', f, dirt * 2))))
     geo = N.new('ShaderNodeNewGeometry'); bev = N.new('ShaderNodeBevel'); bev.samples = 6; inp(bev, 'Radius').default_value = .004
     dot = N.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; L.new(bev.outputs[0], dot.inputs[0]); L.new(geo.outputs['Normal'], dot.inputs[1])
     edge = math_('MULTIPLY', math_('MULTIPLY', math_('SUBTRACT', 1, next(s for s in dot.outputs if s.type == 'VALUE')), 7), math_('MULTIPLY', f, 1.6), True)
@@ -100,6 +101,10 @@ def cushion(cx, cy, cz, w, d, h, m, r=.02, crown=.008, K=20, ex=.42, rot=None, p
     if rot: turn(o, rot, pivot or (cx, cy, cz))
     return o
 def finish(name, size, prefix='DEC', normal=False):
+    low = min(v.co.z for o in PARTS for v in o.data.vertices)
+    for m_ in bpy.data.materials:
+        for n_ in (m_.node_tree.nodes if m_.use_nodes else ()):
+            if n_.label == 'FLOOR': n_.inputs[1].default_value = 1e6 if low < -.02 else -.004
     keep = [o for o in PARTS if o.data.materials[0].name.endswith('_GLASS')]; body = [o for o in PARTS if o not in keep]
     bpy.ops.object.select_all(action='DESELECT')
     for o in body: o.select_set(True)
@@ -144,13 +149,13 @@ def run_kit(KIT, prefix):   # -- <출력 폴더> [미리보기 앞이름 또는 
         o.hide_render = True; DONE.append((name, o))
     if len(ARG) > 1 and ARG[1] != '-':   # 미리보기: 하나씩 정면 · 비스듬히
         w = bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[1].default_value = .55; next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND').inputs[0].default_value = (.75, .78, .82, 1)
-        me = bpy.data.meshes.new('g'); me.from_pydata([P(*p) for p in ((-9, 0, 9), (9, 0, 9), (9, 0, -9), (-9, 0, -9))], [], [(0, 1, 2, 3)]); gm = bpy.data.materials.new('g'); gm.use_nodes = True; inp(next(n for n in gm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), 'Base Color').default_value = (.30, .30, .28, 1); me.materials.append(gm); sc.collection.objects.link(bpy.data.objects.new('g', me))
+        me = bpy.data.meshes.new('g'); me.from_pydata([P(*p) for p in ((-9, 0, 9), (9, 0, 9), (9, 0, -9), (-9, 0, -9))], [], [(0, 1, 2, 3)]); gm = bpy.data.materials.new('g'); gm.use_nodes = True; inp(next(n for n in gm.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), 'Base Color').default_value = (.30, .30, .28, 1); me.materials.append(gm); gob = bpy.data.objects.new('g', me); sc.collection.objects.link(gob)
         ar = bpy.data.lights.new('A', 'AREA'); ar.size = 1.5; ao = bpy.data.objects.new('A', ar); sc.collection.objects.link(ao); cam = bpy.data.cameras.new('C'); cam.lens = 45; co = bpy.data.objects.new('C', cam); sc.collection.objects.link(co); sc.camera = co
         sc.cycles.samples = 32; sc.cycles.use_denoising = True
         if FAST: sc.render.engine = 'BLENDER_WORKBENCH'; sc.display.shading.light = 'STUDIO'; sc.display.shading.color_type = 'MATERIAL'; sc.display.shading.show_cavity = True; sc.display.shading.show_shadows = True; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 1.0
         sc.render.resolution_x, sc.render.resolution_y = 640, 560
         for n, o in DONE:
             o.hide_render = False; v = [q.co for q in o.data.vertices]; lo = [min(q[i] for q in v) for i in range(3)]; hi = [max(q[i] for q in v) for i in range(3)]; c = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); r = (Vector(hi) - Vector(lo)).length
-            ao.location = c + Vector((-.7, -.8, 1.3)) * r; ao.rotation_euler = (c - ao.location).to_track_quat('-Z', 'Y').to_euler(); ar.size = r * .6; ar.energy = 38 * r * r; o.location.z = 0
+            ao.location = c + Vector((-.7, -.8, 1.3)) * r; ao.rotation_euler = (c - ao.location).to_track_quat('-Z', 'Y').to_euler(); ar.size = r * .6; ar.energy = 38 * r * r; o.location.z = 0; gob.location.z = min(0, lo[2])   # 벽에 거는 것(높이 0 아래)도 바닥에 묻히지 않게
             for t, d in (('', (.55, -.95, .55)), ('_b', (-.75, .9, .45)))[:2 if FAST else 1]: co.location = c + Vector(d).normalized() * r * 1.55; co.rotation_euler = (c - co.location).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = ARG[1] + '_%s%s.png' % (n, t); bpy.ops.render.render(write_still=True)
             o.hide_render = True

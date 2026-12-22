@@ -1,9 +1,14 @@
 // Regenerate conservative authored bounds without loading textures or WebGL.
+//   node tools/model_bounds.mjs decor staff  → 그 폴더만 다시 재고 나머지 항목은 그대로 둔다 (통째로 다시 재면 옛 sf_* 항목이 사라지고 기존 배치가 흔들린다)
+//   node tools/model_bounds.mjs --all        → 전부 다시
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import * as THREE from '../vendor/three.module.js';
-const root = path.resolve(new URL('../assets/models/', import.meta.url).pathname), result = {};
-for (const dir of fs.readdirSync(root, {withFileTypes:true}).filter(d=>d.isDirectory())) {
+const only = process.argv.slice(2).filter(a => a !== '--all'), all = process.argv.includes('--all');
+if (!all && !only.length) { console.error('폴더 이름이나 --all 을 적어 주세요'); process.exit(1); }
+const root = path.resolve(fileURLToPath(new URL('../assets/models/', import.meta.url))), result = all ? {} : { ...(await import('../modelBounds.js')).MODEL_BOUNDS };
+for (const dir of fs.readdirSync(root, {withFileTypes:true}).filter(d=>d.isDirectory()&&(all||only.includes(d.name)))) {
   const folder=path.join(root,dir.name);
   for (const name of fs.readdirSync(folder).filter(n=>/\.(glb|gltf)$/.test(n))) {
     const file=path.join(folder,name), data=fs.readFileSync(file);

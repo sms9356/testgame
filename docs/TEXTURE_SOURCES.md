@@ -201,3 +201,14 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 아래 구겨진 은박처럼 보이던 원인).
 
 옥상 설비 모델: `tools/tex/roof_kit.py` (Blender) → assets/models/sf/sf_roof_{ac,tank,vent,mast,flood,drain,planter,pipe,gen}.glb. 텍스처(tools/tex/roofkit/*.jpg)는 building_mats.py 가 만든 직접 제작물이다.
+
+## 교무실 가구 (assets/models/staff · tools/tex/staff_kit.py)
+
+모델은 Blender bpy 로 직접 만들고, 아래 CC0 사진을 상자 투영해 색 · 거칠기 · 노멀로 구웠다. 상표 · 글씨 없음.
+
+| 원본 | 출처 | 라이선스 | 쓰는 곳 |
+|---|---|---|---|
+| rough_linen (1K diff) | https://polyhaven.com/a/rough_linen | CC0 | 의자 · 칸막이 천 |
+| oak_veneer_01 (fac_oak) · walnut_veneer (fac_walnut) | https://polyhaven.com/a/oak_veneer_01 · https://polyhaven.com/a/walnut_veneer | CC0 | 회의 탁자 · 행정실 책상 |
+| green_metal_rust (greymetal) | https://polyhaven.com/a/green_metal_rust | CC0 | 도장 철판 흠집 |
+| Metal009 (cafe_steel) | https://ambientcg.com/a/Metal009 | CC0 | 탕비대 스테인리스 |

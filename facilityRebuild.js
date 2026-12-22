@@ -5,12 +5,12 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=548';
-import { pbr } from './tex.js?v=548';
-import { placeModels } from './rebuild/models.js?v=548';
-import * as PT from './rebuild/periodTex.js?v=548';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=548';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=548';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=549';
+import { pbr } from './tex.js?v=549';
+import { placeModels } from './rebuild/models.js?v=549';
+import * as PT from './rebuild/periodTex.js?v=549';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=549';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=549';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -723,7 +723,7 @@ function buildUnion(ctx, Z) {   // 학생회관 22 × 14m · 2층 (학생자치 
   { const r = byName(R1, '다목적실'), cx = (r.x1 + r.x2) / 2; B.box(r.x2 - r.x1 - .2, .4, 2.0, 'DARKWOOD', cx, FH + .2, r.z2 - 1.1); B.col(r.x1 + .1, r.x2 - .1, r.z2 - 2.1, r.z2 - .1, { lvl: 1, h: .4 });
     B.box(r.x2 - r.x1 - .4, 2.4, .05, 'VELVET', cx, FH + 1.6, r.z2 - .15);
     F.table(B, r.x1 + 1.2, r.z1 + .6, 1.2, .6, .76, 1, 'BLACK', 'FRAME'); B.box(.9, .08, .45, 'BLACK', r.x1 + 1.2, FH + .82, r.z1 + .6, { rx: -.2 }); piv.consoleAt = [r.x1 + 1.2, r.z1 + 1.2];
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) F.chair(B, r.x1 + 2.6 + j * .9, r.z1 + 1.1 + i * .95, Math.PI, 1, 'RED'); }
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) F.chair(B, r.x1 + 2.6 + j * .9, r.z1 + 1.1 + i * .95, 0, 1, 'RED'); }   // 무대(+z)를 본다 — 예전엔 열다섯 개가 다 무대를 등졌다
   { const r = byName(R1, '휴게공간'); B.model('sf_sofa', (r.x1 + r.x2) / 2, FH, r.z2 - .55, Math.PI); B.col((r.x1 + r.x2) / 2 - 1, (r.x1 + r.x2) / 2 + 1, r.z2 - 1.0, r.z2 - .1, { lvl: 1, h: .45 }); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, .9, .6, .45, 1, 'WOOD'); }
   { const r = byName(R0, '중앙 로비 · 계단'); B.box(1.6, 1.0, .02, 'CORK', r.x1 + 4.5, 1.6, r.z1 + .08); F.table(B, r.x1 + 1.4, r.z2 - .6, 1.6, .6, .9, 0, 'WOOD', 'WOOD'); }
   B.addSwitch(1.6, B.Z.D / 2 - WALL_T - LIN - .01, Math.PI, 0, '1층 형광등 스위치'); B.addSwitch(byName(R1, '계단홀').x2 - .3, byName(R1, '계단홀').z1 + LIN + .01, 0, 1, '2층 형광등 스위치');
@@ -987,7 +987,7 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
   { const ly = hallCeil - 1.1; for (let x = -6; x <= 6; x += 3) for (let z = -hz + 3.6; z < zLobby - 1; z += 3.2) { if (z < zStage + 1) continue; B.lamp(x, z, 0, ly); [-.5, .5].forEach(d => B.cyl(.008, .008, hallCeil - ly - .035, 'STEEL', x + d, (hallCeil + ly + .035) / 2, z)); } }
   // 조정실: 음향 믹서대 (1200×800×750) + 랙 + 의자 / 창고: 선반 · 접이식 의자 묶음
   { const r = ctl; F.table(B, r.x1 + 3.0, r.z1 + .6, 1.2, .8, .75, 0, 'BLACK', 'FRAME', Math.PI); B.box(1.1, .08, .6, 'BLACK', r.x1 + 3.0, .82, r.z1 + .6, { rx: .18 }); for (let k = 0; k < 10; k++) B.box(.02, .04, .3, 'WHITE', r.x1 + 2.55 + k * .1, .88, r.z1 + .6);
-    F.chair(B, r.x1 + 3.0, r.z1 + 1.3, 0, 0); B.box(.6, 1.8, .6, 'BLACK', r.x1 + .5, .9, r.z2 - .5); B.col(r.x1 + .2, r.x1 + .8, r.z2 - .8, r.z2 - .2, {}); an.mixer = [r.x1 + 3.0, r.z1 + 1.35];
+    F.chair(B, r.x1 + 3.0, r.z1 + 1.3, Math.PI, 0); B.box(.6, 1.8, .6, 'BLACK', r.x1 + .5, .9, r.z2 - .5); B.col(r.x1 + .2, r.x1 + .8, r.z2 - .8, r.z2 - .2, {}); an.mixer = [r.x1 + 3.0, r.z1 + 1.35];
     lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); }
   { const r = sto; [0, 1].forEach(k => F.shelf(B, r.x1 + 1.2 + k * 2.0, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['BLACK', 'PANEL'])); for (let k = 0; k < 6; k++) B.box(.45, .9, .06, 'FRAME', r.x1 + 1.0 + k * .07, .45, r.z1 + 1.2, { rz: .12 }); lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); }
   { const r = lobby; lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); B.box(1.6, 1.0, .02, 'CORK', 2.6, 1.6, r.z1 + .08); notice08(B, 1.5, .56, 2.6, 1.6, r.z1 + .095, 0);

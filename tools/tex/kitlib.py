@@ -12,7 +12,7 @@ TEX = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '
 def mat(name, rgb, rough=.6, metal=0., var=.10, scale=9., wear=.25, wearcol=None, grain=None, ao=.55, img=None, size=1., rot=(0, 0, 0), mean=.5, amt=1., bump=.0, dirt=0.):
     """색 = 바탕 × 얼룩 노이즈, 볼록한 모서리는 닳은 색, 오목한 틈은 AO 로 어둡게
     img: 실사 재질 사진(상자 투영, 한 장 = size m). rgb 가 None 이면 사진 색 그대로, 아니면 사진 명암 / mean × rgb (amt = 명암 세기). bump: 노멀 요철(m) · dirt: 바닥 20cm 의 때"""
-    m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+    m = bpy.data.materials.new(name); m.diffuse_color = (*(rgb or (.35, .2, .1)), 1); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     out = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission'); L.new(em.outputs[0], out.inputs[0])
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); L.new(tc.outputs['Object'], mp.inputs[0])
     if grain: inp(mp, 'Scale').default_value = grain
@@ -84,7 +84,7 @@ def sheet(cx, cz, w, d, y, m, ry=0, curl=0.):   # 얇은 종이 한 장
         if f.normal.z < 0: f.normal_flip()
     me = bpy.data.meshes.new('s'); bm.to_mesh(me); bm.free(); o = add(me, m); turn(o, (0, ry, 0), (0, y, 0)); o.data.transform(__import__('mathutils').Matrix.Translation(P(cx, 0, cz))); return o
 
-def cushion(cx, cy, cz, w, h, d, m, r=.02, crown=.008, K=20, ex=.42, rot=None, pivot=None, bottom=True):   # 둥근 모서리 방석 · 받침 (cy = 밑면): 초타원 고리 + 볼록한 윗면
+def cushion(cx, cy, cz, w, d, h, m, r=.02, crown=.008, K=20, ex=.42, rot=None, pivot=None, bottom=True):   # 둥근 모서리 방석 · 받침 (cy = 밑면): 초타원 고리 + 볼록한 윗면
     bm = bmesh.new(); rings = []
     for ins, y in ((r * .8, 0), (r * .2, r * .35), (0, h * .5), (r * .15, h - r * .45), (r * .9, h), (min(w, d) * .27, h + crown)):
         ring = []

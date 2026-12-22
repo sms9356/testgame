@@ -4,14 +4,14 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=548';
-import * as PT from './periodTex.js?v=548';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=548';
-import { splitStoreys } from '../interiorCull.js?v=548';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=548';
-import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=548';   // 생활 소품 시범 10종 (본관 1층)
-import { whenIdle } from '../idleTasks.js?v=548';
-import { wearMaterial, boxUV } from '../decorKit.js?v=548';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=549';
+import * as PT from './periodTex.js?v=549';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=549';
+import { splitStoreys } from '../interiorCull.js?v=549';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=549';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=549';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=549';
+import { wearMaterial, boxUV } from '../decorKit.js?v=549';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -246,6 +246,7 @@ export function buildMainBuilding(opt = {}) {
   const mats = {}, stairwells = [], doors = [], models = [], wallDeco = []; let s_sci = 0, s_lib = 0, s_staff = 0; let y_ = 0, rmx = 0, rmz = 0, bseed = 7; const br = () => (bseed = (bseed * 16807) % 2147483647) / 2147483647;   // rmx/rmz: 지금 꾸미는 방의 중심
   // 앉을 자리 (건물 로컬): { x, y (좌판 윗면 절대 높이), z, yaw (바라보는 방향 · 게임 yaw), kind } — API.seats → rebuildGame 이 월드로 바꿔 decorKit 등록부(window.__seats · RBG.seats)에 넣는다
   const DECOR_DBG = [], SEATS = [], seat = (x, y, z, yaw, kind) => SEATS.push({ x, y, z, yaw, kind }), FACE_YAW = { 'x+': -Math.PI / 2, 'x-': Math.PI / 2, 'z+': Math.PI, 'z-': 0 };
+  const FACE_IN = (a, b) => a < 0 ? 'x+' : a > 0 ? 'x-' : b < 0 ? -1 : 1;   // 탁자 둘레 의자: 가운데에서 (a, b) 쪽에 놓인 의자가 탁자를 보는 방향
   const mdl = (name, x, y, z, ry = 0, o = {}) => { models.push({ name, x, y, z, ry, ...o });
     if (name === 'SchoolChair_01') seat(x, y + .45, z, ry + Math.PI, 'classChair');   // 모델 정면 = ry + π (CHAIR_RY 로 칠판을 본다)
     else if (name === 'sf_sofa') { const c = Math.cos(ry), s2 = Math.sin(ry); for (const a of [-.6, 0, .6]) seat(x + a * c, y + .45, z - a * s2, ry + Math.PI, 'sofa'); } };
@@ -353,6 +354,8 @@ export function buildMainBuilding(opt = {}) {
   const uvBox = (w, h, d, u = 1) => { const g = new THREE.BoxGeometry(w, h, d); const uv = g.attributes.uv, n = g.attributes.normal;
     for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); const sw = ax > .5 ? d : w, sh = ay > .5 ? d : h; uv.setXY(i, uv.getX(i) * sw / u, uv.getY(i) * sh / u); } return g; };
   const boxSeen = new Set();
+  let muteG = 0;   // > 0 이면 그리지 않는다 — 상자 가구의 충돌 · 앉을 자리만 그대로 두고 모습은 모델로 바꿀 때 (교무실 staff/SM_STF_*)
+  const G = (key, g) => { if (!muteG) (geo.get(key) || geo.set(key, []).get(key)).push(g); };
   const box = (key, x1, x2, y1, y2, z1, z2, { solid = false, u = UVM[key] || 1 } = {}) => {
     const w = x2 - x1, h = y2 - y1, d = z2 - z1; if (w <= 0 || h <= 0 || d <= 0) return;
     { const id = key + [x1, x2, y1, y2, z1, z2].map(v => Math.round(v * 1000)).join(); if (boxSeen.has(id)) { if (solid) col.push({ x1, x2, z1, z2, y1, y2 }); return; } boxSeen.add(id); }   // 같은 자리 같은 재질 상자 두 번 (이웃 칸이 공유하는 기둥 · 이어 붙인 캐비닛 문틈) → 한 번만
@@ -365,16 +368,15 @@ export function buildMainBuilding(opt = {}) {
         const p = g.attributes.position, nn = g.attributes.normal, uv = g.attributes.uv;
         for (let k = 0; k < uv.count; k++) { const X = p.getX(k), Y = p.getY(k), Z = p.getZ(k), ax_ = Math.abs(nn.getX(k)), ay = Math.abs(nn.getY(k));
           if (ax_ > .5) uv.setXY(k, Z / u, Y / u); else if (ay > .5) uv.setXY(k, X / u, Z / u); else uv.setXY(k, X / u, Y / u); }
-        (geo.get(key) || geo.set(key, []).get(key)).push(g); }
+        G(key, g); }
       if (solid) col.push({ x1, x2, z1, z2, y1, y2 });
       return; }
     const g = uvBox(w, h, d, u); g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
-    (geo.get(key) || geo.set(key, []).get(key)).push(g);
+    G(key, g);
     if (solid) col.push({ x1, x2, z1, z2, y1, y2 });
   };
   const yf = f => f * S.FH;
   // ── 세부 형상 빌더: 상자 하나로 때우던 가구를 실제 부품(문짝 · 손잡이 · 다리 · 리브)으로 짓는다 ──
-  const G = (key, g) => (geo.get(key) || geo.set(key, []).get(key)).push(g);
   // 9차: 흰 상자로 때우던 사진 · 서류 · 태극기 액자 속지 · 게시판 종이 — 4×4 칸 아틀라스 한 장(1024²,  건물 공유) · 병합 재질 'deco09' (층 묶음당 드로콜 1)
   //   칸: 0 졸업 단체 사진 · 1 산 풍경 · 2 학교 전경 · 3 상장 · 4 회의 자료 · 5 결재 서류 · 6 태극기 · 7 연수 계획서 · 8~13 게시판 종이(가정통신문 · 급식 · 시간표 · 학습지 · 분실물 · 동아리)
   const deco09 = (cell, x, y, z, w, h, face, flat = false) => {
@@ -484,8 +486,11 @@ export function buildMainBuilding(opt = {}) {
     [[-.012, .01], [.01, -.008], [.004, .012]].forEach(([a, b], i) => onTop(i === 1 ? 'recycY' : 'white', new THREE.CylinderGeometry(.005, .005, .1, 5), .02 + a, .1 + .03, .3 + b));
     { const p = new THREE.CylinderGeometry(.004, .007, .62, 6); p.rotateX(Math.PI / 2); p.rotateY(.08); onTop('alu', p, .22, .014, 0); } };
   // 사무용 회전의자: 쿠션 · 등받이 · 가스 실린더 · 5발 받침 · 바퀴
-  const officeChair = (x, z, y, face = 0) => { seat(x, y + .5, z, face >= 0 ? 0 : Math.PI, 'officeChair'); box('rubber', x - .23, x + .23, y + .42, y + .5, z - .23, z + .23); const bz = z + (face >= 0 ? .2 : -.2); box('rubber', x - .21, x + .21, y + .55, y + .95, Math.min(bz, bz + .05), Math.max(bz, bz + .05)); box('alu', x - .02, x + .02, y + .48, y + .6, bz - .02, bz + .02);
-    cyl('alu', x, y + .08, z, .025, .34); for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5, g = new THREE.BoxGeometry(.3, .03, .04); g.translate(.15, 0, 0); g.rotateY(a); g.translate(x, y + .08, z); G('rubber', g); cyl('rubber', x + Math.cos(a) * .29, y, z - Math.sin(a) * .29, .025, .05); } };
+  //   face: 1 · 0 = -z 를 보고, -1 = +z, 'x+' · 'x-' = 그쪽을 보고 앉는다
+  const officeChair = (x, z, y, face = 0) => { if (face === 'x+' || face === 'x-') return officeChairX(x, z, y, face === 'x+' ? 1 : -1); seat(x, y + .5, z, face >= 0 ? 0 : Math.PI, 'officeChair'); box('rubber', x - .23, x + .23, y + .42, y + .5, z - .23, z + .23); const bz = z + (face >= 0 ? .2 : -.2); box('rubber', x - .21, x + .21, y + .55, y + .95, Math.min(bz, bz + .05), Math.max(bz, bz + .05)); box('alu', x - .02, x + .02, y + .48, y + .6, bz - .02, bz + .02);
+    chairLegs(x, z, y); };
+  const chairLegs = (x, z, y) => { cyl('alu', x, y + .08, z, .025, .34); for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5, g = new THREE.BoxGeometry(.3, .03, .04); g.translate(.15, 0, 0); g.rotateY(a); g.translate(x, y + .08, z); G('rubber', g); cyl('rubber', x + Math.cos(a) * .29, y, z - Math.sin(a) * .29, .025, .05); } };
+  const officeChairX = (x, z, y, s) => { seat(x, y + .5, z, FACE_YAW[s > 0 ? 'x+' : 'x-'], 'officeChair'); box('rubber', x - .23, x + .23, y + .42, y + .5, z - .23, z + .23); const bx = x - s * .2; box('rubber', Math.min(bx, bx - s * .05), Math.max(bx, bx - s * .05), y + .55, y + .95, z - .21, z + .21); box('alu', bx - .02, bx + .02, y + .48, y + .6, z - .02, z + .02); chairLegs(x, z, y); };
   // 침대: 철제 프레임 다리 · 매트리스 · 베개 · 머리 쪽 파이프
   const bed = (x1, x2, z, y) => { [[x1 + .05, z - .42], [x1 + .05, z + .42], [x2 - .05, z - .42], [x2 - .05, z + .42]].forEach(([x, zz]) => cyl('alu', x, y, zz, .02, .4)); box('alu', x1, x2, y + .36, y + .4, z - .44, z + .44);
     box('white', x1 + .02, x2 - .02, y + .4, y + .56, z - .43, z + .43, { solid: true }); box('porc', x2 - .45, x2 - .1, y + .56, y + .66, z - .3, z + .3); box('alu', x2 - .03, x2, y + .4, y + .95, z - .44, z + .44); box('alu', x2 - .03, x2, y + .9, y + .95, z - .44, z + .44); col.push({ x1, x2, z1: z - .45, z2: z + .45, y1: y, y2: y + .6 }); };
@@ -1122,7 +1127,7 @@ export function buildMainBuilding(opt = {}) {
       if (br() < .08) { z += .12; continue; }   // 빠진 책 자리
       const key = 'book' + ((br() * 4) | 0); box(key, Math.min(xf, xf - side * dpt), Math.max(xf, xf - side * dpt), y + ly, y + ly + h, z, z + t); z += t + .003; } }
   }
-  function chairAt(x, z) { officeChair(x, z, y_, 1); }
+  function chairAt(x, z, face = 1) { officeChair(x, z, y_, face); }
   function chairAtOld(x, z) { box('rubber', x - .22, x + .22, y_ + .42, y_ + .5, z - .22, z + .22); box('rubber', x - .22, x + .22, y_ + .5, y_ + .95, z + .18, z + .24); box('deskLeg', x - .02, x + .02, y_ + .05, y_ + .42, z - .02, z + .02); }
   function cabinet(x1, x2, z1, z2, h = 1.8, key = 'steelG', glassTop = false) { const narrowX = x2 - x1 < z2 - z1, front = narrowX ? (rmx > (x1 + x2) / 2 ? 'x+' : 'x-') : (rmz > (z1 + z2) / 2 ? 'z+' : 'z-'); cabinetD(x1, x2, z1, z2, y_, h, key, front, glassTop); }
   function darkMats() {   // 원목 · 가죽 · 금속 재질 (교장실 · 교사회의실)
@@ -1431,40 +1436,49 @@ export function buildMainBuilding(opt = {}) {
       props.push({ kind: 'search', label: '보건실 약품장 열기', x: x1 + .8, y: y0 + 1.2, z: z1 + 1.5, floor: f });
       mdl('medical_box', x1 + 2, y0 + .74, z2 - 1.2, .3); if (!opt.noClues) { clueNote('n2', x1 + 1.7, y0 + .74, z2 - 1.35, f, -.4); clueTape('ts_paramedic', x1 + 2.45, y0 + .74, z2 - 1.05, f); } mdl('wheelchair_01', x1 + 3.6, y0, z2 - .9, 2.4); col.push({ x1: x1 + 3.2, x2: x1 + 4.0, z1: z2 - 1.3, z2: z2 - .5, y1: y0, y2: y0 + 1, noSurf: true });   // noSurf: 휠체어 충돌 상자 윗면(1m)은 탁자가 아니다 — 진정제 병이 휠체어 위 허공에 놓였다
     } else if (type === 'office') {   // 교무실 · 행정실 (통합 대형 사무실): 칸막이 워크스테이션 4묶음(2×2) · 가운데 회의 탁자 · 행정실 코너(관리자 책상 · 서가) · 탕비 코너 · 캐비닛 벽
+      // 1층 본관 교무실: 가구 · 사무기기를 블렌더 모델(assets/models/staff · tools/tex/staff_kit.py)로 — 상자 가구 코드는 충돌 · 앉을 자리만 남기고 그리지 않는다. 저사양(igpu) · ?nostaff3d 는 예전 상자
+      const STF = MAINB && !LITE && f === 0 && !/[?&]nostaff3d\b/.test(location.search), old = fn => { if (!STF) return fn(); muteG++; try { fn(); } finally { muteG--; } };
+      const sm = (n, x, y, z, ry = 0, o) => { if (STF) mdl('staff/SM_STF_' + n, x, y0 + y, z, ry, o); };
+      const CH_RY = { 1: Math.PI, '-1': 0, 'x+': Math.PI / 2, 'x-': -Math.PI / 2 }, oc = (x, z, face) => { old(() => officeChair(x, z, y0, face)); sm('CHAIR', x, 0, z, CH_RY[face] + (hsh(x, z, 5) - .5) * .5); };   // 의자마다 조금씩 틀어 둔다
       const W = x2 - x1, pod = (px, pz) => {   // 4인 칸막이 묶음: 책상 2×2 (1.2 × .7) · 가운데 · 사이 녹색 칸막이 1.15m · 모니터 · 의자
-        for (const dz of [-1, 1]) for (const dx of [-1, 1]) { const x = px + dx * .62, z = pz + dz * .37; desk(x, z, 1.2, .7, .74, 'steelTop'); officeChair(x, z + dz * .72, y0, dz > 0 ? 1 : -1); const zc = z - dz * .12; retroPC(x - .12, y0 + .74, zc - dz * .06, dz > 0 ? 'z+' : 'z-', { tower: 'desk', scale: .9, lcd: true });
+        for (const dz of [-1, 1]) for (const dx of [-1, 1]) { const x = px + dx * .62, z = pz + dz * .37, zc = z - dz * .12, ry = dz > 0 ? 0 : Math.PI; old(() => desk(x, z, 1.2, .7, .74, 'steelTop')); oc(x, z + dz * .72, dz > 0 ? 1 : -1);
+          if (STF) { const g = new THREE.BoxGeometry(1.06, .003, .60); g.translate(x, y0 + .7415, z + dz * .02); G('deskMat', g); sm('DESK', x, 0, z, ry); sm('PC', x - dz * .12, .743, zc - dz * .06, ry, { s: .9 }); const tx = x - dz * .507, tz = z - dz * .149; col.push({ x1: tx - .086, x2: tx + .086, z1: tz - .18, z2: tz + .18, y1: y0 + .74, y2: y0 + 1.13 }); }   // 앞가림판은 칸막이 쪽 · 본체는 칸막이 앞 · 마우스는 오른손 쪽
+          else retroPC(x - .12, y0 + .74, zc - dz * .06, dz > 0 ? 'z+' : 'z-', { tower: 'desk', scale: .9, lcd: true });
           deskClutter(x, z, dz, dx < 0); }
+        sm('POD', px, .74, pz); old(() => {
         box('pod', px - 1.24, px + 1.24, y0 + .74, y0 + 1.15, pz - .02, pz + .02); box('pod', px - .02, px + .02, y0 + .74, y0 + 1.15, pz - .72, pz + .72);   // 칸막이
-        box('alu', px - 1.25, px + 1.25, y0 + 1.15, y0 + 1.17, pz - .025, pz + .025); };
+        box('alu', px - 1.25, px + 1.25, y0 + 1.15, y0 + 1.17, pz - .025, pz + .025); }); };
       // 책상 위 잡동사니: 모니터 · 본체 반대쪽 끝에 칸막이에 기댄 서류철 3권 + 앞쪽에 머그컵 또는 아이보리 전화기(수화기 · 코일선)
       const deskClutter = (x, z, dz, tel) => { const sx = dz > 0 ? 1 : -1, bxc = x + sx * .45, ty = y0 + .74, zp = z - dz * .33, zq = z - dz * .07;
         if (!DX || f !== 0) [-.07, -.015, .04].forEach((o, i) => box('binder' + ((i + Math.round(x * 3)) % 3 + 3) % 3, bxc + o, bxc + o + .045, ty, ty + .29 - i * .02, Math.min(zp, zq), Math.max(zp, zq)));
-        if (tel) { const pz = z + dz * .15; box('phone', bxc - .1, bxc + .1, ty, ty + .06, pz - .08, pz + .08); box('phone', bxc - .1, bxc + .1, ty + .06, ty + .09, pz - dz * .08, pz - dz * .03); box('rubber', bxc - .06, bxc + .06, ty + .061, ty + .063, pz - .02 + dz * .02, pz + .03 + dz * .02); }
+        if (STF) { sm(tel ? 'PHONE' : 'CUP', bxc, .743, z + dz * .15, (dz > 0 ? 0 : Math.PI) + (hsh(x, z, 6) - .5) * .3); sm('CLIP', x - dz * .47, .743, z + dz * .19, (dz > 0 ? 0 : Math.PI) + (hsh(x, z, 7) - .5) * .2); }
+        else if (tel) { const pz = z + dz * .15; box('phone', bxc - .1, bxc + .1, ty, ty + .06, pz - .08, pz + .08); box('phone', bxc - .1, bxc + .1, ty + .06, ty + .09, pz - dz * .08, pz - dz * .03); box('rubber', bxc - .06, bxc + .06, ty + .061, ty + .063, pz - .02 + dz * .02, pz + .03 + dz * .02); }
         else { cyl('mug', bxc, ty, z + dz * .15, .04, .1, .04, 10); box('mug', bxc + sx * .04, bxc + sx * .055, ty + .025, ty + .075, z + dz * .15 - .006, z + dz * .15 + .006); }   // 머그 + 손잡이
         // 결재판 (남색 하드보드 + 끼운 공문 + 집게) · 탁상달력 2008년 10월 (삼각 받침, 의자 쪽을 본다)
-        { const cx = sx > 0 ? x - .47 : x + .45, cz = z + dz * .17; box('binder0', cx - .11, cx + .11, ty, ty + .012, cz - .155, cz + .155); box('white', cx - .1, cx + .1, ty + .012, ty + .014, cz - .14, cz + .13); box('alu', cx - .05, cx + .05, ty + .012, ty + .024, cz - dz * .15 - .012, cz - dz * .15 + .012); }
-        { const cx = sx > 0 ? x + .25 : x + .47, cz = z - dz * .27, cg = new THREE.PlaneGeometry(.17, .14); cg.rotateX(-.32); if (dz < 0) cg.rotateY(Math.PI); cg.translate(cx, ty + .067, cz); G('deskCal', cg);
+        if (!STF) { const cx = sx > 0 ? x - .47 : x + .45, cz = z + dz * .17; box('binder0', cx - .11, cx + .11, ty, ty + .012, cz - .155, cz + .155); box('white', cx - .1, cx + .1, ty + .012, ty + .014, cz - .14, cz + .13); box('alu', cx - .05, cx + .05, ty + .012, ty + .024, cz - dz * .15 - .012, cz - dz * .15 + .012); }
+        { const cx = STF ? x + dz * .25 : sx > 0 ? x + .25 : x + .47, cz = z - dz * .27, cg = new THREE.PlaneGeometry(.17, .14); cg.rotateX(-.32); if (dz < 0) cg.rotateY(Math.PI); cg.translate(cx, ty + .067, cz); G('deskCal', cg);
           const bg = new THREE.BoxGeometry(.17, .14, .004); bg.rotateX(.32); bg.translate(0, 0, 0); if (dz < 0) bg.rotateY(Math.PI); bg.translate(cx, ty + .067, cz - dz * .045); G('rubber', bg); } };
       mat.pod = mat.pod || M('pod', () => new THREE.MeshStandardMaterial({ color: 0x6f8a5a, roughness: .9 }));
       const cxL = x1 + 2.2, cxR = x2 - 2.6, zr1 = z1 + 2.6, zr2 = z1 + 6.4;
       pod(cxL, zr1); pod(cxL, zr2); pod(cxR, zr1); pod(cxR, zr2);
       // 가운데 회의 탁자 (긴 원목 · 의자 8)
-      const mx = (cxL + cxR) / 2; box('wood', mx - .55, mx + .55, y0 + .72, y0 + .77, zr1 - .6, zr2 + .6); [zr1 - .4, zr2 + .4].forEach(z => box('alu', mx - .05, mx + .05, y0, y0 + .72, z - .3, z + .3)); col.push({ x1: mx - .55, x2: mx + .55, z1: zr1 - .6, z2: zr2 + .6, y1: y0, y2: y0 + .77 });
-      for (let k = 0; k < 4; k++) { const z = zr1 - .2 + k * (zr2 - zr1 + .4) / 3; chairAt(mx - .95, z); chairAt(mx + .95, z); }
+      const mx = (cxL + cxR) / 2; sm('TABLE', mx, 0, (zr1 + zr2) / 2); old(() => { box('wood', mx - .55, mx + .55, y0 + .72, y0 + .77, zr1 - .6, zr2 + .6); [zr1 - .4, zr2 + .4].forEach(z => box('alu', mx - .05, mx + .05, y0, y0 + .72, z - .3, z + .3)); }); col.push({ x1: mx - .55, x2: mx + .55, z1: zr1 - .6, z2: zr2 + .6, y1: y0, y2: y0 + .77 });
+      for (let k = 0; k < 4; k++) { const z = zr1 - .2 + k * (zr2 - zr1 + .4) / 3; oc(mx - .95, z, 'x+'); oc(mx + .95, z, 'x-'); }   // 양쪽 모두 탁자를 보고 앉는다 (예전: 여덟 개가 다 복도 쪽을 봤다)
       // 행정실 코너 (서쪽 창가): ㄱ자 관리자 책상 · 서가 · 금고
-      desk(x1 + 1.2, z2 - .85, 1.6, .8, .76, 'lockerM'); desk(x1 + .55, z2 - 1.85, .7, 1.2, .76, 'lockerM'); officeChair(x1 + 1.3, z2 - 1.55, y0, -1);
-      cabinet(x1 + .05, x1 + .5, z1 + .9, z1 + 3.6, 1.9, 'lockerM', true); mdl('drawer_cabinet', x1 + .32, y0, z2 - 3.6, Math.PI / 2); col.push({ x1: x1 + .05, x2: x1 + .6, z1: z2 - 4.2, z2: z2 - 3.0, y1: y0, y2: y0 + 1.9 });
+      old(() => { desk(x1 + 1.2, z2 - .85, 1.6, .8, .76, 'lockerM'); desk(x1 + .55, z2 - 1.85, .7, 1.2, .76, 'lockerM'); }); sm('MDESK', x1 + 1.2, 0, z2 - .85, Math.PI); oc(x1 + 1.3, z2 - 1.55, -1);
+      old(() => cabinet(x1 + .05, x1 + .5, z1 + .9, z1 + 3.6, 1.9, 'lockerM', true)); for (let k = 0; k < 3; k++) sm('CABG', x1 + .24, 0, z1 + 1.35 + k * .9, Math.PI / 2); sm('BOXES', x1 + .25, 1.9, z1 + 2.3, Math.PI / 2); mdl('drawer_cabinet', x1 + .32, y0, z2 - 3.6, Math.PI / 2); col.push({ x1: x1 + .05, x2: x1 + .6, z1: z2 - 4.2, z2: z2 - 3.0, y1: y0, y2: y0 + 1.9 });
       // 금고 자리: 서쪽 칸막이벽(교실 쪽 통벽)에 등을 대고 동쪽(사무실 안)을 본다 — 캐비닛 벽과 서랍장 사이 빈 벽, 앞은 두 칸막이 묶음 사이 통로라 문이 활짝 열리고 앞에서 바로 손이 닿는다
       //   (이야기 금고 = world.js buildSafe 를 rebuildGame 이 이 자리로 옮긴다. 예전엔 빈자리 무작위 → 서가에 끼고 의자가 앞을 막았다 · 장식용 두 번째 금고 모델은 뺐다)
       { const sz = z1 + 4.65, bx = x1 + .36; props.push({ kind: 'safeSpot', label: '교무실 금고 자리', x: bx, z: sz, y: y0, floor: f }); col.push({ x1: x1 + .02, x2: bx + .38, z1: sz - .37, z2: sz + .37, y1: y0, y2: y0 + .95 }); }
       // 탕비 코너 (동쪽 · 현관 칸막이 옆): 싱크 하부장 · 정수기 · 냉장고 · 복사기
-      cabinetD(x2 - .6, x2 - .05, z1 + .9, z1 + 2.7, y0, .86, 'white', 'x-'); box('rubber', x2 - .62, x2 - .04, y0 + .86, y0 + .89, z1 + .88, z1 + 2.72); sinkPedX(x2 - .35, z1 + 1.6, y0, x2 - .02);   // 동쪽 벽 (예전: x 좌표를 벽 z 로 넘겨 도기 판 · 충돌이 복도를 가로질렀다)
-      fridgeX(x2 - .1, x2 - .7, z1 + 3.0, z1 + 3.6, y0);   // 냉장고 (2도어)
+      sm('SINK', x2 - .29, 0, z1 + 1.8, -Math.PI / 2); old(() => { cabinetD(x2 - .6, x2 - .05, z1 + .9, z1 + 2.7, y0, .86, 'white', 'x-'); box('rubber', x2 - .62, x2 - .04, y0 + .86, y0 + .89, z1 + .88, z1 + 2.72); sinkPedX(x2 - .35, z1 + 1.6, y0, x2 - .02); });   // 동쪽 벽 (예전: x 좌표를 벽 z 로 넘겨 도기 판 · 충돌이 복도를 가로질렀다)
+      sm('FRIDGE', x2 - .345, 0, z1 + 3.3, -Math.PI / 2); old(() => fridgeX(x2 - .1, x2 - .7, z1 + 3.0, z1 + 3.6, y0));   // 냉장고 (2도어)
       mdl('sf_water_cooler', x2 - .32, y0, z1 + 4.05, -Math.PI / 2); col.push({ x1: x2 - .6, x2: x2 - .05, z1: z1 + 3.8, z2: z1 + 4.3, y1: y0, y2: y0 + 1.32 });   // 실사 생수통 정수기
-      copier(x2 - 1.0, x2 - .2, z2 - 1.6, z2 - .9, y0); cabinet(x2 - .5, x2 - .05, z2 - 4.2, z2 - 1.8, 1.9, 'lockerM');
+      sm('COPIER', x2 - .56, 0, z2 - 1.25, -Math.PI / 2);   // 조작판이 방 쪽(서쪽)을 본다 — 예전엔 옆 캐비닛을 마주 봐 앞에 설 수 없었다
+      old(() => { copier(x2 - 1.0, x2 - .2, z2 - 1.6, z2 - .9, y0); cabinet(x2 - .5, x2 - .05, z2 - 4.2, z2 - 1.8, 1.9, 'lockerM'); }); for (let k = 0; k < 3; k++) sm('CABS', x2 - .235, 0, z2 - 3.8 + k * .8, -Math.PI / 2); sm('BOXES', x2 - .25, 1.9, z2 - 3.75, -Math.PI / 2); sm('BOXES', x2 - .25, 1.9, z2 - 2.3, -Math.PI / 2 + .05);
       mdl('wall_clock', x1 + .004, y0 + 2.6, zm, Math.PI / 2); mdl('potted_plant_04', x2 - .4, y0, z2 - .4, 0, { s: 2.2 }); mdl('potted_plant_04', x1 + 2.0, y0, z1 + .5, 0, { s: 2.2 });
-      corkBoardZ(x1 + .02, 1, z1 + 4.0, z2 - 3.0, y0 + 1.3, y0 + 2.2);   // 서쪽 벽 게시판
-      if (!opt.noClues && !s_staff++) { clueNote('n3', cxL - .62, y0 + .74, zr1 - .37, f, .3); clueNote('n22', cxR + .62, y0 + .74, zr2 - .37, f, -.2); clueTape('ts_vice', mx, y0 + .77, zm, f); clueNote('n21', x1 + 1.2, y0 + .76, z2 - .85, f, .1); }
+      corkBoardZ(x1 + .02, 1, z1 + 4.0, z2 - 4.35, y0 + 1.3, y0 + 2.2); artAvoid.push({ x: x1, z: z2 - 3.6, y: y0 + 1.5, r: .8 }, { x: x1, z: z1 + 4.8, y: y0 + 1.75, r: .85 });   // 서쪽 벽 게시판 — 서랍 선반 앞에서 끝난다 (예전엔 선반이 오른쪽 반을 가렸고 그 뒤에 액자까지 걸렸다)
+      if (!opt.noClues && !s_staff++) { { const yn = y0 + (STF ? .764 : .74); clueNote('n3', cxL - .62, yn, zr1 - .37, f, .3); clueNote('n22', cxR + .62, yn, zr2 - .37, f, -.2); }   /* 자판 위에 얹힌 쪽지 (예전엔 자판 밑에 반쯤 묻혔다) */ clueTape('ts_vice', mx, y0 + .77, zm, f); clueNote('n21', x1 + 1.2, y0 + .76, z2 - .85, f, .1); }
       props.push({ kind: 'search', label: '교무실 서류함 뒤지기', x: x2 - .9, y: y0 + 1, z: z2 - 3.0, floor: f });
       props.push({ kind: 'search', label: '행정실 장부 확인', x: x1 + 1.9, y: y0 + 1, z: z2 - 1.6, floor: f });
       props.push({ kind: 'ganxSpot', label: '교무실 숙직 서류함 자리', x: x1 + 2.7, z: z2 - .55, y: y0, floor: f });   // 북쪽 창 아래 · 행정실 책상 동쪽 빈 바닥 (rebuildGame 이 잠긴 숙직 서류함을 이 자리로)
@@ -1521,7 +1535,7 @@ export function buildMainBuilding(opt = {}) {
       props.push({ kind: 'search', label: '회의 안건 화이트보드 읽기', x: x2 - .8, y: y0 + 1.5, z: z1 + 6.6, floor: f });
     } else if (type === 'career') {   // 진로상담실: 상담 원탁 · 진학 자료 책장 2 · 대학 안내 게시판 · 상담 책상
       box('lockerM', xm - .6, xm + .6, y0 + .7, y0 + .74, zm - .6, zm + .6); col.push({ x1: xm - .6, x2: xm + .6, z1: zm - .6, z2: zm + .6, y1: y0, y2: y0 + .74 });
-      [[-1, 0], [1, 0], [0, 1]].forEach(([a, b]) => chairAt(xm + a * .95, zm + b * .95));
+      [[-1, 0], [1, 0], [0, 1]].forEach(([a, b]) => chairAt(xm + a * .95, zm + b * .95, FACE_IN(a, b)));
       [zm - 1.8, zm + 1.8].forEach(z => { mdl('wooden_bookshelf_worn', x2 - .32, y0, z, -Math.PI / 2); books(x2 - .58, z, y0, -1); col.push({ x1: x2 - .62, x2: x2 - .02, z1: z - .72, z2: z + .72, y1: y0, y2: y0 + 2.1 }); });
       desk(x1 + 1.6, z2 - 1.3, 1.4, .7); chairAt(x1 + 1.6, z2 - .7); corkBoardZ(x1 + .02, 1, z1 + 1.2, z2 - 2.2, y0 + 1.2, y0 + 2.2);
       mdl('potted_plant_04', x1 + .45, y0, z1 + .6, 0, { s: 2.2 });   // 앞문 옆 (x1 + .5 이면 문 통로에 3cm)
@@ -1532,7 +1546,7 @@ export function buildMainBuilding(opt = {}) {
       props.push({ kind: 'search', label: '창고 상자 뒤지기', x: x2 - 1.2, y: y0 + .8, z: z2 - 1.6, floor: f });
     } else if (type === 'counsel') {   // 상담실: 원탁 · 의자 4 · 책장 · 칸막이
       box('lockerM', xm - .6, xm + .6, y0 + .7, y0 + .74, zm - .6, zm + .6); col.push({ x1: xm - .6, x2: xm + .6, z1: zm - .6, z2: zm + .6, y1: y0, y2: y0 + .74 });
-      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b]) => chairAt(xm + a * .95, zm + b * .95));
+      [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b]) => chairAt(xm + a * .95, zm + b * .95, FACE_IN(a, b)));
       mdl('wooden_bookshelf_worn', x2 - .32, y0, zm, -Math.PI / 2); books(x2 - .58, zm, y0, -1); col.push({ x1: x2 - .62, x2: x2 - .02, z1: zm - .72, z2: zm + .72, y1: y0, y2: y0 + 2.1 });
       mdl('potted_plant_04', x1 + .5, y0, z2 - .5, 0, { s: 2.4 });
     } else if (type === 'bcast') {   // 18m 방송실 (두 칸): 서쪽 주조정실(MCR) | 방음 유리 칸막이 · 방음문 | 동쪽 TV · 라디오 스튜디오 — 2008년 고교 방송실 실사 배치
@@ -1587,7 +1601,7 @@ export function buildMainBuilding(opt = {}) {
       box('lockerM', X1 + .3, X1 + 1.3, y0, y0 + .72, z1 + 8.7, z2 - .3, { solid: true }); box('crt', X1 + .45, X1 + .95, y0 + .72, y0 + 1.12, z1 + 8.9, z1 + 9.4); box('mon', X1 + .95, X1 + .96, y0 + .76, y0 + 1.08, z1 + 8.95, z1 + 9.35); box('rubber', X1 + .4, X1 + 1.2, y0 + .72, y0 + .8, z1 + 9.45, z2 - .35);
       // 영상 편집석 (남쪽 창가): NLE PC 2대 · 키보드 · 조그 셔틀 · 의자
       desk(X1 + 3.6, z2 - .75, 3.0, .8, .74); [X1 + 2.9, X1 + 4.3].forEach(mx => { box('crt', mx - .25, mx + .25, y0 + .79, y0 + 1.2, z2 - .95, z2 - .55); box('mon', mx - .2, mx + .2, y0 + .84, y0 + 1.16, z2 - .96, z2 - .95); box('crt', mx - .22, mx + .22, y0 + .74, y0 + .76, z2 - 1.12, z2 - 1.0); });
-      cyl('rubber', X1 + 3.6, y0 + .74, z2 - 1.05, .06, .03); chairAt(X1 + 3.6, z2 - 1.5);
+      cyl('rubber', X1 + 3.6, y0 + .74, z2 - 1.05, .06, .03); chairAt(X1 + 3.6, z2 - 1.5, -1);
       era08Bcast(X1, z2, y0);   // 2008 추가: 디지털 믹서 · LCD · DVD/VHS 콤보 카트
       // 방송 시간표 게시판 · 벽시계
       box('cork', X1 + .02, X1 + .06, y0 + 1.35, y0 + 2.15, z1 + 8.65, z2 - .25); sign('방송 편성표 2008.10', .7, .5, X1 + .07, y0 + 1.75, (z1 + 8.65 + z2 - .25) / 2, Math.PI / 2, '#f0ece0', '#203040', false);   // 창을 가리지 않게 서쪽 벽 CCTV 받침 위
@@ -1624,7 +1638,7 @@ export function buildMainBuilding(opt = {}) {
       [z1 + 1.9, z1 + 4.4].forEach(z => { box('alu', XP + .6, X2 - .4, y0 + S.CEIL - .2, y0 + S.CEIL - .15, z - .025, z + .025); [X1 + 13.2, X1 + 14.8].forEach(x => { box('alu', x - .01, x + .01, y0 + S.CEIL - .45, y0 + S.CEIL - .17, z - .01, z + .01); const g = new THREE.CylinderGeometry(.11, .14, .3, 12); g.rotateZ(-1.0); g.translate(x, y0 + S.CEIL - .55, z); G('rubber', g); }); });
       // 라디오 토크 원탁 (남쪽): 마이크 붐 3 · 헤드폰 · 의자
       const tx = X1 + 12.3, tz = z1 + 7.3; cyl('wood', tx, y0 + .72, tz, .85, .05, .85, 24); cyl('alu', tx, y0, tz, .06, .72); col.push({ x1: tx - .85, x2: tx + .85, z1: tz - .85, z2: tz + .85, y1: y0, y2: y0 + .77 });
-      [[0, -1], [1, 0], [-1, 0]].forEach(([a, b2]) => { chairAt(tx + a * 1.2, tz + b2 * 1.2); cyl('alu', tx + a * .5, y0 + .77, tz + b2 * .5, .012, .35); box('rubber', tx + a * .5 - .04, tx + a * .5 + .04, y0 + 1.1, y0 + 1.24, tz + b2 * .5 - .04, tz + b2 * .5 + .04);
+      [[0, -1], [1, 0], [-1, 0]].forEach(([a, b2]) => { chairAt(tx + a * 1.2, tz + b2 * 1.2, FACE_IN(a, b2)); cyl('alu', tx + a * .5, y0 + .77, tz + b2 * .5, .012, .35); box('rubber', tx + a * .5 - .04, tx + a * .5 + .04, y0 + 1.1, y0 + 1.24, tz + b2 * .5 - .04, tz + b2 * .5 + .04);
         const hp = new THREE.TorusGeometry(.08, .012, 6, 12, Math.PI); hp.translate(tx + a * .35, y0 + .78, tz + b2 * .35); G('rubber', hp); });
       // 마스터 테이프 보관장 (복도 쪽 벽, 유리문) · 스튜디오 소품장
       cabinet(XP + 1.3, XP + 5.4, z1 + .05, z1 + .55, 1.2, 'wood', true);   // 문 앞을 비워 둔다
@@ -1720,7 +1734,7 @@ export function buildMainBuilding(opt = {}) {
       { const px = x1 + 1.9, pz = z1 + 5.2; box('rubber', px - .3, px + .3, y0, y0 + .15, pz - .45, pz + .45, { solid: true }); walk.push({ x1: px - .3, x2: px + .3, z1: pz - .45, z2: pz + .45, h: () => y0 + .15, f });
         cyl('rubber', px, y0 + .15, pz, .02, .95); box('rubber', px - .02, px + .02, y0 + 1.05, y0 + 1.4, pz - .25, pz + .25); }
       // 교사 책상 (1800×800×720) + 교사 의자 · 접이식 의자 적재대 (1200×700×1350)
-      desk(x1 + 1.1, z1 + 2.5, .8, 1.8, .72, 'deskTop'); officeChair(x1 + .45, z1 + 2.5, y0, 0); box('screen', x1 + 1.0, x1 + 1.3, y0 + .72, y0 + .74, z1 + 2.0, z1 + 2.3);
+      desk(x1 + 1.1, z1 + 2.5, .8, 1.8, .72, 'deskTop'); officeChair(x1 + .45, z1 + 2.5, y0, 'x+'); box('screen', x1 + 1.0, x1 + 1.3, y0 + .72, y0 + .74, z1 + 2.0, z1 + 2.3);
       { const rx = x1 + .45, rz = z1 + 1.15; box('alu', rx - .35, rx + .35, y0 + .05, y0 + .08, rz - .55, rz + .55); for (let k = 0; k < 10; k++) box('rubber', rx - .3, rx + .3, y0 + .1, y0 + 1.25, rz - .5 + k * .1, rz - .47 + k * .1); col.push({ x1: rx - .35, x2: rx + .35, z1: rz - .6, z2: rz + .6, y1: y0, y2: y0 + 1.35 }); }
       // 동쪽 벽: 우측 악기장 (900칸 × 6 · 2100) · 타악기 보관 (드럼 · 팀파니)
       for (let k = 0; k < 6; k++) { const a = z1 + 1.4 + k * .9; cabinetD(x2 - .5, x2 - .05, a, a + .9, y0, .9, 'wood', 'x-'); box('wood', x2 - .5, x2 - .05, y0 + .9, y0 + 2.1, a, a + .9, { solid: true }); box('glass', x2 - .51, x2 - .5, y0 + .95, y0 + 2.05, a + .05, a + .85);
@@ -1761,7 +1775,7 @@ export function buildMainBuilding(opt = {}) {
       // 교사 책상 (1400×700×740, 다크 그레이 + 원목 상판, 서랍 3) + 검정 사무용 의자 + 스탠드
       { const dx = x1 + 1.0, dz = z1 + 2.2; box('rubber', dx - .35, dx + .35, y0, y0 + .7, dz - .7, dz - .28, { solid: true }); box('rubber', dx - .35, dx + .35, y0, y0 + .7, dz + .62, dz + .7, { solid: true }); box('wood', dx - .35, dx + .35, y0 + .7, y0 + .74, dz - .7, dz + .7);
         for (let k = 0; k < 3; k++) box('alu', dx + .35, dx + .36, y0 + .14 + k * .2, y0 + .16 + k * .2, dz - .55, dz - .43);
-        col.push({ x1: dx - .35, x2: dx + .35, z1: dz - .7, z2: dz + .7, y1: y0, y2: y0 + .74 }); officeChair(x1 + .35, dz, y0, 0);
+        col.push({ x1: dx - .35, x2: dx + .35, z1: dz - .7, z2: dz + .7, y1: y0, y2: y0 + .74 }); officeChair(x1 + .35, dz, y0, 'x+');
         cyl('rubber', dx - .1, y0 + .74, dz + .45, .07, .02); box('rubber', dx - .11, dx - .09, y0 + .76, y0 + 1.1, dz + .44, dz + .46); box('rubber', dx - .11, dx + .1, y0 + 1.08, y0 + 1.12, dz + .4, dz + .5);
         box('white', dx - .15, dx + .1, y0 + .74, y0 + .76, dz - .3, dz); }
       // 서쪽 창가: 이젤 보관 (600×1600 × 5, 접어 세움) · 미술 재료장 (1200×400×1800, 상부 유리)
@@ -2496,6 +2510,10 @@ export function buildMainBuilding(opt = {}) {
   // 세계 ↔ 건물 좌표 (건물은 원점 기준으로 지은 뒤 통째로 옮기고 돌린다)
   const toLocal = (x, z) => { const dx = x - OX, dz = z - OZ; return [dx * cR - dz * sR, dx * sR + dz * cR]; };
   const toWorld = (x, z) => [OX + x * cR + z * sR, OZ - x * sR + z * cR];
+  // 등받이 없는 스툴: 가장 가까운 탁자(윗면 0.6 ~ 0.98m)를 보고 앉는다 (예전엔 모두 북쪽 — 별관 실습실에서 앉으면 실습대를 등졌다)
+  for (const q of SEATS) { if (q.kind !== 'stool') continue; const y0 = Math.round((q.y - .5) / S.FH) * S.FH; let bd = .9, by = null;
+    for (const c of col) { const h = c.y2 - y0; if (c.door || h < .6 || h > .98) continue; const dx = Math.max(c.x1, Math.min(c.x2, q.x)) - q.x, dz = Math.max(c.z1, Math.min(c.z2, q.z)) - q.z, d = Math.hypot(dx, dz); if (d > .02 && d < bd) { bd = d; by = Math.atan2(-dx, -dz); } }
+    if (by != null) q.yaw = by; }
   const API = { seats: SEATS, decorDbg: DECOR_DBG, wallDeco, clsBoxes, moonWins, elevX: ELX, mats, root, col, walk, props, lights, groundAt, layout: LY, spec: S, stairwells, doors, tickDoors, nearDoor, models, toLocal, toWorld, name: opt.label || '본관' };
   { const refs = collectRefs({ ...API, root: null }); for (const k in mats) refs.mats.add(mats[k]); dedupeMaterials(root, refs); batchStaticChildren(root, { objs: refs.objs, band: S.FH }); }   // 중복 재질 · 정적 메시 합치기 (성능)
   return API;

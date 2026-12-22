@@ -182,3 +182,22 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 - v544: 냉장고 뒷줄 캔 판 6장 · 컵라면 선반 뒷줄 판 4장의 좌우 반전 UV 를 tools/store/fix_mirror_labels.py 로 바로잡았다(GLB 를 다시 내보내지 않고 u 좌표만 수정).
 
 같은 v545 에서 벽시계 · 달력은 옆벽 창문을 피해 걸고(onWin), 시설 건물 4동의 방 이름표는 벽 속에 묻혀 있던 것을 겉면으로 뺐다(.14 → .195m).
+
+## 건물 마감 재질 · 옥상 v546
+
+`tools/tex/building_mats.py <Poly Haven 2K 원본 폴더> <출력 폴더>` 가 시설 건물 · 본관 · 별관 공용 마감(assets/tex/fac_*)을 굽는다. 모든 원본은 Poly Haven CC0 (https://polyhaven.com/a/<이름>).
+
+| 세트 | 원본 | 쓰는 곳 |
+|---|---|---|
+| fac_ceil · fac_vinyl · fac_wtile · fac_ftile · fac_checker · fac_roof | 직접 제작 (mm 단위 높이맵) | 600각 천장 텍스 · 300각 비닐 타일 · 벽 200각 · 바닥 100각 타일 · 무늬강판 · 옥상 우레탄 방수 도막 |
+| fac_wall | painted_plaster_wall | 실내 수성페인트 벽 |
+| fac_stucco | white_stucco | 외벽 미색 뿜칠 (시설 · 본관 · 별관) |
+| fac_brick | red_brick | 치장벽돌 띠 · 기둥 피복 |
+| fac_granite | granite_tile_03 | 기단 · 디딤판 |
+| fac_conc · fac_cfloor | concrete_wall_008 · concrete_floor_worn_001 | 노출 콘크리트 · 설비실 바닥 |
+| fac_hallwood · fac_oak · fac_walnut | laminate_floor_03 · oak_veneer_01 · walnut_veneer | 강당 마루 · 가구 · 문 |
+
+예전 fac_f01 · f03 · f04 · f05 · w01 · w04 · w05 · metal 은 지웠다. 누수 얼룩은 텍스처에 넣지 않는다 (반복돼 보인다 — surfaceMacro 가 불규칙하게 얹는다).
+surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 아래 구겨진 은박처럼 보이던 원인).
+
+옥상 설비 모델: `tools/tex/roof_kit.py` (Blender) → assets/models/sf/sf_roof_{ac,tank,vent,mast,flood,drain,planter,pipe,gen}.glb. 텍스처(tools/tex/roofkit/*.jpg)는 building_mats.py 가 만든 직접 제작물이다.

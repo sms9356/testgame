@@ -7,7 +7,7 @@
 //     · 공개 반경(기본 26m) 밖의 바깥 칸 — 바깥 출입문(같은 층)에 다가갈수록 반경을 넓혀 문을 나서기 전에 바깥이 다 그려져 있게
 //   늘 그리는 것(창밖이 비지 않게): 하늘 · 안개를 안 받는 재질 · 넓고 낮은 판(땅 · 길 · 운동장) · 지금 건물의 외벽 쪽 조각 · 반경 안 다른 건물 외벽.
 //   층 판정 · 건물 안팎 판정은 히스테리시스(문턱 0.35m · 층 경계 0.3m)로 문턱에서 깜빡이지 않게 한다.
-import { makeGatedLayersClass, renderDepth } from './lateBatch.js?v=545';
+import { makeGatedLayersClass, renderDepth } from './lateBatch.js?v=546';
 
 export const P6C = { R_IN: 26, R_OPEN: 140, R_DOOR: 9, NEAR_IN: 14, EDGE: 1.0, CELL: 16, FLAT_H: 1.5, FLAT_W: 36, Y_HYS: .3, BOX_HYS: .35, TOL: .004, INSET: .45, STAIR_PAD: 1.5, MOVE: .5 };
 
@@ -74,7 +74,9 @@ export function zoneOf(B, x, y, z, prev, T = P6C) {
   if (dDoor < T.R_DOOR) rev = Math.max(rev, T.R_IN + (T.R_OPEN - T.R_IN) * (1 - dDoor / T.R_DOOR));
   if (!q.doors.length && dEdge < 4) rev = Math.max(rev, T.R_IN + (T.R_OPEN - T.R_IN) * (1 - Math.max(0, dEdge) / 4));   // 문 정보가 없는 시설: 외벽에 가까울수록
   if (dEdge < T.EDGE) rev = T.R_OPEN;
-  return { bi, st, stair, rev, open: rev > T.R_IN + .5 };
+  const roof = q.n > 0 && y > q.base + q.n * q.fh + .9;   // 눈높이가 옥상 슬래브 위: 옥상에 서 있다 — 교정이 다 내려다보이게 연다 (예전엔 맨 위층 실내로 쳐서 26m 밖이 비었다)
+  if (roof) rev = T.R_OPEN;
+  return roof ? { bi, st, stair, rev, open: true, roof } : { bi, st, stair, rev, open: rev > T.R_IN + .5 };
 }
 // 구역 → 각 게이트 켜고 끄기. G: { bld: [{ gs:[{off}], gAll:{off}, gShell:{off} }], cells: [{ x0,x1,z0,z1, off }], flat:{off}, bands:[{off}], ground: 땅 띠 번호 }
 export function applyZone(B, G, Z, x, z, T = P6C, band = G.ground ?? 0) {
@@ -229,16 +231,18 @@ export function createInteriorCull({ THREE, renderer, scene, floors, camera, get
   // 나무(vegModels 공용 풀): 건물 안이면 그리는 거리 상한 = 공개 반경 (4m 단위)
   const vegCap = () => { if (!on || !S.last || S.last.bi < 0) return Infinity; return Math.ceil(S.last.rev / 4) * 4; };
   // 가구 인스턴스(perfStabilizer 의 실내 인스턴스 거리 컬링)에 같은 규칙: 이 점(인스턴스 원점)을 지금 숨겨야 하나
+  const onRoof = (q, y) => q.n > 0 && y > q.base + q.n * q.fh - .05;
   function instGate(p) {
     if (!on || !B.length) return null;
     const Z = zoneOf(B, p.x, p.y, p.z, S.instZ || null, T); S.instZ = Z; if (Z.bi < 0) {
       // 바깥: 가까운 건물만 연다
-      return (x, y, z) => { for (let i = 0; i < B.length; i++) { const q = B[i]; if (x >= q.ix0 && x <= q.ix1 && z >= q.iz0 && z <= q.iz1 && y >= q.y0 && y <= q.y1) return hdist(p.x, p.z, q.x0, q.x1, q.z0, q.z1) > T.NEAR_IN; } return false; };
+      return (x, y, z) => { for (let i = 0; i < B.length; i++) { const q = B[i]; if (x >= q.ix0 && x <= q.ix1 && z >= q.iz0 && z <= q.iz1 && y >= q.y0 && y <= q.y1 && !onRoof(q, y)) return hdist(p.x, p.z, q.x0, q.x1, q.z0, q.z1) > T.NEAR_IN; } return false; };
     }
     return (x, y, z) => {
       for (let i = 0; i < B.length; i++) { const q = B[i]; if (!(x >= q.ix0 && x <= q.ix1 && z >= q.iz0 && z <= q.iz1 && y >= q.y0 && y <= q.y1)) continue;
         if (i !== Z.bi) return !(Z.open && hdist(p.x, p.z, q.x0, q.x1, q.z0, q.z1) <= T.NEAR_IN);
         if (!(q.n > 0)) return false;
+        if (onRoof(q, y)) return !Z.roof && !(Z.stair && Z.st === q.n - 1);   // 옥상 설비: 옥상이나 맨 위층 계단실에서만
         const k = Math.floor((y + .05 - q.base) / q.fh); return Z.stair ? Math.abs(k - Z.st) > 1 : k !== Z.st; }
       return false; };
   }

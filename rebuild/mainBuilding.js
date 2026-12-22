@@ -4,12 +4,12 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=545';
-import * as PT from './periodTex.js?v=545';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=545';
-import { splitStoreys } from '../interiorCull.js?v=545';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=545';
-import { wearMaterial, boxUV } from '../decorKit.js?v=545';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=546';
+import * as PT from './periodTex.js?v=546';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=546';
+import { splitStoreys } from '../interiorCull.js?v=546';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=546';
+import { wearMaterial, boxUV } from '../decorKit.js?v=546';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -192,15 +192,6 @@ function canvasTex(w, h, draw, rep = [1, 1]) {
 }
 const rnd = (() => { let s = 1234567; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 const TEX = {
-  ceiling: () => canvasTex(512, 512, (g, w, h) => {   // 600각 텍스 천장 4×4장 (2.4m): 장마다 미세한 색차 · 흡음 타공 · 몇 장은 누런 물 얼룩 테 · 처짐 그늘 · 교체한 새 텍스
-    const n = 4, ts = w / n;
-    for (let ty = 0; ty < n; ty++) for (let tx = 0; tx < n; tx++) { const x0 = tx * ts, y0 = ty * ts, v = 222 + (rnd() * 14 - 7) | 0, fresh = rnd() < .08;
-      g.fillStyle = fresh ? '#f0eee6' : `rgb(${v},${v - 3},${v - 10})`; g.fillRect(x0, y0, ts, ts);
-      for (let i = 0; i < 380; i++) { g.fillStyle = `rgba(90,85,75,${.12 + rnd() * .25})`; g.fillRect(x0 + rnd() * ts, y0 + rnd() * ts, 1.5, 1.5); }
-      if (!fresh && rnd() < .08) { const cx = x0 + ts * (.3 + rnd() * .4), cy = y0 + ts * (.3 + rnd() * .4), r = ts * (.2 + rnd() * .3), gr = g.createRadialGradient(cx, cy, r * .5, cx, cy, r); gr.addColorStop(0, 'rgba(170,140,90,.09)'); gr.addColorStop(.85, 'rgba(150,115,60,.17)'); gr.addColorStop(1, 'rgba(150,115,60,0)'); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); }   // 물 얼룩 (가장자리가 진한 테)
-      if (rnd() < .15) { const gr = g.createLinearGradient(x0, y0, x0 + ts, y0 + ts); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.5, 'rgba(0,0,0,.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x0, y0, ts, ts); }   // 처진 장 그늘
-      g.fillStyle = '#b8b4a8'; g.fillRect(x0, y0, ts, 3); g.fillRect(x0, y0, 3, ts); }   // T-바 틀
-  }),
   wall: () => canvasTex(512, 512, (g, w, h) => {   // 수성페인트 미장 벽 (상부 아이보리): 미세 반점 + 누런 물 얼룩 · 흘러내린 자국 · 덧바른 미장 · 손때
     g.fillStyle = '#e8e2d2'; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 9000; i++) { const v = 200 + rnd() * 40; g.fillStyle = `rgba(${v},${v - 6},${v - 18},.22)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
@@ -216,10 +207,6 @@ const TEX = {
     for (let i = 0; i < 8; i++) { const x = rnd() * w, y = h * .55 + rnd() * h * .45, r = 2 + rnd() * 7; g.fillStyle = '#a8a690'; g.beginPath(); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283, rr = r * (.5 + rnd() * .7); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.fill(); g.strokeStyle = 'rgba(30,40,30,.35)'; g.lineWidth = 1; g.stroke(); }   // 벗겨진 칠
     for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(20,20,18,${.06 + rnd() * .12})`; g.fillRect(rnd() * w, h * .82 + rnd() * h * .16, 10 + rnd() * 30, 2 + rnd() * 5); }   // 아래쪽 신발 자국
   }),
-  brick: () => canvasTex(512, 256, (g, w, h) => {   // 외벽 적벽돌 치장쌓기
-    g.fillStyle = '#d8d0c0'; g.fillRect(0, 0, w, h);
-    for (let y = 0, r = 0; y < h; y += 16, r++) for (let x = (r % 2) * -32; x < w; x += 64) { const v = 120 + rnd() * 40; g.fillStyle = `rgb(${v + 40},${v * .55},${v * .4})`; g.fillRect(x + 1, y + 1, 62, 14); }
-  }),
 };
 
 // ── 실사 PBR 재질 (assets/tex: Poly Haven CC0 스캔 + 구운 원본, map · normal · roughness) ──
@@ -229,7 +216,8 @@ function tx(file, srgb) {
   const shared = globalThis.__texByFile?.get(file);   // tex.js loadPBR 이 이미 받은 같은 파일 (같은 래핑 · 색공간) — GPU 사본 · 디코딩 한 벌 절약
   if (shared && (!srgb || shared.colorSpace === THREE.SRGBColorSpace) && (srgb || shared.colorSpace !== THREE.SRGBColorSpace)) return (TCACHE[file] = shared);
   const t = TL.load(new URL('../assets/tex/' + file, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace; return (TCACHE[file] = t);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (file.startsWith('fac_')) (globalThis.__texByFile ||= new Map()).set(file, t);   // 시설 건물(facilityRebuild)과 같은 텍스처를 한 벌만
+  return (TCACHE[file] = t);
 }
 // name: 텍스처 세트, own: 색 맵도 실사로 쓸지 (false 면 절차 색 + 실사 노멀 · 거칠기만)
 function pbr(name, { own = true, map = null, color = 0xffffff, nScale = 1, rough = 1, metal = 0 } = {}) {
@@ -237,7 +225,7 @@ function pbr(name, { own = true, map = null, color = 0xffffff, nScale = 1, rough
     roughnessMap: tx(name + '_rough.webp'), roughness: rough, metalness: metal, color });
 }
 // 재질별 텍스처 1장이 덮는 실제 크기(m) — 상자 UV 를 이 값으로 나눈다
-const UVM = { book0: .3, book1: .3, book2: .3, book3: .3, binder0: .3, binder1: .3, binder2: .3, white: 1.4, crt: .5, deskTop: 3, wood: 2.2, terr: 2.4, ceil: 2.4, wall: 2.5, wain: 2.5, conc: 2.5, brick: 1.6, plinth: 1.6, frp: 4, stepc: 1.6, tile: 1.2, twall: 1.2, lockerM: 1.2, door: 1.0, steelG: 1.2, facade: 3, lectern: .7, lockerS: 1.2, steelTop: 1.2, cork: 1.0, tray: 1.0, nonslip: .05, deco: 2.4, skirt: 1, roofCoat: 4 };
+const UVM = { book0: .3, book1: .3, book2: .3, book3: .3, binder0: .3, binder1: .3, binder2: .3, white: 1.4, crt: .5, deskTop: 3, wood: 2.2, terr: 2.4, ceil: 2.4, wall: 2.5, wain: 2.5, conc: 2.5, brick: 2, plinth: 1.4, frp: 4, stepc: 1.6, tile: 1.2, twall: 1.2, lockerM: 1.2, door: 1.0, steelG: 1.2, facade: 3, lectern: .7, lockerS: 1.2, steelTop: 1.2, cork: 1.0, tray: 1.0, nonslip: .05, deco: 2.4, skirt: 1, roofCoat: 4 };
 
 export function buildMainBuilding(opt = {}) {
   const S = { ...SPEC, ...(opt.spec || {}) }, PLAN = opt.plan || ROOM_PLAN, LY = layout(S, opt.centerStair || null), root = new THREE.Group(); root.name = opt.name || 'REBUILD_MAIN';
@@ -266,15 +254,15 @@ export function buildMainBuilding(opt = {}) {
   const mat = {
     wood: M('wood', () => pbr('wood', { rough: .9 })),                                   // 노후 참나무 마루 (실사)
     terr: M('terr', () => pbr('terrazzo', { nScale: .6, rough: .7 })),   // 인조석 물갈기(도끼다시): 회백 바탕 + 백 · 흑 · 담녹 쇄석 + 1.2m 황동 줄눈 + 왁스 광택 얼룩 (진흙처럼 보이던 실사 타일 색 맵 대신)   // 왁스 칠한 인조석 바닥: 손전등 빛이 은은하게 번지도록 거칠기를 낮춤                                   // 인조석 물갈기 · 모자이크 (실사)
-    ceil: M('ceil', () => { const m = pbr('ceil', { own: false, map: TEX.ceiling(), nScale: MAINB ? .08 : .3 }); if (MAINB) { m.roughness = .95; m.roughnessMap = null; } return m; }),   // 본관: 요철을 약하게 — 밤에 손전등 빛을 받으면 텍스 천장이 구겨진 은박처럼 반짝이며 검은 바탕에 흰 반점으로 보였다  // 텍스 천장: 색은 밝게, 요철은 실사
+    ceil: M('ceil', () => pbr('fac_ceil', { color: 0xe8e6e0, nScale: .4 })),   // 600각 암면 텍스 + T바 (v546 — 예전 석고 요철 노멀은 손전등 아래 구겨진 은박처럼 번들거렸다)
     wall: M('wall', () => pbr('plaster', { color: 0xf4efe2, nScale: .7, rough: 1 })),       // 아이보리 수성 페인트 + 실사 요철
     wain: M('wain', () => pbr('wainpc', { own: false, map: TEX.wainscot(), nScale: .7, rough: .8 })),   // 녹색 유성 페인트 (벗겨진 요철)
     conc: MAINB ? M('conc', () => new THREE.MeshStandardMaterial({ color: 0xdedad0, roughness: .95, map: TEX.wall() }))   // 본관: 구조 콘크리트(계단 코어 · 계단 밑면 · 보 · 옥탑)도 미색 수성 도장 — 돌 무늬 스캔이 대리석 기둥처럼 보이던 것
-      : M('conc', () => pbr('step', { rough: 1 })),                                   // 콘크리트 (실사)
-    brick: M('brick', () => pbr('extconc', { color: 0xf3eee2, nScale: .8, rough: 1 })),   // 외벽: 미색 수성 도장 콘크리트 (Poly Haven painted_concrete_02, CC0)
+      : M('conc', () => pbr('fac_conc', { color: 0xe4e0d6 })),                                   // 콘크리트 (실사)
+    brick: M('brick', () => pbr('fac_stucco', { color: 0xd9d2c0 })),   // 외벽: 미색 뿜칠 도장 (시설 건물과 같은 재질 · v546)
     spand: M('spand', () => new THREE.MeshStandardMaterial({ color: 0xd9c7a2, roughness: .85, map: TEX.wall() })),   // 본관 창 밑 스팬드럴: 연황토 수성 도장
     band: M('band', () => new THREE.MeshStandardMaterial({ color: MAINB ? 0x3f6a50 : 0x2f6e8c, roughness: .55, metalness: .1 })),   // 층마다 두른 청록 띠 (학교 상징색)
-    plinth: M('plinth', () => new THREE.MeshStandardMaterial({ map: TEX.brick(), color: 0xcdb8ac, roughness: .86 })),   // 2008 외관 리모델링: 1층 하부 · 기둥 피복 치장벽돌 (적갈색 + 미색 줄눈) — 예전 화강석 걸레받이
+    plinth: M('plinth', () => pbr('fac_brick', {})),   // 2008 외관 리모델링: 1층 하부 · 기둥 피복 치장벽돌 (적갈색 + 미색 줄눈) — 예전 화강석 걸레받이
     trim: M('trim', () => new THREE.MeshStandardMaterial({ color: 0xf2eee4, roughness: .78 })),             // 외벽 재도장: 창대 · 상인방 · 층간 띠 · 캐노피 (백색 수성 도장)
     aluW: M('aluW', () => new THREE.MeshStandardMaterial({ color: 0xd6dadd, roughness: .32, metalness: .55 })),   // 은백색 알루미늄 이중창 틀 (2000년대 창호 교체)
     grille: M('grille', () => new THREE.MeshStandardMaterial({ color: 0xe9e9e4, roughness: .5, metalness: .35 })),  // 1층 방범창 (백색 분체도장 철봉)
@@ -345,7 +333,7 @@ export function buildMainBuilding(opt = {}) {
   mat.hrail = M('hrail', () => new THREE.MeshStandardMaterial({ color: 0x6b4527, roughness: .5, metalness: .05 }));   // 계단 난간 원목 손스침 (니스 칠)
   mat.nonslip = M('nonslip', () => new THREE.MeshStandardMaterial({ map: PT.nonSlip(), roughness: .85, metalness: .1 }));   // 계단 논슬립
   // 2008 교실 바닥 PVC 데코타일 · 진회녹색 걸레받이 · 외벽 빗물 자국 · 밑동 때(백화) — 본관 · 별관 · 시설이 한 재질을 함께 쓴다 (periodTex 모듈 캐시)
-  mat.roofCoat = M('roofCoat', () => new THREE.MeshStandardMaterial({ map: PT.roofCoat(), roughnessMap: PT.roofRough(), roughness: 1, metalness: .02 }));   // 옥상 녹색 방수 페인트 (본관 · 별관 한 정의 — 예전엔 두 곳에 같은 정의)
+  mat.roofCoat = M('roofCoat', () => pbr('fac_roof', {}));   // 옥상 녹색 우레탄 방수 도막 (tools/tex/building_mats.py) (본관 · 별관 한 정의 — 예전엔 두 곳에 같은 정의)
   mat.deco = M('deco', PT.MAT.deco); mat.skirt = M('skirt', PT.MAT.skirt); mat.streak = M('streak', PT.MAT.streak); mat.grime = M('grime', PT.MAT.grime);
   const wallDecal = (key, a, b, ya, yb, zf, out, tile, uo = 0) => { const W = b - a, g = new THREE.PlaneGeometry(W, yb - ya); if (out < 0) g.rotateY(Math.PI); const uv = g.attributes.uv;   // 외벽 면에 붙이는 투명 덧칠 (z 면)
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * W / tile + uo); g.translate((a + b) / 2, (ya + yb) / 2, zf + out * .004); G(key, g); };
@@ -777,38 +765,37 @@ export function buildMainBuilding(opt = {}) {
     box('conc', X1 - T - .04, X2 + T + .04, yr + 1.1, yr + 1.18, zS - .04, zS + T + .04); box('conc', X1 - T - .04, X2 + T + .04, yr + 1.1, yr + 1.18, zN - T - .04, zN + .04);
     box('conc', X1 - T - .04, X1 + .04, yr + 1.1, yr + 1.18, zN, zS); box('conc', X2 - .04, X2 + T + .04, yr + 1.1, yr + 1.18, zN, zS);
     for (let x = X1 + 1; x < X2; x += 2.4) [zN + .12, zS - .12].forEach(z => box('deskLeg', x - .02, x + .02, yr + 1.18, yr + 1.75, z - .02, z + .02));   // 파라펫 위 안전 난간
-    [zN + .12, zS - .12].forEach(z => box('deskLeg', X1, X2, yr + 1.72, yr + 1.77, z - .025, z + .025));
+    [zN + .12, zS - .12].forEach(z => { box('deskLeg', X1, X2, yr + 1.72, yr + 1.77, z - .025, z + .025); box('deskLeg', X1, X2, yr + 1.44, yr + 1.465, z - .012, z + .012); });
+    // 방수 도막 치켜올림: 파라펫 안쪽 밑 30cm (옥탑이 막은 자리는 뺀다)
+    { box('roofCoat', X1, X2, yr + P, yr + .32, zS - .014, zS); box('roofCoat', X1, X1 + .014, yr + P, yr + .32, zN + 3.2, zS); box('roofCoat', X2 - .014, X2, yr + P, yr + .32, SG(eSt).zL + .2, zS);
+      let a = X1 + 6.2; for (const u of ups) { if (u.x1 - .2 > a) box('roofCoat', a, u.x1 - .2, yr + P, yr + .32, zN, zN + .014); a = u.x2 + .2; } }
+    const kit = (name, x, z, ry = 0, c = null, h = 1) => { mdl('sf_roof_' + name, x, yr + P, z, ry); if (c) col.push({ x1: x - c[0], x2: x + c[0], z1: z - c[1], z2: z + c[1], y1: yr, y2: yr + h }); };   // Blender 옥상 설비 (tools/tex/roof_kit.py)
     // 노란 보행 안내선 (옥탑 출입문 → 서쪽)
     //   옥상 바닥이 있는 곳만: 중앙 계단 옥탑(바닥이 zL+.2 부터) 위를 지나던 선이 4층→옥상 계단실 벽 · 참 위에 노란 막대로 떠 있던 것
     { let a = X1 + 2; const segs = [];
       for (const u of ups) { if (u === eSt) break; if (u.x1 - .2 > a) segs.push([a, u.x1 - .2]); a = u.x2 + .2; }
       if (eSt.x1 - .3 > a) segs.push([a, eSt.x1 - .3]);
       for (const [p, q] of segs) { box('roofLine', p, q, yr + P, yr + P + .005, 1.95, 2.05); box('roofLine', p, q, yr + P, yr + P + .005, 3.95, 4.05); } }
-    // 루프 드레인
-    for (let x = X1 + 4; x < X2 - 8; x += 12) { box('rubber', x - .15, x + .15, yr + P, yr + P + .03, zS - .55, zS - .25); box('rubber', x - .15, x + .15, yr + P, yr + P + .03, zN + .25, zN + .55); }
-    // 에어컨 실외기 8대 (팬 격자 + 받침) — 남쪽 파라펫 따라
-    for (let k = 0; k < 8; k++) { const x = X1 + 8 + k * 3.2, z = zS - 1.0;
-      box('rubber', x - .5, x + .5, yr, yr + .12, z - .4, z + .4); box('steelG', x - .45, x + .45, yr + .12, yr + .82, z - .32, z + .32, { solid: true });
-      box('rubber', x - .3, x + .3, yr + .2, yr + .74, z - .33, z - .325); box('rubber', x - .02, x + .02, yr + .2, yr + .74, z - .336, z - .33); box('rubber', x - .3, x + .3, yr + .45, yr + .49, z - .336, z - .33);
-      if (k % 2 === 0) box('deskLeg', x + .3, x + .35, yr + .5, yr + 1.0, z + .32, z + .36); }   // 냉매관
-    // 물탱크 2기 (서쪽) — 원통 + 받침 철골 + 사다리
-    [[X1 + 4, 1.6], [X1 + 4, 5.2]].forEach(([x, z]) => { box('frp', x - 1.25, x + 1.25, yr + 1.0, yr + 3.4, z - 1.25, z + 1.25);   // FRP 조립식 물탱크 (2000년대 교체 — 예전 철제 원통)
-      box('frp', x - .3, x + .3, yr + 3.4, yr + 3.5, z - .3, z + .3); box('steelG', x - .25, x + .25, yr + 3.5, yr + 3.53, z - .25, z + .25);   // 맨홀 뚜껑
-      for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) box('deskLeg', x + dx * .9 - .05, x + dx * .9 + .05, yr, yr + 1.0, z + dz * .9 - .05, z + dz * .9 + .05);
-      box('steelG', x - 1.3, x + 1.3, yr + .95, yr + 1.0, z - 1.3, z + 1.3); col.push({ x1: x - 1.35, x2: x + 1.35, z1: z - 1.35, z2: z + 1.35, y1: yr, y2: yr + 3.5 });
-      for (let k = 0; k < 9; k++) box('deskLeg', x + 1.3, x + 1.36, yr + .3 + k * .35, yr + .33 + k * .35, z - .25, z + .25); box('deskLeg', x + 1.3, x + 1.36, yr, yr + 3.4, z - .27, z - .23); box('deskLeg', x + 1.3, x + 1.36, yr, yr + 3.4, z + .23, z + .27); });
+    // 루프 드레인 (돔 거름망)
+    for (let x = X1 + 4; x < X2 - 8; x += 12) { kit('drain', x, zS - .4); if (!ups.some(u => x > u.x1 - .5 && x < u.x2 + .5) && x > X1 + 6.6) kit('drain', x, zN + .4); }
+    // 에어컨 실외기 8대 + 보온 냉매관 — 남쪽 파라펫 따라
+    for (let k = 0; k < 8; k++) kit('ac', X1 + 8 + k * 3.2, zS - 1.0, 0, [.5, .24], .85);
+    for (let k = 0; k < 6; k++) kit('pipe', X1 + 9 + k * 4, zS - .6);
+    // FRP 조립식 물탱크 2기 (서쪽) — 철골 받침 · 사다리 · 급수관
+    for (const z of [1.6, 5.2]) kit('tank', X1 + 4, z, 0, [1.35, 1.35], 3.6);
+    // 무동력 흡출기: 교실 환기 덕트 머리 (북쪽 파라펫 따라)
+    for (const x of [X1 + 10, X1 + 15, X1 + 20, X1 + 25, X1 + 30, 13.5, 26, 32]) kit('vent', x, zN + 1.0, x * 1.7, [.36, .36], 1);
     // 통신 철탑 (옥탑 서쪽) + 피뢰침 + 경고등
-    { const x = eSt.x1 - 3, z = zN + 1.2; for (const [dx, dz] of [[-.4, -.4], [.4, -.4], [-.4, .4], [.4, .4]]) box('deskLeg', x + dx - .04, x + dx + .04, yr, yr + 7, z + dz - .04, z + dz + .04);
-      for (let y = yr + .8; y < yr + 7; y += 1.1) { box('deskLeg', x - .44, x + .44, y, y + .04, z - .44, z - .4); box('deskLeg', x - .44, x + .44, y, y + .04, z + .4, z + .44); box('deskLeg', x - .44, x - .4, y, y + .04, z - .44, z + .44); box('deskLeg', x + .4, x + .44, y, y + .04, z - .44, z + .44); }
-      box('deskLeg', x - .015, x + .015, yr + 7, yr + 8.4, z - .015, z + .015); box('lamp', x - .08, x + .08, yr + 7.05, yr + 7.2, z - .08, z + .08);
-      const dish = new THREE.Mesh(new THREE.SphereGeometry(.55, 20, 10, 0, Math.PI * 2, 0, Math.PI / 3), mat.steelG); dish.position.set(x + .5, yr + 4.6, z + .2); dish.rotation.set(-1.2, 0, .4); root.add(dish);
-      col.push({ x1: x - .5, x2: x + .5, z1: z - .5, z2: z + .5, y1: yr, y2: yr + 7 }); }
+    { const x = eSt.x1 - 3, z = zN + 1.2; kit('mast', x, z, 0, [.5, .5], 7); box('lamp', x - .08, x + .08, yr + 7.05, yr + 7.2, z - .08, z + .08); }
+    // 비상발전기 본체 (울타리 안 — 조작반 · 레버 · 연료통은 game.js 7-6)
+    kit('gen', 19.6, 4.4);
     // 투광등 4기 (파라펫 모서리)
-    [[X1 + .5, zN + .5], [X1 + .5, zS - .5], [eSt.x1 - 1, zS - .5], [0, zN + .5]].forEach(([x, z]) => { box('deskLeg', x - .04, x + .04, yr, yr + 2.6, z - .04, z + .04); box('steelG', x - .22, x + .22, yr + 2.5, yr + 2.8, z - .12, z + .12); box('lamp', x - .18, x + .18, yr + 2.52, yr + 2.56, z - .1, z + .1); lights.push({ x, y: yr + 2.4, z }); });
+    [[X1 + .5, zN + .5], [X1 + .5, zS - .5], [eSt.x1 - 1, zS - .5], [0, zN + .5]].forEach(([x, z]) => { kit('flood', x, z); box('lamp', x - .18, x + .18, yr + P + 2.545, yr + P + 2.56, z - .1, z + .1); lights.push({ x, y: yr + 2.4, z }); });
     // 버려진 옥상 텃밭 (스티로폼 상자 + 마른 흙) · 낡은 벤치 · 빨랫줄
-    for (let k = 0; k < 6; k++) { const x = -6 + k * 1.1; box('white', x - .45, x + .45, yr, yr + .35, zS - 2.6, zS - 2.0, { solid: true }); box('wood', x - .42, x + .42, yr + .3, yr + .34, zS - 2.57, zS - 2.03); }
-    box('wood', 4, 6, yr + .42, yr + .47, zN + .6, zN + 1.0); [4.2, 5.8].forEach(x => box('deskLeg', x - .04, x + .04, yr, yr + .42, zN + .62, zN + .98)); box('wood', 4, 6, yr + .47, yr + .9, zN + .58, zN + .62);
-    col.push({ x1: 4, x2: 6, z1: zN + .55, z2: zN + 1.05, y1: yr, y2: yr + .9 });
+    for (let k = 0; k < 6; k++) kit('planter', -6 + k * 1.1, zS - 2.3 + (k % 3 - 1) * .05, (k % 2 ? 0 : Math.PI) + (k % 3 - 1) * .09, [.45, .31], .36);
+    // 낡은 벤치 — 예전 자리(x 4 ~ 6)는 중앙 계단 옥탑 안이었다
+    box('wood', 9, 11, yr + .42, yr + .47, zN + .6, zN + 1.0); [9.2, 10.8].forEach(x => box('deskLeg', x - .04, x + .04, yr, yr + .42, zN + .62, zN + .98)); box('wood', 9, 11, yr + .47, yr + .9, zN + .58, zN + .62);
+    col.push({ x1: 9, x2: 11, z1: zN + .55, z2: zN + 1.05, y1: yr, y2: yr + .9 });
     [-14, -4].forEach(x => box('deskLeg', x - .03, x + .03, yr, yr + 1.9, 1.0, 1.06)); box('deskLeg', -14, -4, yr + 1.85, yr + 1.87, 1.02, 1.04);
     // 서쪽 계단실 위 옥탑 (닫힌 기계실)
     { const w = LY.rooms.find(r => r.kind === 'stair'); box('conc', w.x1 - .2, w.x2 + .2, yr, yr + 2.6, zN - .2, zN + 3.2, { solid: true }); box('conc', w.x1 - .3, w.x2 + .3, yr + 2.6, yr + 2.8, zN - .3, zN + 3.3); box('steelG', w.x2 + .2, w.x2 + .23, yr, yr + 2.0, zN + .8, zN + 1.8); }
@@ -903,8 +890,10 @@ export function buildMainBuilding(opt = {}) {
       box('roofCoat', -L2, L2, yr, yr + .015, zN, zS);   // 녹색 우레탄 방수 바닥
       for (let x = -L2 + 1; x < L2; x += 2.4) [zN + .15, zS - .15].forEach(z => box('deskLeg', x - .02, x + .02, yr + 1.16, yr + 1.7, z - .02, z + .02));
       [zN + .15, zS - .15].forEach(z => box('deskLeg', -L2 + .5, L2 - .5, yr + 1.66, yr + 1.71, z - .025, z + .025));
-      for (let k = 0; k < 5; k++) { const x = -L2 + 6 + k * 3.0, z = zS - 1.0; box('rubber', x - .5, x + .5, yr + .015, yr + .12, z - .4, z + .4); box('acUnit', x - .45, x + .45, yr + .12, yr + .82, z - .32, z + .32, { solid: true }); box('rubber', x - .3, x + .3, yr + .2, yr + .74, z + .32, z + .326); }
-      { const x = L2 - 3.5, z = (zN + zS) / 2; [-1, 1].forEach(dx => [-1, 1].forEach(dz => box('deskLeg', x + dx * 1 - .05, x + dx * 1 + .05, yr, yr + .6, z + dz * 1 - .05, z + dz * 1 + .05))); box('steelG', x - 1.1, x + 1.1, yr + .6, yr + .65, z - 1.1, z + 1.1); box('frp', x - 1.05, x + 1.05, yr + .65, yr + 2.65, z - 1.05, z + 1.05, { solid: true }); }
+      const kit = (name, x, z, ry = 0, c = null, h = 1, k = 1) => { mdl('sf_roof_' + name, x, yr + .015, z, ry, { s: k }); if (c) col.push({ x1: x - c[0], x2: x + c[0], z1: z - c[1], z2: z + c[1], y1: yr, y2: yr + h }); };
+      for (let k = 0; k < 5; k++) kit('ac', -L2 + 6 + k * 3.0, zS - 1.0, 0, [.5, .24], .85); for (let k = 0; k < 4; k++) kit('pipe', -L2 + 7 + k * 4, zS - .6);
+      kit('tank', L2 - 3.5, (zN + zS) / 2, 0, [1.15, 1.15], 3.1, .84); for (const x of [-L2 + 8, -L2 + 14, L2 - 12]) kit('vent', x, zN + 1.2, x, [.36, .36]); for (const x of [-L2 + 4, 0, L2 - 8]) kit('drain', x, zS - .4);
+      box('roofCoat', -L2, L2, yr + .015, yr + .32, zS - .014, zS); box('roofCoat', -L2, L2, yr + .015, yr + .32, zN, zN + .014); [-1, 1].forEach(q => box('roofCoat', Math.min(q * L2, q * (L2 - .014)), Math.max(q * L2, q * (L2 - .014)), yr + .015, yr + .32, zN, zS));   // 방수 치켜올림
     }
     // 별관 마구리벽: 층마다 계단실 세로 창 (알루미늄 틀 · 반사 유리 · 인조석 창대 · 중간 문설주) — 밋밋하던 흰 벽을 나눈다 (겉면에만 붙는 장식, 실내 벽은 그대로)
     if (opt.label === '별관') [-1, 1].forEach(sx => { const xo = sx * (L2 + T), o = v => [Math.min(xo, xo + sx * v), Math.max(xo, xo + sx * v)], zc = (zN + zS) / 2 + 1.5;

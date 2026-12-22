@@ -2,20 +2,20 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=545';
-import { placeModels } from './rebuild/models.js?v=545';
-import { installArtFrames } from './rebuild/artFrames.js?v=545';
-import { carve, subdivide } from './rebuild/transplant.js?v=545';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=546';
+import { placeModels } from './rebuild/models.js?v=546';
+import { installArtFrames } from './rebuild/artFrames.js?v=546';
+import { carve, subdivide } from './rebuild/transplant.js?v=546';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=545';
-import { turfMaterial } from './campusVisuals.js?v=545';
-import { outTex } from './outdoorTex.js?v=545';
-import { ENGINE } from './engine.js?v=545';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=545';
-import { buildFireLife } from './rebuild/fireLife.js?v=545';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=545';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=545';
-import { setSeats, allSeats } from './decorKit.js?v=545';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=546';
+import { turfMaterial } from './campusVisuals.js?v=546';
+import { outTex } from './outdoorTex.js?v=546';
+import { ENGINE } from './engine.js?v=546';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=546';
+import { buildFireLife } from './rebuild/fireLife.js?v=546';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=546';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=546';
+import { setSeats, allSeats } from './decorKit.js?v=546';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -129,7 +129,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
 
   // 2) 새 건물
   const group = new THREE.Group(); group.name = 'REBUILD'; group.userData.dynamic = true; scene.add(group);
-  BLD.forEach(b => { group.add(b.root); if (b.models.length) placeModels(b.root, b.models, { shadows: false, floorH: b.spec ? b.spec.FH : 0 }); });
+  BLD.forEach(b => { group.add(b.root); if (!b.models.length) return; const roof = b.models.filter(m => m.name.startsWith('sf_roof_')), inside = b.models.filter(m => !m.name.startsWith('sf_roof_'));
+    if (inside.length) placeModels(b.root, inside, { shadows: false, floorH: b.spec ? b.spec.FH : 0 }); if (roof.length) placeModels(b.root, roof, { shadows: false }); });   // 옥상 설비는 층별 가시성 없이 (운동장 · 다른 건물에서도 보인다)
   if (WK.support) group.add(WK.support);   // 구름다리 기둥 · 보
   buildBridgeShell();
   // 구름다리 바깥 껍데기: 실내(옛 skybridge2F, 폭 3.6m · 높이 2.9m)만 있어 두 건물 사이에 뜬 버스처럼 보였다

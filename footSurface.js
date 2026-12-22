@@ -17,7 +17,7 @@ const NAME_RULES = [
   [/grass|lawn|잔디/i, 'grass'], [/CAMPUS_PATHS/, 'paver'], [/GUARD/, 'tile'],
 ];
 // 텍스처 파일 이름 (실사 PBR · 시설 텍스처)
-const TEX_RULES = [[/tfloor|pooltile/, 'ceramic'], [/fac_f01|tile_map/, 'tile'], [/wood|varnish|fac_f0[23]/, 'wood'], [/fac_f05|step_map|concrete/, 'concrete'], [/carpet/, 'carpet'], [/fac_metal|metal/, 'metal'], [/brick/, 'paver']];
+const TEX_RULES = [[/tfloor|pooltile/, 'ceramic'], [/fac_vinyl|tile_map/, 'tile'], [/wood|varnish|fac_f02|fac_hallwood|fac_oak|fac_walnut/, 'wood'], [/fac_cfloor|fac_conc|step_map|concrete/, 'concrete'], [/carpet/, 'carpet'], [/fac_checker|metal/, 'metal'], [/brick/, 'paver']];
 // 한 메시(맞은 재질) → 표면 이름 또는 null
 export function classify(o, m) {
   if (!o) return null;

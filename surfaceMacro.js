@@ -77,7 +77,7 @@ if (uMcLevel > 0.5 && uMc.x > 0.0) {
   col *= mix(vec3(1.0), vec3(.80, .73, .62), stain * stainK * amt);
   // 가는 얼룩 선 (헤어라인 균열 · 물 흐름 자국)
   float crack = smoothstep(.45, .85, b.a) * smoothstep(.58, .78, a.r + (c.g - .5) * .3) * (1.0 - ce);
-  col *= 1.0 - crack * .20 * amt * (1.0 - fl * .4);
+  col *= 1.0 - crack * .08 * amt * (1.0 - fl * .4);
   if (wl > .5) {
     // 벽: 아래쪽 먼지띠 · 걸레받이 오염 · 천장 근처 물자국 / 위에서 흘러내린 세로 줄무늬
     float hb = mod(vMcW.y + .15, 3.6) - .15;
@@ -95,7 +95,7 @@ if (uMcLevel > 0.5 && uMc.x > 0.0) {
     mcRough = ((a.r - .5) * .34 + (b.g - .5) * .20 - stain * .10 + sc * .10) * amt;
   } else if (ce > .5) { mcRough = (b.g - .5) * .20 * amt; }
   else { mcRough = ((a.g - .5) * .24 + (c.b - .5) * .12) * amt; }
-  mcH = b.g * .65 + a.r * .35;
+  mcH = (b.g * .65 + a.r * .35) * (fl > .5 ? 1.0 : ce > .5 ? 0.0 : .3);   // 천장은 요철 없음(텍스가 구겨진 은박처럼 보였다) · 벽은 약하게
   diffuseColor.rgb = col;
 }
 `;

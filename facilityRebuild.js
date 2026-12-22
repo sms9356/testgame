@@ -2,25 +2,26 @@
 //   본관 · 별관을 뺀 예전 건물(청운학사 · 학생회관 · 대강당 · 분리수거/소각장 · 과학천문관 · 역사관)은 터(외곽 치수 그대로)의 메시 · 충돌 상자 · 조명을 걷어 내고 새로 짓는다.
 //   급식실 · 수영장은 실내가 따로 된 층(6 · 7층 공간)이라 퀘스트 장치(배수구 · 냉동창고 · 철문)를 살리고, 바깥 건물을 새로 짓고 실내 마감을 재질 코드로 바꾼다.
 //   공통: 남측 중앙 출입구 · 북측/남측 실 + 가운데 복도 · 2층 건물은 직선 계단 · 600×600 T-bar 천장 · 2구 형광등 · 벽돌/철근콘크리트 외장
-//   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (Poly Haven CC0 실사 스캔 텍스처, assets/tex/fac_* · 미터 단위 UV)
+//   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=545';
-import { pbr } from './tex.js?v=545';
-import { placeModels } from './rebuild/models.js?v=545';
-import * as PT from './rebuild/periodTex.js?v=545';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=545';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=545';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=546';
+import { pbr } from './tex.js?v=546';
+import { placeModels } from './rebuild/models.js?v=546';
+import * as PT from './rebuild/periodTex.js?v=546';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=546';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=546';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
-const FAC_SAME = { w05_normal: 'f04_normal' };   // 트래픽: 바이트까지 같은 파일 → 한 번만 받고 같은 텍스처를 쓴다 (tests/perfDedupe.test.mjs)
+const FAC_SAME = {};   // 트래픽: 바이트까지 같은 파일 → 한 번만 받고 같은 텍스처를 쓴다 (tests/perfDedupe.test.mjs)
 const tex = (n0, ch) => {
   const n = (FAC_SAME[n0 + '_' + ch] || n0 + '_' + ch).slice(0, -ch.length - 1), k = n + ch; if (TEX[k]) return TEX[k];
-  const t = TL.load(`assets/tex/fac_${n}_${ch}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  const file = `fac_${n}_${ch}.webp`, shared = globalThis.__texByFile?.get(file); if (shared) return (TEX[k] = shared);   // 본관 · 별관이 먼저 받은 같은 텍스처
+  const t = TL.load(`assets/tex/${file}`); (globalThis.__texByFile ||= new Map()).set(file, t); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   if (ch === 'map') t.colorSpace = THREE.SRGBColorSpace; return (TEX[k] = t);
 };
-const facMat = (n, o = {}) => new THREE.MeshStandardMaterial({ map: tex(n, 'map'), normalMap: tex(n, 'normal'), roughnessMap: tex(n, 'rough'), roughness: 1, metalness: 0, ...o });
+const facMat = (n, o = {}) => new THREE.MeshStandardMaterial({ map: tex(n, 'map'), normalMap: n === 'oak' ? null : tex(n, 'normal'), roughnessMap: tex(n, 'rough'), roughness: 1, metalness: 0, ...o });
 const oldMat = (n, o = {}) => { const t = pbr(n, () => ({})); return new THREE.MeshStandardMaterial({ map: t.map || null, normalMap: t.normalMap || null, roughnessMap: t.roughnessMap || null, roughness: t.roughnessMap ? 1 : .8, metalness: 0, ...o }); };
 const PM = (c, r = .6, m = 0, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...o });
 
@@ -29,13 +30,13 @@ let LIB = null;
 function lib() {
   if (LIB) return LIB;
   LIB = {
-    F01: [facMat('f01', { color: 0xdfe2df }), 1.6], F02: [facMat('f02', { color: 0xe6c8a8 }), 1.8], F03: [facMat('f03', { color: 0x9a7058 }), 1.4], CARPET: [facMat('carpet', { color: 0x8a4038 }), 1.2],
-    F04: [facMat('f04', { color: 0xe8eae6, roughness: .8 }), 1.0], F05: [facMat('f05', { color: 0xc2c6c8 }), 2.4],
-    W01: [facMat('w01', { color: 0xf2eee2 }), 2.2], W02: [facMat('w01', { color: 0xbfb9ae }), 2.2], W03: [facMat('w01', { color: 0xeee0c4 }), 2.2], W04: [facMat('w04', { color: 0xc8cdcb }), 2.6], W05: [facMat('w05', { color: 0xf4f6f5 }), 1.2],
-    C01: [oldMat('ceil', { color: 0xf4f2ee }), 2.4], C02: [PM(0x44494a, .9), 1], C03: [oldMat('ceil', { color: 0xf6f7f4 }), 1.8], C04: [oldMat('step', { color: 0xa6a8a5 }), 2.4],
-    BRICK: [facMat('brick'), 2.2], PAINT: [oldMat('facade', { color: 0xf1ede5 }), 3.0], BAND: [PM(0x2f6e8c, .55, .1), 1], CONC: [oldMat('facade', { color: 0xd4d0c8 }), 3.0], GRANITE: [oldMat('step', { color: 0x8a8c8e }), 1.6], SLAB: [oldMat('step', { color: 0xb8b8b2 }), 3.0],
+    F01: [facMat('vinyl', { color: 0xf0eee8 }), 2.4], F02: [facMat('f02', { color: 0xe6c8a8 }), 1.8], F03: [facMat('hallwood', { color: 0xe4d6c8 }), 2.1], CARPET: [facMat('carpet', { color: 0x8a4038 }), 1.2],
+    F04: [facMat('ftile', { color: 0xf0f0ec }), 1.0], F05: [facMat('cfloor', { color: 0xf2f4f2 }), 2.4],
+    W01: [facMat('wall', { color: 0xe6e1d3 }), 2.2], W02: [facMat('wall', { color: 0xbab4a8 }), 2.2], W03: [facMat('wall', { color: 0xe6d8bc }), 2.2], W04: [facMat('conc', { color: 0xdce0dc }), 2.7], W05: [facMat('wtile', { color: 0xf0f3f1 }), 1.2],
+    C01: [facMat('ceil', { color: 0xe8e6e0, normalScale: new THREE.Vector2(.4, .4) }), 2.4], C02: [PM(0x44494a, .9), 1], C03: [facMat('ceil', { color: 0xe6eae8 }), 2.4], C04: [facMat('conc', { color: 0xb0b2ae }), 2.7],
+    BRICK: [facMat('brick'), 1.4], PAINT: [facMat('stucco', { color: 0xd9d2c0 }), 2.0], BAND: [PM(0x2f6e8c, .55, .1), 1], CONC: [facMat('conc', { color: 0xe4e0d6 }), 2.7], GRANITE: [facMat('granite', { color: 0xe8e8e8 }), 1.8], SLAB: [facMat('conc', { color: 0xd0d0ca }), 2.7], ROOF: [facMat('roof'), 4.0],
     STEEL: [oldMat('paint', { color: 0x8a949a, metalness: .35 }), 1.0], GREENSTEEL: [oldMat('locker', { color: 0x7d9a88, metalness: .3 }), 1.4], GREYSTEEL: [oldMat('locker', { color: 0xb2b6b4, metalness: .3 }), 1.4],
-    LPM: [oldMat('varnish', { color: 0xe8d6b8 }), 1.2], WOOD: [oldMat('varnishDark', { color: 0xc89870 }), 1.2], DARKWOOD: [oldMat('varnishDark', { color: 0x7a5236 }), 1.2], CHECKER: [facMat('metal', { color: 0xb0b4b6, metalness: .5 }), 1.2],
+    LPM: [facMat('oak', { color: 0xf6ecd8 }), 1.6], WOOD: [facMat('oak', { color: 0xb8926c }), 1.6], DARKWOOD: [facMat('walnut', { color: 0xc4a48c }), 1.6], CHECKER: [facMat('checker', { color: 0xd0d4d6, metalness: .55 }), .6],
     SS: [PM(0xc6cacc, .28, .85), 1], CHROME: [PM(0xe0e4e6, .18, .95), 1], BLACK: [PM(0x16181a, .45, .3), 1], LACQUER: [PM(0x08090a, .12, .2), 1], RUBBER: [PM(0x1c1c1c, .9), 1],
     FABRIC: [PM(0x2c3e5e, .95), 1], RED: [PM(0x7a1820, .9), 1], VELVET: [PM(0x6a1018, .95), 1], MATTRESS: [PM(0xd8d4c6, .9), 1], BLANKET: [PM(0x54708a, .95), 1],
     WHITE: [PM(0xeeeeea, .5), 1], PORC: [PM(0xf4f4f0, .2, .05), 1], HDPE_B: [PM(0x2e5aa8, .6), 1], HDPE_G: [PM(0x2e8a4a, .6), 1], HDPE_Y: [PM(0xd8b820, .6), 1], HDPE_GR: [PM(0x6a6e70, .6), 1],
@@ -212,7 +213,7 @@ class Fac {
     for (const [k, list] of Object.entries(this.buckets)) {
       if (!list.length) continue;
       const g = mergeGeometries(list.map(q => q.index ? q : q), false); if (!g) { console.warn('[fac] merge fail', k); continue; }
-      g.computeBoundingSphere(); const m = new THREE.Mesh(g, mats[k][0]); m.name = this.o.id + '_' + k; m.userData.dynamic = true; m.castShadow = !/^(F0|C0|W0|SLAB|CARPET|DECO|TERR|STREAK|GRIME)/.test(k); m.receiveShadow = true; this.g.add(m);
+      g.computeBoundingSphere(); const m = new THREE.Mesh(g, mats[k][0]); m.name = this.o.id + '_' + k; m.userData.dynamic = true; m.castShadow = !/^(F0|C0|W0|SLAB|ROOF|CARPET|DECO|TERR|STREAK|GRIME)/.test(k); m.receiveShadow = true; this.g.add(m);
     }
     for (const [lvl, list] of Object.entries(this.lamps)) {
       const g = mergeGeometries(list, false); g.computeBoundingBox(); const c = new THREE.Vector3(); g.boundingBox.getCenter(c); c.y = +lvl * FH + CEIL - .1; g.translate(-c.x, -c.y, -c.z);
@@ -353,15 +354,15 @@ function shell(B, o = {}) {
   B.box(W + .4, .06, .26, 'ALU', 0, H + .93, -hd + .05); B.box(W + .4, .06, .26, 'ALU', 0, H + .93, hd - .05); B.box(.26, .06, D + .4, 'ALU', -hw + .05, H + .93, 0); B.box(.26, .06, D + .4, 'ALU', hw - .05, H + .93, 0);
   // 지붕 슬래브 (방수 시트) + 옥상 실외기 · 환기구 · 선홈통
   B.box(W, .25, D, 'SLAB', 0, H + .12, 0, { tile: 3 });
-  if (!o.noRoofKit) { [[-hw + 2.2, -hd + 2], [-hw + 3.6, -hd + 2]].forEach(([x, z]) => { B.box(1.0, .8, .45, 'GREYSTEEL', x, H + .65, z); B.cyl(.18, .18, .02, 'BLACK', x, H + .65, z + .23, { rx: Math.PI / 2 }); });
-    B.box(.6, .5, .6, 'ALU', hw - 2, H + .5, hd - 2.4); }
+  const RT = H + .25, rw = hw - .04, rd = hd - .04; B.plane(2 * rw, 2 * rd, 'ROOF', 0, RT, 0);   // 녹색 우레탄 방수 도막 + 파라펫 치켜올림 30cm
+  B.box(2 * rw, .3, .014, 'ROOF', 0, RT + .15, -rd + .007); B.box(2 * rw, .3, .014, 'ROOF', 0, RT + .15, rd - .007); B.box(.014, .3, 2 * rd, 'ROOF', -rw + .007, RT + .15, 0); B.box(.014, .3, 2 * rd, 'ROOF', rw - .007, RT + .15, 0);
+  [[-hw + .5, hd - .5], [hw - .5, hd - .5]].forEach(([x, z]) => B.model('sf_roof_drain', x, RT, z));
+  if (!o.noRoofKit) { [2.2, 3.6].forEach(u => B.model('sf_roof_ac', -hw + u, RT, -hd + 1.6, Math.PI)); B.model('sf_roof_pipe', -hw + 3.0, RT, -hd + .9); [[0, -hd + 2], [hw - 2, hd - 2.4], [-2.5, hd - 2.4]].forEach(([x, z], i) => B.model('sf_roof_vent', x, RT, z, i * 1.3)); }   // Blender 옥상 설비 (본관과 같은 모델)
   // 회색 PVC 선홈통 (네 모서리 · 처마 집수기 → 지면 엘보)
   [[-1, 1], [1, -1], [-1, -1], [1, 1]].forEach(([sx, sz]) => { const x = sx * (hw + .1), z = sz * (hd + .1); B.cyl(.06, .06, H + .5, 'PVC', x, (H + .5) / 2, z, { seg: 10 }); B.box(.18, .22, .18, 'PVC', x, H + .35, z); B.box(.14, .1, .14, 'PVC', x + sx * .06, .05, z + sz * .06); });
   // 에어컨 실외기 (2008 냉방 설치): 현관 반대쪽 벽 밑 2대 — 콘크리트 받침 + 팬 격자 + 냉매관
   { const back = E ? (u, n) => [-hw - n, u] : (u, n) => [u, -hd - n], span = (E ? hd : hw) - 1.3;
-    [-span, span].forEach(u => { const [x, z] = back(u, .42), [px, pz] = back(u + .3, .05), n2 = back(u, .62); E ? B.box(.52, .1, 1.1, 'CONC', x, .05, z) : B.box(1.1, .1, .52, 'CONC', x, .05, z);
-      E ? B.box(.34, .66, .92, 'ACU', x, .43, z) : B.box(.92, .66, .34, 'ACU', x, .43, z); const [fx, fz] = n2; B.cyl(.22, .22, .01, 'BLACK', E ? x - .17 : x, .44, E ? z : z - .17, { rx: E ? 0 : Math.PI / 2, rz: E ? Math.PI / 2 : 0, seg: 16 });
-      B.cyl(.02, .02, .3, 'ACU', px, .76 + .15, pz, { seg: 6 }); B.col(Math.min(x, x) - (E ? .27 : .56), x + (E ? .27 : .56), z - (E ? .56 : .27), z + (E ? .56 : .27), { lvl: 0, h: .77 }); }); }
+    [-span, span].forEach(u => { const [x, z] = back(u, .42), a = E ? .27 : .56, b = E ? .56 : .27; B.model('sf_roof_ac', x, .02, z, E ? Math.PI / 2 : 0); B.col(x - a, x + a, z - b, z + b, { lvl: 0, h: .82 }); }); }
   // 현관 캐노피 + 기둥 2 + 간판 + 디딤판 + 유리 양개문 — 로컬 (u: 출입면을 따라, n: 바깥쪽) 로 그린다
   const P = (u, n) => E ? [hw + n, -u] : [u, hd + n], RY = E ? Math.PI / 2 : 0;
   const bx = (wu, h, wn, mk, u, y, n, oo = {}) => { const [x, z] = P(u, n); return E ? B.box(wn, h, wu, mk, x, y, z, oo) : B.box(wu, h, wn, mk, x, y, z, oo); };

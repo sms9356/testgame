@@ -1,0 +1,126 @@
+# 블렌더 소품 키트 공용 도구 — decor_kit.py · staff_kit.py 가 함께 쓴다 (재질 노드 · 도형 · 굽기 · GLB 내보내기)
+#   좌표: x, y(위), z = 게임 로컬 (m) · 정면 +z · 재질은 Cycles 로 BC(색) · MR(거칠기 · 금속) · 선택으로 N(노멀) 에 굽는다. 글씨는 굽지 않는다.
+import bpy, bmesh, math, sys, os, random
+from mathutils import Vector, noise
+ARG = sys.argv[sys.argv.index('--') + 1:]; OUT = os.path.abspath(ARG[0]) + '/'; ONLY = ARG[2].split(',') if len(ARG) > 2 and ARG[2] else None
+for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
+sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = False
+P = lambda x, y, z: Vector((x, -z, y)); random.seed(20081019)
+inp = lambda n, i: next(s for s in n.inputs if s.identifier == i or s.name == i)
+MATS = {}
+TEX = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'tex')) + '/'
+def mat(name, rgb, rough=.6, metal=0., var=.10, scale=9., wear=.25, wearcol=None, grain=None, ao=.55, img=None, size=1., rot=(0, 0, 0), mean=.5, amt=1., bump=.0, dirt=0.):
+    """색 = 바탕 × 얼룩 노이즈, 볼록한 모서리는 닳은 색, 오목한 틈은 AO 로 어둡게
+    img: 실사 재질 사진(상자 투영, 한 장 = size m). rgb 가 None 이면 사진 색 그대로, 아니면 사진 명암 / mean × rgb (amt = 명암 세기). bump: 노멀 요철(m) · dirt: 바닥 20cm 의 때"""
+    m = bpy.data.materials.new(name); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
+    out = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission'); L.new(em.outputs[0], out.inputs[0])
+    tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); L.new(tc.outputs['Object'], mp.inputs[0])
+    if grain: inp(mp, 'Scale').default_value = grain
+    nz = N.new('ShaderNodeTexNoise'); inp(nz, 'Scale').default_value = scale; inp(nz, 'Detail').default_value = 8; L.new(mp.outputs[0], nz.inputs[0])
+    def math_(op, a, b, clamp=False):
+        n = N.new('ShaderNodeMath'); n.operation = op; n.use_clamp = clamp
+        for i, v in enumerate((a, b)):
+            if isinstance(v, (int, float)): n.inputs[i].default_value = v
+            else: L.new(v, n.inputs[i])
+        return n.outputs[0]
+    f = next(s for s in nz.outputs if s.type == 'VALUE'); k = math_('ADD', math_('MULTIPLY', math_('SUBTRACT', f, .5), var * 4), 1)
+    pic = None; hgt = f
+    if img:
+        im2 = N.new('ShaderNodeMapping'); L.new(tc.outputs['Object'], im2.inputs[0]); inp(im2, 'Scale').default_value = (1 / size,) * 3; inp(im2, 'Rotation').default_value = rot
+        ti = N.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(img if os.path.isabs(img) else TEX + img, check_existing=True); ti.projection = 'BOX'; ti.projection_blend = .15; L.new(im2.outputs[0], ti.inputs[0])
+        sp = N.new('ShaderNodeSeparateColor'); L.new(ti.outputs[0], sp.inputs[0]); pic = [sp.outputs[i] for i in range(3)]; bw = N.new('ShaderNodeRGBToBW'); L.new(ti.outputs[0], bw.inputs[0]); hgt = bw.outputs[0]
+        if rgb is not None: q = math_('ADD', math_('MULTIPLY', math_('SUBTRACT', math_('DIVIDE', hgt, mean), 1), amt), 1); k = math_('MULTIPLY', k, q)
+    if dirt:
+        sx = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sx.inputs[0]); low = math_('SUBTRACT', 1, math_('DIVIDE', sx.outputs[2], .22), True); k = math_('MULTIPLY', k, math_('SUBTRACT', 1, math_('MULTIPLY', math_('MULTIPLY', low, low), math_('MULTIPLY', f, dirt * 2))))
+    geo = N.new('ShaderNodeNewGeometry'); bev = N.new('ShaderNodeBevel'); bev.samples = 6; inp(bev, 'Radius').default_value = .004
+    dot = N.new('ShaderNodeVectorMath'); dot.operation = 'DOT_PRODUCT'; L.new(bev.outputs[0], dot.inputs[0]); L.new(geo.outputs['Normal'], dot.inputs[1])
+    edge = math_('MULTIPLY', math_('MULTIPLY', math_('SUBTRACT', 1, next(s for s in dot.outputs if s.type == 'VALUE')), 7), math_('MULTIPLY', f, 1.6), True)
+    aon = N.new('ShaderNodeAmbientOcclusion'); aon.samples = 12; inp(aon, 'Distance').default_value = .05; aoV = next(s for s in aon.outputs if s.type == 'VALUE'); shade = math_('ADD', math_('MULTIPLY', aoV, ao), 1 - ao)
+    wc = wearcol or tuple(min(1, c * 1.7 + .08) for c in (rgb or (.3, .2, .1))); mix = lambda a, b: math_('ADD', math_('MULTIPLY', a, math_('SUBTRACT', 1, math_('MULTIPLY', edge, wear))), math_('MULTIPLY', b, math_('MULTIPLY', edge, wear)))
+    comb = N.new('ShaderNodeCombineColor')
+    for i in range(3): L.new(math_('MULTIPLY', mix(math_('MULTIPLY', k, rgb[i] if rgb is not None else pic[i]), wc[i]), shade, True), comb.inputs[i])
+    mr = N.new('ShaderNodeCombineColor'); mr.inputs[0].default_value = 1; L.new(math_('ADD', math_('MULTIPLY', math_('SUBTRACT', f, .5), .35), rough, True), mr.inputs[1]); mr.inputs[2].default_value = metal
+    df = N.new('ShaderNodeBsdfDiffuse'); nin = inp(df, 'Normal')   # 노멀 굽기용: 둥근 모서리(bevel) + 요철
+    if bump:
+        bp = N.new('ShaderNodeBump'); inp(bp, 'Distance').default_value = bump; inp(bp, 'Strength').default_value = 1; L.new(hgt, inp(bp, 'Height')); L.new(bev.outputs[0], inp(bp, 'Normal')); L.new(bp.outputs[0], nin)
+    else: L.new(bev.outputs[0], nin)
+    MATS[m.name] = (m, em, comb.outputs[0], mr.outputs[0], df, out); return m
+PARTS = []
+def add(me, m, name='p', smooth=False):
+    o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); me.materials.clear(); me.materials.append(m)
+    for p in me.polygons: p.use_smooth = smooth; p.material_index = 0
+    PARTS.append(o); return o
+def box(x0, x1, y0, y1, z0, z1, m, bev=0., seg=1, rot=None, pivot=None, skip=''):
+    bm = bmesh.new(); c = [P(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]; v = [bm.verts.new(q) for q in c]
+    F = dict(W=(0, 1, 3, 2), E=(4, 6, 7, 5), B=(0, 4, 5, 1), T=(2, 3, 7, 6), N=(0, 2, 6, 4), S=(1, 5, 7, 3))
+    for f in F.values(): bm.faces.new([v[i] for i in f])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    drop = [f for f in bm.faces if any(f.normal.dot(P(*d)) > .9 for k, d in dict(W=(-1, 0, 0), E=(1, 0, 0), B=(0, -1, 0), T=(0, 1, 0), N=(0, 0, -1), S=(0, 0, 1)).items() if k in skip)]
+    if bev: bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not any(f in drop for f in e.link_faces)], offset=bev, segments=seg, profile=.6, affect='EDGES')
+    drop = [f for f in bm.faces if f.is_valid and f in drop]
+    if drop: bmesh.ops.delete(bm, geom=drop, context='FACES')
+    me = bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); o = add(me, m, smooth=seg > 1)
+    if rot: turn(o, rot, pivot or ((x0 + x1) / 2, y0, (z0 + z1) / 2))
+    return o
+def turn(o, rot, pv):   # rot = (rx, ry, rz) 게임 축
+    from mathutils import Matrix
+    R = Matrix.Rotation(rot[1], 4, 'Z') @ Matrix.Rotation(rot[0], 4, 'X') @ Matrix.Rotation(-rot[2], 4, 'Y'); p = P(*pv); o.data.transform(Matrix.Translation(p) @ R @ Matrix.Translation(-p))
+def tube(pts, r, m, seg=6, flat=1.):   # 꺾은선 관 (flat < 1 이면 납작한 끈)
+    pts = [P(*p) for p in pts]; bm = bmesh.new(); rings = []; up = None
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized(); u = (up - d * up.dot(d)).normalized() if up else d.cross(Vector((0, 0, 1)) if abs(d.z) < .9 else Vector((1, 0, 0))).normalized(); up = u; w = d.cross(u)
+        rings.append([bm.verts.new(p + (u * math.cos(2 * math.pi * k / seg) * r + w * math.sin(2 * math.pi * k / seg) * r * flat)) for k in range(seg)])
+    for A, B in zip(rings, rings[1:]):
+        for k in range(seg): bm.faces.new((A[k], A[(k + 1) % seg], B[(k + 1) % seg], B[k]))
+    bm.faces.new(rings[0]); bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new('t'); bm.to_mesh(me); bm.free(); return add(me, m, smooth=True)
+def disc(c, r, h, m, axis='z', seg=12): d = dict(x=(h, 0, 0), y=(0, h, 0), z=(0, 0, h))[axis]; return tube([c, tuple(a + b for a, b in zip(c, d))], r, m, seg)
+def frame(w, h, d, bw, m, z0=0., bev=.002):   # 네 변 액자 테 (가운데 기준)
+    X, Y = w / 2, h / 2; box(-X, X, Y - bw, Y, z0, z0 + d, m, bev); box(-X, X, -Y, -Y + bw, z0, z0 + d, m, bev); box(-X, -X + bw, -Y + bw, Y - bw, z0, z0 + d, m, bev); box(X - bw, X, -Y + bw, Y - bw, z0, z0 + d, m, bev)
+def sheet(cx, cz, w, d, y, m, ry=0, curl=0.):   # 얇은 종이 한 장
+    bm = bmesh.new(); n = 4 if curl else 1; g = [[bm.verts.new(P(-w / 2 + w * i / n, y + curl * (i / n) ** 2, dz)) for i in range(n + 1)] for dz in (-d / 2, d / 2)]
+    for i in range(n): bm.faces.new((g[0][i], g[1][i], g[1][i + 1], g[0][i + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0: f.normal_flip()
+    me = bpy.data.meshes.new('s'); bm.to_mesh(me); bm.free(); o = add(me, m); turn(o, (0, ry, 0), (0, y, 0)); o.data.transform(__import__('mathutils').Matrix.Translation(P(cx, 0, cz))); return o
+
+def cushion(cx, cy, cz, w, h, d, m, r=.02, crown=.008, K=20, ex=.42, rot=None, pivot=None, bottom=True):   # 둥근 모서리 방석 · 받침 (cy = 밑면): 초타원 고리 + 볼록한 윗면
+    bm = bmesh.new(); rings = []
+    for ins, y in ((r * .8, 0), (r * .2, r * .35), (0, h * .5), (r * .15, h - r * .45), (r * .9, h), (min(w, d) * .27, h + crown)):
+        ring = []
+        for k in range(K):
+            a = 2 * math.pi * (k + .5) / K; c, s = math.cos(a), math.sin(a); ring.append(bm.verts.new(P(cx + (w / 2 - ins) * math.copysign(abs(c) ** ex, c), cy + y, cz + (d / 2 - ins) * math.copysign(abs(s) ** ex, s))))
+        rings.append(ring)
+    for A, B in zip(rings, rings[1:]):
+        for k in range(K): bm.faces.new((A[k], A[(k + 1) % K], B[(k + 1) % K], B[k]))
+    if bottom: bm.faces.new(rings[0])
+    bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); me = bpy.data.meshes.new('c'); bm.to_mesh(me); bm.free(); o = add(me, m, smooth=True)
+    if rot: turn(o, rot, pivot or (cx, cy, cz))
+    return o
+def finish(name, size, prefix='DEC', normal=False):
+    glassM = bpy.data.materials.get('MI_%s_GLASS' % prefix); keep = [o for o in PARTS if o.data.materials[0] is glassM and glassM]; body = [o for o in PARTS if o not in keep]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in body: o.select_set(True)
+    bpy.context.view_layer.objects.active = body[0]; bpy.ops.object.join(); o = body[0]; o.name = o.data.name = 'SM_%s_%s' % (prefix, name)
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.006, area_weight=.3, scale_to_bounds=False); bpy.ops.uv.pack_islands(margin=.006); bpy.ops.object.mode_set(mode='OBJECT')
+    imgs = []
+    for kind in ('BC', 'MR') + (('N',) if normal else ()):
+        sz = size // 2 if normal and kind == 'MR' else size; im = bpy.data.images.new('T_%s_%s_%s' % (prefix, name, kind), sz, sz); im.colorspace_settings.name = 'sRGB' if kind == 'BC' else 'Non-Color'; imgs.append(im)
+        for m in o.data.materials:
+            mm, em, bc, mr, df, out = MATS[m.name]; L = mm.node_tree.links; L.new(bc if kind == 'BC' else mr, em.inputs[0]); L.new((df if kind == 'N' else em).outputs[0], out.inputs[0]); t = mm.node_tree.nodes.new('ShaderNodeTexImage'); t.image = im; mm.node_tree.nodes.active = t; t.name = 'BAKE'
+        bpy.ops.object.bake(type='NORMAL' if kind == 'N' else 'EMIT', margin=4, use_clear=True)
+        for m in o.data.materials: T = MATS[m.name][0].node_tree.nodes; T.remove(T['BAKE'])
+        im.pack()
+    f = bpy.data.materials.new('MI_%s_%s' % (prefix, name)); f.use_nodes = True; N, L = f.node_tree.nodes, f.node_tree.links; b = next(n for n in N if n.type == 'BSDF_PRINCIPLED'); f.use_backface_culling = True
+    t = N.new('ShaderNodeTexImage'); t.image = imgs[0]; L.new(t.outputs[0], inp(b, 'Base Color')); q = N.new('ShaderNodeTexImage'); q.image = imgs[1]; s = N.new('ShaderNodeSeparateColor'); L.new(q.outputs[0], s.inputs[0]); L.new(s.outputs[1], inp(b, 'Roughness')); L.new(s.outputs[2], inp(b, 'Metallic'))
+    if normal: q = N.new('ShaderNodeTexImage'); q.image = imgs[2]; nm = N.new('ShaderNodeNormalMap'); L.new(q.outputs[0], inp(nm, 'Color')); L.new(nm.outputs[0], inp(b, 'Normal'))
+    o.data.materials.clear(); o.data.materials.append(f)
+    for p in o.data.polygons: p.material_index = 0
+    if keep:
+        bpy.ops.object.select_all(action='DESELECT')
+        for k in keep: k.select_set(True)
+        o.select_set(True); bpy.context.view_layer.objects.active = o; bpy.ops.object.join()
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; p = OUT + o.name + '.glb'
+    bpy.ops.export_scene.gltf(filepath=p, export_format='GLB', use_selection=True, export_image_format='JPEG', export_jpeg_quality=82, export_yup=True, export_apply=True)
+    v = [q.co for q in o.data.vertices]; dim = [max(q[i] for q in v) - min(q[i] for q in v) for i in range(3)]
+    print('KIT', o.name, 'tris', sum(len(q.vertices) - 2 for q in o.data.polygons), 'mats', len(o.data.materials), 'w%.3f d%.3f h%.3f' % tuple(dim), 'min y %.3f z %.3f' % (min(q[2] for q in v), -max(q[1] for q in v)), 'KB', os.path.getsize(p) // 1024); return o

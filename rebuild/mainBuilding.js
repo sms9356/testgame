@@ -4,12 +4,14 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=547';
-import * as PT from './periodTex.js?v=547';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=547';
-import { splitStoreys } from '../interiorCull.js?v=547';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=547';
-import { wearMaterial, boxUV } from '../decorKit.js?v=547';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=548';
+import * as PT from './periodTex.js?v=548';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=548';
+import { splitStoreys } from '../interiorCull.js?v=548';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=548';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=548';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=548';
+import { wearMaterial, boxUV } from '../decorKit.js?v=548';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -381,6 +383,7 @@ export function buildMainBuilding(opt = {}) {
     for (let k = 0; k < uv.count; k++) uv.setXY(k, (cx + (1 - fu) / 2 + uv.getX(k) * fu) / 4, 1 - (cy + 1 - ((1 - fv) / 2 + uv.getY(k) * fv)) / 4);
     if (flat) g.rotateX(-Math.PI / 2); g.rotateY({ 'z+': 0, 'z-': Math.PI, 'x+': Math.PI / 2, 'x-': -Math.PI / 2 }[face] || 0); g.translate(x, y, z); G('deco09', g); };
   const LITE = (() => { try { return /[?&]igpu\b/.test(location.search) || JSON.parse(localStorage.getItem('haegyo_set') || '{}').quality === 'igpu'; } catch (e) { return false; } })();
+  const DX = MAINB && !LITE && decorEnabled() ? createDecorSet({ building: 'main', floor: 0 }) : null; root.userData.decorSet = DX;   // 생활 소품 시범 10종: 본관 1층만
   const CLUT = { n: 0 };
   const cl = (g, col, x, y, z, ry = 0, rz = 0) => { if (rz) g.rotateZ(rz); if (ry) g.rotateY(ry); g.translate(x, y, z); boxUV(g); const c = new THREE.Color(col), n = g.attributes.position.count, a = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); G('clutter', g); CLUT.n++; };
@@ -1036,7 +1039,7 @@ export function buildMainBuilding(opt = {}) {
     }
     // 뒤쪽 사물함 (36칸, 높이 1.2) + 게시판
     lockerWall(x2 - .02, z1 + .3, z2 - .3, y0, 1.2);
-    if (type === 'class') deskClutter(seats, y0);
+    if (type === 'class') deskClutter(seats, y0, DX && f === 0 ? name.replace(/^(\d)학년 (\d+)반$/, '$1-$2') : null);
     if (type === 'class') classLife(seats, x1, x2, z1, z2, y0);   // 생활감: 책상 밑 실내화 · 사물함 위 화분 · 책 · 공 · 반쯤 열린 사물함 · 분필 토막 (정점 색 clutter 한 재질에 병합 — 드로콜 0)
     if (type === 'class') classLabels(name, seats, { x: x2 - .02, zA: z1 + .3, zB: z2 - .3, y: y0, h: 1.2, n: Math.round((z2 - .3 - z1 - .3) / .36) }, [x1 + 1.8, (z1 + z2) / 2], y0);   // 책상 이름 스티커 · 사물함 명찰 · 출석부 (반마다 다른 명렬)
     corkBoardZ(x2 - .02, -1, z1 + 1, z2 - 1, y0 + 1.4, y0 + 2.4);   // 뒷벽 학급 게시판
@@ -1435,7 +1438,7 @@ export function buildMainBuilding(opt = {}) {
         box('alu', px - 1.25, px + 1.25, y0 + 1.15, y0 + 1.17, pz - .025, pz + .025); };
       // 책상 위 잡동사니: 모니터 · 본체 반대쪽 끝에 칸막이에 기댄 서류철 3권 + 앞쪽에 머그컵 또는 아이보리 전화기(수화기 · 코일선)
       const deskClutter = (x, z, dz, tel) => { const sx = dz > 0 ? 1 : -1, bxc = x + sx * .45, ty = y0 + .74, zp = z - dz * .33, zq = z - dz * .07;
-        [-.07, -.015, .04].forEach((o, i) => box('binder' + ((i + Math.round(x * 3)) % 3 + 3) % 3, bxc + o, bxc + o + .045, ty, ty + .29 - i * .02, Math.min(zp, zq), Math.max(zp, zq)));
+        if (!DX || f !== 0) [-.07, -.015, .04].forEach((o, i) => box('binder' + ((i + Math.round(x * 3)) % 3 + 3) % 3, bxc + o, bxc + o + .045, ty, ty + .29 - i * .02, Math.min(zp, zq), Math.max(zp, zq)));
         if (tel) { const pz = z + dz * .15; box('phone', bxc - .1, bxc + .1, ty, ty + .06, pz - .08, pz + .08); box('phone', bxc - .1, bxc + .1, ty + .06, ty + .09, pz - dz * .08, pz - dz * .03); box('rubber', bxc - .06, bxc + .06, ty + .061, ty + .063, pz - .02 + dz * .02, pz + .03 + dz * .02); }
         else { cyl('mug', bxc, ty, z + dz * .15, .04, .1, .04, 10); box('mug', bxc + sx * .04, bxc + sx * .055, ty + .025, ty + .075, z + dz * .15 - .006, z + dz * .15 + .006); }   // 머그 + 손잡이
         // 결재판 (남색 하드보드 + 끼운 공문 + 집게) · 탁상달력 2008년 10월 (삼각 받침, 의자 쪽을 본다)
@@ -2172,7 +2175,7 @@ export function buildMainBuilding(opt = {}) {
       wallDeco.push({ id: 'corrLocker', x1: xa, x2: xb, y1: y0, y2: y0 + h, z1: zf, z2: zw }); });
     const core = LY.rooms.find(r => r.kind === 'core'), guideI = cls.reduce((b, r, i) => (r.x2 <= core.x1 + .01 ? i : b), -1);
     cls.forEach((r, i) => { if (!(i % 2) && i !== guideI) return; const x = r.x2 - 1.0, z = zN + .012;
-      if (i === guideI) { const names = cls.map((q, j) => roomName(f, j)), bl = opt.label || '본관';
+      if (i === guideI) { if (DX && f === 0) return;   /* 1층은 사진 안내판 모델 B04 (seorinDecorExpansion) */ const names = cls.map((q, j) => roomName(f, j)), bl = opt.label || '본관';
         box('lockerM', x - .42, x + .42, y0 + 1.16, y0 + 1.84, zN, zN + .02);
         const pl = canvasPlane(.78, .62, 390, 310, (g, W, H) => { g.fillStyle = '#f4f2ea'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f4f8a'; g.fillRect(0, 0, W, 48); g.fillStyle = '#fff'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(`${bl} ${f + 1}층 안내도`, W / 2, 33);
           const n2 = names.length, w = (W - 24) / n2; g.font = '12px sans-serif';
@@ -2358,7 +2361,7 @@ export function buildMainBuilding(opt = {}) {
   // ── 학생 자리 생활감 (2008): 책상 위 교과서 · 공책 · 필통 · 흩어진 시험지 · 폴더폰 · 물병, 책상 옆 고리에 건 책가방, 의자 등받이에 걸친 교복 재킷 ──
   //   자리마다 위치 해시로 고른다 (같은 반은 늘 같은 모습, 반마다 다름). 정점 색 재질 하나('clutter')로 합쳐 건물당 드로콜 1개 — 색 · 명도는 물건마다 조금씩 다르게.
   //   충돌 상자 · 문 · 동선과 무관 (책상 위 · 책상 옆 0.1m · 의자 등받이). 내장 GPU 프리셋이면 건너뛴다.
-  function deskClutter(seats, y0) {
+  function deskClutter(seats, y0, bagRoom = null) {   // bagRoom: 그 반 가방은 모델(C03)로 — 자리 · 가방 수는 그대로
     if (LITE) return;
     seats.forEach(([cx, cz], i) => { const h = k => hsh(cx, cz, k), yt = y0 + .884, side = (i % 6) % 2 ? 1 : -1;   // side: 통로 쪽 (짝꿍 사이가 아닌 쪽)
       const busy = h(1);
@@ -2374,7 +2377,7 @@ export function buildMainBuilding(opt = {}) {
         clBox(.048, .009, .095, c, px, yt, pz, (h(21) - .5) * 1.5); clBox(.048, .009, .095, shade(c, .85), px, yt + .009, pz, (h(21) - .5) * 1.5); }
       if (h(22) < .14) { const g = new THREE.CylinderGeometry(.032, .034, .2, 8); cl(g, h(23) < .5 ? 0x9ec8d8 : 0xd8d8d0, cx - .17, yt + .1, cz + side * .26); }   // 물병
       if (h(24) < .5) { const c = BAG[(h(25) * BAG.length) | 0], bz = cz + side * (.356 + .07), by = y0 + .33, bx = cx - .02; DECOR_DBG.push({ k: 'bag', x: bx, z: bz, y: y0 });   // 책상 옆 고리에 건 책가방 (몸통 · 앞주머니 · 끈)
-        clBox(.3, .38, .13, shade(c, .85 + h(26) * .3), bx, by, bz, 0, (h(27) - .5) * .12); clBox(.22, .16, .04, shade(c, .7), bx, by + .04, bz + side * .08, 0); clBox(.03, .2, .02, shade(c, .6), bx - .08, by + .36, bz - side * .03); clBox(.03, .2, .02, shade(c, .6), bx + .08, by + .36, bz - side * .03); }
+        if (bagRoom && placeBag(DX, bagRoom, `desk_hook_${i}`, { x: bx, y: by - .015, z: bz + side * .012, side, h1: h(25), tilt: (h(27) - .5) * .12 })) { /* 모델로 놓았다 */ } else { clBox(.3, .38, .13, shade(c, .85 + h(26) * .3), bx, by, bz, 0, (h(27) - .5) * .12); clBox(.22, .16, .04, shade(c, .7), bx, by + .04, bz + side * .08, 0); clBox(.03, .2, .02, shade(c, .6), bx - .08, by + .36, bz - side * .03); clBox(.03, .2, .02, shade(c, .6), bx + .08, by + .36, bz - side * .03); } }
       if (h(28) < .2) {   // 의자 등받이에 걸친 교복 재킷 (어깨 · 앞뒤로 늘어진 두 자락) — 의자 비틀림(위치 · 각도 해시, 교실 의자 배치와 같은 식)을 따라간다
         const j1 = hsh(cx, cz, 91), j2 = hsh(cx, cz, 92), px = cx + .5 + (j1 > .8 ? .1 + j2 * .12 : j1 * .05), pz = cz + (j2 - .5) * .06, dr = (j1 - .5) * (j1 > .8 ? .5 : .16), c = shade(JACKET, .85 + h(29) * .3);
         const at = o => [px + o * Math.cos(dr), pz - o * Math.sin(dr)], BK = .3;   // 등받이 중심: 의자 원점에서 교실 뒤쪽(+x)으로 0.3m (모델 경계 0.34m 안쪽)
@@ -2460,6 +2463,14 @@ export function buildMainBuilding(opt = {}) {
   //   성능 6차(opt.storeySplit): 한 층 안에만 있는 실내 조각은 층마다 따로 합친다 (이름은 그대로 'RB_' + key — 발소리 · 정리 코드가 이름으로 찾는다).
   //   층 경계면에 닿는 것(슬래브 · 벽 · 기둥 · 계단)과 외벽 쪽 0.45m 안의 것은 '나머지' 한 덩어리 — 어느 층에서 봐도 빠지지 않게
   const split = opt.storeySplit ?? (typeof globalThis !== 'undefined' && globalThis.__pass6 === true);   // game.js 가 ?nopass6 아니면 window.__pass6 = true
+  if (DX) {   // 생활 소품 시범: 방이 모두 선 뒤 실측 치수로 자리를 정한다 (충돌 · 상호작용 없음)
+    const rm = props.filter(p => p.kind === 'room' && p.floor === 0 && p.x1 != null), wallT = S.wall / 2 + .012;
+    const rooms = rm.map(p => p.type === 'class' ? { name: p.label.replace(/^(\d)학년 (\d+)반$/, '$1-$2'), kind: 'class', x1: p.x1, x2: p.x2, z1: p.z1, z2: p.z2 } : p.label === '중앙 현관' ? { name: 'hall', kind: 'hall', zn: wallT, x1: p.x1 + wallT, x2: p.x2 - wallT, z1: p.z1, z2: p.z2 } : { name: p.type === 'staff' ? 'office' : p.type, kind: p.type, x1: p.x1, x2: p.x2, z1: p.z1, z2: p.z2 });
+    placeFloor1(DX, { rooms, zN: LY.zN + .012, y0: 0, wallS: -wallT, points: props.filter(p => p.floor === 0 && p.kind !== 'room' && p.x != null && p.y != null) });
+    DX.models.forEach(m => models.push(m)); DX.boxes.forEach((b, i) => { if (/\/(A04|B0\d|C05)$/.test(b.id)) { artAvoid.push({ x: (b.x1 + b.x2) / 2, z: (b.z1 + b.z2) / 2, y: (b.y1 + b.y2) / 2, r: Math.max(b.x2 - b.x1, b.z2 - b.z1) / 2 + .15 }); wallDeco.push({ ...b }); } });
+    { const nm = LY.rooms.filter(r => r.kind === 'class').map((r, i) => roomName(0, i)), oi = nm.findIndex(t => /교무실/.test(t)); nm.splice(oi + 1, 0, '중앙 현관 · 계단'); const tm = textMaterials(nm, whenIdle); textGeometry(DX.quads).forEach((g, i) => { if (g) { mat['decx' + i] = tm[i]; G('decx' + i, g); } }); }
+    if (DX.skipped.length) console.info('[decor60] 건너뜀', DX.skipped.map(s => s.instanceId + ' ' + s.reason).join(', '));
+  }
   const parts = split ? [...geo].flatMap(([key, list]) => splitStoreys(list, { FH: S.FH, n: S.floors, x0: -LY.L / 2 + .45, x1: LY.L / 2 - .45, z0: LY.zN + .45, z1: LY.zS - .45 }).map(p => [key, p.list, p.st, p.ext])) : [...geo].map(([key, list]) => [key, list, -1, false]);
   for (const [key, list, st, ext] of parts) { const g = mergeGeometries(list, false); const m = new THREE.Mesh(g, mat[key]); if (st >= 0) { m.userData.rbStorey = st; m.userData.rbFacade = ext; m.userData.noBatch = true; }   /* noBatch: 늦은 배칭이 다른 층 · 다른 것과 다시 섞지 않게 */ m.castShadow = !['glass', 'lamp', 'wear', 'streak', 'grime', 'exitHalo', 'clutter', 'deco09', 'book09'].includes(key) && !key.startsWith('trc'); m.receiveShadow = true; m.name = 'RB_' + key; if (key === 'signBd') m.userData.noCull = true; root.add(m); }   // 교명 현판: 운동장(먼 곳)에서 보라고 단 것 — perfStabilizer 거리 컬링 제외
   // 바닥 높이 조회 (계단 포함): 발 높이 기준으로 올라설 수 있는 가장 높은 면

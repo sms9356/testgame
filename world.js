@@ -1,21 +1,21 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=547';
-import * as PT from './rebuild/periodTex.js?v=547';
-import { rnd, rr, pick } from './tex.js?v=547';
-import { bakeStatic } from './bake.js?v=547';
-import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=547';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=547';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=547';
-import { NOTES } from './story.js?v=547';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=547';
-import { elevatorBay } from './elevatorLayout.js?v=547';
-import { removeDuplicateModels } from './placement.js?v=547';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=547';
-import { buildSafe } from './safeModel.js?v=547';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=547';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=547'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=547';
-import { loadSurfaceTexture } from './materialTextures.js?v=547'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=547'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=547'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=547'; import { buildWindowFakes } from './windowInteriors.js?v=547';
+import * as T from './tex.js?v=548';
+import * as PT from './rebuild/periodTex.js?v=548';
+import { rnd, rr, pick } from './tex.js?v=548';
+import { bakeStatic } from './bake.js?v=548';
+import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=548';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=548';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=548';
+import { NOTES } from './story.js?v=548';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=548';
+import { elevatorBay } from './elevatorLayout.js?v=548';
+import { removeDuplicateModels } from './placement.js?v=548';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=548';
+import { buildSafe } from './safeModel.js?v=548';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=548';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=548'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=548';
+import { loadSurfaceTexture } from './materialTextures.js?v=548'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=548'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=548'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=548'; import { buildWindowFakes } from './windowInteriors.js?v=548';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];

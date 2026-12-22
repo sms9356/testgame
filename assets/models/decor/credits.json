@@ -1,0 +1,75 @@
+{
+ "author": "서린고 : 잊혀진 시간 프로젝트",
+ "license": "프로젝트 자체 제작 (외부 소스 없음)",
+ "sourceUrl": null,
+ "method": "Blender 5.3 스크립트 모델링 + 절차 노드 굽기 (tools/tex/decor_kit.py) · 글씨와 사진 판은 게임 안 캔버스 (seorinDecorExpansion.js) · 사진은 이 저장소의 절차 생성 그림 (assets/art, tools/gen_art.mjs)",
+ "date": "2026-12-21",
+ "assets": {
+  "SM_DEC_C05": {
+   "name": "학급 활동 사진 코너",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_C03": {
+   "name": "학생 가방",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_B01": {
+   "name": "학급 당번표 프레임",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_B02": {
+   "name": "월별 행사 게시 띠",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_B04": {
+   "name": "층별 사진 안내판",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_A04": {
+   "name": "학교 신문 유리함",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_D02": {
+   "name": "결재함 3단",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_D01A": {
+   "name": "교무부 문서철 (남 · 자주 · 검정)",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_D01B": {
+   "name": "교무부 문서철 (녹 · 회 · 갈)",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_D05": {
+   "name": "학교 연혁 책자 · 봉투",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  },
+  "SM_DEC_I01": {
+   "name": "보건 기록함",
+   "license": "original",
+   "tool": "tools/tex/decor_kit.py",
+   "date": "2026-12-21"
+  }
+ }
+}

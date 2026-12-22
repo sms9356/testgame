@@ -5,12 +5,13 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=554';
-import { pbr } from './tex.js?v=554';
-import { placeModels } from './rebuild/models.js?v=554';
-import * as PT from './rebuild/periodTex.js?v=554';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=554';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=554';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=555';
+import { pbr } from './tex.js?v=555';
+import { placeModels } from './rebuild/models.js?v=555';
+import * as PT from './rebuild/periodTex.js?v=555';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=555';
+import { buildDorm2 } from './dormBuild.js?v=555'; import { buildUnion2 } from './unionBuild.js?v=555'; import { panelMesh } from './facExhibit.js?v=555';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=555';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -43,7 +44,7 @@ function lib() {
     DECO: [PT.MAT.deco(), 2.4], SKIRT: [PT.MAT.skirt(), 1], STREAK: [PT.MAT.streak(), 1], GRIME: [PT.MAT.grime(), 1],   // 2008 교실 · 사무실 PVC 데코타일 · 진회녹색 걸레받이 · 빗물 자국 · 밑동 때
     TERR: [PT.shared('fac_terr', () => { const L = c => { const t = TL.load(`assets/tex/terrazzo_${c}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c === 'map') t.colorSpace = THREE.SRGBColorSpace; return t; }; return new THREE.MeshStandardMaterial({ map: L('map'), normalMap: L('normal'), normalScale: new THREE.Vector2(.6, .6), roughnessMap: L('rough'), roughness: .7 }); }), 2.4],   // 복도 · 로비 인조석 (본관과 같은 재질 객체)
 
-    FRAME: [PM(0x3a4046, .45, .6), 1], SASH: [PM(0xd6dadd, .32, .55), 1], GRILLE: [PM(0xe9e9e4, .5, .35), 1], PVC: [PM(0x9fa3a3, .55, .1), 1], ACU: [PM(0xe4e4de, .5, .15), 1], TRIM: [PM(0xf2eee4, .78), 1], ALU: [PM(0xb8bcc0, .35, .8), 1], REFRACT: [PM(0x6a5446, .95), 1], SOOT: [PM(0x1a1614, .95), 1], PANEL: [PM(0xd8d2c4, .8), 1], CORK: [PM(0x9a7448, .95), 1],
+    FRAME: [PM(0x3a4046, .48, .42), 1], SASH: [PM(0xd6dadd, .36, .42), 1], GRILLE: [PM(0xe9e9e4, .5, .35), 1], PVC: [PM(0x9fa3a3, .55, .1), 1], ACU: [PM(0xe4e4de, .5, .15), 1], TRIM: [PM(0xf2eee4, .78), 1], ALU: [PM(0xb8bcc0, .35, .8), 1], REFRACT: [PM(0x6a5446, .95), 1], SOOT: [PM(0x1a1614, .95), 1], PANEL: [PM(0xd8d2c4, .8), 1], CORK: [PM(0x9a7448, .95), 1],
     HOUSING: [PM(0xe8e8e4, .5, .2), 1], BRASS: [PM(0xb08a3a, .4, .7), 1], TOWEL: [PM(0xd8c8a0, .95), 1], SHOE: [PM(0xe4e2dc, .8), 1], GREEN: [PM(0x2e5a3a, .7), 1], BOARD: [PM(0x24382e, .85), 1], DOME: [PM(0xc8ccd0, .35, .7), 1], TEAL: [PM(0x2c7a8a, .5, .2), 1],
   };
   for (const [k, sf] of Object.entries({ F01: 'tile', F02: 'wood', F03: 'wood', F04: 'ceramic', F05: 'concrete', CARPET: 'carpet', DECO: 'pvc', TERR: 'terrazzo', GRANITE: 'stone', DARKWOOD: 'stage', CHECKER: 'metal', RUBBER: 'rubber' })) if (LIB[k] && !LIB[k][0].userData.surface) LIB[k][0].userData.surface = sf;   // 발소리 재질 태그 (footSurface.js)
@@ -72,6 +73,15 @@ function posterTex(title, lines, bg, fg) {
   g.fillRect(40, 118, 280, 5); g.font = '500 36px "Noto Sans KR", sans-serif'; lines.forEach((t, i) => g.fillText(t, 180, 190 + i * 70, 320));
   g.fillStyle = '#c03030'; [[14, 14], [346, 14], [14, 486], [346, 486]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// 안쪽 창: 닫아 둔 25mm 알루미늄 블라인드 (살마다 윗면 밝고 아랫면 그늘 · 틈으로 달빛 · 사다리 끈 2 · 당김줄 · 가운데 창살 그림자)
+let BLIND = null;
+function blindMat() {
+  if (BLIND) return BLIND; const W = 256, H = 512, n = 46, c = document.createElement('canvas'), e = document.createElement('canvas'); c.width = e.width = W; c.height = e.height = H; const g = c.getContext('2d'), q = e.getContext('2d'); q.fillStyle = '#000'; q.fillRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) { const y = 14 + i * (H - 22) / n, h = (H - 22) / n, k = 1 - ((i * 7919) % 13) / 160, bend = (i * 31) % 47 === 5 ? 2 : 0, L = g.createLinearGradient(0, y, 0, y + h), v = a => { const t = Math.round(a * k); return `rgb(${t},${t - 1},${t - 8})`; }; L.addColorStop(0, v(150)); L.addColorStop(.25, v(214)); L.addColorStop(.75, v(186)); L.addColorStop(1, v(92)); g.fillStyle = L; g.fillRect(0, y, W, h); q.fillStyle = `rgba(120,150,185,${.35 + ((i * 53) % 10) / 40})`; q.fillRect(6, y + h - 1.2 - bend * .4, W - 12, 1.1 + bend); }
+  g.fillStyle = '#c9c8c0'; g.fillRect(0, 0, W, 14); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 13, W, 2); g.fillStyle = '#b4b3ab'; g.fillRect(0, H - 9, W, 9);
+  for (const x of [38, W - 38]) { g.fillStyle = 'rgba(236,234,224,.85)'; g.fillRect(x - 1, 12, 2, H - 20); } g.fillStyle = 'rgba(240,238,228,.9)'; g.fillRect(W - 16, 12, 1.5, H * .62); g.fillStyle = '#e8e6dc'; g.fillRect(W - 18, H * .62 + 12, 6, 12);
+  const T = x => { const t = new THREE.CanvasTexture(x); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }, map = T(c), em = T(e); return (BLIND = new THREE.MeshStandardMaterial({ map, roughness: .62, metalness: .1, emissive: 0x6a86a8, emissiveMap: em, emissiveIntensity: .8 }));
 }
 function canvasSign(text, sub = '', w = 1024, h = 200, bg = '#1e2a30', fg = '#f2ecd8') {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
@@ -185,6 +195,12 @@ class Fac {
     if (h(50) < .3) { const [px, pz] = P((h(51) - .5) * w * .5, (h(52) - .5) * d * .4); K.box(.21, .0015, .297, 0xf2efe4, px, y, pz, ry + (h(53) - .5) * 1.2); } }
   // 실사 GLB 소품 (assets/models — sf_ 팩 · Poly Haven): 자리만 기록하고 installFacilityRebuild 가 이름별 InstancedMesh 로 붙인다
   model(name, x, y, z, ry = 0, s = 1) { this.models.push({ name, x: this.wx(x), y, z: this.wz(z), ry, s }); if (name === 'sf_sofa') { const c = Math.cos(ry), sn = Math.sin(ry); for (const a of [-.6, 0, .6]) this.seat(x + a * c, y + .45, z - a * sn, ry + Math.PI, 'sofa'); } }
+  // 실사 모델 한 점 (v555 · 역사관 · 천문관 · 대강당): 자리 · 충돌 · 이름표 t (facLife.js 상호작용이 이 목록을 읽는다)
+  put(m, lvl, x, z, ry = 0, { y = 0, v = null, c = null, t = '' } = {}) {
+    const k = { m, f: lvl, x, z, y: y + (y ? .003 : .025), ry, ...(v ? { v } : {}), ...(t ? { t } : {}) }; (this.g.userData.kit ||= []).push(k); this.models.push({ name: m, x: this.wx(x), y: lvl * FH + k.y, z: this.wz(z), ry, ...(v ? { v } : { s: 1 }) });
+    if (c) { const a = Math.abs(Math.cos(ry)), b = Math.abs(Math.sin(ry)), hx = a * c[0] + b * c[1], hz = b * c[0] + a * c[1]; this.col(x - hx, x + hx, z - hz, z + hz, { lvl, ...(c[2] ? { h: y + c[2] } : {}) }); }
+    return k;
+  }
   // 충돌: lvl 0/1 (2층 건물은 층마다 높이 범위를 나눈다), h 가 있으면 올라설 수 있는 가구
   col(x1, x2, z1, z2, o = {}) {
     const r = { x1: this.wx(Math.min(x1, x2)), x2: this.wx(Math.max(x1, x2)), z1: this.wz(Math.min(z1, z2)), z2: this.wz(Math.max(z1, z2)) }, lvl = o.lvl || 0, F0 = this.ctx.floors[0];
@@ -193,21 +209,22 @@ class Fac {
     F0.col.push(r); if (o.h == null && this.levels === 1 && o.wall !== false) F0.walls.push(r);
     return r;
   }
-  lamp(x, z, lvl = 0, y = null, rot = 0) {
+  lamp(x, z, lvl = 0, y = null, rot = 0, circ = '') {   // circ: 분기 회로 이름 (방마다 스위치가 따로인 건물)
     const yy = y ?? (lvl * FH + CEIL - .04);
     this.box(rot ? .32 : 1.26, .07, rot ? 1.26 : .32, 'HOUSING', x, yy, z);
-    const g = new THREE.BoxGeometry(rot ? .22 : 1.18, .02, rot ? 1.18 : .22); g.translate(this.wx(x), yy - .045, this.wz(z)); (this.lamps[lvl] ||= []).push(g);
-    (this.g.userData.lampPts ||= []).push({ x: this.wx(x), y: yy - .1, z: this.wz(z), lvl });   // 전기 배선(electrical.js): 등기구 자리 → 조명 풀 점조명
+    const g = new THREE.BoxGeometry(rot ? .22 : 1.18, .02, rot ? 1.18 : .22); g.translate(this.wx(x), yy - .045, this.wz(z)); (this.lamps[circ ? lvl + '|' + circ : lvl] ||= []).push(g);
+    (this.g.userData.lampPts ||= []).push({ x: this.wx(x), y: yy - .1, z: this.wz(z), lvl, circ });   // 전기 배선(electrical.js): 등기구 자리 → 조명 풀 점조명
   }
   prop(p, x, z, y, lvl = 0) { p.floor = 0; p.x = this.wx(x); p.z = this.wz(z); p.y = lvl * FH + y; if (lvl > 0) p.minSh = undefined; return p; }
   // 형광등 스위치: 같은 층 형광등(emissive) 을 끄고 켠다 (game.js light_switch 처리와 같은 sw 구조)
-  addSwitch(x, z, ry, lvl, label) {
+  addSwitch(x, z, ry, lvl, label, o = {}) {   // o: { circ 회로, brk 차단기, gang 구수 }
     const nx = Math.sin(ry), nz = Math.cos(ry), y0 = lvl * FH;
     // 스위치 판 · 로커 키는 electrical.js 가 그린다 (1.2m · 출입문 옆)
     const rect = { x1: this.x0, x2: this.x1, z1: this.z0, z2: this.z1, y1: y0, y2: y0 + FH - .2 };
-    this.ctx.world.props.push({ kind: 'robj', k: 'light_switch', t: 'fac', floor: 0, x: this.wx(x + nx * .45), z: this.wz(z + nz * .45), y: y0 + 1.2, r: 1.5, label: label + ' 끄기', sw: { grp: this.g, rect, on: true, base: label, bName: this.o.name || this.o.id, bid: this.o.id, lvl, pose: { x: this.wx(x), y: y0 + 1.2, z: this.wz(z), nx, nz } } });
+    this.ctx.world.props.push({ kind: 'robj', k: 'light_switch', t: 'fac', floor: 0, x: this.wx(x + nx * .45), z: this.wz(z + nz * .45), y: y0 + 1.2, r: 1.5, label: label + ' 끄기', sw: { ...o, grp: this.g, rect, on: true, base: label, bName: this.o.name || this.o.id, bid: this.o.id, lvl, pose: { x: this.wx(x), y: y0 + 1.2, z: this.wz(z), nx, nz } } });
   }
   finish() {
+    if (this.panels) { this.g.add(panelMesh(this.panels)); this.panels = null; }
     if (this.ck) { this.ck.finish(this.g); this.ck = null; } if (this.seats) setSeats('fac:' + this.o.id, this.seats);
     const mats = this.L;
     for (const [k, list] of Object.entries(this.buckets)) {
@@ -216,8 +233,8 @@ class Fac {
       g.computeBoundingSphere(); const m = new THREE.Mesh(g, mats[k][0]); m.name = this.o.id + '_' + k; m.userData.dynamic = true; m.castShadow = !/^(F0|C0|W0|SLAB|ROOF|CARPET|DECO|TERR|STREAK|GRIME)/.test(k); m.receiveShadow = true; this.g.add(m);
     }
     for (const [lvl, list] of Object.entries(this.lamps)) {
-      const g = mergeGeometries(list, false); g.computeBoundingBox(); const c = new THREE.Vector3(); g.boundingBox.getCenter(c); c.y = +lvl * FH + CEIL - .1; g.translate(-c.x, -c.y, -c.z);
-      const m = new THREE.Mesh(g, LAMP_ON()); m.position.copy(c); m.userData.dynamic = true; this.g.add(m);
+      const g = mergeGeometries(list, false); g.computeBoundingBox(); const c = new THREE.Vector3(); g.boundingBox.getCenter(c); c.y = parseInt(lvl) * FH + CEIL - .1; g.translate(-c.x, -c.y, -c.z);
+      const m = new THREE.Mesh(g, LAMP_ON()); m.position.copy(c); m.userData.dynamic = true; m.userData.circ = lvl.split('|')[1] || ''; this.g.add(m);
     }
     this.buckets = {}; this.lamps = {};
   }
@@ -387,7 +404,7 @@ function shell(B, o = {}) {
   // (CCTV 개편: 경비실과 이어지지 않던 단독 카메라 모형은 뺐다 — 카메라는 rebuild/cctvSet.js 한 세트로)
   // 창: 층마다 외벽 4면 (현관 · 모서리 피함) — 바깥 프레임 + 유리 + 창턱, 안쪽 프레임 + 은은한 달빛 유리
   const winM = new THREE.MeshStandardMaterial({ color: 0x1c2630, roughness: .08, metalness: .5, emissive: 0x0c1418, emissiveIntensity: .4 });
-  const winIn = new THREE.MeshStandardMaterial({ color: 0x6a8494, roughness: .1, metalness: .2, emissive: 0x1a2a38, emissiveIntensity: .55 });
+  const winIn = blindMat();
   const wins = [], ww = 1.6, wh = 1.5, step = o.winStep || 3.2;
   for (let l = 0; l < B.levels; l++) { const y = l * FH + 1.65; if (o.noWin && o.noWin(l)) continue;
     // 창 배열: 면 가운데를 기준으로 대칭 (예전엔 한쪽 모서리에서 step 씩 세어 반대쪽 끝이 비어 비대칭) · 현관 면은 캐노피 폭(±2.2) + 창 반폭 밖만
@@ -412,10 +429,12 @@ function shell(B, o = {}) {
       for (let u = -ww / 2 + .08; u < ww / 2 - .04; u += .12) fr(.085, .016, wh - .04, y, .016, 'GRILLE', u);
       [y - wh / 2 + .06, y, y + wh / 2 - .06].forEach(yy => fr(.085, ww + .1, .03, yy, .03, 'GRILLE'));
       [-1, 1].forEach(s2 => fr(.05, .04, wh - .04, y, .07, 'GRILLE', s2 * (ww / 2 + .07))); }
-    const [kx, kz] = p(-(WALL_T + LIN + .03)); if (side) { B.box(.05, .06, ww + .1, 'FRAME', kx, y - wh / 2, kz); B.box(.05, .06, ww + .1, 'FRAME', kx, y + wh / 2, kz); B.box(.05, wh, .05, 'FRAME', kx, y, kz); } else { B.box(ww + .1, .06, .05, 'FRAME', kx, y - wh / 2, kz); B.box(ww + .1, .06, .05, 'FRAME', kx, y + wh / 2, kz); B.box(.05, wh, .05, 'FRAME', kx, y, kz); }
+    // 안쪽 창틀: 백색 문선 4면 + 안쪽 창대 + 블라인드 윗대
+    const ins = (dd, w2, h2, yy, d2, mk, uo = 0) => fr(-(WALL_T + LIN + dd), w2, h2, yy, d2, mk, uo);
+    ins(.012, ww + .14, .07, y + wh / 2 + .02, .035, 'TRIM'); [-1, 1].forEach(q => ins(.012, .07, wh + .02, y, .035, 'TRIM', q * (ww / 2 + .02))); ins(.022, ww + .2, .035, y - wh / 2 - .015, .05, 'TRIM'); ins(.03, ww - .06, .05, y + wh / 2 - .045, .045, 'SASH');
   });
   if (wg.length) { const m = new THREE.Mesh(mergeGeometries(wg), winM); m.userData.dynamic = true; B.g.add(m); const m2 = new THREE.Mesh(mergeGeometries(wgIn), winIn); m2.userData.dynamic = true; B.g.add(m2); }
-  B.wins = wins;
+  B.wins = wins; (B.g.userData.artAvoid ||= []).push(...wins.map(([x, y, z]) => ({ x: B.wx(x), z: B.wz(z), y, r: 1.25 })));   // 액자가 창 위에 걸리지 않게
 }
 // 위층 바닥 슬래브 (메시 + 충돌), 구멍(계단) 제외
 function levelSlab(B, lvl, hole) {
@@ -432,29 +451,17 @@ function levelSlab(B, lvl, hole) {
 
 // ───────── 가구 (CSV 규격, mm → m) ─────────
 const FURN = {
-  desk(B, x, z, ry = 0, lvl = 0, w = 1.2, d = .6, h = .72, top = 'LPM') { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
-    B.box(w, .03, d, top, x, y + h - .015, z, { ry }); B.box(w - .06, .3, .02, 'GREYSTEEL', x + s * (d / 2 - .04), y + h - .2, z + c * (d / 2 - .04), { ry });
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .04), lz = b * (d / 2 - .04); B.box(.035, h - .03, .035, 'GREYSTEEL', x + lx * c + lz * s, y + (h - .03) / 2, z - lx * s + lz * c); });
-    B.topClutter(x, y + h, z, w, d, ry, 'desk');
-    const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl, h }); },
-  chair(B, x, z, ry = 0, lvl = 0, seat = 'FABRIC', w = .45, d = .5, h = .8, solid = false) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry), sh = .45; B.seat(x, y + sh + .05, z, ry + Math.PI, 'chair');
-    B.box(w, .05, d - .04, seat, x, y + sh, z, { ry }); B.box(w, h - sh - .05, .04, seat, x - s * (d / 2 - .03), y + sh + (h - sh) / 2, z - c * (d / 2 - .03), { ry });
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .03), lz = b * (d / 2 - .05); B.box(.022, sh, .022, 'FRAME', x + lx * c + lz * s, y + sh / 2, z - lx * s + lz * c); });
-    if (solid) { const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl, h: .5 }); } },
-  table(B, x, z, w, d, h, lvl = 0, top = 'LPM', leg = 'GREYSTEEL', ry = 0) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
+  desk(B, x, z, ry = 0, lvl = 0, w = 1.2, d = .6, h = .72) { B.put('staff/SM_STF_DESK', lvl, x, z, ry + Math.PI, { v: [w / 1.2, h / .74, d / .7], c: [w / 2, d / 2, h], t: 'sdesk' }); B.topClutter(x, lvl * FH + h + .025, z, w, d, ry, 'desk'); },   // 앉는 쪽 = +z
+  chair(B, x, z, ry = 0, lvl = 0, seat = 'FABRIC') { B.seat(x, lvl * FH + .5, z, ry + Math.PI, 'chair'); B.put(seat === 'WOOD' ? 'fac/SM_FAC_PCHR' : 'staff/SM_STF_CHAIR', lvl, x, z, ry); },
+  table(B, x, z, w, d, h, lvl = 0, top = 'LPM', leg = 'GREYSTEEL', ry = 0) { if (top !== 'SS') { const o = { c: [w / 2, d / 2, h], t: top === 'WOOD' ? 'rtab' : 'ctab' }; top === 'WOOD' ? B.put('room/SM_RM_LTBL', lvl, x, z, ry + Math.PI / 2, { ...o, v: [d / .9, h / .72, w / 1.8], c: [d / 2, w / 2, h] }) : B.put('fac/SM_FAC_CTAB', lvl, x, z, ry, { ...o, v: [w / 1.8, h / .74, d / .76] }); if (h > .6) B.topClutter(x, lvl * FH + h + .025, z, w, d, ry, 'table'); return; }
+    const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
     B.box(w, .035, d, top, x, y + h - .018, z, { ry }); B.box(w - .1, .06, d - .1, leg, x, y + h - .07, z, { ry });
     [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .08), lz = b * (d / 2 - .08); B.box(.05, h - .04, .05, leg, x + lx * c + lz * s, y + (h - .04) / 2, z - lx * s + lz * c); });
     if (h > .6) B.topClutter(x, y + h, z, w, d, ry, 'table');
     const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl, h }); },
-  cabinet(B, x, z, ry, lvl, w, d, h, mk = 'GREYSTEEL', doors = 2) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
-    B.box(w, h, d, mk, x, y + h / 2, z, { ry });
-    for (let k = 0; k < doors; k++) { const lx = -w / 2 + w / doors * (k + .5); B.box(w / doors - .02, h - .06, .01, mk, x + lx * c + s * (d / 2 + .005), y + h / 2, z - lx * s + c * (d / 2 + .005), { ry }); B.box(.02, .14, .02, 'CHROME', x + (lx + (k % 2 ? -1 : 1) * (w / doors / 2 - .06)) * c + s * (d / 2 + .02), y + h / 2, z - (lx + (k % 2 ? -1 : 1) * (w / doors / 2 - .06)) * s + c * (d / 2 + .02), { ry }); }
-    const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl }); },
-  shelf(B, x, z, ry, lvl, w, d, h, mk = 'GREYSTEEL', n = 5, goods = null) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
-    for (let k = 0; k < n; k++) B.box(w, .025, d, mk, x, y + .08 + k * (h - .1) / (n - 1), z, { ry });
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .02), lz = b * (d / 2 - .02); B.box(.035, h, .035, mk, x + lx * c + lz * s, y + h / 2, z - lx * s + lz * c); });
-    if (goods) for (let k = 0; k < n - 1; k++) for (let j = 0; j < 3; j++) { const lx = -w / 2 + .18 + j * (w - .3) / 2, gy = y + .08 + k * (h - .1) / (n - 1) + .13; if ((k + j) % 3 === 2) continue; B.box(.26, .22, d - .1, goods[(k + j) % goods.length], x + lx * c, gy, z - lx * s, { ry }); }
-    const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl }); },
+  cabinet(B, x, z, ry, lvl, w, d, h, mk = 'GREYSTEEL') { B.put(mk === 'STEEL' ? 'staff/SM_STF_CABS' : hsh(B.wx(x), B.wz(z), 3) < .5 ? 'staff/SM_STF_CABS' : 'staff/SM_STF_CABG', lvl, x, z, ry, { v: [w / .9, h / 1.9, d / .48], c: [w / 2, d / 2], t: 'cab' }); },
+  shelf(B, x, z, ry, lvl, w, d, h) { const n = Math.max(1, Math.round(w / .9)), c = Math.cos(ry), s = Math.sin(ry);
+    for (let k = 0; k < n; k++) { const q = (k - (n - 1) / 2) * w / n; B.put('fac/SM_FAC_ARC' + (1 + (hsh(B.wx(x) + q, B.wz(z), 5) * 3 | 0)), lvl, x + q * c, z - q * s, ry, { v: [w / n / .9, h / 1.8, d / .46], c: [w / n / 2, d / 2], ...(k ? {} : { t: 'arc' }) }); } },
   lockers(B, x, z, ry, lvl, n, w = .4, d = .5, h = 1.8, mk = 'GREENSTEEL') { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry), W = n * w;
     B.box(W, h, d, mk, x, y + h / 2, z, { ry });
     for (let k = 0; k < n; k++) { const lx = -W / 2 + w * (k + .5); B.box(w - .02, h - .08, .012, mk, x + lx * c + s * (d / 2 + .006), y + h / 2, z - lx * s + c * (d / 2 + .006), { ry });
@@ -484,20 +491,8 @@ const FURN = {
     for (let k = 0; k <= n; k++) { const x = x0 + k * bw; B.box(.03, 2.1, .9, 'PANEL', x, y + 1.05, zc); B.col(x - .02, x + .02, Math.min(zw, zw + zs * .9), Math.max(zw, zw + zs * .9), { lvl }); }
     for (let k = 0; k < n; k++) { const xm = x0 + k * bw + bw / 2; B.cyl(.012, .012, .5, 'CHROME', xm, y + 2.0, zw + zs * .12, { rx: Math.PI / 2 }); B.cyl(.07, .07, .02, 'CHROME', xm, y + 1.95, zw + zs * .35); B.box(.5, .01, .5, 'RUBBER', xm, y + .035, zc); }
     const bx = fromLeft ? r.x2 - .45 : r.x1 + .45, bz = (r.z1 + r.z2) / 2; B.box(.4, .06, 1.6, 'WOOD', bx, y + .45, bz); B.col(bx - .2, bx + .2, bz - .8, bz + .8, { lvl, h: .48 }); },
-  vitrine(B, x, z, ry, lvl, w, d, h, base = 'DARKWOOD', fill = null) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry), bh = h > 1.5 ? .4 : h - .3;   // 전시 진열장 (유리/목재)
-    B.box(w, bh, d, base, x, y + bh / 2, z, { ry }); B.box(w + .02, .03, d + .02, 'FRAME', x, y + bh + .015, z, { ry });
-    const gl = new THREE.BoxGeometry(w - .02, h - bh - .03, d - .02); const m = B.mesh(gl, GLASS(), x, y + bh + (h - bh) / 2, z, { ry }); m.renderOrder = 2;
-    B.box(w, .04, d, 'FRAME', x, y + h, z, { ry }); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { const lx = a * (w / 2 - .01), lz = b * (d / 2 - .01); B.box(.025, h - bh, .025, 'FRAME', x + lx * c + lz * s, y + bh + (h - bh) / 2, z - lx * s + lz * c); });
-    if (fill) fill(y + bh + .03);
-    const hw = (Math.abs(c) * w + Math.abs(s) * d) / 2, hd = (Math.abs(s) * w + Math.abs(c) * d) / 2; B.col(x - hw, x + hw, z - hd, z + hd, { lvl }); },
-  panel(B, x, z, ry, lvl, colorMk = 'PANEL', label = null) { const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);   // 벽면/전시 패널 1200×60×2400
-    B.box(1.2, 2.4, .06, colorMk, x, y + 1.25, z, { ry }); B.box(1.0, .7, .01, 'WHITE', x + s * .036, y + 1.55, z + c * .036, { ry }); B.box(1.0, .5, .01, 'CORK', x + s * .036, y + .85, z + c * .036, { ry });
-    {   // 패널 내용: 흑백 사진 3장(액자) + 설명문 줄 · 코르크 면 메모 2장 + 압정 — 빈 흰 판이던 것
-      const at = (u, yy, d) => [x + c * u + s * d, z - s * u + c * d];
-      [-.32, 0, .32].forEach((u, k) => { const [px, pz] = at(u, 0, .044); B.box(.26, .2, .012, 'FRAME', px, y + 1.7, pz, { ry }); const [qx, qz] = at(u, 0, .051); B.box(.22, .16, .004, k % 2 ? 'SOOT' : 'GREYSTEEL', qx, y + 1.7, qz, { ry }); });
-      for (let i = 0; i < 4; i++) { const [px, pz] = at(-.06 + (i % 2) * .04, 0, .043); B.box(.82 - (i % 2) * .16, .012, .004, 'BLACK', px, y + 1.5 - i * .045, pz, { ry }); }
-      [[-.25, .9, .2], [.2, .82, .26]].forEach(([u, yy, w], k) => { const [px, pz] = at(u, 0, .043); B.box(w, w * 1.3, .004, k ? 'TRIM' : 'WHITE', px, y + yy, pz, { ry, rz: k ? .04 : -.03 }); const [tx, tz] = at(u, 0, .047); B.cyl(.008, .008, .01, 'RED', tx, y + yy + w * .55, tz, { rx: Math.PI / 2, ry, seg: 6 }); }); }
-    if (label) { const m = B.sign(label, '', 1.0, .18, x + s * .045, y + 2.25, z + c * .045, ry, ['#2a2622', '#efe6d0']); } },
+  vitrine(B, x, z, ry, lvl, m) { const tall = /VTL/.test(m); B.put('fac/SM_FAC_' + m, lvl, x, z, ry, { c: tall ? [.61, .31] : [.71, .385], t: m.toLowerCase() }); },   // 전시 진열장 (유리 · 전시물까지 한 모델)
+  panel(B, x, z, ry, lvl, _, label, solid = false) { B.put('fac/SM_FAC_XPNL', lvl, x, z, ry, { t: 'xpnl', ...(solid ? { c: [.6, .05] } : {}) }).label = label; (B.panels ||= []).push({ label, x: B.wx(x), y: lvl * FH + .025, z: B.wz(z), ry }); },   // 벽면/전시 패널 1200×60×2400 (그림은 facExhibit.js)
   railLamps(B, x1, x2, z, y) { B.box(x2 - x1, .04, .06, 'BLACK', (x1 + x2) / 2, y, z); for (let x = x1 + .4; x < x2; x += 1.1) { B.cyl(.04, .05, .14, 'BLACK', x, y - .1, z, { seg: 10 }); } },
 };
 
@@ -621,115 +616,12 @@ function decor08(B, rooms) {
   return n;
 }
 
-function buildDorm(ctx, Z) {   // 청운학사 22 × 14m · 2층 (기숙사 · 생활)
-  const B = new Fac(ctx, Z, { id: 'dorm', name: '청운학사', levels: 2 });
-  const { R0, R1 } = buildTwoStory(B, { shell: { sign: '청 운 학 사', signSub: 'CHEONGUN DORMITORY · 서린고등학교 기숙사' },
-    L0: { corr: [-1.2, 1.2], N: [{ name: '로비 · 계단', w: 6.6, stair: true, open: true }, { name: '사감실', w: 5.0 }, { name: '공용부엌', w: 5.2, fin: 'wet', W: 'W05', F: 'F01' }, { name: '창고', w: 5.2, fin: 'ind' }],
-      S: [{ name: '화장실', w: 4.8, fin: 'wet', door: .8 }, { name: '세면장 · 샤워실', w: 4.7, fin: 'wet', door: .75 }, { name: '현관', w: 3.0, lobby: true }, { name: '식당 · 라운지', w: 9.5, door: .12 }] },
-    L1: { corr: [-1.2, 1.2], N: [{ name: '계단홀', w: 6.6, stairTop: true, open: true }, { name: '기숙사 A (4인실)', w: 7.7, fin: 'dorm' }, { name: '기숙사 B (4인실)', w: 7.7, fin: 'dorm' }],
-      S: [{ name: '공부방', w: 7.0, fin: 'read' }, { name: '휴게실', w: 5.0, fin: 'dorm', open: true }, { name: '화장실 (2층)', w: 5.0, fin: 'wet', door: .3 }, { name: '샤워실 (2층)', w: 5.0, fin: 'wet', door: .3 }] } });
-  const F = FURN;
-  // 1층 — 사감실: CCTV 관제석 (dorm_log) · 서류장 · 의자
-  { const r = byName(R0, '사감실'), cx = (r.x1 + r.x2) / 2; F.desk(B, cx, r.z1 + .5, 0, 0, 1.6, .7, .74); F.chair(B, cx, r.z1 + 1.2, Math.PI, 0);
-    [-.45, .45].forEach(dx => B.model('sf_crt_tv', cx + dx, .74, r.z1 + .4, 0));   // CCTV 관제 CRT 모니터 2 (예전: 검은 상자 + 청록 판)
-    F.cabinet(B, r.x2 - .4, r.z1 + 1.6, -Math.PI / 2, 0, .9, .45, 1.8, 'GREYSTEEL'); B.box(1.2, .8, .02, 'CORK', cx, 1.7, r.z1 + .07); }
-  // 공용부엌: 싱크대 2400 · 냉장고 · 상부장
-  { const r = byName(R0, '공용부엌'), cx = (r.x1 + r.x2) / 2; F.sinkCounter(B, cx, r.z1 + .4, 0, 0); B.box(2.4, .7, .35, 'WHITE', cx, 1.9, r.z1 + .24); F.cabinet(B, r.x2 - .45, r.z1 + 1.7, -Math.PI / 2, 0, .7, .7, 1.8, 'WHITE', 2); F.table(B, cx, r.z2 - 1.2, 1.2, .7, .76, 0, 'LPM'); }
-  // 식당 · 라운지: 식탁 2 (1800×900) + 의자 4
-  { const r = byName(R0, '식당 · 라운지'), cz = (r.z1 + r.z2) / 2 + .4; [r.x1 + 3.4, r.x1 + 6.6].forEach(x => { F.table(B, x, cz, 1.8, .9, .75, 0, 'LPM'); [-1, 1].forEach(s => F.chair(B, x + s * .45, cz + .75, Math.PI, 0, 'FABRIC', .45, .5, .8, true)); }); B.model('sf_sofa', r.x2 - 1.4, 0, r.z2 - .55, Math.PI); B.col(r.x2 - 2.4, r.x2 - .4, r.z2 - 1.0, r.z2 - .1, { h: .45 }); }
-  // 로비 · 계단: 신발장 · 게시판
-  { const r = byName(R0, '로비 · 계단'); F.shelf(B, r.x1 + 3.2, r.z2 - .3, Math.PI, 0, 2.4, .35, 1.2, 'WOOD', 4); B.box(1.4, .9, .02, 'CORK', r.x1 + 4.6, 1.6, r.z1 + .08); notice08(B, 1.3, .49, r.x1 + 4.6, 1.6, r.z1 + .095, 0);
-    // 신발장 안 실내화 · 운동화 (칸마다 몇 켤레 비움) + 호실 안내 표지
-    for (let k = 0; k < 3; k++) for (let j = 0; j < 8; j++) { if ((j * 5 + k * 3) % 7 === 2) continue; const x = r.x1 + 3.2 - 1.05 + j * .3, y = .08 + k * (1.1 / 3) + .045; [-.045, .045].forEach(d => B.box(.08, .07, .24, (j + k) % 3 ? 'SHOE' : 'BLANKET', x + d, y, r.z2 - .3 + .02)); }
-    B.sign('신발장 · 실내화로 갈아 신을 것', '201 ~ 204호 칸 · 사감', 1.4, .26, r.x1 + 3.2, 1.45, r.z2 - .07, Math.PI, ['#f2ecd8', '#3a2a1a']); }
-  { const r = byName(R0, '화장실'); F.toilets(B, r, 4); }
-  { const r = byName(R0, '세면장 · 샤워실'); F.showers(B, r, 4); }
-  { const r = byName(R0, '창고'); [0, 1].forEach(k => F.shelf(B, r.x1 + 1.3 + k * 2.4, r.z1 + .35, 0, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK', 'WHITE'])); F.shelf(B, r.x2 - .35, r.z1 + 2.4, -Math.PI / 2, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['BLANKET', 'WHITE']); }
-  // 2층 — 기숙사 A/B: 2층침대 2 + 사물함 4 + 책상 2 + 의자 2
-  const piv = {};
-  ['기숙사 A (4인실)', '기숙사 B (4인실)'].forEach((n, i) => { const r = byName(R1, n);
-    F.bunk(B, r.x1 + .7, r.z1 + 1.2, 0, 1); F.bunk(B, r.x1 + 2.0, r.z1 + 1.2, 0, 1);
-    F.lockers(B, r.x2 - .35, r.z1 + 1.4, -Math.PI / 2, 1, 4);
-    ['김정민', '이상훈', '박성호', '최재원', '정우진', '한승철', '오동규', '윤태식'].slice(i * 4, i * 4 + 4).forEach((nm, k) => { if (i === 0 && k === 3) return;   // 여닫는 문(dorm_locker)엔 붙이지 않는다
-      B.sign(nm, `${201 + i}호 · ${k + 1}`, .26, .07, r.x2 - .35 - .278, FH + 1.42, r.z1 + 1.4 - .6 + k * .4, -Math.PI / 2, ['#f4f0e2', '#1a1a1a']); });
-    F.desk(B, r.x1 + 4.0, r.z1 + .45, 0, 1); F.desk(B, r.x1 + 5.3, r.z1 + .45, 0, 1); F.chair(B, r.x1 + 4.0, r.z1 + 1.05, Math.PI, 1); F.chair(B, r.x1 + 5.3, r.z1 + 1.05, Math.PI, 1);
-    // 4인실 = 책상 4: 나머지 2개는 복도 벽 (문 서쪽) — 스탠드 · 교과서 더미
-    [1.0, 2.3].forEach(dx => { F.desk(B, r.x1 + dx, r.z2 - .45, Math.PI, 1); F.chair(B, r.x1 + dx, r.z2 - 1.05, 0, 1); B.box(.22, .16, .3, (dx > 2 ? 'RED' : 'GREEN'), r.x1 + dx - .3, FH + .82, r.z2 - .4); });
-    if (i === 0) { const p = new THREE.Group(); p.position.set(B.wx(r.x2 - .1), FH, B.wz(r.z1 + 1.4 + .6)); p.userData.dynamic = true; B.g.add(p); const d = new THREE.Mesh(new THREE.BoxGeometry(.012, 1.74, .38), lib().GREENSTEEL[0]); d.position.set(-.01, .9, -.19); p.add(d); piv.locker = p; piv.lockerAt = [r.x2 - .8, r.z1 + 1.6]; } });
-  // 공부방: 책상 4 (카렐) + 의자 4 + 서가
-  { const r = byName(R1, '공부방'); for (let k = 0; k < 4; k++) { const x = r.x1 + .9 + k * 1.4; F.desk(B, x, r.z2 - .45, Math.PI, 1); F.chair(B, x, r.z2 - 1.05, 0, 1); B.box(.03, .5, .6, 'PANEL', x + .62, FH + 1.0, r.z2 - .45); }
-    F.shelf(B, r.x1 + .4, (r.z1 + r.z2) / 2, Math.PI / 2, 1, 1.8, .35, 1.8, 'WOOD', 5, ['RED', 'BLANKET', 'GREEN']); piv.studyAt = [r.x1 + 2.3, r.z2 - .9]; }
-  { const r = byName(R1, '휴게실'), rx = r.x2 - .45, rz = (r.z1 + r.z2) / 2 - .3;   // 빨래건조대 (X자 접이식 · 수건 · 체육복)
-    [-.6, .6].forEach(dz => { B.box(.025, 1.0, .025, 'ALU', rx - .2, FH + .5, rz + dz, { rz: .38 }); B.box(.025, 1.0, .025, 'ALU', rx + .2, FH + .5, rz + dz, { rz: -.38 }); });
-    for (let k = 0; k < 4; k++) B.box(.012, .012, 1.25, 'ALU', rx - .27 + k * .18, FH + .9 + (k % 3 ? .02 : 0), rz);
-    [['TOWEL', -.4], ['WHITE', .05], ['BLANKET', .42], ['TOWEL', .3]].forEach(([m, dz], k) => B.box(.01, .42 + (k % 2) * .1, .34, m, rx - .27 + k * .18, FH + .7 - (k % 2) * .05, rz + dz));
-    B.col(rx - .35, rx + .35, rz - .7, rz + .7, { lvl: 1 }); }
-  { const r = byName(R1, '휴게실'); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2 + .6, 1.2, .7, .45, 1, 'WOOD'); B.model('sf_sofa', (r.x1 + r.x2) / 2, FH, r.z2 - .55, Math.PI); B.col((r.x1 + r.x2) / 2 - 1, (r.x1 + r.x2) / 2 + 1, r.z2 - 1.0, r.z2 - .1, { lvl: 1, h: .45 });
-    // 휴게실 CRT TV (낮은 TV장 위 · 소파를 본다) + 시청 시간 안내
-    { const tx = r.x1 + 1.1, tz = (r.z1 + r.z2) / 2 + .6; B.box(.5, .5, 1.0, 'WOOD', tx, FH + .25, tz); B.col(tx - .25, tx + .25, tz - .5, tz + .5, { lvl: 1, h: .5 }); B.model('sf_crt_tv', tx, FH + .5, tz, Math.PI / 2);
-      B.sign('TV 시청 22:00 까지', '점호 22:30 · 소등 23:00 · 사감', .7, .2, r.x1 + .08, FH + 1.55, tz, Math.PI / 2, ['#f2ecd8', '#2a2a2a']); } }
-  { const r = byName(R1, '화장실 (2층)'); F.toilets(B, r, 3); piv.wcAt = r.sinkAt; }
-  { const r = byName(R1, '샤워실 (2층)'); F.showers(B, r, 4); }
-  B.addSwitch(1.6, B.Z.D / 2 - WALL_T - LIN - .01, Math.PI, 0, '1층 형광등 스위치'); B.addSwitch(byName(R1, '계단홀').x2 - .3, byName(R1, '계단홀').z1 + LIN + .01, 0, 1, '2층 형광등 스위치');
-  decor08(B, [...R0, ...R1]);   // 2008 소품 보강: 벽시계 · 달력 · 화분 · 정수기 · 상자 더미
-  B.finish();
-  const sl = byName(R0, '사감실');
-  return { B, anchors: { dorm_log: [(sl.x1 + sl.x2) / 2, sl.z1 + 1.15, .95, 0], dorm_locker: [...piv.lockerAt, 1.1, 1, { anim: { type: 'hinge', doorPiv: piv.locker, openAngle: 1.45, t: 0, active: false } }], dorm_study: [...piv.studyAt, 1.0, 1], campus_wc: [...piv.wcAt, .85, 1] } };
+function buildDorm(ctx, Z) {   // 청운학사 22 × 14m · 2층: v555 재건축 — 설계 dormPlan.js · 시공 dormBuild.js
+  return buildDorm2(new Fac(ctx, Z, { id: 'dorm', name: '청운학사', levels: 2 }), { LITE, exitMat: EXIT_MAT() });
 }
 
-function buildUnion(ctx, Z) {   // 학생회관 22 × 14m · 2층 (학생자치 · 동아리)
-  const B = new Fac(ctx, Z, { id: 'union', name: '학생회관', levels: 2 });
-  const { R0, R1 } = buildTwoStory(B, { shell: { sign: '학 생 회 관', signSub: 'STUDENT UNION · 동아리연합회관' },
-    L0: { corr: [-1.2, 1.2], N: [{ name: '중앙 로비 · 계단', w: 6.6, stair: true, open: true }, { name: '학생회실', w: 7.7 }, { name: '동아리실 1', w: 7.7 }],
-      S: [{ name: '교지편집부실', w: 4.5, door: .5 }, { name: '공용 창고', w: 5.0, fin: 'ind', door: .5 }, { name: '현관', w: 3.0, lobby: true }, { name: '학생식당', w: 9.5, door: .1 }] },
-    L1: { corr: [-1.2, 1.2], N: [{ name: '계단홀', w: 6.6, stairTop: true, open: true }, { name: '동아리실 2', w: 7.7 }, { name: '동아리실 3', w: 7.7 }],
-      S: [{ name: '회의실', w: 7.0 }, { name: '다목적실', w: 8.5, F: 'F03' }, { name: '휴게공간', w: 6.5, open: true }] } });
-  const F = FURN, piv = {};
-  // 학생식당: 테이블 6 (1800×750) × 의자 36
-  { const r = byName(R0, '학생식당'); for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) { const x = r.x1 + 2.7 + i * 3.9, z = r.z1 + 1.15 + j * 1.75;
-      F.table(B, x, z, 1.8, .75, .74, 0, 'LPM'); for (let k = -1; k <= 1; k++) { F.chair(B, x + k * .58, z - .62, 0, 0, 'WOOD', .42, .45, .82); F.chair(B, x + k * .58, z + .62, Math.PI, 0, 'WOOD', .42, .45, .82); } }
-    // 퇴식대 (식판 반납 · 동쪽 벽): 스테인리스 선반 + 쌓인 식판 · 수저통 · 잔반통 + 안내 / 남쪽 벽 이번 주 식단표
-    const tx = r.x2 - .38, tz = r.z1 + 2.75; F.table(B, tx, tz, 1.8, .6, .9, 0, 'SS', 'SS', Math.PI / 2);
-    for (let k = 0; k < 3; k++) for (let n = 0; n < 7 - k * 2; n++) B.box(.36, .018, .48, n % 4 ? 'SS' : 'HDPE_GR', tx, .9 + .01 + n * .02, tz - .55 + k * .42);
-    [-.03, .09].forEach((dx, k) => { B.cyl(.07, .065, .18, 'SS', tx + dx, .99, tz + .55, { open: true }); for (let j = 0; j < 6; j++) B.box(.008, .22, .008, k ? 'CHROME' : 'SS', tx + dx + Math.sin(j * 2.1) * .03, 1.02, tz + .55 + Math.cos(j * 2.1) * .03, { rz: Math.sin(j) * .12 }); });   // 수저통 (숟가락 · 젓가락)
-    B.cyl(.22, .2, .55, 'HDPE_GR', tx - .05, .275, tz + 1.25); B.col(tx - .27, tx + .17, tz + 1.03, tz + 1.47, {});
-    B.box(.02, .26, .84, 'ALU', tx + .285, 1.15, tz - .1); B.sign('퇴 식 구', '식판 · 수저 분리해서 반납', .8, .2, tx + .27, 1.15, tz - .1, -Math.PI / 2, ['#2a2a2a', '#f0f0f0']);   // 탁상 안내판 (뒤 벽은 창)
-    const mz = r.z1 + 3.0; B.box(.03, 1.0, 1.5, 'BOARD', r.x1 + .08, 1.75, mz); B.sign('이번 주 식단 (10월 2주)', '월 김치볶음밥 · 화 카레 · 수 짜장 · 목 비빔밥 · 금 떡볶이', 1.36, .3, r.x1 + .1, 2.05, mz, Math.PI / 2, ['#24382e', '#f2ecd8']);   // 서쪽 칸막이벽 (남쪽 벽은 창)
-    for (let k = 0; k < 4; k++) B.box(.005, .27, .2, k % 2 ? 'WHITE' : 'PANEL', r.x1 + .1, 1.6 - (k % 2) * .05, mz + .45 - k * .3, { rx: (k - 1.5) * .04 }); }
-  // 교지편집부실 (v545 · 예전 매점 — 매점은 야외 학우매점 하나만): Flow 도면 · 배치도 → Blender 세트 하나 (tools/tex/mag_room.py, 원점 = 방 북서 모서리)
-  { const r = byName(R0, '교지편집부실'), X = r.x1, Z = r.z1; B.model('sf_magazine_room08', X, 0, Z, 0);
-    B.col(X + .16, X + 1.5, Z + 1.72, Z + 3.06, { h: .74 });   // 마주 붙인 편집 책상 2 (서쪽 창가)
-    B.col(X + .66, X + 1.04, Z + 1.18, Z + 1.56, { h: .45 }); B.col(X + .69, X + 1.07, Z + 3.27, Z + 3.65, { h: .45 });   // 의자 2
-    B.col(X + 3.84, X + 4.4, Z + .53, Z + 1.52, { h: .75 }); B.col(X + 3.73, X + 4.4, Z + 1.58, Z + 2.5, { h: 1.32 }); B.col(X + 4.0, X + 4.4, Z + 2.62, Z + 4.55, {});   // 프린터 수납장 · 서류함 · 책장
-    B.col(X + 1.96, X + 3.56, Z + 4.74, Z + 5.42, { h: 1.0 }); B.col(X + .1, X + .98, Z + 4.52, Z + 5.4, { h: .5 }); }   // 라이트 테이블 · 종이 묶음
-  { const r = byName(R0, '공용 창고'); F.shelf(B, r.x1 + 1.2, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK']); F.shelf(B, r.x2 - 1.2, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'CORK']); }
-  // 학생회실: 수납장 2 (union_locker) + 회의 책상
-  { const r = byName(R0, '학생회실'); F.cabinet(B, r.x1 + .9, r.z1 + .3, 0, 0, .9, .45, 1.8, 'GREYSTEEL'); F.cabinet(B, r.x1 + 1.85, r.z1 + .3, 0, 0, .9, .45, 1.8, 'WOOD');
-    F.desk(B, (r.x1 + r.x2) / 2 + 1, (r.z1 + r.z2) / 2, 0, 0, 1.2, .7, .74); F.desk(B, (r.x1 + r.x2) / 2 + 2.25, (r.z1 + r.z2) / 2, 0, 0, 1.2, .7, .74); F.chair(B, (r.x1 + r.x2) / 2 + 1, (r.z1 + r.z2) / 2 + .7, Math.PI, 0); F.chair(B, (r.x1 + r.x2) / 2 + 2.25, (r.z1 + r.z2) / 2 + .7, Math.PI, 0);
-    const p = new THREE.Group(); p.position.set(B.wx(r.x1 + .9 - .45), 0, B.wz(r.z1 + .3 + .23)); p.userData.dynamic = true; B.g.add(p); const d = new THREE.Mesh(new THREE.BoxGeometry(.44, 1.74, .012), lib().GREYSTEEL[0]); d.position.set(.22, .9, .01); p.add(d); piv.locker = p; piv.lockerAt = [r.x1 + .9, r.z1 + 1.0];
-    B.box(2.4, 1.2, .03, 'WHITE', (r.x1 + r.x2) / 2 + 1.6, 1.5, r.z1 + .08); }
-  // 동아리실 1·2·3: 동아리 책상 8 (1200×700) + 수납장
-  [[R0, '동아리실 1', 3], [R1, '동아리실 2', 3], [R1, '동아리실 3', 2]].forEach(([R, n, cnt]) => { const r = byName(R, n), l = r.lvl;
-    for (let k = 0; k < cnt; k++) { const x = r.x1 + 1.4 + k * 1.6; F.desk(B, x, (r.z1 + r.z2) / 2 - .4, 0, l, 1.2, .7, .74); F.chair(B, x, (r.z1 + r.z2) / 2 + .3, Math.PI, l); }
-    F.cabinet(B, r.x2 - .35, r.z1 + 1.0, -Math.PI / 2, l, .9, .45, 1.8, 'GREYSTEEL'); B.box(2.0, 1.0, .03, 'BOARD', (r.x1 + r.x2) / 2, l * FH + 1.5, r.z1 + .08);
-    // 동아리 현판 + 손으로 그린 모집 포스터 (전지 · 매직) — 칠판 양옆 벽
-    const club = { '동아리실 1': ['사진부 「빛그림」', '흑백 현상 · 10월 출사 · 신입 부원 모집', '#2a2a2a', '#f2ecd8'], '동아리실 2': ['밴드부 「소리샘」', '축제 공연 연습 · 화 · 목 17:00', '#7a1f1f', '#f8e8c8'], '동아리실 3': ['문예부 「글나래」', '교지 원고 마감 10월 24일', '#1f3a5a', '#eef2f6'] }[n];
-    B.sign(club[0], club[1], 1.6, .34, (r.x1 + r.x2) / 2, l * FH + 2.32, r.z1 + .1, 0, [club[2], club[3]]);
-    [-1.6, 1.6].forEach((dx, k) => B.mesh(new THREE.PlaneGeometry(.62, .86), new THREE.MeshStandardMaterial({ map: posterTex(k ? '부원 모집' : club[0].split(' ')[0], k ? ['2008 2학기', '학생회관 ' + (l + 1) + '층', '관심 있는 1학년', '누구나 환영!'] : ['가을 축제', '「서린제」', '10. 15 ~ 17', '많이 와 주세요'], k ? '#f0d848' : '#e9e3d2', k ? '#1a1a1a' : club[2]), roughness: .9 }), (r.x1 + r.x2) / 2 + dx, l * FH + 1.45, r.z1 + .1, { rz: (k - .5) * .04 })); });
-  // 회의실: 회의 테이블 2 (2400×1200) + 의자
-  { const r = byName(R1, '회의실'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; F.table(B, cx - 1.25, cz, 2.4, 1.2, .74, 1, 'LPM'); F.table(B, cx + 1.25, cz, 2.4, 1.2, .74, 1, 'LPM');
-    for (let k = -2; k <= 2; k++) { if (!k) continue; F.chair(B, cx + k * 1.0, cz - .9, 0, 1); F.chair(B, cx + k * 1.0, cz + .9, Math.PI, 1); } F.cabinet(B, r.x1 + .5, r.z2 - .3, Math.PI, 1, .9, .45, 1.8, 'WOOD'); }
-  // 다목적실 (소극장): 낮은 무대 + 음향 콘솔 (union_console) + 접이식 의자
-  { const r = byName(R1, '다목적실'), cx = (r.x1 + r.x2) / 2; B.box(r.x2 - r.x1 - .2, .4, 2.0, 'DARKWOOD', cx, FH + .2, r.z2 - 1.1); B.col(r.x1 + .1, r.x2 - .1, r.z2 - 2.1, r.z2 - .1, { lvl: 1, h: .4 });
-    B.box(r.x2 - r.x1 - .4, 2.4, .05, 'VELVET', cx, FH + 1.6, r.z2 - .15);
-    F.table(B, r.x1 + 1.2, r.z1 + .6, 1.2, .6, .76, 1, 'BLACK', 'FRAME'); B.box(.9, .08, .45, 'BLACK', r.x1 + 1.2, FH + .82, r.z1 + .6, { rx: -.2 }); piv.consoleAt = [r.x1 + 1.2, r.z1 + 1.2];
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) F.chair(B, r.x1 + 2.6 + j * .9, r.z1 + 1.1 + i * .95, 0, 1, 'RED'); }   // 무대(+z)를 본다 — 예전엔 열다섯 개가 다 무대를 등졌다
-  { const r = byName(R1, '휴게공간'); B.model('sf_sofa', (r.x1 + r.x2) / 2, FH, r.z2 - .55, Math.PI); B.col((r.x1 + r.x2) / 2 - 1, (r.x1 + r.x2) / 2 + 1, r.z2 - 1.0, r.z2 - .1, { lvl: 1, h: .45 }); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, .9, .6, .45, 1, 'WOOD'); }
-  { const r = byName(R0, '중앙 로비 · 계단'); B.box(1.6, 1.0, .02, 'CORK', r.x1 + 4.5, 1.6, r.z1 + .08); F.table(B, r.x1 + 1.4, r.z2 - .6, 1.6, .6, .9, 0, 'WOOD', 'WOOD'); }
-  B.addSwitch(1.6, B.Z.D / 2 - WALL_T - LIN - .01, Math.PI, 0, '1층 형광등 스위치'); B.addSwitch(byName(R1, '계단홀').x2 - .3, byName(R1, '계단홀').z1 + LIN + .01, 0, 1, '2층 형광등 스위치');
-  decor08(B, [...R0, ...R1]);   // 2008 소품 보강: 벽시계 · 달력 · 화분 · 정수기 · 상자 더미
-  B.finish();
-  return { B, anchors: { union_locker: [...piv.lockerAt, 1.1, 0, { anim: { type: 'hinge', doorPiv: piv.locker, openAngle: -1.5, t: 0, active: false } }], union_console: [...piv.consoleAt, 1.0, 1] } };
+function buildUnion(ctx, Z) {   // 학생회관 22 × 14m · 2층: v555 재건축 — 설계 unionPlan.js · 시공 unionBuild.js (전기 · 소방 포함)
+  return buildUnion2(new Fac(ctx, Z, { id: 'union', name: '학생회관', levels: 2 }), { LITE, exitMat: EXIT_MAT() });
 }
 
 function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 지역 기록 전시)
@@ -740,26 +632,24 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
     L1: { corr: [-1.0, 1.0], corrFin: 'exh', N: [{ name: '계단홀', w: 5.6, stairTop: true, open: true, fin: 'exh' }, { name: '기획전시실', w: 5.0, fin: 'exh', open: true }, { name: '아카이브 열람실', w: 5.0, fin: 'read' }],
       S: [{ name: '보존실', w: 7.8, fin: 'ind', door: .3 }, { name: '관리실', w: 7.8, door: .7 }] } });
   const F = FURN, an = {};
-  const exhibit = (y, x, z, k) => { const cols = ['RED', 'CORK', 'WHITE', 'BLANKET', 'PANEL']; for (let i = 0; i < 4; i++) B.box(.22, .02 + (i % 2) * .16, .16, cols[(k + i) % 5], x - .6 + i * .4, y + .02 + (i % 2) * .08, z); };
   // 1층 로비: 안내 데스크 (1800×700×1000)
-  { const r = byName(R0, '중앙 로비 · 계단'); B.box(1.8, 1.0, .7, 'WOOD', r.x2 - 1.3, .5, r.z2 - .55); B.box(1.84, .04, .74, 'DARKWOOD', r.x2 - 1.3, 1.02, r.z2 - .55); B.col(r.x2 - 2.2, r.x2 - .4, r.z2 - .9, r.z2 - .2, { lvl: 0, h: 1.0 }); }
+  { const r = byName(R0, '중앙 로비 · 계단'); B.put('fac/SM_FAC_INFO', 0, r.x2 - 1.3, r.z2 - .55, 0, { c: [.91, .36, 1.0], t: 'info' }); }
   // 학교역사 전시: 대형 진열장 4 (1800×750×950) + 벽면 패널 3 + 타임캡슐 진열 (east_museum)
-  { const r = byName(R0, '학교역사 전시'), cx = (r.x1 + r.x2) / 2; [[-1.15, -.9], [1.15, -.9], [-1.15, .9], [1.15, .9]].forEach(([dx, dz], k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2 + dz, 0, 0, 1.4, .75, .95, 'DARKWOOD', y => exhibit(y, cx + dx, (r.z1 + r.z2) / 2 + dz, k)));
+  { const r = byName(R0, '학교역사 전시'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; [[-1.15, -.9, 'VITA'], [-1.15, .9, 'VITD'], [1.15, .9, 'VITC']].forEach(([dx, dz, m]) => F.vitrine(B, cx + dx, cz + dz, 0, 0, m));
     [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 0, 'PANEL', ['2008 · 개교 40주년', '역대 교장 · 졸업 앨범', '방송부 30년사'][k]));
-    {   // 타임캡슐 (2008 매설 · 스테인리스 원통 + 뚜껑 띠 + 볼트 + 황동 명판) — 예전 회색 상자
-      const tx = cx + 1.1, tz = (r.z1 + r.z2) / 2 - 1.0; B.box(.62, .04, .4, 'DARKWOOD', tx, .97, tz); B.cyl(.17, .17, .44, 'SS', tx, 1.2, tz, { rz: Math.PI / 2, seg: 18 });
-      [-.2, .2].forEach(d => B.cyl(.185, .185, .04, 'CHROME', tx + d, 1.2, tz, { rz: Math.PI / 2, seg: 18 })); B.box(.18, .07, .005, 'BRASS', tx, 1.2, tz + .172); } an.museum = [cx + 1.1, (r.z1 + r.z2) / 2 - .3]; }
+    B.box(.9, .66, .58, 'DARKWOOD', cx + 1.15, .355, cz - .9); B.box(.94, .03, .62, 'WOOD', cx + 1.15, .70, cz - .9); B.box(.96, .06, .64, 'BLACK', cx + 1.15, .055, cz - .9); B.col(cx + .68, cx + 1.62, cz - 1.21, cz - .59, { h: .72 });   // 타임캡슐 받침 (2008 매설 · 스테인리스 원통)
+    B.put('fac/SM_FAC_TCAP', 0, cx + 1.15, cz - .9, 0, { y: .713 }); an.museum = [cx + 1.1, cz - .3]; }
   // 지역역사 전시: 진열장 2 + 벽면 패널 3
-  { const r = byName(R0, '지역역사 전시'), cx = (r.x1 + r.x2) / 2; [-1.15, 1.15].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 0, 1.4, .75, .95, 'DARKWOOD', y => exhibit(y, cx + dx, (r.z1 + r.z2) / 2, k + 2)));
+  { const r = byName(R0, '지역역사 전시'), cx = (r.x1 + r.x2) / 2; [-1.15, 1.15].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 0, k ? 'VITE' : 'VITB'));
     [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 0, 'PANEL', ['서린동 옛 지도', '1970년대 학교 앞 거리', '지역 신문 스크랩'][k]));
-    [['기증품 · 졸업생 기증', '1회 졸업 앨범 · 교복 단추 · 학생증 (1971)'], ['기증품 · 서린동 주민 기증', '옛 교문 현판 탁본 · 등사기 (1999)']].forEach(([t, d], k) => B.sign(t, d, .62, .13, cx + (k ? 1.15 : -1.15), .62, (r.z1 + r.z2) / 2 + .39, 0, ['#efe6cf', '#3a2a18'])); }
+    [['기증품 · 졸업생 기증', '1회 졸업 앨범 · 교복 단추 · 학생증 (1971)'], ['기증품 · 서린동 주민 기증', '옛 교문 현판 탁본 · 등사기 (1999)']].forEach(([t, d], k) => B.sign(t, d, .62, .13, cx + (k ? 1.15 : -1.15), .44, (r.z1 + r.z2) / 2 + .392, 0, ['#efe6cf', '#3a2a18'])); }
   // 사무실: 책상 2 + 서가 2
   { const r = byName(R0, '사무실'); F.desk(B, r.x1 + 1.3, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.desk(B, r.x1 + 2.7, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.chair(B, r.x1 + 1.3, r.z1 + 2.0, Math.PI, 0); F.chair(B, r.x1 + 2.7, r.z1 + 2.0, Math.PI, 0);
     F.shelf(B, r.x2 - .35, r.z1 + 1.3, -Math.PI / 2, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'PANEL']); F.shelf(B, r.x2 - .35, r.z1 + 2.3, -Math.PI / 2, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['CORK', 'WHITE']); }
   // 자료 보관실: 자료 서가 5
   { const r = byName(R0, '자료 보관실'); for (let k = 0; k < 5; k++) F.shelf(B, r.x1 + .7 + k * 1.05, r.z2 - .35, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK', 'WHITE']); }
   // 2층 기획전시실: 진열장 2 + 패널 3 + 레일 조명
-  { const r = byName(R1, '기획전시실'), cx = (r.x1 + r.x2) / 2; [-1.1, 1.1].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 1, 1.8, .75, .95, 'DARKWOOD', y => exhibit(y, cx + dx, (r.z1 + r.z2) / 2, k)));
+  { const r = byName(R1, '기획전시실'), cx = (r.x1 + r.x2) / 2; [-1.1, 1.1].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 1, k ? 'VITA' : 'VITC')); B.put('fac/SM_FAC_BNCH', 1, cx, r.z2 - 1.0, 0, { c: [.75, .17, .45] });
     [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 1, 'PANEL', ['기획전 · 잊힌 이름들', '2008.10.12', '방송실 마지막 큐시트'][k])); F.railLamps(B, r.x1 + .3, r.x2 - .3, r.z1 + 1.2, FH + CEIL - .06); }
   // 아카이브 열람실: 열람 테이블 3 (1800×900) + 자료 서가 4
   { const r = byName(R1, '아카이브 열람실'); [0, 1].forEach(k => { F.table(B, r.x1 + 1.4 + k * 2.2, (r.z1 + r.z2) / 2 + .3, 1.8, .9, .74, 1, 'WOOD'); F.chair(B, r.x1 + 1.4 + k * 2.2, (r.z1 + r.z2) / 2 + 1.0, Math.PI, 1); });
@@ -798,7 +688,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
     g.strokeStyle = 'rgba(160,190,255,.35)'; g.lineWidth = 1.5; g.beginPath(); [[300, 60], [360, 90], [420, 80], [470, 120], [430, 160], [360, 150], [360, 90]].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();   // 페가수스 사각형 (가을 별자리)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const dg = new THREE.SphereGeometry(rad, 36, 10, 0, Math.PI * 2, 0, Math.PI / 2); dg.scale(1, .28, 1);
-    B.mesh(dg, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }), cx, CEIL - rad * .28 - .02, cz);
+    B.mesh(dg, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, color: 0x9a9a9a }), cx, CEIL - rad * .28 - .02, cz).name = 'ASTRO_dome';
     B.cyl(rad + .04, rad + .04, .08, 'WHITE', cx, CEIL - rad * .28 - .02, cz, { seg: 36, open: true });   // 스크린 테두리
     {   // 돔 둘레 간접조명 코브 (형광등 대신): 스크린 테두리 바깥 석고 턱 + 위로 향한 띠 조명 — 같은 층 형광등 묶음(스위치) · 전기 배선 점에 넣는다
       const ry = CEIL - rad * .28 - .02; B.cyl(rad + .34, rad + .34, .16, 'WHITE', cx, ry - .06, cz, { seg: 40, open: true }); B.geo(new THREE.RingGeometry(rad + .06, rad + .34, 40, 1).rotateX(-Math.PI / 2), 'WHITE', cx, ry - .14, cz);
@@ -806,31 +696,30 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
       for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; (B.g.userData.lampPts ||= []).push({ x: B.wx(cx + Math.cos(a) * (rad + .2)), y: ry - .1, z: B.wz(cz + Math.sin(a) * (rad + .2)), lvl: 0 }); }
       // 객석 통로 바닥 유도등 (작은 호박색 점) · 감지기 하나
       [-1, 1].forEach(s => B.box(.08, .03, .04, 'BRASS', cx + s * .9, .02, r.z2 - .6)); B.cyl(.07, .06, .045, 'WHITE', r.x2 - .6, CEIL - .022, r.z2 - .6, { seg: 14 }); }
-    B.cyl(.12, .2, .9, 'BLACK', cx, .45, cz, { seg: 12 }); B.sph(.26, 'SOOT', cx, 1.1, cz, { ws: 14, hs: 10 }); B.col(cx - .3, cx + .3, cz - .3, cz + .3, { lvl: 0, h: 1.3 });   // 투영기
-    for (let row = 0; row < 3; row++) for (let k = -2; k <= 2; k++) { if ((row === 2 && Math.abs(k) === 2) || (row && !k)) continue; const a = k * .42, rr = 1.2 + row * .9, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; if (z > r.z2 - .5) continue; F.chair(B, x, z, Math.PI + a, 0, 'RED'); }
+    B.put('fac/SM_FAC_PROJ', 0, cx, cz, 0, { c: [.34, .34], t: 'proj' });   // 투영기 (아령형 항성구)
+    for (const [rr, st, ks] of [[1.40, .60, [-1, 0, 1]], [2.32, .38, [-2, -1, 1, 2]]]) for (const k of ks) { const a = k * st, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; if (z > r.z2 - .42) continue; B.put('fac/SM_FAC_PSEA', 0, x, z, Math.PI + a, { c: [.27, .36, .46] }); B.seat(x, .5, z, a, 'chair'); }
     B.sign('천체투영실', '상영 중 출입 자제 · 가을 별자리 (10월)', .9, .2, r.x1 + .1, 1.6, cz, Math.PI / 2, ['#0b1226', '#dfe6ff']); }
   // 전시실: 전시 진열장 4 (1200×600×2100) + 패널 4 + 태양계 모형 (astro_orrery)
   { const r = byName(R0, '전시실'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2;
-    for (let k = 0; k < 4; k++) F.vitrine(B, r.x1 + .9 + k * 1.4, r.z1 + .45, 0, 0, 1.2, .6, 2.1, 'DARKWOOD', y => { for (let i = 0; i < 3; i++) B.sph(.07 + i * .02, ['SOOT', 'REFRACT', 'GREYSTEEL'][i], r.x1 + .6 + k * 1.4 + i * .3, y + .4 + i * .5, r.z1 + .45, { ws: 10, hs: 8 }); });
+    ['VTLA', 'VTLB'].forEach((m, k) => F.vitrine(B, r.x1 + .9 + k * 1.4, r.z1 + .45, 0, 0, m)); B.put('fac/SM_FAC_CELG', 0, r.x1 + 4.4, r.z1 + .9, .4, { c: [.33, .33], t: 'celg' });
     [-2.0, -.7, .7, 2.0].forEach((dx, k) => F.panel(B, cx + dx, r.z2 - .1, Math.PI, 0, 'PANEL', ['태양계', '은하수와 성운', '혜성 · 운석', '별자리 지도'][k]));
-    B.cyl(.4, .5, .9, 'DARKWOOD', cx, .45, cz + .4, { seg: 18 }); B.col(cx - .5, cx + .5, cz - .1, cz + .9, { lvl: 0, h: .9 });
+    B.put('fac/SM_FAC_ORRB', 0, cx, cz + .4, 0); B.col(cx - .5, cx + .5, cz - .1, cz + .9, { lvl: 0, h: .9 });
     const op = new THREE.Group(); op.position.set(B.wx(cx), 1.0, B.wz(cz + .4)); op.userData.dynamic = true; B.g.add(op);
     const sun = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xff9020, emissiveIntensity: .9 })); sun.position.y = .12; op.add(sun);
     [.18, .26, .34, .42].forEach((rad, i) => { const pl = new THREE.Mesh(new THREE.SphereGeometry(.025 + i * .006, 10, 8), PM([0x9a8a7a, 0xd8b070, 0x3a70c0, 0xc05030][i], .6)); pl.position.set(Math.cos(i * 1.7) * rad, .12, Math.sin(i * 1.7) * rad); op.add(pl);
       const ring = new THREE.Mesh(new THREE.TorusGeometry(rad, .003, 4, 48), PM(0xb8a060, .4, .8)); ring.rotation.x = Math.PI / 2; ring.position.y = .12; op.add(ring); });
     an.orrery = { piv: op, at: [cx, cz + 1.3] }; an.caseAt = [r.x1 + 2.3, r.z1 + 1.1]; }
   // 관측 제어실: 관측 콘솔 2 (1800×800) + 모니터 + 서버랙 (astro_console)
-  { const r = byName(R0, '관측 제어실'); [0, 1].forEach(k => { const x = r.x1 + 2.6 + k * 3.2, z = r.z2 - .55; F.table(B, x, z, 1.8, .8, .75, 0, 'LPM', 'FRAME', Math.PI);
-      [-.5, 0, .5].forEach(dx => { B.box(.48, .32, .04, 'BLACK', x + dx, .75 + .22, z + .15); B.box(.44, .28, .01, 'TEAL', x + dx, .75 + .22, z + .128); }); F.chair(B, x, z - .7, 0, 0); });
-    B.box(.6, 2.0, .8, 'BLACK', r.x2 - .5, 1.0, r.z2 - .6); B.col(r.x2 - .8, r.x2 - .2, r.z2 - 1.0, r.z2 - .2, { lvl: 0 }); an.consoleAt = [r.x1 + 2.6, r.z2 - 1.35]; }
+  { const r = byName(R0, '관측 제어실'); [0, 1].forEach(k => { const x = r.x1 + 2.6 + k * 3.2, z = r.z2 - .55; B.put('fac/SM_FAC_OCON', 0, x, z, Math.PI, { c: [.9, .4], t: 'ocon' }); F.chair(B, x, z - .78, 0, 0); });
+    B.put('fac/SM_FAC_SRCK', 0, r.x2 - .5, r.z2 - .5, Math.PI, { c: [.31, .32], t: 'srck' }); an.consoleAt = [r.x1 + 2.6, r.z2 - 1.35]; }
   // 장비보관: 수납장 3 (900×450×1800)
-  { const r = byName(R0, '장비보관'); for (let k = 0; k < 3; k++) F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL'); B.box(1.0, .6, .6, 'GREYSTEEL', r.x1 + 1.0, .3, r.z1 + 1.0); B.col(r.x1 + .5, r.x1 + 1.5, r.z1 + .7, r.z1 + 1.3, { lvl: 0, h: .6 }); }
+  { const r = byName(R0, '장비보관'); for (let k = 0; k < 3; k++) F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL'); B.put('staff/SM_STF_BOXES', 0, r.x1 + 1.0, r.z1 + .6, .2, { v: [1.5, 1.7, 1.5], c: [.55, .30, .46] }); F.shelf(B, r.x1 + 4.6, r.z2 - .3, Math.PI, 0, 1.8, .45, 1.8); }
   // 2층 전시 복도: 진열장 4 + 패널 4
-  { const r = byName(R1, '전시 복도'); for (let k = 0; k < 4; k++) F.vitrine(B, r.x1 + 1.0 + k * 2.0, r.z2 - .4, 0, 1, 1.2, .6, 2.1, 'DARKWOOD');
-    [0, 1, 2, 3].forEach(k => F.panel(B, r.x1 + 1.0 + k * 2.0, r.z1 + .1 + .6, 0, 1, 'PANEL', ['2008 관측 일지', '천문부 연혁', '페가수스자리', '망원경의 구조'][k])); }
+  { const r = byName(R1, '전시 복도'); [['VTLB', 0], ['VTLA', 3]].forEach(([m, k]) => F.vitrine(B, r.x1 + 1.0 + k * 2.0, r.z2 - .4, Math.PI, 1, m)); B.put('fac/SM_FAC_BNCH', 1, r.x1 + 3.0, r.z2 - .4, Math.PI, { c: [.75, .17, .45] }); B.put('fac/SM_FAC_CELG', 1, r.x1 + 5.0, r.z2 - .55, 2.4, { c: [.33, .33], t: 'celg' });
+    [0, 1, 2, 3].forEach(k => F.panel(B, r.x1 + 1.0 + k * 2.0, r.z1 + .1 + .6, 0, 1, 'PANEL', ['2008 관측 일지', '천문부 연혁', '페가수스자리', '망원경의 구조'][k], true)); }
   // 관측 준비실 · 장비 점검실: 수납장 2 + 작업대
   { const r = byName(R1, '장비 점검실'); [0, 1].forEach(k => F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 1, .9, .45, 1.8, 'GREYSTEEL')); F.table(B, r.x2 - 1.4, r.z1 + 1.2, 1.6, .7, .85, 1, 'SS', 'FRAME'); }
-  { const r = byName(R1, '관측 준비실'); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, 1.6, .8, .74, 1, 'LPM'); F.chair(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2 + .7, Math.PI, 1); B.box(1.4, .9, .02, 'BOARD', (r.x1 + r.x2) / 2, FH + 1.6, r.z1 + .08); }
+  { const r = byName(R1, '관측 준비실'); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, 1.6, .8, .74, 1, 'LPM'); F.chair(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2 + .7, Math.PI, 1); B.put('fac/SM_FAC_CHBD', 1, (r.x1 + r.x2) / 2, r.z1 + .09, 0, { y: 1.55, t: 'chbd' }); }
   // 관측돔 (2층 북측 · 반지름 4.6m 은빛 돔 + 슬릿) + 천체망원경 (2500×800×2000, astro_scope)
   { const r = byName(R1, '관측돔 · 망원경'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2, rad = 3.0;
     // 돔 아래 둥근 드럼 (지붕 위) + 돔
@@ -842,7 +731,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
     B.plane(r.x2 - r.x1, r.z2 - r.z1, 'C02', cx, FH + 3.2, cz, { up: false }); // 돔 둘레 평천장 (구멍은 돔이 보이게 아래 링으로 처리)
     B.cyl(rad + .05, rad + .05, .4, 'C02', cx, FH + 3.0, cz, { seg: 40, open: true });
     // 망원경 받침 · 경통
-    B.cyl(.35, .45, .9, 'GREYSTEEL', cx, FH + .45, cz, { seg: 16 }); B.box(.5, .3, .5, 'BLACK', cx, FH + 1.05, cz); B.cyl(.17, .17, 2.4, 'WHITE', cx, FH + 1.6, cz - .4, { rx: -.95, seg: 18 }); B.cyl(.2, .2, .2, 'BLACK', cx, FH + 2.55, cz - 1.12, { rx: -.95, seg: 18 }); B.cyl(.05, .05, .4, 'BLACK', cx + .25, FH + 1.3, cz + .1, { rx: -.95 });
+    B.put('fac/SM_FAC_SCOP', 1, cx, cz, 0);
     B.col(cx - .5, cx + .5, cz - .5, cz + .5, { lvl: 1 }); an.scopeAt = [cx, cz + 1.0];
     lampsGrid(B, { x1: r.x1, x2: r.x2, z1: r.z1, z2: r.z2, lvl: 1, ceil: 3.2 }, 3.2); }
   B.addSwitch(1.6, B.Z.D / 2 - WALL_T - LIN - .01, Math.PI, 0, '1층 형광등 스위치'); B.addSwitch(byName(R1, '계단홀').x2 - .3, byName(R1, '계단홀').z1 + LIN + .01, 0, 1, '2층 형광등 스위치');
@@ -920,7 +809,8 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
   { const gl = B.mesh(new THREE.PlaneGeometry(2.6, 1.0), GLASS(), -hx + 3.0, 1.7, zLobby, {}); gl.renderOrder = 2; B.box(2.7, .06, .2, 'FRAME', -hx + 3.0, 1.2, zLobby); B.box(2.7, .06, .2, 'FRAME', -hx + 3.0, 2.2, zLobby); }
   // 무대 (높이 1.0m) + 앞면 + 계단 (좌우 5단) + 준비실 칸막이 (무대 좌우 날개)
   const sx1 = -hx + wing, sx2 = hx - wing;
-  B.box(sx2 - sx1, stageH - .004, zStage - (-hz) - .01, 'DARKWOOD', 0, (stageH - .004) / 2, (-hz + .01 + zStage) / 2);   // 뒷벽 라이너와 1cm 띄운다 (같은 면 깜빡임) B.box(sx2 - sx1, .03, zStage + hz, 'F03', 0, stageH + .015, (-hz + zStage) / 2);
+  B.box(sx2 - sx1, stageH - .004, zStage - (-hz) - .01, 'DARKWOOD', 0, (stageH - .004) / 2, (-hz + .01 + zStage) / 2);   // 뒷벽 라이너와 1cm 띄운다 (같은 면 깜빡임)
+  B.box(sx2 - sx1 - .02, .008, zStage + hz - .03, 'F03', 0, stageH + .002, (-hz + zStage) / 2);   // 무대 마루 (주석에 묻혀 빠져 있던 판)
   B.box(sx2 - sx1, stageH - .1, .04, 'BLACK', 0, (stageH - .1) / 2, zStage + .02);
   B.col(sx1, sx2, -hz, zStage, { h: stageH });
   [sx1 + .6, sx2 - .6].forEach(x => { for (let i = 0; i < 5; i++) { const h = (i + 1) * .2, z = zStage + 1.25 - i * .25; B.box(1.0, h, .25, 'DARKWOOD', x, h / 2, z); B.col(x - .5, x + .5, z - .125, z + .125, { h }); } });
@@ -938,7 +828,7 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
     B.box(1.62, .06, .24, 'BRASS', bx0, y, zStage - .28, { rz: s * .05 }); B.cyl(.012, .012, .5, 'BRASS', bx0 - s * .7, y - .28, zStage - .16); B.cyl(.045, .02, .16, 'BRASS', bx0 - s * .7, y - .58, zStage - .16, { seg: 8 });
     B.box(.05, .1, .1, 'BRASS', s * ((sx2 - sx1) / 2 - .02), y, zStage - .28); });
   B.box(sx2 - sx1 - .4, hallCeil - 1.6 - stageH, .06, 'VELVET', 0, stageH + (hallCeil - 1.6 - stageH) / 2, -hz + .5);   // 무대 뒤 배경막
-  [-hz + 1.6, -hz + 3.4, zStage - 1.2].forEach(z => { B.box(6.0, .3, .3, 'BLACK', 0, hallCeil - .9, z); for (let k = -2; k <= 2; k++) { B.cyl(.12, .14, .3, 'BLACK', k * 1.2, hallCeil - 1.2, z, { seg: 12 }); } B.cyl(.012, .012, .9, 'STEEL', -2.9, hallCeil - .45, z); B.cyl(.012, .012, .9, 'STEEL', 2.9, hallCeil - .45, z); });
+  [-hz + 1.6, -hz + 3.4, zStage - 1.2].forEach(z => { B.box(6.0, .3, .3, 'BLACK', 0, hallCeil - .9, z); for (let k = -2; k <= 2; k++) B.put('fac/SM_FAC_PARL', 0, k * 1.2, z, z > -hz + 3 && z > zStage - 1.5 ? Math.PI : 0, { y: hallCeil - 1.05, t: 'parl' }); B.cyl(.012, .012, .9, 'STEEL', -2.9, hallCeil - .45, z); B.cyl(.012, .012, .9, 'STEEL', 2.9, hallCeil - .45, z); });
   // 프로시니엄 (무대 개구부 액자): 상부 머리벽 + 좌우 기둥 몰딩 (짙은 목재) — 막 · 커튼은 그 뒤에 걸린다
   B.box(sx2 - sx1, 1.0, .22, 'W01', 0, hallCeil - .5, zStage + .02); B.box(sx2 - sx1, .16, .06, 'DARKWOOD', 0, hallCeil - 1.06, zStage + .15);
   [sx1 + .08, sx2 - .08].forEach(x => B.box(.16, hallCeil - stageH - 1.0, .06, 'DARKWOOD', x, stageH + (hallCeil - stageH - 1.0) / 2, zStage + .15));
@@ -949,27 +839,19 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
     B.mesh(new THREE.PlaneGeometry(1.05, .7), new THREE.MeshStandardMaterial({ map: t, roughness: .85, side: THREE.DoubleSide }), fx + .55, stageH + 2.2, fz, { rz: -.04 });
     B.box(.06, .06, .1, 'BRASS', fx + 1.1, stageH + 1.82, fz); B.col(fx - .22, fx + .22, fz - .22, fz + .22, { h: stageH + 2.6 }); }
   { const fm = new THREE.MeshStandardMaterial({ map: taegukgiTexture(), roughness: .8 }); B.mesh(new THREE.PlaneGeometry(2.7, 1.8), fm, 0, 4.4, -hz + .54); B.box(2.8, 1.9, .03, 'DARKWOOD', 0, 4.4, -hz + .52); }
-  { const lx = 0, lz = zStage - 1.4; B.box(.7, 1.15, .6, 'WOOD', lx, stageH + .575, lz); B.box(.74, .04, .5, 'DARKWOOD', lx, stageH + 1.17, lz + .04, { rx: -.25 }); B.cyl(.01, .01, .35, 'BLACK', lx + .15, stageH + 1.35, lz + .15, { rx: -.5 }); B.col(lx - .35, lx + .35, lz - .3, lz + .3, { h: stageH + 1.2 }); an.lectern = [lx, lz + .9]; }
-  { const px = sx1 + 2.4, pz = -hz + 2.6, y = stageH; B.box(1.5, .32, 2.0, 'LACQUER', px, y + .62, pz); B.box(1.46, .03, 1.9, 'LACQUER', px - .2, y + 1.15, pz, { rz: .55 }); B.box(1.3, .06, .25, 'WHITE', px, y + .8, pz + 1.0); B.box(1.3, .02, .1, 'BLACK', px, y + .835, pz + 1.0);
-    [[-.6, -.8], [.6, -.8], [0, .8]].forEach(([a, b]) => B.cyl(.05, .04, .62, 'LACQUER', px + a, y + .31, pz + b)); B.box(.6, .5, .35, 'LACQUER', px, y + .25, pz + 1.45); B.col(px - .75, px + .75, pz - 1.0, pz + 1.1, { h: y + .95 }); }
+  { const lx = 0, lz = zStage - 1.4; B.put('fac/SM_FAC_PODM', 0, lx, lz, 0, { y: stageH + .003, c: [.45, .29, 1.2], t: 'podm' }); an.lectern = [lx, lz + .9]; }
+  B.put('fac/SM_FAC_GPNO', 0, sx1 + 2.4, -hz + 2.6, 0, { y: stageH + .003, c: [.76, 1.05, .95], t: 'gpno' });   // 그랜드 피아노 (건반 = 객석 쪽)
   // 스피커 2 (무대 앞 좌우)
-  [-1, 1].forEach(s => { const x = s * (hx - 1.0), z = zStage + .6; B.box(.6, 1.0, .5, 'BLACK', x, .5, z); B.cyl(.18, .18, .02, 'RUBBER', x, .65, z + .26, { rx: Math.PI / 2 }); B.col(x - .3, x + .3, z - .25, z + .25, {}); });
+  [-1, 1].forEach(s => B.put('fac/SM_FAC_PASP', 0, s * (hx - 1.0), zStage + .6, -s * .18, { c: [.31, .26], t: 'pasp' }));
   // 객석 200석 (접이식 극장 의자 550 × 900 · 패브릭 좌판/등판 + 스틸 등받이 셸 + 공용 옆판 · 팔걸이): 좌우 블록 10석 × 10열 · 가운데 통로 1.4m · 측면 통로 2.6m
   //   열 수는 홀 안쪽(로비 칸막이 zLobby 앞 1.3m 뒤통로 확보)에서 계산한다 — 예전엔 12열 고정이라 26m 터 기준 배치가 24m 터에서 마지막 열 · 카펫이 로비 칸막이를 뚫고 나왔다
   const rowGap = .9, seatZ0 = zStage + 2.4, seatPer = 10, sw = .55, zBackAisle = zLobby - 1.3;
   const nRow = Math.floor((zBackAisle - .35 - seatZ0) / rowGap) + 1;
   const seatBlocks = [[-.7 - seatPer * sw, -.7], [.7, .7 + seatPer * sw]];
   const seatPos = []; for (let rI = 0; rI < nRow; rI++) seatBlocks.forEach(([a]) => { for (let k = 0; k < seatPer; k++) seatPos.push([a + sw * (k + .5), seatZ0 + rI * rowGap, rI]); });
-  { const gS = [], gF = [], gA = [], geo = (w, h, d, rx, x, y, z, uv) => { const g = uv ? boxUV(w, h, d, 1) : new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); return g.translate(B.wx(x), y, B.wz(z)); };
-    seatPos.forEach(([x, z]) => {
-      gS.push(geo(.47, .09, .44, -.06, x, .45, z - .01, 1), geo(.47, .52, .08, .12, x, .78, z + .22, 1));   // 좌판 (앞쪽이 살짝 들린 접이식) · 등판 쿠션 (뒤로 젖힘)
-      gF.push(geo(.49, .56, .025, .12, x, .78, z + .275), geo(.42, .03, .36, -.06, x, .395, z - .01)); });   // 등받이 스틸 셸 · 좌판 밑판
-    for (let rI = 0; rI < nRow; rI++) { const z = seatZ0 + rI * rowGap;
-      seatBlocks.forEach(([a, b]) => { for (let k = 0; k <= seatPer; k++) { const x = a + k * sw;   // 좌석 사이 공용 옆판(스탠다드) + 팔걸이 (목재 캡)
-          gF.push(geo(.045, .6, .5, 0, x, .3, z + .03), geo(.05, .03, .08, 0, x, .015, z - .18), geo(.05, .03, .08, 0, x, .015, z + .24)); gA.push(geo(.065, .04, .44, 0, x, .62, z)); }
-        B.col(a, b, z - .25, z + .32, { h: .5 }); }); }
-    const ms = new THREE.Mesh(mergeGeometries(gS), lib().FABRIC[0]), mf = new THREE.Mesh(mergeGeometries(gF), lib().FRAME[0]), ma = new THREE.Mesh(mergeGeometries(gA), lib().DARKWOOD[0]);
-    [ms, mf, ma].forEach(m => { m.userData.dynamic = true; m.castShadow = true; B.g.add(m); });
+  {   // 의자 한 자리 = 모델 하나 (공용 받침대는 +x 쪽), 줄마다 서쪽 끝에 받침대 하나 더
+    seatPos.forEach(([x, z]) => B.model('fac/SM_FAC_ASEA', x, .025, z, Math.PI));
+    for (let rI = 0; rI < nRow; rI++) seatBlocks.forEach(([a, b]) => { const z = seatZ0 + rI * rowGap; B.model('fac/SM_FAC_ASED', a - sw / 2, .025, z, Math.PI); B.col(a, b, z - .25, z + .32, { h: .5 }); });
     // 통로 카펫: 맨 앞 열 앞 ~ 뒤통로 끝 (홀 안쪽만 — 로비 칸막이 0.15m 앞에서 끝난다)
     { const cz1 = seatZ0 - .9, cz2 = zLobby - .15; B.plane(1.3, cz2 - cz1, 'CARPET', 0, .03, (cz1 + cz2) / 2); }
     an.tag = [-.7 - 3 * sw, seatZ0 + 4 * rowGap - .45];
@@ -986,28 +868,25 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
   // 객석 형광등: 트러스 사이(트러스 z + 1.6) 에 매달고 천장까지 걸이봉 2개 — 예전엔 트러스와 0.2m 어긋난 채 천장 0.7m 아래 허공에 떠 있었다
   { const ly = hallCeil - 1.1; for (let x = -6; x <= 6; x += 3) for (let z = -hz + 3.6; z < zLobby - 1; z += 3.2) { if (z < zStage + 1) continue; B.lamp(x, z, 0, ly); [-.5, .5].forEach(d => B.cyl(.008, .008, hallCeil - ly - .035, 'STEEL', x + d, (hallCeil + ly + .035) / 2, z)); } }
   // 조정실: 음향 믹서대 (1200×800×750) + 랙 + 의자 / 창고: 선반 · 접이식 의자 묶음
-  { const r = ctl; F.table(B, r.x1 + 3.0, r.z1 + .6, 1.2, .8, .75, 0, 'BLACK', 'FRAME', Math.PI); B.box(1.1, .08, .6, 'BLACK', r.x1 + 3.0, .82, r.z1 + .6, { rx: .18 }); for (let k = 0; k < 10; k++) B.box(.02, .04, .3, 'WHITE', r.x1 + 2.55 + k * .1, .88, r.z1 + .6);
-    F.chair(B, r.x1 + 3.0, r.z1 + 1.3, Math.PI, 0); B.box(.6, 1.8, .6, 'BLACK', r.x1 + .5, .9, r.z2 - .5); B.col(r.x1 + .2, r.x1 + .8, r.z2 - .8, r.z2 - .2, {}); an.mixer = [r.x1 + 3.0, r.z1 + 1.35];
+  { const r = ctl; B.put('fac/SM_FAC_CTAB', 0, r.x1 + 3.0, r.z1 + .6, 0, { v: [.78, 1.01, 1.05], c: [.7, .4, .75] }); B.put('fac/SM_FAC_MIXR', 0, r.x1 + 3.0, r.z1 + .6, 0, { y: .772, t: 'mixr' });
+    F.chair(B, r.x1 + 3.0, r.z1 + 1.3, Math.PI, 0); B.put('fac/SM_FAC_SRCK', 0, r.x1 + .42, r.z2 - .6, Math.PI / 2, { c: [.31, .32], t: 'srck' }); an.mixer = [r.x1 + 3.0, r.z1 + 1.35];
     lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); }
-  { const r = sto; [0, 1].forEach(k => F.shelf(B, r.x1 + 1.2 + k * 2.0, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['BLACK', 'PANEL'])); for (let k = 0; k < 6; k++) B.box(.45, .9, .06, 'FRAME', r.x1 + 1.0 + k * .07, .45, r.z1 + 1.2, { rz: .12 }); lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); }
-  { const r = lobby; lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); B.box(1.6, 1.0, .02, 'CORK', 2.6, 1.6, r.z1 + .08); notice08(B, 1.5, .56, 2.6, 1.6, r.z1 + .095, 0);
+  { const r = sto; [0, 1].forEach(k => F.shelf(B, r.x1 + 1.2 + k * 2.0, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['BLACK', 'PANEL'])); for (let k = 0; k < 4; k++) B.put('fac/SM_FAC_FCHR', 0, r.x1 + .5, r.z1 + .8 + k * .58, Math.PI / 2 + (k % 2 ? .12 : -.08), { c: [.23, .24, .46] }); lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); }
+  { const r = lobby; lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); B.put('room/SM_RM_TROP', 0, r.x1 + .26, (r.z1 + r.z2) / 2, Math.PI / 2, { c: [1.1, .21], t: 'trop' }); B.put('fac/SM_FAC_BNCH', 0, r.x2 - .30, (r.z1 + r.z2) / 2, -Math.PI / 2, { c: [.75, .17, .45] }); B.box(1.6, 1.0, .02, 'CORK', 2.6, 1.6, r.z1 + .08); notice08(B, 1.5, .56, 2.6, 1.6, r.z1 + .095, 0);
     { const ux = -2.0, uz = r.z2 - .35; B.cyl(.16, .16, .55, 'SS', ux, .275, uz, { seg: 16 }); [['RED', .05, .04], ['BLACK', -.04, -.05]].forEach(([k, a, b]) => B.cyl(.012, .03, .85, k, ux + a, .45, uz + b, { seg: 6, rz: a * 1.2, rx: b * 1.2 })); B.col(ux - .18, ux + .18, uz - .18, uz + .18); }   // 우산꽂이
     exitPicto(B, 0, 2.8, r.z2 - .015, Math.PI); B.sign('객석 입구', '', 1.4, .22, 0, 2.85, r.z1 + .07, 0, ['#1c2a34', '#f4eedc']); }
   // 디테일 보강: 측벽 흡음 패널 · 객석 통로 발밑등 · 행사 현수막 · 보면대 · 마이크 스탠드 · 모니터 스피커 · 흩어진 팸플릿 · 소화기
   for (let z = zStage + 2.2; z < zLobby - 1; z += 2.4) [-1, 1].forEach(s => { B.box(.05, 2.2, 1.9, (Math.round(z) % 2) ? 'FABRIC' : 'VELVET', s * (hx - .03), 3.2, z); B.box(.06, .08, 2.0, 'DARKWOOD', s * (hx - .04), 1.0, z); });
   for (let k = 0; k < nRow; k++) { const z = seatZ0 + k * rowGap; [-.62, .62].forEach(x => B.box(.08, .05, .04, 'WHITE', x, .2, z + .3)); }
   B.sign('제1회 서린고 방송제 · 방송부 창립 30주년 기념 하교 방송', '2008. 10. 12 리허설 22:00 · 하교 방송 23:40', 7.2, .9, 0, hallCeil - 1.9, zStage - .32, 0, ['#5a1020', '#f4e6c0']);
-  [[-1.8, -.9], [-1.0, -1.1], [1.2, -1.0]].forEach(([dx, dz]) => { const x = dx, z = zStage + dz - 1.2; B.cyl(.012, .012, 1.1, 'STEEL', x, stageH + .55, z); B.box(.45, .32, .02, 'BLACK', x, stageH + 1.15, z, { rx: -.35 }); B.cyl(.18, .18, .02, 'STEEL', x, stageH + .01, z, { seg: 12 }); });
-  [-.6, .6].forEach(x => { B.cyl(.01, .01, 1.5, 'STEEL', x, stageH + .75, zStage - .9); B.cyl(.02, .02, .14, 'BLACK', x, stageH + 1.55, zStage - .85, { rx: -.6 }); B.cyl(.16, .16, .02, 'BLACK', x, stageH + .01, zStage - .9, { seg: 12 }); });
-  [-2.6, 2.6].forEach(x => { const m = B.box(.55, .3, .4, 'BLACK', x, stageH + .15, zStage - .35, { rx: .5 }); });
+  [[-1.8, -.9], [-1.0, -1.1], [1.2, -1.0]].forEach(([x, dz], k) => B.put('room/SM_RM_MSTD', 0, x, zStage + dz - 1.2, Math.PI + (k - 1) * .3, { y: stageH + .003 }));
+  [-.6, .6].forEach(x => B.put('room/SM_RM_MIC', 0, x, zStage - .9, 0, { y: stageH + .003 }));
+  [-2.6, 2.6].forEach(x => B.put('fac/SM_FAC_WEDG', 0, x, zStage - .45, Math.PI, { y: stageH + .003 }));
   for (let k = 0; k < 14; k++) { const x = (Math.sin(k * 7.3) * .5) * 2 * hx * .7, z = zStage + 2.6 + ((k * 3.7) % (zLobby - zStage - 3.2)); B.box(.21, .004, .3, 'WHITE', x, .035, z, { ry: k * 1.3 }); }
   [-1, 1].forEach(s => extTagged(B, s * (hx - .25), zLobby - .6, -s * Math.PI / 2));   // 분말 소화기 (실사)
   // 2차 디테일: 무대 앞 단 황동 노싱 · 풋라이트 갓 9 (형광등 묶음에 넣어 스위치로 같이 꺼진다 · 새 광원 없음) · 앞 바닥 검정 에이프런 띠
   B.box(sx2 - sx1 - .3, .025, .05, 'BRASS', 0, stageH + .005, zStage + .05); B.box(sx2 - sx1, .01, .5, 'BLACK', 0, .012, zStage + .3);
   for (let k = -4; k <= 4; k++) { const x = k * 1.15; B.box(.42, .08, .12, 'BLACK', x, stageH + .045, zStage - .1, { rx: -.35 }); const g = new THREE.BoxGeometry(.36, .02, .05); g.rotateX(-.35); g.translate(B.wx(x), stageH + .07, B.wz(zStage - .06)); (B.lamps[0] ||= []).push(g); }
-  // 객석 닳은 자리: 해진 좌판 덧천 · 테이프 보수 (열 · 자리별 고정 난수)
-  { for (let k = 0; k < 26; k++) { const [x, z] = seatPos[(k * 37) % seatPos.length];
-    B.box(.26 + (k % 3) * .06, .006, .2, k % 4 ? 'SOOT' : 'GREYSTEEL', x + ((k % 5) - 2) * .03, .503, z - .02, { ry: (k % 7) * .2 }); if (k % 6 === 0) B.box(.04, .02, .3, 'TRIM', x, .78, z + .222); } }
   // 조정실 관람창: 가운데 멀리언 · 창대 · 위 '조정실' 표지 · 창 안쪽 블라인드 반쯤
   B.box(.05, 1.0, .1, 'FRAME', -hx + 3.0, 1.7, zLobby); B.box(2.8, .04, .3, 'TRIM', -hx + 3.0, 1.18, zLobby - .05); B.sign('음향 · 조명 조정실', '', 1.2, .16, -hx + 3.0, 2.4, zLobby - .13, Math.PI, ['#1c2a34', '#f4eedc']);
   for (let k = 0; k < 6; k++) B.box(2.55, .012, .04, 'WHITE', -hx + 3.0, 2.15 - k * .05, zLobby + .07, { rx: .9 });
@@ -1068,7 +947,7 @@ export function installFacilityRebuild(ctx) {
   world.props = world.props.filter(p => !(ids.some(k => inZone(p, ZONES[k])) && (p.k === 'light_switch' || (p.k === 'campus_wc' && !inZone(p, ZONES.dorm)))));
   const built = { dorm: buildDorm(ctx, ZONES.dorm), union: buildUnion(ctx, ZONES.union), hist: buildHistory(ctx, ZONES.hist), astro: buildAstro(ctx, ZONES.astro), aud: buildAuditorium(ctx, ZONES.aud) };
   // 시설 실사 GLB 소품: 건물 묶음(FAC_*) 안에 이름별 InstancedMesh 로 (옛 터 정리 again() 은 facNew 묶음을 건드리지 않는다)
-  window.__facModels = Promise.all(Object.values(built).map(({ B }) => B.models.length ? placeModels(B.g, B.models, { shadows: false }) : null));
+  window.__facModels = Promise.all(Object.values(built).map(({ B }) => Promise.all([B.models.length ? placeModels(B.g, B.models, { shadows: false }) : null, B.ready])));
   const place = (p, B, a) => { const [x, z, y, lvl, extra] = a; B.prop(p, x, z, y, lvl || 0); if (extra) Object.assign(p, extra); if (p.mesh) { p.mesh.position.set(p.x, p.y, p.z); } };
   for (const id of ['dorm', 'union', 'hist', 'astro']) { const { B, anchors } = built[id];
     world.props.forEach(p => { if (p.floor === 0 && p.k && anchors[p.k] && inZone(p, ZONES[id])) place(p, B, anchors[p.k]); }); }

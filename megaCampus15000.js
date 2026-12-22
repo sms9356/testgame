@@ -1,10 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=554';
-import { pbr } from './tex.js?v=554';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=554';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=554';
-import { vegCarrier } from './vegModels.js?v=554';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=555';
+import { pbr } from './tex.js?v=555';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=555';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=555';
+import { vegCarrier } from './vegModels.js?v=555';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -224,229 +224,9 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     pmesh(new THREE.PlaneGeometry(6.2, .48), new THREE.MeshBasicMaterial({ map: makeSign(title, '#162834', '#f2ead2', 20), side: THREE.DoubleSide }), 0, 3.85, -.08, ag, { ry: Math.PI, cast: false });
   });
 
-  /* =========================================================================
-     ① [학술·생활 섹션] 청운학사 (Pro 3D Environment Team 리빌드 — 4K PBR 아틀라스 쉘 + 하이폴리곤 3D 가구 .glb 5종!) — 서북 (x: -86, z: -42)
-     - 외관: 화강암 코너 기둥(Quoin Pilasters) · 1/2층 화강암 코니스 몰딩 · 다중 멀리언 창틀 & 철창살 · 박공 페디먼트 포치 · 배수 홈통
-     - 실내 1F(y=0.0m): 헤링본 원목 마루 · 웨인스코팅/습기벽지 · 격자유리 사감실 파티션 가벽 · 2x2 CRT 보안관제석 · 빈티지 가죽 퀼팅 소파 라운지 · 22동자주 주철 난간 계단
-     - 실내 2F(y=3.85m): 201호/202호 원목 문짝 & 복도 파티션 · 원통형 강철 파이프 2층침대 4기 · 심야 정독실 카렐 부스 4기 · 천장 우물형 코퍼 보 & 벽부등
-     ========================================================================= */
-  {
-    const cx = -86, cz = -42, W = 22, D = 14, H = 8.4, Y2 = 3.85;
-    const x0 = cx - W / 2, x1 = cx + W / 2, z0 = cz - D / 2, z1 = cz + D / 2, t = .32, dw = 3.0, dh = 2.6;
-    const g = new THREE.Group(); g.name = 'chunk_dorm'; g.userData.dynamic = true; OUT.add(g);
-    const walnutM = PM(0x3b2618, .64, .08), darkPlasterM = PM(0x4e4c46, .88), brassM = PM(0xb8923a, .32, .78), ironBalM = PM(0x1e2226, .45, .72);
-
-    // 1) 구조 외벽 쉘 & 옥상 지붕 코니스 + 배수 파이프 (PBR 아틀라스 쉘 sf_pro_dorm_arch_trim.glb 와 정밀 결합!)
-    pbox(W, .05, D, walnutM, cx, .025, cz, g, { cast: false });
-    pbox(W + .7, .36, D + .7, stoneM, cx, H + .18, cz, g);
-    pbox(W + .4, .45, D + .4, darkMetal, cx, H + .56, cz, g);
-    // 외벽 하단 화강암 기단 & 창문 아래 주철 라디에이터/석재 창턱
-    pbox(W + .76, 1.05, .14, stoneM, cx, .525, z0 - t - .05, g, { cast: false });
-    pbox(W + .76, 1.05, .14, stoneM, cx, .525, z1 + t + .05, g, { cast: false });
-    pbox(.14, 1.05, D + .76, stoneM, x0 - t - .05, .525, cz, g, { cast: false });
-    // 북벽 · 남벽 · 서벽 · 동벽(정문 개방)
-    pbox(W + 2 * t, H, t, brickM, cx, H / 2, z0 - t / 2, g); addCol(x0 - t, x1 + t, z0 - t, z0, true);
-    pbox(W + 2 * t, H, t, brickM, cx, H / 2, z1 + t / 2, g); addCol(x0 - t, x1 + t, z1, z1 + t, true);
-    pbox(t, H, D, brickM, x0 - t / 2, H / 2, cz, g);       addCol(x0 - t, x0, z0, z1, true);
-    {
-      const sw = (D - dw) / 2;
-      pbox(t, H, sw, brickM, x1 + t / 2, H / 2, z0 + sw / 2, g); addCol(x1, x1 + t, z0, cz - dw / 2, true);
-      pbox(t, H, sw, brickM, x1 + t / 2, H / 2, z1 - sw / 2, g); addCol(x1, x1 + t, cz + dw / 2, z1, true);
-      pbox(t, H - dh, dw, brickM, x1 + t / 2, dh + (H - dh) / 2, cz, g);
-    }
-
-    // 정문 클래식 엔타블러처 포치 & 원형 석조 기둥 4기 + 청동 현판
-    pbox(2.2, .22, 5.0, stoneM, x1 + 1.15, .11, cz, g, { cast: false });
-    pbox(2.0, .28, 4.8, stoneM, x1 + 1.15, 3.12, cz, g);
-    pbox(2.2, .22, 5.2, darkMetal, x1 + 1.15, 3.36, cz, g);
-    [-2.0, 2.0].forEach(dz => {
-      pbox(.42, .45, .42, stoneM, x1 + 1.85, .225, cz + dz, g);
-      pcyl(.17, .20, 2.6, stoneM, x1 + 1.85, 1.72, cz + dz, g);
-      pbox(.38, .22, .38, stoneM, x1 + 1.85, 2.98, cz + dz, g);
-    });
-    pbox(.14, .68, 4.6, ironBalM, x1 + 2.18, 3.56, cz, g, { cast: false });
-    pmesh(new THREE.PlaneGeometry(4.4, .56), new THREE.MeshBasicMaterial({ map: makeSign('靑 雲 學 舍 (청운학사) — 제1학생생활관 · 심야정독실', '#18242c', '#f2e4c4', 22) }), x1 + 2.26, 3.56, cz, g, { ry: Math.PI / 2, cast: false });
-
-    // 동벽 · 남벽 · 북벽 1층/2층 입체 멀리언 창틀 & 석재 상인방/창턱 & 방범 창살
-    for (let fy of [2.05, 5.85]) {
-      for (let dz of [-4.8, -2.4, 2.4, 4.8]) {
-        pmesh(new THREE.PlaneGeometry(1.56, 1.32), glassM, x1 + .36, fy, cz + dz, g, { ry: Math.PI / 2, cast: false });
-        pbox(.22, .12, 1.74, stoneM, x1 + .40, fy - .68, cz + dz, g, { cast: false }); // 석재 창턱(Sill)
-        pbox(.20, .16, 1.78, stoneM, x1 + .39, fy + .70, cz + dz, g, { cast: false }); // 석재 상인방(Lintel)
-        pbox(.12, 1.32, .06, walnutM, x1 + .36, fy, cz + dz, g, { cast: false });      // 중앙 수직 창살(Mullion)
-        pbox(.12, .05, 1.56, walnutM, x1 + .36, fy + .12, cz + dz, g, { cast: false }); // 수평 창살(Transom)
-      }
-      for (let dx of [-7.5, -2.5, 2.5, 7.5]) {
-        pbox(1.78, .16, .20, stoneM, cx + dx, fy + .70, z1 + .39, g, { cast: false });
-        pbox(1.74, .12, .22, stoneM, cx + dx, fy - .68, z1 + .40, g, { cast: false });
-      }
-    }
-
-    // (2층 동남쪽 돌출 발코니는 받침 · 출입문 없이 벽에 떠 있는 판자처럼 보여 철거)
-
-    // 2) 북쪽 벽면 16단 화강암·월넛 실내 직통 계단 + 22개 주철 동자주(Balusters) & 뉴얼 포스트 난간!
-    for (let st = 0; st < 16; st++) {
-      const sx1 = -93.2 + st * .60, sx2 = sx1 + .62, sh = (st + 1) * (Y2 / 16);
-      pbox(.62, sh, 2.32, stoneM, (sx1 + sx2) / 2, sh / 2, z0 + 1.25, g);
-      pbox(.66, .045, 2.38, walnutM, (sx1 + sx2) / 2, sh + .015, z0 + 1.25, g, { cast: false });
-      addCol(sx1, sx2, z0 + .1, z0 + 2.45, false, sh);
-      // 계단 단마다 수직 주철 동자주 기둥 설치!
-      if (st >= 2) pcyl(.018, .018, .92, ironBalM, (sx1 + sx2) / 2, sh + .46, z0 + 2.42, g);   // 첫 두 단은 남쪽(라운지)에서 올라서는 입구라 비워 둔다
-    }
-    // 계단 상·하단 원목 뉴얼 포스트 기둥 & 경사 핸드레일
-    pbox(.16, 1.15, .16, walnutM, -91.95, .58 + Y2 / 8, z0 + 2.42, g);
-    pbox(.16, 1.15, .16, walnutM, -83.65, Y2 + .58, z0 + 2.42, g);
-    pbox(8.75, .09, .10, walnutM, -87.75, Y2 / 2 + Y2 / 16 + .94, z0 + 2.42, g, { rz: Math.atan2(Y2, 9.6) });
-    addCol(-92.0, -83.7, z0 + 2.38, z0 + 2.56, false, null, { maxY: 3.6 });
-
-    // 3) 2층 철근콘크리트 구조 슬래브 & 1·2층 천장 우물형 코퍼 목재 보(Ceiling Coffer Beams)
-    pbox(W, .18, D - 2.5, walnutM, cx, Y2 - .09, cz + 1.25, g);
-    pbox(W, .04, D - 2.5, darkPlasterM, cx, Y2 - .19, cz + 1.25, g, { cast: false });
-    addCol(x0 + .2, x1 - .2, z0 + 2.45, z1 - .2, false, Y2, { y0: 3.50 });
-    pbox(x1 - (-84.0), .18, 2.5, walnutM, (-84.0 + x1) / 2, Y2 - .09, z0 + 1.25, g);
-    addCol(-84.05, x1 - .2, z0 + .1, z0 + 2.5, false, Y2, { y0: 3.50 });
-
-    // 2층 계단 홀 추락 방지 주철 동자주 발코니 난간 (24개 동자주 + 원목 상단 레일)
-    pbox(10.2, .08, .12, walnutM, -89.0, Y2 + .96, z0 + 2.52, g);
-    pbox(10.2, .12, .14, walnutM, -89.0, Y2 + .06, z0 + 2.52, g);
-    for (let bx = -93.8; bx <= -84.0; bx += .42) {
-      pcyl(.018, .018, .90, ironBalM, bx, Y2 + .51, z0 + 2.52, g);
-    }
-
-    // 1층 및 2층 천장 우물형 코퍼 목재 보(Coffer Beams) & 크라운 몰딩 — 2D 박스 느낌을 완전히 없애는 클래식 건축 디테일!
-    [Y2 - .26, H - .14].forEach(cy => {
-      for (let bx = x0 + 3.5; bx < x1 - 2.0; bx += 4.8) {
-        pbox(.24, .18, D - .2, walnutM, bx, cy, cz, g, { cast: false });
-      }
-      [-D * .28, D * .28].forEach(bz => {
-        pbox(W - .2, .16, .22, walnutM, cx, cy + .01, cz + bz, g, { cast: false });
-      });
-    });
-
-    // 4) 실내 공간 분할 파티션 가벽 & 격자 유리창 (1층 사감실 / 2층 201호·202호 침실 / 2층 심야 정독실)
-    // 1층 사감실 격자 유리창 목재 파티션 가벽 (x = cx + 3.2, z: cz + 1.2 ~ z1)
-    pbox(.18, 1.15, 2.6, walnutM, cx + 3.2, .575, cz + 5.6, g);
-    pmesh(new THREE.PlaneGeometry(2.4, 1.35), glassM, cx + 3.2, 1.82, cz + 5.6, g, { ry: Math.PI / 2, cast: false });
-    [-0.6, 0, 0.6].forEach(dz => pbox(.20, 1.35, .05, walnutM, cx + 3.2, 1.82, cz + 5.6 + dz, g, { cast: false }));
-    addCol(cx + 3.05, cx + 3.35, cz + 4.3, z1 - .1, false, null, { maxY: 2.6 });   // 유리 칸막이 (북쪽 z cz+3.1~4.3 은 사감실 문)
-    pmesh(new THREE.PlaneGeometry(1.4, .32), new THREE.MeshBasicMaterial({ map: makeSign('1F 사감실 · 보안관제실', '#1b2822', '#f0dfc0', 22) }), cx + 3.09, 2.62, cz + 2.1, g, { ry: -Math.PI / 2, cast: false });
-
-    // 2층 서쪽 침실(201호·202호) 복도 파티션 충돌체 및 호실 명패 (문 위치 z: cz - 1.6 ~ cz + 0.2 및 cz + 2.8 ~ cz + 4.6 개방!)
-    pmesh(new THREE.PlaneGeometry(1.1, .28), new THREE.MeshBasicMaterial({ map: makeSign('201호 생활실', '#241812', '#f4e2b8', 24) }), cx - 4.08, Y2 + 2.52, cz - .7, g, { ry: Math.PI / 2, cast: false });
-    pmesh(new THREE.PlaneGeometry(1.1, .28), new THREE.MeshBasicMaterial({ map: makeSign('202호 생활실', '#241812', '#f4e2b8', 24) }), cx - 4.08, Y2 + 2.52, cz + 3.7, g, { ry: Math.PI / 2, cast: false });
-
-    // 2층 동쪽 심야 정독실 복도 파티션 충돌체 및 현판 (문 위치 z: cz + 1.2 ~ cz + 3.1 개방!)
-    pmesh(new THREE.PlaneGeometry(2.6, .42), new THREE.MeshBasicMaterial({ map: makeSign('2F 심야 정독실 (STUDY ROOM) — 정숙 엄수', '#162820', '#88ffb8', 22) }), cx + 1.68, Y2 + 2.56, cz + 2.15, g, { ry: -Math.PI / 2, cast: false });
-
-    // 4-b) 방 나누기 (실제 벽 · 문틀 · 문짝 · 명패): 예전엔 2층 칸막이가 보이지 않는 충돌벽뿐이었고 1층 사감실은 낮은 유리벽 하나였다
-    //   1층: 현관 로비 · 사감실(동남) · 휴게 라운지(서남) · 공용 화장실 · 샤워실(서북)
-    //   2층: 201호 · 202호(서쪽) · 중앙 복도 · 심야 정독실(동쪽)
-    {
-      const FH1 = Y2 - .2, FH2 = H - Y2 - .3;
-      // 벽 한 토막: 하부 판넬(웨인스콧) + 상부 회벽, 층에 맞는 충돌 (1층 maxY · 2층 y0)
-      const wall = (xa, xb, za, zb, lv, y1 = 0, y2 = null) => {
-        const yb = lv ? Y2 : 0, hh = (y2 ?? (lv ? FH2 : FH1)) - y1, w = Math.abs(xb - xa), d = Math.abs(zb - za), mx = (xa + xb) / 2, mz = (za + zb) / 2;
-        if (y1 < 1.1) { const wh = Math.min(1.1, y1 + hh) - y1; pbox(w + .02, wh, d + .02, wainscotM, mx, yb + y1 + wh / 2, mz, g, { cast: false }); }
-        if (y1 + hh > 1.1) { const a = Math.max(1.1, y1), wh = y1 + hh - a; pbox(w, wh, d, whiteWall, mx, yb + a + wh / 2, mz, g, { cast: false }); }
-        if (y1 < .5) addCol(Math.min(xa, xb), Math.max(xa, xb), Math.min(za, zb), Math.max(za, zb), false, null, lv ? { y0: 3.8 } : { maxY: 2.6 });
-      };
-      // 벽(축 방향) + 문 구멍들: 문 위는 상인방 벽, 문틀 · 반쯤 열린 문짝
-      const wallX = (xa, xb, z, lv, doors = []) => { let c = xa; for (const [a, b] of doors) { if (a > c) wall(c, a, z - .07, z + .07, lv); wall(a, b, z - .07, z + .07, lv, 2.1); frame(a, b, z, lv, true); c = b; } if (xb > c) wall(c, xb, z - .07, z + .07, lv); };
-      const wallZ = (x, za, zb, lv, doors = []) => { let c = za; for (const [a, b] of doors) { if (a > c) wall(x - .07, x + .07, c, a, lv); wall(x - .07, x + .07, a, b, lv, 2.1); frame(a, b, x, lv, false); c = b; } if (zb > c) wall(x - .07, x + .07, c, zb, lv); };
-      const frame = (a, b, c, lv, alongX) => { const yb = lv ? Y2 : 0, m = (a + b) / 2, L = b - a;
-        if (alongX) { pbox(L + .16, .1, .2, walnutM, m, yb + 2.12, c, g, { cast: false }); [a, b].forEach(e => pbox(.08, 2.1, .2, walnutM, e, yb + 1.05, c, g, { cast: false })); const lf = pbox(.05, 2.02, L - .08, woodDark, a + .04, yb + 1.01, c + (L - .08) / 2 * .0 + (L - .08) / 2 * 1, g, { cast: false }); }
-        else { pbox(.2, .1, L + .16, walnutM, c, yb + 2.12, m, g, { cast: false }); [a, b].forEach(e => pbox(.2, 2.1, .08, walnutM, c, yb + 1.05, e, g, { cast: false })); pbox(L - .08, 2.02, .05, woodDark, c + (L - .08) / 2, yb + 1.01, a + .04, g, { cast: false }); } };
-      const plate = (txt, x, y, z, ry) => pmesh(new THREE.PlaneGeometry(1.1, .26), new THREE.MeshBasicMaterial({ map: makeSign(txt, '#241812', '#f4e2b8', 24) }), x, y, z, g, { ry, cast: false });
-
-      // ── 1층 ──
-      // 사감실: 북벽(유리 띠창) + 서벽 상부(유리 칸막이 위) + 문 구멍 z cz+3.1~4.2
-      wall(cx + 3.2, x1, cz + 2.95, cz + 3.09, 0, 0, 1.0);
-      pmesh(new THREE.PlaneGeometry(x1 - cx - 3.4, 1.1), glassM, (cx + 3.2 + x1) / 2, 1.6, cz + 3.02, g, { cast: false });
-      wall(cx + 3.2, x1, cz + 2.95, cz + 3.09, 0, 2.2);
-      addCol(cx + 3.2, x1, cz + 2.95, cz + 3.09, false, null, { maxY: 2.6 });
-      wall(cx + 3.13, cx + 3.27, cz + 4.3, z1, 0, 2.5);
-      frame(cz + 3.1, cz + 4.2, cx + 3.2, 0, false);
-      wall(cx + 3.13, cx + 3.27, cz + 3.09, cz + 3.1, 0); wall(cx + 3.13, cx + 3.27, cz + 4.2, cz + 4.3, 0, 2.1);
-      plate('사감실', cx + 3.05, 2.35, cz + 3.65, -Math.PI / 2);
-      // 공용 화장실 · 샤워실 (서북 x0 ~ -93.6, z -46.5 ~ cz+1)
-      wallZ(-93.6, z0 + 2.5, cz + 1, 0, [[cz - 2.5, cz - 1.4]]);
-      wallX(x0, -93.6, cz + 1, 0);
-      wallX(x0, -93.6, z0 + 2.5, 0);
-      plate('화장실 · 샤워실', -93.45, 2.35, cz - 1.95, -Math.PI / 2);
-      pbox(3.3, .02, 4.4, tileFloor, (x0 - 93.6) / 2, .065, (z0 + 2.5 + cz + 1) / 2, g, { cast: false });
-      [cz - 3.6, cz - .6].forEach(z => { pbox(.5, .14, .5, PM(0xe8e6e0, .3), x0 + .4, .84, z, g); pbox(.04, 1.1, .7, PM(0x9fb4bc, .1, .6), x0 + .02, 1.6, z, g, { cast: false }); addCol(x0, x0 + .7, z - .3, z + .3, false, .9); });   // 세면대 · 거울
-      pbox(.06, 2.0, 1.4, PM(0xd8d8d0, .5), x0 + 1.5, 1.0, cz - 2.0, g); addCol(x0 + 1.47, x0 + 1.53, cz - 2.7, cz - 1.3, false, null, { maxY: 2.6 });   // 샤워 칸막이
-      // ── 2층 ──
-      wallZ(cx - 4.2, z0 + 2.6, z1, 1, [[cz - 1.6, cz + .2], [cz + 2.8, cz + 4.6]]);
-      wallX(x0, cx - 4.27, cz + 1.4, 1);
-      wallX(x0, cx - 4.13, z0 + 2.62, 1);
-      wallZ(cx + 1.8, z0 + 2.6, z1, 1, [[cz + 1.2, cz + 3.1]]);
-      wallX(cx + 1.87, x1, z0 + 2.62, 1);
-      plate('203호 심야 정독실', cx + 1.65, Y2 + 2.32, cz + 2.15, -Math.PI / 2);
-      addRestroom(g, x1, z0 + 2.7, -1, 1, Y2, FH2, '2층 화장실');   // 2층 화장실 (정독실 북동 구석)
-      // 기숙사 A (201호) · B (202호) 4인실 (참고 평면도): 2층 침대 2 (1000×2100×1500) · 책상 2 (1200×600) + 의자 · 개인 사물함 4 (300×450×1800)
-      [[cz - 2.7, -1], [cz + 4.0, 1]].forEach(([rz, s]) => { const c = s < 0 ? -43.5 : -37.8;
-        [c - 1.55, c + .85].forEach(bz => { const bxC = x0 + 1.2; [[-.95, -.45], [.95, -.45], [-.95, .45], [.95, .45]].forEach(([a, b]) => pbox(.07, 1.5, .07, woodDark, bxC + a, Y2 + .75, bz + b, g, { cast: false }));
-          [.35, 1.2].forEach(y => { pbox(2.0, .1, .95, woodDark, bxC, Y2 + y, bz, g); pbox(1.95, .12, .9, mattressM, bxC, Y2 + y + .11, bz, g, { cast: false }); pbox(.45, .08, .3, PM(0xf0f0ea, .8), bxC - .7, Y2 + y + .21, bz, g, { cast: false }); });
-          for (let k = 0; k < 4; k++) pbox(.04, .03, .4, woodDark, bxC + .98, Y2 + .5 + k * .25, bz, g, { cast: false });
-          addCol(bxC - 1.0, bxC + 1.0, bz - .48, bz + .48, false, null, { y0: 3.8 }); });
-        const dz = s < 0 ? c - 2.1 : c + 2.1; [-.62, .62].forEach(d => { pbox(.6, .04, 1.2, woodLight, cx - 5.2, Y2 + .72, dz + d * 0, g); });
-        pbox(.6, .72, 1.2, woodLight, cx - 5.2, Y2 + .36, dz, g); pbox(.62, .74, .05, woodDark, cx - 5.2, Y2 + .37, dz, g, { cast: false }); addCol(cx - 5.5, cx - 4.9, dz - .6, dz + .6, false, Y2 + .74, { y0: 3.8 });
-        for (let k = 0; k < 4; k++) { pbox(.3, 1.8, .45, PM(0x8a9096, .5, .45), x0 + 3.0 + k * .32, Y2 + .9, s < 0 ? z0 + 2.62 + .3 : z1 - .3, g); }
-        addCol(x0 + 2.85, x0 + 4.3, s < 0 ? z0 + 2.62 : z1 - .55, s < 0 ? z0 + 3.17 : z1, false, null, { y0: 3.8 }); });
-    }
-
-    // 1층 공용부엌 · 식당 (참고 평면도, 서남): 주방 싱크대 (1800×700×850) · 상업용 냉장고 (700×700×1800) · 8인용 식탁 (1800×900) + 의자 8
-    { const kx = x0 + .4; pbox(.7, .85, 1.8, PM(0x8a9498, .45, .5), kx, .425, cz + 2.0, g); pbox(.72, .04, 1.82, PM(0xc8ccd0, .3, .7), kx, .87, cz + 2.0, g); pbox(.45, .02, .5, PM(0x30363a, .3, .7), kx, .88, cz + 1.7, g, { cast: false }); addCol(x0, x0 + .75, cz + 1.1, cz + 2.9, false, .9);
-      pbox(.7, 1.8, .7, PM(0xc8ccd0, .3, .7), kx, .9, cz + 3.4, g); addCol(x0, x0 + .75, cz + 3.05, cz + 3.75);
-      const tx = x0 + 2.6, tz = cz + 5.6; pbox(1.8, .05, .9, walnutM, tx, .73, tz, g); [[-.8, -.38], [.8, -.38], [-.8, .38], [.8, .38]].forEach(([a, b]) => pbox(.06, .71, .06, walnutM, tx + a, .355, tz + b, g, { cast: false })); addCol(tx - .9, tx + .9, tz - .45, tz + .45, false, .76);
-      [-.6, 0, .6].forEach(d => { addChair(g, tx + d, tz - .75, 0); addChair(g, tx + d, tz + .75, Math.PI); }); addChair(g, tx - 1.2, tz, Math.PI / 2); addChair(g, tx + 1.2, tz, -Math.PI / 2);
-      pmesh(new THREE.PlaneGeometry(1.1, .26), new THREE.MeshBasicMaterial({ map: makeSign('공용부엌 · 식당', '#241812', '#f4e2b8', 22) }), x0 + .03, 2.3, cz + 2.0, g, { ry: Math.PI / 2, cast: false }); }
-    // 1층 휴게 라운지 원목 커피 테이블 & 브라운관 TV 장식장 (소파 2조는 sf_pro_dorm_lounge_set.glb 로 배치!)
-    pbox(1.65, .42, .82, walnutM, cx - 3.5, .21, cz + 2.8, g);
-    pbox(1.55, .03, .72, glassM, cx - 3.5, .43, cz + 2.8, g, { cast: false });
-    pbox(1.4, .68, .56, walnutM, cx - 6.8, .34, cz + 2.8, g);
-    pbox(.68, .58, .52, ironBalM, cx - 6.8, .97, cz + 2.8, g);
-    pmesh(new THREE.PlaneGeometry(.52, .42), new THREE.MeshBasicMaterial({ color: 0x385864 }), cx - 6.45, .98, cz + 2.8, g, { ry: Math.PI / 2, cast: false });
-    addCol(cx - 4.8, cx - 2.2, cz + 0.9, cz + 4.7, false, null, { maxY: 2.5 });
-
-    // 2층 사생 철제 사물함 4칸 (y = Y2 위) + 2번째 칸 실시간 개폐 문짝(doorPiv) 장착!
-    let dormLockerDoorPiv = null;
-    for (let k = 0; k < 4; k++) {
-      const lx = cx - 2.8 + k * .72;
-      pbox(.66, 1.88, .50, PM(0x48565e, .5, .45), lx, Y2 + .94, z1 - .40, g);
-      if (k === 1) {
-        const piv = new THREE.Group(); piv.userData.dynamic = true; piv.position.set(lx - .32, Y2 + .94, z1 - .66); g.add(piv);
-        pbox(.64, 1.82, .035, PM(0x52626b, .45, .5), .32, 0, -.015, piv);
-        pbox(.04, .18, .04, brassM, .54, .11, -.04, piv);
-        dormLockerDoorPiv = piv;
-      } else {
-        pbox(.04, .18, .04, brassM, lx + .20, Y2 + 1.05, z1 - .67, g);
-      }
-    }
-
-    // 상호작용 지점 3종 (1F 사감실 관제석 / 2F 202호 사물함 / 2F 심야 정독실 카렐 부스)
-    world.props.push({ kind: 'robj', k: 'dorm_log', t: 'mega15k', floor: 0, x: cx + 5.8, z: cz + 3.4, y: .95, r: 2.4, label: '1층 사감실 4채널 CCTV 관제석 & 점호 일지 조사하기' });
-    world.props.push({ kind: 'robj', k: 'dorm_locker', t: 'mega15k', floor: 0, x: cx - 1.8, z: z1 - 1.25, y: Y2 + 1.1, r: 2.4, label: '기숙사 2층 사생 사물함 파밍하기', anim: { type: 'hinge', doorPiv: dormLockerDoorPiv, openAngle: 1.45, t: 0, active: false } });
-    world.props.push({ kind: 'robj', k: 'dorm_study', t: 'mega15k', floor: 0, x: cx + 4.2, z: cz + 3.2, y: Y2 + 1.0, r: 2.4, label: '기숙사 2층 심야 정독실 카렐 부스 비밀 수첩 해독하기' });
-
-    addSwitch(g, x1 - .01, cz - dw / 2 - .4, -Math.PI / 2, { x1: x0, x2: x1, z1: z0, z2: z1, y2: Y2 }, Y2 - .2, 0, '1층 형광등 스위치');
-    addSwitch(g, x1 - .01, cz - dw / 2 - .4, -Math.PI / 2, { x1: x0, x2: x1, z1: z0, z2: z1, y1: Y2 }, H - .3, Y2, '2층 형광등 스위치');
-    // 1·2층 앤틱 황동 펜던트 조명 & 따뜻한 볼류메트릭 무드 글로우
-    [0, Y2].forEach((by, fl) => {
-      [[-6.5, -1.5], [0, -1.5], [5.5, -1.5], [-6.5, 3.2], [0, 3.2], [5.5, 3.2]].forEach(([lx, lz], li) => {
-        pcyl(.02, .02, .32, brassM, cx + lx, by + 3.55, cz + lz, g);
-        pbox(.85, .08, .28, brassM, cx + lx, by + 3.40, cz + lz, g, { cast: false });
-        pbox(.76, .04, .20, lampEm, cx + lx, by + 3.35, cz + lz, g, { cast: false });
-        if (li % 2 === 0) {
-          const spD = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex(fl === 0 ? '255,210,145' : '195,235,205'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .38 }));
-          spD.scale.setScalar(3.6); spD.position.set(cx + lx, by + 2.95, cz + lz); g.add(spD);
-        }
-      });
-    });
-
-    chunks.push({ id: 'chunk_dorm', g, x: cx, z: cz });
-  }
+  // ① 청운학사: 옛 건물(chunk_dorm · sf_pro_dorm_* 6종)은 v555 에서 철거 — 새 건물은 dormPlan.js · dormBuild.js. 여기는 조사 지점 3곳만 등록하고 자리는 facilityRebuild.js 가 새 방으로 옮긴다
+  for (const [k, x, z, y, label] of [['dorm_log', -80.2, -38.6, .95, '1층 사감실 4채널 CCTV 관제석 & 점호 일지 조사하기'], ['dorm_locker', -87.8, -36.25, 4.7, '기숙사 2층 사생 사물함 파밍하기'], ['dorm_study', -81.8, -38.8, 4.6, '기숙사 2층 심야 정독실 카렐 부스 비밀 수첩 해독하기']])
+    world.props.push({ kind: 'robj', k, t: 'mega15k', floor: 0, x, z, y, r: 2.4, label });
 
   /* =========================================================================
      ② [생태공원 섹션] 청운호(靑雲湖) 생태수변공원 & 호심정(湖心亭) 팔각정 — 북측 (x: -9, z: -86)
@@ -990,43 +770,9 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
   /* =========================================================================
      ⑥ [학생문화 섹션] 학생회관 · 동아리연합회관 (소극장 · 합주실 · 라운지) — 서남 (x: -88, z: 50)
      ========================================================================= */
-  {
-    const cx = -88, cz = 42, W = 22, D = 14, H = 9.0;
-    const g = new THREE.Group(); g.name = 'chunk_union'; g.userData.dynamic = true; OUT.add(g);
-    buildShell(g, cx, cz, W, D, H, stoneM, darkMetal, 'E', woodFloor);
-    pbox(1.8, .24, 4.6, darkMetal, cx + W / 2 + 1.1, 3.1, cz, g);
-    pbox(.12, .64, 4.6, darkMetal, cx + W / 2 + 2.02, 3.45, cz, g, { cast: false });
-    pmesh(new THREE.PlaneGeometry(4.4, .54), new THREE.MeshBasicMaterial({ map: makeSign('학생회관 · 동아리연합회 (소극장 · 라운지)', '#281e32', '#f4e8d8', 22) }), cx + W / 2 + 2.09, 3.45, cz, g, { ry: Math.PI / 2, cast: false });
-    // 1층 리모델링 (참고 평면도 · 22.0 × 14.0m): 동측 정문 → 로비 (안내 데스크 · 2층 계단) / 서북 학생회실 · 서남 학생식당 / 동북 동아리실 1 (합주) · 동남 매점
-    const x0 = cx - W / 2, x1 = cx + W / 2, z0 = cz - D / 2, z1 = cz + D / 2, xB = x0 + 9, zL0 = cz - 2.5, zL1 = cz + 2.5;
-    iwall(g, xB, z0, xB, z1, [[cz - 2.4, cz - 1.4], [cz + .2, cz + 1.4]]); iwall(g, x0, cz - 1.2, xB, cz - 1.2);
-    iwall(g, xB, zL0, x1, zL0, [[x1 - 5.0, x1 - 3.8]]); iwall(g, xB, zL1, x1, zL1, [[x1 - 5.0, x1 - 3.8]]);
-    // 로비: 안내 데스크 · 2층 계단 (남측 벽을 따라) · 화분
-    pbox(.7, 1.0, 1.8, woodLight, x1 - 2.2, .5, cz - 1.3, g); addCol(x1 - 2.55, x1 - 1.85, cz - 2.2, cz - .4, false, 1.0); monitor(g, x1 - 2.2, 1.0, cz - 1.6, Math.PI / 2);
-    for (let k = 0; k < 10; k++) pbox(.32, .18, 1.2, stoneM, x1 - 6.0 - k * .32, .09 + k * .18, zL1 - .7, g); addCol(x1 - 9.3, x1 - 5.8, zL1 - 1.3, zL1 - .1);
-    // 학생식당 (서남, 약 63m²): 식당 테이블 (1800×750) 2열 × 3줄 + 의자 · 배식대
-    for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const x = x0 + 3.0 + r * 2.4, z = cz + 1.2 + c * 2.6; deskT(g, x, z, .75, 1.8, .74); [-.55, .55].forEach(d => { addChair(g, x - .6, z + d, Math.PI / 2); addChair(g, x + .6, z + d, -Math.PI / 2); }); }
-    pbox(.7, .9, 4.0, chromeM, x0 + .4, .45, cz + 3.8, g); addCol(x0, x0 + .75, cz + 1.8, cz + 5.8, false, .9);
-    // 학생회실 (서북): 회의 테이블 (2400×1200) + 의자 · 사무용 책상 · 책장 · 이동식 화이트보드 · 개인 사물함 (보관함 파밍)
-    deskT(g, x0 + 5.0, z0 + 2.6, 2.4, 1.2); [-.8, 0, .8].forEach(d => { addChair(g, x0 + 5.0 + d, z0 + 1.7, 0, blueFabric); addChair(g, x0 + 5.0 + d, z0 + 3.5, Math.PI, blueFabric); });
-    pbox(.9, 1.8, .3, woodLight, xB - .6, .9, z0 + .2, g); addCol(xB - 1.05, xB - .15, z0, z0 + .35);
-    let unionLockerDoorPiv = null;
-    for (let k = 0; k < 4; k++) { const lz = z0 + 3.0 + k * .74; pbox(.45, 1.8, .7, PM(0x7a8086, .5, .4), x0 + .3, .9, lz, g);
-      if (k === 1) { const piv = new THREE.Group(); piv.userData.dynamic = true; piv.position.set(x0 + .55, .9, lz - .35); g.add(piv); pbox(.035, 1.76, .68, PM(0x88909a, .45, .5), .015, 0, .34, piv); pbox(.04, .18, .04, goldM, .04, .1, .55, piv); unionLockerDoorPiv = piv; } }
-    addCol(x0, x0 + .55, z0 + 2.6, z0 + 5.6);
-    world.props.push({ kind: 'robj', k: 'union_locker', t: 'mega15k', floor: 0, x: x0 + 1.4, z: z0 + 4.1, y: 1.1, r: 2.2, label: '동아리연합회 보관함 파밍하기', anim: { type: 'hinge', doorPiv: unionLockerDoorPiv, openAngle: 1.6, t: 0, active: false } });
-    // 동아리실 1 (동북, 합주): 드럼 세트 · 앰프 · 음향 콘솔 · 포스터
-    { const dx = x1 - 2.6, dz = z0 + 1.6; [[0, 0, .3], [.5, .3, .2], [-.5, .3, .2]].forEach(([a, b, r]) => pcyl(r, r, .3, redFabric, dx + a, .4 + b * .3, dz + b, g)); pcyl(.4, .4, .5, whiteWall, dx, .25, dz - .5, g); addCol(dx - .8, dx + .8, dz - .9, dz + .6); }
-    [x1 - 5.0, x1 - 4.3].forEach(x => pbox(.6, .7, .4, PM(0x1a1a1c, .6), x, .35, z0 + .3, g)); addCol(x1 - 5.35, x1 - 3.95, z0, z0 + .55);
-    pbox(1.2, .88, 2.0, darkMetal, xB + 1.4, .44, z0 + 2.2, g); addCol(xB + .8, xB + 2.0, z0 + 1.2, z0 + 3.2);
-    world.props.push({ kind: 'robj', k: 'union_console', t: 'mega15k', floor: 0, x: xB + 2.6, z: z0 + 2.2, y: 1.0, r: 2.2, label: '학생회관 소극장 음향 콘솔 복구하기' });
-    pmesh(new THREE.PlaneGeometry(3.0, .9), new THREE.MeshBasicMaterial({ map: makeSign('제41회 해교제 · 밴드부 · 연극부 · 합창부', '#2c1418', '#f6e4c0', 18) }), cx + 1.5, 2.2, z0 + .02, g, { cast: false });
-    // 매점 (동남): 매점 진열대 (900×450×1800) · 계산대 + 계산기 · 음료 냉장고
-    for (let k = 0; k < 4; k++) { const x = xB + 1.0 + k * 1.0; pbox(.9, 1.8, .45, woodLight, x, .9, z1 - .25, g); for (let r = 0; r < 4; r++) pbox(.8, .25, .35, [redFabric, blueFabric, goldM, PM(0x3a8a48, .6)][(k + r) % 4], x, .3 + r * .42, z1 - .27, g, { cast: false }); } addCol(xB + .55, xB + 4.45, z1 - .5, z1);
-    pbox(1.6, 1.0, .6, woodLight, x1 - 3.0, .5, zL1 + 1.4, g); addCol(x1 - 3.8, x1 - 2.2, zL1 + 1.1, zL1 + 1.7, false, 1.0); pbox(.3, .15, .25, darkMetal, x1 - 3.2, 1.07, zL1 + 1.4, g, { cast: false });
-    pbox(.7, 1.9, .7, PM(0xd8dce0, .3, .4), x1 - .4, .95, z1 - .4, g); pbox(.01, 1.5, .55, glassM, x1 - .76, 1.1, z1 - .4, g, { cast: false }); addCol(x1 - .75, x1, z1 - .75, z1);
-    chunks.push({ id: 'chunk_union', g, x: cx, z: cz });
-  }
+  // 옛 건물(chunk_union)은 v555 에서 철거 — 새 건물은 unionPlan.js · unionBuild.js. 여기는 조사 지점 2곳만 등록하고 자리는 facilityRebuild.js 가 새 방으로 옮긴다
+  world.props.push({ kind: 'robj', k: 'union_locker', t: 'mega15k', floor: 0, x: -97.6, z: 39.1, y: 1.1, r: 2.2, label: '동아리연합회 보관함 파밍하기' },
+    { kind: 'robj', k: 'union_console', t: 'mega15k', floor: 0, x: -87.4, z: 37.2, y: 1.0, r: 2.2, label: '학생회관 소극장 음향 콘솔 복구하기' });
 
   /* =========================================================================
      ⑦ [주차·교통 섹션] 서남 제2대형주차장 (스쿨버스 · 체육부 구단버스 전용 주차장 & 승강장, x: -96 ~ -54, z: 61 ~ 69)
@@ -1267,33 +1013,6 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       [ 73.5, 0,  48.5, 0.9, 1, 1, 1]
     ]);
     // ④ 노후 외벽 2단 에어컨 실외기 & 통풍 루버 (sf_weathered_ac_louver.glb)
-    // ⑤ 청운학사 기숙사 Pro 3D 디자인팀 마스터 에셋 6종 (4K PBR 건축 쉘 + 원통 파이프 2층침대 4기 + 정독실 카렐 부스 4기 + 가죽 퀼팅 소파 2조 + 사감실 4채널 CCTV 관제석 + 공중전화/신발장)
-    placeGlb('assets/models/sf/sf_pro_dorm_arch_trim.glb', [
-      [-86.0, 0, -42.0, 0, 1, 1, 1]
-    ]);
-    placeGlb('assets/models/sf/sf_pro_dorm_warden_desk.glb', [
-      [-79.8, 0.07, -37.2, Math.PI, 1, 1, 1]
-    ]);
-    placeGlb('assets/models/sf/sf_pro_dorm_lounge_set.glb', [
-      [-89.5, 0.07, -40.6, 0, 1, 1, 1],
-      [-89.5, 0.07, -37.8, Math.PI, 1, 1, 1]
-    ]);
-    placeGlb('assets/models/sf/sf_pro_dorm_bunkbed.glb', [
-      [-94.2, 3.87, -45.2, 0, 1, 1, 1],
-      [-94.2, 3.87, -41.4, 0, 1, 1, 1],
-      [-94.2, 3.87, -38.8, 0, 1, 1, 1],
-      [-94.2, 3.87, -36.4, 0, 1, 1, 1]
-    ]);
-    placeGlb('assets/models/sf/sf_pro_dorm_study_carrel.glb', [
-      [-82.4, 3.87, -36.8, Math.PI, 1, 1, 1],
-      [-81.1, 3.87, -36.8, Math.PI, 1, 1, 1],
-      [-79.8, 3.87, -36.8, Math.PI, 1, 1, 1],
-      [-78.5, 3.87, -36.8, Math.PI, 1, 1, 1]
-    ]);
-    placeGlb('assets/models/sf/sf_dorm_2f_interior_pack.glb', [
-      [-76.8, 0.07, -45.2, -Math.PI / 2, 1, 1, 1],
-      [-80.5, 3.87, -48.4, 0, 1, 1, 1]
-    ]);
     placeGlb('assets/models/sf/sf_weathered_ac_louver.glb', [
       [ 68.3, 0,  16.8, Math.PI / 2, 1, 1, 1],
       // 본관: 예전엔 북쪽 복도 창 앞에 옆으로 서서 벽 · 창을 파고들었다 → 창 없는 동 · 서 끝벽(x = ±49.8) 1층에 등을 붙인다 (모델 뒷면 = 로컬 -z 0.19m)

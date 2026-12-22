@@ -6,7 +6,7 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=554';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=555';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -45,7 +45,7 @@ export const DRAWER_POOL = [
   ['열쇠고리만 남은 열쇠 꾸러미 고리. 꼬리표 끈에 “B-0…”까지만 읽힌다.', 'An empty key ring. The tag string reads only "B-0…".', '鍵のない鍵束の輪。タグには「B-0…」までしか読めない。', '只剩钥匙圈。标签上只看得清“B-0…”。', ['b1', 'staff']],
   ['도서 대출 카드 묶음. 맨 위 카드의 “반납” 도장만 잉크 색이 다르다.', 'A stack of library cards. The "returned" stamp on the top one is a different ink.', '図書貸出カードの束。一番上の「返却」印だけインクの色が違う。', '一叠借书卡。最上面那张的“已还”章墨色不同。', ['library', 'haneul']],
   ['건전지 하나와 고무줄, 다 쓴 볼펜 세 자루.', 'One battery, a rubber band, three dead pens.', '電池一本と輪ゴム、インク切れのボールペン三本。', '一节电池、橡皮筋、三支没水的圆珠笔。', []],
-  ['출석부 사본. 3학년 2반 윤하늘 — 10월 13일부터 “전학” 도장.', 'Attendance copy. Class 3-2, Yoon Ha-neul — "transferred" stamp from Oct 13.', '出席簿の写し。3年2組ユン・ハヌル — 10月13日から「転校」印。', '点名册复印件。三年二班尹夏娜——10月13日起盖“转学”章。', ['haneul', '1012']],
+  ['출석부 사본. 3학년 2반 윤하늘 — 10월 13일부터 “전학” 도장.', 'Attendance copy. Class 3-2, Yoon Haneul — "transferred" stamp from Oct 13.', '出席簿の写し。3年2組ユン・ハヌル — 10月13日から「転校」印。', '点名册复印件。三年二班尹夏娜——10月13日起盖“转学”章。', ['haneul', '1012']],
   ['교무부 회의록 한 장. “펌프실 점검 — 다음 학기로 연기” 줄에 형광펜.', 'A page of staff minutes. "Pump room inspection — postponed" is highlighted.', '教務部会議録の一枚。「ポンプ室点検 — 来学期に延期」に蛍光ペン。', '一页教务会议记录。“泵房检修——推迟到下学期”被荧光笔划出。', ['pump', 'vp']],
   ['경비실 무전기 충전 일지. 2008년 10월 12일 칸만 찢겨 있다.', 'A guard radio charging log. The Oct 12, 2008 row is torn out.', '警備室無線の充電日誌。2008年10月12日の欄だけ破られている。', '门卫对讲机充电日志。2008年10月12日那格被撕掉了。', ['guard', '1012']],
   ['사진부 밀착 인화지 한 장 — 방송실 창문에 비친 손전등 불빛.', 'A photo club contact sheet — a flashlight glinting in the broadcast room window.', '写真部のベタ焼き — 放送室の窓に映る懐中電灯の光。', '摄影社的印样——广播室窗上映着手电光。', ['bcast']],
@@ -81,7 +81,7 @@ export const POSTS = [
 
 // 단서 · 사물 글에서 태그(사람 · 장소 · 날짜/시각) 뽑기 — 한국어 원문 기준
 export const TAGDEF = {
-  haneul: { g: 'p', re: /하늘/, n: ['윤하늘', 'Ha-neul', 'ハヌル', '夏娜'] }, mina: { g: 'p', re: /민아/, n: ['민아', 'Mina', 'ミナ', '敏雅'] }, sua: { g: 'p', re: /수아/, n: ['수아', 'Su-a', 'スア', '秀雅'] },
+  haneul: { g: 'p', re: /하늘/, n: ['윤하늘', 'Haneul', 'ハヌル', '夏娜'] }, mina: { g: 'p', re: /민아/, n: ['민아', 'Mina', 'ミナ', '敏雅'] }, sua: { g: 'p', re: /수아/, n: ['수아', 'Su-a', 'スア', '秀雅'] },
   daeun: { g: 'p', re: /다은/, n: ['다은', 'Da-eun', 'ダウン', '多恩'] }, junho: { g: 'p', re: /준호/, n: ['이준호', 'Jun-ho', 'ジュノ', '俊浩'] }, vp: { g: 'p', re: /교무부장/, n: ['교무부장', 'Head of academics', '教務部長', '教务部长'] },
   principal: { g: 'p', re: /교장(?!실)|교장실/, n: ['교장', 'Principal', '校長', '校长'] }, guard: { g: 'p', re: /경비/, n: ['경비원', 'Night guard', '警備員', '门卫'] }, librarian: { g: 'p', re: /사서/, n: ['사서', 'Librarian', '司書', '图书管理员'] },
   jeong: { g: 'p', re: /정은수/, n: ['정은수 선생님', 'Ms. Jeong', 'チョン先生', '郑老师'] },
@@ -372,10 +372,10 @@ export function createSmart() {
     // 화분 · 전화기 · PC: 상자 대신 모델 (불러올 때까지 · 실패하면 상자 그대로). [이름, x, y, z, 배율]
     const MD = { plant: ['potted_plant_04', 0, 0, 0, 2.6], phone: ['staff/SM_STF_PHONE', 0, .77, .02, 1], pc: ['staff/SM_STF_PC', .04, .742, -.08, .8] }[k];
     if (MD) { const top = k === 'plant' ? 0 : k === 'pc' ? .74 : .77, olds = g.children.filter(m => m !== o.scr && m.position.y > top); if (k === 'plant') olds.push(...g.children.filter(m => !olds.includes(m)));
-      import('./rebuild/models.js?v=554').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
+      import('./rebuild/models.js?v=555').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
         if (o.scr) { o.scr.scale.set(.30 / .36, .23 / .3, 1); o.scr.position.set(.04, .742 + .2024, -.0695); o.scr.rotation.x = -.07; } }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     // 철제 캐비닛: 속이 보이는 몸통 + 경첩 문짝 (교무실 캐비닛과 같은 모델). 불러올 때까지 · 실패하면 상자 그대로
-    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=554').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
+    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=555').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
       L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(body, L, R); o.leafL = L; o.leafR = R; o.ang = O(o.id).open ? 1.85 : 0; swing(o); }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     g.position.set(o.wx, o.y0 + (wall ? 0 : 0), o.wz); g.rotation.y = o.yaw; g.name = 'SMART_' + o.kind; g.userData.rbKeep = true; g.userData.dynamic = true;
     g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
@@ -480,7 +480,7 @@ export function createSmart() {
     if (a === 'sel') { sel = sel === v ? null : v; return openBoard(); }
   }
   // 화이트보드 쓰기 (키보드 입력 + 패드용 낱말 칩)
-  const CHIPS = [['10월 12일', 'Oct 12', '10月12日', '10月12日'], ['방송실?', 'Broadcast room?', '放送室？', '广播室？'], ['펌프실 열쇠', 'pump room key', 'ポンプ室の鍵', '泵房钥匙'], ['23:40', '23:40', '23:40', '23:40'], ['하늘', 'Ha-neul', 'ハヌル', '夏娜'], ['→', '→', '→', '→'], ['왜?', 'why?', 'なぜ？', '为什么？']];
+  const CHIPS = [['10월 12일', 'Oct 12', '10月12日', '10月12日'], ['방송실?', 'Broadcast room?', '放送室？', '广播室？'], ['펌프실 열쇠', 'pump room key', 'ポンプ室の鍵', '泵房钥匙'], ['23:40', '23:40', '23:40', '23:40'], ['하늘', 'Haneul', 'ハヌル', '夏娜'], ['→', '→', '→', '→'], ['왜?', 'why?', 'なぜ？', '为什么？']];
   function openWriter(o) { cur = o; const s = O(o.id); show(`${head(T('board') + ' — ' + o.room.label)}<input maxlength="80" value="${esc(s.text || '')}"><div style="margin-top:6px">${CHIPS.map(c => `<button data-act="wadd" data-v="${esc(pick4(c, lg()))}">${esc(pick4(c, lg()))}</button>`).join('')}</div><div style="margin-top:8px"><button data-act="wclear">${esc(T('clear'))}</button><button data-act="wdone">${esc(T('done'))}</button></div>`, 'write'); }
   // 인트라넷 게시판 — 단서를 알수록 삭제됐던 글이 읽힌다 (글 자체는 2008년에 쓰였다)
   function openIntranet(o) { cur = o; const known = new Set(ctx.clues ? ctx.clues() : []), L = lg();
@@ -491,7 +491,7 @@ export function createSmart() {
   const BOOK = [
     ['『서린고 40년사』 — 1974년 3월 2일 개교. 방송부는 1968년 지역 청소년 방송반에서 이어졌다.', '"Seorin High: 30 Years" — opened March 2, 1974. The broadcast club grew out of a 1968 youth radio group.', '『ソリン高校30年史』— 1974年3月2日開校。放送部は1968年の地域青少年放送班から。', '《瑞林高中三十年史》——1974年3月2日建校。广播社源自1968年的地区青少年广播班。', ['annex']],
     ['2008년 학교 일지 — 10월 12일 칸: “개교 기념 방송 리허설. 이상 없음.” 볼펜 자국이 두 번 덧칠돼 있다.', '2008 school log — Oct 12: "Founding broadcast rehearsal. No issues." The pen strokes were traced twice.', '2008年学校日誌 — 10月12日：「開校記念放送リハーサル。異常なし。」ペン跡が二度なぞられている。', '2008年校务日志——10月12日：“校庆广播彩排，无异常。”笔迹被描过两遍。', ['1012', 'bcast']],
-    ['책 사이에 끼워진 대출증 — 윤하늘, 『집으로 가는 길』, 반납 예정 10.19.', 'A library slip tucked inside — Yoon Ha-neul, "The Way Home", due 10/19.', '本に挟まった貸出票 — ユン・ハヌル、『家へ帰る道』、返却予定10.19。', '书里夹着借书条——尹夏娜，《回家的路》，应还日期10.19。', ['haneul', 'library']],
+    ['책 사이에 끼워진 대출증 — 윤하늘, 『집으로 가는 길』, 반납 예정 10.19.', 'A library slip tucked inside — Yoon Haneul, "The Way Home", due 10/19.', '本に挟まった貸出票 — ユン・ハヌル、『家へ帰る道』、返却予定10.19。', '书里夹着借书条——尹夏娜，《回家的路》，应还日期10.19。', ['haneul', 'library']],
   ];
   function openBook(o) { cur = o; const s = O(o.id), p = s.page || 0, e = BOOK[p], L = lg(); s.seen = true; note(o, e[0], e[4]);
     show(`${head(T('book') + ' — ' + o.room.label)}<p style="font-family:serif;font-size:15px;background:#e9e2cf;color:#1d1a14;padding:14px;border-radius:4px">${esc(pick4(e, L))}</p><div class="meta">${p + 1} / ${BOOK.length}</div><div><button data-act="page" data-v="-1">◀</button><button data-act="page" data-v="1">▶</button><button data-act="insp">${esc(T('inspect'))}</button><button data-act="close">${esc(T('close'))}</button></div>`, 'book'); syncLabel(o); applyVisual(o); mina(o); }

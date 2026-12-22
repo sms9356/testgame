@@ -186,6 +186,10 @@ export function evaluateEnding(state, world) {
   const s = normalizeStory(state), c = s.choices;
   return judgeEnding({ c5: c.c5, c6: c.c6, c8: c.c8, c9: c.c9, c10: c.c10, accused: s.accused, truths: provenTruths(s, world), witnesses: witnesses(s, world).length, mina: !!(world && world.flags && world.flags.mina) });
 }
+// 같은 결말이라도 글은 실제로 한 일을 따른다 — E0: 고발하지 않음(none) · E2: 경비원이 아닌 다른 답이 틀림(other) · E3: 바르게 고발함(right)
+export const endingVariant = (id, a) => (id === 'E0' && !a ? 'none' : id === 'E2' && a && a.q2 !== 'guard' ? 'other' : id === 'E3' && accuseRight(a) ? 'right' : '');
+// 방송 원고도 고발을 따른다: 바른 고발만 이름을 읽는다 — 보류(hold) · 틀린 고발(wrong)은 다른 원고
+export const airKind = a => (accuseRight(a) ? 'right' : accuseWrong(a) ? 'wrong' : 'hold');
 // E3 후일담 갈래: 입증 5개 이상이면 재수사 시작
 export const e3Strong = (state, world) => readiness(state, world).proven >= 5;
 

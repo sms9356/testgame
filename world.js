@@ -1,22 +1,22 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=554';
-import * as PT from './rebuild/periodTex.js?v=554';
-import { rnd, rr, pick } from './tex.js?v=554';
-import { bakeStatic } from './bake.js?v=554';
-import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=554';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=554';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=554';
-import { placeGuardKit } from './guardKit.js?v=554';
-import { NOTES } from './story.js?v=554';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=554';
-import { elevatorBay } from './elevatorLayout.js?v=554';
-import { removeDuplicateModels } from './placement.js?v=554';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=554';
-import { buildSafe } from './safeModel.js?v=554';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=554';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=554'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=554';
-import { loadSurfaceTexture } from './materialTextures.js?v=554'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=554'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=554'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=554'; import { buildWindowFakes } from './windowInteriors.js?v=554';
+import * as T from './tex.js?v=555';
+import * as PT from './rebuild/periodTex.js?v=555';
+import { rnd, rr, pick } from './tex.js?v=555';
+import { bakeStatic } from './bake.js?v=555';
+import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=555';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=555';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=555';
+import { placeGuardKit } from './guardKit.js?v=555';
+import { NOTES } from './story.js?v=555';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=555';
+import { elevatorBay } from './elevatorLayout.js?v=555';
+import { removeDuplicateModels } from './placement.js?v=555';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=555';
+import { buildSafe } from './safeModel.js?v=555';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=555';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=555'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=555';
+import { loadSurfaceTexture } from './materialTextures.js?v=555'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=555'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=555'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=555'; import { buildWindowFakes } from './windowInteriors.js?v=555';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -3380,10 +3380,10 @@ export function buildWorld(scene) {
     add(mAlum08, 3.44, .03, .04, cx, .105, zN + 1.18);
     for (let k = 0; k < 10; k++) { const g = new THREE.Group(); const side = k < 5 ? -1 : 1, j = k % 5; g.position.set(cx + side * 3.3, ((j / 2) | 0) * .76, -8.6 + (j % 2) * .9 + (k > 6 ? 2 : 0)); g.rotation.y = Math.PI / 2 + rr(-.2, .2); if (j >= 2) { g.rotation.z = Math.PI; g.position.y += .76; } g.add(new THREE.Mesh(deskTopG, mWood), new THREE.Mesh(deskLegG, mMetal)); cur.interior.add(g); }
     col(cx - 3.85, cx - 2.9, -9.2, -5.4); col(cx + 2.9, cx + 3.85, -9.2, -5.4);
-    // 가운데 남은 한 자리: 국화 · 이름표 · 먼지
+    // 가운데 남은 한 자리: 연필꽂이 · 이름표 · 먼지
     const g = new THREE.Group(); g.position.set(cx, 0, -5.6); g.add(new THREE.Mesh(deskTopG, mWood), new THREE.Mesh(deskLegG, mMetal)); cur.interior.add(g); col(cx - .36, cx + .36, -5.86, -5.34);
     deskChair(cx, -5.0, Math.PI);
-    cyl(mGlass, .05, .22, cx + .15, .75, -5.65, 10); for (let k = 0; k < 3; k++) { meshAt(new THREE.SphereGeometry(.045, 8, 6), S(null, { color: 0xe8e4d0, roughness: .7 }), cx + .15 + rr(-.05, .05), .99 + rr(0, .06), -5.65 + rr(-.05, .05)); }
+    cyl(mGlass, .05, .22, cx + .15, .75, -5.65, 10); for (let k = 0; k < 3; k++) { const pc = meshAt(new THREE.CylinderGeometry(.0045, .0045, .19, 6), S(null, { color: [0xd8a020, 0x2a5a8a, 0xb03028][k], roughness: .6 }), cx + .15 + rr(-.02, .02), .93 + rr(0, .02), -5.65 + rr(-.02, .02)); if (pc && pc.rotation) { pc.rotation.z = rr(-.14, .14); pc.rotation.x = rr(-.14, .14); } }
     plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('3-2 윤하늘', '#e8e4d8', '#2a2a2a', 30), roughness: .8 }), .2, .06, cx - .15, .757, -5.5, 0, -Math.PI / 2);
     graffiti('집에 가고 싶어', cx - 2.2, 1.6, -1.765, Math.PI, 2.0);
     for (let k = 0; k < 4; k++) add(mCardboard, rr(.4, .6), rr(.3, .5), rr(.4, .6), cx + rr(-2.4, 2.4), 0, -3.0 + rr(-.4, .3), { ry: rr(-.5, .5) });

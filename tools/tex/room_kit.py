@@ -25,6 +25,8 @@ def grid(fn, nu, nv, m, both=False, smooth=True, flip=False):   # fn(u, v) → (
         g = [[bm.verts.new(P(*fn(i / nu, j / nv, s))) for i in range(nu + 1)] for j in range(nv + 1)]
         for j in range(nv):
             for i in range(nu): q = (g[j][i], g[j][i + 1], g[j + 1][i + 1], g[j + 1][i]); bm.faces.new(q if (s > 0) != flip else q[::-1])
+        if s < 0:   # 뒷면은 1.5mm 띄운다 (앞면과 겹치면 구울 때 서로 그늘져 검은 격자가 생긴다)
+            bm.normal_update(); [setattr(v, 'co', v.co + v.normal * .0015) for r in g for v in r]
     me = bpy.data.meshes.new('g'); bm.to_mesh(me); bm.free(); return add(me, m, smooth=smooth)
 def shrink(o, y0, y1, k0, c=(0, 0)):   # 아래로 갈수록 좁아지게 (y0 에서 k0 배)
     for v in o.data.vertices: t = min(1, max(0, (v.co.z - y0) / (y1 - y0))); k = k0 + (1 - k0) * t; v.co.x = c[0] + (v.co.x - c[0]) * k; v.co.y = -c[1] + (v.co.y + c[1]) * k

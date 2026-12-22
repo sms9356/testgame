@@ -6,8 +6,8 @@
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=554';
-import { createPowerGrid } from './powerGrid.js?v=554';
+import { SET } from './settings.js?v=555';
+import { createPowerGrid } from './powerGrid.js?v=555';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -16,7 +16,7 @@ export function installElectrical(ctx) {
   const RBG = ctx.RBG;
 
   // ── 건물 · 차단기 ──
-  const BLD = new Map();   // id → { id, name, brks: Map, live() }
+  const facPanelDone = new Set(), BLD = new Map();   // id → { id, name, brks: Map, live() }
   const bld = (id, name, live = () => true) => { let b = BLD.get(id); if (!b) BLD.set(id, b = { id, name, brks: new Map(), live, panels: [] }); return b; };
   const brk = (bid, zone, label) => { const b = BLD.get(bid), id = bid + ':' + zone; let k = b.brks.get(id); if (!k) b.brks.set(id, k = { id, bld: bid, label, def: true }); return k; };
   const brkOn = k => { const v = ST().brk[k.id]; return v == null ? k.def : !!v; };
@@ -28,7 +28,7 @@ export function installElectrical(ctx) {
   const circuits = [], byId = new Map();
   const addC = c => { if (byId.has(c.id)) { let i = 2; while (byId.has(c.id + '#' + i)) i++; c.id += '#' + i; } circuits.push(c); byId.set(c.id, c); return c; };
   const swOn = c => { const v = ST().sw[c.id]; return v == null ? c.def : !!v; };
-  const feed = c => brkOn(c.brk) && BLD.get(c.bld).live();
+  const feed = c => brkOn(c.brk) && (!c.brk.up || brkOn(c.brk.up)) && BLD.get(c.bld).live();   // up: 간선 차단기 (주분전반)
   const live = c => swOn(c) && feed(c);
   const blackout = () => ctx.blackout() > 0;
 
@@ -99,12 +99,12 @@ export function installElectrical(ctx) {
   const lampOffM = new THREE.MeshStandardMaterial({ color: 0x4a4c50, roughness: .7 });
   function addGrp(p) {
     const sw = p.sw, r = sw.rect, bid = 'fac:' + (sw.bid || sw.bName || 'x'); bld(bid, MEGA_NAMES[sw.bName] || (/^chunk_/.test(sw.bName || '') ? '캠퍼스 건물' : sw.bName) || '캠퍼스 건물');
-    const lvl = sw.lvl || 0, k = brk(bid, lvl + 'F', `${lvl + 1}층 전등`);
+    const lvl = sw.lvl || 0, k = sw.brk ? brk(bid, sw.brk, sw.brk) : brk(bid, lvl + 'F', `${lvl + 1}층 전등`);
     const inR = (x, y, z) => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2 && y > (r.y1 ?? 0) + 1.8 && y < (r.y2 ?? 99) + .5;
     const meshes = []; sw.grp.traverse(o => { if (!(o.isMesh || o.isSprite) || o.isInstancedMesh) return; const em = o.isMesh && o.material && o.material.emissiveIntensity > .5 && o.material.emissive && o.material.emissive.getHex() !== 0, gl = o.isSprite && o.material.blending === THREE.AdditiveBlending; if (!em && !gl) return;
-      const w = o.getWorldPosition(new THREE.Vector3()); if (inR(w.x, w.y, w.z)) meshes.push(o); });
+      if (sw.circ) { if (o.userData.circ === sw.circ) meshes.push(o); return; } const w = o.getWorldPosition(new THREE.Vector3()); if (inR(w.x, w.y, w.z)) meshes.push(o); });
     // 조명 풀: 등기구 자리마다 점조명 후보 (fac: 기록된 자리 · 메가: 6등 배치)
-    let pts = (sw.grp.userData.lampPts || []).filter(q => q.lvl === lvl && inR(q.x, q.y + .2, q.z));
+    let pts = (sw.grp.userData.lampPts || []).filter(q => sw.circ ? q.circ === sw.circ : q.lvl === lvl && inR(q.x, q.y + .2, q.z));
     if (!pts.length && sw.lampY) { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2, W = r.x2 - r.x1, D = r.z2 - r.z1;
       pts = [[-W * .28, -D * .26], [0, -D * .26], [W * .28, -D * .26], [-W * .28, D * .26], [0, D * .26], [W * .28, D * .26]].map(([a, b]) => ({ x: cx + a, y: sw.lampY - .1, z: cz + b, mega: true })); }
     const lamps = pts.map(q => ({ x: q.x, y: q.y, z: q.z, kind: 'on', fac: true, room: 'elec:' + bid + ':' + lvl, off: true }));
@@ -114,7 +114,12 @@ export function installElectrical(ctx) {
     const c = addC({ id: `fx:${bid}:${lvl}:${Math.round(sw.pose ? sw.pose.x : p.x)}:${Math.round(sw.pose ? sw.pose.z : p.z)}`, type: 'grp', bld: bid, brk: k, label: sw.base, def: true, sw, prop: p, meshes, lamps, cover, pose: sw.pose, floor: 0 });
     sw._c = c; p.elec = c; return c;
   }
-  const scanGrp = () => { let n = 0; for (const p of world.props) if (p.k === 'light_switch' && p.sw && !p.sw.lamps && !p.sw._c) { addGrp(p); n++; } if (n) { buildPlates(); applyAll(); } return n; };
+  // 설계도가 있는 건물(world.elecPlans): 분전반마다 분기 차단기를 따로 두고, 정해진 자리의 함을 연다
+  function addPlans() { for (const E of world.elecPlans || []) { if (E.done) continue; E.done = true; bld(E.bid, E.name); facPanelDone.add(E.bid);
+    for (const q of E.panels) { for (const r of q.rows) { const k = brk(E.bid, `${q.id} ${r[0]}`, `${r[0]} · ${r[1]}`); k.label = `${r[0]} · ${r[1]}`; k.pn = q.id; } }
+    for (const q of E.panels) for (const r of q.rows) { const up = BLD.get(E.bid).brks.get(`${E.bid}:MP ${q.id}`); if (up) BLD.get(E.bid).brks.get(`${E.bid}:${q.id} ${r[0]}`).up = up; }
+    for (const q of E.panels) { const p = addPanel(E.bid, q.x, q.y, q.z, q.nx, q.nz, { visual: false }); if (p) { p.pn = q.id; p.pname = q.name; } } } }
+  const scanGrp = () => { let n = 0; addPlans(); for (const p of world.props) if (p.k === 'light_switch' && p.sw && !p.sw.lamps && !p.sw._c) { addGrp(p); n++; } if (n) { buildPlates(); applyAll(); } return n; };
   function applyGrp(c) { const lv = live(c) && !blackout(), f = lv ? flick(c) : 0; c._lv = lv;
     c.meshes.forEach(o => { o.visible = f > .5; }); if (c.cover) c.cover.visible = !(f > .5);
     c.lamps.forEach(l => { l.off = !lv; l.start = c.flickT || 0; }); }
@@ -153,7 +158,7 @@ export function installElectrical(ctx) {
   // ── 스위치 판 (2008년식 와이드 로커 · 1~3구 · 1.2m · 표시등) — 인스턴스 3개로 전부 그린다 ──
   let plateIM = null, keyIM = null, ledIM = null; const keySlots = [];
   const plateM = new THREE.MeshStandardMaterial({ color: 0xf1eee6, roughness: .45 }), keyM = new THREE.MeshStandardMaterial({ color: 0xf6f4ee, roughness: .38 }), ledM = new THREE.MeshBasicMaterial({ color: 0xffffff });
-  const gangOf = c => c.gang || (c.gang = c.type === 'grp' ? 3 : /복도/.test(c.label) ? 3 : c.lamps.length > 12 ? 3 : c.lamps.length > 3 ? 2 : 1);
+  const gangOf = c => c.gang || (c.gang = c.sw && c.sw.gang ? c.sw.gang : c.type === 'grp' ? 3 : /복도/.test(c.label) ? 3 : c.lamps.length > 12 ? 3 : c.lamps.length > 3 ? 2 : 1);
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
   function buildPlates() {
     const list = circuits.filter(c => (c.type === 'rb' || c.type === 'grp') && c.pose);
@@ -232,7 +237,6 @@ export function installElectrical(ctx) {
     // 경비실(경비동 별관) 벽 분전반 모델: 외등 · 경비동
     addPanel('ext', 11.4 - .15 - .02, 1.0, 60.4, -1, 0, { visual: false });
   }
-  const facPanelDone = new Set();
   function facPanels() { for (const c of circuits) { if (c.type !== 'grp' || facPanelDone.has(c.bld)) continue; const first = circuits.find(q => q.type === 'grp' && q.bld === c.bld && (q.sw.lvl || 0) === 0) || c; facPanelDone.add(c.bld); panelBeside(c.bld, first, { y0: (first.sw.lvl || 0) * 3.6 }); } }
 
   // ── 조작 ──
@@ -259,7 +263,7 @@ export function installElectrical(ctx) {
       applyAll(); return true; } return false; }
 
   // ── 분전반 화면 ──
-  let ov = null, ovB = null;
+  let ov = null, ovB = null, ovP = null;
   function ensureOv() {
     if (ov) return ov;
     ov = document.createElement('div'); ov.id = 'elecPanel'; ov.className = 'elec-ov';
@@ -278,15 +282,15 @@ export function installElectrical(ctx) {
   }
   const EXT_TXT = { auto: '자동 (광센서)', on: '항상 켜짐', off: '꺼짐' };
   function render() {
-    const B = BLD.get(ovB); ov.querySelector('.elec-n').textContent = B.name;
-    ov.querySelector('.elec-pw').textContent = B.live() ? '' : '전원 없음';
+    const B = BLD.get(ovB), pn = ovP && ovP.pn; ov.querySelector('.elec-n').textContent = B.name + (pn ? ` ${ovP.pname}` : '');
+    const up = pn && B.brks.get(`${B.id}:MP ${pn}`); ov.querySelector('.elec-pw').textContent = B.live() && (!up || brkOn(up)) ? '' : '전원 없음';
     const rows = ov.querySelector('.elec-rows'); rows.textContent = '';
     const row = (label, id, on, txt) => { const r = document.createElement('div'); r.className = 'elec-row'; const s = document.createElement('span'); s.textContent = label; const b = document.createElement('button'); b.type = 'button'; b.dataset.b = id; b.className = on ? 'on' : ''; b.textContent = txt; r.append(s, b); rows.appendChild(r); };
-    for (const k of B.brks.values()) row(k.label, k.id, brkOn(k), brkOn(k) ? 'ON' : 'OFF');
+    for (const k of B.brks.values()) if (!pn || k.pn === pn) row(k.label, k.id, brkOn(k), brkOn(k) ? 'ON' : 'OFF');
     if (B.id === 'ext') row('외등 점등 방식', 'extmode', extC._lv, EXT_TXT[ST().ext || 'auto']);
   }
-  function openPanel(bid) { if (!BLD.get(bid)) return; ensureOv(); ovB = bid; render(); ov.classList.add('show'); ctx.enterUI(); try { ctx.sfx.click(); } catch (e) {} }
-  function closePanel() { if (!ov || !ov.classList.contains('show')) return; ov.classList.remove('show'); ctx.exitUI(); }
+  function openPanel(bid, p = null) { if (!BLD.get(bid)) return; ensureOv(); ovB = bid; ovP = p && p.pn ? p : null; render(); if (p && p.door) p.door(true); ov.classList.add('show'); ctx.enterUI(); try { ctx.sfx.click(); } catch (e) {} }
+  function closePanel() { if (!ov || !ov.classList.contains('show')) return; ov.classList.remove('show'); if (ovP && ovP.door) ovP.door(false); ctx.exitUI(); }
 
   // ── 매 프레임: 점등 깜빡임 · 순간 정전 · 별관 전원 · 외등 광센서 ──
   let lastBo = false, lastAn = null, extT = 0, scanT = 0, scanN = 0;
@@ -304,9 +308,10 @@ export function installElectrical(ctx) {
   scanGrp(); buildPlates(); placePanels(); facPanels(); applyAll();
   const api = {
     grid, cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
+    circuitLive: (bid, zone) => { const B = BLD.get(bid), k = B && B.brks.get(`${bid}:${zone}`); return !k || (brkOn(k) && (!k.up || brkOn(k.up)) && B.live() && !blackout()); },   // 콘센트 · 전용 회로가 살아 있는가
     BLD, circuits, byId, toggle, setBreaker, openPanel, closePanel, tick, restore, applyAll, live, feed, swOn, brkOn, scanGrp,
     isOpen: () => !!(ov && ov.classList.contains('show')),
-    use(p) { if (p.k === 'elec_panel') { openPanel(p.bld); return true; } if (p.k === 'light_switch' && p.sw && p.sw._c) { toggle(p.sw._c, true); return true; } return false; },
+    use(p) { if (p.k === 'elec_panel') { openPanel(p.bld, p); return true; } if (p.k === 'light_switch' && p.sw && p.sw._c) { toggle(p.sw._c, true); return true; } return false; },
     legacyLive: (p, on) => on && (!p.elec || feed(p.elec)),
     legacyApply: p => { if (p.elec) { applyLg(p.elec); for (const c of circuits) if (c.type === 'lgc' && c.floor === p.floor) applyLg(c); } },
     // 점검용: 회로마다 등기구 상태 (켜진 개수 · 세기 합)

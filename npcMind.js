@@ -74,7 +74,7 @@ export const MINA_LINES = {
   radio_stuck: ["한참 같은 데 있는 것 같아. 내가 아는 거 하나 말해 줄게.", "Seems like you've been in the same spot a while. Let me tell you something I know.", "ずっと同じところにいるみたい。知ってることを一つ教えるね。", "你好像在同一个地方待了很久。我告诉你一件我知道的事。"],
   // ── 자연스러운 동행 (minaDirector.js): 혼잣말 · 조사 반응 · 단서 보드 · 소리 · 대기 행동 · 무전 3인 대화 ──
   mutter_0: ["…발소리, 우리 둘 것만 맞지?","…Those footsteps are only ours, right?","…足音、私たち二人のだけだよね？","……脚步声，只有我们两个的吧？"],
-  mutter_1: ["하늘 언니 방송 원고, 내가 아직 외우고 있어.","I still know Ha-neul's broadcast script by heart.","ハヌル姉さんの放送原稿、私まだ覚えてる。","夏蓝姐的广播稿，我到现在还背得出来。"],
+  mutter_1: ["하늘 언니 방송 원고, 내가 아직 외우고 있어.","I still know Haneul's broadcast script by heart.","ハヌル姉さんの放送原稿、私まだ覚えてる。","夏娜姐的广播稿，我到现在还背得出来。"],
   mutter_2: ["여기 말고 B1… 거기가 끝이야. 알잖아.","Not here — B1… that's where it ends. You know that.","ここじゃなくてB1…そこが終わりよ。わかってるでしょ。","不是这里，是B1……那里才是尽头。你知道的。"],
   mutter_3: ["조금만 천천히 가. 숨이 차.","Go a little slower. I'm out of breath.","もう少しゆっくり行って。息が切れる。","走慢一点。我喘不过气了。"],
   mutter_4: ["정문 경비실 아저씨… 그날 밤 다 들었대.","The guard at the front gate… he heard everything that night.","正門の警備員さん…あの夜、全部聞いたんだって。","正门警卫室的大叔……听说那天晚上他全都听见了。"],
@@ -134,7 +134,7 @@ export const MINA_LINES = {
   item_story_use: ["언젠가 이걸 꺼내 보여 줘야 할 순간이 올 거야.","There'll come a moment when you need to show this.","いつかこれを出して見せなきゃいけない時が来るよ。","总有一天，你得把它拿出来给人看。"],
   item_again: ["아까 보여 준 거잖아. 잘 챙기고 있지?","You showed me that earlier. You're keeping it safe, right?","さっき見せてくれたやつだよね。ちゃんと持ってる？","你刚才给我看过了。有好好收着吧？"],
   item_necklace: ["…내가 준 목걸이. 아직 하고 다녔구나.","…The necklace I gave you. You still wear it.","…私があげたネックレス。まだ着けてたんだ。","……我送你的项链。你还一直戴着啊。"],
-  item_nametag: ["하늘 언니 명찰… 이름을 제대로 불러 줄 날이 와야 해.","Ha-neul's name tag… the day has to come when her name is said properly.","ハヌル姉さんの名札…ちゃんと名前を呼んであげる日が来なきゃ。","夏蓝姐的名牌…一定要有一天好好叫出她的名字。"],
+  item_nametag: ["하늘 언니 명찰… 이름을 제대로 불러 줄 날이 와야 해.","Haneul's name tag… the day has to come when her name is said properly.","ハヌル姉さんの名札…ちゃんと名前を呼んであげる日が来なきゃ。","夏娜姐的名牌…一定要有一天好好叫出她的名字。"],
   item_camcorder: ["내 캠코더… 그날 찍은 거, 너도 봤지? 끝까지 봐 줘.","My camcorder… you saw what I filmed that night, right? Watch it to the end.","私のビデオカメラ…あの日撮ったもの、見たよね？最後まで見て。","我的摄像机…那天拍的你也看了吧？请看到最后。"],
   item_keypiece: ["증거 조각이야. 다섯 개가 다 모여야 이야기가 돼.","An evidence piece. It only becomes a story once all five are together.","証拠の欠片だね。五つ全部そろって初めて話になる。","是证据碎片。五块凑齐了才能说清楚。"],
   item_gatekey: ["다 엮었구나… 이제 이걸로 나갈 수 있어.","You put it all together… now we can get out with this.","全部まとめたんだ…これで出られるよ。","全都拼好了…现在可以靠它出去了。"],

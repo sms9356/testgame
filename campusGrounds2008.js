@@ -3,12 +3,12 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=552';
-import { outTex, OUT_TILE } from './outdoorTex.js?v=552';
-import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.js?v=552';
-import { clutterKit } from './decorKit.js?v=552';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
-import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=552';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=552';
+import * as PT from './rebuild/periodTex.js?v=553';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=553';
+import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.js?v=553';
+import { clutterKit } from './decorKit.js?v=553';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=553';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=553';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -24,8 +24,8 @@ let seed = 20081012; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013
 function bannerTex(lines, accent = '#b0201c') {
   return canvasTex(1024, 192, (g, w, h) => {
     g.fillStyle = '#efece2'; g.fillRect(0, 0, w, h); g.fillStyle = accent; g.fillRect(0, 0, w, 14); g.fillRect(0, h - 14, w, 14);
-    g.textAlign = 'center'; g.fillStyle = accent; g.font = 'bold 64px "Noto Sans KR", sans-serif'; g.fillText(lines[0], w / 2, 90);
-    g.fillStyle = '#1c2a5a'; g.font = 'bold 36px "Noto Sans KR", sans-serif'; g.fillText(lines[1], w / 2, 150);
+    g.textAlign = 'center'; g.fillStyle = accent; g.font = 'bold 64px "Noto Sans KR", sans-serif'; g.fillText(lines[0], w / 2, 90, w - 60);
+    g.fillStyle = '#1c2a5a'; g.font = 'bold 36px "Noto Sans KR", sans-serif'; g.fillText(lines[1], w / 2, 150, w - 60);
     g.fillStyle = 'rgba(80,70,50,.18)'; for (let i = 0; i < 6; i++) g.fillRect(rnd() * w, 0, 2, h);   // 접힌 주름
   });
 }
@@ -94,7 +94,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   // ── 4) 현수막 2: 바깥(거리 쪽) 수시 합격 · 안쪽(운동장 쪽) 축제 ──
   { const mk = (t, w, h, x, y, z, ry) => { const m = add(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, roughness: .95, side: THREE.FrontSide })); m.position.set(x, y, z); m.rotation.y = ry; };
     mk(bannerTex(['축  2009학년도 수시모집 합격', '3학년 김○○(○○대)  이○○(○○교대)  박○○(○○대)  외 27명  — 서린고등학교 동문회 —']), 8, 1.5, 14, 1.75, 69.71, Math.PI);
-    mk(bannerTex(['제22회 서린제 · 10월 24일(금) ~ 25일(토)', '학교폭력 없는 행복한 학교 · 10월은 독서의 달'], '#1c4a8a'), 7, 1.3, -20, 1.75, 69.71, Math.PI);
+    mk(bannerTex(['제41회 서린제 · 10. 15(수) ~ 17(금)', '학교폭력 없는 행복한 학교 · 10월은 독서의 달'], '#1c4a8a'), 7, 1.3, -20, 1.75, 69.71, Math.PI);
     const ropes = [new THREE.BoxGeometry(.02, .02, .3).translate(10, 2.5, 69.8), new THREE.BoxGeometry(.02, .02, .3).translate(18, 2.5, 69.8)]; add(mergeGeometries(ropes), mDark); }
 
   // ── 5) 교직원 주차장 (옛 제1주차장 터, 정문 동쪽 · 남쪽 담장 밑): 아스팔트 + 흰 주차선 · 카 스토퍼 · 차량 7대 ──

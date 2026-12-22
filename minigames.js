@@ -1,7 +1,7 @@
 // 미니게임: 자물쇠 따기 · 다이얼 자물쇠 · 배선 퍼즐 · 피아노 · 슬라이딩 퍼즐 · 갈고리 낚기 · 녹음 순서 · 짝 맞추기 · 주파수 · 순서 따라 하기 · 타이밍 · 테이프 판독
 //          + 증기 배관(압력) · 어둠 속 미로(경비원 순찰) · 맞물린 고리 암호 · 틀린 그림 찾기 · 퓨즈판
 // run(kind, opts) → Promise<{ ok }>. 열려 있는 동안 MG.active 가 true 이고, 키 입력은 여기서 처리한다.
-import { sfx } from './audio.js?v=552';
+import { sfx } from './audio.js?v=553';
 import * as THREE from './vendor/three.module.js';
 
 export const MG = { active: false, win: () => { if (finish) close(true); } };   // win: 디버그용 즉시 성공
@@ -1373,7 +1373,7 @@ function stampApprove({ title = '학생회실 — 2008 해교제 야간 잔류 �
   const c = canvas(540, 350), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'stamp' });
   const items = [
-    { txt: '1. 행 사 명: 제30회 해교제 전야제 합동 리허설 및 방송 점검', bad: false },
+    { txt: '1. 행 사 명: 제41회 해교제 전야제 합동 리허설 및 방송 점검', bad: false },
     { txt: '2. 잔류시간: 22:00 이후 전교생 강제 심야 잔류 (귀가 금지)', bad: true, fix: '2. 잔류시간: 21:30 이전 전원 하교 완료 (심야 잔류 엄금)' },
     { txt: '3. 사용구역: 본관 3층 방송실 · 별관 음악실 · 대강당 무대', bad: false },
     { txt: '4. 안전수칙: 구름다리 방화문 및 서문 출입구를 쇠사슬로 영구 봉쇄함', bad: true, fix: '4. 안전수칙: 비상시 구름다리 방화문 및 전 출입구 상시 개방 유지' },
@@ -1743,7 +1743,7 @@ function libraryCatalog({ title = '도서실 — KDC 청구기호 도서 대출 
     { code: 100, label: '100 철학·심리', sub: '융의 그림자 원형', col: '#4a2c38', tagLv: 0, au: '정민수', yr: '1991' },
     { code: 900, label: '900 역사·교사', sub: '서린고 40년사', col: '#5a3a22', tagLv: 2, au: '서린고', yr: '2008' },
     { code: 300, label: '300 사회·교육', sub: '2008 학생생활규정', col: '#243c58', tagLv: 1, au: '교무부', yr: '2008' },
-    { code: 800, label: '800 문학·희곡', sub: '제30회 해교제 대본', col: '#544626', tagLv: 0, au: '방송부', yr: '2008' },
+    { code: 800, label: '800 문학·희곡', sub: '제41회 해교제 대본', col: '#544626', tagLv: 0, au: '방송부', yr: '2008' },
   ];
   const ORD = [100, 300, 400, 800, 900], ROD = 166;
   let sel = -1, cur = 0, lastT = performance.now();

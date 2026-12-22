@@ -4,21 +4,21 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=552';
-import * as PT from './periodTex.js?v=552';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=552';
-import { splitStoreys } from '../interiorCull.js?v=552';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=552';
-import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=552';   // 생활 소품 시범 10종 (본관 1층)
-import { whenIdle } from '../idleTasks.js?v=552';
-import { wearMaterial, boxUV } from '../decorKit.js?v=552';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=553';
+import * as PT from './periodTex.js?v=553';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=553';
+import { splitStoreys } from '../interiorCull.js?v=553';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=553';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=553';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=553';
+import { wearMaterial, boxUV } from '../decorKit.js?v=553';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
 const NOTICES = [
   { t: '가 정 통 신 문', s: '제2008-87호', b: ['10월 10일(금) 개교 40주년', '기념 방송 및 야간 자율학습', '실시 안내', '', '학부모님께서는 자녀의 귀가', '시간을 확인해 주시기 바랍니다.'], c: '#f2ead2', h: '#1a1a1a' },
   { t: '10월 급식 식단표', s: '서린고등학교 영양실', b: ['13(월) 쌀밥 · 미역국 · 제육볶음', '14(화) 카레라이스 · 깍두기', '15(수) 비빔밥 · 계란국', '16(목) 짜장면 · 단무지', '17(금) 김치볶음밥 · 어묵국'], c: '#fff8e0', h: '#2a5a2a' },
-  { t: '제42회 학예제', s: '2008. 10. 15 ~ 10. 17', b: ['합창 · 연극 · 밴드 공연', '사진부 전시 (본관 4층)', '방송부 UCC 상영회', '', '많은 참여 바랍니다'], c: '#e8f0ff', h: '#1a3a8a' },
+  { t: '제41회 학예제', s: '2008. 10. 15 ~ 10. 17', b: ['합창 · 연극 · 밴드 공연', '사진부 전시 (본관 4층)', '방송부 UCC 상영회', '', '많은 참여 바랍니다'], c: '#e8f0ff', h: '#1a3a8a' },
   { t: '면학 분위기 조성', s: '학생부', b: ['복도에서 뛰지 맙시다', '바른 언어를 사용합시다', '쓰레기는 분리수거', '실내화 착용 철저', '', '— 선도부 —'], c: '#f4f0e0', h: '#8a1a1a' },
   { t: '수능 D-34', s: '2009학년도 대학수학능력시험', b: ['11월 13일(목)', '', '"오늘 흘린 땀방울이', '내일의 웃음이 된다"', '', '3학년부'], c: '#fff0f0', h: '#a01818', g3: true },   // 3학년 층에만 (다른 층은 끝의 대체 게시물)
   { t: '방과후학교 안내', s: '2008학년도 2학기', b: ['수능 대비 언어 · 수리 · 외국어', '논술 특강 (3학년)', '컴퓨터 자격증 (1·2학년)', '월~목 16:30 ~ 18:10', '', '— 방과후학교 담당 —'], c: '#eaf3ff', h: '#1a4a9a' },
@@ -1197,7 +1197,7 @@ export function buildMainBuilding(opt = {}) {
       clock(x1 + .004, 2.5, zm - 1.7, Math.PI / 2);
       corkBoardZ(x1 + .02, 1, z1 + 1.6, z1 + 3.4, y0 + 1.2, y0 + 2.0);
       post('cou1', 'x', x1 + .03, 1, z1 + 2.5, 1.6, .55, .7, '10월 학생회 일정', '#1f4f8a', ['10/15~17  학예제', '10/20  임원 회의', '10/24  급식 만족도 조사', '10/31  전교 학생 총회']);
-      post('cou2', 'x', x2, -1, zm - 1.2, 1.55, .8, 1.1, '제42회 학예제', '#8a2a5a', ['2008. 10. 15 ~ 17', '합창 · 연극 · 밴드', '사진부 전시 (본관 4층)', '방송부 UCC 상영', '', '학생회 · 학예제 준비위']);
+      post('cou2', 'x', x2, -1, zm - 1.2, 1.55, .8, 1.1, '제41회 학예제', '#8a2a5a', ['2008. 10. 15 ~ 17', '합창 · 연극 · 밴드', '사진부 전시 (본관 4층)', '방송부 UCC 상영', '', '학생회 · 학예제 준비위']);
       box('lockerM', x2 - .22, x2 - .02, y0 + .95, y0 + 1.25, zm + .2, zm + .7); box('rubber', x2 - .225, x2 - .22, y0 + 1.12, y0 + 1.14, zm + .38, zm + .52);   // 학생 건의함
     } else if (type === 'avroom') {   // 시청각실: 동쪽 벽 (VHS 장 양옆) · 시계
       clock(x2 - .004, 2.45, zm, -Math.PI / 2);
@@ -1334,9 +1334,9 @@ export function buildMainBuilding(opt = {}) {
         sign('합주 후 앰프 전원 OFF · 볼륨 0', xm, y0 + 2.7, z1 + .03, 2.0, 0, '#202020', '#f0d040'); search('밴드부 합주 녹음 카세트', x1 + .9, z2 - .95, .7); }
       else if (type === 'history') {   // 학교 역사관: 유리 진열장 · 역대 졸업 사진 액자 · 개교 기념 교기 — 2008년 칸만 비어 있다
         box('dkwood', x1, x2, y0 + .02, y0 + .03, z1, z2); for (let k = 0; k < 3; k++) { const cx = x1 + 2.2 + k * 2.4; rm('SHOW', cx, y0, zm, k % 2 ? Math.PI : 0); muteR(() => { box('dkwood', cx - .6, cx + .6, y0, y0 + .8, zm - .35, zm + .35, { solid: true }); box('glass', cx - .58, cx + .58, y0 + .8, y0 + 1.3, zm - .33, zm + .33); box(['brass', 'white', 'cork'][k], cx - .2, cx + .2, y0 + .82, y0 + .95, zm - .1, zm + .1); }); }
-        for (let k = 0; k < 7; k++) { const yr = 1992 + k, x = x1 + 2.4 + (k % 4) * 1.05, yy = k < 4 ? 1.95 : 1.3;   /* 복도 쪽 벽 두 줄 (예전: 남쪽 창 유리 위 한 줄) */ const fr = canvasPlane(.8, .55, 192, 132, (g, W, H) => { g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, W, H); g.fillStyle = yr === 2008 ? '#2a2a2a' : '#b8b0a0'; g.fillRect(10, 10, W - 20, H - 34); g.fillStyle = '#e8d8a0'; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.fillText(yr === 2008 ? '2008 — (사진 없음)' : yr + ' 졸업', W / 2, H - 9); }, 'grad' + yr); fr.position.set(x, y0 + yy, z1 + .03); root.add(fr); }
+        for (let k = 0; k < 7; k++) { const yr = 2002 + k, x = x1 + 2.4 + (k % 4) * 1.05, yy = k < 4 ? 1.95 : 1.3;   /* 복도 쪽 벽 두 줄 (예전: 남쪽 창 유리 위 한 줄) */ const fr = canvasPlane(.8, .55, 192, 132, (g, W, H) => { g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, W, H); g.fillStyle = yr === 2008 ? '#2a2a2a' : '#b8b0a0'; g.fillRect(10, 10, W - 20, H - 34); g.fillStyle = '#e8d8a0'; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.fillText(yr === 2008 ? '2008 — (사진 없음)' : yr + ' 졸업', W / 2, H - 9); }, 'grad' + yr); fr.position.set(x, y0 + yy, z1 + .03); root.add(fr); }
         panelX(x1 + .02, Math.PI / 2, zm, y0 + 1.75, 4.2, .9, 'histTimeline', (g, W, H) => { g.fillStyle = '#efe6d0'; g.fillRect(0, 0, W, H); g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, W, 34); g.fillStyle = '#e8d8a0'; g.font = 'bold 24px serif'; g.fillText('서린고 발자취', 14, 25); g.strokeStyle = '#5a3a1e'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 90); g.lineTo(W - 20, 90); g.stroke();
-          [['1968', '개교 (6학급)'], ['1975', '본관 준공'], ['1988', '별관 증축'], ['2008', '— 기록 없음 —'], ['2003', '구름다리 설치'], ['2008', '개교 40주년']].forEach(([y, t], i) => { const x = 40 + i * (W - 80) / 5; g.fillStyle = y === '2008' ? '#7a1a1a' : '#5a3a1e'; g.beginPath(); g.arc(x, 90, 8, 0, 7); g.fill(); g.font = 'bold 22px serif'; g.textAlign = 'center'; g.fillText(y, x, 68); g.font = '17px serif'; g.fillStyle = '#333'; g.fillText(t, x, 120); g.textAlign = 'left'; }); });
+          [['1968', '개교 (6학급)'], ['1975', '본관 준공'], ['1988', '별관 증축'], ['2003', '구름다리 설치'], ['2008', '개교 40주년']].forEach(([y, t], i) => { const x = 75 + i * (W - 150) / 4; g.fillStyle = y === '2008' ? '#7a1a1a' : '#5a3a1e'; g.beginPath(); g.arc(x, 90, 8, 0, 7); g.fill(); g.font = 'bold 22px serif'; g.textAlign = 'center'; g.fillText(y, x, 68); g.font = '17px serif'; g.fillStyle = '#333'; g.fillText(t, x, 115); if (y === '2008') { g.fillStyle = '#7a1a1a'; g.fillText('— 기록 없음 —', x, 135); } g.textAlign = 'left'; }); });
         { const fx = x2 - .5, fz = z1 + 2.0; cyl('brass', fx, y0, fz, .18, .05, .2, 12); cyl('brass', fx, y0, fz, .018, 2.3); const gq = new THREE.SphereGeometry(.04, 8, 6); gq.translate(fx, y0 + 2.33, fz); G('brass', gq); col.push({ x1: fx - .2, x2: fx + .2, z1: fz - .2, z2: fz + .2, y1: y0, y2: y0 + 2.3 });
           const fl = canvasPlane(.9, .62, 256, 176, (g, W, H) => { g.fillStyle = '#1f3f7a'; g.fillRect(0, 0, W, H); g.strokeStyle = '#d8b850'; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8); g.fillStyle = '#f2e6b0'; g.font = 'bold 40px serif'; g.textAlign = 'center'; g.fillText('서린고', W / 2, 80); g.font = '22px serif'; g.fillText('교기 · 校旗', W / 2, 126); }, 'histFlag'); fl.position.set(fx, y0 + 1.9, fz + .47); fl.rotation.y = Math.PI / 2; root.add(fl); }   // 교기 깃대 (금색 받침 · 창끝)
         rm('TROP', x2 - .25, y0, zm + .5, -HP); muteR(() => { box('dkwood', x2 - .45, x2 - .05, y0, y0 + .9, zm - .6, zm + 1.6, { solid: true }); box('glass', x2 - .45, x2 - .05, y0 + .9, y0 + 2.0, zm - .6, zm + 1.6); box('dkwood', x2 - .45, x2 - .05, y0 + 2.0, y0 + 2.06, zm - .6, zm + 1.6); for (let k = 0; k < 5; k++) { const z = zm - .4 + k * .45; cyl('brass', x2 - .25, y0 + .9, z, .05, .12, .07, 10); cyl('brass', x2 - .25, y0 + 1.02, z, .02, .18); cyl('brass', x2 - .25, y0 + 1.2, z, .09, .08, .04, 12); box('dkwood', x2 - .35, x2 - .15, y0 + 1.42, y0 + 1.6, z - .1, z + .1); } });   // 트로피장 (상장 · 우승컵)
@@ -2225,7 +2225,7 @@ export function buildMainBuilding(opt = {}) {
         g.fillStyle = '#7a1a1a'; g.font = 'bold 30px serif'; g.fillText(T[0], W / 2, 70); g.fillStyle = '#1a1a1a'; g.font = (k ? 'bold 21px' : 'bold 34px') + ' serif'; g.fillText(T[1], W / 2, 135); g.fillStyle = '#777'; g.font = '14px serif'; g.fillText('서린고등학교', W / 2, 188); }, 'frame6:' + k);
       pl.position.set(x, y0 + 1.51, zN + .027); root.add(pl); artAvoid.push({ x, z: zN, y: y0 + 1.51, r: .45 }); });
     if (cls.length > 1) { const r = cls[1], xm = (r.x1 + r.x2) / 2, bl = opt.label || '본관';
-      const txt = bl === '별관' ? ['동아리 신입 부원 모집', '밴드부 · 사진부 · 미술부 — 10월 말까지 동아리실로'] : [['제11회 서린 학예제', '10. 15(수) ~ 17(금) · 강당 · 본관 4층 복도 전시'], ['2008 가을 체육대회', '10. 24(금) · 운동장 · 반별 계주 · 줄다리기'], ['2009학년도 수능 11. 13(목)', '3학년 여러분, 끝까지 힘내세요!'], ['학예제 사진 전시', '사진부 · 미술부 작품 — 4층 복도 10. 15 ~ 17']][f] || ['서린고등학교', ''];
+      const txt = bl === '별관' ? ['동아리 신입 부원 모집', '밴드부 · 사진부 · 미술부 — 10월 말까지 동아리실로'] : [['제41회 서린 학예제', '10. 15(수) ~ 17(금) · 강당 · 본관 4층 복도 전시'], ['2008 가을 체육대회', '10. 24(금) · 운동장 · 반별 계주 · 줄다리기'], ['2009학년도 수능 11. 13(목)', '3학년 여러분, 끝까지 힘내세요!'], ['학예제 사진 전시', '사진부 · 미술부 작품 — 4층 복도 10. 15 ~ 17']][f] || ['서린고등학교', ''];
       const pl = canvasPlane(3.2, .26, 1024, 84, (g, W, H) => { g.fillStyle = '#f8f6f0'; g.fillRect(0, 0, W, H); g.fillStyle = f === 2 && bl !== '별관' ? '#b01818' : '#1f3f8a'; g.fillRect(0, 0, 14, H); g.fillRect(W - 14, 0, 14, H);
         g.textAlign = 'center'; g.font = 'bold 40px sans-serif'; g.fillText(txt[0], W / 2, 42); g.fillStyle = '#333'; g.font = '22px sans-serif'; g.fillText(txt[1], W / 2, 74); }, 'banner6:' + bl + f);
       pl.position.set(xm, y0 + 2.48, zN + .015); root.add(pl); [-1.6, 1.6].forEach(d => box('rubber', xm + d - .01, xm + d + .01, y0 + 2.35, y0 + 2.62, zN, zN + .02)); }

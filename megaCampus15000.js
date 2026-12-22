@@ -1,10 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=552';
-import { pbr } from './tex.js?v=552';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=552';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=552';
-import { vegCarrier } from './vegModels.js?v=552';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=553';
+import { pbr } from './tex.js?v=553';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=553';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=553';
+import { vegCarrier } from './vegModels.js?v=553';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -1020,7 +1020,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     [x1 - 5.0, x1 - 4.3].forEach(x => pbox(.6, .7, .4, PM(0x1a1a1c, .6), x, .35, z0 + .3, g)); addCol(x1 - 5.35, x1 - 3.95, z0, z0 + .55);
     pbox(1.2, .88, 2.0, darkMetal, xB + 1.4, .44, z0 + 2.2, g); addCol(xB + .8, xB + 2.0, z0 + 1.2, z0 + 3.2);
     world.props.push({ kind: 'robj', k: 'union_console', t: 'mega15k', floor: 0, x: xB + 2.6, z: z0 + 2.2, y: 1.0, r: 2.2, label: '학생회관 소극장 음향 콘솔 복구하기' });
-    pmesh(new THREE.PlaneGeometry(3.0, .9), new THREE.MeshBasicMaterial({ map: makeSign('제42회 해교제 · 밴드부 · 연극부 · 합창부', '#2c1418', '#f6e4c0', 18) }), cx + 1.5, 2.2, z0 + .02, g, { cast: false });
+    pmesh(new THREE.PlaneGeometry(3.0, .9), new THREE.MeshBasicMaterial({ map: makeSign('제41회 해교제 · 밴드부 · 연극부 · 합창부', '#2c1418', '#f6e4c0', 18) }), cx + 1.5, 2.2, z0 + .02, g, { cast: false });
     // 매점 (동남): 매점 진열대 (900×450×1800) · 계산대 + 계산기 · 음료 냉장고
     for (let k = 0; k < 4; k++) { const x = xB + 1.0 + k * 1.0; pbox(.9, 1.8, .45, woodLight, x, .9, z1 - .25, g); for (let r = 0; r < 4; r++) pbox(.8, .25, .35, [redFabric, blueFabric, goldM, PM(0x3a8a48, .6)][(k + r) % 4], x, .3 + r * .42, z1 - .27, g, { cast: false }); } addCol(xB + .55, xB + 4.45, z1 - .5, z1);
     pbox(1.6, 1.0, .6, woodLight, x1 - 3.0, .5, zL1 + 1.4, g); addCol(x1 - 3.8, x1 - 2.2, zL1 + 1.1, zL1 + 1.7, false, 1.0); pbox(.3, .15, .25, darkMetal, x1 - 3.2, 1.07, zL1 + 1.4, g, { cast: false });

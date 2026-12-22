@@ -1,21 +1,21 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=552';
-import * as PT from './rebuild/periodTex.js?v=552';
-import { rnd, rr, pick } from './tex.js?v=552';
-import { bakeStatic } from './bake.js?v=552';
-import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=552';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=552';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=552';
-import { NOTES } from './story.js?v=552';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=552';
-import { elevatorBay } from './elevatorLayout.js?v=552';
-import { removeDuplicateModels } from './placement.js?v=552';
-import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=552';
-import { buildSafe } from './safeModel.js?v=552';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=552';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=552'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=552';
-import { loadSurfaceTexture } from './materialTextures.js?v=552'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=552'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=552'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=552'; import { buildWindowFakes } from './windowInteriors.js?v=552';
+import * as T from './tex.js?v=553';
+import * as PT from './rebuild/periodTex.js?v=553';
+import { rnd, rr, pick } from './tex.js?v=553';
+import { bakeStatic } from './bake.js?v=553';
+import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=553';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=553';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=553';
+import { NOTES } from './story.js?v=553';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=553';
+import { elevatorBay } from './elevatorLayout.js?v=553';
+import { removeDuplicateModels } from './placement.js?v=553';
+import { clutterKit, hsh, shade, setSeats, cafeMenuTexture as cafeMenuTex, bannerAtlas } from './decorKit.js?v=553';
+import { buildSafe } from './safeModel.js?v=553';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=553';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=553'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=553';
+import { loadSurfaceTexture } from './materialTextures.js?v=553'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=553'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=553'; import { cafeInstances, cafeMatrix, cafeTableTops, cafeFloorAO, cafeStains, cafeFloorMesh, cafeTileBoxes, cafeWainMat, cafeMenuBoardTex, cafePosterTex, cafeBannerTex, STOOLS } from './cafeModels.js?v=553'; import { buildWindowFakes } from './windowInteriors.js?v=553';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -3361,7 +3361,7 @@ export function buildWorld(scene) {
     const zN = -9.6;
     cyl(mWood, .9, .05, cx, .72, -6.0, 24); cyl(mMetal, .08, .72, cx, 0, -6.0, 8); col(cx - .9, cx + .9, -6.9, -5.1);
     for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; deskChair(cx + Math.sin(a) * 1.35, -6.0 + Math.cos(a) * 1.35, a); }
-    plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('제 32회 서린제 — 방송부 기념 방송', '#7a1a1a', '#f0e0c0', 20), roughness: .9, side: THREE.DoubleSide }), 3.4, .7, cx, 2.8, zN + .05);
+    plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('제 41회 서린제 — 방송부 기념 방송', '#7a1a1a', '#f0e0c0', 20), roughness: .9, side: THREE.DoubleSide }), 3.4, .7, cx, 2.8, zN + .05);
     trophyCase(cx + 3.55, -7.6, -Math.PI / 2, 1.4); for (let k = 0; k < 4; k++) add(mCardboard, .5, .4, .4, cx - 3.2 + rr(-.2, .2), k % 2 ? .4 : 0, -8.6 + ((k / 2) | 0) * .6, { ry: rr(-.3, .3) });
     noticeBoard(cx - 3.84, 1.6, -5.0, Math.PI / 2, 1.8); papers(cx, -8, -2.4, 10);
   }
@@ -4353,7 +4353,7 @@ export function buildWorld(scene) {
     add(mWoodDark, .12, 3.3, .4, 36.5, 0, z1 - .15); add(mWoodDark, .12, 3.3, .4, 39.5, 0, z1 - .15); add(mWoodDark, 3.12, .12, .4, 38, 3.24, z1 - .15);
     plane(F.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('비상구', '#0a3a1a', '#7dffa0', 30) }), 1.4, .35, 38, 3.7, z1 - t - .02, Math.PI);
     plane(F.interior, mClockM, .9, .9, 43, 5.4, z1 - t - .02, Math.PI);
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('제 32회 서린 체육대회 · 학예제', '#1b2c46', '#f0e4b8', 22), roughness: .85 }), 3.8, .85, 33, 3.6, z1 - t - .03, Math.PI);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('제 41회 서린 체육대회 · 학예제', '#1b2c46', '#f0e4b8', 22), roughness: .85 }), 3.8, .85, 33, 3.6, z1 - t - .03, Math.PI);
     // 벽면 충격방지 안전 쿠션 매트 (코트 남벽·서벽 하단)
     for (let x = 29.2; x <= 35.4; x += 1.55) add(mPadBlue, 1.42, 1.85, .08, x, .15, z1 - t - .05);
     for (let x = 40.6; x <= 42.4; x += 1.55) add(mPadBlue, 1.42, 1.85, .08, x, .15, z1 - t - .05);
@@ -4440,10 +4440,10 @@ export function buildWorld(scene) {
     plane(F.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('체육교사실', '#1e2a2e', '#d9e4d0', 26) }), 1.2, .28, 26.2, 2.65, 19.78, Math.PI);
     plane(F.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('체육용구 보관실', '#1e2a2e', '#d9e4d0', 26) }), 1.4, .28, 26.2, 2.65, 20.08, 0);
     // 체육교사실 가구: 교사 책상 2조 · 회전의자 · 작전판 칠판 · 트로피 진열장 · 철제 캐비닛 사물함
-    tbl(mWoodDark, 1.6, .75, .8, 22.2, 0, 14.2, { col: true }); deskChair(22.2, 13.3, 0); crt(21.8, .76, 14.1);
+    tbl(mWoodDark, 1.6, .75, .8, 22.2, 0, 14.2, { col: true }); deskChair(22.2, 13.3, 0); crt(21.8, .76, 14.2, Math.PI);   // 화면이 의자(북쪽) 쪽을 본다
     tbl(mWoodDark, 1.6, .75, .8, 25.4, 0, 14.2, { col: true }); deskChair(25.4, 13.3, 0);
     trophyCase(20.6, 16.5, Math.PI / 2, 1.8);
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('[빛바랜 액자] 2008 제42회 체육대회 결승 대진표  |  계주 마지막 주자: 3-2 윤하늘', '#f0eee6', '#1e2830', 20), roughness: .4 }), 2.8, 1.2, 24.0, 1.75, gz0 + t + .03, 0);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('[빛바랜 액자] 2008 제41회 체육대회 결승 대진표  |  계주 마지막 주자: 3-2 윤하늘', '#f0eee6', '#1e2830', 20), roughness: .4 }), 2.8, 1.2, 24.0, 1.75, gz0 + t + .03, 0);
     for (let k = 0; k < 4; k++) add(mLockerT, .62, 1.85, .52, 21.2 + k * .66, 0, 19.45, { col: true, ry: Math.PI });
     // 체육용구 보관실 가구: 대형 용구 선반 2열 · 뜀틀(Vaulting Box) · 농구공 바구니 카트 · 줄다리기 밧줄 · 평균대
     shelf3D(20.6, 22.8, Math.PI / 2, 2.8, 2.1, .55, 4, 0);

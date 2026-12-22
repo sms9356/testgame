@@ -5,12 +5,12 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=552';
-import { pbr } from './tex.js?v=552';
-import { placeModels } from './rebuild/models.js?v=552';
-import * as PT from './rebuild/periodTex.js?v=552';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=552';
-import { clutterKit, hsh, setSeats } from './decorKit.js?v=552';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=553';
+import { pbr } from './tex.js?v=553';
+import { placeModels } from './rebuild/models.js?v=553';
+import * as PT from './rebuild/periodTex.js?v=553';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=553';
+import { clutterKit, hsh, setSeats } from './decorKit.js?v=553';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -715,7 +715,7 @@ function buildUnion(ctx, Z) {   // 학생회관 22 × 14m · 2층 (학생자치 
     // 동아리 현판 + 손으로 그린 모집 포스터 (전지 · 매직) — 칠판 양옆 벽
     const club = { '동아리실 1': ['사진부 「빛그림」', '흑백 현상 · 10월 출사 · 신입 부원 모집', '#2a2a2a', '#f2ecd8'], '동아리실 2': ['밴드부 「소리샘」', '축제 공연 연습 · 화 · 목 17:00', '#7a1f1f', '#f8e8c8'], '동아리실 3': ['문예부 「글나래」', '교지 원고 마감 10월 24일', '#1f3a5a', '#eef2f6'] }[n];
     B.sign(club[0], club[1], 1.6, .34, (r.x1 + r.x2) / 2, l * FH + 2.32, r.z1 + .1, 0, [club[2], club[3]]);
-    [-1.6, 1.6].forEach((dx, k) => B.mesh(new THREE.PlaneGeometry(.62, .86), new THREE.MeshStandardMaterial({ map: posterTex(k ? '부원 모집' : club[0].split(' ')[0], k ? ['2008 2학기', '학생회관 ' + (l + 1) + '층', '관심 있는 1학년', '누구나 환영!'] : ['가을 축제', '「서린제」', '10. 31 (금)', '많이 와 주세요'], k ? '#f0d848' : '#e9e3d2', k ? '#1a1a1a' : club[2]), roughness: .9 }), (r.x1 + r.x2) / 2 + dx, l * FH + 1.45, r.z1 + .1, { rz: (k - .5) * .04 })); });
+    [-1.6, 1.6].forEach((dx, k) => B.mesh(new THREE.PlaneGeometry(.62, .86), new THREE.MeshStandardMaterial({ map: posterTex(k ? '부원 모집' : club[0].split(' ')[0], k ? ['2008 2학기', '학생회관 ' + (l + 1) + '층', '관심 있는 1학년', '누구나 환영!'] : ['가을 축제', '「서린제」', '10. 15 ~ 17', '많이 와 주세요'], k ? '#f0d848' : '#e9e3d2', k ? '#1a1a1a' : club[2]), roughness: .9 }), (r.x1 + r.x2) / 2 + dx, l * FH + 1.45, r.z1 + .1, { rz: (k - .5) * .04 })); });
   // 회의실: 회의 테이블 2 (2400×1200) + 의자
   { const r = byName(R1, '회의실'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; F.table(B, cx - 1.25, cz, 2.4, 1.2, .74, 1, 'LPM'); F.table(B, cx + 1.25, cz, 2.4, 1.2, .74, 1, 'LPM');
     for (let k = -2; k <= 2; k++) { if (!k) continue; F.chair(B, cx + k * 1.0, cz - .9, 0, 1); F.chair(B, cx + k * 1.0, cz + .9, Math.PI, 1); } F.cabinet(B, r.x1 + .5, r.z2 - .3, Math.PI, 1, .9, .45, 1.8, 'WOOD'); }
@@ -771,7 +771,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   // 1층 복도 연표 띠 (사무실 복도 벽 · 1968 개교 ~ 2008 개교 40주년) — 한 장의 캔버스
   { const c = document.createElement('canvas'); c.width = 2048; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#2b2219'; g.fillRect(0, 0, 2048, 256); g.fillStyle = '#c9a85a'; g.fillRect(40, 128, 1968, 6);
     g.textAlign = 'center'; g.font = 'bold 34px "Noto Sans KR", sans-serif'; g.fillText('서린고등학교 발자취 · 1968 ~ 2008', 1024, 52);
-    [['1968', '개교 · 6학급'], ['1971', '제1회 졸업'], ['1978', '신관 준공'], ['1988', '체육관 준공'], ['2008', '개교 40주년 · 방송제'], ['2003', '급식실 개관'], ['2008', '개교 40주년']].forEach(([y, t], i) => { const x = 140 + i * 295;
+    [['1968', '개교 · 6학급'], ['1971', '제1회 졸업'], ['1978', '신관 준공'], ['1988', '체육관 준공'], ['2003', '급식실 개관'], ['2008', '개교 40주년 · 방송제']].forEach(([y, t], i) => { const x = 140 + i * 354;
       g.fillStyle = '#c9a85a'; g.beginPath(); g.arc(x, 131, 12, 0, 7); g.fill(); g.font = 'bold 40px "Noto Sans KR", sans-serif'; g.fillText(y, x, 105); g.fillStyle = '#efe6cf'; g.font = '500 28px "Noto Sans KR", sans-serif'; g.fillText(t, x, 190, 280); });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; B.mesh(new THREE.PlaneGeometry(3.6, .45), new THREE.MeshStandardMaterial({ map: t, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 }), -5.3, 1.55, .845, { ry: Math.PI }); B.box(3.68, .53, .025, 'DARKWOOD', -5.3, 1.55, .865); B.box(3.72, .03, .05, 'BRASS', -5.3, 1.29, .85);
     (B.g.userData.artAvoid ||= []).push(...[-6.6, -5.3, -4.0].map(x => ({ x: B.wx(x), z: B.wz(.85), y: 1, r: .8 }))); }   // 액자(artFrames)가 연표 위에 걸리지 않게

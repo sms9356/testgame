@@ -445,7 +445,7 @@ export const ITEMS = {
   poolValveKey: { name: '수질관리실 밸브 핸들', icon: '⚙', cat: 'key', desc: '수영장 탈의실 사물함에서 찾은 주철 밸브 핸들. 수영장 서쪽 수질관리실의 배수 밸브를 돌릴 수 있다.' },
   gymBoothKey: { name: '체육관 방송부스 열쇠', icon: '🗝', cat: 'key', desc: '체육교사실 사물함에서 발견한 열쇠. 체육관 관람석 상단 방송·조명 제어 부스를 열 수 있다.' },
   chlorineLog: { name: '2008년 수질 점검 기록표', icon: '📋', cat: 'key', desc: '비공개 수질 점검 기록표. “10월 12일 밤 다이빙 풀 배수 잠금: 3연동 수압 50 PSI 동조 필요”라 적혀 있다.' },
-  stageReel: { name: '축제 리허설 원본 릴테이프', icon: '📼', cat: 'key', desc: '제42회 학예제 및 체육대회 리허설 녹음 릴. 체육관 방송부스 콘솔에서 파형을 동조해 재생할 수 있다.' },
+  stageReel: { name: '축제 리허설 원본 릴테이프', icon: '📼', cat: 'key', desc: '제41회 학예제 및 체육대회 리허설 녹음 릴. 체육관 방송부스 콘솔에서 파형을 동조해 재생할 수 있다.' },
   // 사물함 수색 · 방 이벤트로 얻는 소모품
   candy: { name: '막대사탕', icon: '🍭', cat: 'item', desc: '알록달록한 막대사탕. 먹으면 숨이 돌아온다 — 스태미나 회복 · 긴장 완화.', stack: true },
   thermos: { name: '보온병 유자차', icon: '🍵', cat: 'item', desc: '아직 따뜻하다. 누가 끓여 둔 걸까. 체력 +20 · 30초 동안 마음이 가라앉는다.', stack: true },

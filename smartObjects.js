@@ -6,7 +6,7 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=549';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=550';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -217,7 +217,7 @@ export function createSmart() {
           if (!DIM[kind][3]) { const c = { x1: spot.lx - spot.hx, x2: spot.lx + spot.hx, z1: spot.lz - spot.hz, z2: spot.lz + spot.hz, y1: y0, y2: y0 + DIM[kind][2], smart: true }; (b.col ||= []).push(c); o.col = c; }
           else { const cs = [[spot.lx - spot.hx, spot.lz - spot.hz], [spot.lx + spot.hx, spot.lz + spot.hz]].map(([x, z]) => b.toWorld(x, z)); deco.push({ id: 'SMART_' + id, x1: Math.min(cs[0][0], cs[1][0]), x2: Math.max(cs[0][0], cs[1][0]), z1: Math.min(cs[0][1], cs[1][1]), z2: Math.max(cs[0][1], cs[1][1]), y1: y0 + DIM[kind][2] - .6, y2: y0 + DIM[kind][2] + .4 }); }
           const H = DIM[kind][4];
-          o.prop = { kind: 'look', floor: 0, rbY: y0, x: spot.px, z: spot.pz, y: y0 + H, r: 1.5, label: '', fn: () => use(o), n: 0, _rb: true, smart: id };
+          o.prop = { kind: 'look', floor: 0, rbY: y0, x: spot.px, z: spot.pz, y: y0 + H, r: 1.5, label: '', fn: () => use(o), n: 0, _rb: true, _eq: true, smart: id };
           world.props.push(o.prop); objs.push(o); syncLabel(o);
         });
       }
@@ -372,12 +372,16 @@ export function createSmart() {
     // 화분 · 전화기 · PC: 상자 대신 모델 (불러올 때까지 · 실패하면 상자 그대로). [이름, x, y, z, 배율]
     const MD = { plant: ['potted_plant_04', 0, 0, 0, 2.6], phone: ['staff/SM_STF_PHONE', 0, .77, .02, 1], pc: ['staff/SM_STF_PC', .04, .742, -.08, .8] }[k];
     if (MD) { const top = k === 'plant' ? 0 : k === 'pc' ? .74 : .77, olds = g.children.filter(m => m !== o.scr && m.position.y > top); if (k === 'plant') olds.push(...g.children.filter(m => !olds.includes(m)));
-      import('./rebuild/models.js?v=549').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
+      import('./rebuild/models.js?v=550').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
         if (o.scr) { o.scr.scale.set(.30 / .36, .23 / .3, 1); o.scr.position.set(.04, .742 + .2024, -.0695); o.scr.rotation.x = -.07; } }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
+    // 철제 캐비닛: 속이 보이는 몸통 + 경첩 문짝 (교무실 캐비닛과 같은 모델). 불러올 때까지 · 실패하면 상자 그대로
+    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=550').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
+      L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(body, L, R); o.leafL = L; o.leafR = R; o.ang = O(o.id).open ? 1.85 : 0; swing(o); }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     g.position.set(o.wx, o.y0 + (wall ? 0 : 0), o.wz); g.rotation.y = o.yaw; g.name = 'SMART_' + o.kind; g.userData.rbKeep = true; g.userData.dynamic = true;
     g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
     scene.add(g); o.grp = g; applyVisual(o); return g;
   }
+  const swing = o => { o.leafL.rotation.y = -Math.max(0, o.ang * 1.12 - .22); o.leafR.rotation.y = o.ang; };   // 손잡이 달린 오른쪽 문이 먼저 열린다
   function applyVisual(o) {
     if (!o.grp) return; const s = O(o.id), k = o.kind;
     if (k === 'cabinet' && o.doorL) { o.doorL.rotation.y = s.open ? -1.2 : 0; o.doorR.rotation.y = s.open ? 1.2 : 0; o.doorL.position.z = DIM.cabinet[1] / 2 + (s.open ? .17 : .01); o.doorR.position.z = o.doorL.position.z; o.doorL.position.x = s.open ? -DIM.cabinet[0] / 2 + .07 : -DIM.cabinet[0] / 4; o.doorR.position.x = -o.doorL.position.x; }
@@ -422,6 +426,7 @@ export function createSmart() {
       const pw = powered(), l = lg();
       if (now - lastLbl > 1000 || pw !== lastPow || l !== lastLang) { lastLbl = now; if (pw !== lastPow) objs.forEach(applyVisual); lastPow = pw; lastLang = l; objs.forEach(syncLabel); }
       for (const o of objs) { if (!o.grp || !o.grp.visible) continue; const s = st.objs[o.id];
+        if (o.leafR) { const to = s && s.open ? 1.85 : 0; if (o.ang !== to) { o.ang += (to - o.ang) * .1; if (Math.abs(o.ang - to) < .004) o.ang = to; swing(o); } }   // 문이 천천히 돌아간다
         if (o.blades && s && s.on && pw) o.blades.rotation.z -= .35;
         if (o.arm && s && s.n) o.arm.rotation.z = Math.sin(now / 500 * Math.PI) * .4;
         if (o.hh && now - (o._ct || 0) > 1000) { o._ct = now; const [hh, mm] = pw && ctx.clockText ? ctx.clockText().split(':').map(Number) : [11, 40]; o.hh.rotation.z = -((hh % 12) + mm / 60) / 12 * Math.PI * 2; o.mh.rotation.z = -mm / 60 * Math.PI * 2; } }

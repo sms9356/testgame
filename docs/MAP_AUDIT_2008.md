@@ -351,3 +351,11 @@ perfStabilizer 의 인스턴스 원본(`__perfInst`)과 모든 레이어를 대�
 - 예전 상자가 새 모델과 겹쳐 그려지던 것을 막았다 (`box()` 도 `muteG` 를 따른다). 책상 위 작은 물건은 그림자를 따로 그리지 않는다.
 - `modelBounds.js` 는 `node tools/model_bounds.mjs decor staff` 처럼 폴더를 정해 더한다 (통째로 다시 재면 기존 값이 바뀐다).
 - 회귀: `tests/staffRoom.test.mjs`.
+
+## 13차 · 교무실 생활 상호작용 (v550)
+
+- `staffLife.js`: 냉장고 문 · 철제 캐비닛 양문(양 끝 두 칸 — 가운데는 원래 「서류함 뒤지기」) · 책상 맨 위 서랍 · 교사 PC 화면 · 복합기 복사 · 탕비대 수도. 기존 `look` 조사 지점을 쓰고 4개 언어.
+- 냉장고 불 · PC · 복합기는 전력 상태를 따른다. 새 조명 0. 단서 · 퍼즐 · 세이브는 쓰지 않는다 (새로 불러오면 모두 닫힌 채).
+- 닫힌 모델은 그대로 두고 처음 만질 때만 「속이 빈 몸통 + 문짝」으로 바꿔 끼운다: `SM_STF_CABO · CABL · CABR · FRB · FRD · DRW`.
+- 학교 곳곳의 조사용 철제 캐비닛(`smartObjects.js`)도 같은 모델로, 문이 천천히 열린다.
+- 회귀: `tests/staffRoom.test.mjs` (상호작용 5개).

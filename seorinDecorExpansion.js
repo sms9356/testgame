@@ -5,7 +5,7 @@
 //   · 저사양(igpu) 프리셋이거나 주소에 ?nodecor60 이 있으면 통째로 빠지고 예전 모습(상자 서류철 · 층별 안내도)으로 돌아간다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { classInfo, weekDuty } from './rebuild/classData.js?v=549';
+import { classInfo, weekDuty } from './rebuild/classData.js?v=550';
 
 const item = (assetId, name, sizeMeters, type, verdict, minimumDistance, o = {}) => ({ assetId, name, modelPath: `decor/SM_DEC_${assetId}`, sizeMeters, type, rotation: 'yaw', variants: 1, collisionMode: 'none', interactMode: 'none', enabledQuality: ['low', 'mid', 'high', 'ultra'], sourceLicense: 'original', verdict, minimumDistance, ...o });
 export const CATALOG = Object.fromEntries([   // sizeMeters: 너비 · 깊이 · 높이

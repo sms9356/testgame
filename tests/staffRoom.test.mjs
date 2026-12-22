@@ -69,7 +69,7 @@ test('모델 파일: 재질 1~2 · 텍스처 1024 이하 · 삼각형 한도 · 
   let tri = 0; for (const n of NAMES) { const { j, kb } = await glb(n), t = j.meshes.flatMap(m => m.primitives).reduce((a, p) => a + j.accessors[p.indices].count / 3, 0); tri += t * STF.filter(m => m.name === n).length;
     assert.ok(j.materials.length <= 2, n); assert.ok(t <= 3300, `${n} ${t}`); assert.ok(kb < 700, `${n} ${kb}KB`); assert.ok(BB[n][0][1] > -.006, `${n} 밑면 ${BB[n][0][1]}`); }
   assert.ok(tri < 170000, '교무실 전체 ' + tri);
-  const c = JSON.parse(await readFile(new URL('../assets/models/staff/credits.json', import.meta.url), 'utf8')); for (const n of NAMES) assert.ok(c.assets.includes(n.slice(6)), n);
+  const c = JSON.parse(await readFile(new URL('../assets/models/staff/credits.json', import.meta.url), 'utf8')); for (const n of NAMES) assert.ok(c.assets.includes(n.slice(6)), n); for (const n of ['CABO', 'CABL', 'CABR', 'FRB', 'FRD', 'DRW']) assert.ok(c.assets.includes('SM_STF_' + n), n);
 });
 
 test('예전 상자 가구는 그려지지 않는다: 책상 · 캐비닛 · 냉장고 자리에 병합 상자 면이 없다 (겹쳐 그리면 얼룩진다)', () => {
@@ -81,4 +81,59 @@ test('예전 상자 가구는 그려지지 않는다: 책상 · 캐비닛 · 냉
 test('시설 의자: 학생회관 다목적실 관객석은 무대(+z)를, 대강당 조정실 의자는 믹서대(-z)를 본다', async () => {
   const s = await readFile(new URL('../facilityRebuild.js', import.meta.url), 'utf8');
   assert.match(s, /r\.z1 \+ 1\.1 \+ i \* \.95, 0, 1, 'RED'\)/); assert.match(s, /F\.chair\(B, r\.x1 \+ 3\.0, r\.z1 \+ 1\.3, Math\.PI, 0\)/);
+});
+
+// ── 생활 상호작용 (staffLife.js) ──
+const THREE = await import('../vendor/three.module.js'), LIFE = await import('../staffLife.js');
+function stage(b, { power = true, lang = 'ko', load } = {}) {
+  const world = { props: [] }, scene = new THREE.Scene(), S = { power, lang, snd: [] }, q = []; let now = 1000;
+  const sfx = new Proxy({}, { get: (t, k) => (...a) => S.snd.push(k) }), P = { fear: .5 };
+  const n = LIFE.installStaffLife({ THREE, scene, world, RBG: { BLD: [b] }, sfx, P, power: () => S.power, lang: () => S.lang, raf: f => q.push(f), cloneModel: load || (async name => { const g = new THREE.Group(); g.name = name; return g; }) });
+  const play = async sec => { await new Promise(r => setTimeout(r, 0)); for (let t = 0; t < sec; t += .033) { now += 33; for (const f of q.splice(0)) f(now); } };
+  return { world, scene, S, P, n, play, of: k => world.props.filter(p => p.life === k) };
+}
+
+test('상호작용 자리: 종류와 수 · 앞에 설 수 있는 곳 · 단서 쪽지와 겹치지 않는다 · 모델이 없으면(?nostaff3d · 별관) 0', () => {
+  const s = stage(on), c = Object.fromEntries(['fridge', 'cab', 'copy', 'tap', 'drw', 'pc'].map(k => [k, s.of(k).length]));
+  assert.equal(c.fridge, 1); assert.equal(c.cab, 2); assert.equal(c.copy, 1); assert.equal(c.tap, 1); assert.ok(c.drw >= 5 && c.pc >= 5, JSON.stringify(c)); assert.equal(s.n, s.world.props.length);
+  const plan = LIFE.planStaff(on.models, on.props.filter(p => p.kind === 'note')), notes = on.props.filter(p => p.kind === 'note' && p.floor === 0);
+  for (const q of plan) {
+    assert.ok(q.lx > room.x1 && q.lx < room.x2 && q.lz > room.z1 && q.lz < room.z2, q.kind + ' 방 안');
+    assert.ok(!on.col.some(k => q.lx > k.x1 && q.lx < k.x2 && q.lz > k.z1 && q.lz < k.z2 && k.y1 < 1.2 && k.y2 > .9), `${q.kind} 조사 지점이 가구 속 ${q.lx.toFixed(2)}/${q.lz.toFixed(2)}`);
+    for (const n of notes) assert.ok(Math.hypot(n.x - q.lx, n.z - q.lz) > .45, `${q.kind} ↔ 쪽지 ${n.id}`);
+  }
+  assert.equal(stage(off).n, 0); assert.equal(stage(anx).n, 0);
+});
+
+test('냉장고 · 캐비닛 · 서랍: 열면 움직이고 닫으면 제자리로 · 라벨이 바뀐다 · 닫힌 모델은 감춘다', async () => {
+  const s = stage(on), fr = s.of('fridge')[0], m = on.models.find(q => /FRIDGE$/.test(q.name)), im = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 1);
+  im.name = 'RBM_' + m.name; im.setMatrixAt(0, new THREE.Matrix4().makeTranslation(m.x, m.y, m.z)); on.root.add(im); const src = im.instanceMatrix.array.slice(); window.__perfInst = o => o === im ? { src, n: 1 } : null;
+  assert.equal(fr.label, '냉장고 열기'); assert.match(fr.fn(fr), /불이 켜진다/); assert.equal(fr.label, '냉장고 닫기'); await s.play(3);
+  const door = s.scene.getObjectByName('staff/SM_STF_FRD'); assert.ok(Math.abs(door.rotation.y + 1.62) < .01, '문 각도 ' + door.rotation.y);
+  const mt = new THREE.Matrix4(); im.getMatrixAt(0, mt); assert.equal(mt.elements[0], 0, '닫힌 모델을 감춘다'); assert.equal(src[0], 0, '거리 컬링 원본도'); assert.ok(Math.abs(src[12] - m.x) < .001); on.root.remove(im); delete window.__perfInst;
+  const free = new THREE.Vector3(.6, 1, 0); s.scene.updateMatrixWorld(true); door.localToWorld(free); const g = door.parent, tip = g.worldToLocal(free.clone()); assert.ok(tip.z > .7, '문 끝은 방 쪽으로 ' + tip.z);
+  fr.fn(fr); await s.play(3); assert.equal(door.rotation.y, -0);
+  for (const c of s.of('cab')) { c.fn(c); } await s.play(3); let k = 0; s.scene.traverse(o => { if (/CABR$/.test(o.name)) { k++; assert.ok(o.rotation.y > 1.8); } if (/CABL$/.test(o.name)) assert.ok(o.rotation.y < -1.8); }); assert.equal(k, 2);
+  const d = s.of('drw')[0]; d.fn(d); await s.play(3); const dr = s.scene.getObjectByName('staff/SM_STF_DRW'); assert.ok(dr.position.z > .62 && dr.position.z < .64); d.fn(d); await s.play(3); assert.equal(dr.visible, false);
+});
+
+test('전기: 정전이면 PC · 복합기가 켜지지 않고, 켜진 PC 는 정전 때 꺼진다 · 종이는 여덟 장까지', async () => {
+  const s = stage(on, { power: false }), pc = s.of('pc')[0], cp = s.of('copy')[0];
+  assert.match(pc.fn(pc), /전기가 들어오지 않는다/); assert.equal(pc.label, '교사 PC 켜기'); assert.match(cp.fn(cp), /불빛 하나/); assert.match(s.of('fridge')[0].fn(), /미지근한/);
+  s.S.power = true; assert.match(pc.fn(pc), /로그인/); await s.play(.5); assert.equal(pc.label, '교사 PC 끄기'); s.S.power = false; await s.play(.2); assert.equal(pc.label, '교사 PC 켜기');
+  s.S.power = true; for (let i = 0; i < 8; i++) { assert.match(cp.fn(cp), /복사돼/); assert.equal(cp.fn(cp), '', '돌아가는 중에는 겹쳐 누르지 못한다'); await s.play(3.6); } assert.match(cp.fn(cp), /용지 없음/); assert.ok(s.world.props.every(p => p._rf && p._eq && p.life), '자리 보정(방 이름 · 허공 조사 지점)에서 뺀다');
+});
+
+test('수도: 저절로 잠긴다 · 두려움이 조금 준다 · 모델을 못 불러와도 오류 없이 글은 나온다 · 4개 언어', async () => {
+  const s = stage(on), t = s.of('tap')[0]; t.fn(t); assert.ok(s.P.fear < .5 && s.P.fear > .4); assert.equal(t.label, '탕비대 수도 잠그기'); await s.play(8); assert.equal(t.label, '탕비대 수도 틀기');
+  const w = console.warn; console.warn = () => {}; try { const x = stage(on, { load: async () => { throw new Error('404'); } }), f = x.of('fridge')[0]; assert.ok(f.fn(f).length > 5); await x.play(1); assert.equal(x.scene.children.length, 0); } finally { console.warn = w; }
+  s.S.lang = 'en'; assert.equal(t.label, 'Run the tap');
+  for (const a of [...Object.values(LIFE.TXT), ...Object.values(LIFE.MSG).flatMap(v => Array.isArray(v[0]) ? v : [v])]) { assert.equal(a.length, 4); assert.ok(a.every(q => q.length > 1)); }
+});
+
+test('여닫는 모델 파일: 재질 1 · 텍스처 1024 이하 · 닫힌 모습의 크기가 원래 모델과 같다', async () => {
+  const size = async n => { const { j, kb } = await glb('staff/SM_STF_' + n), lo = [9, 9, 9], hi = [-9, -9, -9]; assert.ok(j.materials.length <= 2 && kb < 1400, `${n} ${kb | 0}KB`); for (const m of j.meshes) for (const p of m.primitives) { const a = j.accessors[p.attributes.POSITION]; for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], a.min[i]); hi[i] = Math.max(hi[i], a.max[i]); } } return [lo, hi]; };
+  const [F, B, D] = await Promise.all(['FRIDGE', 'FRB', 'FRD'].map(size)); assert.ok(Math.abs(F[1][1] - B[1][1]) < .01); assert.ok(Math.abs(-.30 + D[1][0] - F[1][0]) < .01); assert.ok(Math.abs(.248 + D[1][2] - F[1][2]) < .01);
+  const [C, O, L, R] = await Promise.all(['CABS', 'CABO', 'CABL', 'CABR'].map(size)); assert.ok(Math.abs(C[1][1] - O[1][1]) < .01); assert.ok(-.399 + L[1][0] < .399 + R[0][0] + .001, '두 문짝이 겹치지 않는다'); assert.ok(Math.abs(.207 + R[1][2] - C[1][2]) < .012);
+  const W = await size('DRW'); assert.ok(W[1][0] - W[0][0] < .41 && W[1][1] < .18);
 });

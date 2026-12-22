@@ -52,6 +52,12 @@
   "SM_STF_SINK",
   "SM_STF_MDESK",
   "SM_STF_CUP",
-  "SM_STF_CLIP"
+  "SM_STF_CLIP",
+  "SM_STF_CABO",
+  "SM_STF_CABL",
+  "SM_STF_CABR",
+  "SM_STF_FRB",
+  "SM_STF_FRD",
+  "SM_STF_DRW"
  ]
 }

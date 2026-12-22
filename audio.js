@@ -848,6 +848,9 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
     for (let i = 0; i < 9; i++) later(1500 + i * 150 + Math.random() * 60, () => tone(160 + Math.random() * 180, .1, 'sine', .07, 0, 1, 80));
     later(2700, () => flow(4.5, 2600, .07, .08, 1.5));
   },
+  copier() {   // 복합기: 모터 웅웅 + 스캔 램프 이동 + 급지 롤러
+    tone(118, 2.6, 'sawtooth', .022, 0, 1, 124); tone(236, 2.4, 'triangle', .02); flow(2.3, 1500, .05, .1, .8); later(1550, () => { noiseBurst(.10, 900, 'bandpass', .3); tone(190, .5, 'sawtooth', .03, 0, 1, 260); }); later(1800, () => noiseBurst(.7, 3000, 'highpass', .10));
+  },
   faucet(d = 6) { noiseBurst(.1, 700, 'bandpass', .25); tone(320, .15, 'square', .02, 0, 1, 240); later(150, () => flow(d, 2300, .2, .12, .9)); later(d * 1000 + 200, () => this.drip()); },
   scream() { flow(2.8, 1100, .035, .4, 1.2); },
   thump(n = 4) { for (let i = 0; i < n; i++) later(i * 640 + Math.random() * 80, () => { noiseBurst(.28, 120, 'lowpass', .95); tone(46, .32, 'sine', .7, 0, 1, 30); noiseBurst(.4, 2600, 'highpass', .03); }); },

@@ -8,7 +8,7 @@
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { boxUV } from './decorKit.js?v=549';
+import { boxUV } from './decorKit.js?v=550';
 
 export const VEG_URL = 'assets/models/veg09/veg09.glb';
 export const TREE_SPECIES = ['ginkgo', 'zelkova', 'cherry'];

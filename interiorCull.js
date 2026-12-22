@@ -7,7 +7,7 @@
 //     · 공개 반경(기본 26m) 밖의 바깥 칸 — 바깥 출입문(같은 층)에 다가갈수록 반경을 넓혀 문을 나서기 전에 바깥이 다 그려져 있게
 //   늘 그리는 것(창밖이 비지 않게): 하늘 · 안개를 안 받는 재질 · 넓고 낮은 판(땅 · 길 · 운동장) · 지금 건물의 외벽 쪽 조각 · 반경 안 다른 건물 외벽.
 //   층 판정 · 건물 안팎 판정은 히스테리시스(문턱 0.35m · 층 경계 0.3m)로 문턱에서 깜빡이지 않게 한다.
-import { makeGatedLayersClass, renderDepth } from './lateBatch.js?v=549';
+import { makeGatedLayersClass, renderDepth } from './lateBatch.js?v=550';
 
 export const P6C = { R_IN: 26, R_OPEN: 140, R_DOOR: 9, NEAR_IN: 14, EDGE: 1.0, CELL: 16, FLAT_H: 1.5, FLAT_W: 36, Y_HYS: .3, BOX_HYS: .35, TOL: .004, INSET: .45, STAIR_PAD: 1.5, MOVE: .5 };
 

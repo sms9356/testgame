@@ -196,7 +196,74 @@ def CUP():   # 머그컵 + 연필꽂이
 def CLIP():   # 결재판 (남색 하드보드 + 공문 + 집게) .23 × .32
     box(-.115, .115, 0, .004, -.16, .16, navy, .0015); [sheet((k - 1) * .002, .008, .205, .285, .0048 + k * .0011, paper, (k - 1) * .015) for k in range(3)]; box(-.055, .055, .004, .016, -.155, -.130, chrome, .003); tube([(-.03, .014, -.150), (-.03, .026, -.158), (.03, .026, -.158), (.03, .014, -.150)], .0025, chrome, 5)
     tube([(.03, .0095, .05), (.075, .0095, .12)], .0045, black, 6)
-KIT = dict(DESK=(DESK, 1024), CHAIR=(CHAIR, 1024), PC=(PC, 1024), PHONE=(PHONE, 512), POD=(POD, 1024), TABLE=(TABLE, 1024), CABG=(CABG, 1024), CABS=(CABS, 1024), BOXES=(BOXES, 512), FRIDGE=(FRIDGE, 512), COPIER=(COPIER, 1024), SINK=(SINK, 1024), MDESK=(MDESK, 1024), CUP=(CUP, 256), CLIP=(CLIP, 256))
+# ── 여닫는 판 (rebuild/staffLife.js · smartObjects.js 캐비닛): 속이 빈 몸통 + 경첩을 원점으로 둔 문짝. 닫힌 겉모습은 CABS · FRIDGE · DESK 와 같다
+def hollow(X, y0, y1, D, t, back, m, ins):   # 앞이 트인 상자
+    for a, b in ((-X, -X + t), (X - t, X)): box(a, b, y0, y1, -D, D, m, .002)
+    box(-X + t, X - t, y1 - t, y1, -D, D, m, .002); box(-X + t, X - t, y0, y0 + t, -D, D, m, .002); box(-X + t, X - t, y0 + t, y1 - t, -D, -D + back, ins)
+def CABO():   # CABS 몸통 .80 × .45 × 1.90 — 선반 4단 · 서류철 · 갱지 묶음 · 상자 · 줄넘기 바구니 · 휴지통
+    X, D = .40, .225; box(-X, X, 0, .06, -D + .01, D - .03, black, skip='B'); hollow(X, .06, 1.90, D - .009, .016, .012, ivory, ivory)
+    for y in (.46, .84, 1.20, 1.54): box(-X + .016, X - .016, y, y + .018, -D + .02, D - .06, ivory, .002)
+    shelfload(-X + .03, X - .03, 1.558, .30, -D + .05, D - .08, 21); shelfload(-X + .03, X - .20, 1.218, .30, -D + .05, D - .08, 24)
+    for k in range(4): sheet(.28 + (k % 2) * .004, -.02, .17, .24, 1.220 + k * .004, paper, (k - 1.5) * .05)
+    for x, w, h, r in ((-.20, .30, .21, .05), (.17, .32, .24, -.04)): box(x - w / 2, x + w / 2, .858, .858 + h, -.17, .10, kraft, .003, rot=(0, r, 0)); box(x - w / 2 - .003, x + w / 2 + .003, .858 + h - .05, .858 + h + .004, -.174, .104, kraft, .003, rot=(0, r, 0), pivot=(x, 0, 0)); box(x - .05, x + .05, .92, .97, .0985, .1055, paper, rot=(0, r, 0), pivot=(x, 0, 0))
+    for i, (x, n) in enumerate(((-.22, 5), (.03, 7), (.26, 3))):
+        for k in range(n): box(x - .107, x + .107, .478 + k * .042, .518 + k * .042, -.16, .12, (paper, putty)[(i + k) % 2], .002, rot=(0, (k % 3 - 1) * .03, 0))
+    box(-.34, -.02, .076, .30, -.16, .11, navy, .006, 2); box(-.325, -.035, .285, .302, -.145, .095, black, skip='B')
+    for k in range(5): tube([(-.29 + k * .05, .29, -.10), (-.27 + k * .05, .345, -.02 + (k % 2) * .03), (-.28 + k * .05, .29, .07)], .008, (red, yel, white, green, red)[k], 6)
+    disc((.16, .076, -.03), .11, .24, putty, 'y', 18); disc((.16, .316, -.03), .115, .018, putty, 'y', 18); disc((.16, .334, -.03), .02, .02, black, 'y', 8)
+def leaf(q):   # 문짝: q = -1 왼쪽(경첩 왼쪽) · 1 오른쪽(손잡이 달림). 원점 = 경첩 · 문 뒷면
+    a, b = sorted((-q * .001, -q * .397)); c = (a + b) / 2; box(a, b, .066, 1.894, 0, .018, ivory, .003, 2)
+    for y in [1.70 + k * .022 for k in range(5)] + [.16 + k * .022 for k in range(5)]: box(c - .06, c + .06, y, y + .006, .0175, .0195, black, skip='N')
+    tag(c, 1.55, .018, .08, .035); box(a + .03, b - .03, .12, 1.84, -.004, .001, ivory, .002); box(c - .09, c + .09, 1.18, 1.44, -.006, -.0035, paper)   # 안쪽 보강판 · 목록표
+    for k in range(6): box(c - .07, c + .05 - (k % 3) * .02, 1.215 + k * .034, 1.219 + k * .034, -.0072, -.0055, keys)
+    if q > 0: x = -.367; box(x - .014, x + .014, .93, 1.07, .017, .024, chrome, .002); tube([(x, .955, .022), (x, .955, .046), (x, 1.03, .046)], .006, chrome, 6); lock(x, 1.052, .024); box(x - .02, x + .02, .97, 1.03, -.014, -.003, chrome, .002)
+    for y in (.25, .95, 1.62): disc((0, y, .006), .005, .05, ivory, 'y', 6)
+def CABL(): leaf(-1)
+def CABR(): leaf(1)
+def FRB():   # FRIDGE 몸통: 냉장실이 비어 있고 냉동실 문은 닫힌 채
+    X, Z, H = .30, .30, 1.60; F = Z - .062; box(-X + .02, X - .02, 0, .055, -Z + .03, Z - .05, black)
+    for k in range(6): box(-X + .05, X - .05, .012 + k * .007, .015 + k * .007, Z - .051, Z - .049, rubber)
+    for a, b in ((-X, -X + .035), (X - .035, X)): box(a, b, .05, 1.04, -Z, F, white, .004)
+    box(-X + .035, X - .035, .05, .10, -Z, F, white, .003); box(-X + .035, X - .035, .10, 1.02, -Z, -Z + .06, white); box(-X, X, 1.02, H, -Z, F, white, .006, 2)
+    a, b = 1.047, H - .004; box(-X, X, a, b, Z - .052, Z, white, .012, 3); box(-X + .012, X - .012, a + .01, b - .01, Z - .064, Z - .050, rubber, skip='NS')
+    box(X - .062, X - .034, 1.09, 1.32, Z + .018, Z + .036, white, .007, 2); [box(X - .060, X - .036, y, y + .03, Z - .002, Z + .022, white, .003) for y in (1.096, 1.284)]
+    for y in (1.592, 1.035): box(-X + .015, -X + .065, y, y + .014, Z - .06, Z - .008, black, .003)
+    for x, y, m in ((-.12, 1.36, red), (-.05, 1.18, green)): disc((x, y, Z - .001), .013, .008, m, seg=10)
+    box(-.17, -.07, 1.22, 1.355, Z, Z + .001, paper, rot=(0, 0, .04)); box(-.09, -.01, 1.10, 1.175, Z, Z + .001, yel, rot=(0, 0, -.05)); box(-.045, .055, 1.42, 1.44, Z, Z + .002, alu, .0008)
+    L, z0, z1 = X - .037, -Z + .062, .135   # 선반(철망) 3단 · 채소 칸
+    for y in (.36, .58, .80):
+        for x in (-L, L - .006): box(x, x + .006, y - .012, y, z0, z1, white)
+        for z in (z0 + .01, z1): tube([(-L, y, z), (L, y, z)], .004, white, 6)
+        for k in range(13): x = -L + .02 + k * (2 * L - .04) / 12; tube([(x, y, z0 + .01), (x, y, z1)], .0022, white, 4)
+    box(-L + .01, L - .01, .105, .30, z0 + .01, z1 + .02, putty, .008, 2); box(-.06, .06, .24, .262, z1 + .018, z1 + .030, white, .004)
+    for x, z, w, d, h, m, y in ((-.15, -.06, .17, .13, .07, white, .584), (-.15, -.06, .16, .12, .055, putty, .656), (.14, -.05, .19, .14, .09, white, .584), (.0, -.05, .18, .13, .06, putty, .364)): box(x - w / 2, x + w / 2, y, y + h, z - d / 2, z + d / 2, m, .010, 2); box(x - w / 2 - .005, x + w / 2 + .005, y + h - .012, y + h + .006, z - d / 2 - .005, z + d / 2 + .005, (navy, green, red, wine)[int(abs(x * 100 + h * 100)) % 4], .004)   # 반찬통
+    for x, z, m in ((-.20, .02, kraft), (-.10, .04, kraft)): disc((x, .804, z), .042, .15, m, 'y', 14); disc((x, .954, z), .022, .02, red, 'y', 10)   # 보리차 병
+    for x in (.05, .13, .21): box(x - .032, x + .032, .804, .885, -.02, .044, white, .003); box(x - .031, x + .031, .822, .852, .0435, .0455, (red, green, red)[int(x * 12) % 3])   # 우유 곽
+    for x in (.18, .23): disc((x, .364, .05), .026, .12, (green, wine)[x > .2], 'y', 12)
+    box(-.05, .05, .975, .995, -.10, .02, white, .005, 2)   # 실내등 덮개
+def FRD():   # 냉장실 문 (원점 = 왼쪽 경첩 · 문 뒷면 · 바닥 높이)
+    W, T = .60, .052; a, b = .065, 1.035; box(0, W, a, b, 0, T, white, .012, 3); box(.012, W - .012, a + .01, b - .01, -.012, .002, rubber, skip='NS'); box(.05, W - .05, a + .05, b - .05, -.018, -.010, white, .004)
+    box(W - .062, W - .034, .62, .99, T + .018, T + .036, white, .007, 2); [box(W - .060, W - .036, y, y + .03, T - .002, T + .022, white, .003) for y in (.626, .954)]
+    disc((.32, .90, T - .001), .013, .008, yel, seg=10); box(.25, .40, .70, .895, T, T + .001, paper, rot=(0, 0, .02))
+    for y in (.20, .46, .74):   # 문 안쪽 칸 + 병
+        box(.06, W - .06, y, y + .012, -.090, -.012, white, .002); box(.06, W - .06, y, y + .07, -.092, -.086, white, .002); box(.06, .066, y, y + .07, -.090, -.012, white); box(W - .066, W - .06, y, y + .07, -.090, -.012, white)
+        for k, x in enumerate((.12, .20, .29, .40)):
+            if (k + int(y * 10)) % 4 == 0: continue
+            h = .13 + .02 * ((k * 3 + int(y * 50)) % 4); disc((x, y + .012, -.050), .026, h, (red, kraft, green, yel)[(k + int(y * 7)) % 4], 'y', 10); disc((x, y + .012 + h, -.050), .013, .022, (white, red)[k % 2], 'y', 8)
+def DRW():   # DESK 맨 위 서랍 (원점 = 앞판 앞면 · 밑면 가운데): .30 만큼 빼면 뒷판이 책상 앞면의 손잡이를 가린다
+    x = .202; box(-x, x, .0, .173, -.018, .0008, grey, .003, 2); handle(-.055, .055, .107, .0005); lock(.158, .137, .0005)
+    for a, b in ((-x + .010, -x + .013), (x - .013, x - .010)): box(a, b, .012, .150, -.272, -.018, grey)
+    box(-x + .010, x - .010, .012, .015, -.272, -.018, grey); box(-x + .010, x - .010, .012, .150, -.272, -.268, grey)
+    box(-.185, .185, .016, .042, -.090, -.026, black, .004); box(-.180, .180, .034, .044, -.085, -.031, rubber, skip='B')   # 필기구 칸
+    for k, m in enumerate((red, navy, yel, black, green)): z = -.082 + k * .011; tube([(-.16 + k * .02, .047, z), (-.02 + k * .02, .047, z + .003)], .0038, m, 6)
+    box(.06, .10, .044, .058, -.075, -.045, white, .003); box(.115, .165, .044, .066, -.078, -.044, putty, .003)   # 지우개 · 스탬프대
+    for k in range(5): sheet(-.09 + (k % 2) * .004, -.180, .148, .165, .0165 + k * .0016, paper, (k - 2) * .02)
+    box(.02, .105, .016, .030, -.245, -.115, black, .003); box(.030, .095, .030, .0315, -.150, -.125, moss)   # 계산기
+    for i in range(4):
+        for j in range(4): box(.030 + i * .017, .042 + i * .017, .030, .034, -.236 + j * .019, -.222 + j * .019, (putty, red)[i == 3], .001, skip='B')
+    for k in range(3): disc((.135 + k * .021, .016, -.20), .009, .045, (wine, black, kraft)[k], 'y', 10)   # 도장
+    tube([(.125, .018, -.13), (.150, .018, -.105), (.172, .018, -.125), (.150, .018, -.150), (.125, .018, -.13)], .004, chrome, 6); box(.150, .180, .016, .019, -.160, -.150, chrome)
+KIT = dict(DESK=(DESK, 1024), CHAIR=(CHAIR, 1024), PC=(PC, 1024), PHONE=(PHONE, 512), POD=(POD, 1024), TABLE=(TABLE, 1024), CABG=(CABG, 1024), CABS=(CABS, 1024), BOXES=(BOXES, 512), FRIDGE=(FRIDGE, 512), COPIER=(COPIER, 1024), SINK=(SINK, 1024), MDESK=(MDESK, 1024), CUP=(CUP, 256), CLIP=(CLIP, 256), CABO=(CABO, 1024), CABL=(CABL, 512), CABR=(CABR, 512), FRB=(FRB, 1024), FRD=(FRD, 512), DRW=(DRW, 512))
 GLASS = bpy.data.materials.new('MI_STF_GLASS'); GLASS.use_nodes = True; b = next(n for n in GLASS.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); inp(b, 'Base Color').default_value = (.70, .80, .80, 1); inp(b, 'Alpha').default_value = .13; inp(b, 'Roughness').default_value = .06
 try: GLASS.surface_render_method = 'BLENDED'
 except Exception: GLASS.blend_method = 'BLEND'

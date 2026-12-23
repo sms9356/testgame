@@ -41,6 +41,8 @@ test('VRAM 예산: 큰 것부터 반씩, 주인공(2K)은 나머지를 다 줄�
   assert.equal(p.plan.get(list[0].source), 2048, '주인공은 2K 유지'); assert.ok([...list.slice(1)].some(r => p.plan.get(r.source) === 512));
   const q = planBudget([R({ w: 4096, h: 4096 })], { budgetBytes: 1e12, cap: 1024 }); assert.equal([...q.plan.values()][0], 1024, '기본 상한 1K');
   const z = planBudget(list, { budgetBytes: 1 * MiB, cap: 1024, minDim: 256 }); assert.ok(!z.fits); assert.ok([...z.plan.values()].every(d => d >= 256), '최소 256');
+  const col = R({ w: 1024, h: 1024 }), nor = R({ w: 1024, h: 1024, aux: true }), s2 = planBudget([col, nor], { budgetBytes: 7 * MiB, cap: 1024 });
+  assert.equal(s2.plan.get(col.source), 1024, '색 그림은 그대로'); assert.equal(s2.plan.get(nor.source), 512, '같은 크기면 요철 그림부터 줄인다');
 });
 
 class FakeCanvas { constructor() { this.width = 0; this.height = 0; this.draws = []; } getContext() { const c = this; return { drawImage(src, x, y, w, h) { c.draws.push([src, w, h]); }, imageSmoothingQuality: '' }; } }

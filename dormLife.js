@@ -1,8 +1,8 @@
 // 청운학사 생활 상호작용 (v555): 책상 스탠드 · 관물함 · 침대 · 세면대 · 샤워 · 변기 칸 · 세탁기 · 냉장고 · 가스레인지 · 공중전화 · TV · 사감실 장비 · 보일러 · 독서실 등 · 잠긴 방 두드리기 …
 //   · 자리는 dormPlan.js 배치표의 이름표(t)에서 나온다. 단서 · 퍼즐 · 세이브 · 기존 조사 4곳은 건드리지 않는다 · 전기가 필요한 것은 전력을 따른다 · 새 조명 0 · 움직임은 lifeKit.js
-import { makeLife, ease } from './lifeKit.js?v=558';
-import { D, ROOMS, ZW, DORM_KIT } from './dormPlan.js?v=558';
-import { kitItem } from './dormBuild.js?v=558';
+import { makeLife, ease } from './lifeKit.js?v=559';
+import { D, ROOMS, ZW, DORM_KIT } from './dormPlan.js?v=559';
+import { kitItem } from './dormBuild.js?v=559';
 const HP = Math.PI / 2;
 const DTXT = {
   lamp: ['책상 스탠드 켜기', 'Turn on the desk lamp', 'デスクライトをつける', '打开台灯'], lampC: ['책상 스탠드 끄기', 'Turn off the desk lamp', 'デスクライトを消す', '关掉台灯'],
@@ -44,7 +44,7 @@ const DMSG = {
   rice: ['누룽지가 얇게 남았다. 보온 불이 아직 켜져 있던 흔적처럼 뚜껑이 미지근하다.', 'A thin crust of rice is left. The lid is lukewarm, as if it had been on until just now.', '薄いおこげが残る。さっきまで保温だったように蓋がぬるい。', '剩下薄薄一层锅巴。盖子温温的，像刚才还在保温。'], mwv: ['삐— 0초에서 멈춘 표시창. 안에 데우다 만 우유 한 컵.', 'Beep— the display stopped at zero. A cup of milk left inside.', 'ピー—0秒で止まった表示。中に温めかけの牛乳が一杯。', '哔——显示停在0秒。里面有一杯热到一半的牛奶。'],
   dtab: [['식탁에 물컵 자국이 겹겹이 남아 있다. 여덟 자리, 의자 하나가 비뚤다.', 'Rings from cups overlap on the table. Among the seats, one chair is askew.', '食卓にコップの輪が重なる。椅子が一つだけ斜めだ。', '餐桌上叠着一圈圈杯印。有一把椅子歪着。'], ['누가 젓가락으로 이름을 새겨 놓았다. 졸업한 지 오래된 이름이다.', 'Someone carved a name with a chopstick. They graduated long ago.', '誰かが箸で名前を刻んでいる。とうに卒業した名前だ。', '有人用筷子刻了名字。早就毕业的名字。']],
   crt: [['현관, 1층 복도, 2층 복도, 뒷마당. 네 칸 모두 비어 있다.', 'Entrance, first-floor hall, second-floor hall, back yard. All four are empty.', '玄関、一階廊下、二階廊下、裏庭。四つとも誰もいない。', '门口、一楼走廊、二楼走廊、后院。四格都没人。'], ['2층 복도 화면에 잡음이 한 줄 지나간다. 방금 문이 열려 있었나?', 'A line of static crosses the second-floor view. Was that door open just now?', '二階廊下の画面にノイズが一本走る。今、扉が開いていた？', '二楼走廊的画面掠过一道杂纹。刚才那扇门是开着的吗？']],
-  phone: [['신호음이 길게 이어진다. 내선표에는 경비실이 1번이다.', 'A long dial tone. The guard house is number 1 on the extension list.', '発信音が長く続く。内線表では警備室が1番だ。', '长长的拨号音。内线表上门卫室是1号。'], ['외박 신고 전화를 받아 적던 메모가 옆에 있다. 날짜는 지난주 일요일.', 'Beside it, notes from overnight-leave calls. Dated last Sunday.', '横に外泊届の電話メモ。日付は先週の日曜。', '旁边是外宿申请的电话记录。日期是上周日。']], phoneNo: ['수화기에서 아무 소리도 나지 않는다.', 'Not a sound from the handset.', '受話器からは何の音もしない。', '话筒里一点声音也没有。'],
+  phone: [['신호음이 길게 이어진다. 내선표 맨 위에 「경비실 100」이 적혀 있다.', 'A long dial tone. "Guard house, 100" is at the top of the extension list.', '発信音が長く続く。内線表の一番上に「警備室 100」とある。', '长长的拨号音。内线表最上面写着“门卫室 100”。'], ['외박 신고 전화를 받아 적던 메모가 옆에 있다. 날짜는 지난주 일요일.', 'Beside it, notes from overnight-leave calls. Dated last Sunday.', '横に外泊届の電話メモ。日付は先週の日曜。', '旁边是外宿申请的电话记录。日期是上周日。']], phoneNo: ['수화기에서 아무 소리도 나지 않는다.', 'Not a sound from the handset.', '受話器からは何の音もしない。', '话筒里一点声音也没有。'],
   clip: ['호실마다 동그라미. 204호 줄에만 연필로 물음표가 있다.', 'A circle for every room. Only the 204 row has a pencilled question mark.', '部屋ごとに丸。204号の行にだけ鉛筆の疑問符。', '每个房间都画了圈。只有204那行用铅笔打了问号。'], keys: ['101호부터 206호까지. 빈방 열쇠에는 노란 꼬리표가 달려 있다.', 'From 101 to 206. Keys of the empty rooms have yellow tags.', '101から206まで。空き部屋の鍵には黄色い札。', '从101到206。空房间的钥匙挂着黄牌。'],
   cot: ['스프링이 삐걱거린다. 사감 선생님도 여기서 밤을 새웠을 것이다.', 'The springs creak. The warden must have sat up nights here too.', 'ばねがきしむ。舎監の先生もここで夜を明かしたのだろう。', '弹簧吱呀作响。舍监老师大概也在这里熬过夜。'], ketl: ['보리차가 반쯤 남았다. 식은 지 오래다.', 'Half full of barley tea, long cold.', '麦茶が半分残っている。とうに冷めている。', '还剩半壶大麦茶，早就凉了。'],
   heatOn: ['석영관이 천천히 붉어진다. 무릎 앞이 따뜻해진다.', 'The quartz tubes slowly redden. My knees grow warm.', '石英管がゆっくり赤くなる。膝の前が温かい。', '石英管慢慢变红。膝前暖了起来。'], heatOff: ['붉은 관이 식으며 틱, 틱 소리를 낸다.', 'The red tubes tick as they cool.', '赤い管がチッ、チッと冷えていく。', '红色的管子滴答作响地冷却。'],
@@ -71,7 +71,7 @@ export const installDormLife = o => installPlanLife(o);
 // 설계 배치표가 있는 건물 공용 (학생회관 unionLife.js 도 쓴다): cfg = { root, KIT, RULES, ROOMS, ZW, FH, TXT · MSG(덮어쓸 글), kinds(env) → 추가 종류, extra(reg) → 배치표에 없는 자리 }
 export function installPlanLife({ THREE, scene, world, Z, sfx = {}, P, power = () => true, lang = () => 'ko', cloneModel, raf, cols = [], cfg = {} }) {
   const TXT = { ...DTXT, ...cfg.TXT }, MSG = { ...DMSG, ...cfg.MSG }, RM = cfg.ROOMS || ROOMS, zw = cfg.ZW || ZW, root = scene.getObjectByName(cfg.root || 'FAC_dorm'); if (!root || !Z) return 0;
-  const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, box, plane, glow, mat } = K, b = { root, toWorld: (x, z) => [x, z] };
+  const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, box, plane, glow, mat } = K, b = { root, toWorld: (x, z) => [x, z], ...(Z.floor ? { fl: Z.floor, host: root } : {}) };   // 땅 밑 층: 덧붙이는 메시도 내려앉은 묶음 안에
   const fac = n => K.get('fac/SM_FAC_' + n), cyc = (s, l) => t4(l[(s.i + (s.k = (s.k ?? -1) + 1)) % l.length]), calm = (v, cd = 45000, key = 'cd') => { if (P && !(calm[key] > Date.now())) { calm[key] = Date.now() + cd; P.fear = Math.max(0, (P.fear || 0) - v); } }; let S1 = null;
   const soft = () => S1 ||= canvas(64, 64, (q, w, h) => { const g = q.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#777'); g.addColorStop(1, '#000'); q.fillStyle = g; q.fillRect(0, 0, w, h); });
   const water = () => mat('water', () => new THREE.MeshStandardMaterial({ color: 0xc4d8de, roughness: .06, transparent: true, opacity: .46, depthWrite: false }));

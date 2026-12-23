@@ -2,8 +2,8 @@
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=558';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=558';
+import { ENGINE } from './engine.js?v=559';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=559';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -127,9 +127,9 @@ export async function createFXWebGPU(renderer, scene, camera) {
   }
   const _bd = new THREE.Vector3();
   function breath(on, dt) {
-    if (!on) return; breathAcc += dt; if (breathAcc < 1.7) return; breathAcc = 0;
+    if (!on) return; breathAcc += dt; if (breathAcc < 3.6) return; breathAcc = 0;   // 사람 숨 간격 · 옅은 김이 턱 아래에서 앞으로 흩어진다 (겹쳐도 시야를 가리지 않게)
     camera.getWorldDirection(_bd);
-    for (let k = 0; k < 10; k++) emit(camera.position.x + _bd.x * .25 + R() * .05, camera.position.y - .12 + R() * .04, camera.position.z + _bd.z * .25 + R() * .05, _bd.x * .5 + R() * .2, .08 + R() * .1, _bd.z * .5 + R() * .2, 1.2 + Math.random() * .6, [.82, .85, .9], .16, .05, -.05, 1.4, .1);
+    for (let k = 0; k < 8; k++) emit(camera.position.x + _bd.x * .2 + R() * .06, camera.position.y - .17 + R() * .04, camera.position.z + _bd.z * .2 + R() * .06, _bd.x * .34 + R() * .16, .02 + R() * .08, _bd.z * .34 + R() * .16, 1.1 + Math.random() * .6, [.62, .65, .7], .035, .05, -.03, 1.5, .14);
   }
 
   // ── 전기 불꽃 ──

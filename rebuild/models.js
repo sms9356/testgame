@@ -2,7 +2,7 @@
 //   list: [{ name, x, y, z, ry, s | v: [sx, sy, sz] }]  — 같은 모델 수백 개(책상 · 의자)도 드로콜 몇 개로 끝난다
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/addons/loaders/GLTFLoader.js';
-import { retexSchoolModel } from './modelRetex.js?v=558';
+import { retexSchoolModel } from './modelRetex.js?v=559';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 
 const loader = new GLTFLoader();
@@ -39,6 +39,9 @@ export const cloneModel = name => load(name).then(src => { src.updateMatrixWorld
 // 책상 위 작은 물건은 그림자를 따로 그리지 않는다 (책상 · 칸막이 그림자에 묻힌다 — 그림자 패스 삼각형 절약)
 const NO_SHADOW = /^staff\/SM_STF_(PC|PHONE|CUP|CLIP|BOXES)$|^room\/SM_RM_(LCD|TV|AC|CURT|BINF|LOCKD)$|^decor\//;
 
+// 아직 놓는 중인 가구 묶음 수 (window.__furn): 책상 위 물건의 높이를 재는 쪽(game.js settleFloating)이 가구가 다 놓일 때까지 기다린다
+const tally = n => { if (typeof window !== 'undefined') window.__furn = (window.__furn || 0) + n; };
+
 // floorH 를 주면 층별로 따로 InstancedMesh 를 만든다 (im.userData.rbFloor) — 지금 층만 그리기 위해
 export function placeModels(parent, list, { shadows = true, floorH = 0 } = {}) {
   const byName = new Map(); for (const m of list) { const k = floorH ? m.name + '|' + Math.max(0, Math.floor((m.y + .3) / floorH)) : m.name; (byName.get(k) || byName.set(k, []).get(k)).push(m); }
@@ -53,5 +56,5 @@ export function placeModels(parent, list, { shadows = true, floorH = 0 } = {}) {
       im.castShadow = shadows && !NO_SHADOW.test(name); im.receiveShadow = true; im.name = 'RBM_' + name; im.userData.rbFloor = fl; im.computeBoundingSphere(); parent.add(im); if (typeof window !== 'undefined' && window.__perfAdopt) window.__perfAdopt(im);   // 거리 컬링에 바로 등록 (perfStabilizer)
     });
   }).catch(e => console.warn('[rebuild model]', name, e && e.message))); }
-  return Promise.all(jobs);
+  tally(1); return Promise.all(jobs).finally(() => tally(-1));
 }

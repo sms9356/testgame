@@ -1,6 +1,7 @@
-import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=558';
+import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=559';
+import { ROOMS as B1_ROOMS } from './b1Plan.js?v=559';
 // 미니맵 / 전체 지도 렌더러
-import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=558';
+import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=559';
 
 const COL = { tech: '#3a4a3a', fusion: '#2c3f55', lang: '#2c3f4a', smart: '#2c3a55', club: '#3a4a2c', cooking: '#3a4a4a', craft: '#4a3f2f', broadcast: '#4a2a2a', boiler: '#4a3a2a', electric: '#4a4a2a', storage: '#3a3a30', records: '#3a4030', cleaning: '#2f3f4a', generator: '#4a2f2f', pump: '#2a3f4a', exit: '#5a2a2a', class: '#27384a', office: '#4a3a28', nurse: '#2f4a46', counsel: '#3f3a4f', library: '#3a4a2c', lab: '#2c4a3a', computer: '#2c3f55', music: '#4a2f3a', art: '#4a432c', toilet: '#38334d', stair: '#5a5a58' };
 
@@ -104,6 +105,19 @@ export function drawMap(ctx, W, H, o) {
     fillRect(-36.3, -9.9, 36.3, MAIN_ZS, '#33373a'); fillRect(-5, -4.5, 5, 1.9, '#555'); fillRect(26, -9.4, 33, -5.4, '#4a4033'); fillRect(-21.6, -7.6, -18.4, -4.4, '#5a3a2a');
     strokeRect(-36.3, -9.9, 36.3, MAIN_ZS, '#8a8a80', 1.5);
     if (labels) { ctx.fillStyle = '#c8c4b4'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('옥상 광장', X(-8), Y(-1)); ctx.fillText('관리실', X(29.5), Y(-7.4)); ctx.fillText('물탱크', X(-20), Y(-8)); ctx.fillText('계단실', X(0), Y(-2)); }
+  } else if (floor === 4) {   // 본관 지하 1층: 재설계한 방 배치 (b1Plan.js) + 비밀 자료실 · 방공호
+    const B1C = { boiler: '#4a3a30', electric: '#4a4626', generator: '#44403a', cleaning: '#34444a', exit: '#4c3030', airlock: '#3c4238', tank: '#2c4452', pump: '#2c4048', oil: '#46382c', workshop: '#3e4038', storage: '#3e3c36', mgmt: '#38443e', records: '#443e34', comm: '#34384c' };
+    fillRect(-36.3, -9.9, 36.3, 9.9, '#26292b');
+    B1_ROOMS.forEach(r => { fillRect(r.x1, r.z1, r.x2, r.z2, B1C[r.type] || '#3d403e'); if (r.id !== 'corr') strokeRect(r.x1, r.z1, r.x2, r.z2, '#0c0c0c', 1.5); });
+    fillRect(-4, -9.6, 4, -1.6, '#3a3d3a'); strokeRect(-4, -9.6, 4, -1.6, '#0c0c0c', 1.5);
+    fillRect(28, 1.75, 36, 9.9, '#3a2a48'); strokeRect(28, 1.75, 36, 9.9, '#0c0c0c', 1.5);
+    fillRect(12, -34, 24, -14, '#3a3e3c'); strokeRect(12, -34, 24, -14, '#8a8a80', 1.5);
+    strokeRect(-36.3, -9.9, 36.3, 9.9, '#9ab0be', 2);
+    for (let i = 0; i < 9; i++) fillRect(-3.4, -8.9 + i * .52, 1.4, -8.62 + i * .52, '#8d8f86');   // 계단 디딤판
+    if (labels) { ctx.fillStyle = '#d6d2c2'; ctx.textAlign = 'center';
+      B1_ROOMS.forEach(r => { if (r.id === 'corr') return; const n = r.name.replace(/ \(.*/, ''), w = (r.x2 - r.x1) * S - 4; let fs = 12; ctx.font = fs + 'px sans-serif'; while (fs > 8 && ctx.measureText(n).width > w) { fs--; ctx.font = fs + 'px sans-serif'; }
+        if (ctx.measureText(n).width <= w) ctx.fillText(n, X(r.cx), Y(r.cz)); else { ctx.save(); ctx.translate(X(r.cx), Y(r.cz)); ctx.rotate(-Math.PI / 2); ctx.fillText(n, 0, 3); ctx.restore(); } });
+      ctx.font = '11px sans-serif'; ctx.fillText('진입 계단실', X(-.9), Y(-2.6)); ctx.font = '12px sans-serif'; ctx.fillText('비밀 자료실', X(32), Y(6)); ctx.fillStyle = '#d8c890'; ctx.fillText('방공호 · 지하 보존서고', X(18), Y(-24)); }
   } else {
     const an = floor >= 8, lay = an ? ANNEX.floors[floor - 8] : LAYOUT[floor], sl = an ? ANNEX.slots : SLOTS, hx = an ? 20.3 : 36.3;
     fillRect(-hx, -1.75, hx, 1.75, '#3d403e');
@@ -133,18 +147,16 @@ export function drawMap(ctx, W, H, o) {
     // 실내 층 3D 아이소메트릭 입체 외벽 테두리
     box3D(-hx, -9.9, hx, -9.5, 2.2, '#5a6064', '#889298', '#2a3034');
     strokeRect(-hx, -9.9, hx, LS ? MAIN_ZS : 1.75, '#9ab0be', 2);
-    if (floor === 4) { fillRect(28, 1.75, 36, 9.9, '#3a2a48'); strokeRect(28, 1.75, 36, 9.9, '#0c0c0c', 1.5); if (labels) { ctx.fillStyle = '#d6d2c2'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('비밀 자료실', X(32), Y(6)); } }
-    if (floor === 4) { fillRect(12, -34, 24, -14, '#3a3e3c'); strokeRect(12, -34, 24, -14, '#8a8a80', 1.5); if (labels) { ctx.fillStyle = '#d8c890'; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('지하 보존서고', X(18), Y(-24)); } }
     if (floor === 0 || floor === 1) { const W = WALKWAY; fillRect(W.x1, W.z1, W.x2, W.z2, floor === 1 ? '#364a54' : '#3a4248'); strokeRect(W.x1, W.z1, W.x2, W.z2, '#8a8a80', 1); if (labels) { ctx.fillStyle = '#c8c4b4'; ctx.font = '11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(floor === 1 ? '2층 구름다리 ↑' : '필로티 통로 (2F 구름다리)', X((W.x1 + W.x2) / 2), Y((W.z1 + W.z2) / 2)); } }
     if (floor === 0 || floor === 8) { ctx.fillStyle = '#e6c14a'; ctx.fillRect(X(-1.5), Y(MAIN_ZS) - 2, 3 * S, 4); }
   }
-  if (floor < 3 || floor === 4 || floor >= 8) { // 계단 표시
+  if (floor < 3 || floor >= 8) { // 계단 표시 (지하는 위에서 따로 그린다)
     const sx = floor >= 8 ? -17 : -1.2;
     ctx.fillStyle = '#d8d8d0'; ctx.fillRect(X(sx), Y(-8), 5 * S * .5, 6 * S * .4);
     if (labels) { ctx.fillStyle = '#111'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('계단', X(sx + 2.5), Y(-6.2)); }
   }
   if(o.elevatorBay){const b=o.elevatorBay;fillRect(b.front,b.z1,b.rear,b.z2,'#23282c');strokeRect(b.front,b.z1,b.rear,b.z2,'#83919a');
-    if(labels){ctx.fillStyle='#b5c8d0';ctx.font='10px sans-serif';ctx.textAlign='center';ctx.fillText('승강로',X((b.front+b.rear)/2),Y(b.doorZ));}}
+    if(labels){ctx.fillStyle='#b5c8d0';ctx.font='10px sans-serif';ctx.textAlign='center';const w=(b.rear-b.front)*S;ctx.save();ctx.translate(X((b.front+b.rear)/2),Y((b.z1+b.z2)/2));if(ctx.measureText('승강로').width>w-3)ctx.rotate(-Math.PI/2);ctx.fillText('승강로',0,3);ctx.restore();}}
   // 재건축 건물 (?rb): 예전 본관 · 별관 자리를 지우고 새 건물 외곽 · 복도 · 방(지금 층)을 그린다
   if (o.rb) {
     const poly = (pts, c, st) => { ctx.beginPath(); pts.forEach(([x, z], i) => i ? ctx.lineTo(X(x), Y(z)) : ctx.moveTo(X(x), Y(z))); ctx.closePath(); if (c) { ctx.fillStyle = c; ctx.fill(); } if (st) { ctx.strokeStyle = st; ctx.lineWidth = 1.5; ctx.stroke(); } };

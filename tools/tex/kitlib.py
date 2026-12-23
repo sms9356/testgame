@@ -5,13 +5,18 @@ from mathutils import Vector, noise
 ARG = sys.argv[sys.argv.index('--') + 1:]; OUT = os.path.abspath(ARG[0]) + '/'; ONLY = ARG[2].split(',') if len(ARG) > 2 and ARG[2] else None
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = False
+if os.environ.get('KIT_GPU'):   # 그래픽 카드로 굽는다 (KIT_GPU=1): CPU 는 다른 일에 남겨 둔다
+    try: cp = bpy.context.preferences.addons['cycles'].preferences; cp.compute_device_type = 'CUDA'; cp.get_devices(); [setattr(d, 'use', d.type == 'CUDA') for d in cp.devices]; sc.cycles.device = 'GPU'; print('GPU', [d.name for d in cp.devices if d.use])
+    except Exception as e: print('GPU 사용 못 함', e)
 P = lambda x, y, z: Vector((x, -z, y)); random.seed(20081019)
 inp = lambda n, i: next(s for s in n.inputs if s.identifier == i or s.name == i)
-MATS = {}
+MATS, DENSE = {}, {}
 TEX = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'tex')) + '/'
-def mat(name, rgb, rough=.6, metal=0., var=.10, scale=9., wear=.25, wearcol=None, grain=None, ao=.55, img=None, size=1., rot=(0, 0, 0), mean=.5, amt=1., bump=.0, dirt=0.):
+def mat(name, rgb, rough=.6, metal=0., var=.10, scale=9., wear=.25, wearcol=None, grain=None, ao=.55, img=None, size=1., rot=(0, 0, 0), mean=.5, amt=1., bump=.0, dirt=0., plane=None, mirror=False, tint=None, photo=1., dense=1.):
     """색 = 바탕 × 얼룩 노이즈, 볼록한 모서리는 닳은 색, 오목한 틈은 AO 로 어둡게
-    img: 실사 재질 사진(상자 투영, 한 장 = size m). rgb 가 None 이면 사진 색 그대로, 아니면 사진 명암 / mean × rgb (amt = 명암 세기). bump: 노멀 요철(m) · dirt: 바닥 20cm 의 때"""
+    img: 실사 재질 사진(상자 투영, 한 장 = size m). rgb 가 None 이면 사진 색 그대로, 아니면 사진 명암 / mean × rgb (amt = 명암 세기). bump: 노멀 요철(m) · dirt: 바닥 20cm 의 때
+    plane=(o, u, v): 사진을 한 평면에 그대로 붙인다 (o = 왼쪽 아래, u = 오른쪽 끝까지, v = 위 끝까지 · 게임 좌표) · mirror: 거울 반복(이음매 없음)
+    tint: 사진 색 × 색조 (사진 색을 살린다) · photo: 사진 비율 (나머지는 rgb 민무늬) · dense: 아틀라스에서 이 재질에 줄 해상도 배율"""
     m = bpy.data.materials.new(name); m.diffuse_color = (*(rgb or (.35, .2, .1)), 1); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; N.clear()
     out = N.new('ShaderNodeOutputMaterial'); em = N.new('ShaderNodeEmission'); L.new(em.outputs[0], out.inputs[0])
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping'); L.new(tc.outputs['Object'], mp.inputs[0])
@@ -28,8 +33,18 @@ def mat(name, rgb, rough=.6, metal=0., var=.10, scale=9., wear=.25, wearcol=None
     if img:
         im2 = N.new('ShaderNodeMapping'); L.new(tc.outputs['Object'], im2.inputs[0]); inp(im2, 'Scale').default_value = (1 / size,) * 3; inp(im2, 'Rotation').default_value = rot
         ti = N.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(img if os.path.isabs(img) else TEX + img, check_existing=True); ti.projection = 'BOX'; ti.projection_blend = .15; L.new(im2.outputs[0], ti.inputs[0])
+        if mirror: ti.extension = 'MIRROR'
+        if plane:
+            o_, *ax = [P(*q) for q in plane]; cb = N.new('ShaderNodeCombineXYZ'); ti.projection = 'FLAT'; ti.extension = 'EXTEND'
+            for i, a in enumerate(ax):
+                sb = N.new('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; L.new(tc.outputs['Object'], sb.inputs[0]); sb.inputs[1].default_value = o_; dt = N.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L.new(sb.outputs[0], dt.inputs[0]); dt.inputs[1].default_value = a / a.length_squared; L.new(next(q for q in dt.outputs if q.type == 'VALUE'), cb.inputs[i])
+            L.new(cb.outputs[0], ti.inputs[0])
         sp = N.new('ShaderNodeSeparateColor'); L.new(ti.outputs[0], sp.inputs[0]); pic = [sp.outputs[i] for i in range(3)]; bw = N.new('ShaderNodeRGBToBW'); L.new(ti.outputs[0], bw.inputs[0]); hgt = bw.outputs[0]
-        if rgb is not None: q = math_('ADD', math_('MULTIPLY', math_('SUBTRACT', math_('DIVIDE', hgt, mean), 1), amt), 1); k = math_('MULTIPLY', k, q)
+        if tint: pic = [math_('MULTIPLY', pic[i], tint[i]) for i in range(3)]
+        if tint or photo < 1:
+            if rgb is not None: pic = [math_('ADD', math_('MULTIPLY', pic[i], photo), rgb[i] * (1 - photo)) for i in range(3)]
+            rgb = None
+        elif rgb is not None: q = math_('ADD', math_('MULTIPLY', math_('SUBTRACT', math_('DIVIDE', hgt, mean), 1), amt), 1); k = math_('MULTIPLY', k, q)
     if dirt:
         sx = N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'], sx.inputs[0]); low = math_('MULTIPLY', math_('SUBTRACT', 1, math_('DIVIDE', sx.outputs[2], .22), True), math_('GREATER_THAN', sx.outputs[2], -.004)); low.node.inputs[1].links[0].from_node.label = 'FLOOR'   # 벽 · 천장에 다는 모델은 finish 가 이 문턱을 올려 바닥 때를 끈다
         k = math_('MULTIPLY', k, math_('SUBTRACT', 1, math_('MULTIPLY', math_('MULTIPLY', low, low), math_('MULTIPLY', f, dirt * 2))))
@@ -45,8 +60,13 @@ def mat(name, rgb, rough=.6, metal=0., var=.10, scale=9., wear=.25, wearcol=None
     if bump:
         bp = N.new('ShaderNodeBump'); inp(bp, 'Distance').default_value = bump; inp(bp, 'Strength').default_value = 1; L.new(hgt, inp(bp, 'Height')); L.new(bev.outputs[0], inp(bp, 'Normal')); L.new(bp.outputs[0], nin)
     else: L.new(bev.outputs[0], nin)
-    MATS[m.name] = (m, em, comb.outputs[0], mr.outputs[0], df, out); return m
-PARTS = []
+    DENSE[m.name] = dense; MATS[m.name] = (m, em, comb.outputs[0], mr.outputs[0], df, out); return m
+PARTS, CLONE = [], []
+def clone(n, at):   # PARTS[n:] 을 at = [(dx, dy, dz, ry)] 자리에 되풀이한다: 원본 하나만 굽고 UV 를 함께 쓴다 → 같은 물건이 많아도 또렷하다
+    CLONE.append((PARTS[n:], at))
+def copies(at):
+    from mathutils import Matrix
+    return [Matrix.Translation(P(x, y, z)) @ Matrix.Rotation(r, 4, 'Z') for x, y, z, r in at]
 def add(me, m, name='p', smooth=False):
     o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); me.materials.clear(); me.materials.append(m)
     for p in me.polygons: p.use_smooth = smooth; p.material_index = 0
@@ -107,9 +127,21 @@ def finish(name, size, prefix='DEC', normal=False):
             if n_.label == 'FLOOR': n_.inputs[1].default_value = 1e6 if low < -.02 else -.004
     keep = [o for o in PARTS if o.data.materials[0].name.endswith('_GLASS')]; body = [o for o in PARTS if o not in keep]
     bpy.ops.object.select_all(action='DESELECT')
+    for k, (L_, _a) in enumerate(CLONE):
+        any(q in keep for q in L_) and print('Error 되풀이 안에 유리가 있다', name)
+        for q in L_: at = q.data.attributes.new('cl', 'INT', 'FACE'); at.data.foreach_set('value', [k + 1] * len(q.data.polygons))
     for o in body: o.select_set(True)
     bpy.context.view_layer.objects.active = body[0]; bpy.ops.object.join(); o = body[0]; o.name = o.data.name = 'SM_%s_%s' % (prefix, name)
-    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.006, area_weight=.3, scale_to_bounds=False); bpy.ops.uv.pack_islands(margin=.006); bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=.006, area_weight=.3, scale_to_bounds=False)
+    dk = [DENSE.get(m.name, 1.) for m in o.data.materials]
+    if any(q != 1 for q in dk):   # 사진 앞면은 아틀라스에서 더 크게
+        bpy.ops.object.mode_set(mode='OBJECT'); uv = o.data.uv_layers.active.data
+        for f in o.data.polygons:
+            q = dk[f.material_index]
+            if q != 1:
+                for i in f.loop_indices: uv[i].uv = uv[i].uv * q
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.pack_islands(margin=.006 if not CLONE and all(q == 1 for q in dk) else .003); bpy.ops.object.mode_set(mode='OBJECT')
     imgs = []
     for kind in ('BC', 'MR') + (('N',) if normal else ()):
         sz = size // 2 if normal and kind == 'MR' else size; im = bpy.data.images.new('T_%s_%s_%s' % (prefix, name, kind), sz, sz); im.colorspace_settings.name = 'sRGB' if kind == 'BC' else 'Non-Color'; imgs.append(im)
@@ -123,6 +155,11 @@ def finish(name, size, prefix='DEC', normal=False):
     if normal: q = N.new('ShaderNodeTexImage'); q.image = imgs[2]; nm = N.new('ShaderNodeNormalMap'); L.new(q.outputs[0], inp(nm, 'Color')); L.new(nm.outputs[0], inp(b, 'Normal'))
     o.data.materials.clear(); o.data.materials.append(f)
     for p in o.data.polygons: p.material_index = 0
+    if CLONE:   # 구운 뒤에 되풀이 (UV 그대로)
+        bm = bmesh.new(); bm.from_mesh(o.data); la = bm.faces.layers.int.get('cl'); G = [[f for f in bm.faces if f[la] == k + 1] for k in range(len(CLONE))]
+        for g, (_l, at) in zip(G, CLONE):
+            for M in copies(at): d = bmesh.ops.duplicate(bm, geom=g); bmesh.ops.transform(bm, matrix=M, verts=[q for q in d['geom'] if isinstance(q, bmesh.types.BMVert)])
+        bm.to_mesh(o.data); bm.free(); o.data.attributes.remove(o.data.attributes['cl'])
     if keep:
         bpy.ops.object.select_all(action='DESELECT')
         for k in keep: k.select_set(True)
@@ -137,11 +174,15 @@ def glass_mat(prefix):
     except Exception: GLASS.blend_method = 'BLEND'
     return GLASS
 def run_kit(KIT, prefix):   # -- <출력 폴더> [미리보기 앞이름 또는 -] [이름,이름] [fast]
-    DONE = []; sc.cycles.samples = 16; FAST = 'fast' in ARG[3:]
+    DONE = []; sc.cycles.samples = 16; FAST, LOOK = 'fast' in ARG[3:], 'look' in ARG[3:]   # look: 굽지 않고 재질을 바로 렌더해 본다
     for name, (fn, size) in KIT.items():
         if ONLY and name not in ONLY: continue
-        PARTS.clear(); fn()
-        if FAST:   # 모양만 빨리 본다 (굽지 않고 합치기만)
+        PARTS.clear(); CLONE.clear(); fn()
+        if FAST or LOOK:
+            for L_, at in CLONE:
+                for M in copies(at):
+                    for q in L_: c = q.copy(); c.data = q.data.copy(); c.data.transform(M); sc.collection.objects.link(c); PARTS.append(c)
+        if FAST or LOOK:   # 모양만 빨리 본다 (굽지 않고 합치기만)
             bpy.ops.object.select_all(action='DESELECT')
             for q in PARTS: q.select_set(True)
             bpy.context.view_layer.objects.active = PARTS[0]; bpy.ops.object.join(); o = PARTS[0]; v = [q.co for q in o.data.vertices]; print('KIT', name, 'tris', sum(len(q.vertices) - 2 for q in o.data.polygons), 'size', ['%.3f..%.3f' % (min(q[i] for q in v), max(q[i] for q in v)) for i in range(3)])
@@ -154,6 +195,9 @@ def run_kit(KIT, prefix):   # -- <출력 폴더> [미리보기 앞이름 또는 
         sc.cycles.samples = 32; sc.cycles.use_denoising = True
         if FAST: sc.render.engine = 'BLENDER_WORKBENCH'; sc.display.shading.light = 'STUDIO'; sc.display.shading.color_type = 'MATERIAL'; sc.display.shading.show_cavity = True; sc.display.shading.show_shadows = True; sc.view_settings.view_transform = 'Standard'; sc.view_settings.exposure = 1.0
         sc.render.resolution_x, sc.render.resolution_y = 640, 560
+        if LOOK:
+            for m, em, bc, mr, df, out in MATS.values():
+                N, L = m.node_tree.nodes, m.node_tree.links; b = N.new('ShaderNodeBsdfPrincipled'); se = N.new('ShaderNodeSeparateColor'); L.new(mr, se.inputs[0]); L.new(bc, inp(b, 'Base Color')); L.new(se.outputs[1], inp(b, 'Roughness')); L.new(se.outputs[2], inp(b, 'Metallic')); src = inp(df, 'Normal').links; src and L.new(src[0].from_socket, inp(b, 'Normal')); L.new(b.outputs[0], out.inputs[0])
         for n, o in DONE:
             o.hide_render = False; v = [q.co for q in o.data.vertices]; lo = [min(q[i] for q in v) for i in range(3)]; hi = [max(q[i] for q in v) for i in range(3)]; c = Vector([(a + b) / 2 for a, b in zip(lo, hi)]); r = (Vector(hi) - Vector(lo)).length
             ao.location = c + Vector((-.7, -.8, 1.3)) * r; ao.rotation_euler = (c - ao.location).to_track_quat('-Z', 'Y').to_euler(); ar.size = r * .6; ar.energy = 38 * r * r; o.location.z = 0; gob.location.z = min(0, lo[2])   # 벽에 거는 것(높이 0 아래)도 바닥에 묻히지 않게

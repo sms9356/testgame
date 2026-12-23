@@ -223,7 +223,9 @@ def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('SHELL', tris(big), 'DETAIL', tris(det), 'mats', len(MT))
 def sel(*os_):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in os_]; bpy.context.view_layer.objects.active = os_[0]
-sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.use_denoising = False; w = bpy.data.worlds.new('W'); sc.world = w
+sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.use_denoising = False
+if os.environ.get('KIT_GPU'): _cp = bpy.context.preferences.addons['cycles'].preferences; _cp.compute_device_type = 'CUDA'; _cp.get_devices(); [setattr(d, 'use', d.type == 'CUDA') for d in _cp.devices]; sc.cycles.device = 'GPU'; sc.cycles.samples = 96   # 그래픽 카드로 굽는다
+w = bpy.data.worlds.new('W'); sc.world = w
 if not NOAO:
     sel(big); big.data.uv_layers.active = big.data.uv_layers['AO']; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(50), island_margin=.0012, area_weight=0, correct_aspect=False, scale_to_bounds=False); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=.0012, rotate=True); bpy.ops.object.mode_set(mode='OBJECT')
     for l in big.data.uv_layers['AO'].data: l.uv = (.006 + l.uv[0] * .992, .006 + l.uv[1] * .992)

@@ -6,8 +6,8 @@
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=558';
-import { createPowerGrid } from './powerGrid.js?v=558';
+import { SET } from './settings.js?v=559';
+import { createPowerGrid } from './powerGrid.js?v=559';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -107,18 +107,19 @@ export function installElectrical(ctx) {
     let pts = (sw.grp.userData.lampPts || []).filter(q => sw.circ ? q.circ === sw.circ : q.lvl === lvl && inR(q.x, q.y + .2, q.z));
     if (!pts.length && sw.lampY) { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2, W = r.x2 - r.x1, D = r.z2 - r.z1;
       pts = [[-W * .28, -D * .26], [0, -D * .26], [W * .28, -D * .26], [-W * .28, D * .26], [0, D * .26], [W * .28, D * .26]].map(([a, b]) => ({ x: cx + a, y: sw.lampY - .1, z: cz + b, mega: true })); }
-    const lamps = pts.map(q => ({ x: q.x, y: q.y, z: q.z, kind: 'on', fac: true, room: 'elec:' + bid + ':' + lvl, off: true }));
-    if (extLights) extLights.push(...lamps); if (floors[0] && floors[0].lamps) floors[0].lamps.push(...lamps);
+    const uf = sw.fl || 0, lamps = pts.map(q => ({ x: q.x, y: q.y, z: q.z, kind: 'on', fac: true, room: 'elec:' + bid + ':' + lvl, off: true }));
+    if (extLights && !uf) extLights.push(...lamps); if (floors[uf] && floors[uf].lamps) floors[uf].lamps.push(...lamps);   // 지하층 건물: 그 층 등 목록에만
     // 발광 메시를 못 찾은 건물(병합된 메가 캠퍼스 등기구): 꺼질 때 어두운 덮개
     let cover = null; if (!meshes.length && pts.some(q => q.mega)) { const gs = pts.map(q => { const g = new THREE.BoxGeometry(1.24, .02, .22); g.translate(q.x, q.y + .07, q.z); return g; }); cover = new THREE.Mesh(mergeGeometries(gs, false), lampOffM); gs.forEach(g => g.dispose()); cover.name = 'ELEC_cover'; cover.userData.dynamic = true; scene.add(cover); }
-    const c = addC({ id: `fx:${bid}:${lvl}:${Math.round(sw.pose ? sw.pose.x : p.x)}:${Math.round(sw.pose ? sw.pose.z : p.z)}`, type: 'grp', bld: bid, brk: k, label: sw.base, def: true, sw, prop: p, meshes, lamps, cover, pose: sw.pose, floor: 0 });
+    const c = addC({ id: `fx:${bid}:${lvl}:${Math.round(sw.pose ? sw.pose.x : p.x)}:${Math.round(sw.pose ? sw.pose.z : p.z)}`, type: 'grp', bld: bid, brk: k, label: sw.base, def: true, sw, prop: p, meshes, lamps, cover, pose: sw.pose, floor: uf, ...(uf ? { rbY: r.y1 } : {}) });
     sw._c = c; p.elec = c; return c;
   }
   // 설계도가 있는 건물(world.elecPlans): 분전반마다 분기 차단기를 따로 두고, 정해진 자리의 함을 연다
   function addPlans() { for (const E of world.elecPlans || []) { if (E.done) continue; E.done = true; bld(E.bid, E.name); facPanelDone.add(E.bid);
     for (const q of E.panels) { for (const r of q.rows) { const k = brk(E.bid, `${q.id} ${r[0]}`, `${r[0]} · ${r[1]}`); k.label = `${r[0]} · ${r[1]}`; k.pn = q.id; } }
     for (const q of E.panels) for (const r of q.rows) { const up = BLD.get(E.bid).brks.get(`${E.bid}:MP ${q.id}`); if (up) BLD.get(E.bid).brks.get(`${E.bid}:${q.id} ${r[0]}`).up = up; }
-    for (const q of E.panels) { const p = addPanel(E.bid, q.x, q.y, q.z, q.nx, q.nz, { visual: false }); if (p) { p.pn = q.id; p.pname = q.name; } } } }
+    if (E.bid === 'fac:b1') for (const [id, k] of BLD.get(E.bid).brks) { const m = /:LP-1 L(\d)$/.exec(id); if (m) k.up = BLD.get('main').brks.get(+m[1] < 3 ? 'main:B1c' : 'main:B1'); }   // 지하 전등은 본관 분전반의 「지하층 복도 전등」 · 「지하층 전등」 아래에 있다
+    for (const q of E.panels) { const p = addPanel(E.bid, q.x, q.y, q.z, q.nx, q.nz, { visual: false, floor: E.floor }); if (p) { p.pn = q.id; p.pname = q.name; } } } }
   const scanGrp = () => { let n = 0; addPlans(); for (const p of world.props) if (p.k === 'light_switch' && p.sw && !p.sw.lamps && !p.sw._c) { addGrp(p); n++; } if (n) { buildPlates(); applyAll(); } return n; };
   function applyGrp(c) { const lv = live(c) && !blackout(), f = lv ? flick(c) : 0; c._lv = lv;
     c.meshes.forEach(o => { o.visible = f > .5; }); if (c.cover) c.cover.visible = !(f > .5);
@@ -231,7 +232,7 @@ export function installElectrical(ctx) {
     if (RBG) for (const [bid, b] of [['main', RBG.MAIN], ['annex', RBG.ANX]]) for (const q of (b.props || [])) { if (q.kind !== 'panel') continue;
       const [x, z] = b.toWorld(q.x, q.z), [x2, z2] = b.toWorld(q.x, q.z + 1); addPanel(bid, x, q.y - .3, z, x2 - x, z2 - z, { visual: false, rbY: Math.floor(q.y / RBG.MAIN.spec.FH) * RBG.MAIN.spec.FH }); }
     // 지하 · 체육관 · 수영장 · 급식실: 그 층 분전반 모델(fuse_box · power_box) 살펴보기 지점을 분전반으로
-    for (const f of [4, 5, 6]) { const bid = LEG[f], looks = world.props.filter(q => q.kind === 'look' && q.floor === f && /분전반/.test(q.label));
+    for (const f of [5, 6]) { const bid = LEG[f], looks = world.props.filter(q => q.kind === 'look' && q.floor === f && /분전반/.test(q.label));
       if (looks.length) looks.forEach(q => { q.kind = 'robj'; q.k = 'elec_panel'; q.t = 'elec'; q.label = '분전반 열기'; q.bld = bid; BLD.get(bid).panels.push(q); panelProps.push(q); });
       else { const c = circuits.find(c => c.type === 'lg' && c.floor === f); if (c) panelBeside(bid, c, { floor: f, y0: 0 }); } }
     // 경비실(경비동 별관) 벽 분전반 모델: 외등 · 경비동

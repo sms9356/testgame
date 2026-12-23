@@ -76,7 +76,7 @@ export const TX = [-4.95, -2.40, 2.40, 4.95], TZ = [4.4, 6.7, 9.0, 11.3], STOOL 
 { // 식기세척실
   side('KDWS', 'wash', 'W', -4.92, 'dish'); side('KSHT', 'wash', 'E', -3.62, 'racks'); at('KCRT', -4.72, -5.98, 0, 'cart2'); at('KBIN', -6.42, -2.62, HP, 'waste'); }
 { // 영양사실: 조리실 창 앞 책상 · 보존식 기록 · 수신기
-  const r = room('nut'); put(St('DESK'), r.x1 + .37, -3.12, -HP, { c: [.35, .60, .74], t: 'ndesk' }); put(St('PC'), r.x1 + .34, -3.16, HP, { y: .744, t: 'pcN', v: [.86, .86, .86] }); put(St('PHONE'), r.x1 + .40, -2.66, HP - .3, { y: .744, t: 'phoneN' }); put(St('CHAIR'), r.x1 + 1.05, -3.10, -HP + .25, { c: [.24, .24, .9] });
+  const r = room('nut'); put(St('DESK'), r.x1 + .37, -3.12, HP, { c: [.35, .60, .74], t: 'ndesk' }); put(St('PC'), r.x1 + .34, -3.26, HP, { y: .744, t: 'pcN', v: [.86, .86, .86] }); put(St('PHONE'), r.x1 + .40, -2.66, HP - .3, { y: .744, t: 'phoneN' }); put(St('CHAIR'), r.x1 + 1.05, -3.10, -HP + .25, { c: [.24, .24, .9] });
   put(St('CABG'), 6.28, r.z1 + .245, 0, { c: [.45, .225, 1.9], t: 'files' }); put(Rm('LOWC'), r.x2 - .24, -3.30, -HP, { c: [.22, .45, .9], t: 'model' }); put(Fa('FRCV'), 5.38, r.z1 + .004, 0, { y: 1.02, c: [.30, .10, .8], cz: .09, t: 'recvN' }); put(Rm('AC'), r.x2 - .004, -3.35, -HP, { y: 2.55 }); put(St('CLIP'), r.x2 - .24, -3.05, -HP + .2, { y: .905, t: 'keepLog' }); }
 { // 검수 · 전처리실
   side('KSNK', 'prep', 'W', -12.22, 'sinkA'); side('KSNK', 'prep', 'W', -10.70, 'sinkB'); side('KSCL', 'prep', 'E', -13.15, 'scale'); side('KPRP', 'prep', 'E', -11.35, 'check'); put(Fa('KFBT'), -4.75, -13.05, 0, { t: 'bath2' }); side('KSTR', 'prep', 'W', -9.60, 'steril2'); put(St('CLIP'), -3.22, -11.9, -HP, { y: .855, t: 'inLog' });

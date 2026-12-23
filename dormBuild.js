@@ -3,8 +3,8 @@
 //   · 순수 배치표는 dormPlan.js 에만 있다 (좌표를 여기서 다시 적지 않는다)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import * as PLAN from './dormPlan.js?v=558';
-import { cloneModel } from './rebuild/models.js?v=558';
+import * as PLAN from './dormPlan.js?v=559';
+import { cloneModel } from './rebuild/models.js?v=559';
 const { D, IX, IZ, ZW, GX, ROOMS, room, ST, DORM_KIT, DORM_ROOMS, ANCHORS } = PLAN;
 const PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;   // FL: 마감 바닥 높이
 export const NAMES = { r101: '빈방', r102: '김정민 이상훈 박성호 최재원', r103: '빈방', r104: '정우진 한승철 오동규 윤태식', r201: '빈방', r202: '서지혜 문소라 배은지 조아영', r203: '노현주 신미경 유정화 하수빈', r204: '박다은 권나리 임혜진', r205: '빈방', r206: '송가영 민선아 고은비 장유리' };
@@ -15,7 +15,8 @@ export const kitItem = (Z, k) => ({ name: k.m, x: Z.cx + k.x, y: k.f * FH + k.y 
 const AOK = /^(TERR|F0\d|DECO|W0\d|W01G|C0\d|PAINT|CONC|BRICK|ROOF|GRANITE|SLAB)$/;
 function shellMats(L, aoN) {
   const ao = new THREE.TextureLoader().load(`assets/tex/${aoN}.webp`); ao.flipY = false; ao.channel = 1; ao.anisotropy = 4; const M = {}, std = o => new THREE.MeshStandardMaterial(o);
-  const own = { W01G: () => { const m = L.W01[0].clone(); m.color.setHex(0xa4c2a6); m.roughness = .8; return m; }, GLO: () => std({ color: 0x1c2630, roughness: .08, metalness: .5, emissive: 0x0c1418, emissiveIntensity: .4 }), GFO: () => std({ color: 0x7f9096, roughness: .35, metalness: .1, emissive: 0x10181a, emissiveIntensity: .4 }),
+  const own = { F06: () => { const m = L.F05[0].clone(), t = new THREE.TextureLoader().load('assets/tex/b1_floor.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.color.setHex(0xffffff); return m; },   // 기계실 기름때 콘크리트 바닥 (b1_decal.py)
+    W01G: () => { const m = L.W01[0].clone(); m.color.setHex(0xa4c2a6); m.roughness = .8; return m; }, GLO: () => std({ color: 0x1c2630, roughness: .08, metalness: .5, emissive: 0x0c1418, emissiveIntensity: .4 }), GFO: () => std({ color: 0x7f9096, roughness: .35, metalness: .1, emissive: 0x10181a, emissiveIntensity: .4 }),
     GLI: () => std({ color: 0x8fa6b2, roughness: .06, metalness: .3, transparent: true, opacity: .20, depthWrite: false }), GFI: () => std({ color: 0xa9b8bc, roughness: .5, emissive: 0x1a2a38, emissiveIntensity: .35 }) };
   return name => M[name] ||= (() => { const k = name.split(':')[1]; let m = own[k] ? own[k]() : L[k] ? L[k][0] : L.WHITE[0]; if (AOK.test(k)) { if (!own[k]) m = m.clone(); m.aoMap = ao; m.aoMapIntensity = 1.15; if (k[0] === 'C' && k.length === 3) m.emissive = new THREE.Color(0x0d0f11); } return m; })();
 }
@@ -45,7 +46,7 @@ export function swingDoor(B, { hx, hz, lvl = 0, base = 0, da, w = .84, model, sx
   if (build) build(pivot); else { pivot.scale.x = sx; cloneModel(model).then(m => pivot.add(m)).catch(e => console.warn('[문]', e && e.message)); }
   const c = B.col(0, 0, 0, 0, { lvl }), W = w * sx, D_ = { pivot, col: c, open: false, t: 0, target: 0, name: label,
     sync() { const a = base + da * this.t; pivot.rotation.y = a; const ex = pivot.position.x + W * Math.cos(a), ez = pivot.position.z - W * Math.sin(a), X = pivot.position.x, Z = pivot.position.z; c.x1 = Math.min(X, ex) - .03; c.x2 = Math.max(X, ex) + .03; c.z1 = Math.min(Z, ez) - .03; c.z2 = Math.max(Z, ez) + .03; } };
-  D_.sync(); const prop = { kind: 'robj', k: 'fac_door', t: 'fac', floor: 0, x: B.wx(px ?? hx), z: B.wz(pz ?? hz), y: y0 + 1.1, r: 1.6, label: '문 열기', fdoor: D_ }; B.ctx.world.props.push(prop); (B.ctx.world.facDoors ||= []).push(D_); return D_;
+  D_.sync(); const prop = { kind: 'robj', k: 'fac_door', t: 'fac', floor: B.fl || 0, x: B.wx(px ?? hx), z: B.wz(pz ?? hz), y: y0 + 1.1, r: 1.6, label: '문 열기', fdoor: D_ }; B.ctx.world.props.push(prop); (B.ctx.world.facDoors ||= []).push(D_); return D_;
 }
 
 // ── 충돌: 외벽(개구부 제외) · 칸막이 · 2층 바닥 · ㄷ자 계단 · 난간 · 가구 ──

@@ -4,9 +4,9 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=558';
-import { whenIdle } from './idleTasks.js?v=558';
-import { dropTransmission } from './rebuild/modelRetex.js?v=558';
+import { perfMark } from './perfProfiler.js?v=559';
+import { whenIdle } from './idleTasks.js?v=559';
+import { dropTransmission } from './rebuild/modelRetex.js?v=559';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -98,7 +98,7 @@ function visit(o, kind, depth) {
     if (C.seen.has(c)) { if (c.userData.perfSplit) visit(c, kind, depth + 1); continue; }
     C.b.setFromObject(c); if (C.b.isEmpty()) continue; if (kind === 'out' && C.b.max.y <= 0.38 && (C.b.max.y - C.b.min.y) < 0.55) continue; C.b.getBoundingSphere(C.s);
     let hasIm = false; if (C.s.radius < 5) c.traverse(m => { if (m.isInstancedMesh && m.count >= 1) hasIm = true; });
-    if (C.s.radius < 5 && !hasIm) { const ms = []; c.traverse(m => { if (m.isMesh && !m.isInstancedMesh) ms.push(m); }); C.units.push({ c: C.s.center.clone(), r: C.s.radius, ms, kind, far: false }); C.seen.add(c); for (const m of ms) C.unitMesh.add(m); }
+    if (C.s.radius < 5 && !hasIm) { const ms = []; c.traverse(m => { if (m.isMesh && !m.isInstancedMesh && !(m.layers.mask & ~(1 | 1 << HIDE))) ms.push(m); });   /* 카메라로만 보이는 단서(레이어 2)는 빼 둔다: 가까이 오면 맨눈에도 흰 네모로 보였다 */ C.units.push({ c: C.s.center.clone(), r: C.s.radius, ms, kind, far: false }); C.seen.add(c); for (const m of ms) C.unitMesh.add(m); }
     else if (depth < 6) { c.userData.perfSplit = true; C.seen.add(c); visit(c, kind, depth + 1); }
   }
 }
@@ -149,7 +149,7 @@ function lightStep() {
     if (!vis || !l.parent) continue;
     const wp = (l._wp ||= new C.THREE.Vector3()); if (!l._wpT || C.now - l._wpT > 1500) { l.getWorldPosition(wp); l._wpT = C.now + Math.random() * 500; } const d = wp.distanceTo(p);   // 대부분 고정 조명 → 위치는 1.5초마다만 다시 잰다 (매 프레임 588개 행렬 갱신이 컸다)
     if (l.distance > 0 && d > l.distance + 30) continue;
-    cand.push([d, l, wp]);
+    cand.push([d + (l.userData.bias || 0), l, wp]);
   }
   cand.sort((a, b) => a[0] - b[0]);
   for (let i = 0; i < C.pool.length; i++) {

@@ -9,6 +9,7 @@ export const TXT = {
   ledger: ['서고 출입부 읽기', 'Read the stack-room log', '書庫の入退室簿を読む', '看书库出入登记'], vit: ['개관 자료 진열장 보기', 'Look at the display case', '開館資料の展示を見る', '看开馆资料展柜'], tapes: ['영상 자료장 보기', 'Look through the video cabinet', '映像資料棚を見る', '看看影像资料柜'],
 };
 export const MSG = {
+  callOn: ['유리를 누르자 경종이 터진다. 따르르르르— 온 건물이 운다. 1층 사서실 수신기에서 멈출 수 있다.', 'The button gives and the bells burst out, ringing through the whole building. The panel in the ground-floor librarians’ office can stop them.', '押し込むとベルが炸裂し、建物じゅうに鳴り響く。一階の司書室の受信機で止められる。', '按钮一沉，警铃炸响，整栋楼都在叫。可以在一楼图书管理员室的主机上停掉。'],
   cdr: [['손때 묻은 카드가 빽빽하다. 연필 글씨마다 다른 사람의 버릇이 남아 있다.', 'Thumbed cards, packed tight. Every pencilled line keeps someone\'s habit.', '手あかの付いたカードがぎっしり。鉛筆の字ごとに誰かの癖が残っている。', '卡片塞得满满的，都被摸旧了。每行铅笔字都留着某个人的习惯。'], ['「ㅇ」 칸. 카드 한 장이 거꾸로 꽂혀 있다. 바로 세우자 안에서 먼지 냄새가 난다.', 'One card was filed upside down. I turn it right, and dust rises.', '一枚だけ逆さに差してある。直すと、ほこりの匂いがした。', '有一张卡片插反了。我把它摆正，扬起一股灰尘味。']],
   gateNo: ['아무 소리도 나지 않는다. 전원이 꺼져 있다.', 'Not a sound. The gate has no power.', '何の音もしない。電源が落ちている。', '没有任何声音。电源是断的。'],
   gate: [['삐— 가방에 책도 없는데 붉은 불이 켜진다.', 'Beep— the red light comes on, though I carry no books.', 'ピーッ。本も持っていないのに赤いランプがつく。', '哔——我没带书，红灯却亮了。'], ['이번에는 조용하다. 한 걸음 물러서자 그제야 짧게 운다.', 'Silent this time. It chirps only after I step back.', '今度は静かだ。一歩下がると、やっと短く鳴った。', '这次很安静。我退后一步，它才短促地响了一声。']],

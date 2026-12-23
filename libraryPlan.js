@@ -41,7 +41,7 @@ const W_ = r => r.x1 + INW, E_ = r => r.x2 - INW, alt = (i, a, b) => RM(i % 3 ==
 { // 현관 · 로비: 감지문 · 검색대 2 · 카드 목록함 2 · 신착 서가 · 소파 · 무인 반납함 · 게시판
   const r = room('lob'), w = W_(r), e = E_(r);
   for (const s of [-1, 1]) put(F('GATE'), 0, -10.05, s * .80, 0, { c: [.05, .29, 1.6], t: 'gate' });
-  for (const z of [2.15, 2.95]) { put(F('OPAC'), 0, w + .30, z, HP, { c: [.29, .35, .98] }); put(S('PC'), 0, w + .24, z, HP, { y: .98, t: 'pcO' }); }
+  for (const z of [1.95, 3.05]) { put(F('OPAC'), 0, w + .30, z, HP, { c: [.29, .50, .98], v: [1.42, 1, 1] }); put(S('PC'), 0, w + .24, z - .03, HP, { y: .98, t: 'pcO', v: [.95, .95, .95] }); }   // 검색대: 본체와 마우스 판까지 받침 위에 다 올라간다
   put(F('CCAT'), 0, w + .24, 4.25, HP, { c: [.23, .49, 1.3], t: 'ccat0' }); put(F('CCAD'), 0, w + .24 + .211, 4.25 - .0767, HP, { y: .798 + .005, t: 'ccad0' }); put(F('CCAT'), 0, w + .24, 5.25, HP, { c: [.23, .49, 1.3], t: 'ccat1' }); put(F('CCAD'), 0, w + .24 + .211, 5.25 - .0767, HP, { y: .798 + .005, t: 'ccad1' });
   put('potted_plant_04', 0, w + .36, 8.30, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put('sf_sofa', 0, -8.90, S0 - .50, PI, { c: [.97, .46, .45], t: 'sofa' }); put(F('CFTB'), 0, -8.90, S0 - 1.42, 0, { c: [.60, .30, .45] });
   put(RM('BKL'), 0, -6.95, S0 - .16, PI, { c: [.45, .15, .85], t: 'fresh' }); put(RM('BKL'), 0, -6.05, S0 - .16, PI, { c: [.45, .15, .85], t: 'fresh' }); put(F('DCTS'), 0, -4.60, S0 - .26, PI, { c: [.33, .24, 1.1], t: 'dict' });
@@ -50,7 +50,7 @@ const W_ = r => r.x1 + INW, E_ = r => r.x2 - INW, alt = (i, a, b) => RM(i % 3 ==
 { // 사서실 · 정리실: 수배전 · 화재 수신기 · 책상 2 · 책 고치는 탁자 · 선반 · 복사기
   const r = room('ofc'), w = W_(r), e = E_(r);
   put(F('MPNL'), 0, w + .19, -8.15, HP, { c: [.19, .40, 1.9], t: 'mpnl' }); put(F('LPNO'), 0, w, -7.10, HP, { y: 1.05, c: [.10, .27, .85], cx: .08, t: 'lpnl0' }); put(F('LPND'), 0, w + .14, -6.85, HP, { y: 1.05, t: 'lpnd0' }); put(F('FRCV'), 0, w, -5.90, HP, { y: 1.02, c: [.10, .30, .8], cx: .09, t: 'recv' }); put(F('TRAY'), 0, w + .22, -7.05, HP, { y: 2.42 }); put(F('RMAT'), 0, w + .80, -7.40, HP);
-  for (const [k, x] of [-8.40, -7.10].entries()) { put(S('DESK'), 0, x, N0 + .37, PI, { c: [.60, .35, .74], t: 'sdesk' }); put(S('CHAIR'), 0, x + (k ? .06 : -.05), N0 + 1.14, PI + (k ? .3 : -.2), { c: [.25, .25, .5] }); put(S('PC'), 0, x + .06, N0 + .30, 0, { y: .74, t: 'pc' }); } put(S('PHONE'), 0, -7.62, N0 + .42, .2, { y: .74, t: 'phone' }); put(S('CUP'), 0, -8.86, N0 + .46, .7, { y: .74 });
+  for (const [k, x] of [-8.40, -7.10].entries()) { put(S('DESK'), 0, x, N0 + .37, 0, { c: [.60, .35, .74], t: 'sdesk' }); put(S('CHAIR'), 0, x + (k ? .06 : -.05), N0 + 1.14, PI + (k ? .3 : -.2), { c: [.25, .25, .5] }); put(S('PC'), 0, x + (k ? .12 : .06), N0 + .30, 0, { y: .74, t: 'pc' }); } put(S('PHONE'), 0, -7.605, N0 + .42, 0, { y: .74, t: 'phone' }); put(S('CUP'), 0, -8.93, N0 + .46, 1.6, { y: .74 });
   put(RM('CTBL'), 0, -8.35, -4.85, 0, { c: [.60, .60, .74], t: 'mend' }); for (const [k, [a, b, q]] of [[-.86, 0, HP], [.05, .86, PI]].entries()) chair(F('PCHR'), 0, -8.35 + a, -4.85 + b, q, k + 1); put(F('BTRK'), 0, -9.95, -2.35, .12, { c: [.42, .24, 1.05], t: 'truck' });
   put(F('ARC2'), 0, e - .24, -6.60, -HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('ARC1'), 0, e - .24, -5.68, -HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(S('CABG'), 0, e - .25, -4.74, -HP, { c: [.23, .45, 1.9], t: 'cabg' }); put(S('COPIER'), 0, e - .42, -3.60, -HP, { c: [.42, .42, 1.0], t: 'copier' }); put(S('BOXES'), 0, -8.90, NC - .24, PI, { c: [.37, .2, .27] });
 }
@@ -89,7 +89,7 @@ for (const [f, m, w_] of [[0, 'wm1', 'ww1'], [1, 'wm2', 'ww2']]) { // 화장실:
   const r = room('mm'), w = W_(r), e = E_(r);
   for (const [j, z] of [N0 + .42, N0 + 2.44, N0 + 4.46].entries()) for (const [i, x] of [4.70, 6.10, 7.50].entries()) { put(RM('OTBL'), 1, x, z, 0, { c: [.60, .30, .74] }); put(S('PC'), 1, x, z - .02, 0, { y: .74, t: 'pc' + (j * 3 + i) }); put(S('CHAIR'), 1, x + ((i * 3 + j) % 3 - 1) * .06, z + .80, PI + ((i * 5 + j * 2) % 5 - 2) * .16, { c: [.25, .25, .5] }); }
   put(RM('CRTC'), 1, e - .26, -5.40, -HP, { c: [.24, .60, .98], t: 'tv' }); put('sf_sofa', 1, 8.95, -5.40, HP, { c: [.46, .97, .45], t: 'sofa' }); put(S('CABG'), 1, e - .25, -7.75, -HP, { c: [.23, .45, 1.9], t: 'tapes' }); put(S('CABG'), 1, e - .25, -3.35, -HP, { c: [.23, .45, 1.9], t: 'tapes' });
-  put(S('DESK'), 1, w + .37, -5.30, -HP, { c: [.35, .60, .74], t: 'sdesk' }); put(S('CHAIR'), 1, w + 1.12, -5.30, -HP, { c: [.25, .25, .5] }); put(F('WBRD'), 1, w, -7.35, HP, { y: 1.45, v: [.8, .9, 1], t: 'wbrd' });
+  put(S('DESK'), 1, w + .37, -5.30, HP, { c: [.35, .60, .74], t: 'sdesk' }); put(S('CHAIR'), 1, w + 1.12, -5.30, -HP, { c: [.25, .25, .5] }); put(F('WBRD'), 1, w, -7.35, HP, { y: 1.45, v: [.8, .9, 1], t: 'wbrd' });
 }
 { // 자유열람실: 칸막이 책상 32 (등을 맞댄 4줄) · 복도 쪽 좌석표 · 참고 서가
   const r = room('free'), w = W_(r), e = E_(r); let n = 0;
@@ -99,7 +99,7 @@ for (const [f, m, w_] of [[0, 'wm1', 'ww1'], [1, 'wm2', 'ww2']]) { // 화장실:
 { // 보존서고: 양면 철제 서가 5열 × 6 · 열람 책상 · 보존 상자
   const r = room('stk'), w = W_(r), e = E_(r);
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) put(F((i * 2 + j) % 3 ? 'STK1' : 'STK2'), 1, 4.45 + i * 1.38, 3.05 + j * .905, HP, { c: [.26, .45, 2.1], ...(j === 2 ? { t: 'stack' + i } : {}) });
-  put(S('DESK'), 1, w + .37, 6.60, -HP, { c: [.35, .60, .74], t: 'ledger' }); put(S('CHAIR'), 1, w + 1.12, 6.55, -HP + .3, { c: [.25, .25, .5] }); put(F('ARC1'), 1, w + .24, 4.70, HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('ARC3'), 1, w + .24, 3.78, HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('BTRK'), 1, 2.55, S0 - .30, .1, { c: [.42, .26, 1.05], t: 'truck' }); put(F('STEP'), 1, 5.14, 7.75, 0, { c: [.18, .18, .36], t: 'step' }); put(S('BOXES'), 1, 9.90, S0 - .24, PI, { c: [.37, .2, .27] });
+  put(S('DESK'), 1, w + .37, 6.60, HP, { c: [.35, .60, .74], t: 'ledger' }); put(S('CHAIR'), 1, w + 1.12, 6.55, -HP + .3, { c: [.25, .25, .5] }); put(F('ARC1'), 1, w + .24, 4.70, HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('ARC3'), 1, w + .24, 3.78, HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('BTRK'), 1, 2.55, S0 - .30, .1, { c: [.42, .26, 1.05], t: 'truck' }); put(F('STEP'), 1, 5.14, 7.75, 0, { c: [.18, .18, .36], t: 'step' }); put(S('BOXES'), 1, 9.90, S0 - .24, PI, { c: [.37, .2, .27] });
 }
 for (const w of WINS) { if (w.k !== 'std' || !/[NS]/.test(w.s)) continue; const r = ROOMS.find(r => r.lvl === w.l && r.n === (w.s === 'N') && w.c > r.x1 && w.c < r.x2); if (!r || !/^(ofc|grp|mm|ref|mf|free)$/.test(r.id)) continue; for (const s of [-1, 1]) put(RM('CURT'), w.l, w.c + s * (w.w / 2 - .03), r.n ? r.z1 + .10 : r.z2 - .10, r.n ? 0 : PI, { y: .84, v: [.8, 1.03, .8] }); }
 

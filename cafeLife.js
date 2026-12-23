@@ -2,17 +2,17 @@
 //   · 전기 · 소방(발신기 · 수신기 · 소화전함 · 분전반 문)은 unionLife.js installMepLife, 수도 · 사물함 · 세탁기는 dormLife.js 것을 그대로 쓴다. 자리는 cafePlan.js 이름표(t), 글은 cafeText.js
 //   · 물 = 급수 주밸브가 잠기면 이 건물의 모든 수도에서 나오지 않는다, 불 = 가스 중간 밸브가 잠기면 켜지지 않는다
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (냉동실 레버 · 얼음 열쇠 · 화구 조사 지점은 game.js) · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=558';
-import { spotsOf } from './dormLife.js?v=558';
-import { kitItem } from './dormBuild.js?v=558';
-import { KIT, ROOMS, HYDRANT, roomAt } from './cafePlan.js?v=558';
-import { TXT as CT, MSG as CM } from './cafeText.js?v=558';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=559';
+import { spotsOf } from './dormLife.js?v=559';
+import { kitItem } from './dormBuild.js?v=559';
+import { KIT, ROOMS, HYDRANT, roomAt } from './cafePlan.js?v=559';
+import { TXT as CT, MSG as CM } from './cafeText.js?v=559';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...CT }, MSG = { ...UM, ...CM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]
 export const RULES = [[/^ktab/, 'dtab', 0, .8, 1.6], [/^trays/, 'trays', .60, 1.0, 1.0], [/^serve/, 'serve', .62, .95, .9], [/^return/, 'tret', .62, 1.0, 1.1], [/^(leftover|waste|yardBin)/, 'bin', .5, .8, 1.1], [/^hands/, 'hand', .45, .95, 1.15], [/^hand2/, 'hand', .45, .95, 1.05], [/^milk/, 'milk', .4, .8, 1.0], [/^waterK/, 'water', .5, 1.0, 1.0], [/^vend/, 'vend', .5, 1.1, .85], [/^menuB/, 'menu', .5, 0, 1.1], [/^wfan[AB]/, 'wfan', .55, -.9, 1.2], [/^tvK/, 'tv', .85, -1.0, 1.0], [/^fly/, 'fly', .5, -.9, .9],
   [/^kettleB/, 'kett', .85, .9, .95], [/^range/, 'rng', .75, .9, .9, .35], [/^rice$/, 'rice', .65, 1.0, .85], [/^hood/, 'hood', .95, -.6, .9, -1.6], [/^(workA|workB)/, 'work', .6, .9, .9, -.4], [/^steril/, 'uv', .5, 1.0, .9], [/^gas/, 'gas', .45, .3, .9], [/^fridgeK/, 'frgB', .65, 1.0, .85], [/^keep$/, 'keep', .55, .8, .75], [/^dryer/, 'dryr', .6, 1.0, 1.0], [/^cart/, 'cart', .5, .8, 1.0], [/^bath/, 'bath', 0, .2, .8], [/^boots/, 'boot', .45, .9, .8],
-  [/^dish/, 'dish', .65, 1.0, 1.1], [/^racks/, 'racks', .5, 1.1, 1.0], [/^ndesk/, 'ndesk', -.62, .8, .9, -.40], [/^pcN/, 'pc', .75, .25, .8], [/^phoneN/, 'phone', .75, .1, .75], [/^files/, 'files', .5, 1.2, .9], [/^model/, 'model', .5, .8, .85, -.25], [/^recvN/, 'recv', .45, .5, .95], [/^keepLog/, 'klog', .45, .05, .7],
+  [/^dish/, 'dish', .65, 1.0, 1.1], [/^racks/, 'racks', .5, 1.1, 1.0], [/^ndesk/, 'ndesk', .62, .8, .9, .40], [/^pcN/, 'pc', .75, .25, .8], [/^phoneN/, 'phone', .75, .1, .75], [/^files/, 'files', .5, 1.2, .9], [/^model/, 'model', .5, .8, .85, -.25], [/^recvN/, 'recv', .45, .5, .95], [/^keepLog/, 'klog', .45, .05, .7],
   [/^sink[AB]/, 'sink2', .6, 1.0, 1.05], [/^scale/, 'scale', .15, .8, .95], [/^(check|peel)/, 'chk', .6, .9, 1.0, .3], [/^inLog/, 'ilog', .4, .05, .75], [/^dry[WE]/, 'dry', .45, 1.1, .75], [/^rice20/, 'sack', .7, .6, 1.0], [/^cold[WE]/, 'cold', .5, 1.1, .9], [/^frz[WN]/, 'froz', .5, 1.1, .8],
   [/^lockK/, 'lock', .48, 1.2, .75], [/^bench/, 'bench', .1, .5, .9, .45], [/^tea/, 'tea', 0, .4, .9], [/^washK/, 'wash', .5, .9, .95], [/^unif/, 'unif', .4, -.3, .95], [/^shoeK/, 'shoe', .4, .7, .9], [/^mirrK/, 'mirr', .45, .4, .9], [/^emlt/, 'emlt', .45, -.75, .9], [/^ext/, 'ext', .35, .55, .8], [/^hydd/, 'hyd', .35, .62, 1.0, .50],
   [/^wheel/, 'wval', .35, .1, .75], [/^wmain/, 'wmain', .5, .6, .75, .30], [/^boiler/, 'blr', .55, 1.0, .9], [/^trap/, 'trap', .5, .1, .8], [/^trench/, 'trch', .4, .1, .8], [/^yardTap/, 'yard', .5, .7, 1.0], [/^lpg/, 'lpg', .75, 1.1, 1.2]];

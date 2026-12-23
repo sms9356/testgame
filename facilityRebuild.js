@@ -5,13 +5,13 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=558';
-import { pbr } from './tex.js?v=558';
-import { placeModels } from './rebuild/models.js?v=558';
-import * as PT from './rebuild/periodTex.js?v=558';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=558';
-import { buildDorm2 } from './dormBuild.js?v=558'; import { buildUnion2 } from './unionBuild.js?v=558'; import { buildLibrary2 } from './libraryBuild.js?v=558'; import { buildCafe2 } from './cafeBuild.js?v=558'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=558'; import { panelMesh } from './facExhibit.js?v=558';
-import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=558';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=559';
+import { pbr } from './tex.js?v=559';
+import { placeModels } from './rebuild/models.js?v=559'; import { buildB1Fac } from './b1Build.js?v=559'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=559';
+import * as PT from './rebuild/periodTex.js?v=559';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=559';
+import { buildDorm2 } from './dormBuild.js?v=559'; import { buildUnion2 } from './unionBuild.js?v=559'; import { buildLibrary2 } from './libraryBuild.js?v=559'; import { buildCafe2 } from './cafeBuild.js?v=559'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=559'; import { panelMesh } from './facExhibit.js?v=559';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=559';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -39,7 +39,7 @@ function lib() {
     STEEL: [oldMat('paint', { color: 0x8a949a, metalness: .35 }), 1.0], GREENSTEEL: [oldMat('locker', { color: 0x7d9a88, metalness: .3 }), 1.4], GREYSTEEL: [oldMat('locker', { color: 0xb2b6b4, metalness: .3 }), 1.4],
     LPM: [facMat('oak', { color: 0xf6ecd8 }), 1.6], WOOD: [facMat('oak', { color: 0xb8926c }), 1.6], DARKWOOD: [facMat('walnut', { color: 0xc4a48c }), 1.6], CHECKER: [facMat('checker', { color: 0xd0d4d6, metalness: .55 }), .6],
     SS: [PM(0xc6cacc, .28, .85), 1], CHROME: [PM(0xe0e4e6, .18, .95), 1], BLACK: [PM(0x16181a, .45, .3), 1], LACQUER: [PM(0x08090a, .12, .2), 1], RUBBER: [PM(0x1c1c1c, .9), 1],
-    FABRIC: [PM(0x2c3e5e, .95), 1], RED: [PM(0x7a1820, .9), 1], VELVET: [PM(0x6a1018, .95), 1], MATTRESS: [PM(0xd8d4c6, .9), 1], BLANKET: [PM(0x54708a, .95), 1],
+    FABRIC: [PM(0x2c3e5e, .95), 1], RED: [PM(0x7a1820, .9), 1], PIPE_R: [PM(0x8e1c16, .45, .1), 1], VELVET: [PM(0x6a1018, .95), 1], MATTRESS: [PM(0xd8d4c6, .9), 1], BLANKET: [PM(0x54708a, .95), 1],
     WHITE: [PM(0xeeeeea, .5), 1], PORC: [PM(0xf4f4f0, .2, .05), 1], HDPE_B: [PM(0x2e5aa8, .6), 1], HDPE_G: [PM(0x2e8a4a, .6), 1], HDPE_Y: [PM(0xd8b820, .6), 1], HDPE_GR: [PM(0x6a6e70, .6), 1],
     DECO: [PT.MAT.deco(), 2.4], SKIRT: [PT.MAT.skirt(), 1], STREAK: [PT.MAT.streak(), 1], GRIME: [PT.MAT.grime(), 1],   // 2008 교실 · 사무실 PVC 데코타일 · 진회녹색 걸레받이 · 빗물 자국 · 밑동 때
     TERR: [PT.shared('fac_terr', () => { const L = c => { const t = TL.load(`assets/tex/terrazzo_${c}.webp`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (c === 'map') t.colorSpace = THREE.SRGBColorSpace; return t; }; return new THREE.MeshStandardMaterial({ map: L('map'), normalMap: L('normal'), normalScale: new THREE.Vector2(.6, .6), roughnessMap: L('rough'), roughness: .7 }); }), 2.4],   // 복도 · 로비 인조석 (본관과 같은 재질 객체)
@@ -162,12 +162,13 @@ function demolish({ scene, floors, world }, zoneList, protect, cols = true) {
 class Fac {
   constructor(ctx, Z, o) {
     this.ctx = ctx; this.Z = Z; this.o = o; this.levels = o.levels || 1;
+    this.fl = Z.floor || 0; this.y0 = Z.y0 || 0;   // 땅 밑 층(본관 지하): 묶음을 그 층 묶음(y0 만큼 내려앉아 있고 다른 층에서는 숨는다) 안에 넣는다 — 안쪽 좌표는 바닥 0 그대로
     this.g = new THREE.Group(); this.g.name = 'FAC_' + o.id; this.g.userData.facNew = true; this.g.userData.rbKeep = true; this.g.userData.dynamic = true;
-    ctx.scene.add(this.g);
+    (this.fl ? ctx.floors[this.fl].interior : ctx.scene).add(this.g);
     this.buckets = {}; this.lamps = {}; this.glass = []; this.L = lib(); this.models = [];
     this.x0 = Z.cx - Z.W / 2; this.x1 = Z.cx + Z.W / 2; this.z0 = Z.cz - Z.D / 2; this.z1 = Z.cz + Z.D / 2;
     this.H = o.H || this.levels * FH;
-    this.g.userData.facBox = { x0: this.x0, x1: this.x1, z0: this.z0, z1: this.z1, H: this.H, fh: FH };   // lateBatch 실내 컬링: 외벽 상자
+    if (!this.fl) this.g.userData.facBox = { x0: this.x0, x1: this.x1, z0: this.z0, z1: this.z1, H: this.H, fh: FH };   // lateBatch 실내 컬링: 외벽 상자
   }
   // 로컬(시설 중심 기준) → 월드
   wx(x) { return this.Z.cx + x; } wz(z) { return this.Z.cz + z; }
@@ -184,7 +185,7 @@ class Fac {
   mesh(geom, mat, x, y, z, o = {}) { const m = new THREE.Mesh(geom, mat); m.position.set(this.wx(x), y, this.wz(z)); m.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0); m.userData.dynamic = true; m.castShadow = !!o.cast; m.receiveShadow = true; (o.parent || this.g).add(m); return m; }
   sign(text, sub, w, h, x, y, z, ry = 0, colors) { const t = canvasSign(text, sub, 1024, sub ? 220 : 200, ...(colors || [])); return this.mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }), x, y, z, { ry }); }
   // 앉을 자리 (decorKit 등록부): 로컬 → 월드, 층 0 (땅 위 절대 높이)
-  seat(x, y, z, yaw, kind) { (this.seats ||= []).push({ x: this.wx(x), y, z: this.wz(z), wy: y, floor: 0, yaw: Math.atan2(Math.sin(yaw), Math.cos(yaw)), kind, building: this.o.name || this.o.id }); }
+  seat(x, y, z, yaw, kind) { (this.seats ||= []).push({ x: this.wx(x), y, z: this.wz(z), wy: y + this.y0, floor: this.fl, yaw: Math.atan2(Math.sin(yaw), Math.cos(yaw)), kind, building: this.o.name || this.o.id }); }
   // 생활감 (정점 색 한 메시 · 그림자 없음 · 시설당 드로콜 1): 책상 · 식탁 위 위치 해시 소품 — 책 · 공책 · 컵 · 펜꽂이 · 폴더폰
   clut() { return this.ck ||= clutterKit('fac_' + this.o.id + '_clutter'); }
   topClutter(x, y, z, w, d, ry, kind) { const K = this.clut(); if (K.lite) return; const c = Math.cos(ry), s = Math.sin(ry), h = k => hsh(this.wx(x), this.wz(z), k), P = (lx, lz) => [this.wx(x + lx * c + lz * s), this.wz(z - lx * s + lz * c)];
@@ -204,7 +205,7 @@ class Fac {
   }
   // 충돌: lvl 0/1 (2층 건물은 층마다 높이 범위를 나눈다), h 가 있으면 올라설 수 있는 가구
   col(x1, x2, z1, z2, o = {}) {
-    const r = { x1: this.wx(Math.min(x1, x2)), x2: this.wx(Math.max(x1, x2)), z1: this.wz(Math.min(z1, z2)), z2: this.wz(Math.max(z1, z2)) }, lvl = o.lvl || 0, F0 = this.ctx.floors[0];
+    const r = { x1: this.wx(Math.min(x1, x2)), x2: this.wx(Math.max(x1, x2)), z1: this.wz(Math.min(z1, z2)), z2: this.wz(Math.max(z1, z2)) }, lvl = o.lvl || 0, F0 = this.ctx.floors[this.fl];
     if (o.h != null) r.h = lvl * FH + o.h;
     if (this.levels > 1) { if (lvl === 0) { if (o.h == null) r.maxY = o.maxY ?? FH - .2; } else r.y0 = lvl * FH - .1; }
     F0.col.push(r); if (o.h == null && this.levels === 1 && o.wall !== false) F0.walls.push(r);
@@ -214,15 +215,15 @@ class Fac {
     const yy = y ?? (lvl * FH + CEIL - .04);
     this.box(rot ? .32 : 1.26, .07, rot ? 1.26 : .32, 'HOUSING', x, yy, z);
     const g = new THREE.BoxGeometry(rot ? .22 : 1.18, .02, rot ? 1.18 : .22); g.translate(this.wx(x), yy - .045, this.wz(z)); (this.lamps[circ ? lvl + '|' + circ : lvl] ||= []).push(g);
-    (this.g.userData.lampPts ||= []).push({ x: this.wx(x), y: yy - .1, z: this.wz(z), lvl, circ });   // 전기 배선(electrical.js): 등기구 자리 → 조명 풀 점조명
+    (this.g.userData.lampPts ||= []).push({ x: this.wx(x), y: yy - .55 + this.y0, z: this.wz(z), lvl, circ });   // 전기 배선(electrical.js): 등기구 자리 → 조명 풀 점조명
   }
-  prop(p, x, z, y, lvl = 0) { p.floor = 0; p.x = this.wx(x); p.z = this.wz(z); p.y = lvl * FH + y; if (lvl > 0) p.minSh = undefined; return p; }
+  prop(p, x, z, y, lvl = 0) { p.floor = this.fl; p.x = this.wx(x); p.z = this.wz(z); p.y = lvl * FH + y; if (lvl > 0) p.minSh = undefined; return p; }
   // 형광등 스위치: 같은 층 형광등(emissive) 을 끄고 켠다 (game.js light_switch 처리와 같은 sw 구조)
   addSwitch(x, z, ry, lvl, label, o = {}) {   // o: { circ 회로, brk 차단기, gang 구수 }
     const nx = Math.sin(ry), nz = Math.cos(ry), y0 = lvl * FH;
     // 스위치 판 · 로커 키는 electrical.js 가 그린다 (1.2m · 출입문 옆)
-    const rect = { x1: this.x0, x2: this.x1, z1: this.z0, z2: this.z1, y1: y0, y2: y0 + FH - .2 };
-    this.ctx.world.props.push({ kind: 'robj', k: 'light_switch', t: 'fac', floor: 0, x: this.wx(x + nx * .45), z: this.wz(z + nz * .45), y: y0 + 1.2, r: 1.5, label: label + ' 끄기', sw: { ...o, grp: this.g, rect, on: true, base: label, bName: this.o.name || this.o.id, bid: this.o.id, lvl, pose: { x: this.wx(x), y: y0 + 1.2, z: this.wz(z), nx, nz } } });
+    const rect = { x1: this.x0, x2: this.x1, z1: this.z0, z2: this.z1, y1: y0 + this.y0, y2: y0 + this.y0 + FH - .2 };
+    this.ctx.world.props.push({ kind: 'robj', k: 'light_switch', t: 'fac', floor: this.fl, x: this.wx(x + nx * .45), z: this.wz(z + nz * .45), y: y0 + 1.2, r: 1.5, label: label + ' 끄기', sw: { ...o, grp: this.g, rect, on: true, base: label, bName: this.o.name || this.o.id, bid: this.o.id, lvl, fl: this.fl, pose: { x: this.wx(x), y: y0 + 1.2 + this.y0, z: this.wz(z), nx, nz } } });
   }
   finish() {
     if (this.panels) { this.g.add(panelMesh(this.panels)); this.panels = null; }
@@ -452,7 +453,7 @@ function levelSlab(B, lvl, hole) {
 
 // ───────── 가구 (CSV 규격, mm → m) ─────────
 const FURN = {
-  desk(B, x, z, ry = 0, lvl = 0, w = 1.2, d = .6, h = .72) { B.put('staff/SM_STF_DESK', lvl, x, z, ry + Math.PI, { v: [w / 1.2, h / .74, d / .7], c: [w / 2, d / 2, h], t: 'sdesk' }); B.topClutter(x, lvl * FH + h + .025, z, w, d, ry, 'desk'); },   // 앉는 쪽 = +z
+  desk(B, x, z, ry = 0, lvl = 0, w = 1.2, d = .6, h = .72) { B.put('staff/SM_STF_DESK', lvl, x, z, ry, { v: [w / 1.2, h / .74, d / .7], c: [w / 2, d / 2, h], t: 'sdesk' }); B.topClutter(x, lvl * FH + h + .025, z, w, d, ry, 'desk'); },   // 앉는 쪽 = +z
   chair(B, x, z, ry = 0, lvl = 0, seat = 'FABRIC') { B.seat(x, lvl * FH + .5, z, ry + Math.PI, 'chair'); B.put(seat === 'WOOD' ? 'fac/SM_FAC_PCHR' : 'staff/SM_STF_CHAIR', lvl, x, z, ry); },
   table(B, x, z, w, d, h, lvl = 0, top = 'LPM', leg = 'GREYSTEEL', ry = 0) { if (top !== 'SS') { const o = { c: [w / 2, d / 2, h], t: top === 'WOOD' ? 'rtab' : 'ctab' }; top === 'WOOD' ? B.put('room/SM_RM_LTBL', lvl, x, z, ry + Math.PI / 2, { ...o, v: [d / .9, h / .72, w / 1.8], c: [d / 2, w / 2, h] }) : B.put('fac/SM_FAC_CTAB', lvl, x, z, ry, { ...o, v: [w / 1.8, h / .74, d / .76] }); if (h > .6) B.topClutter(x, lvl * FH + h + .025, z, w, d, ry, 'table'); return; }
     const y = lvl * FH, c = Math.cos(ry), s = Math.sin(ry);
@@ -966,7 +967,8 @@ export function installFacilityRebuild(ctx) {
   window.__facModels = Promise.all([window.__facModels, cafe.B.models.length ? placeModels(cafe.B.g, cafe.B.models, { shadows: false }) : null, cafe.B.ready]); built.cafe = cafe;
   buildShellOnly(ctx, ZONES.pool, 'pool', '실내 수영장', 'INDOOR POOL · 학교 수영 교육', 6.4, 'E');
   buildShellOnly(ctx, ZONES.gym, 'gym', '체 육 관', 'GYMNASIUM · 실내 체육관', 9.0, 'S');
-  const rt = retexture(floors[6], { F: 'F04', W: 'W05', C: 'C03' }) + retexture(floors[4], { F: 'F05', W: 'W04', C: 'C04' });   // 지하 B1: 새 건물 설비층 마감 (에폭시 콘크리트 바닥 · 도장 블록벽 · 노출 설비 천장)
+  const rt = retexture(floors[6], { F: 'F04', W: 'W05', C: 'C03' }) + retexture(floors[4], { F: 'F05', W: 'W04', C: 'C04' });   // 진입 계단실 · 비밀 자료실도 같은 마감 — 지하 B1: 새 건물 설비층 마감 (에폭시 콘크리트 바닥 · 도장 블록벽 · 노출 설비 천장)
+  built.b1 = buildB1Fac(new Fac(ctx, B1_SITE, { id: 'b1', name: '본관 지하', levels: 1, H: B1_D.H }), { LITE });   // 본관 지하 1층 재설계 (v559)
   try { installFacilityDetail2(ctx); } catch (e) { console.warn('[facility detail2]', e); }
   window.__facilityRebuild = { removed: res.removed, ext, retextured: rt, ms: Math.round(performance.now() - t0) };
   // 나중에 불러오는 모델(GLB)이 옛 터에 다시 나타나면 걷어 낸다

@@ -1,22 +1,22 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=558';
-import * as PT from './rebuild/periodTex.js?v=558';
-import { rnd, rr, pick, burnRnd } from './tex.js?v=558'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=558';
-import { bakeStatic } from './bake.js?v=558';
-import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=558';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=558';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=558';
-import { placeGuardKit } from './guardKit.js?v=558';
-import { NOTES } from './story.js?v=558';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=558';
-import { elevatorBay } from './elevatorLayout.js?v=558';
-import { removeDuplicateModels } from './placement.js?v=558';
-import { clutterKit, hsh, shade, setSeats, bannerAtlas } from './decorKit.js?v=558';
-import { buildSafe } from './safeModel.js?v=558';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=558';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=558'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=558';
-import { loadSurfaceTexture } from './materialTextures.js?v=558'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=558'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=558'; import { buildWindowFakes } from './windowInteriors.js?v=558';
+import * as T from './tex.js?v=559';
+import * as PT from './rebuild/periodTex.js?v=559';
+import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=559'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=559';
+import * as B1 from './b1Plan.js?v=559'; import { bakeStatic } from './bake.js?v=559';
+import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=559';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=559';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=559';
+import { placeGuardKit } from './guardKit.js?v=559';
+import { NOTES } from './story.js?v=559';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=559';
+import { elevatorBay } from './elevatorLayout.js?v=559';
+import { removeDuplicateModels } from './placement.js?v=559';
+import { clutterKit, hsh, shade, setSeats, bannerAtlas } from './decorKit.js?v=559';
+import { buildSafe } from './safeModel.js?v=559';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=559';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=559'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=559';
+import { loadSurfaceTexture } from './materialTextures.js?v=559'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=559'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=559'; import { buildWindowFakes } from './windowInteriors.js?v=559';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -192,7 +192,6 @@ export function buildWorld(scene) {
   mLockerT.userData.locker = true;   // 사물함 상자: 3D 철제 캐비닛 패치(game.js)가 이 목록으로 외형을 바꾼다
   const POOL = { water: null }, DESKS = [];   // 수영장 고인 물 — 수영장 패치(game.js)가 청록 수면으로 바꾼다
   const LOCKER_BOXES = [], CHAIRS = [];   // CHAIRS: 교실 학생 의자 · 교탁 의자 (교실 리모델링 패치 — 의자에 앉기)
-  const B_BOIL = { b: null, cx: 0, m: [] }, keepB = m => { m.userData.dynamic = true; B_BOIL.m.push(m); return m; };   // B1 보일러 본체 — 보일러실 패치(game.js)가 같은 자리에 녹슨 보일러로 바꾼다
   const mStep = P(T.pbr('step', () => T.pbrConcrete(512)));
   const mBooks = S(T.makeBooks());
   const mCork = S(T.makeCork());
@@ -2051,9 +2050,11 @@ export function buildWorld(scene) {
     //   층참 매스 · 중앙 내력벽 · 동쪽 난간 · 서쪽 벽 손잡이 · 천장 위 계단 샤프트(벽 · 덮개 슬래브) · 꼭대기 '본관 1층' 철문
     function b1Pour() {
       const n = 10, RS = LND / n, RN = run, G = b1PourBoxes({ cx, FH, LND, run, n }), { zS, zL, x1a, x1b, x2a, x2b } = G;   // 치수는 b1StairGeom.js (테스트 공용)
-      const mConc = P(T.pbr('step', () => T.pbrConcrete(512))), mPour = mConc.clone(); mPour.color = new THREE.Color(0x9a978f);
+      const ph = ch => { const f = `fac_conc_${ch}.webp`, M = (globalThis.__texByFile ||= new Map()); let t = M.get(f); if (!t) { t = new THREE.TextureLoader().load(new URL('./assets/tex/' + f, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (ch === 'map') t.colorSpace = THREE.SRGBColorSpace; M.set(f, t); } return t; };
+      const mPour = new THREE.MeshStandardMaterial({ map: ph('map'), normalMap: ph('normal'), roughnessMap: ph('rough'), roughness: 1, color: 0xcfd2cb });   // 지하 기계실 벽과 같은 콘크리트 사진 (예전 재질은 어두운 바위처럼 보였다)
       const mTread = S(null, { color: 0xb8b4aa, roughness: .55 }), mNs = S(null, { color: 0xd8b020, roughness: .5 }), mDark = S(null, { color: 0x2e3236, roughness: .45, metalness: .7 }), mDoorB1 = S(null, { color: 0x4a5a52, roughness: .55, metalness: .5 });
       const toBx = a => a.map(([x1, x2, y1, y2, z1, z2]) => bx(x2 - x1, y2 - y1, z2 - z1, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
+      const lay = (g, t) => { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const sx = Math.abs(n.getX(i)) > .5, sy = Math.abs(n.getY(i)) > .5; uv.setXY(i, (sx ? p.getZ(i) : p.getX(i)) / t, (sy ? p.getZ(i) : p.getY(i)) / t); } return g; };   // 단마다 무늬가 처음부터 되풀이되지 않게 방 좌표로 편다
       const pour = toBx(G.pour), caps = toBx(G.caps), ns = toBx(G.ns), steel = [], wood = [];
       // 손잡이: 서쪽 벽 (1번 비행) · 동쪽 열린 쪽 (2번 비행 · 층참 가장자리) — 브래킷 · 동자 기둥 · 원목 레일
       const H = .9; wood.push(tube(.025, x1a + .06, H, zS, x1a + .06, LND + H, zL), tube(.025, x1b - .06, H, zS, x1b - .06, LND + H, zL));
@@ -2061,7 +2062,7 @@ export function buildWorld(scene) {
       wood.push(tube(.028, x2b - .03, LND + H, zL, x2b - .03, FH + H, zS), tube(.028, x2b - .03, LND + H, -9.55, x2b - .03, LND + H, zL), tube(.028, x2b - .03, FH + H, zS, x2b - .03, FH + H, -1.9));
       for (let k = 0; k <= n; k++) { const z = zL + RN * k, y = LND + RS * k; steel.push(tube(.012, x2b - .03, y, z, x2b - .03, y + H, z)); }
       for (let k = 0; k <= 4; k++) { const z = -9.55 + k * (zL + 9.55) / 4; steel.push(tube(.012, x2b - .03, LND, z, x2b - .03, LND + H, z)); }
-      [[pour, mPour], [caps, mTread], [ns, mNs], [steel, mDark], [wood, mWoodDark]].forEach(e => { if (!e[0].length) return; const m = new THREE.Mesh(merge(e[0]), e[1]); m.userData.b1Pour = true; m.receiveShadow = true; cur.interior.add(m); });
+      [[pour, mPour], [caps, mTread], [ns, mNs], [steel, mDark], [wood, mWoodDark]].forEach(e => { if (!e[0].length) return; const g = merge(e[0]), m = new THREE.Mesh(e[1] === mPour ? lay(g, 2.7) : g, e[1]); m.userData.b1Pour = true; m.receiveShadow = true; cur.interior.add(m); });
       // 천장 위 계단 샤프트: 2번 비행이 B1 천장(3.0 ~ 3.6m)을 뚫고 4.0m 까지 오르므로 벽 · 덮개 슬래브로 감싼다
       const TOP = FH + 2.5;
       cur.interior.add(boxMesh(x1a - .3, x1a, CH, TOP, -9.9, -1.6, mPlaster98), boxMesh(x1a - .3, x2b + .3, CH, TOP, -9.9, -9.6, mPlaster98), boxMesh(x2b, x2b + .3, CH - .6, TOP, -9.9, -1.6, mPlaster98),
@@ -2906,8 +2907,6 @@ export function buildWorld(scene) {
     if (n === 'blue_glass') { m.transparent = true; m.opacity = .4; m.depthWrite = false; }
     if (n === 'old_wood' || n === 'wood_edge') m.color.setRGB(.72, .62, .52);   // 팩 목재 텍스처가 너무 주황 — 오래된 실습대 색으로 낮춤
     return TH_MAT[n] = m; };
-  const valveWheel = (x, y, z, ry = 0, r = .16) => { const w = new THREE.Mesh(merge([new THREE.TorusGeometry(r, .02, 6, 18), bx(r * 2, .025, .025, 0, 0, 0), bx(.025, r * 2, .025, 0, 0, 0)]), mRedV); w.position.set(x, y, z); w.rotation.y = ry; cur.interior.add(w); return w; };
-  const gauge = (x, y, z, ry = 0) => { const g = meshAt(new THREE.CylinderGeometry(.1, .1, .05, 16).rotateX(Math.PI / 2), mChrome, x, y, z, ry); const f = new THREE.Mesh(new THREE.CircleGeometry(.085, 16), mWhite); f.position.z = .027; g.add(f); const n = new THREE.Mesh(new THREE.BoxGeometry(.01, .07, .003), mRedV); n.position.set(.015, .01, .03); n.rotation.z = -.7; g.add(n); return g; };
   const wetSpot = (x, z, r) => { const p = new THREE.Mesh(new THREE.CircleGeometry(r, 18), new THREE.MeshStandardMaterial({ color: 0x141c1e, roughness: .04, metalness: .2, transparent: true, opacity: .6, depthWrite: false })); p.rotation.x = -Math.PI / 2; p.position.set(x, .018, z); p.scale.y = .7; cur.interior.add(p); };
   // 판넬 벽(분전반 · UPS): 정면 방향 ry 로 길게 늘어선 캐비닛 줄
   function cabinetRow(x, z, len, ry, h = 2.0, dep = .55, mat = mPanelG) {
@@ -2929,202 +2928,13 @@ export function buildWorld(scene) {
     return g;
   }
   // B1 공용 (참고 리모델링 시트): 색 배관 다발 · 바닥 배수로 그레이팅 · 노란 안전선 · 콘크리트 받침
-  const b1M = {}; const b1m = (k, c, r = .6, m = .3) => b1M[k] || (b1M[k] = S(null, { color: c, roughness: r, metalness: m })); b1m('conc', 0x6e6c66, .95, 0).userData.b1Plinth = true;
-  function b1Pipes(list, mat) { const g = list.map(a => tube(...a)); if (g.length) meshAt(merge(g), mat, 0, 0, 0); }
-  function b1Trench(x1, x2, z1, z2) { flat(cur.interior, S(null, { color: 0x0e1214, roughness: .2, metalness: .3 }), x1, x2, z1, z2, .008, 1); const alongX = x2 - x1 > z2 - z1, bars = [];
-    if (alongX) for (let x = x1 + .06; x < x2; x += .09) bars.push(bx(.025, .02, z2 - z1, x, .02, (z1 + z2) / 2)); else for (let z = z1 + .06; z < z2; z += .09) bars.push(bx(x2 - x1, .02, .025, (x1 + x2) / 2, .02, z));
-    meshAt(merge(bars), mDarkMetal, 0, 0, 0); }
-  function b1Line(x1, x2, z1, z2) { const y = b1m('yl', 0xd8b020, .7, 0), w = .06; [[x1, x2, z1, z1 + w], [x1, x2, z2 - w, z2], [x1, x1 + w, z1, z2], [x2 - w, x2, z1, z2]].forEach(([a, b, c, d]) => add(y, b - a, .004, d - c, (a + b) / 2, .006, (c + d) / 2)); }
-  function b1Plinth(x1, x2, z1, z2, h = .15) { add(b1m('conc', 0x6e6c66, .95, 0), x2 - x1, h, z2 - z1, (x1 + x2) / 2, 0, (z1 + z2) / 2, { col: true }); }
-  // 수직 다단 펌프 (주펌프 유닛용): 모터 + 몸체 + 플랜지
-  function vPump(x, z, y, mat) { meshAt(merge([new THREE.CylinderGeometry(.16, .16, .9, 14).translate(0, .45, 0), new THREE.CylinderGeometry(.2, .2, .45, 14).translate(0, 1.12, 0), new THREE.CylinderGeometry(.12, .12, .1, 12).translate(0, 1.4, 0), bx(.5, .06, .5, 0, .03, 0)]), mat, x, y, z); }
-  // 가로형 순환 펌프 (모터 + 볼류트 + 받침)
-  function hPump(x, z, ry, mat) { meshAt(merge([bx(.42, .22, .8, 0, .11, 0), new THREE.CylinderGeometry(.17, .17, .42, 14).rotateX(Math.PI / 2).translate(0, .38, -.12), new THREE.SphereGeometry(.2, 12, 10).translate(0, .4, .24), new THREE.CylinderGeometry(.07, .07, .35, 10).translate(0, .62, .24)]), mat, x, 0, z, ry); col(x - .25, x + .25, z - .42, z + .42, false, .75); }
-  // A06 보일러실 (참고 시트 7.70 × 7.85m): 노통연관 보일러 2대 (1800×3200×2200, 남쪽 버너) · 순환펌프 4 · 팽창탱크 · 급수탱크 · 제어반 2 · 색 배관 (급수 · 온수 · 가스 · 배기) · 바닥 배수로
-  function boiler(cx) {
-    const navy = b1m('navy', 0x23344e, .5, .4), red = b1m('burner', 0xb81e1e, .45, .3), teal = b1m('teal', 0x1f6f68, .45, .4), yel = b1m('gasY', 0xd0a820, .55, .3), silver = b1m('silv', 0xb8bcc0, .35, .75);
-    const N = -9.6, bz = -7.15, bd = 3.5;
-    [cx - 1.45, cx + 1.6].forEach((x, i) => {
-      const b = { x, z: bz, w: 1.8, d: bd }; if (!i) { B_BOIL.b = b; B_BOIL.cx = cx; } else B_BOIL.b2 = b;
-      keepB(meshAt(merge([new THREE.CylinderGeometry(.95, .95, 3.2, 24).rotateX(Math.PI / 2).translate(0, 1.2, 0), ...[-1.2, -.4, .4, 1.2].map(k => new THREE.TorusGeometry(.97, .03, 6, 24).translate(0, 1.2, k))]), navy, x, 0, bz));
-      keepB(meshAt(merge([bx(.62, .7, .55, 0, .95, 0), new THREE.CylinderGeometry(.14, .14, .4, 12).rotateX(Math.PI / 2).translate(0, .95, .45)]), red, x, 0, bz + 1.85));   // 버너
-      b1Plinth(x - 1.0, x + 1.0, bz - 1.75, bz + 1.75, .12); b1Line(x - 1.25, x + 1.25, bz - 1.9, bz + 2.45);
-      gauge(x + .5, 1.9, bz + 1.62, 0); gauge(x - .5, 1.95, bz + 1.62, 0);
-      col(x - .98, x + .98, bz - 1.75, bz + 2.2);
-      b1Pipes([[.2, x, 2.15, bz - 1.2, x, CH, bz - 1.2]], silver);   // 배기 연도 → 천장
-    });
-    b1Pipes([[.2, cx - 1.45, CH - .25, bz - 1.2, cx + 3.6, CH - .25, bz - 1.2]], silver);
-    // 순환 펌프 4 (서쪽 벽, 2조) + 급수 탱크 (Ø1000 × 2000) + 소형 제어반
-    [-5.4, -4.5, -3.7].forEach((z, k) => hPump(cx - 3.3, z, Math.PI / 2, teal));
-    cyl(silver, .5, 1.9, cx - 3.2, 0, -8.9, 20); meshAt(new THREE.SphereGeometry(.5, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), silver, cx - 3.2, 1.9, -8.9); col(cx - 3.75, cx - 2.65, -9.45, -8.35);
-    cabinetRow(cx - 3.55, -7.4, .8, Math.PI / 2, 2.0, .6); col(cx - 3.85, cx - 3.25, -7.8, -7.0);
-    // 팽창탱크 (Ø800 × 1600, 빨강) · 동쪽 벽 제어반 2 · 수처리 배관
-    cyl(red, .4, 1.4, cx + 3.25, 0, -8.95, 20); meshAt(new THREE.SphereGeometry(.4, 16, 8), red, cx + 3.25, 1.4, -8.95); col(cx + 2.8, cx + 3.7, -9.4, -8.5);
-    cabinetRow(cx + 3.5, -5.6, 1.6, -Math.PI / 2, 2.0, .6); col(cx + 3.2, cx + 3.85, -6.4, -4.8);
-    // 배관: 급수(파랑) · 온수/난방(빨강) · 가스(노랑) — 북벽 · 서벽 수직 + 천장 아래 수평
-    const P = (dx, r) => [r, cx + dx, 0, N + .2, cx + dx, CH, N + .2];
-    b1Pipes([P(-.1, .07), P(2.9, .06), [.06, cx - 3.7, 2.9, -9.0, cx - 3.7, 2.9, -3.4], [.07, cx - 3.6, CH - .5, N + .25, cx + 3.6, CH - .5, N + .25], [.05, cx - 3.3, .55, -5.4, cx - 3.6, .55, -5.4]], mBlueP);
-    b1Pipes([P(.1, .08), P(-2.6, .07), [.08, cx - 3.5, CH - .7, N + .35, cx + 3.6, CH - .7, N + .35], [.07, cx - 1.45, 1.8, bz - 1.6, cx - 1.45, CH - .7, N + .35], [.07, cx + 1.6, 1.8, bz - 1.6, cx + 1.6, CH - .7, N + .35], [.06, cx + 3.7, .4, -8.4, cx + 3.7, CH, -8.4]], mRedV);
-    b1Pipes([[.035, cx - 2.3, 0, N + .2, cx - 2.3, 2.6, N + .2], [.035, cx - 2.3, 2.6, N + .2, cx + 1.6, 2.6, N + .2], [.035, cx + 1.6, 2.6, N + .2, cx + 1.6, .95, bz + 1.6]], yel);
-    [[cx - .1, 1.2], [cx + .1, 1.0], [cx + 2.9, 1.3]].forEach(([x, y]) => valveWheel(x, y, N + .32, 0, .12));
-    b1Trench(cx - 3.7, cx + 3.7, -3.15, -2.85);
-    // 점검표 탁자 (+ 쪽지) · 누수 지점 · 배터리
-    tbl(mWood, .7, .75, .5, cx + 3.3, 0, -2.35, { col: true, legMat: mLegMetal }); addNote('n11', cx + 3.3, .77, -2.35);
-    wetSpot(cx - 2.4, -3.5, .7); blood('drag', cx - 2.2, .02, -3.6, 1.0, 1.4, true);
-    addBattery(cx - 3.0, 0, -2.5); papers(cx, -8, -2.4, 6);
-  }
-  // A04 유지보수실 · 전기실 (참고 시트 7.70 × 7.85m): 북벽 철제 작업대 (1800×750×850) + 공구 타공판 · 예비 부품함 · 동벽 분전반/제어반 3 (1200×400×1900, 주 차단기) · 서벽 철제 선반 · 사다리 보관 · 공구 보관장 (락커) · 이동 공구 카트 · 작업 스툴 · 소화기함
-  function electric(cx) {
-    const W = cx - 3.85, E = cx + 3.85, N = -9.6, green = b1m('mGreen', 0x3a5a3e, .55, .35), red = b1m('cartR', 0xb02020, .45, .4);
-    // 북벽: 작업대 + 타공판 (공구) · 예비 부품 서랍장
-    { const x = W + 1.3; meshAt(merge([bx(1.8, .05, .75, 0, .85, 0), bx(.45, .8, .7, -.65, .4, 0), bx(.05, .8, .7, .87, .4, 0), bx(1.7, .03, .6, 0, .2, 0)]), green, x, 0, N + .42); add(mWood, 1.8, .02, .75, x, .875, N + .42); col(x - .9, x + .9, N, N + .8);
-      add(b1m('peg', 0xc8a878, .8, 0), 1.8, .9, .02, x, 1.1, N + .02); for (let k = 0; k < 14; k++) add(k % 3 ? mChrome : red, .03, .2 + (k % 4) * .04, .03, x - .8 + k * .12, 1.3 + (k % 2) * .3, N + .05);
-      cyl(mBlack, .17, .45, x + .2, 0, N + 1.1, 14); }
-    { const x = cx + 2.1; add(mDarkMetal, .9, .88, .3, x, 0, N + .15, { col: true }); for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) add(k % 2 ? b1m('binB', 0x2a4a8a, .6, 0) : b1m('binY', 0xc8a020, .6, 0), .13, .17, .02, x - .37 + k * .15, .06 + r * .21, N + .31); }
-    // 동벽: 분전반/제어반 3 + 주 차단기 (가운데 판넬 정면) + 절연 매트
-    cabinetRow(E - .2, -6.0, 3.6, -Math.PI / 2, 1.9, .4); col(E - .4, E, -7.8, -4.2);
-    for (let k = 0; k < 3; k++) glowAt(E - .42, 1.55, -7.2 + k * 1.2, .15, k === 1 ? glowRed : glowGreen);
-    add(mRubber, 1.0, .015, 3.4, E - .95, 0, -6.0);
-    meshAt(merge([bx(.12, 1.0, .8, 0, 1.4, 0), bx(.04, .9, .7, -.07, 1.4, 0)]), S(T.makeMetal([110, 116, 112]), { roughness: .6, metalness: .4 }), E - .46, 0, -6.0);
-    plane(cur.interior, mWarnS, .45, .28, E - .53, 2.05, -6.0, -Math.PI / 2);
-    { const pv = new THREE.Group(); pv.position.set(E - .58, 1.4, -6.0); pv.rotation.y = Math.PI; cur.interior.add(pv); const lev = dyn(new THREE.Group()); pv.add(lev);
-      const arm = new THREE.Mesh(new THREE.BoxGeometry(.04, .32, .05), mBlack); arm.position.y = .16; lev.add(arm);
-      const knob = new THREE.Mesh(new THREE.BoxGeometry(.12, .05, .05), S(null, { color: 0xb02020 })); knob.position.y = .32; lev.add(knob); lev.rotation.z = -2.4;
-      props.push({ kind: 'breaker', floor: cur.f, x: E - 1.3, z: -6.0, lev, on: false, label: '주 차단기 올리기' }); }
-    // 서벽: 철제 선반 2 (1200×450×1800) · 사다리 보관 · 공구 보관장 (락커 900×515×1790 × 2)
-    rackShelf(W + .25, -8.4, 2.4, Math.PI / 2, .45, 1.8, .8); col(W, W + .5, -9.6, -7.2);
-    [0, 1].forEach(k => { const L = [tube(.02, -.25, 0, 0, -.25, 1.8, -.25), tube(.02, .25, 0, 0, .25, 1.8, -.25)]; for (let s = 1; s < 6; s++) L.push(tube(.014, -.25, s * .3, -s * .3 * .14, .25, s * .3, -s * .3 * .14)); meshAt(merge(L), mChrome, W + .2 + k * .12, 0, -6.4 + k * .5, Math.PI / 2); });
-    col(W, W + .5, -6.8, -5.5);
-    cabinetRow(W + .27, -3.7, 1.8, Math.PI / 2, 1.79, .515, green); col(W, W + .55, -4.6, -2.8);
-    // 이동 공구 카트 (700×450×850) · 공구 가방 + 전기 기사 증언 테이프 · 구급함 · 소화기함
-    { const x = cx + .4, z = -5.4; add(red, .7, .75, .45, x, .1, z); for (let k = 0; k < 4; k++) add(mChrome, .6, .015, .02, x, .25 + k * .15, z + .23); [[-.3, -.18], [.3, -.18], [-.3, .18], [.3, .18]].forEach(([a, b]) => cyl(mBlack, .05, .1, x + a, 0, z + b, 10)); col(x - .35, x + .35, z - .23, z + .23); }
-    { const x = cx + 2.0, z = -3.2; tapeRecorder('ts_electric', x - .45, 0, z - .2, .4);
-      meshAt(merge([bx(.5, .26, .25, 0, .13, 0), tube(.012, -.15, .26, 0, -.1, .38, 0), tube(.012, .15, .26, 0, .1, .38, 0), tube(.012, -.1, .38, 0, .1, .38, 0)]), mBagB, x, 0, z, .3); addMedkit(x + .45, 0, z); }
-    add(b1m('fireBox', 0xb81e1e, .5, .2), .25, .6, .2, E - .15, .9, -2.3);
-    papers(cx, -8, -2.4, 4);
-  }
-  // A02 지하 창고 (참고 시트 7.70 × 7.85m): 벽면 경량 선반 (900×450×1800) ㄷ자 · 철제 수납장 4 · 이동식 칠판 · 적재 책걸상 · 접이식 의자 · 접이식 테이블 · 사다리 · 라바콘 · 청소기 — 가운데는 비운다
-  function storage(cx) {
-    const W = cx - 3.85, E = cx + 3.85, N = -9.6;
-    rackShelf(W + .25, -6.2, 6.0, Math.PI / 2, .45, 1.8, .85); col(W, W + .5, -9.2, -3.2);   // 서쪽 벽
-    rackShelf(E - .25, -6.9, 4.6, Math.PI / 2, .45, 1.8, .85); col(E - .5, E, -9.2, -4.6);   // 동쪽 벽
-    rackShelf(W + 1.2, N + .25, 1.8, 0, .45, 1.8, .8); col(W + .3, W + 2.1, N, N + .5);   // 북쪽 서측 선반
-    cabinetRow(cx + .3, N + .25, 3.4, 0, 1.8, .45, b1m('locker', 0x8a8e90, .55, .4)); col(cx - 1.4, cx + 2.0, N, N + .5);   // 철제 수납장 4
-    { const x = E - 1.2, z = N + .5; add(b1m('chalk', 0x1f3d2c, .8, 0), 1.8, 1.2, .04, x - .25, .7, z); add(mWood, 1.86, .05, .07, x - .25, .66, z); [-1.1, .6].forEach(d => add(mLegMetal, .04, 1.9, .04, x + d, 0, z)); col(x - 1.2, x + .7, z - .15, z + .15); }   // 이동식 칠판
-    // 적재 책걸상 (동쪽 남측) · 접이식 의자 묶음 · 접이식 테이블 세움
-    for (let s = 0; s < 2; s++) { const x = E - .45, z = -4.0 + s * .7; for (let k = 0; k < 3; k++) { add(mWood, .65, .03, .45, x, .72 + k * .06 - .06 * (k > 0), z); } add(mLegMetal, .6, .7, .4, x, 0, z); col(x - .35, x + .35, z - .25, z + .25); }
-    for (let k = 0; k < 8; k++) add(b1m('fchair', 0x4a4e52, .5, .5), .44, .82, .03, E - .9 - .015 * k, 0, -2.4 - k * .045, { rz: .12 });
-    col(E - 1.15, E - .7, -2.75, -2.25);
-    for (let k = 0; k < 3; k++) add(b1m('ftbl', 0xd8d0b8, .7, 0), .04, .74, 1.8, W + .6 + k * .05, 0, -2.5, { rz: -.05 });
-    // 사다리 (서쪽 선반에 기대) · 라바콘 2 · 업소용 청소기
-    { const L = [tube(.02, -.2, 0, 0, -.2, 2.2, -.35), tube(.02, .2, 0, 0, .2, 2.2, -.35)]; for (let k = 1; k < 7; k++) L.push(tube(.015, -.2, k * .3, -k * .3 * .16, .2, k * .3, -k * .3 * .16)); meshAt(merge(L), mChrome, W + .75, 0, -7.5, Math.PI / 2); }
-    [[W + 1.2, -2.3], [W + 1.6, -2.1]].forEach(([x, z]) => { meshAt(merge([new THREE.ConeGeometry(.15, .7, 12).translate(0, .35, 0), bx(.36, .03, .36, 0, .015, 0)]), b1m('cone', 0xe85010, .6, 0), x, 0, z); });
-    cyl(mChrome, .2, .45, E - 1.0, 0, -3.3, 14);
-    // 상자 위 배터리 (기존 단서)
-    add(mCardboard, .5, .45, .45, W + 1.0, 0, -3.0, { col: true }); addBattery(W + 1.0, .45, -3.0);
-    papers(cx, -8, -2.4, 7);
-  }
-  // A08 문서 보관실 (참고 시트 7.70 × 7.85m): 벽면 철제 문서 서가 ㄷ자 · 중앙 양면 서가 3열 (남북 방향) · 작업 테이블 (1800×750) + 접이식 의자 · 철제 / 파일 캐비닛 · 문서 운반 카트 · 이동 사다리 · 제습기
-  function records(cx) {
-    const W = cx - 3.85, E = cx + 3.85, N = -9.6;
-    shelf3D(cx, N + .25, 0, 7.2, 1.8, .45, 6, .85); col(W, E, N, N + .5);   // 북쪽 벽 서가
-    shelf3D(W + .25, -7.1, Math.PI / 2, 3.6, 1.8, .45, 6, .85); col(W, W + .5, -8.9, -5.3);   // 서쪽 벽 서가
-    shelf3D(E - .25, -7.1, -Math.PI / 2, 3.6, 1.8, .45, 6, .85); col(E - .5, E, -8.9, -5.3);   // 동쪽 벽 서가
-    [cx - 1.4, cx + .2, cx + 1.8].forEach(x => { shelf3D(x - .22, -6.8, -Math.PI / 2, 3.0, 1.8, .44, 6, .85); shelf3D(x + .22, -6.8, Math.PI / 2, 3.0, 1.8, .44, 6, .85); col(x - .45, x + .45, -8.3, -5.3); });   // 중앙 양면 서가
-    // 작업 테이블 (서쪽 벽 남측) + 접이식 의자 + 스탠드 · 기존 단서 (쪽지 · 증언 테이프)
-    { const x = W + .45, z = -3.7; tbl(mWood, .75, .74, 1.8, x, 0, z, { col: true, legMat: mLegMetal }); deskChair(x + .75, z - .2, Math.PI / 2);
-      meshAt(merge([new THREE.CylinderGeometry(.08, .1, .03, 12).translate(0, .015, 0), tube(.01, 0, 0, 0, .08, .35, 0), new THREE.ConeGeometry(.1, .12, 12, 1, true).translate(.1, .32, 0)]), mDarkMetal, x - .2, .74, z - .75);
-      addNote('n12', x, .76, z - .4); tapeRecorder('tape3', x + .05, .76, z + .05, .2); tapeRecorder('ts_junho', x + .05, .76, z + .45, -.2); tapeRecorder('ts_reporter2', x + .05, .76, z + .8, .3); }
-    // 동쪽 남측: 철제 캐비닛 · 파일 캐비닛 2 (잠긴 서랍) · 제습기
-    cabinetRow(E - .25, -4.6, .9, -Math.PI / 2, 1.8, .45, b1m('locker', 0x8a8e90, .55, .4)); col(E - .5, E, -5.05, -4.15);
-    fileCabinet(E - .3, -3.75, -Math.PI / 2); fileCabinet(E - .3, -3.15, -Math.PI / 2); meshAt(new THREE.TorusGeometry(.04, .012, 6, 12), mChrome, E - .6, 1.0, -3.45);
-    add(S(null, { color: 0xe8e8e4, roughness: .5 }), .35, .6, .5, E - .3, 0, -2.3, { col: true });
-    // 문서 운반 카트 · 이동 사다리
-    { const x = cx + 1.0, z = -4.5; const g = [bx(.9, .03, .6, 0, .85, 0), bx(.9, .03, .6, 0, .3, 0)]; [[-.42, -.27], [.42, -.27], [-.42, .27], [.42, .27]].forEach(([a, b]) => g.push(bx(.025, .85, .025, a, .425, b))); meshAt(merge(g), mDarkMetal, x, 0, z);
-      [[-.2, 0], [.22, 0], [0, .1]].forEach(([a, b], k) => add(mCardboard, .33, .28, .45, x + a, .315 + (k > 1 ? .28 : 0), z + b)); col(x - .45, x + .45, z - .3, z + .3); }
-    { const x = cx - 1.2, z = -4.3; const g = []; [-.25, .25].forEach(a => { g.push(tube(.02, a, 0, .45, a, 1.7, 0)); g.push(tube(.02, a, 0, -.45, a, 1.4, -.1)); }); for (let k = 1; k < 5; k++) g.push(bx(.5, .03, .2, 0, k * .33, .45 - k * .1)); meshAt(merge(g), mChrome, x, 0, z, Math.PI / 2); col(x - .45, x + .45, z - .3, z + .3); }
-    scatterBooks(cx - .5, -4.8, 6); papers(cx, -8, -2.4, 12);
-  }
-  // A07 청소도구실 (참고 시트 7.70 × 7.85m): 북벽 철제 선반 (900×450×1800 × 4, 청소함 · 상자) · 서벽 선반 + 밀대/걸레 보관대 · 청소 카트 · 업소용 청소기 · 동벽 락커 (청소용품 900×450×1800 × 3) · 사다리 · 바닥 배수로 — 가운데(대걸레 자루 자리)는 비운다
-  function cleaning(cx) {
-    const W = cx - 3.85, E = cx + 3.85, N = -9.6, blue = b1m('binB', 0x2a4a8a, .6, 0), yel = b1m('binY', 0xc8a020, .6, 0);
-    const binShelf = (x, z, len, ry) => { rackShelf(x, z, len, ry, .45, 1.8, 0); const n = Math.round(len / .65), alongX = Math.abs(Math.sin(ry)) < .5;
-      for (let r = 0; r < 3; r++) for (let k = 0; k < n; k++) { const t = -len / 2 + (k + .5) * len / n, m = (r + k) % 3 === 2 ? mCardboard : (r + k) % 2 ? blue : yel; add(m, alongX ? .55 : .38, .3, alongX ? .38 : .55, x + (alongX ? t : 0), .18 + r * .62, z + (alongX ? 0 : t)); } };
-    binShelf(cx - .5, N + .25, 3.6, 0); col(cx - 2.3, cx + 1.3, N, N + .5);
-    binShelf(E - .25, -8.6, 1.8, Math.PI / 2); col(E - .5, E, -9.5, -7.7);
-    binShelf(W + .25, -8.2, 2.4, Math.PI / 2); col(W, W + .5, -9.4, -7.0);
-    // 서벽: 밀대/걸레 보관대 · 청소 카트 (노랑/빨강 통) · 업소용 청소기 · 큰 청소함 (파랑)
-    { const x = W + .35, z = -6.2; add(blue, .6, .12, .5, x, 0, z); for (let k = 0; k < 7; k++) meshAt(merge([tube(.013, 0, .1, 0, 0, 1.75, 0), bx(.28, .05, .08, 0, .1, 0)]), S(null, { color: k % 2 ? 0x8a6a40 : 0x3a6ab0 }), x - .2 + (k % 4) * .13, 0, z - .15 + (k >> 2) * .25); col(W, W + .65, z - .3, z + .3); }
-    { const x = W + .5, z = -4.9; add(yel, .4, .5, .45, x - .15, .15, z); add(b1m('cartR', 0xb02020, .45, .4), .3, .45, .45, x + .22, .15, z); add(mDarkMetal, .7, .03, .5, x, .12, z); [[-.3, -.2], [.3, -.2], [-.3, .2], [.3, .2]].forEach(([a, b]) => cyl(mBlack, .05, .1, x + a, 0, z + b, 10)); col(x - .35, x + .35, z - .25, z + .25); }
-    cyl(b1m('vac', 0xb8bcc0, .4, .7), .2, .55, W + .4, 0, -3.9, 14); add(blue, .55, .9, .5, W + .35, 0, -3.1, { col: true });
-    mopBucket(W + 1.1, -3.3);
-    // 동벽: 락커 3 · 사다리 · 폐기물 드럼 (구석)
-    cabinetRow(E - .23, -5.6, 2.7, -Math.PI / 2, 1.8, .45, b1m('locker', 0x8a8e90, .55, .4)); col(E - .45, E, -6.95, -4.25);
-    { const L = [tube(.02, -.25, 0, 0, -.25, 1.8, -.3), tube(.02, .25, 0, 0, .25, 1.8, -.3)]; for (let s = 1; s < 6; s++) L.push(tube(.014, -.25, s * .3, -s * .3 * .17, .25, s * .3, -s * .3 * .17)); meshAt(merge(L), mChrome, E - .2, 0, -3.7, -Math.PI / 2); col(E - .5, E, -4.05, -3.35); }
-    cyl(mDrumB, .3, .9, E - .45, 0, -2.6, 16); col(E - .8, E - .1, -2.95, -2.25);
-    b1Trench(cx - 3.0, cx + 3.0, -2.25, -2.05);
-    addBattery(cx + 2.6, 0, -3.0); papers(cx, -8, -2.4, 8);
-  }
-  // A03 기계실 (발전기) (참고 시트 7.70 × 7.85m): 비상 디젤 발전기 (3000×1500×1800) 콘크리트 받침 + 안전선 · 제어반/분전반 (서벽) · 축전지 선반 · 연료탱크 (경유 2000×1000×1600) · 배기 소음기 + 연도 · 흡배기 루버 · 소화기함 · 바닥 배수로
-  function generator(cx) {
-    const W = cx - 3.85, E = cx + 3.85, N = -9.6, green = b1m('genG', 0x1e5a3a, .45, .45), steel = b1m('tankS', 0x6a7078, .5, .5);
-    // 발전기 본체: 엔진 블록 · 라디에이터 (서쪽) · 제어 박스 (동쪽) · 받침
-    { const x = cx + .1, z = -6.4; b1Plinth(x - 1.85, x + 1.85, z - 1.0, z + 1.0, .2); add(b1m('hz', 0xd8b020, .6, 0), 3.7, .02, .08, x, .2, z + 1.0);
-      meshAt(merge([bx(3.0, .15, 1.3, 0, .28, 0), bx(1.8, .9, 1.1, .1, .8, 0), bx(1.6, .25, .7, .1, 1.38, 0), ...[-.6, -.2, .2, .6].map(d => bx(.12, .2, .9, .1 + d, 1.6, 0))]), green, x, 0, z);
-      add(mBlack, .35, 1.5, 1.3, x - 1.3, .35, z); add(b1m('grill', 0x2a2c2e, .7, .5), .02, 1.2, 1.1, x - 1.49, .5, z);   // 라디에이터
-      add(green, .5, 1.1, .8, x + 1.2, .35, z + .1); add(mBlack, .02, .3, .4, x + 1.46, 1.05, z + .1); glowAt(x + 1.47, 1.2, z + .1, .12, glowGreen);
-      col(x - 1.55, x + 1.5, z - .7, z + .7);
-      b1Pipes([[.12, x + .4, 1.7, z, x + .4, CH - .35, z], [.12, x + .4, CH - .35, z, E - .4, CH - .35, z]], mChrome);
-      cyl(mChrome, .25, .9, E - .9, CH - .7, z - .55, 16).rotation.z = Math.PI / 2; }   // 배기 소음기 (천장)
-    b1Trench(cx - 2.2, cx + 2.4, -5.15, -4.95); b1Trench(cx - 2.2, cx + 2.4, -7.85, -7.65);
-    // 서쪽 벽: 제어반 · 분전반 (1200×600×2000 × 2) · 축전지 선반 (1200×600×1200)
-    cabinetRow(W + .3, -7.6, 2.4, Math.PI / 2, 2.0, .6); col(W, W + .6, -8.8, -6.4);
-    { const x = W + .3, z = -4.9; rackShelf(x, z, 1.2, Math.PI / 2, .55, 1.2, 0); for (let r = 0; r < 2; r++) for (let k = 0; k < 4; k++) add(mBlack, .22, .24, .3, x, .18 + r * .62, z - .45 + k * .3); col(W, W + .6, z - .65, z + .65); }
-    // 동쪽 벽: 연료탱크 (가로형 원통 2000×1000×1600 + 받침) · 북벽 흡배기 루버 · 소화기함 (문 옆)
-    { const x = E - .6, z = -3.6; meshAt(new THREE.CylinderGeometry(.5, .5, 2.0, 20).rotateX(Math.PI / 2).translate(0, .9, 0), steel, x, 0, z); [-.7, .7].forEach(d => add(mDarkMetal, .8, .4, .12, x, 0, z + d)); col(x - .55, x + .55, z - 1.0, z + 1.0); b1Pipes([[.04, x, 1.4, z - .8, x, 1.4, -6.0], [.04, x, 1.4, -6.0, cx + 1.6, .6, -6.0]], mDarkMetal); }
-    add(b1m('louv', 0x8a8e90, .5, .5), 1.2, .8, .05, cx - 1.0, 2.2, N + .03); for (let k = 0; k < 6; k++) add(mDarkMetal, 1.15, .02, .06, cx - 1.0, 2.25 + k * .13, N + .07);
-    add(b1m('fireBox', 0xb81e1e, .5, .2), .5, 1.0, .25, cx + 1.8, .5, -1.9); papers(cx, -8, -2.4, 5);
-  }
-  // A10 펌프실 (참고 시트 7.85 × 7.85m): 주펌프 유닛 (급수 3연 수직펌프 2400×1200) · 보조펌프 · 압력(팽창)탱크 · 제어반 3 · 소화/급수 배관 매니폴드 · 바닥 배수로 (남북) · 소화기함 — 수영장 정비 사다리 · 비밀 자료실 철제 덮개 · 폴리스라인 유지
-  function pump(cx) {
-    const W = cx - 3.85, E = cx + 4.0, N = -9.6, blue = b1m('pumpB', 0x24508e, .45, .5), tankB = b1m('tankB', 0x2a62b0, .4, .4);
-    (cur.furnOcc ||= []).push({ x: cx, z: -5.6, w: 6.8, d: 6.8 });
-    // 주펌프 유닛: 콘크리트 받침 (1200×2400) + 수직펌프 4 + 헤더 배관
-    { const x = W + 1.3, z0 = -8.4; b1Plinth(x - .6, x + .6, z0, z0 + 2.6, .25); [0, 1, 2, 3].forEach(k => vPump(x, z0 + .35 + k * .63, .25, blue));
-      b1Pipes([[.1, x - .35, .5, z0 + .1, x - .35, .5, z0 + 2.5], [.1, x + .35, 1.5, z0 + .1, x + .35, 1.5, z0 + 2.5]], mBlueP); col(x - .6, x + .6, z0, z0 + 2.6); [z0 + .35, z0 + 1.3, z0 + 2.25].forEach(z => add(mDarkMetal, .14, .16, .14, x - .35, .25, z)); }   // 헤더관 받침대 (관이 받침 위 15cm 에 떠 있었다)
-    // 서쪽 벽 소화 배관 (빨강) 매니폴드 · 수직 급수관
-    b1Pipes([[.14, W + .25, 0, -8.9, W + .25, CH, -8.9], [.14, W + .25, .9, -8.9, W + .25, .9, -5.4], [.11, W + .25, 1.8, -8.6, W + .25, 1.8, -5.4], [.11, W + .25, CH - .4, -9.2, E - .3, CH - .4, -9.2]], mRedV);
-    b1Pipes([[.1, W + .5, 0, -9.3, W + .5, CH, -9.3], [.08, W + .5, CH - .6, -9.3, E - .3, CH - .6, -9.3]], mBlueP);
-    [[-8.0, .9], [-6.4, .9], [-7.2, 1.8]].forEach(([z, y]) => valveWheel(W + .38, y, z, Math.PI / 2, .14));
-    // 압력탱크 (Ø1000 × 2000, 파랑) · 제어반 3 (북벽) · 수위/압력 제어기
-    cyl(tankB, .5, 1.6, cx - .2, 0, -8.85, 20); meshAt(new THREE.SphereGeometry(.5, 16, 8), tankB, cx - .2, 1.6, -8.85); col(cx - .75, cx + .35, -9.4, -8.3);
-    cabinetRow(cx + 1.9, N + .3, 1.8, 0, 2.0, .6, b1m('panelB', 0xc8c0a8, .6, .2)); col(cx + 1.0, cx + 2.8, N, N + .6);
-    add(b1m('panelB', 0xc8c0a8, .6, .2), .6, .6, .2, E - .15, 1.1, -7.0); gauge(E - .26, 1.6, -7.2, -Math.PI / 2);
-    // 보조펌프 2 (동쪽 받침 1200×800) + 동쪽 벽 배관
-    [-7.4, -5.6].forEach(z => { const x = E - .9; b1Plinth(x - .6, x + .4, z - .4, z + .4, .2); hPump(x - .1, z, 0, blue); b1Pipes([[.06, x - .1, .62, z + .25, E - .2, .62, z + .25], [.06, E - .2, .62, z + .25, E - .2, CH, z + .25]], mDarkMetal); });
-    // 바닥 배수로 (남북 방향, 300 폭)
-    b1Trench(cx + .55, cx + .85, -9.0, -3.9);
-    // 4 정비 사다리 (수영장 기계실로) — 서쪽 벽 남측
-    { const z = -2.7, L = [tube(.025, -.25, 0, 0, -.25, CH, 0), tube(.025, .25, 0, 0, .25, CH, 0)]; for (let k = 1; k < 9; k++) L.push(tube(.018, -.25, k * .38, 0, .25, k * .38, 0));
-      meshAt(merge(L), mChrome, W + .1, 0, z, Math.PI / 2); meshAt(new THREE.BoxGeometry(.9, .02, .9), mBlack, W + .35, CH - .01, z);
-      doors.push({ floor: cur.f, x: W + .55, z, r: 1.4, label: '사다리 오르기 (수영장 기계실)', to: { floor: 6, x: -39.4, z: 55.4, yaw: 0 } }); }
-    // 5 철제 덮개 → 비밀 자료실 (전원 필요)
-    { const x = cx + 2.2, z = -2.8; add(mDarkMetal, 1.0, .05, .8, x, 0, z); for (let k = 0; k < 4; k++) add(mRust, .9, .012, .03, x, .052, z - .3 + k * .2);
-      meshAt(new THREE.TorusGeometry(.06, .012, 6, 12).rotateX(Math.PI / 2), mChrome, x + .35, .06, z);
-      doors.push({ floor: cur.f, x, z, r: 1.1, needPower: true, label: '철제 덮개 들어 올리기 (좁은 통로)', to: { floor: cur.f, x: cx - 2.2, z: 3.1, yaw: Math.PI } }); }
-    // 6 폴리스라인 (3D 씬은 game.js 가 이 방 중앙에 놓는다) · 2008 『서린일보』 호외 + 실제 획득 문서
-    { const mPaper = new THREE.MeshBasicMaterial({ map: T.makeSign('서 린 일 보 (호외) | 2008.10.13 — 서린고 심야 실종 사건, 지하 펌프실 통제', '#e8dfc8', '#181614', 20), side: THREE.DoubleSide });
-      plane(cur.interior, mPaper, .82, .54, cx - .15, .022, -3.85, -Math.PI / 2); addNote('n_seomun_ilbo', cx + .35, .03, -3.75); }
-    add(b1m('fireBox', 0xb81e1e, .5, .2), .7, 1.2, .25, E - .5, .3, -1.9);
-    wetSpot(cx - .4, -5.0, .9); papers(cx, -8, -2.4, 4);
-    secretRoom(cx);
-  }
+  const b1M = {}; const b1m = (k, c, r = .6, m = .3) => b1M[k] || (b1M[k] = S(null, { color: c, roughness: r, metalness: m }));
   // A09 비밀 자료실 (숨겨진 과거 사건의 방) — 복도 남쪽 벽 너머, 배수실의 철제 덮개로만 들어올 수 있다
   function secretRoom(cx) {
     const z0 = 2.05, z1 = 9.9, x0 = cx - 4, x1 = cx + 4, A = sheetRoom(cx, 9, 11, true), mW = curWall;
     flat(cur.interior, mFloorTile, x0, x1, z0, z1, 0); flat(cur.interior, mCeil, x0, x1, z0, z1, CH, 4, false);
     [[x0 - .3, x0, z0, z1], [x1, x1 + .3, z0, z1], [x0, x1, z1, z1 + .3]].forEach(([a, b, c, d]) => { cur.interior.add(boxMesh(a, b, 0, CH, c, d, mW)); col(a, b, c, d, true); });
-    cur.interior.add(boxMesh(x0, x1, 0, CH, 1.75, z0, mW));
+    cur.interior.add(boxMesh(x0, x1, 0, CH, 1.75, z0, mW)); col(x0, x1, 1.75, z0, true);
     const d1 = A(1.1, 3.4, 3, 2.3);   // 1 낡은 책상 (스탠드 · 서류 · 찻잔)
     meshAt(merge([bx(2.4, .05, 1.1, 0, .76, 0), bx(.05, .74, 1.0, -1.15, .37, 0), bx(.05, .74, 1.0, 1.15, .37, 0), bx(.6, .5, 1.0, .85, .5, 0)]), mWoodDark, d1.x, 0, d1.z); col(d1.x - 1.2, d1.x + 1.2, d1.z - .55, d1.z + .55);
     meshAt(merge([new THREE.CylinderGeometry(.08, .1, .03, 12).translate(0, .015, 0), tube(.01, 0, 0, 0, .08, .35, 0), new THREE.ConeGeometry(.1, .12, 12, 1, true).translate(.1, .32, 0)]), mDarkMetal, d1.x - .8, .79, d1.z - .2);
@@ -3159,32 +2969,6 @@ export function buildWorld(scene) {
     { const L = [tube(.02, -.25, 0, 0, -.25, 1.2, -.2), tube(.02, .25, 0, 0, .25, 1.2, -.2)]; for (let s = 1; s < 4; s++) L.push(tube(.014, -.25, s * .3, -s * .3 * .17, .25, s * .3, -s * .3 * .17)); meshAt(merge(L), mChrome, x0 + .25, 0, z1 - 1.6, Math.PI / 2); }
     [[x0 + .4, z1 - .4], [x0 + .4, z1 - .85]].forEach(([x, z]) => add(b1m('box2', 0x6a6e72, .6, .2), .6, .32, .4, x, 0, z, { col: true }));
     papers(cx, z0 + .5, z1 - .5, 8);
-  }
-  // A05 소방시설실 (옛 비상 계단실 자리 · 참고 시트 7.70 × 7.85m): 소방 펌프 (1800×1200×1500) · 소화수조/압력탱크 (Ø1200 × 2000) · 소방 제어반 (1000×400×2000 × 2) · 소화 배관 (Ø100~300) · 소화기함 — 북벽 잠긴 비상 철문 (탈출 조건) 유지
-  function exitRoom(cx) {
-    const W = cx - 3.85, E = cx + 3.85, N = -9.6, fr = b1m('fireR', 0xb01818, .4, .45), fr2 = b1m('fireR2', 0x8a1010, .5, .4);
-    // 소방 펌프 2 (서북쪽 받침 위): 모터 + 볼류트 + 배관
-    [-8.4, -6.6].forEach(z => { const x = W + 1.3; b1Plinth(x - .9, x + .9, z - .6, z + .6, .15);
-      meshAt(merge([new THREE.CylinderGeometry(.3, .3, .9, 16).rotateZ(Math.PI / 2).translate(-.35, .6, 0), new THREE.SphereGeometry(.38, 14, 10).scale(1, 1, .8).translate(.4, .6, 0), new THREE.CylinderGeometry(.12, .12, .9, 12).translate(.4, 1.3, 0), bx(1.6, .12, .8, 0, .21, 0)]), fr, x, 0, z); gauge(x + .4, 1.5, z + .3); col(x - .9, x + .9, z - .6, z + .6); });
-    // 압력탱크 (북동, 비상문 옆) · 소방 제어반 2 (서벽 남측) · 소화기함 (동벽)
-    cyl(fr, .6, 1.5, E - .75, 0, N + .75, 22); meshAt(new THREE.SphereGeometry(.6, 18, 9), fr, E - .75, 1.5, N + .75); col(E - 1.4, E - .1, N + .1, N + 1.4);
-    cabinetRow(W + .22, -4.0, 2.0, Math.PI / 2, 2.0, .4, fr); col(W, W + .45, -5.0, -3.0);
-    [-6.4, -4.2].forEach(z => { add(fr, .25, 1.0, .7, E - .13, .3, z); add(b1m('glassR', 0xe8e0d8, .3, .1), .01, .5, .5, E - .26, .6, z); });
-    // 소화 배관: 서벽 · 북벽 수직 + 천장 아래 주배관 + 동벽 하강관 · 밸브
-    b1Pipes([[.15, W + .25, 0, N + .3, W + .25, CH, N + .3], [.12, W + 2.3, 1.3, -8.4, W + 2.3, CH - .3, -8.4], [.12, W + 2.3, 1.3, -6.6, W + 2.3, CH - .3, -6.6], [.15, W + .25, CH - .3, N + .3, E - .3, CH - .3, N + .3], [.12, W + .3, CH - .3, N + .3, W + .3, CH - .3, -3.0],
-      [.1, E - .25, CH - .3, N + .3, E - .25, CH - .3, -3.5], [.1, E - .25, .4, -3.5, E - .25, CH - .3, -3.5], [.08, E - .75, 1.5, N + .75, E - .75, CH - .3, N + .75], [.1, W + 2.3, CH - .3, -8.4, W + 2.3, CH - .3, -6.6]], fr2);
-    [[W + .4, 1.2, N + .3, 0], [E - .38, 1.0, -3.5, -Math.PI / 2], [W + 2.3, 2.2, -7.5, Math.PI / 2]].forEach(([x, y, z, ry]) => valveWheel(x, y, z, ry, .15));
-    b1Trench(cx - 3.0, cx + 3.0, -2.95, -2.75);
-    // 북벽 잠긴 비상 철문 (정문 열쇠 필요 → 탈출)
-    plane(cur.interior, mDoor, 1.3, 2.3, cx + 1.4, 1.15, -9.57);
-    add(mDarkMetal, 1.5, .12, .1, cx + 1.4, 2.3, -9.55); meshAt(new THREE.TorusGeometry(.12, .025, 6, 14), mRust, cx + 1.4, 1.1, -9.48); add(S(null, { color: 0x6a5a30, metalness: .8, roughness: .4 }), .14, .16, .06, cx + 1.4, .9, -9.45);
-    plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('비 상 구', '#0a3a1a', '#7dffa0', 30) }), 1.2, .3, cx + 1.4, 2.65, -9.56);
-    exitSign(cx + 3.8, 2.6, -5.0, -Math.PI / 2);
-    glowAt(cx + 1.4, 1.4, -8.6, 4, glowRed);
-    { const x = cx - .4, z = -2.4;   // 휴대 비상등 (건전지)
-      meshAt(merge([bx(.25, .16, .12, 0, .08, 0), tube(.01, -.08, .16, 0, .08, .16, 0)]), S(null, { color: 0xd8b020, roughness: .5 }), x, 0, z, .4); glowAt(x, .12, z + .1, .35, T.makeGlow('255,230,160')); addBattery(x + .35, 0, z); }
-    doors.push({ floor: cur.f, x: cx + 1.4, z: -8.5, r: 1.9, label: '비상 통로 (정문 방향)', need: KEY_NAMES.length, to: { floor: 0, x: -12, z: 67.5, yaw: Math.PI } });
-    papers(cx, -8, -2.4, 6);
   }
 
   /* ---------- 본관 남쪽 방 줄 (3D 프로토타입: 복도 양쪽에 방) ----------
@@ -3613,7 +3397,7 @@ export function buildWorld(scene) {
     SLOTS.forEach((cx, i) => {
       const t = lay.types[i];
       roomObj(t, cx);
-      ({ class: classroom, office, nurse, counsel, library, lab, computer, music, art, toilet, stair: stairRoom, cooking, craft, broadcast, boiler, electric, storage, records, cleaning, generator, pump, exit: exitRoom, reading, smart, student, archive, club, av, print, counselS })[t](cx, lay.names[i]);
+      ({ class: classroom, office, nurse, counsel, library, lab, computer, music, art, toilet, stair: stairRoom, cooking, craft, broadcast, reading, smart, student, archive, club, av, print, counselS })[t](cx, lay.names[i]);
     });
     if (LS) SLOTS.forEach((cx, i) => southRoom(cx, () => { SOUTH_FN[LS.types[i]](cx, LS.names[i]); roomObj(LS.types[i], cx); }));
     if (f === 2) addMedkit(SLOTS[3] + 2.6, .77, -8.6);
@@ -4576,7 +4360,58 @@ export function buildWorld(scene) {
     doors.push({ floor: 6, x: -40.2, z: 56.4, r: 1.3, label: '사다리 내려가기 (지하 펌프실)', to: { floor: 4, x: 32, z: -4.4, yaw: Math.PI } });
   }
 
-  buildFloor(4, { y0: -30, lay: LAYOUT[4], basement: true });
+  /* ---------- 본관 지하 1층 (v559 재설계) ----------
+     벽 · 방 · 설비 · 전등은 b1Plan.js(설계) → b1Build.js(시공) 가 세운다. 여기는 이야기에 매인 것만: 진입 계단실 · 비밀 자료실 · 문 목록 · 단서 · 사물함 · 감시 카메라 · 길찾기
+     uid: 자리를 옮긴 물건은 예전 이름표를 그대로 달아 옛 저장 파일이 그대로 읽힌다 */
+  function buildB1() {
+    curWall = mBase; const A = B1.ANCHORS;
+    const F = { f: 4, y0: B1.Y0, basement: true, plan: true, interior: new THREE.Group(), shell: new THREE.Group(), col: [], walls: [], lamps: [], nodes: [], edges: [] };
+    F.interior.position.y = F.y0; F.shell.position.y = F.y0; scene.add(F.interior, F.shell); floors.push(F); cur = F;
+    const keep = (list, uid) => { list[list.length - 1].uid = uid; }, pin = list => { list[list.length - 1].onTop = true; };   // onTop: 설계도의 책상 위에 앉힌 것 — 늦은 위치 보정(game.js 내려놓기 · 벌리기)이 옮기지 않는다 (받치는 책상이 인스턴스 모델이라 광선이 못 본다)
+    // 진입 계단실 (예전 자리 그대로)
+    { const cx = 0; wallSeg(cx - 4.15, cx - 1, -1.75, -1.45, 0, CH); wallSeg(cx + 1, cx + 4.15, -1.75, -1.45, 0, CH); wallSeg(cx - 1, cx + 1, -1.75, -1.45, 2.4, CH);
+      add(mWoodDark, .1, 2.4, .36, cx - 1.0, 0, -1.6); add(mWoodDark, .1, 2.4, .36, cx + 1.0, 0, -1.6); for (const b of [-4, 4]) wallSeg(b - .15, b + .15, -9.6, -1.75, 0, CH); wallSeg(-4.15, 4.15, -9.9, -9.6, 0, FH);
+      stairRoom(cx); const tube1 = dyn(new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .12), matLampOn)); tube1.position.set(.9, CH - .1, -5.6); F.interior.add(tube1); add(lampHousing, 1.4, .04, .22, .9, CH - .06, -5.6);
+      F.lamps.push({ x: .9, y: F.y0 + CH - .5, z: -5.6, kind: 'on', mat: matLampOn, mesh: tube1, room: '4:0' }); lightSwitch(1.4, -1.78, Math.PI, '4:0', '진입 계단실'); props[props.length - 1].on = true;   /* 내려오면 바로 보이게: 발전기 회로 비상등처럼 켜 둔다 */ }
+    // 방 문 (b1Build.js 가 철문 모델을 문짝 자리에 단다)
+    for (const d of B1.DOORS) { const rect = { x1: d.x - d.w / 2, x2: d.x + d.w / 2, z1: d.z - .1, z2: d.z + .1, off: false };
+      const leaves = d.leaves.map(l => { const piv = dyn(new THREE.Group()); piv.position.set(l.hx, 0, d.z); F.interior.add(piv); return { piv, a: l.a, sx: l.sx, m: d.m }; });
+      F.col.push(rect); (F.doorWalls ||= []).push(rect); doorList.push({ kind: 'slide', floor: 4, b1: d.id, x: d.x, z: d.z, open: 0, target: 0, panels: [], leaves, rect, name: d.k === 'blast' ? '방폭문' : '철문' }); }
+    // 전기실: 주 차단기 (세 번째 저압반) · 전기 기사 증언 테이프 · 공구 가방 · 구급함
+    { const [x, z, y] = A.breakerAt, pv = new THREE.Group(); pv.position.set(x, y, z); pv.rotation.y = Math.PI; F.interior.add(pv); const lev = dyn(new THREE.Group()); pv.add(lev);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(.04, .32, .05), mBlack); arm.position.y = .16; lev.add(arm); const knob = new THREE.Mesh(new THREE.BoxGeometry(.12, .05, .05), S(null, { color: 0xb02020 })); knob.position.y = .32; lev.add(knob); lev.rotation.z = -2.4;
+      props.push({ kind: 'breaker', uid: 'breaker::4:-134:-60', floor: 4, x: A.breaker[0], z: A.breaker[1], lev, on: false, label: '주 차단기 올리기' });
+      tapeRecorder('ts_electric', A.tapeE[0], 0, A.tapeE[1], .4); keep(props, 'tape:ts_electric:4:-144:-34');
+      meshAt(merge([bx(.5, .26, .25, 0, .13, 0), tube(.012, -.15, .26, 0, -.1, .38, 0), tube(.012, .15, .26, 0, .1, .38, 0), tube(.012, -.1, .38, 0, .1, .38, 0)]), mBagB, A.bag[0], 0, A.bag[1], .3); addMedkit(A.medkit[0], 0, A.medkit[1]); keep(items, 'medkit:4:-135:-32'); }
+    // 문서 보관실: 열람 책상 위 쪽지 · 증언 테이프 셋 · 대출 카드함
+    { addNote('n12', A.n12[0], A.n12[2], A.n12[1]); pin(items); for (const [id, r, uid] of [['tape3', .2, '47:-36'], ['ts_junho', -.2, '47:-32'], ['ts_reporter2', .3, '47:-29']]) { tapeRecorder(id, A[id][0], A[id][2], A[id][1], r + Math.PI / 2); keep(props, `tape:${id}:4:${uid}`); pin(props); }
+      const cx = A.cards[0] - 2.7; southRoom(cx, () => { roomObj('records', cx); const q = props[props.length - 1]; if (q.anim && q.anim.g) q.anim.g.position.z = -1.72; }); keep(props, 'robj::4:53:-18'); }
+    addNote('n11', A.n11[0], A.n11[2], A.n11[1], -Math.PI / 2); pin(items);
+    for (const [k, uid] of [['battB', '-320:-24'], ['battA', '-270:-25'], ['battD', '-108:-30'], ['battC', '186:-30']]) { addBattery(A[k][0], 0, A[k][1]); keep(items, 'battery:4:' + uid); }
+    // 펌프실: 수영장 기계실로 오르는 사다리 · 비밀 자료실로 내려가는 철제 덮개 (전원 필요) · 호외
+    { const W = 28.1, H = B1.D.CEIL, [, z] = A.ladder, L = [tube(.025, -.25, 0, 0, -.25, H, 0), tube(.025, .25, 0, 0, .25, H, 0)]; for (let k = 1; k < 9; k++) L.push(tube(.018, -.25, k * .38, 0, .25, k * .38, 0));
+      meshAt(merge(L), mChrome, W + .1, 0, z, Math.PI / 2); meshAt(new THREE.BoxGeometry(.9, .02, .9), mBlack, W + .48, H - .012, z);
+      doors.push({ floor: 4, x: A.ladder[0], z, r: 1.4, label: '사다리 오르기 (수영장 기계실)', to: { floor: 6, x: -39.4, z: 55.4, yaw: 0 } }); }
+    { const [x, z] = A.hatch; add(mDarkMetal, 1.0, .05, .8, x, .01, z); for (let k = 0; k < 4; k++) add(mRust, .9, .012, .03, x, .062, z - .3 + k * .2); meshAt(new THREE.TorusGeometry(.06, .012, 6, 12).rotateX(Math.PI / 2), mChrome, x + .35, .07, z);
+      doors.push({ floor: 4, x, z, r: 1.1, needPower: true, label: '철제 덮개 들어 올리기 (좁은 통로)', to: { floor: 4, x: 29.8, z: 3.1, yaw: Math.PI } }); }
+    { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 340; const g = cv.getContext('2d'), tx = (t, f, x, y, c = '#1c1a17') => { g.fillStyle = c; g.font = f; g.fillText(t, x, y); }; g.fillStyle = '#dcd3ba'; g.fillRect(0, 0, 512, 340); g.textAlign = 'center';
+      tx('서 린 일 보', 'bold 50px serif', 256, 54); tx('호 외   ·   2008년 10월 13일 월요일', '17px serif', 256, 80); g.fillRect(16, 90, 480, 3); tx('서린고 심야 실종 사건', 'bold 42px serif', 256, 138); tx('학교 “확인 중” … 지하 펌프실 통제', 'bold 23px serif', 256, 170);
+      g.fillStyle = '#6d675a'; for (let c = 0; c < 4; c++) for (let r = 0; r < 14; r++) if (c !== 1 || r > 8) g.fillRect(20 + c * 120, 190 + r * 10, r % 5 === 4 ? 58 : 106 - (r * 7 + c * 5) % 9, 4); g.fillStyle = '#4b463c'; g.fillRect(140, 188, 106, 82); g.fillStyle = '#857d6c'; g.fillRect(150, 222, 86, 48); g.fillRect(176, 204, 34, 20);   // 사진: 어두운 교사 윤곽
+      const mT = new THREE.CanvasTexture(cv); mT.colorSpace = THREE.SRGBColorSpace; const mP = new THREE.MeshStandardMaterial({ map: mT, roughness: .92 }); plane(F.interior, mP, .62, .41, 33.52, 1.46, -1.487);   // 펌프실 문 옆 복도 벽에 붙인 호외 (바닥의 신문은 폴리스라인 모델)
+      addNote('n_seomun_ilbo', A.ilbo[0], A.ilbo[2], A.ilbo[1]); }
+    secretRoom(32);
+    // 복도: 비상 통로 (서쪽 끝 철문 · 열쇠 다섯) · 낙서 · 끌린 자국 · 비상벨 · 감시 카메라 · 사물함
+    doors.push({ floor: 4, x: A.exit[0], z: A.exit[1], r: 1.6, label: '비상 통로 (정문 방향)', need: KEY_NAMES.length, to: { floor: 0, x: -12, z: 67.5, yaw: Math.PI } });
+    graffiti('2008.10.12 잊지 않는다', 14.4, 1.6, -1.49, 0, 2.4); blood('drag', 10, .03, .2, 2, 1.57, true); blood('splat', -20, .03, -.5, 1.4, 0, true);
+    alarmBell(-12.5, -1.47, 0); keep(props, 'bell::4:-125:-8'); const cy = B1.D.CEIL - .012;
+    cctv(-35.6, cy, -1.2, 0, { mountY: cy, target: [0, 1.5, 0], label: AREA_NAMES[4] + ' · 복도 서쪽' }); cctv(35.6, cy, -1.2, 0, { mountY: cy, target: [0, 1.5, 0], label: AREA_NAMES[4] + ' · 복도 동쪽' });
+    for (const x of B1.LOCKERS) { for (let k = -1; k < 2; k++) { const lx = x + k * .66; add(mLockerT, .62, 1.85, .5, lx, .02, -1.24, { col: true }); const sl = plane(F.interior, new THREE.MeshBasicMaterial({ color: 0x0a0a0a }), .06, .35, lx + .12, 1.35, -.98); if (sl) { sl.userData.dynamic = true; LOCKER_BOXES.push({ slot: sl, f: 4, x: lx }); } }
+      lockers.push({ floor: 4, x, z: -1.24, y: F.y0, dir: { x: 0, z: 1 } }); }
+    const g = B1.nav(); F.nodes = g.nodes; F.edges = g.edges; F.adj = F.nodes.map(() => []); F.edges.forEach(([p, q]) => { F.adj[p].push(q); F.adj[q].push(p); });
+    setRnd(3050652333);   // 옛 지하 시공이 끝났을 때의 난수 씨앗: 지하를 고쳐도 다음에 짓는 곳(체육관 · 수영장 · 바깥 나무)의 모양이 그대로 남는다
+    return F;
+  }
+  buildB1();
   buildGym();
   buildPool();
   buildCafeteria();
@@ -5325,7 +5160,7 @@ export function buildWorld(scene) {
     return .38 + .62 * d;
   }
   const flickCfg = { calm: false };
-  return { CCTV_CAMERAS, guardRoom, guardAnnex, INFIRMARY_SLOTS, campusDesign, modelAudit, POOL, CHAIRS, B_BOIL, LOCKER_BOXES, h133Mat, crMat, thMat, prMat, v2Mat, winMats, MODELS, floors, items, lockers, doors, gate, update, mats: { flickerMats, matLampOn, matLampDead }, flickCfg, sky: { stars, moon, moonGlow }, NOTES, TAPES, PHOTOS, doorList, props, boardRefs, OUT, bakeStats, makeBoardTex: makeClassroomBoard98 };
+  return { CCTV_CAMERAS, guardRoom, guardAnnex, INFIRMARY_SLOTS, campusDesign, modelAudit, POOL, CHAIRS, LOCKER_BOXES, h133Mat, crMat, thMat, prMat, v2Mat, winMats, MODELS, floors, items, lockers, doors, gate, update, mats: { flickerMats, matLampOn, matLampDead }, flickCfg, sky: { stars, moon, moonGlow }, NOTES, TAPES, PHOTOS, doorList, props, boardRefs, OUT, bakeStats, makeBoardTex: makeClassroomBoard98 };
 }
 
 /* ---------- 충돌/시야 ---------- */

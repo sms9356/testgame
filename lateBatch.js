@@ -99,7 +99,7 @@ const SIG_IDS = new Map(), sigId = sig => { let i = SIG_IDS.get(sig); if (i === 
 const SIG_SKIP = new Set(['uuid', 'id', 'name', 'version', 'userData', '_listeners', 'onBeforeCompile', 'customProgramCacheKey', 'onBuild', 'onBeforeRender', 'onAfterRender']);
 export function paramSig(m) {
   const own = k => Object.prototype.hasOwnProperty.call(m, k), ud = m.userData || {};
-  const macro = !!(ud.macroU && ud.macroPrev === false);   // surfaceMacro 패치(앞선 패치 없음)만 허용 — 차이는 uniform(macroU)뿐
+  const macro = !!(ud.macroU && ud.macroU.isVector3 && ud.macroPrev === false && own('onBeforeCompile'));   // surfaceMacro 패치(앞선 패치 없음)만 허용 — 차이는 uniform(macroU)뿐
   if ((own('onBeforeCompile') || own('customProgramCacheKey')) && !macro) return null;
   if (m.isShaderMaterial || m.isRawShaderMaterial || m.clippingPlanes) return null;
   const o = [m.type];

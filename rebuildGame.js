@@ -2,19 +2,19 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=558';
-import { placeModels } from './rebuild/models.js?v=558';
-import { installArtFrames } from './rebuild/artFrames.js?v=558';
-import { carve, subdivide } from './rebuild/transplant.js?v=558';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=559';
+import { placeModels } from './rebuild/models.js?v=559';
+import { installArtFrames } from './rebuild/artFrames.js?v=559';
+import { carve, subdivide } from './rebuild/transplant.js?v=559';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=558';
-import { outTex, sharedOutMat } from './outdoorTex.js?v=558';
-import { ENGINE } from './engine.js?v=558';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=558';
-import { buildFireLife } from './rebuild/fireLife.js?v=558';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=558';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=558';
-import { setSeats, allSeats } from './decorKit.js?v=558';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=559';
+import { outTex, sharedOutMat } from './outdoorTex.js?v=559';
+import { ENGINE } from './engine.js?v=559';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=559';
+import { buildFireLife } from './rebuild/fireLife.js?v=559';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=559';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=559';
+import { setSeats, allSeats } from './decorKit.js?v=559';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -48,10 +48,14 @@ export function installRebuild({ THREE, scene, floors, world }) {
   // 예전 출입구 바깥에 남은 것 (발판 · 계단 · 문 위 등): 새 건물과 위치가 달라 허공 · 풀밭에 떠 있었다
   const OLD_SPOTS = [[.1, 12.5, 1.7], [-25, -34.2, 3.4], [-43.5, -20, 2.2]];
   const oldSpot = (x, z) => OLD_SPOTS.some(([a, b, r]) => Math.hypot(x - a, z - b) < r);
+  // 옛 건물 자리라서 감춘 것에는 표시를 남긴다: 그 자리에 있던 쪽지 · 사진 · 녹음기는 나중에 새 방으로 옮겨지는데, 묶음만 다시 켜고 속 메시는 감춘 채라
+  //   새 건물에서 [E] 만 뜨고 물건이 안 보였다 (옛 1층에 있던 증거 전부) → 옮길 때 unhide 가 표시된 것만 되살린다
+  const hideOne = o => { o.visible = false; o.userData.rbHid = true; };
+  const unhide = o => { let n = 0; o.traverse(c => { if (!c.userData.rbHid) return; c.userData.rbHid = false; c.visible = true; if (c.userData.rbSc) { c.scale.fromArray(c.userData.rbSc); c.userData.rbSc = null; } n++; }); return n; };
   const hideIn = (root, oldRoot = false) => { if (!root) return; root.traverse(o => {
     if (o.userData.rbChk) return; o.userData.rbChk = true;   // 한 번 본 것은 다시 보지 않는다 (반복 정리가 매번 씬 전체를 훑어 초반에 수 초씩 멈췄다)
-    if ((o.isMesh || o.isSprite) && o.visible && !o.isInstancedMesh) { const w = o.isSprite ? o.getWorldPosition(v) : bb.setFromObject(o).getCenter(v); if (!o.isSprite && bb.getSize(new THREE.Vector3()).length() > 8) {} else if (w.y < 3.5 && oldSpot(w.x, w.z)) { let keep = false; for (let q = o; q; q = q.parent) if (q.name === 'REBUILD' || q.isSkinnedMesh || (q.userData && q.userData.rbKeep)) keep = true; if (!keep) { o.visible = false; return; } } }
-    if (o.isSprite && o.visible) { for (let a = o; a; a = a.parent) if (a.isCamera || a.name === 'REBUILD' || a.isSkinnedMesh || (a.userData && (a.userData.rbKeep || a.userData.rbRoof))) return; const w = o.getWorldPosition(v); if (inOld(w.x, w.z) || inNew(w.x, w.z)) { o.visible = false; o.scale.setScalar(0); } return; }   // 예전 벽등 · 가로등의 빛 번짐 스프라이트
+    if ((o.isMesh || o.isSprite) && o.visible && !o.isInstancedMesh) { const w = o.isSprite ? o.getWorldPosition(v) : bb.setFromObject(o).getCenter(v); if (!o.isSprite && bb.getSize(new THREE.Vector3()).length() > 8) {} else if (w.y < 3.5 && oldSpot(w.x, w.z)) { let keep = false; for (let q = o; q; q = q.parent) if (q.name === 'REBUILD' || q.isSkinnedMesh || (q.userData && q.userData.rbKeep)) keep = true; if (!keep) { hideOne(o); return; } } }
+    if (o.isSprite && o.visible) { for (let a = o; a; a = a.parent) if (a.isCamera || a.name === 'REBUILD' || a.isSkinnedMesh || (a.userData && (a.userData.rbKeep || a.userData.rbRoof))) return; const w = o.getWorldPosition(v); if (inOld(w.x, w.z) || inNew(w.x, w.z)) { o.userData.rbSc = o.scale.toArray(); hideOne(o); o.scale.setScalar(0); } return; }   // 예전 벽등 · 가로등의 빛 번짐 스프라이트
     if (!o.isMesh || !o.visible) return;
     for (let a = o; a; a = a.parent) if (a.userData && a.userData.rbKeep) return;   // 새 연결 통로로 옮긴 구름다리 연출
     if (o.isInstancedMesh) { const p = new THREE.Vector3(); let hit = 0, live = 0; o.updateMatrixWorld(true);
@@ -61,11 +65,11 @@ export function installRebuild({ THREE, scene, floors, world }) {
       if (hit && !e) { let w = 0; const col = o.instanceColor && o.instanceColor.array; for (let i = 0; i < n; i++) { const k = i * 16; if (arr[k] === 0 && arr[k + 5] === 0 && arr[k + 10] === 0) continue; if (w !== i) { arr.copyWithin(w * 16, k, k + 16); if (col) col.copyWithin(w * 3, i * 3, i * 3 + 3); } w++; } o.count = w; o.instanceMatrix.needsUpdate = true; if (col) o.instanceColor.needsUpdate = true; if (!w) { o.layers.disable(0); o.layers.enable(7); } }   // 전부 걷어 냈으면 그리기 호출에서도 뺀다
       return; }
     bb.setFromObject(o); if (bb.isEmpty()) return;
-    if (bb.max.y < .3 && !o.userData.dynamic && Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < 20 && inOld(bb.min.x + .9, bb.min.z + .9) && inOld(bb.max.x - .9, bb.max.z - .9) && (Math.min(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < .7 || Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < 12)) { o.visible = false; return; }   // 예전 건물 기단 · 경계석 띠 · 현관 포치   // 예전 건물 기단 · 경계석 띠
+    if (bb.max.y < .3 && !o.userData.dynamic && Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < 20 && inOld(bb.min.x + .9, bb.min.z + .9) && inOld(bb.max.x - .9, bb.max.z - .9) && (Math.min(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < .7 || Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z) < 12)) { hideOne(o); return; }   // 예전 건물 기단 · 경계석 띠 · 현관 포치   // 예전 건물 기단 · 경계석 띠
     // 예전 건물 1층 바닥판(나무 마루 · 복도 타일)이 새 건물 밖(본관 ↔ 별관 사이 등)에 남아 있던 것: 예전 땅 안 삼각형은 모두 걷어 내고 잔디로 덮는다
     if (oldRoot && bb.max.y < .3 && !o.userData.dynamic && !o.userData.rbOldFloorGone) { o.userData.rbOldFloorGone = true; subdivide(o, 1.0); carve(o, (x, y, z) => inOld(x, z)); return; }
-    if (bb.max.y < .3) { if (inNew((bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2) && bb.max.x - bb.min.x < 60 && bb.max.z - bb.min.z < 30) o.visible = false; else if (!o.userData.rbFloorCut && !o.userData.dynamic && !(o.geometry && o.geometry.groups && o.geometry.groups.length > 1)) { o.userData.rbFloorCut = true; const ov = [MAIN, ANX].some(b => { const c = [[-b.layout.L / 2, b.layout.zN], [b.layout.L / 2, b.layout.zS]].map(([a, d]) => b.toWorld(a, d)); return bb.max.x > Math.min(c[0][0], c[1][0]) && bb.min.x < Math.max(c[0][0], c[1][0]) && bb.max.z > Math.min(c[0][1], c[1][1]) && bb.min.z < Math.max(c[0][1], c[1][1]); }); if (ov) { subdivide(o, 1.0); carve(o, (x, y, z) => y > -.3 && inNew(x, z)); } } return; }   // 예전 바닥판: 새 건물 바닥 밑에서 겹쳐 깜빡이던 것
-    if (fits(bb)) { o.visible = false; return; }
+    if (bb.max.y < .3) { if (inNew((bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2) && bb.max.x - bb.min.x < 60 && bb.max.z - bb.min.z < 30) hideOne(o); else if (!o.userData.rbFloorCut && !o.userData.dynamic && !(o.geometry && o.geometry.groups && o.geometry.groups.length > 1)) { o.userData.rbFloorCut = true; const ov = [MAIN, ANX].some(b => { const c = [[-b.layout.L / 2, b.layout.zN], [b.layout.L / 2, b.layout.zS]].map(([a, d]) => b.toWorld(a, d)); return bb.max.x > Math.min(c[0][0], c[1][0]) && bb.min.x < Math.max(c[0][0], c[1][0]) && bb.max.z > Math.min(c[0][1], c[1][1]) && bb.min.z < Math.max(c[0][1], c[1][1]); }); if (ov) { subdivide(o, 1.0); carve(o, (x, y, z) => y > -.3 && inNew(x, z)); } } return; }   // 예전 바닥판: 새 건물 바닥 밑에서 겹쳐 깜빡이던 것
+    if (fits(bb)) { hideOne(o); return; }
     // 층 전체를 합친 메시: 예전 건물 땅 위(높이 0.3m 이상)의 삼각형만 잘라 낸다 (벽 · 창 · 덩굴 잔재가 새 교실을 뚫고 나오던 문제)
     if (o.userData.dynamic || o.userData.rbCarved || !(bb.max.x > -47 && bb.min.x < 47 && bb.max.z > -34 && bb.min.z < 10.6)) return;
     o.userData.rbCarved = true; carve(o, (x, y, z) => (y > .3 && inOld(x, z)) || (y > -.3 && inNew(x, z)));
@@ -102,7 +106,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
     return BC_FREE[bcFree++ % BC_FREE.length];
   };
   const bcSpot = (kind, label = '') => { if (kind === 'fz' && /의자에 앉기/.test(label) && bcChair < BC_CHAIR.length) { const c = BC_CHAIR[bcChair++]; bcTaken.push(c); return c; } if (kind === 'fz') { const m = BC_FZ.find(([re, sp]) => re.test(label) && !bcTaken.includes(sp)); if (m) { bcTaken.push(m[1]); return m[1]; } } const l = BC_SLOT[kind]; let s0 = null; if (l) { const i = bcUsed[kind] = (bcUsed[kind] ?? -1) + 1; if (i < l.length) s0 = l[i]; } const s1 = s0 || bcFreeSpot(); bcTaken.push(s1); return s1; };
-  if (floors[2]) { let side = 0; for (const c of [...floors[2].interior.children]) { if (!c.userData.dynamic) continue; const w = c.getWorldPosition(new THREE.Vector3()); if (!inBC(w.x, w.z)) continue;
+  const recG = new Set(world.props.filter(p => p.kind === 'tape' && p.anim && p.anim.g).map(p => p.anim.g));   // 녹음기 모형은 조사 지점과 함께 옮긴다 (relocate) — 여기서 따로 옮기면 잠긴 장비실 안에 놓인다
+  if (floors[2]) { let side = 0; for (const c of [...floors[2].interior.children]) { if (!c.userData.dynamic || recG.has(c)) continue; const w = c.getWorldPosition(new THREE.Vector3()); if (!inBC(w.x, w.z)) continue;
     // 민아 본인 · 민아 바닥 소품(예전 자리 x −21.65 · z −8.45)만 벽에 기대 앉히고, 같은 방에 있던 다른 장비(수신기 등)는
     //   민아 머리 위에 겹치지 않게 앵커 데스크 쪽 바닥에 한 줄로 내려놓는다
     const [x, z] = BC_SLOT.mina[0], isMina = Math.abs(w.x + 21.65) < .15 && Math.abs(w.z + 8.45) < .15; MAIN.root.attach(c);
@@ -262,7 +267,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     group.traverse(o => { if (!o.isInstancedMesh || !/^RBM_SchoolDesk_01/.test(o.name)) return;
       const N = o.instanceMatrix ? o.instanceMatrix.count : o.count; for (let i = 0; i < N; i += 1) { if ((i * 7919) % 11) continue; o.getMatrixAt(i, m4); m4.premultiply(o.matrixWorld); m4.decompose(p, q, s3);
         tmp.geometry = o.geometry; tmp.material = o.material; tmp.matrixWorld.copy(m4); tmp.matrixAutoUpdate = false;
-        const h = { point: { y: p.y + .885 } };   // 학생 책상 윗면 높이 (실측 0.885m) — 모델을 단순화해도 그대로
+        const h = { point: { y: p.y + DESK_TOP } };   // 학생 책상 윗면 높이 — 모델을 단순화해도 그대로
         const d = new THREE.Mesh(new THREE.PlaneGeometry(.32, .22), grafMaterial(n % 6)); d.rotation.set(-Math.PI / 2, 0, new THREE.Euler().setFromQuaternion(q).y + ((i % 5) - 2) * .12); d.position.set(p.x, h.point.y + .003, p.z); d.renderOrder = 2; d.userData.rbFloor = o.userData.rbFloor; o.parent.attach(d); n++; } });
     return (R._graf = n); };
 
@@ -344,16 +349,24 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const L = b.layout.L, best = rs.reduce((a, r) => { const tr = (r.x - (-L / 2)) / L, tt = b === ANX ? 1 - tr : tr; return !a || Math.abs(tt - t) < a.d ? { r, d: Math.abs(tt - t) } : a; }, null);
     return { b, f, room: best.r };
   };
-  const moveObj = (o, x, y, z) => { if (!o || !o.isObject3D) return; group.attach(o); o.position.set(x, y, z); o.visible = true; };
+  const moveObj = (o, x, y, z) => { if (!o || !o.isObject3D) return; group.attach(o); o.position.set(x, y, z); o.visible = true; unhide(o); };
   const park = f => f === 0 ? 1 : f;   // 쓰지 않는 것: 감춘 예전 층에 둔다 (floor -1 은 floors[] 조회가 깨진다)
   const isOld = (f, x, z) => f === 1 || f === 2 || f >= 8 && f <= 10 || (f === 0 && inOld(x, z));
   // 옮겨 온 물건(증언 녹음기 · 쪽지 · 열쇠 · 건전지 · 구급함 …)을 바닥 · 허공 대신 그 방의 실제 가구 윗면(책상 · 탁자 · 장 위)에 올린다
   const surfUse = new Map();
-  const surfaceIn = (b, room, f) => {
-    const h = f * FH, cands = [];
+  const topsIn = (b, room, h) => { const cands = [];
     for (const c of b.col) { if (c.y1 == null || c.y2 == null) continue; const top = c.y2 - h; if (top < .55 || top > 1.25 || c.y1 > h + .3) continue;
       if (c.noSurf || c.x1 < room.x1 - .05 || c.x2 > room.x2 + .05 || c.z1 < room.z1 - .05 || c.z2 > room.z2 + .05) continue; if ((c.x2 - c.x1) * (c.z2 - c.z1) < .12) continue; cands.push(c); }
-    const covered = (c, lx, lz) => b.col.some(k => k !== c && k.y2 != null && k.y2 > c.y2 + .05 && (k.y1 ?? -99) < c.y2 + .45 && lx > k.x1 && lx < k.x2 && lz > k.z1 && lz < k.z2);   // 위에 다른 가구(책상 상판 · 칸막이)가 덮인 면 — 놓으면 상판 밑에 숨는다
+    return cands; };
+  const coveredAt = (b, c, lx, lz) => b.col.some(k => k !== c && k.y2 != null && k.y2 > c.y2 + .05 && (k.y1 ?? -99) < c.y2 + .45 && lx > k.x1 && lx < k.x2 && lz > k.z1 && lz < k.z2);   // 위에 다른 가구(책상 상판 · 칸막이)가 덮인 면 — 놓으면 상판 밑에 숨는다
+  // 탁자가 하나뿐인 방(상담실 원탁 · 보건 교사 책상)은 아래 1m 규칙을 지킬 자리가 없어 어머니 · 구급대원 녹음기가 바닥에 놓였다 → 그 상판에서 다른 물건과 가장 먼(40cm 이상) 자리. 난수는 쓰지 않는다(뒤에 놓일 물건들의 자리가 바뀌지 않게)
+  const tightTop = (b, room, f) => { const h = f * FH, W = R._relocWorld; if (!W || !room) return null; let best = null;
+    const pts = [...W.props.filter(q => q.x != null && !q._drop && Math.abs((q.rbY ?? (q.floor === 0 ? 0 : -99)) - h) < 1).map(q => [q.x, q.z]), ...W.items.filter(i => !i.taken && Math.abs((i.rbY ?? -99) - h) < 1).map(i => [i.pos.x, i.pos.z])], G = [.18, .34, .5, .66, .82];
+    for (const c of topsIn(b, room, h)) for (const u of G) for (const v of G) { const lx = c.x1 + (c.x2 - c.x1) * u, lz = c.z1 + (c.z2 - c.z1) * v; if (coveredAt(b, c, lx, lz)) continue;
+      const [x, z] = b.toWorld(lx, lz); let d = 1.2; for (const q of pts) d = Math.min(d, Math.hypot(q[0] - x, q[1] - z)); if (d >= .4 && (!best || d > best.d + .01)) best = { x, z, h, top: c.y2, d }; }
+    return best; };
+  const surfaceIn = (b, room, f) => {
+    const h = f * FH, cands = topsIn(b, room, h), covered = (c, lx, lz) => coveredAt(b, c, lx, lz);
     if (!cands.length) return null;
     cands.sort((a, b2) => (surfUse.get(a) || 0) - (surfUse.get(b2) || 0) || rnd() - .5);
     const W = R._relocWorld, near = (x, z) => W && [...W.props.map(q => [q.x, q.z, q.rbY ?? (q.floor === 0 ? 0 : -99)]), ...W.items.filter(i => !i.taken).map(i => [i.pos.x, i.pos.z, i.rbY ?? -99])].some(([qx, qz, qh]) => Math.abs(qh - h) < 1 && Math.hypot(qx - x, qz - z) < 1.0);   // 다른 조사 대상과 1m 안이면 서로 가려 고를 수 없다
@@ -363,6 +376,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     }
     return null;
   };
+  const _bbS = new THREE.Box3(), solidBottom = objs => { let y = Infinity; for (const o of objs) { o.updateWorldMatrix(true, true); o.traverse(c => { if (!c.isMesh || c.isSprite || c.isInstancedMesh || !c.geometry) return; if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); _bbS.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld); if (!_bbS.isEmpty()) y = Math.min(y, _bbS.min.y); }); } return Number.isFinite(y) ? y : null; };   // 빛무리를 뺀 모형 밑면 높이
   const objsOf = p => {   // 소품의 3D 부품 (중첩된 anim.g 포함 · 부모-자식 중복 제거)
     const out = new Set(); for (const k of Object.keys(p)) { const o = p[k]; if (o && o.isObject3D && k !== 'parent') out.add(o); }
     for (const k of ['g', 'mesh', 'grp']) { const o = p.anim && p.anim[k]; if (o && o.isObject3D) out.add(o); }
@@ -381,14 +395,15 @@ export function installRebuild({ THREE, scene, floors, world }) {
       if (!tgt) continue;
       let oy = it.pos.y - (FL_[it.floor]?.y0 || 0), s = null;
       if (oy > .25) { const su = tgt.room && surfaceIn(tgt.b, tgt.room, tgt.f); if (su) { s = su; const ny = su.top - su.h + .02; if (it.baseY != null) it.baseY += ny - oy; oy = ny; } }   // 원래 책상 · 선반 위에 있던 것 → 새 방 가구 위
-      if (!s) { s = spotAny(tgt.b, tgt.room, tgt.f); if (oy > .25) { if (it.baseY != null) it.baseY -= oy - .03; oy = .03; } }   // 올릴 가구가 없으면 바닥에 (허공에 뜨지 않게)
+      if (!s) { s = spotAny(tgt.b, tgt.room, tgt.f); const tt = oy > .25 && tightTop(tgt.b, tgt.room, tgt.f); if (tt) { s = tt; const ny = tt.top - tt.h + .02; if (it.baseY != null) it.baseY += ny - oy; oy = ny; } else if (oy > .25) { if (it.baseY != null) it.baseY -= oy - .03; oy = .03; } }   // 올릴 가구가 없으면 바닥에 (허공에 뜨지 않게)
       it.floor = 0; it.rbY = s.h; it.pos.set(s.x, s.h + oy, s.z); if (it.baseY != null) it.baseY = s.h + it.baseY;
       moveObj(it.mesh, s.x, s.h + (it.baseY != null ? it.baseY - s.h : oy), s.z); moved++;
     }
     for (const p of world.props) {
-      if (p._rb || !isOld(p.floor, p.x, p.z)) continue; p._rb = true; p._old = { f: p.floor, x: p.x, z: p.z };
+      if (p._rb || !isOld(p.floor, p.x, p.z)) continue; if (p.floor === 0 && p.rbY != null) { p._rb = true; continue; }   // 새 건물 높이(rbY)를 가지고 태어난 것은 이미 제자리다 — 반장 녹음기를 옛 건물 물건으로 보고 1층 다른 교실로 보냈다가 되돌리며, 2학년 것은 한 층 위(3층) 허공에 놓았다
+      p._rb = true; p._old = { f: p.floor, x: p.x, z: p.z };
       if (p.floor === 2 && inBC(p.x, p.z) && !DROP.has(p.kind) && !TOILET.has(p.kind)) { const [x, z] = bcSpot(p.kind, p.label || ''); if (p.label) p.label = p.label.replace(/방송(편집)?실 교실 의자/, '방송실 의자');
-        for (const k of Object.keys(p)) { const o = p[k]; if (o && o.isObject3D && k !== 'parent') { const w = o.getWorldPosition(new THREE.Vector3()); moveObj(o, x, BCY + Math.max(0, w.y - BC.y0), z); } }
+        for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); moveObj(o, x, BCY + Math.max(0, w.y - BC.y0), z); }   // 녹음기 모형(anim.g)까지 함께
         p.floor = 0; p.rbY = BCY; p.x = x; p.z = z; if (p.px != null) { p.px = x; p.pz = z; } moved++; continue; }
       if (inPassOld(p.floor, p.x, p.z) && R.gate) { const [nx, nz] = R.passToNew(p.x, p.z); p.floor = 0; p.rbY = FHB; p.x = nx; p.z = nz; if (p.px != null) [p.px, p.pz] = R.passToNew(p.px, p.pz); moved++; continue; }
       if (DROP.has(p.kind)) { p.floor = park(p.floor); dropped++; continue; }
@@ -403,20 +418,20 @@ export function installRebuild({ THREE, scene, floors, world }) {
       }
       const sSpot = p.kind === 'safe' && (MAIN.props || []).find(q => q.kind === 'safeSpot');   // 교무실 금고: 정해 둔 벽 자리 (몸체 = 조사 지점 - 0.9m, 문은 +x)
       if (sSpot) { const [wx, wz] = MAIN.toWorld(sSpot.x + .9, sSpot.z), sh = sSpot.y ?? 0, dx = wx - p.x, dz = wz - p.z, oldY0 = FL_[p.floor]?.y0 || 0;
-        for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, sh + (w.y - oldY0), w.z + dz); o.visible = true; }
+        for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, sh + (w.y - oldY0), w.z + dz); o.visible = true; unhide(o); }
         if (p.key && p.key.pos) { const kx = wx - .9, ky = sh + .38; p.key.pos.set(kx, ky, wz); if (p.key.baseY != null) p.key.baseY = ky; p.key.floor = 0; p.key.rbY = sh; p.key._rb = true; if (p.key.mesh) { group.attach(p.key.mesh); p.key.mesh.position.set(kx, ky, wz); } }
         p.floor = 0; p.rbY = sh; p.x = wx; p.z = wz; p.y = Math.max(.05, p.y ?? 1); moved++; continue; }
       const gSpot = p.kind === 'ganx' && p.key === 'main' && (MAIN.props || []).find(q => q.kind === 'ganxSpot');   // 교무실 숙직 서류함: 정해 둔 자리 (예전: 빈자리 무작위 → 행정실 의자 다리와 겹쳐 통로에)
       if (gSpot) { const [wx, wz] = MAIN.toWorld(gSpot.x, gSpot.z), sh = gSpot.y ?? 0, dx = wx - p.x, dz = wz - p.z, oldY0 = FL_[p.floor]?.y0 || 0;
-        for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, sh + (w.y - oldY0), w.z + dz); o.visible = true; }
+        for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, sh + (w.y - oldY0), w.z + dz); o.visible = true; unhide(o); }
         p.floor = 0; p.rbY = sh; p.x = wx; p.z = wz; moved++; continue; }
       const tgt = pickRoom(p.floor, p.x, roomForLabel(p.label)); if (!tgt) { p.floor = park(p.floor); dropped++; continue; }
       const small = ['tape', 'clue', 'pick', 'case5', 'phone'].includes(p.kind) || (p.kind === 'robj' && p.k === 'radio');   // 벽걸이 무전기(robj radio)도 탁자 위로 — 바닥에 두면 아래 '초록 불빛 잔재 숨기기'가 화면(초록)째 숨겨 별관 기술실 무전기가 안 보였다   // 탁자 위에 놓이는 작은 소품: 증언 녹음기 · 쪽지/단서 · 줍는 물건 · 녹음기 · 전화
-      const su = small && tgt.room ? surfaceIn(tgt.b, tgt.room, tgt.f) : null, s = su || spotAny(tgt.b, tgt.room, tgt.f);
+      let su = small && tgt.room ? surfaceIn(tgt.b, tgt.room, tgt.f) : null, s = su || spotAny(tgt.b, tgt.room, tgt.f); if (!su && small) { const tt = tightTop(tgt.b, tgt.room, tgt.f); if (tt) s = su = tt; }
       let oy = Math.max(.05, p.y ?? 1), base = s.h;
       if (su) { base = su.top; oy = su.top - su.h + .08; }
-      { const oldY0 = FL_[p.floor]?.y0 || 0, dx = s.x - p.x, dz = s.z - p.z;   // 부품(몸체 · 문 · 녹음기 모형)의 상대 위치를 지키며 함께 옮긴다 — 예전엔 조사 지점만 오고 모형은 숨긴 옛 층에 남았다
-        for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, s.h + (su ? Math.max(0, su.top - s.h - .74) : 0) + (w.y - oldY0), w.z + dz); o.visible = true; }
+      { const oldY0 = FL_[p.floor]?.y0 || 0, dx = s.x - p.x, dz = s.z - p.z, bot = su ? solidBottom(objsOf(p)) : null;   // 부품(몸체 · 문 · 녹음기 모형)의 상대 위치를 지키며 함께 옮긴다 — 예전엔 조사 지점만 오고 모형은 숨긴 옛 층에 남았다
+        for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, bot != null ? w.y + su.top + .004 - bot : s.h + (su ? Math.max(0, su.top - s.h - .74) : 0) + (w.y - oldY0), w.z + dz); o.visible = true; unhide(o); }
         if (p.kind === 'safe' && p.key && p.key.pos) { const kx = s.x - .9, ky = s.h + .38, kz = s.z; p.key.pos.set(kx, ky, kz); if (p.key.baseY != null) p.key.baseY = ky; p.key.floor = 0; p.key.rbY = s.h; p.key._rb = true; if (p.key.mesh) { group.attach(p.key.mesh); p.key.mesh.position.set(kx, ky, kz); } } }   // 금고 속 열쇠도 금고 안으로
       if (p.kind === 'robj' && p.k === 'radio' && p.anim && p.anim.g) { const g = p.anim.g; g.position.y = (su ? su.top : s.h) + .134; g.rotation.set(0, 0, 0); }   // 몸체(높이 .26) 밑면을 받침면에 — 화면 · 안테나가 앞(+z)을 본다
       p.floor = 0; p.rbY = s.h; p.x = s.x; p.z = s.z; p.y = oy; if (p.px != null) { p.px = s.x; p.pz = s.z; } moved++;
@@ -480,6 +495,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
       if (/의자에 앉기/.test(p.label)) { p.label = p.label.replace(ref.tok + ' 교실', curName).replace(ref.tok, curName); relabeled++; continue; }   // 앉는 자리는 그 방 의자에 붙어 있다: 이름만 지금 방으로
       const small = ['tape', 'clue', 'pick', 'case5', 'phone', 'note'].includes(p.kind), su = small ? surfaceIn(t.b, t.r, t.r.floor) : null, sp = su || spotIn(t.b, t.r, t.r.floor, true);   // 그 방 안에서만 (꽉 차도 다른 방으로 넘기지 않는다)
       let sp_ = sp; if (sp_ && W.props.some(q => q !== p && q.floor === 0 && Math.abs((q.rbY ?? 0) - sp_.h) < 1 && Math.hypot(q.x - sp_.x, q.z - sp_.z) < .7)) sp_ = null;   // 다른 조사 지점과 포개지는 자리는 버린다
+      if (small && (!sp_ || sp_.top == null)) { const tt = tightTop(t.b, t.r, t.r.floor); if (tt) sp_ = tt; }   // 바닥보다는 붐비는 탁자 위
       const story = p.mega || p.main || p.q || p.kind === 'mspot' || /명찰|테이프|증거|열쇠|쪽지|기록부|녹음/.test(p.label);
       if (!sp_ && !story) { for (const o of objsOf(p)) o.visible = false; p._drop = true; continue; }   // 자리가 없는 옛 방 장식은 방 한가운데 겹쳐 두지 않고 걷는다
       const sp2 = sp_ || (() => {   // 방이 가구로 꽉 차도 이야기 물건끼리 한 점에 포개지지 않게: 가운데 둘레를 돌며 빈 자리
@@ -489,15 +505,15 @@ export function installRebuild({ THREE, scene, floors, world }) {
           const [x, z] = t.b.toWorld(lx, lz); if (!busy(x, z)) return { x, z, h }; }
         return spotIn(t.b, t.r, t.r.floor); })();
       used.push({ x: sp2.x, z: sp2.z, h: sp2.h }); p._rfT = t;
-      const dx = sp2.x - p.x, dz = sp2.z - p.z, dy = sp2.h - y;
-      for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, w.y + dy, w.z + dz); o.visible = true; }
+      const dx = sp2.x - p.x, dz = sp2.z - p.z, bot = small && sp2.top != null ? solidBottom(objsOf(p)) : null, dy = bot != null ? sp2.top + .004 - bot : sp2.h - y; if (bot != null) { p.y = sp2.top - sp2.h + .08; p._rfS = true; }   // _rfS: 탁자 위에 앉힌 것 — 아래 '포개짐 밀어내기'가 방바닥 쪽으로 옮기지 않는다 (침대 위 구급대원 녹음기가 눕기 지점과 가깝다고 바닥으로 밀렸다). 겹침은 game.js 의 벌리기가 같은 높이 안에서 푼다
+      for (const o of objsOf(p)) { const w = o.getWorldPosition(new THREE.Vector3()); group.attach(o); o.position.set(w.x + dx, w.y + dy, w.z + dz); o.visible = true; unhide(o); }
       p.x = sp2.x; p.z = sp2.z; p.rbY = sp2.h; if (p.px != null) { p.px += dx; p.pz += dz; }
       if (ref.tok && ref.tok !== ref.name && !/^\d/.test(ref.tok)) p.label = p.label.replace(ref.tok, ref.name);
       moved++;
     }
     // 같은 방에 같은 이름의 조사 지점이 여러 개(예전 같은 종류 방 여러 칸에서 모여든 것) → 하나만 남기고 걷는다
     // 마지막 정리: 옮긴 것끼리 0.5m 안에 포개졌으면 뒤의 것을 방 안 빈자리로 밀어 낸다
-    for (const p of W.props) { if (!p._rfT || p._drop) continue; const h = p.rbY ?? 0, near = () => W.props.some(q => q !== p && !q._drop && q.floor === 0 && Math.abs((q.rbY ?? 0) - h) < 1 && Math.hypot(q.x - p.x, q.z - p.z) < .5); if (!near()) continue;
+    for (const p of W.props) { if (!p._rfT || p._rfS || p._drop) continue; const h = p.rbY ?? 0, near = () => W.props.some(q => q !== p && !q._drop && q.floor === 0 && Math.abs((q.rbY ?? 0) - h) < 1 && Math.hypot(q.x - p.x, q.z - p.z) < .5); if (!near()) continue;
       const t = p._rfT, mx = (t.r.x1 + t.r.x2) / 2, mz = (t.r.z1 + t.r.z2) / 2; let done = false;
       for (let rr = .5; rr < 3.5 && !done; rr += .45) for (let a = 0; a < 12 && !done; a++) { const lx = mx + Math.cos(a / 12 * 6.283) * rr, lz = mz + Math.sin(a / 12 * 6.283) * rr; if (lx < t.r.x1 + .4 || lx > t.r.x2 - .4 || lz < t.r.z1 + .4 || lz > t.r.z2 - .4) continue;
         const [x, z] = t.b.toWorld(lx, lz); if (W.props.some(q => q !== p && !q._drop && q.floor === 0 && Math.abs((q.rbY ?? 0) - h) < 1 && Math.hypot(q.x - x, q.z - z) < .7)) continue;
@@ -528,16 +544,16 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const supportAt = (x, z, below) => { let best = null; for (const B of [MAIN, ANX]) { const [lx, lz] = B.toLocal(x, z); if (!B.layout || lx < -B.layout.L / 2 - .3 || lx > B.layout.L / 2 + .3 || lz < B.layout.zN - .3 || lz > B.layout.zS + .3) continue;
         const f = Math.max(0, Math.floor((below + .05) / FH)); best = f * FH;
         for (const c of B.col) { if (c.y2 == null || c.y2 > below + .06 || c.y2 < best || c.y2 - (c.y1 ?? 0) > 2.4) continue; if (lx > c.x1 + .02 && lx < c.x2 - .02 && lz > c.z1 + .02 && lz < c.z2 - .02) best = c.y2; } } return best; };
-    R._sup = supportAt;
+    R._sup = supportAt; const rested = (p, x, z) => p._rest && Math.hypot(p._rest[0] - x, p._rest[1] - z) < .02;   // game.js settleFloating 이 보이는 윗면에 맞춘 것: 충돌 상자 윗면(실험대는 7cm 낮다)으로 되돌리면 상판 속에 묻혔다
     const WALL = /게시|액자|공지|시계|포스터|명패|달력|스위치|비상벨|배전반|분전반|거울|칠판|현판|안내|냉난방기|빔프로젝터|에어컨/;
     const sb = new THREE.Box3(), noSprite = o => { o.updateWorldMatrix(true, true); o.traverse(c => { if (!c.isMesh || c.isSprite || !c.geometry) return; if (c.isInstancedMesh) { sb.setFromObject(c); } else { if (!c.geometry.boundingBox) c.geometry.computeBoundingBox(); sb.copy(c.geometry.boundingBox).applyMatrix4(c.matrixWorld); } if (!sb.isEmpty()) bx.union(sb); }); };   // 빛무리 스프라이트(구급상자 · 건전지)는 빼고 잰다 — 넣으면 바닥이 상자 밑 0.3m 로 잡혀 놓일 때마다 그만큼 들어 올렸다
     const settle = (objs, label, onDy) => { if (!objs.length) return; bx.makeEmpty(); for (const o of objs) noSprite(o); if (bx.isEmpty()) for (const o of objs) bx.expandByObject(o); if (bx.isEmpty()) return;
       if (WALL.test(label || '')) { const fl = Math.max(0, Math.floor((bx.min.y + .05) / FH)) * FH, h = bx.min.y - fl; if (h > .7 && h < 2.2) return; }   // 벽에 걸린 높이(0.7~2.2m)면 그대로, 천장 · 바닥 아래로 빠진 것만 바로잡는다
       const s = bx.getSize(new THREE.Vector3()); if (s.y > 2.2 || Math.max(s.x, s.z) > 3) return; const c = bx.getCenter(new THREE.Vector3()), sup = supportAt(c.x, c.z, bx.min.y); if (sup == null) return;
       const dy = sup - bx.min.y; if (Math.abs(dy) < .03) return; for (const o of objs) o.position.y += dy; onDy && onDy(dy); n++; };
-    for (const p of W.props) { if ((p.rbY == null && !R.inBuilding(p.x, p.z)) || p.floor !== 0 || p.kind === 'bell' || p.kind === 'cbreaker' || p.visMesh || p.hang || p._wall) continue;   // _wall: 벽에 건 방 장치(수화기 · 복사 카운터 · 단말기) — 예전엔 아래 바닥으로 떨어뜨려 정수기 속 · 바닥에 놓였다
+    for (const p of W.props) { if ((p.rbY == null && !R.inBuilding(p.x, p.z)) || p.floor !== 0 || p.kind === 'bell' || p.kind === 'cbreaker' || p.visMesh || p.hang || p._wall || rested(p, p.x, p.z)) continue;   // _wall: 벽에 건 방 장치(수화기 · 복사 카운터 · 단말기) — 예전엔 아래 바닥으로 떨어뜨려 정수기 속 · 바닥에 놓였다
       settle(objsOf(p), p.label, dy => { if (p.y != null) p.y = Math.max(.15, p.y + dy); }); }
-    for (const it of W.items) { if ((it.rbY == null && !R.inBuilding(it.pos.x, it.pos.z)) || it.taken || it.floor !== 0 || !it.mesh || it.locked || it.inSafe) continue;
+    for (const it of W.items) { if ((it.rbY == null && !R.inBuilding(it.pos.x, it.pos.z)) || it.taken || it.floor !== 0 || !it.mesh || it.locked || it.inSafe || rested(it, it.pos.x, it.pos.z)) continue;
       settle([it.mesh], it.label || it.kind, dy => { it.pos.y += dy; if (it.baseY != null) it.baseY += dy; }); }
     return { n };
   };
@@ -917,6 +933,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const fix = (objs, x, z, rb, onMove, flat, self) => {
       objs = objs.filter(o => o && o.isObject3D); if (!objs.length) return;
       for (const o of objs) if (o.parent && !shown(o.parent)) { group.attach(o); re++; }   // 퀘스트 단계가 되면 켜지는 모형도 미리 옮겨 단다
+      if (self && self._rest && Math.hypot(self._rest[0] - x, self._rest[1] - z) < .02) return;   // game.js settleFloating 이 보이는 윗면에 앉힌 것: 다시 충돌 상자 윗면(소파 등받이 83cm)으로 올려 20초마다 오르내리던 것
       const bb = new THREE.Box3(); for (const o of objs) { T.setFromObject(o); if (!T.isEmpty()) bb.union(T); } if (bb.isEmpty()) return;
       if (flat && bb.max.y < rb + .6 && bb.min.y < rb + .05 && (bb.max.y - bb.min.y < .06 || bb.max.y - bb.min.y < .5)) {   // 바닥에 납작하게 깔린 쪽지 · 사진 · 명찰 → 가까운 책상 · 탁자 위로 (같은 방, 2.5m 안)
         { const c0 = bb.getCenter(V), s1 = R._sup(c0.x, c0.z, rb + 1.25); if (s1 != null && s1 > rb + .5 && s1 < rb + 1.2) { const dy = s1 + .004 - bb.min.y; for (const o of objs) { if (o.parent !== group) group.attach(o); o.position.y += dy; } onMove && onMove(dy); up++; return; } }   // 바로 위가 책상 · 탁자면 그 위로
@@ -930,6 +947,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
       const s = R._sup ? R._sup(x, z, rb + 1.25) : rb, base = s != null && s >= rb - .05 && s < rb + 1.3 ? s : rb, dy = base + .004 - bb.min.y;
       for (const o of objs) { if (o.parent !== group) group.attach(o); o.position.y += dy; } onMove && onMove(dy); up++;
     };
+    // 새 건물에 놓인 물건인데 옛 건물 정리(hideIn)가 속 메시를 감춘 것 — 장면에 바로 붙은 것(방송실 휴대용 녹음기)은 옮겨지지 않아도 감춰진다
+    for (const q of [...W.items, ...W.props]) if (q.floor === 0 && q.rbY != null && !q._drop) for (const o of objsOf(q)) if (unhide(o)) re++;
     // 가구 속에 박힌 아이템(구급상자 등) → 그 가구 윗면 위로 (1.3m 이하) 아니면 바깥 빈 바닥으로
     for (const it of W.items) { if (it.taken || it.locked || it.inSafe || it.rbY == null || !it.mesh || it._emb) continue;   /* locked: 잠긴 금고 속 열쇠 — 금고 윗면으로 올려 문을 열면 열쇠가 금고 위에 있었다 */ it._emb = true; const bb = new THREE.Box3().setFromObject(it.mesh); if (bb.isEmpty()) continue;
       for (const B of [MAIN, ANX]) { const [lx, lz] = B.toLocal(it.pos.x, it.pos.z); if (lx < -B.layout.L / 2 || lx > B.layout.L / 2 || lz < B.layout.zN || lz > B.layout.zS) continue;
@@ -1030,16 +1049,18 @@ export function installRebuild({ THREE, scene, floors, world }) {
       const led = new THREE.Mesh(new THREE.BoxGeometry(.012, .008, .012), VIS.led); led.position.set(.1, .084, .05); g.add(led);
       g.position.set(p.x, top + .005, p.z); g.rotation.y = (p.x * 7 + p.z * 3) % 6.28; group.add(g); p.visMesh = g; p._vis = true; up++; }
     for (const p of W.props) { if (p.done || p.rbY == null || p.floor !== 0) continue; fix(objsOf(p), p.x, p.z, p.rbY, (dy, dx = 0, dz = 0) => { p.x += dx; p.z += dz; if (p.px != null) { p.px += dx; p.pz += dz; } }, /명찰|쪽지|사진|메모/.test(p.label || '') || ['clue', 'pick', 'note', 'tape'].includes(p.kind), p); }
-    // 녹음기 책상 높이 보정(매번 · 가벼움): 나중 단계가 녹음기를 다시 옮겨 충돌 상자 윗면(.76)으로 돌아와도 학생 책상 모델 윗면(≈.80) 위로
-    for (const p of W.props) { if (p.kind !== 'tape' || p.floor !== 0) continue; const os = objsOf(p); if (!os.length) continue; const bb = new THREE.Box3(); os.forEach(o => { T.setFromObject(o); if (!T.isEmpty()) bb.union(T); }); if (bb.isEmpty()) continue;
-      const base = p.rbY ?? 0, h = bb.min.y - base; if (h > .68 && h < .8 && /학년 \d+반/.test(R.where(p.x, p.z, base + .5) || '')) { const dy = base + .806 - bb.min.y; for (const o of os) { if (o.parent !== group) group.attach(o); o.position.y += dy; } } }
+    // 녹음기 책상 높이 보정(매번 · 가벼움): 나중 단계가 녹음기를 다시 옮겨도 학생 책상 윗면(.76) 바로 위로
+    for (const p of W.props) { if (p.kind !== 'tape' || p.floor !== 0 || (p._rest && Math.hypot(p._rest[0] - p.x, p._rest[1] - p.z) < .02)) continue; const os = objsOf(p); if (!os.length) continue; const bb = new THREE.Box3(); os.forEach(o => { T.setFromObject(o); if (!T.isEmpty()) bb.union(T); }); if (bb.isEmpty()) continue;
+      const base = p.rbY ?? 0, h = bb.min.y - base; if (h > .68 && h < .8 && /학년 \d+반/.test(R.where(p.x, p.z, base + .5) || '')) { const dy = base + DESK_TOP + .004 - bb.min.y; for (const o of os) { if (o.parent !== group) group.attach(o); o.position.y += dy; } } }
     // 녹음기 최종 안착: 충돌 상자가 아니라 실제로 그려지는 책상 · 탁자 메시 윗면에 레이캐스트로 올린다 (책상 모델 윗면이 충돌 상자보다 높아 녹음기가 상판 속에 묻혀 안 보이던 것)
-    { const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), O = new THREE.Vector3(); rc.camera = new THREE.PerspectiveCamera();   // 스프라이트도 레이에 걸리면 카메라가 필요하다 (없으면 로딩이 멈췄다)
+    //   30cm 넘게 떨어질 것은 여기서 내리지 않는다: 이 단계는 가구 모델이 놓이기 전에도 돌아 급식실 조리대 위 녹음기를 바닥으로 떨어뜨렸다 → 가구가 다 놓인 뒤 game.js settleFloating 이 맡는다
+    { const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0), O = new THREE.Vector3(); rc.layers.enable(7); rc.camera = new THREE.PerspectiveCamera();   // 레이어 7: 거리 컬링으로 감춘 먼 메시도 잰다 (game.js placeRay)
+        // 스프라이트도 레이에 걸리면 카메라가 필요하다 (없으면 로딩이 멈췄다)
       // 의자 좌석(바닥 위 0.3~0.68m)에 얹힌 교실 녹음기 → 2m 안 가장 가까운 책상 윗면 가운데로
       for (const p of W.props) { if (p.kind !== 'tape' || p.floor !== 0 || p._desk || p.rbY == null) continue; const os = objsOf(p); if (!os.length) continue;
         const bb = new THREE.Box3(); os.forEach(o => { T.setFromObject(o); if (!T.isEmpty()) bb.union(T); }); if (bb.isEmpty()) continue; const h = bb.min.y - p.rbY; if (h < .3 || h > .68 || !/학년 \d+반/.test(R.where(p.x, p.z, p.rbY + .5) || '')) continue;
         // 책상은 충돌 상자가 없어 레이로 찾는다: 둘레 1.4m 격자에서 위에서 쏴 바닥 위 0.70~0.86m 에 맞는 그려진 면(책상 상판) 중 가장 가까운 곳
-        let best = null, bd = 9; { const rc2 = new THREE.Raycaster(); rc2.camera = new THREE.PerspectiveCamera(); const mine = new Set(); os.forEach(o => o.traverse(c => mine.add(c))); const dn2 = new THREE.Vector3(0, -1, 0);
+        let best = null, bd = 9; { const rc2 = new THREE.Raycaster(); rc2.layers.enable(7); rc2.camera = new THREE.PerspectiveCamera(); const mine = new Set(); os.forEach(o => o.traverse(c => mine.add(c))); const dn2 = new THREE.Vector3(0, -1, 0);
           for (let ox = -1.4; ox <= 1.41; ox += .2) for (let oz = -1.4; oz <= 1.41; oz += .2) { const d = Math.hypot(ox, oz); if (d > 1.4 || d >= bd) continue; rc2.set(new THREE.Vector3(p.x + ox, p.rbY + 1.3, p.z + oz), dn2); rc2.far = 1.0;
             const hit = rc2.intersectObjects(near(p.x + ox, p.z + oz, .1), false).find(h => h.object.isMesh && h.object.visible && !mine.has(h.object) && !h.object.material?.transparent);
             if (hit && hit.point.y - p.rbY > .7 && hit.point.y - p.rbY < .86 && (!hit.face || hit.face.normal.y > .5 || true)) { bd = d; best = { x: p.x + ox, z: p.z + oz }; } } }
@@ -1048,14 +1069,14 @@ export function installRebuild({ THREE, scene, floors, world }) {
         const mine = new Set(); os.forEach(o => o.traverse(c => mine.add(c))); const bb = new THREE.Box3(); os.forEach(o => { T.setFromObject(o); if (!T.isEmpty()) bb.union(T); }); if (bb.isEmpty()) continue;
         const c = bb.getCenter(V), base = p.rbY ?? 0; O.set(c.x, base + 1.4, c.z); rc.set(O, dn); rc.far = 1.45;
         const hit = rc.intersectObjects(near(c.x, c.z, .1), false).find(h => h.object.isMesh && !fakeObj(h.object) && !mine.has(h.object) && h.object.visible && !h.object.material?.transparent && h.point.y > base - .05 && h.point.y < base + 1.35 && (h.point.y < base + .95 || Math.abs((R._sup(c.x, c.z, h.point.y + .05) ?? -9) - h.point.y) < .08));   // 높은 곳은 실제 받침(충돌체)이 있을 때만 — 허공의 장식 메시 위로 뜨지 않게
-        let ty = hit ? hit.point.y + .004 : bb.min.y; if (ty - base > .68 && ty - base < .8 && /학년 \d+반/.test(R.where(c.x, c.z, base + .5) || '')) ty = Math.max(ty, base + .806);   // 학생 책상(모델 윗면 ≈ .80) 위 — 충돌 상자 윗면(.76)에 놓으면 상판 속에 묻혀 안 보였다
-        const dy = ty - bb.min.y; if (Math.abs(dy) < .005) continue; for (const o of os) { if (o.parent !== group) group.attach(o); o.position.y += dy; } up++; } }
+        let ty = hit ? hit.point.y + .004 : bb.min.y; if (ty - base > .68 && ty - base < .8 && /학년 \d+반/.test(R.where(c.x, c.z, base + .5) || '')) ty = Math.max(ty, base + DESK_TOP + .004);   // 학생 책상 윗면(.76) 위
+        const dy = ty - bb.min.y; if (Math.abs(dy) < .005) continue; if (dy < -.3) continue; for (const o of os) { if (o.parent !== group) group.attach(o); o.position.y += dy; } up++; } }
     // 뜬 아이템(열쇠 · 쪽지 등) 내려놓기: 바로 아래 실제 그려진 면 위로 (6cm 넘게 떠 있을 때만)
-    { const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0); rc.camera = new THREE.PerspectiveCamera();
+    { const rc = new THREE.Raycaster(), dn = new THREE.Vector3(0, -1, 0); rc.layers.enable(7); rc.camera = new THREE.PerspectiveCamera();
       for (const it of W.items) { if (it.taken || it.inSafe || it.floor !== 0 || it.rbY == null || !it.mesh || it._drp) continue; it._drp = true; const bb = new THREE.Box3(), tb = new THREE.Box3(); it.mesh.updateMatrixWorld(true); it.mesh.traverse(o => { if (o.isMesh && !o.isSprite && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.union(tb.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); if (bb.isEmpty()) bb.setFromObject(it.mesh); if (bb.isEmpty()) continue;   // 빛무리 스프라이트(구급상자 · 건전지)는 빼고 잰다 — 넣으면 바닥이 상자 밑 39cm 로 잡혀 방송실 구급상자가 카펫 위 27cm 허공에 떠 있었다
         const mine = new Set(); it.mesh.traverse(c => mine.add(c)); const c = bb.getCenter(new THREE.Vector3()); rc.set(new THREE.Vector3(c.x, bb.min.y + .01, c.z), dn); rc.far = 1.4;
         const hit = rc.intersectObjects(near(c.x, c.z, .1), false).find(h => h.object.isMesh && !fakeObj(h.object) && !mine.has(h.object) && h.object.visible && !h.object.material?.transparent && h.point.y > it.rbY - .05); if (!hit) continue;
-        const dy = hit.point.y + .004 - bb.min.y; if (dy > -.06) continue; if (it.mesh.parent !== group) group.attach(it.mesh); it.mesh.position.y += dy; it.pos.y += dy; if (it.baseY != null) it.baseY += dy; up++; } }
+        const dy = hit.point.y + .004 - bb.min.y; if (dy > -.06) continue; if (dy < -.3) continue; if (it.mesh.parent !== group) group.attach(it.mesh); it.mesh.position.y += dy; it.pos.y += dy; if (it.baseY != null) it.baseY += dy; up++; } }
     // 가구 충돌 상자 속에 남은 아이템(교실 2-2 구급상자가 학생 책상 아래 책받침 선반 위에 끼어 있던 것 등) → 같은 방 가까운 빈 바닥으로
     //   위 '박힌 아이템' 단계는 충돌 상자 윗면(.76)으로 올렸다가 실제 상판(.80) 속에 묻혀, 아래 '내려놓기'가 책상 속 선반으로 떨어뜨렸다
     //   의자는 충돌 상자가 없다(앉아서 밀고 지나가게) → 실사 가구 인스턴스(RBM_*) 경계도 장애물로 본다 (컬링으로 줄어든 것은 원본 행렬에서)
@@ -1078,7 +1099,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
         break; }
       // 빛무리 스프라이트까지 넣은 경계 상자로 재면 바닥에 닿아 보여, 바닥 구급상자 · 건전지가 25~30cm 떠 있어도 아무 단계도 내리지 않았다 → 본체 경계로 다시 재서 바로 아래 면 위로
       { it.mesh.updateMatrixWorld(true); const b2 = new THREE.Box3(); it.mesh.traverse(o => { if (o.isMesh && !o.isSprite && o.geometry) { o.geometry.computeBoundingBox(); b2.union(T.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } });
-        const c = b2.getCenter(new THREE.Vector3()), mine = new Set(); it.mesh.traverse(o => mine.add(o)); const rc = new THREE.Raycaster(new THREE.Vector3(c.x, b2.min.y + .01, c.z), new THREE.Vector3(0, -1, 0), 0, 1.4); rc.camera = new THREE.PerspectiveCamera();
+        const c = b2.getCenter(new THREE.Vector3()), mine = new Set(); it.mesh.traverse(o => mine.add(o)); const rc = new THREE.Raycaster(new THREE.Vector3(c.x, b2.min.y + .01, c.z), new THREE.Vector3(0, -1, 0), 0, 1.4); rc.layers.enable(7); rc.camera = new THREE.PerspectiveCamera();
         const hit = rc.intersectObjects(near(c.x, c.z, .1), false).find(h => h.object.isMesh && !h.object.isSprite && !fakeObj(h.object) && !mine.has(h.object) && shown(h.object) && !h.object.material?.transparent && h.point.y > it.rbY - .05);
         const sup = Math.max(hit ? hit.point.y : -1e9, R._sup ? R._sup(c.x, c.z, b2.min.y) ?? -1e9 : -1e9);   // 인스턴스 책상은 컬링으로 광선에 안 잡힐 수 있다 → 충돌 상자 윗면도 받침으로 본다
         //   주울 수 있는 물건은 world.js 가 pos.y 기준으로 ±3cm 떠서 돈다 → 본체 밑면이 받침 3cm 위가 되게 (쪽지는 회전하지 않으니 바로 위). 8cm 넘게 떠 있을 때만
@@ -1087,7 +1108,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     // 줍는 소품(pick: 진정제 병 등)도 같은 방식으로 — 보건실 진정제 병이 창가 라디에이터 위 허공(1.05m)에 떠 있었다
     for (const p of W.props) { if (p.kind !== 'pick' || !p.mesh || p.rbY == null || p.taken || p.done || p._pdrp || !shown(p.mesh)) continue; if (furnReady) p._pdrp = true;
       const m = p.mesh; m.updateMatrixWorld(true); const b2 = new THREE.Box3(); m.traverse(o => { if (o.isMesh && !o.isSprite && o.geometry) { o.geometry.computeBoundingBox(); b2.union(T.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); } }); if (b2.isEmpty()) continue;
-      const c = b2.getCenter(new THREE.Vector3()), mine = new Set(); m.traverse(o => mine.add(o)); const rc = new THREE.Raycaster(new THREE.Vector3(c.x, b2.min.y + .01, c.z), new THREE.Vector3(0, -1, 0), 0, 2); rc.camera = new THREE.PerspectiveCamera();
+      const c = b2.getCenter(new THREE.Vector3()), mine = new Set(); m.traverse(o => mine.add(o)); const rc = new THREE.Raycaster(new THREE.Vector3(c.x, b2.min.y + .01, c.z), new THREE.Vector3(0, -1, 0), 0, 2); rc.layers.enable(7); rc.camera = new THREE.PerspectiveCamera();
       const hit = rc.intersectObjects(near(c.x, c.z, .1), false).find(h => h.object.isMesh && !h.object.isSprite && !fakeObj(h.object) && !mine.has(h.object) && shown(h.object) && !h.object.material?.transparent && h.point.y > p.rbY - .05);
       const sup = Math.max(hit ? hit.point.y : -1e9, R._sup ? R._sup(c.x, c.z, b2.min.y) ?? -1e9 : -1e9), dy = sup > p.rbY - .05 ? sup + .004 - b2.min.y : 0;
       if (dy < -.08) { if (m.parent !== group) group.attach(m); m.position.y += dy; if (p.y != null) p.y = Math.max(p.rbY + .3, p.y + dy); up++; } }
@@ -1125,6 +1146,14 @@ export function installRebuild({ THREE, scene, floors, world }) {
       else if (p.kind === 'fz' && p.chair) { p._pt = p._drop = true; p.floor = 1; p.rbY = undefined; n++; } }   // 감춘 옛 층으로 (park)
     return n;
   };
+  // 의뢰 지점을 목표 문구가 말하는 자리로 — 「교탁 옆 개근 스티커판」이 책상 사이 통로 한가운데, 「약품장 아래 편지」가 보건실 한복판에 서 있었다 (빈자리 무작위 배치). 막혔거나 다른 조사 대상이 가까우면 그대로 둔다
+  const byLectern = r => [-1, 1.08, -1.25].map(d => [r.x1 + 1.8, (r.z1 + r.z2) / 2 + d]);   // 교탁(x1 + 1.8 · 방 가운데) 옆
+  const QUEST_AT = { 'sq:attend:0': ['1학년 1반', byLectern], 'sq:letter:0': ['3학년 2반', byLectern], 'sq:nurse:0': ['보건실', r => [[r.x1 + .36, r.z1 + 2.85], [r.x1 + .36, r.z1 + 3.2], [r.x1 + .9, r.z1 + 2.9]]] };   // 약품장은 서쪽 벽 z1 + .5 ~ 2.5
+  R.questTidy = W => { let n = 0;
+    for (const p of W.props) { const q = p.kind === 'sq' && !p._pt && p.floor === 0 && p.rbY != null && QUEST_AT[p.uid]; if (!q) continue; const t = allRooms().find(a => a.name === q[0]); if (!t) continue; const h = t.r.floor * FH;
+      for (const [lx, lz] of q[1](t.r)) { const [x, z] = t.b.toWorld(lx, lz); if (R.blocked(x, z, h, .24) || W.props.some(o => o !== p && !o._drop && o.kind !== 'room' && o.floor === 0 && Math.abs((o.rbY ?? 0) - h) < 1 && Math.hypot(o.x - x, o.z - z) < .7)) continue;
+        const dx = x - p.x, dz = z - p.z; for (const o of objsOf(p)) { if (o.parent !== group) group.attach(o); o.position.x += dx; o.position.z += dz; } p.x = x; p.z = z; if (p.px != null) { p.px += dx; p.pz += dz; } p.rbY = h; p._pt = true; n++; break; } }
+    return n; };
   // 보건실 책상 의자 자리 (mainBuilding 'nurse': 책상 x1+2 · z2-1.2, 의자 z2-0.6)
   // 앉을 자리 등록부 (decorKit — window.__seats · RBG.seats): 본관 · 별관 의자 · 소파 · 스툴 (건물 로컬 → 월드, 층은 0 = 땅 위 절대 높이)
   { const yawN = a => Math.atan2(Math.sin(a), Math.cos(a));

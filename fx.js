@@ -5,7 +5,7 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=558';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=559';
 
 // 성능 5차: 보통(MSAA 끔)용 값싼 FXAA — 출력(톤매핑 · sRGB) 뒤 화면에 그리는 마지막 패스, 9탭
 export const FXAAShader = {
@@ -243,9 +243,9 @@ export function createFX(renderer, scene, camera) {
   }
   const _bd = new THREE.Vector3();
   function breath(on, dt) {
-    if (!on) return; breathAcc += dt; if (breathAcc < 1.7) return; breathAcc = 0;
+    if (!on) return; breathAcc += dt; if (breathAcc < 3.6) return; breathAcc = 0;   // 사람 숨 간격 · 옅은 김이 턱 아래에서 앞으로 흩어진다 (겹쳐도 시야를 가리지 않게)
     camera.getWorldDirection(_bd);
-    for (let k = 0; k < 10; k++) emit(camera.position.x + _bd.x * .25 + R() * .05, camera.position.y - .12 + R() * .04, camera.position.z + _bd.z * .25 + R() * .05, _bd.x * .5 + R() * .2, .08 + R() * .1, _bd.z * .5 + R() * .2, 1.2 + Math.random() * .6, [.82, .85, .9], .16, .05, -.05, 1.4, .1);
+    for (let k = 0; k < 8; k++) emit(camera.position.x + _bd.x * .2 + R() * .06, camera.position.y - .17 + R() * .04, camera.position.z + _bd.z * .2 + R() * .06, _bd.x * .34 + R() * .16, .02 + R() * .08, _bd.z * .34 + R() * .16, 1.1 + Math.random() * .6, [.62, .65, .7], .035, .05, -.03, 1.5, .14);
   }
 
   /* ----- 전기 불꽃 ----- */

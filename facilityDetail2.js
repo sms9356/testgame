@@ -124,18 +124,6 @@ function pool(F) {   // 6층 공간: x -50 ~ -34, z 20 ~ 58 · 수조 x -45.6 ~ 
 }
 
 
-function basement(F) {   // B1 복도 (x ±36 · 북벽 z -1.43 · 천장 3.6): 케이블 트레이 · 배관 + 밸브 · 표지 띠 · 물웅덩이
-  const K = new Kit(F.interior);
-  K.box('steel', 60, .03, .3, 0, 3.22, -1.18); [-1, 1].forEach(s => K.box('steel', 60, .08, .02, 0, 3.26, -1.18 + s * .15)); for (let x = -29; x <= 29; x += 1.5) K.box('steel', .03, .3, .03, x, 3.42, -1.18);
-  for (let x = -29; x <= 29; x += .9) K.box('black', .6, .03, .04, x, 3.255, -1.18 + ((x * 7) % 3 - 1) * .06, 0, .1);   // 트레이 위 케이블 묶음
-  [['pipeR', 3.35], ['pipeB', 3.18], ['pipeG', 3.0]].forEach(([k, y], i) => { K.cyl(k, .055, .055, 60, 0, y, 1.22 - i * .02, 0, 0, Math.PI / 2, 12);
-    for (let x = -27; x <= 27; x += 6) { K.cyl('steel', .072, .072, .06, x, y, 1.22 - i * .02, 0, 0, Math.PI / 2); } });
-  for (let x = -24; x <= 24; x += 12) { [['pipeR', 3.35, '소화', '#a01818'], ['pipeB', 3.18, '급수', '#1a3a7a'], ['pipeG', 3.0, '난방', '#3a5a3a']].forEach(([k, y, t, c]) => K.sign(t + ' →', '', c, '#ffffff', .3, .1, x + .5, y, 1.155, Math.PI));
-    K.cyl('steel', .012, .012, .14, x, 3.22, 1.12, Math.PI / 2); K.tor('red', .09, .012, x, 3.22, 1.05, 0, 0); }
-  [[-18, .2, .9], [-4, -.4, .6], [9, .3, 1.1], [22, -.2, .7]].forEach(([x, z, r]) => { K.put('puddle', new THREE.CircleGeometry(r, 18), x, .013, z, -Math.PI / 2); K.put('stain', new THREE.CircleGeometry(r * 1.25, 18), x + .1, .011, z, -Math.PI / 2); });
-  K.done();
-}
-
 function guard(G) {   // 당직실 벽 소품만 (금고 · CCTV · 문 · 무전기 · 일지 동작은 그대로): 출입문 안 매트 (동벽 열쇠함은 기존 보관함과 겹쳐 뺐다)
   if (!G) return; const K = new Kit(G);
   K.box('grate', .78, .012, .5, 6.97, .028, 67.45);
@@ -154,7 +142,7 @@ function grounds(OUT) {   // 구령대 (x -11 · z 18.6 · 6 × 3 × 1.1m): 계�
 export function installFacilityDetail2({ scene, floors, world }) {
   const t0 = performance.now(), ran = [];
   const run = (n, f) => { try { f(); ran.push(n); } catch (e) { console.warn('[facility detail2]', n, e); } };
-  if (floors[5]) run('gym', () => gym(floors[5])); if (floors[6]) run('pool', () => pool(floors[6])); if (floors[4]) run('b1', () => basement(floors[4]));
+  if (floors[5]) run('gym', () => gym(floors[5])); if (floors[6]) run('pool', () => pool(floors[6]));
   run('guard', () => guard(scene.getObjectByName('GUARD_ANNEX')));
   run('grounds', () => { const g = new THREE.Group(); g.name = 'FD2_GROUNDS'; g.userData.facKeep = true; scene.add(g); grounds(g); });
   window.__facilityDetail2 = { ran, ms: Math.round(performance.now() - t0) };

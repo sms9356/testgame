@@ -31,6 +31,7 @@ const THREE = await import('../vendor/three.module.js'), LIFE = await import('..
 const R = b => b.models.filter(m => m.name.startsWith('room/')), NAMES = [...new Set([...R(on), ...R(anx)].map(m => m.name))];
 const glb = async n => { const b = await readFile(new URL(`../assets/models/${n}.glb`, import.meta.url)); return { j: JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')), kb: b.length / 1024 }; };
 const EXTRA = ['LOCKD', 'BROOMO', 'BROOMD', 'LDRW'].map(n => 'room/SM_RM_' + n);   // 여닫을 때만 불러오는 모델
+const desk = s => { const v = s.split(','), h = v[5] - v[4]; if (Math.abs(h - .72) < 1e-6 && Math.abs(v[1] - v[0] - .5) < 1e-6 && Math.abs(v[3] - v[2] - 1.4) < 1e-6) v[5] = (+v[4] + .76).toFixed(3); return v.join(); };   // 음악실 책상 줄: 실제 모델(윗면 .76)과 옛 상자 가구(.72)는 높이만 다르다
 const colKey = b => b.col.map(c => ['x1', 'x2', 'z1', 'z2', 'y1', 'y2'].map(q => (c[q] ?? 0).toFixed(3)).join()).sort();
 const classes = b => b.props.filter(p => p.kind === 'room' && p.type === 'class' && p.x1 != null);
 
@@ -42,7 +43,7 @@ test('교실 가구: 교실마다 교탁 · 사물함 · TV · 에어컨 · PC �
 
 test('충돌 · 앉을 자리 · 조사 지점은 옛 상자 가구와 똑같다 (?noroom3d 비교)', () => {
   const key = b => b.props.filter(p => p.x != null).map(p => [p.kind, p.id, p.x.toFixed(3), p.z.toFixed(3), (p.y ?? 0).toFixed(2)].join()).sort();
-  for (const [a, b] of [[on, off], [anx, aoff]]) { assert.equal(R(b).length, 0); assert.deepEqual(colKey(a), colKey(b)); assert.equal(a.seats.length, b.seats.length); assert.deepEqual(key(a), key(b)); }
+  for (const [a, b] of [[on, off], [anx, aoff]]) { assert.equal(R(b).length, 0); assert.deepEqual(colKey(a), colKey(b).map(desk)); assert.equal(a.seats.length, b.seats.length); assert.deepEqual(key(a), key(b)); }
 });
 
 test('모델 파일: 재질 1~2 · 텍스처 있음 · 가벼움 · 출처 기록 · 거리 컬링용 크기', async () => {

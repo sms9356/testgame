@@ -2,10 +2,10 @@
 //   · 단층이라 충돌 · 문은 여기서 벽 목록(WALLS)으로 만들고, 본체 재질 · 여닫이 · 유리문 · 표지는 dormBuild.js, 회로 · 스위치 · 문짝은 unionBuild.js 공용 함수를 쓴다
 //   · 좌표는 cafePlan.js 에만 있다. 상호작용은 cafeLife.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './cafePlan.js?v=558';
-import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=558';
-import { fitLights, rigDoor } from './unionBuild.js?v=558';
-import { cafeMenuTexture } from './decorKit.js?v=558';
+import * as PLAN from './cafePlan.js?v=559';
+import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=559';
+import { fitLights, rigDoor } from './unionBuild.js?v=559';
+import { cafeMenuTexture } from './decorKit.js?v=559';
 const { D, IX, IZ, G, LN, ROOMS, room, WALLS, EXTDOORS, COLS, KIT, TX, TZ, STOOL, META, YARD, WATER, PANEL_AT, HYDRANT } = PLAN, PI = Math.PI, HP = PI / 2;
 export const RIGGED = /SM_FAC_(HYDD|LPND|KWHL)$/;   // 여닫는 문짝 · 원 밸브 손바퀴
 const open = q => q.k === 'door' || q.k === 'pass' || q.k === 'walk' || q.k === 'serve';   // 바닥까지 트인 개구부 (배식구는 배식대가 막는다)

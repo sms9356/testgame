@@ -1,5 +1,5 @@
 // 절차적(프로시저럴) 텍스처 — 외부 이미지 없이 캔버스로 휴업 중인 학교의 낡은 질감을 만든다.
-import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=558';
+import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=559';
 
 let seed = 90210;
 export const rnd = () => {
@@ -9,6 +9,7 @@ export const rnd = () => {
   return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 export const burnRnd = n => { seed = (seed + Math.imul(0x6D2B79F5, n)) | 0; };   // 난수 n 개를 건너뛴다 (걷어낸 방 자리를 비워도 뒤에 짓는 방들의 배치가 그대로)
+export const setRnd = s => { seed = s | 0; };   // 여기서부터의 난수를 못 박는다 (앞에서 짓는 방이 바뀌어도 뒤에 짓는 곳의 모양이 그대로)
 export const rr = (a, b) => a + rnd() * (b - a);
 export const pick = a => a[(rnd() * a.length) | 0];
 export const FONT = "'Noto Sans KR','Noto Sans CJK KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif";

@@ -1,17 +1,17 @@
 // 중앙학술정보관 생활 상호작용 (v556): 목록 카드 서랍 · 도난 감지문 · 필름 판독기 · 반납함 · 서가 …
 //   · 전기 · 소방(발신기 · 수신기 · 소화전함 · 분전반 문 · 컴퓨터 · 복사기)은 unionLife.js installMepLife, 수도 · 화장실 · 책상등은 dormLife.js 것을 그대로 쓴다. 자리는 libraryPlan.js 이름표(t), 글은 libraryText.js
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=558';
-import { spotsOf } from './dormLife.js?v=558';
-import { KIT, ROOMS, ZW, HYDRANT } from './libraryPlan.js?v=558';
-import { TXT as LT, MSG as LM } from './libraryText.js?v=558';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=559';
+import { spotsOf } from './dormLife.js?v=559';
+import { KIT, ROOMS, ZW, HYDRANT } from './libraryPlan.js?v=559';
+import { TXT as LT, MSG as LM } from './libraryText.js?v=559';
 export const TXT = { ...UT, ...LT }, MSG = { ...UM, ...LM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]
 export const RULES = [[/^stall/, 'stall', .35, 1.1, 1.15, .3], [/^basin/, 'tap', .5, .95, 1.15, -.4], [/^mirr/, 'mirr', .55, .45, 1.1, .35], [/^urin/, 'urin', .5, 1.0, .95],
   [/^hydd/, 'hyd', .35, .62, 1.1, .50], [/^recv/, 'recv', .45, .5, 1.1], [/^emlt/, 'emlt', .45, -.55, 1.0], [/^ext/, 'ext', .35, .55, 1.0], [/^ccad/, 'cdr', .50, .12, .9], [/^gate/, 'gate', 0, 1.1, .9], [/^rtnb/, 'rtnb', .5, .95, 1.0], [/^dict/, 'dict', .5, 1.1, 1.0], [/^fresh/, 'books', .4, .7, .9], [/^notice/, 'notice', .4, .6, 1.4], [/^water/, 'water', .4, .95, 1.1], [/^vit/, 'vit', .6, 1.0, 1.2],
-  [/^sdesk/, 'sdesk', -.62, .8, 1.0, -.40], [/^pcd/, 'pc', .75, .25, 1.05], [/^pc/, 'pc', .75, .25, .95], [/^phone/, 'phone', .45, .1, 1.1], [/^mend/, 'mend', .7, .8, 1.05], [/^truck/, 'truck', .45, .8, 1.0], [/^shelf/, 'shelf', .5, 1.1, 1.0], [/^cabg/, 'cabg', .5, 1.2, 1.0], [/^copier/, 'copier', .65, .95, 1.05],
+  [/^sdesk/, 'sdesk', .62, .8, 1.0, .40], [/^pcd/, 'pc', .75, .25, 1.05], [/^pc/, 'pc', .75, .25, .95], [/^phone/, 'phone', .45, .1, 1.1], [/^mend/, 'mend', .7, .8, 1.05], [/^truck/, 'truck', .45, .8, 1.0], [/^shelf/, 'shelf', .5, 1.1, 1.0], [/^cabg/, 'cabg', .5, 1.2, 1.0], [/^copier/, 'copier', .65, .95, 1.05],
   [/^news/, 'news', .5, .95, 1.05], [/^mags/, 'mags', .5, 1.1, .95], [/^bound/, 'bound', .55, .95, 1.05], [/^film\d/, 'film', .62, .45, 1.0], [/^reel/, 'reel', .6, 1.0, .9], [/^ltab/, 'ltab', 0, .8, 1.35], [/^books/, 'books', .4, 1.1, .95], [/^circ/, 'circ', .75, .85, 1.1], [/^row/, 'row', .55, 1.2, .95], [/^low/, 'books', .4, .7, .9], [/^step/, 'step', 0, .4, 1.0],
-  [/^mtab/, 'mtab', 0, .75, 1.5], [/^wbrd/, 'wbrd', .5, .1, 1.3], [/^tv/, 'tv', .6, .8, 1.2], [/^tapes/, 'tapes', .5, 1.2, 1.0], [/^seat/, 'carr', .5, .95, .8], [/^stack4/, 'stack', -.62, 1.2, .95], [/^stack/, 'stack', .62, 1.2, .95], [/^ledger/, 'ledger', -.62, .8, 1.0]];
+  [/^mtab/, 'mtab', 0, .75, 1.5], [/^wbrd/, 'wbrd', .5, .1, 1.3], [/^tv/, 'tv', .6, .8, 1.2], [/^tapes/, 'tapes', .5, 1.2, 1.0], [/^seat/, 'carr', .5, .95, .8], [/^stack4/, 'stack', -.62, 1.2, .95], [/^stack/, 'stack', .62, 1.2, .95], [/^ledger/, 'ledger', .62, .8, 1.0]];
 export const spots = () => spotsOf(KIT, RULES);
 export const EXTRA = HYDRANT.map(([lvl, x, z, ry], i) => ({ kind: 'call', lvl, x: x - .20, z, lz: z + .45, h: 1.33, r: .75, i, ry }));
 // 자리 → 자기 분기 회로

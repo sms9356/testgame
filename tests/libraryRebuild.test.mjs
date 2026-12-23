@@ -100,3 +100,7 @@ test('이야기: 본문에 2008년 밖의 연도와 몸을 뜻하는 말이 없�
 test('덧붙은 상자: 재건축한 시설의 소화기 · 분전반 위에 옛 보정용 회색 상자를 달지 않는다', async () => {
   const g = await read('game.js'), f = g.slice(g.indexOf('async function fixWallMounts('), g.indexOf('[벽걸이 설비]')); assert.match(f, /q\.life \|\| inTwoStory\(q\.x, q\.z\)/);
 });
+test('녹음 3줄(v557): 자막 · 대본 · 음성 정보가 같은 시간표를 말하고 세 언어 번역이 있다', async () => {
+  const st = await read('story.js'), M = JSON.parse(await read('voice/manifest.json')); assert.doesNotMatch(st, /하늘이 없이 졸업|10월 12일 \(오늘\)|열 시 반쯤 하늘이가 지하/); assert.ok(st.includes(M.ts_auditor.text));
+  assert.match(M.nv_n26.text, /10월 19일 \(오늘\)/); assert.match(M.nv_n28.text, /일주일이 지났어/); for (const l of ['en', 'ja', 'zh']) { const L = JSON.parse(await read(`lang/${l}.json`)); for (const k of ['ts_auditor', 'nv_n26', 'nv_n28']) assert.ok(L[M[k].text] && !/[가-힣]/.test(L[M[k].text]), l + k); }
+});

@@ -1,10 +1,10 @@
 // 중앙학술정보관 생활 상호작용 (v556): 목록 카드 서랍 · 도난 감지문 · 필름 판독기 · 반납함 · 서가 …
 //   · 전기 · 소방(발신기 · 수신기 · 소화전함 · 분전반 문 · 컴퓨터 · 복사기)은 unionLife.js installMepLife, 수도 · 화장실 · 책상등은 dormLife.js 것을 그대로 쓴다. 자리는 libraryPlan.js 이름표(t), 글은 libraryText.js
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=556';
-import { spotsOf } from './dormLife.js?v=556';
-import { KIT, ROOMS, ZW, HYDRANT } from './libraryPlan.js?v=556';
-import { TXT as LT, MSG as LM } from './libraryText.js?v=556';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=557';
+import { spotsOf } from './dormLife.js?v=557';
+import { KIT, ROOMS, ZW, HYDRANT } from './libraryPlan.js?v=557';
+import { TXT as LT, MSG as LM } from './libraryText.js?v=557';
 export const TXT = { ...UT, ...LT }, MSG = { ...UM, ...LM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]
 export const RULES = [[/^stall/, 'stall', .35, 1.1, 1.15, .3], [/^basin/, 'tap', .5, .95, 1.15, -.4], [/^mirr/, 'mirr', .55, .45, 1.1, .35], [/^urin/, 'urin', .5, 1.0, .95],

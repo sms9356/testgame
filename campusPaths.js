@@ -1,50 +1,39 @@
-import { FAC_MOVES } from './campusRelayout.js?v=557';
+import { FAC_MOVES } from './campusRelayout.js?v=558';
 // 캠퍼스 인도 재배치: 예전 배치(옛 시설 · 옛 본관 기준)로 깔린 보도블록이 새 건물 벽을 뚫고 지나가거나
 // 서로 겹쳐(같은 높이 → 깜빡임) 지저분했다 → 예전 보도를 모두 걷고, 같은 경로를 격자로 합친 뒤
 // 건물 바닥 사각형을 빼고, 새 현관마다 진입로를 이어 한 장의 겹침 없는 인도로 다시 깐다 (경계엔 연석).
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { ZONES } from './facilityRebuild.js?v=557';
+import { ZONES } from './facilityRebuild.js?v=558';
+
+import { NET, CROSS, TACTILE } from './streetPlan.js?v=558';
+import { sharedOutMat, outTex } from './outdoorTex.js?v=558';
+export { NET };   // 길 좌표 · 종류는 streetPlan.js (설계 v3)
 
 const CELL = .2, X0 = -130, X1 = 130, Z0 = -100, Z1 = 90;
-// 캠퍼스 재배치 후 새 인도망 (폭 2.8m 안팎): 예전 보도는 모두 걷고 동선대로 다시 깐다 — 대로 4줄 + 안쪽 종단로 + 각 건물 현관 진입로
-// ── 인도망 v2 (전면 재설계): 예전 인도 · 연석 · 잔재(굳힌 메시 포함)는 모두 걷고, 지금 건물 현관 · 시설 출입구 기준으로 다시 깐다 ──
-//   위계: ① 정문 앞마당 → 운동장 남쪽 산책로 → 운동장 양옆 산책로 → 본관 앞 광장  ② 본관 · 별관 사이 중앙 횡단로(별관 현관 · 비상구 2곳 · 연결로)
-//         ③ 외곽 순환 대로 (북 · 서 · 동 · 남)  ④ 각 건물 현관 진입로 — 폭: 대로 2.8~3.2m · 진입로 2.4~2.8m
-export const NET = [
-  // ① 정문 축
-  [-5.0, 4.4, 59.4, 69.6],                 // 정문 앞마당 (경비실 서쪽 · 정문 기둥 사이)
-  [-19.4, 30.0, 58.9, 62.0],               // 운동장 남쪽 산책로 (운동장 잔디 끝 ~ 정자 · 기념석 앞)
-  [-32.2, -19.4, 60.5, 62.0], [-32.2, -29.6, 56.0, 62.0],   // 남서 연결 (야외 운동기구 모래밭 남쪽으로 돌아 서쪽 산책로와 이음)
-  [-29.6, -27.2, 10.5, 56.0], [27.4, 30.0, 10.5, 62.0],   // 운동장 서 · 동 산책로
-  [-54.75, 50.0, 10.5, 13.6],              // 본관 앞 광장 (정문 현관 · 급식실 현관까지)
-  // ② 본관 ↔ 별관
-  [-69.4, 69.3, -15.9, -13.5],             // 중앙 횡단로: 별관 남쪽 벽을 따라 서편 대로 ↔ 동편 대로 (별관 현관 · 비상구 2곳)
-  [-4.6, -1.4, -13.5, -4.1],               // 별관 현관 ↔ 본관 북쪽 현관 연결로
-  [-52.2, -50.0, -15.9, 10.5],             // 본관 서쪽 옆길 (급식실 현관 ↔ 중앙 횡단로)
-  // ③ 외곽 순환 대로
-  [-72.2, 71.7, -35.2, -32.4],             // 북부 대로
-  [-72.2, -69.4, -45.0, 57.2],             // 서편 대로
-  [69.3, 71.7, -51.5, 30.0], [69.3, 70.6, 30.0, 48.0], [69.3, 71.7, 48.0, 57.2],   // 동편 대로 (도서관 서쪽 벽에서 좁아짐)
-  [-113.8, -29.6, 54.0, 57.2], [30.0, 69.3, 54.0, 57.2],   // 남부 대로 (서문 ↔ 운동장 · 운동장 ↔ 동편 대로)
-  [-69.4, -29.6, 26.6, 29.4],              // 중서부 연결로 (서편 대로 ↔ 운동장 서쪽 산책로 · 급식실 남쪽)
-  // ④ 현관 진입로 — 북쪽 학술정원 · 서쪽 학술 · 생활 · 동쪽 스포츠
-  [1.6, 4.4, -44.0, -35.2],                // 북쪽 광장 (분수 화단)
-  [-10.6, -7.4, -75.5, -35.2],             // 호수 정원
-  [33.6, 36.4, -45.0, -35.2],              // 야외음악당
-  [65.5, 69.3, -51.2, -48.6],              // 생태온실
-  [-83.72, -72.2, -35.0, -32.4], [-89.4, -72.2, -10.7, -7.9], [-89.4, -72.2, 22.0, 24.8], [-89.5, -86.5, 51.68, 54.0],   // 청운학사 · 역사관 · 과학천문관 · 학생회관
-  [-52.5, -47.9, 56.4, 57.2],              // 대강당 현관 앞 (남부 대로와 이어짐)
-  [71.7, 85.4, -27.9, -23.4], [71.7, 90.2, -6.85, -5.15], [52.0, 66.0, -3.4, -1.6], [65.5, 69.3, -4.6, -2.9],   // 체육관(테니스장 북쪽 출입문 x 82.6~84.2 도 이 길) · 야구장(테니스장 · 야구장 사이 통로 → 북쪽 관람 출입문 x 88.2~90.2 — 예전 진입로 [71.7, 72.6, 6.5, 9.5] · 테니스 [71.7, 73.8, -16.5, -13.5] 는 문 없는 펜스에서 끝났다) · 농구장 (농구장 출입문은 북쪽 펜스 서쪽 x 52~55 — 예전 진입로는 동쪽 펜스에서 막혔다 · 동편 광장 화분대 x 65.8~68.2 는 남쪽으로 비켜 감)
-  [67.6, 69.3, 33.6, 36.4], [62.0, 69.3, 21.2, 23.6],   // 수영장 · 매점
-  [71.7, 85.4, 50.4, 53.2], [82.6, 85.4, 48.5, 50.4],   // 도서관
-];
+// 칸 값: 1 보행로 보도블록 · 2 앞마당 판석 · 3 순환로 아스팔트 · 4 보행로 테두리(적갈색 한 줄) · 5 앞마당 테두리(짙은 회색 한 줄)
+const KIND = { walk: 1, plaza: 2, road: 3 };
 // 길을 깔지 않는 자리: 시설 · 코트 · 경기장 · 정자 · 기념석 · 모래밭 · 운동장 잔디
 const KEEP_OUT = [[74, 94, -50, -28], [74, 94, -23, -7], [72, 96, -5, 21], [51, 65, -1.5, 13.5], [73, 95, 30, 48], [58.9, 68.1, 14.8, 21.2], [58, 65.5, -53, -47], [31.2, 38.8, -52, -45],
   [-30.6, -19.4, 55.2, 60.5], [-14.3, -8.8, 60.4, 66.6], [-22.2, -17.6, 62.4, 65.7], [3.9, 11.6, 59.3, 68.2], [-27.2, 27.2, 14.9, 53.4], [50.7, 60.2, -26.2, -16.4], [53.0, 62.8, -13.2, -9.6], [-5.2, 11.2, -60.2, -44.0], [-26.6, 8.6, -96.5, -75.5]];
 if (typeof window !== 'undefined') window.__pathKEEP = KEEP_OUT;   // world.js 도 NET 을 읽는다 (node 시험에선 window 없음)
 const near = (a, b) => Math.abs(a - b) < .05;
 
+// 포장 재질: 판석 줄눈 · 점자블록은 캔버스 한 장씩 (글씨 · 상표 없음)
+function pathMaterials(pave) {
+  const cv = (n, draw) => { const c = document.createElement('canvas'); c.width = c.height = n; draw(c.getContext('2d'), n); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  let a = 7919; const R = () => { a = (a * 16807) % 2147483647; return a / 2147483647; };   // 공용 난수를 쓰지 않는다
+  const slab = cv(1024, (g, n) => { g.fillStyle = '#77746c'; g.fillRect(0, 0, n, n); const q = n / 4; for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) { const v = 142 + R() * 26 | 0; g.fillStyle = `rgb(${v},${v - 3},${v - 10})`; g.fillRect(i * q + 3, k * q + 3, q - 6, q - 6); }
+    for (let i = 0; i < 26000; i++) { const v = R() < .5 ? 60 : 205; g.fillStyle = `rgba(${v},${v},${v},${.10 + R() * .22})`; const s = 1 + R() * 2.2; g.fillRect(R() * n, R() * n, s, s); } for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(38,34,28,${.03 + R() * .05})`; g.beginPath(); g.ellipse(R() * n, R() * n, 30 + R() * 90, 20 + R() * 60, R() * 3, 0, 7); g.fill(); } });
+  const tact = bar => cv(128, (g, n) => { g.fillStyle = '#a98a2a'; g.fillRect(0, 0, n, n); g.fillStyle = 'rgba(40,32,10,.55)'; g.fillRect(0, 0, n, 2); g.fillRect(0, 0, 2, n);
+    if (bar) for (let k = 0; k < 4; k++) { const y = 10 + k * 30; g.fillStyle = '#6e5a1c'; g.fillRect(6, y + 3, n - 12, 16); g.fillStyle = '#cfae48'; g.fillRect(6, y, n - 12, 14); } else for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++) { const x = 12 + i * 21, y = 12 + k * 21; g.fillStyle = '#6e5a1c'; g.beginPath(); g.arc(x + 1.5, y + 2, 7, 0, 7); g.fill(); g.fillStyle = '#d2b14c'; g.beginPath(); g.arc(x, y, 6.4, 0, 7); g.fill(); }
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(30,26,16,${R() * .16})`; g.fillRect(R() * n, R() * n, 2 + R() * 3, 2 + R() * 3); } });
+  const off = { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, gm = (map, o = {}) => new THREE.MeshStandardMaterial({ map, roughness: .82, metalness: 0, ...o });
+  const plaza = gm(slab, { normalMap: outTex('fac_granite', 'normal'), normalScale: new THREE.Vector2(.35, .35), roughness: .7 }), edge = pave.clone(), dark = plaza.clone(); edge.color.set(0xb98270); dark.color.set(0x6f6e6c); for (const [m, s] of [[plaza, 'paver'], [edge, 'paver'], [dark, 'paver']]) m.userData = { surface: s };
+  const up = m => { const c = m.clone(); c.userData = { ...m.userData }; return Object.assign(c, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }); };   // 잔디 · 마당 위로 (멀리서 깊이가 겹치지 않게)
+  const road = up(sharedOutMat('asph')); road.color.set(0xb8c4d6);   // 나트륨등 아래에서 흙길처럼 보이지 않게 푸른 회색 쪽으로
+  return { 1: [up(pave), 3], 2: [up(plaza), 2.4], 3: [road, 8], 4: [up(edge), 3], 5: [up(dark), 2.4], paint: new THREE.MeshStandardMaterial({ color: 0xb9b6aa, roughness: .85, transparent: true, opacity: .82, depthWrite: false, ...off }), dot: gm(tact(false), off), line: gm(tact(true), off) };
+}
 export function relayCampusPaths({ world, footprints = [] }) {
   const OUT = world.OUT, pave = OUT.userData.pave; if (!pave) return null;
   // 1) 예전 보도 수집 · 숨김 (tileRoad 목록 + 같은 재질의 다른 평면 보도)
@@ -57,32 +46,42 @@ export function relayCampusPaths({ world, footprints = [] }) {
     scene.traverse(o => { if (!o.isMesh || !o.visible) return; if (o.name === 'RB_link_path') { o.visible = false; return; }
       let rel = false; for (let a = o; a; a = a.parent) if (a.name === 'baked_relaid' || a.userData.relaid) rel = true; if (!rel) return; if (o.material !== pave && o.material !== curbMat) return; b2.setFromObject(o); if (b2.max.y - b2.min.y < .15) o.visible = false; });
     carveOldWalks(scene, pave, curbMat); }
-  const rects = NET.slice();
+  const rects = NET.slice().sort((a, b) => KIND[a[4]] - KIND[b[4]]);   // 겹치는 곳은 보행로 < 앞마당 < 차로
   window.__pathNET = NET;   // 점검 스크립트용
   // 2) 격자에 칠하고 건물 바닥(벽 두께 포함)을 뺀다
   const nx = Math.round((X1 - X0) / CELL), nz = Math.round((Z1 - Z0) / CELL), G = new Uint8Array(nx * nz);
   const paint = (x1, x2, z1, z2, v) => { const i1 = Math.max(0, Math.round((x1 - X0) / CELL)), i2 = Math.min(nx, Math.round((x2 - X0) / CELL)), k1 = Math.max(0, Math.round((z1 - Z0) / CELL)), k2 = Math.min(nz, Math.round((z2 - Z0) / CELL)); for (let k = k1; k < k2; k++) G.fill(v, k * nx + i1, k * nx + i2); };
-  rects.forEach(r => paint(...r, 1));
+  rects.forEach(r => paint(r[0], r[1], r[2], r[3], KIND[r[4]]));
   const blocks = [...Object.values(ZONES).map(Z => [Z.cx - Z.W / 2, Z.cx + Z.W / 2, Z.cz - Z.D / 2, Z.cz + Z.D / 2]), ...footprints, ...KEEP_OUT, [4.8, 11.4, 59.6, 67.9]];   // + 경비동
+  const inBlock = (x, z) => blocks.some(b => x > b[0] - .1 && x < b[1] + .1 && z > b[2] - .1 && z < b[3] + .1);
   blocks.forEach(b => paint(b[0] - .05, b[1] + .05, b[2] - .05, b[3] + .05, 0));
+  // 2-1) 테두리: 잔디 · 다른 포장과 맞닿은 바깥 한 칸
+  { const B = G.slice(), at = (i, k) => (i < 0 || k < 0 || i >= nx || k >= nz ? 0 : B[k * nx + i]);
+    for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) { const v = B[k * nx + i]; if (v !== 1 && v !== 2) continue; if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => { const q = at(i + a, k + b); return q !== v && !(q === 0 && inBlock(X0 + (i + a + .5) * CELL, Z0 + (k + b + .5) * CELL)); })) G[k * nx + i] = v + 3; } }
   // 3) 겹침 없는 사각형으로 묶기 (가로 구간 → 같은 구간이 이어지는 줄끼리 세로로 합침)
   const quads = [], open = new Map();
   const flush = (key, q) => { quads.push(q); open.delete(key); };
   for (let k = 0; k <= nz; k++) {
     const runs = new Set();
-    if (k < nz) for (let i = 0; i < nx;) { if (!G[k * nx + i]) { i++; continue; } let j = i; while (j < nx && G[k * nx + j]) j++; runs.add(i + ':' + j); i = j; }
+    if (k < nz) for (let i = 0; i < nx;) { if (!G[k * nx + i]) { i++; continue; } const v = G[k * nx + i]; let j = i; while (j < nx && G[k * nx + j] === v) j++; runs.add(i + ':' + j + ':' + v); i = j; }
     for (const [key, q] of [...open]) if (!runs.has(key)) flush(key, q); else { q[3] = k + 1; runs.delete(key); }
-    for (const key of runs) { const [i, j] = key.split(':').map(Number); open.set(key, [i, j, k, k + 1]); }
+    for (const key of runs) { const [i, j, v] = key.split(':').map(Number); open.set(key, [i, j, k, k + 1, v]); }
   }
   // 4) 메시: 월드 좌표 UV (이음매 없이 이어지는 판석 무늬) · 한 장으로 합침
-  const geos = quads.map(([i, j, k1, k2]) => { const x1 = X0 + i * CELL, x2 = X0 + j * CELL, z1 = Z0 + k1 * CELL, z2 = Z0 + k2 * CELL;
-    const g = new THREE.PlaneGeometry(x2 - x1, z2 - z1); g.rotateX(-Math.PI / 2); g.translate((x1 + x2) / 2, .013, (z1 + z2) / 2);
-    const uv = g.attributes.uv, pos = g.attributes.position; for (let n = 0; n < uv.count; n++) uv.setXY(n, pos.getX(n) / 3, -pos.getZ(n) / 3); return g; });
+  const flatG = (x1, x2, z1, z2, y, m) => { const g = new THREE.PlaneGeometry(x2 - x1, z2 - z1); g.rotateX(-Math.PI / 2); g.translate((x1 + x2) / 2, y, (z1 + z2) / 2); const uv = g.attributes.uv, pos = g.attributes.position; for (let n = 0; n < uv.count; n++) uv.setXY(n, pos.getX(n) / m, -pos.getZ(n) / m); return g; };
+  const M = pathMaterials(pave), geos = {};
+  for (const [i, j, k1, k2, v] of quads) (geos[v] ||= []).push(flatG(X0 + i * CELL, X0 + j * CELL, Z0 + k1 * CELL, Z0 + k2 * CELL, .013, M[v][1]));
   const root = new THREE.Group(); root.name = 'CAMPUS_PATHS'; root.userData.rbKeep = true; root.userData.facKeep = true;
-  if (geos.length) { const m = new THREE.Mesh(mergeGeometries(geos), pave); m.receiveShadow = true; root.add(m); }
+  const lay = (list, mat, name) => { if (!list.length) return; const m = new THREE.Mesh(mergeGeometries(list), mat); m.name = name; m.receiveShadow = true; root.add(m); return m; };
+  for (const v in geos) lay(geos[v], M[v][0], 'path_' + v);
+  // 4-1) 횡단보도 흰 줄 · 점자블록 (점형 · 선형)
+  const bars = []; for (const [x1, x2, z1, z2, d] of CROSS) { const L = d === 'x' ? x2 - x1 : z2 - z1, n = Math.max(2, Math.round(L / .8)), s = L / n; for (let q = 0; q < n; q++) { const a = (d === 'x' ? x1 : z1) + s * (q + .25), b = a + s * .5; bars.push(d === 'x' ? flatG(a, b, z1, z2, .0165, 1) : flatG(x1, x2, a, b, .0165, 1)); } }
+  lay(bars, M.paint, 'path_cross');
+  const dot = [], line = []; for (const [x1, x2, z1, z2, k] of TACTILE) { const g = flatG(x1, x2, z1, z2, .0172, .3), uv = g.attributes.uv, pos = g.attributes.position; for (let n = 0; n < uv.count; n++) { const a = (pos.getX(n) - x1) / .3, b = (pos.getZ(n) - z1) / .3; k === 'z' ? uv.setXY(n, b, a) : uv.setXY(n, a, b); } (k === 'dot' ? dot : line).push(g); }
+  lay(dot, M.dot, 'path_dot'); lay(line, M.line, 'path_line');
   // 5) 연석: 인도 칸과 잔디 칸이 맞닿는 경계를 따라 (가로 · 세로로 이어 붙여 상자 수를 줄인다)
-  const curb = [], cw = .14, ch = .08, on = (i, k) => i >= 0 && k >= 0 && i < nx && k < nz && G[k * nx + i] === 1;
-  const blocked = (i, k) => { const x = X0 + (i + .5) * CELL, z = Z0 + (k + .5) * CELL; return blocks.some(b => x > b[0] - .1 && x < b[1] + .1 && z > b[2] - .1 && z < b[3] + .1); };   // 건물 벽에 닿는 쪽은 연석 없음
+  const curb = [], cw = .14, ch = .08, on = (i, k) => i >= 0 && k >= 0 && i < nx && k < nz && G[k * nx + i] > 0;
+  const blocked = (i, k) => inBlock(X0 + (i + .5) * CELL, Z0 + (k + .5) * CELL);   // 건물 벽에 닿는 쪽은 연석 없음
   for (const dk of [-1, 1]) for (let k = 0; k < nz; k++) for (let i = 0; i < nx;) { if (!(on(i, k) && !on(i, k + dk) && !blocked(i, k + dk))) { i++; continue; } let j = i; while (j < nx && on(j, k) && !on(j, k + dk) && !blocked(j, k + dk)) j++;
     const z = Z0 + (dk > 0 ? k + 1 : k) * CELL; const g = new THREE.BoxGeometry((j - i) * CELL, ch, cw); g.translate(X0 + (i + j) / 2 * CELL, ch / 2, z); curb.push(g); i = j; }
   for (const di of [-1, 1]) for (let i = 0; i < nx; i++) for (let k = 0; k < nz;) { if (!(on(i, k) && !on(i + di, k) && !blocked(i + di, k))) { k++; continue; } let j = k; while (j < nz && on(i, j) && !on(i + di, j) && !blocked(i + di, j)) j++;

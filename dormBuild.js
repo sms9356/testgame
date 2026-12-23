@@ -3,8 +3,8 @@
 //   · 순수 배치표는 dormPlan.js 에만 있다 (좌표를 여기서 다시 적지 않는다)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import * as PLAN from './dormPlan.js?v=557';
-import { cloneModel } from './rebuild/models.js?v=557';
+import * as PLAN from './dormPlan.js?v=558';
+import { cloneModel } from './rebuild/models.js?v=558';
 const { D, IX, IZ, ZW, GX, ROOMS, room, ST, DORM_KIT, DORM_ROOMS, ANCHORS } = PLAN;
 const PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;   // FL: 마감 바닥 높이
 export const NAMES = { r101: '빈방', r102: '김정민 이상훈 박성호 최재원', r103: '빈방', r104: '정우진 한승철 오동규 윤태식', r201: '빈방', r202: '서지혜 문소라 배은지 조아영', r203: '노현주 신미경 유정화 하수빈', r204: '박다은 권나리 임혜진', r205: '빈방', r206: '송가영 민선아 고은비 장유리' };
@@ -72,6 +72,15 @@ export function planCols({ D, IX, IZ, ZW, GX, NB, ROOMS, ST, KIT, META, EXTDOORS
   return out;
 }
 
+// 현관 양개 유리문 (바깥으로 연다): U(벽을 따라, 바깥으로) → 로컬 [x, z] · q = 벽이 보는 쪽
+export function glassDoor(B, U, q) {
+  const L = B.L;
+    const lw = .945, glass = new THREE.MeshStandardMaterial({ color: 0x9fb8c4, roughness: .06, metalness: .3, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }), half = s => { const p = new THREE.Group(), [x, z] = U(s * .95, -.12); p.userData.dynamic = true; p.position.set(B.wx(x), 0, B.wz(z)); B.g.add(p);
+      const bx = (w, h, d, x, y, zz, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), L[m][0]); e.position.set(-s * x, y, zz); e.castShadow = m === 'SASH'; p.add(e); }; bx(.06, 2.08, .045, .03, 1.055, 0, 'SASH'); bx(.06, 2.08, .045, lw - .03, 1.055, 0, 'SASH'); bx(lw - .12, .10, .045, lw / 2, .065, 0, 'SASH'); bx(lw - .12, .07, .045, lw / 2, 2.06, 0, 'SASH'); bx(lw - .12, .06, .04, lw / 2, .95, 0, 'SASH'); for (const q of [-1, 1]) bx(.025, .42, .02, lw - .10, 1.18, q * .055, 'CHROME');
+      const g = new THREE.Mesh(new THREE.PlaneGeometry(lw - .12, 1.92), glass); g.position.set(-s * lw / 2, 1.07, 0); g.renderOrder = 2; p.add(g); return p; }, a = half(-1), b = half(1), c = B.col(0, 0, 0, 0, { lvl: 0, maxY: 3 });
+    const d = { pivot: a, col: c, open: false, t: 0, target: 0, name: '현관', sync() { a.rotation.y = q - HP * 1.02 * this.t; b.rotation.y = q + HP * 1.02 * this.t; const o = this.t > .45, [xa, za] = U(o ? -.99 : -.95, o ? .02 : -.16), [xb, zb] = U(o ? -.93 : .95, o ? .80 : -.08); c.x1 = B.wx(Math.min(xa, xb)); c.x2 = B.wx(Math.max(xa, xb)); c.z1 = B.wz(Math.min(za, zb)); c.z2 = B.wz(Math.max(za, zb)); } }; d.sync(); const [px, pz] = U(0, -.12);
+    B.ctx.world.props.push({ kind: 'robj', k: 'fac_door', t: 'fac', floor: 0, x: B.wx(px), z: B.wz(pz), y: 1.1, r: 1.8, label: '문 열기', fdoor: d }); (B.ctx.world.facDoors ||= []).push(d); return d;
+}
 // 공통 시공 (기숙사 · 학생회관): 충돌 · 가구 · 의자 앉기 · 지붕 설비 · 옥외계단 · 문 · 현관 유리문
 export function buildPlan(B, P, { LITE = false, rigged = null } = {}) {   // rigged: 따로 세우는 모델(여닫는 문짝) 이름 정규식
   const { ROOMS, ZW, KIT, D } = P, east = P.META.exst === 'E', mW = mainSide(P) === 'W', q = mW ? -HP : 0, U = (u, n) => mW ? [-D.W / 2 - n, u] : [u, D.D / 2 + n];   // U(벽을 따라, 바깥으로) = 현관 기준 자리
@@ -89,12 +98,7 @@ export function buildPlan(B, P, { LITE = false, rigged = null } = {}) {   // rig
   const leaf = r => 'fac/SM_FAC_' + (r.leaf === 'W' ? 'WDOR' : r.leaf === 'S' ? 'SDOR' : 'DDOR');
   for (const r of ROOMS) for (const x of r.door || []) { const z = r.n ? -ZW : ZW; if (r.lock) M(leaf(r), x - .42, r.lvl * FH + FL, z); else swingDoor(B, { hx: x - .42, hz: z, lvl: r.lvl, da: r.n ? HP : -HP, model: leaf(r), label: r.name, px: x, pz: z }); }
   for (const e of P.EXTDOORS) if (e.k === 'fire') { const s = e.s === 'E' ? 1 : -1; swingDoor(B, { hx: s * (W2 - .12), hz: s * .45, lvl: e.l, base: s * HP, da: -HP * 1.05, model: 'fac/SM_FAC_SDOR', sx: 1.07, label: '비상구', px: s * (W2 - .12), pz: 0 }); }
-  { // 현관 양개 유리문 (바깥으로 연다)
-    const lw = .945, glass = new THREE.MeshStandardMaterial({ color: 0x9fb8c4, roughness: .06, metalness: .3, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }), half = s => { const p = new THREE.Group(), [x, z] = U(s * .95, -.12); p.userData.dynamic = true; p.position.set(B.wx(x), 0, B.wz(z)); B.g.add(p);
-      const bx = (w, h, d, x, y, zz, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), L[m][0]); e.position.set(-s * x, y, zz); e.castShadow = m === 'SASH'; p.add(e); }; bx(.06, 2.08, .045, .03, 1.055, 0, 'SASH'); bx(.06, 2.08, .045, lw - .03, 1.055, 0, 'SASH'); bx(lw - .12, .10, .045, lw / 2, .065, 0, 'SASH'); bx(lw - .12, .07, .045, lw / 2, 2.06, 0, 'SASH'); bx(lw - .12, .06, .04, lw / 2, .95, 0, 'SASH'); for (const q of [-1, 1]) bx(.025, .42, .02, lw - .10, 1.18, q * .055, 'CHROME');
-      const g = new THREE.Mesh(new THREE.PlaneGeometry(lw - .12, 1.92), glass); g.position.set(-s * lw / 2, 1.07, 0); g.renderOrder = 2; p.add(g); return p; }, a = half(-1), b = half(1), c = B.col(0, 0, 0, 0, { lvl: 0, maxY: 3 });
-    const d = { pivot: a, col: c, open: false, t: 0, target: 0, name: '현관', sync() { a.rotation.y = q - HP * 1.02 * this.t; b.rotation.y = q + HP * 1.02 * this.t; const o = this.t > .45, [xa, za] = U(o ? -.99 : -.95, o ? .02 : -.16), [xb, zb] = U(o ? -.93 : .95, o ? .80 : -.08); c.x1 = B.wx(Math.min(xa, xb)); c.x2 = B.wx(Math.max(xa, xb)); c.z1 = B.wz(Math.min(za, zb)); c.z2 = B.wz(Math.max(za, zb)); } }; d.sync(); const [px, pz] = U(0, -.12);
-    B.ctx.world.props.push({ kind: 'robj', k: 'fac_door', t: 'fac', floor: 0, x: B.wx(px), z: B.wz(pz), y: 1.1, r: 1.8, label: '문 열기', fdoor: d }); (B.ctx.world.facDoors ||= []).push(d); }
+  glassDoor(B, U, q);
   for (const s of [-1.9, 1.9]) { const [x, z] = U(s, 2.26); B.col(x - .14, x + .14, z - .14, z + .14, { lvl: 0, maxY: 3 }); }
   return items;
 }

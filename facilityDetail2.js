@@ -123,19 +123,6 @@ function pool(F) {   // 6층 공간: x -50 ~ -34, z 20 ~ 58 · 수조 x -45.6 ~ 
   K.done();
 }
 
-function cafe(F) {   // 7층 공간: x -48 ~ -30, z 8 ~ 22 · 식당 z 12.4 ~ 22 · 남벽 출입문 x -39
-  const K = new Kit(F.interior);
-  // 게시물: 영양 포스터 (남벽) · 급식 예절 · 10월 식단표 (12차: 남벽 동쪽은 자판기 2대 자리 → 가벽 동쪽 식당 면 z 12.4 로)
-  K.sign('골고루 먹어요', '탄수화물 · 단백질 · 채소 · 우유', '#f4ecd8', '#2a5a2a', 1.0, .7, -44.6, 1.75, 21.68, Math.PI);
-  K.sign('급식 예절', '줄 서기 · 남기지 않기 · 식판 정리', '#e8f0f4', '#1a3a6a', 1.0, .7, -33.2, 1.75, 12.42, 0);
-  K.sign('2008년 10월 식단', '쌀밥 · 국 · 김치 · 반찬 2 · 우유', '#fbfaf4', '#3a2416', 1.2, .8, -31.6, 1.8, 12.42, 0);
-  K.box('dark', 1.06, .76, .02, -44.6, 1.75, 21.70); K.box('dark', 1.06, .76, .02, -33.2, 1.75, 12.405); K.box('dark', 1.26, .86, .02, -31.6, 1.8, 12.405);
-  // 잔반통 (퇴식구 옆 · 파란 플라스틱 통 + 뚜껑 + 국자) · 바닥 얼룩
-  { const x = -30.85, z = 19.55; K.cyl('blue', .28, .25, .62, x, .31, z, 0, 0, 0, 16); K.cyl('blue', .3, .3, .04, x, .64, z, 0, 0, 0, 16); K.cyl('steel', .012, .012, .5, x - .1, .8, z, 0, 0, .4); addCol(F, x - .3, x + .3, z - .3, z + .3, .66);
-    K.sign('잔반', '', '#2a5aa8', '#ffffff', .3, .12, x, .45, z - .262, Math.PI); }
-  // (바닥 얼룩 원판 3 → world.js 급식실 데칼 cafeStains — 첫 자리는 식판 회수 카트 밑이었다)
-  K.done();
-}
 
 function basement(F) {   // B1 복도 (x ±36 · 북벽 z -1.43 · 천장 3.6): 케이블 트레이 · 배관 + 밸브 · 표지 띠 · 물웅덩이
   const K = new Kit(F.interior);
@@ -167,7 +154,7 @@ function grounds(OUT) {   // 구령대 (x -11 · z 18.6 · 6 × 3 × 1.1m): 계�
 export function installFacilityDetail2({ scene, floors, world }) {
   const t0 = performance.now(), ran = [];
   const run = (n, f) => { try { f(); ran.push(n); } catch (e) { console.warn('[facility detail2]', n, e); } };
-  if (floors[5]) run('gym', () => gym(floors[5])); if (floors[6]) run('pool', () => pool(floors[6])); if (floors[7]) run('cafe', () => cafe(floors[7])); if (floors[4]) run('b1', () => basement(floors[4]));
+  if (floors[5]) run('gym', () => gym(floors[5])); if (floors[6]) run('pool', () => pool(floors[6])); if (floors[4]) run('b1', () => basement(floors[4]));
   run('guard', () => guard(scene.getObjectByName('GUARD_ANNEX')));
   run('grounds', () => { const g = new THREE.Group(); g.name = 'FD2_GROUNDS'; g.userData.facKeep = true; scene.add(g); grounds(g); });
   window.__facilityDetail2 = { ran, ms: Math.round(performance.now() - t0) };

@@ -3,7 +3,7 @@
 //   좌표: 길이 = +X (앞), 폭 = Z, 바닥 y = 0 (바퀴가 땅에 닿는다). 부품별 지오메트리를 돌려주므로 InstancedMesh(부품당 1) 또는 한 메시로 합쳐 쓴다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { CAR_MESH } from './carMesh.js?v=557';
+import { CAR_MESH } from './carMesh.js?v=558';
 
 const bytes = b64 => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
 function unpack([p, n, ix]) {   // 색인 없는 지오메트리로 (다른 상자들과 합치기 좋게)

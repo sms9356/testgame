@@ -2,9 +2,9 @@
 //   · 골조 · 문 · 계단 · 충돌은 기숙사와 같은 시공 함수(dormBuild.js buildPlan). 이 파일: 분기 회로별 등기구 · 스위치 · 분전반, 소화전 · 분전반 문짝, 표지
 //   · 좌표는 unionPlan.js 에만 있다. 상호작용은 unionLife.js · 매점은 야외 학우매점 하나뿐이다 (여기는 교지편집부실)
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './unionPlan.js?v=557';
-import { buildPlan, planCols, loadShell, signAtlas, kitItem } from './dormBuild.js?v=557';
-import { cloneModel } from './rebuild/models.js?v=557';
+import * as PLAN from './unionPlan.js?v=558';
+import { buildPlan, planCols, loadShell, signAtlas, kitItem } from './dormBuild.js?v=558';
+import { cloneModel } from './rebuild/models.js?v=558';
 const { D, IX, IZ, ZW, ROOMS, room, ST, KIT, ANCHORS, LIGHTS, PANELS, PANEL_AT, META, HATCH } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH;
 export const unionCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝: 인스턴스로 묶지 않고 경첩 묶음으로 세운다
@@ -13,7 +13,7 @@ export const brkOf = L => `LP-${L.lvl + 1} ${L.br}`;
 export const elecPlan = (Z, P = PLAN, bid = 'fac:union') => ({ bid, name: P.META.name, panels: P.PANELS.map(p => { const [x, z, ry, lvl] = P.PANEL_AT[p.id], nx = Math.sin(ry), nz = Math.cos(ry); return { id: p.id, name: p.name.replace(/ \(.*/, ''), x: Z.cx + x + nx * .1, y: lvl * FH + 1.05, z: Z.cz + z + nz * .1, nx, nz, rows: p.rows.map(r => [r[0], r[1]]) }; }) });
 // 전기 설계가 있는 건물 공용: 회로별 등기구 메시 + 회로마다 스위치 + 분전반 자리
 export function fitLights(B, P, bid) {
-  for (const q of P.LIGHTS) { for (const [x, z, rot] of q.lamps) B.lamp(x, z, q.lvl, q.lvl * FH + D.CEIL - .036, rot, q.id); const [x, z, ry] = q.sw; B.addSwitch(x, z, ry, q.lvl, q.name + ' 형광등', { circ: q.id, brk: brkOf(q), gang: q.lamps.length > 4 ? 3 : q.lamps.length > 2 ? 2 : 1 }); }
+  for (const q of P.LIGHTS) { for (const [x, z, rot] of q.lamps) B.lamp(x, z, q.lvl, q.lvl * P.D.FH + P.D.CEIL - .036, rot, q.id); const [x, z, ry] = q.sw; B.addSwitch(x, z, ry, q.lvl, q.name + ' 형광등', { circ: q.id, brk: brkOf(q), gang: q.lamps.length > 4 ? 3 : q.lamps.length > 2 ? 2 : 1 }); }
   (B.ctx.world.elecPlans ||= []).push(elecPlan(B.Z, P, bid));
 }
 // 여닫는 문짝 · 서랍: 인스턴스로 묶지 않고 묶음 하나로 (이름표 t → 움직이는 묶음)

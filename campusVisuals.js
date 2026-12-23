@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import { outTex } from './outdoorTex.js?v=557';
-import { out08Instances, placeMatrix, LAMP_LENS } from './outdoorModels.js?v=557';
+import { outTex } from './outdoorTex.js?v=558';
+import { LAMP_LENS } from './outdoorModels.js?v=558';
+import { LAMPS } from './streetPlan.js?v=558';
 
 let turf;
 export function turfMaterial() {
@@ -12,7 +13,7 @@ export function turfMaterial() {
 }
 
 // 캠퍼스 가로등 자리 (streetV2 휴지통 · 벤치가 피해 간다)
-export const CAMPUS_LAMPS=[[-4.3,15.5],[4.3,15.5],[-24.8,29],[25.9,29],[-24.8,50],[25.9,50],[-4.3,58.5],[4.3,58.5],[-4.3,65.5],[4.3,65.5],[-15.5,14.5],[23.5,14.5],[-11,-23],[11,-23]];   // 동쪽 x 25.9: 24.8 이면 운동장 동쪽 펜스(x 24.7) 가 등 기초를 지났다 (서쪽 펜스는 -26.9)
+export const CAMPUS_LAMPS=LAMPS.filter(l=>l[4]!=='canopy').map(([x,z])=>[x,z]);   // 자리 · 방향 · 종류는 streetPlan.js — 기둥 · 등갓 · 충돌은 streetV2.js 가 재배치 · 굽기가 끝난 뒤 세운다
 // 1m = UV 1 상자 (긴 부재에 텍스처가 늘어나지 않게)
 const boxM=(w,h,d)=>{const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++){const ax=Math.abs(n.getX(i))>.5?0:Math.abs(n.getY(i))>.5?1:2,c=[p.getX(i),p.getY(i),p.getZ(i)];uv.setXY(i,ax===0?c[2]:c[0],ax===1?c[2]:c[1]);}return g;};
 export function buildCampusDesign({out,facade,brick,concrete,metal,colliders}) {
@@ -22,25 +23,9 @@ export function buildCampusDesign({out,facade,brick,concrete,metal,colliders}) {
   // 정면 마감 (8차): 층 띠 · 캐노피를 노출 콘크리트(연석 텍스처 · CC0 concrete_floor_worn_001) 프리캐스트로, 캐노피 앞판은 알루미늄 복합판
   const precast=new THREE.MeshStandardMaterial({map:outTex('curb','map',[1,1]),normalMap:outTex('curb','normal'),color:0xc4c0b6,roughness:.86});
   const alu=new THREE.MeshStandardMaterial({map:outTex('greymetal'),color:0xc8ccce,roughness:.38,metalness:.7});
-  const diffuser=new THREE.MeshStandardMaterial({color:0xf3e7ce,emissive:0xffae5a,emissiveIntensity:.7,roughness:.7});
-  const positions=CAMPUS_LAMPS;   // streetV2 가 피해 간다 (굽기 뒤엔 'campus-lamp' 묶음이 남지 않는다)
-  const lights=[];
+  // 가로등 빛 자리 (모든 가로등이 외등 회로 · 조명 풀에 들어간다 — 예전엔 줄지어 선 등 66기가 빛 없는 모형이었다)
+  const lights=LAMPS.map(([x,z,dx,dz,k])=>k==='cobra'?{x:x+dx*LAMP_LENS.z,y:LAMP_LENS.y-.1,z:z+dz*LAMP_LENS.z,kind:'street',street:true}:{x:x+dx*.25,y:k==='post'?3.30:2.72,z:z+dz*.25,kind:'street',street:true,post:true});
   const add=(parent,geometry,material,x,y,z)=>{const m=new THREE.Mesh(geometry,material);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=false;parent.add(m);return m;};
-  // 2008 나트륨 코브라 가로등 (out08.glb · 14기 = 재질 4개 InstancedMesh): 팔은 예전처럼 보도 안쪽(x<0 → +x)으로, 빛은 렌즈 아래
-  //   모양이 들어오기 전까지는 예전 단순 가로등(굽기 제외 · dynamic)을 세워 두었다가 치운다
-  const mats=[],old=[];
-  for(const [x,z]of positions){
-    const dir=x<0?1:-1;mats.push(placeMatrix(x,0,z,dir*Math.PI/2));
-    const g=new THREE.Group();g.position.set(x,0,z);g.userData.dynamic=true;design.add(g);g.name='campus-lamp';old.push(g);
-    add(g,new THREE.CylinderGeometry(.3,.34,.15,12),concrete,0,.075,0);
-    add(g,new THREE.CylinderGeometry(.075,.12,4.5,10),steel,0,2.35,0);
-    const arm=add(g,new THREE.BoxGeometry(.85,.07,.075),steel,dir*.33,4.57,0);
-    add(g,new THREE.BoxGeometry(.57,.12,.32),steel,arm.position.x,4.5,0);
-    add(g,new THREE.BoxGeometry(.48,.025,.25),diffuser,arm.position.x,4.43,0);
-    lights.push({x:x+dir*LAMP_LENS.z,y:LAMP_LENS.y-.1,z,kind:'street',street:true});
-    colliders.push({x1:x-.22,x2:x+.22,z1:z-.22,z2:z+.22,campusLamp:true});
-  }
-  out08Instances(design,'lamp_cobra',mats,{onReady:ok=>{if(ok)old.forEach(g=>g.parent&&g.parent.remove(g));}});
   // Horizontal courses and narrow brick piers align with floor slabs and wall
   // divisions, leaving existing windows, doors and roof access unobstructed.
   const front=new THREE.Group();front.name='school-facade-detail';facade.add(front);
@@ -62,5 +47,5 @@ export function buildCampusDesign({out,facade,brick,concrete,metal,colliders}) {
   const signMap=new THREE.CanvasTexture(signCanvas);signMap.colorSpace=THREE.SRGBColorSpace;signMap.anisotropy=8;
   add(front,new THREE.BoxGeometry(5.6,.72,.08),steel,0,4.7,10.35);
   add(front,new THREE.PlaneGeometry(5.5,.67),new THREE.MeshStandardMaterial({map:signMap,roughness:.55,metalness:.25}),0,4.7,10.397);
-  return {lights,fixtureMaterial:diffuser,lampCount:positions.length};
+  return {lights,lampCount:LAMPS.length};
 }

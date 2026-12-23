@@ -33,19 +33,16 @@ test('새 텍스처는 webp (기존 assets/tex 이름과 겹치지 않게 — wo
 });
 
 test('가로 시설: 가로등 · 벤치 · 휴지통은 기존 인스턴스 행렬 그대로 모델로 (배치 코드 그대로)', () => {
-  assert.match(sv2, /swapInstanced\(root, 'lamp_cobra', 'sv2_pole', \['sv2_pole', 'sv2_base', 'sv2_arm', 'sv2_head'\]/);
+  assert.match(sv2, /name: 'fac\/SM_FAC_COBR'/); assert.match(sv2, /name: 'fac\/SM_FAC_PLMP'/);   // 8차 코브라 등은 등갓 면이 뒤집혀 팔 · 갓이 사라져 보였다 → street_kit.py 로 다시 만든 모델
   assert.match(sv2, /swapInstanced\(root, 'bench', 'sv2_seat', \['sv2_seat', 'sv2_back', 'sv2_legs'\]/);
   assert.match(sv2, /swapInstanced\(root, 'bin', 'sv2_bin', \['sv2_bin', 'sv2_lid'\]\)/);
-  assert.match(sv2, /for \(let s = 6, k = 0; s < L - 3; s \+= 15, k\+\+\)/);   // 가로등 15m · 벤치 22m 배치 규칙 그대로
   assert.match(sv2, /for \(let s = 13; s < L - 5; s \+= 22\)/);
   assert.match(om, /src\.getMatrixAt\(i, m4\)/);
 });
 
 test('캠퍼스 가로등 14: 같은 자리 · 팔은 보도 쪽 · 빛은 렌즈 아래 · 충돌 그대로', () => {
-  assert.match(vis, /mats\.push\(placeMatrix\(x,0,z,dir\*Math\.PI\/2\)\)/);
-  assert.match(vis, /lights\.push\(\{x:x\+dir\*LAMP_LENS\.z,y:LAMP_LENS\.y-\.1,z,kind:'street',street:true\}\)/);
-  assert.match(vis, /colliders\.push\(\{x1:x-\.22,x2:x\+\.22,z1:z-\.22,z2:z\+\.22,campusLamp:true\}\)/);
-  assert.match(vis, /out08Instances\(design,'lamp_cobra',mats/);
+  assert.match(vis, /x:x\+dx\*LAMP_LENS\.z,y:LAMP_LENS\.y-\.1,z:z\+dz\*LAMP_LENS\.z,kind:'street',street:true/);
+  assert.match(sv2, /col\(x - \.16, x \+ \.16, z - \.16, z \+ \.16\)/);
   assert.ok(LAMP_LENS.z > .9 && LAMP_LENS.z < 1.4 && LAMP_LENS.y > 4.3 && LAMP_LENS.y < 5);
 });
 

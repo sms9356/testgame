@@ -86,6 +86,8 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 
 ## 6차 (급식실 리모델 — cafeModels.js · assets/models/cafe09/cafe09.glb)
 
+> v558: 급식실을 철거하고 다시 지으면서 cafe09.glb 와 cafe_*_map 텍스처는 뺐다. 새 건물은 `cafePlan.js` → CAD(`tools/cad/cafe_cad.py`) → `tools/tex/cafe_shell.py` · `cafe_kit.py` 로 만들고 출처는 assets/models/fac/credits.json 에 있다. cafe_steel_map 만 가구 굽기 원본으로 `tools/tex/src/` 에 남겼다. 아래 표는 기록용이다.
+
 참고 시안대로 같은 방 크기(18 × 17.4m) 안에서: 일체형 식탁(스테인리스 상판 · 주황 원형 의자 고정) · 데코타일 바닥 · 기둥 파랑/흰 타일 징두리 · 큰 서편 창 · 배식대(유리 가림막 · 웰 6 · 오늘의 급식 메뉴판) · 식판/수저 · 퇴식구 회수 카트 · 자판기 · 분리수거함 · 포스터 · 시계 · 화분 · 매입 형광등 격자 · 기둥 TV · 현수막.
 모델은 Blender 5.3 headless(bpy 스크립트, GUI 창 미사용)로 지어 모든 모서리 베벨(3.5mm · 2단) + 가중 법선(Weighted Normal)으로 다듬고, 두 번째 UV(UV2)에 Cycles(OptiX GPU) AO 를 구워 모양 · UV · UV2 · 재질 이름만 GLB 로 내보내고, 게임이 재질 이름으로 재질을 입혀 모델 × 재질마다 InstancedMesh 하나로 그린다.
 글자(메뉴판 · 포스터 · 현수막 · 분리수거 라벨 · 시계 · 자판기 앞판)는 모두 게임 안 캔버스에 OFL 글꼴(vendor/fonts — Noto Sans KR · Nanum Gothic Coding)로 그린다. 상표 · 실제 업체 이름 없음.
@@ -212,3 +214,7 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | oak_veneer_01 (fac_oak) · walnut_veneer (fac_walnut) | https://polyhaven.com/a/oak_veneer_01 · https://polyhaven.com/a/walnut_veneer | CC0 | 회의 탁자 · 행정실 책상 · 교실과 특별실 목재 가구 (`assets/models/room`) |
 | green_metal_rust (greymetal) | https://polyhaven.com/a/green_metal_rust | CC0 | 도장 철판 흠집 (교무실 · 사물함 · 청소함 · 실험실) |
 | Metal009 (cafe_steel) | https://ambientcg.com/a/Metal009 | CC0 | 탕비대 · 개수대 스테인리스 |
+
+## 인도 · 가로등 (v558 · streetPlan.js)
+
+앞마당 판석 · 점자블록 무늬는 campusPaths.js 가 캔버스로 그린 자체 제작물이고, 보도블록 · 아스팔트 · 화강석 노멀은 위의 표(paver · asph · fac_granite)를 다시 쓴다. 가로등 두 모델(SM_FAC_COBR · SM_FAC_PLMP)은 `tools/tex/street_kit.py` 로 직접 만들었다. 상표 · 글씨 없음.

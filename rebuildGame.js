@@ -2,20 +2,19 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=557';
-import { placeModels } from './rebuild/models.js?v=557';
-import { installArtFrames } from './rebuild/artFrames.js?v=557';
-import { carve, subdivide } from './rebuild/transplant.js?v=557';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial } from './rebuild/mainBuilding.js?v=558';
+import { placeModels } from './rebuild/models.js?v=558';
+import { installArtFrames } from './rebuild/artFrames.js?v=558';
+import { carve, subdivide } from './rebuild/transplant.js?v=558';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=557';
-import { turfMaterial } from './campusVisuals.js?v=557';
-import { outTex } from './outdoorTex.js?v=557';
-import { ENGINE } from './engine.js?v=557';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=557';
-import { buildFireLife } from './rebuild/fireLife.js?v=557';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=557';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=557';
-import { setSeats, allSeats } from './decorKit.js?v=557';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=558';
+import { outTex, sharedOutMat } from './outdoorTex.js?v=558';
+import { ENGINE } from './engine.js?v=558';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=558';
+import { buildFireLife } from './rebuild/fireLife.js?v=558';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=558';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=558';
+import { setSeats, allSeats } from './decorKit.js?v=558';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -115,8 +114,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const R = [-37, 37, -32.2, 10.1], quads = [], st = .5;
     for (let z = R[2]; z < R[3] - 1e-6; z += st) { const z2 = Math.min(R[3], z + st), zc = (z + z2) / 2; let spans = [[R[0], R[1]]];
       holes.forEach(([x1, x2, h1, h2]) => { if (zc < h1 || zc > h2) return; spans = spans.flatMap(([a, b]) => b <= x1 || a >= x2 ? [[a, b]] : [[a, Math.max(a, x1)], [Math.min(b, x2), b]].filter(([p, q]) => q - p > .01)); });
-      spans.forEach(([a, b]) => { const g = new THREE.PlaneGeometry(b - a, z2 - z); g.rotateX(-Math.PI / 2); g.translate((a + b) / 2, .004, zc); const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 2, -pos.getZ(i) / 2); quads.push(g); }); }
-    const t = turfMaterial(), m = t.clone(); m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -1;
+      spans.forEach(([a, b]) => { const g = new THREE.PlaneGeometry(b - a, z2 - z); g.rotateX(-Math.PI / 2); g.translate((a + b) / 2, .004, zc); const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 8, -pos.getZ(i) / 8); quads.push(g); }); }
+    const m = sharedOutMat('lawn');   // 둘레와 같은 잔디 (예전엔 운동장 마사토 + 앞당김이라 멀리서 인도를 덮고 흙마당처럼 끊겨 보였다)
     const gm = new THREE.Mesh(mergeGeometries(quads), m); gm.name = 'RB_oldsite_grass'; gm.receiveShadow = true; gm.userData.rbKeep = true; scene.add(gm);
     // 예전 필로티 보도(본관 ↔ 별관 사이 x −37 ~ 37 띠)는 새 배치와 맞지 않고 UV 가 늘어나 나무판자처럼 보였다 → 걷어 내고 두 현관을 잇는 보도만 새로 깐다
     const bb2 = new THREE.Box3(); let paveM = null;

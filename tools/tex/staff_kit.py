@@ -14,7 +14,7 @@ painted = dict(img='greymetal_map.webp', size=1.6, mean=.16, amt=.16, bump=.0002
 grey = mat('grey', (.335, .345, .335), .46, .12, var=.05, wear=.55, wearcol=(.50, .50, .48), **painted)     # 회색 소부 도장 철판
 ivory = mat('ivory', (.56, .55, .485), .46, .10, var=.05, wear=.5, wearcol=(.42, .38, .30), **painted)      # 미색 도장 철제 캐비닛
 white = mat('white', (.70, .705, .69), .34, var=.03, scale=6, wear=.25, dirt=.6)
-steel = mat('steel', (.55, .56, .57), .30, .85, var=.05, wear=.3, img='cafe_steel_map.webp', size=.8, mean=.42, amt=.6)
+steel = mat('steel', (.55, .56, .57), .30, .85, var=.05, wear=.3, img='../../tools/tex/src/cafe_steel_map.webp', size=.8, mean=.42, amt=.6)
 chrome = mat('chrome', (.72, .72, .70), .22, .95, var=.04)
 black = mat('black', (.024, .024, .026), .52, var=.12, scale=40, wear=.5, wearcol=(.10, .10, .10))          # 검은 ABS
 gloss = mat('gloss', (.012, .013, .016), .10, var=.05, wear=0)                                              # 꺼진 화면

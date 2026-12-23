@@ -1,19 +1,19 @@
 // 서린고 : 잊혀진 시간 : 1인칭 학교 공포 게임 (Three.js)
 import * as THREE from './vendor/three.module.js';
-import './imageDecode.js?v=557';   // 성능 2차 · 로딩: 이미지 디코드를 텍스처에 넘기기 전에 디코더 스레드에서 (첫 업로드 때 메인 스레드 동기 디코드 제거)
-import './gltfSetup.js?v=557';
-import { vegCarrier } from './vegModels.js?v=557';
+import './imageDecode.js?v=558';   // 성능 2차 · 로딩: 이미지 디코드를 텍스처에 넘기기 전에 디코더 스레드에서 (첫 업로드 때 메인 스레드 동기 디코드 제거)
+import './gltfSetup.js?v=558';
+import { vegCarrier } from './vegModels.js?v=558';
 import { MeshBVH } from './vendor/addons/bvh/three-mesh-bvh.module.js';
-import { createRenderer, ENGINE, isDiscreteGPU, isLowEndDiscrete, gpuName } from './engine.js?v=557';
-import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=557';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe, idleQueueLength } from './idleTasks.js?v=557';
-import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=557';
-import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=557';
-import { createFXWebGPU } from './fxWebGPU.js?v=557';
-import * as PT from './rebuild/periodTex.js?v=557';
-import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=557';
-import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=557';
-import { applyPropDetail } from './propTextureDetail.js?v=557';
+import { createRenderer, ENGINE, isDiscreteGPU, isLowEndDiscrete, gpuName } from './engine.js?v=558';
+import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=558';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe, idleQueueLength } from './idleTasks.js?v=558';
+import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=558';
+import { createMoveFeel, targetSpeed, stepVelocity, stopVelocity, advanceStride, restStride, motionScale, landImpulse, feelTick } from './moveFeel.js?v=558';
+import { createFXWebGPU } from './fxWebGPU.js?v=558';
+import * as PT from './rebuild/periodTex.js?v=558';
+import { autoDetail, setupEnv, sharpenTextures, slimHeavyProps } from './surfaceDetail.js?v=558';
+import { applyMacroDetail, setMacroLevel } from './surfaceMacro.js?v=558';
+import { applyPropDetail } from './propTextureDetail.js?v=558';
 // 광선 검사 가속 (three-mesh-bvh, MIT): 건물 통짜 메시에 광선을 쏘는 배치 보정 · 상호작용 검사가 삼각형을 전부 훑느라
 //   로딩 중 수십 초 멈추던 것('응답 없는 페이지') → 큰 정적 메시는 처음 검사할 때 BVH 를 한 번 만들어 쓴다
 { const base = THREE.Mesh.prototype.raycast, R = new THREE.Ray(), M4 = new THREE.Matrix4(), S = new THREE.Sphere();
@@ -26,80 +26,80 @@ import { applyPropDetail } from './propTextureDetail.js?v=557';
     const side = this.material && this.material.side != null ? this.material.side : THREE.FrontSide, list = raycaster.firstHitOnly ? [g.boundsTree.raycastFirst(R, side)].filter(Boolean) : g.boundsTree.raycast(R, side);
     for (const h of list) { h.point.applyMatrix4(this.matrixWorld); h.distance = h.point.distanceTo(raycaster.ray.origin); h.object = this; if (h.distance >= raycaster.near && h.distance <= raycaster.far) hits.push(h); }
   }; }
-import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=557';
-import { buildMissionGroups, recordCompleted, normalizeCompletedLog, CULPRITS, evidenceLedger } from './mysteryMissions.js?v=557';
-import { installBoard } from './boardUI.js?v=557';
-import { boardEpilogue } from './deductionBoard.js?v=557';
-import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=557';
-import { settleStoryGhost } from './storyGhost.js?v=557';
+import { elevatorLocal, elevatorWorld, elevatorRoute, restoreOutsideElevatorBay } from './elevatorLayout.js?v=558';
+import { buildMissionGroups, recordCompleted, normalizeCompletedLog, CULPRITS, evidenceLedger } from './mysteryMissions.js?v=558';
+import { installBoard } from './boardUI.js?v=558';
+import { boardEpilogue } from './deductionBoard.js?v=558';
+import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, unseenIds, snapshotQuests, diffQuests, nextStep, progressOf } from './questJournal.js?v=558';
+import { settleStoryGhost } from './storyGhost.js?v=558';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { out08Instances, out08Mat, texBoxes, placeMatrix, acrylicBoard } from './outdoorModels.js?v=557';
-import { outTex } from './outdoorTex.js?v=557';
-import { installElectrical } from './electrical.js?v=557';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
-import { installStoreRebuild } from './storeRebuild.js?v=557';   // 학우매점 리디자인 (구역 GLB · 충돌 · 조사 기준점 · 전원)
-import { createNPCVisuals } from './npcVisuals.js?v=557';
-import { installNPCAI } from './npcAI.js?v=557'; import { installCompanion, createTrail, trailPush, createTrailFollower, trailFollowStep, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer } from './companion.js?v=557';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
-import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=557';
-import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=557';
-import { GUARD_LAYOUT } from './guardRoomLayout.js?v=557';
-import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=557';
-import { installGuardRoom } from './guardRoom.js?v=557';
-import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=557';
-import { prepareModelGeometry } from './modelGeometry.js?v=557';
-import { createPerfOverlay } from './perfOverlay.js?v=557';
-import { h133File, loadShared } from './h133Alias.js?v=557';
-import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=557';
-import { turfMaterial } from './campusVisuals.js?v=557';
-import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=557';
-import { installRebuild } from './rebuildGame.js?v=557';
-import { installMoonShafts } from './moonShafts.js?v=557';
-import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=557'; import { updateWindowFakes } from './windowInteriors.js?v=557';
-import { drawMap } from './map.js?v=557';
-import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=557';
-import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=557';
-import { relayoutCampus } from './campusRelayout.js?v=557';
-import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, setPBRSwapHook, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=557';
-import { warmUp } from './bake.js?v=557';
-import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=557';
-import { createTextureBudget } from './textureBudget.js?v=557';
-import { createTexWarm } from './texWarm.js?v=557';
-import { createFX } from './fx.js?v=557';
-import { GhostCameraSystem } from './ghostCamera.js?v=557';   // 야간 카메라 엔진 (사용자 제공)
-import { CraftingSystem } from './craftingSystem.js?v=557';   // 조합 · 생존 도구 (사용자 제공)
-import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=557';   // 배전반 · 차임벨 (사용자 제공)
-import { RestroomSystem } from './restroomSystem.js?v=557';   // 화장실 세면대 · 변기 (사용자 제공)
-import './fiveZonesPatch.js?v=557';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
-import './indoorPassagePatch.js?v=557';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
-import './corridorLockerPatch.js?v=557';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
-import './basementRoomsPatch.js?v=557';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
-import './classroomRemodelPatch.js?v=557';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
-import './school37RoomsPatch.js?v=557';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
-import './new37UniquePatch.js?v=557';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
-import './megaExpansionPatch.js?v=557';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
-import './poolMachineryPatch.js?v=557';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
-import { installPoolRemodel } from './poolRemodel.js?v=557';   // 수영장 리모델 (2008 · 밤): Blender GLB (타일 수조 · 데크 · 사다리 · 출발대 · 관람석 · 표지) + 수면 · 코스틱 · 빛무리
-import { initAudio, setVoiceSpot, sfx,at, phoneSync, isCallLine, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=557'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=557'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook, setInstanceGate } from './perfStabilizer.js?v=557'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=557'; import { createInteriorCull } from './interiorCull.js?v=557'; import { setVegFarCap } from './vegModels.js?v=557'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=557'; import { auditTextures, summarize as texSummary, planBudget, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=557'; import { dropTransmission } from './rebuild/modelRetex.js?v=557'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=557'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=557'; import { installStreetscape } from './streetV2.js?v=557'; import { installCampusGrounds } from './campusGrounds2008.js?v=557'; import { installHudV2, tickHudV2 } from './hudV2.js?v=557'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=557';
-import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=557'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
-import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=557';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
-import { installRoomUI } from './roomUI.js?v=557';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
-import { furnishRooms } from './furnishV2.js?v=557';
-import { installMinaChat } from './minaChat.js?v=557';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
-import { installGuardLife } from './guardLife.js?v=557'; import { installDormLife } from './dormLife.js?v=557'; import { installUnionLife } from './unionLife.js?v=557'; import { installLibraryLife } from './libraryLife.js?v=557'; import { installFacLife } from './facLife.js?v=557';   // 경비동 장비 함 · 난로 · 라디오 · 접수창 …
-import { installRoomLife } from './roomLife.js?v=557';   // 교실 · 특별실 사물함 · 청소함 · 교탁 서랍 · TV · PC · 수도 · 가스레인지 …
-import { installStaffLife } from './staffLife.js?v=557';   // 교무실 냉장고 · 캐비닛 · 서랍 · PC · 복합기 · 수도
-import { installInteractionsPlus } from './interactionsPlus.js?v=557';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
-import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=557';
-import { NEED_PIECES, MAIN_TRUTHS, CHOICE_IDS, ACCUSE, ACCUSE_IDS, ADULTS, ADULT_IDS, CONFRONT_IDS, normalizeStory, applyChoice, applyConfront, lockedReason, offered, confidence, weakAnswers, accuseWrong, readiness, evaluateEnding, e3Strong, stallTier, lostDocs, provenTruths, broadcastTodo, CH_CLOCK, progressClock, reveal, choiceLog, chapterChoices, c3Calls, fmtClock, endingVariant, airKind } from './storyState.js?v=557';   // 이야기 v2 판정
-import { CHOICE_TEXT, ACCUSE_TEXT, ENDING_TEXT, OUTRO_V2, AUTO_HINT, RECALL, NOTES_V2, TUTORIAL, CONFRONT, DOC_LABEL, CHOICE_NAME, READY_TEXT, TRUTH_NAME, CHOICE_RESULT, JOURNAL_CHOICE, CH_SUMMARY, CH_SELECT, C3_NG } from './storyV2.js?v=557';   // 이야기 v2 글
-import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, creditCaptions } from './story.js?v=557';
-import { createSmart, tagName as smartTagName } from './smartObjects.js?v=557';
-import { NOTE_ART, DOSSIER_ART, NEWS_NOTES } from './noteArt.js?v=557';   // 쪽지 · 문서 그림 · 신문 스크랩 (일러스트팀)
-import { hintDirector } from './minaDirector.js?v=557';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
-import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=557';
-import { detectIntegrated, createDynRes } from './igpu.js?v=557';
-import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=557';   // 언어 패치 (한국어 · English · 日本語 · 中文)
-import { lineId as mindLineId } from './npcMind.js?v=557';
+import { out08Instances, out08Mat, texBoxes, placeMatrix, acrylicBoard } from './outdoorModels.js?v=558';
+import { outTex } from './outdoorTex.js?v=558';
+import { installElectrical } from './electrical.js?v=558';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
+import { installStoreRebuild } from './storeRebuild.js?v=558';   // 학우매점 리디자인 (구역 GLB · 충돌 · 조사 기준점 · 전원)
+import { createNPCVisuals } from './npcVisuals.js?v=558';
+import { installNPCAI } from './npcAI.js?v=558'; import { installCompanion, createTrail, trailPush, createTrailFollower, trailFollowStep, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer } from './companion.js?v=558';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
+import { createCampusCctvLive, collectCampusCctvFeeds } from './campusCctvLive.js?v=558';
+import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=558';
+import { GUARD_LAYOUT } from './guardRoomLayout.js?v=558';
+import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=558';
+import { installGuardRoom } from './guardRoom.js?v=558';
+import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=558';
+import { prepareModelGeometry } from './modelGeometry.js?v=558';
+import { createPerfOverlay } from './perfOverlay.js?v=558';
+import { h133File, loadShared } from './h133Alias.js?v=558';
+import { modelFootprint, overlaps, removeDuplicateModels } from './placement.js?v=558';
+import { turfMaterial } from './campusVisuals.js?v=558';
+import { installInfirmaryAssets, updateInfirmaryCabinets } from './infirmaryAssets.js?v=558';
+import { installRebuild } from './rebuildGame.js?v=558';
+import { installMoonShafts } from './moonShafts.js?v=558';
+import { buildWorld, collide, los, FH, GATE_Z, KEY_NAMES, KEY_ROOMS, AREA_NAMES, SLOTS, LAYOUT, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, MEGA, CH as CH_, ROOF_Y } from './world.js?v=558'; import { updateWindowFakes } from './windowInteriors.js?v=558';
+import { drawMap } from './map.js?v=558';
+import { buildMegaCampus15000, MEGA_CAMPUS_ZONES } from './megaCampus15000.js?v=558';
+import { installFacilityRebuild, inTwoStory, ZONES as FAC_ZONES, FAC_WALL_DECO } from './facilityRebuild.js?v=558';
+import { relayoutCampus } from './campusRelayout.js?v=558';
+import { makeDress, makeHair, makeGhostFace, makeGraffiti, makeKeypad, loadPBR, pbr, setPBRSwapHook, makeGlow as makeGlowTex, makePaintingStare, makeSign, makeBlood } from './tex.js?v=558';
+import { warmUp } from './bake.js?v=558';
+import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=558';
+import { createTextureBudget } from './textureBudget.js?v=558';
+import { createTexWarm } from './texWarm.js?v=558';
+import { createFX } from './fx.js?v=558';
+import { GhostCameraSystem } from './ghostCamera.js?v=558';   // 야간 카메라 엔진 (사용자 제공)
+import { CraftingSystem } from './craftingSystem.js?v=558';   // 조합 · 생존 도구 (사용자 제공)
+import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=558';   // 배전반 · 차임벨 (사용자 제공)
+import { RestroomSystem } from './restroomSystem.js?v=558';   // 화장실 세면대 · 변기 (사용자 제공)
+import './fiveZonesPatch.js?v=558';         // 5대 구역 확장 (사용자 제공) → window.fiveZonesPatch
+import './indoorPassagePatch.js?v=558';     // 본관 ↔ 별관 실내 연결복도 (사용자 제공) → window.indoorPassagePatch
+import './corridorLockerPatch.js?v=558';    // 3D 철제 캐비닛 사물함 · 복도 리모델링 (사용자 제공) → window.corridorLockerPatch
+import './basementRoomsPatch.js?v=558';     // 지하 전기실 · 보일러실 (사용자 제공) → window.basementRoomsPatch
+import './classroomRemodelPatch.js?v=558';  // 교실 리모델링 · 의자에 앉기 (사용자 제공) → window.classroomRemodelPatch
+import './school37RoomsPatch.js?v=558';    // 본관 · 별관 37개 특별실 가구 · 동선 (사용자 제공) → window.school37RoomsPatch
+import './new37UniquePatch.js?v=558';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
+import './megaExpansionPatch.js?v=558';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
+import './poolMachineryPatch.js?v=558';     // 수영장 · 남/녀 탈의실·샤워실 · 기계실 철문 (사용자 제공) → window.poolAndMachineryPatch
+import { installPoolRemodel } from './poolRemodel.js?v=558';   // 수영장 리모델 (2008 · 밤): Blender GLB (타일 수조 · 데크 · 사다리 · 출발대 · 관람석 · 표지) + 수면 · 코스틱 · 빛무리
+import { initAudio, setVoiceSpot, sfx,at, phoneSync, isCallLine, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=558'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=558'; import { installPerf, perfTick as perfStabTick, prewarmFloors, withPerfCamera, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook, setInstanceGate } from './perfStabilizer.js?v=558'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=558'; import { createInteriorCull } from './interiorCull.js?v=558'; import { setVegFarCap } from './vegModels.js?v=558'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=558'; import { auditTextures, summarize as texSummary, planBudget, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=558'; import { dropTransmission } from './rebuild/modelRetex.js?v=558'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=558'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=558'; import { installStreetscape } from './streetV2.js?v=558'; import { installCampusGrounds } from './campusGrounds2008.js?v=558'; import { installHudV2, tickHudV2 } from './hudV2.js?v=558'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=558';
+import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=558'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
+import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=558';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
+import { installRoomUI } from './roomUI.js?v=558';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
+import { furnishRooms } from './furnishV2.js?v=558';
+import { installMinaChat } from './minaChat.js?v=558';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
+import { installGuardLife } from './guardLife.js?v=558'; import { installDormLife } from './dormLife.js?v=558'; import { installUnionLife } from './unionLife.js?v=558'; import { installLibraryLife } from './libraryLife.js?v=558'; import { installCafeLife } from './cafeLife.js?v=558'; import { inCafe, siteAt as cafeAt, roomAt as cafeRoom, SITE as CAFE_SITE, ANCHORS as CAFE_AT } from './cafePlan.js?v=558'; import { installFacLife } from './facLife.js?v=558';   // 경비동 장비 함 · 난로 · 라디오 · 접수창 …
+import { installRoomLife } from './roomLife.js?v=558';   // 교실 · 특별실 사물함 · 청소함 · 교탁 서랍 · TV · PC · 수도 · 가스레인지 …
+import { installStaffLife } from './staffLife.js?v=558';   // 교무실 냉장고 · 캐비닛 · 서랍 · PC · 복합기 · 수도
+import { installInteractionsPlus } from './interactionsPlus.js?v=558';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
+import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy } from './voice.js?v=558';
+import { NEED_PIECES, MAIN_TRUTHS, CHOICE_IDS, ACCUSE, ACCUSE_IDS, ADULTS, ADULT_IDS, CONFRONT_IDS, normalizeStory, applyChoice, applyConfront, lockedReason, offered, confidence, weakAnswers, accuseWrong, readiness, evaluateEnding, e3Strong, stallTier, lostDocs, provenTruths, broadcastTodo, CH_CLOCK, progressClock, reveal, choiceLog, chapterChoices, c3Calls, fmtClock, endingVariant, airKind } from './storyState.js?v=558';   // 이야기 v2 판정
+import { CHOICE_TEXT, ACCUSE_TEXT, ENDING_TEXT, OUTRO_V2, AUTO_HINT, RECALL, NOTES_V2, TUTORIAL, CONFRONT, DOC_LABEL, CHOICE_NAME, READY_TEXT, TRUTH_NAME, CHOICE_RESULT, JOURNAL_CHOICE, CH_SUMMARY, CH_SELECT, C3_NG } from './storyV2.js?v=558';   // 이야기 v2 글
+import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CHAPTERS, CREDITS, OPTIONAL, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, EPILOGUE, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, FINAL_CHOICE, FINAL_EPI, COVER_END, ENDING_OUTRO, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, COMP_TEXT, compText, ENDING_EPILOGUE, ENDING_SHOT, ENDING_STINGER, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT, creditCaptions } from './story.js?v=558';
+import { createSmart, tagName as smartTagName } from './smartObjects.js?v=558';
+import { NOTE_ART, DOSSIER_ART, NEWS_NOTES } from './noteArt.js?v=558';   // 쪽지 · 문서 그림 · 신문 스크랩 (일러스트팀)
+import { hintDirector } from './minaDirector.js?v=558';   // 민아 · 무전 · 단서 보드 공용 힌트 단계 (힌트 빈도 설정)   // 스마트 사물(상태 · 시드 내용 · 2008 방송/인트라넷) + 조사 노트 · 단서 보드
+import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=558';
+import { detectIntegrated, createDynRes } from './igpu.js?v=558';
+import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=558';   // 언어 패치 (한국어 · English · 日本語 · 中文)
+import { lineId as mindLineId } from './npcMind.js?v=558';
 // 로드 시간 분해: window.__boot = [[구역, ms]] (모듈 평가가 끝난 첫 줄부터 · 측정 도구가 읽는다, 비용 없음)
 function bootMark(k) { (window.__boot ||= []).push([k, Math.round(performance.now())]); const p = BOOT_P[k]; if (p != null) window.__bootProgress = p; }
 // 로딩 분석 (성능 2차): 긴 작업(50ms+) 합 · 구간별 시간 · 자원 · 텍스처 · 모델 · 셰이더 — window.__loadReport() 로 본다 (측정 스크립트용)
@@ -134,8 +134,8 @@ function syncGuardDevices() {
 function toggleGuardCCTV(persist = true) { FL.guardCctvOn = !(FL.guardCctvOn ?? true); sfx.click(); syncGuardDevices(); if (persist) save(true); return FL.guardCctvOn; }
 function toggleGuardLight() { FL.guardLightOn = !(FL.guardLightOn ?? false); sfx.click(); syncGuardDevices(); say(FL.guardLightOn ? '경비실 전등을 켰다' : '경비실 전등을 껐다', 1800); save(true); return FL.guardLightOn; }
 
-import { run as runMini, MG } from './minigames.js?v=557';
-import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=557';
+import { run as runMini, MG } from './minigames.js?v=558';
+import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=558';
 const NOTE_CAST = {
   n_seomun_ilbo: { spk: 'reporter', audioId: 'call_119', stage: '(📰 서린일보 사회부 한진우 기자의 긴급 특보 리포팅)' },
   n_guard_diary: { spk: 'guard', audioId: 'mtape_2', stage: '(🔦 당직 경비원 박종철 아저씨의 순찰 기록 증언)' },
@@ -1022,7 +1022,7 @@ function mono(id) { if (!id) return; if (state !== 'playing' || !VS.dub && !VS.s
 function monoTick() { if (state !== 'playing') return;
   if (P.battery > 0 && P.battery < 15 && P.light) mono('m_lowbat'); if (P.battery <= 0 && !MONO._dark) { MONO._dark = 1; mono('m_dark'); } if (P.battery > 5) MONO._dark = 0;
   if (FL.night) mono('m_night');
-  const f = P.floor; if (f === 4) mono('m_b1'); else if (f === 5) mono('m_gym'); else if (f === 6) mono('m_pool'); else if (f === 7) mono('m_cafe');
+  const f = P.floor; if (f === 4) mono('m_b1'); else if (f === 5) mono('m_gym'); else if (f === 6) mono('m_pool'); else if (f === 0 && inCafe(P.x, P.z, -.4)) { if (!P.cafeSeen) { P.cafeSeen = true; setTimeout(() => talk('cafe', 3400), 600); } else mono('m_cafe'); return; }
   const w = (typeof rbHere === 'function' && rbHere()) || ''; if (!w) return;
   if (/별관/.test(w)) mono('m_annex'); else if (/본관/.test(w)) mono('m_main');
   if (/옥상/.test(w)) mono('m_roof'); else if (/교무실/.test(w)) mono('m_staff'); else if (/방송실/.test(w)) mono('m_bcast'); else if (/\d학년 \d+반/.test(w)) mono('m_class'); }
@@ -1473,7 +1473,7 @@ function renderMap() {
     drawMap(ctx, c.width, c.height, { floor: 0, cx: mapPan.x, cz: (bk === 'A' ? -22.5 : 2.4) + mapPan.z, scale: 9.6 * mapZoom, labels: true, pins: mapPins(mapFloor), target: mapTarget(mapFloor), doors: [], props: [], zones: [], rb, t: tNow, player: here ? { x: P.x, z: P.z, yaw: P.yaw } : null });
     return;
   }
-  const V = { 0: [0, -14, 3.05], 1: [0, 0, 10.5], 2: [0, 0, 10.5], 4: [0, 0, 10.5], 5: [38, 19, 22], 6: [-42, 39, 12.5], 7: [-39, 15, 24], 8: [0, -4, 21], 9: [0, -4, 21], 10: [0, -4, 21] }[mapFloor] || [0, -4, 11];
+  const V = { 0: [0, -14, 3.05], 1: [0, 0, 10.5], 2: [0, 0, 10.5], 4: [0, 0, 10.5], 5: [38, 19, 22], 6: [-42, 39, 12.5], 8: [0, -4, 21], 9: [0, -4, 21], 10: [0, -4, 21] }[mapFloor] || [0, -4, 11];
   drawMap(ctx, c.width, c.height, { floor: mapFloor, cx: V[0] + mapPan.x, cz: V[1] + mapPan.z, scale: V[2] * mapZoom, labels: true, pins: mapPins(mapFloor), ...mapExtras(mapFloor), t: tNow,
     lockers: [], player: P.floor === mapFloor ? { x: P.x, z: P.z, yaw: P.yaw } : null });
   // 3D 아이소메트릭 캠퍼스 맵 HUD 헤더 & 3대 섹션 범례 배지 렌더링
@@ -1499,7 +1499,7 @@ document.querySelectorAll('#mapTabs button').forEach(b => { b.onclick = () => { 
 $('bigMap').addEventListener('wheel', e => { e.preventDefault(); mapZoom = clamp(mapZoom * (e.deltaY < 0 ? 1.15 : 1 / 1.15), .5, 4); renderMap(); }, { passive: false });
 { let drag = null; const c = $('bigMap');
   c.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', e => { if (!drag) return; const V = { 0: 5.2, 5: 22, 6: 12.5, 7: 24, 8: 21, 9: 21, 10: 21 }[mapFloor] || 11, k = c.width / c.clientWidth / (V * mapZoom); mapPan.x -= (e.clientX - drag.x) * k; mapPan.z -= (e.clientY - drag.y) * k; drag = { x: e.clientX, y: e.clientY }; renderMap(); });
+  c.addEventListener('pointermove', e => { if (!drag) return; const V = { 0: 5.2, 5: 22, 6: 12.5, 8: 21, 9: 21, 10: 21 }[mapFloor] || 11, k = c.width / c.clientWidth / (V * mapZoom); mapPan.x -= (e.clientX - drag.x) * k; mapPan.z -= (e.clientY - drag.y) * k; drag = { x: e.clientX, y: e.clientY }; renderMap(); });
   c.addEventListener('pointerup', () => { drag = null; }); }
 
 function useBattery() {
@@ -1515,17 +1515,16 @@ function useMedkit() {
 const WOOD_ROOMS = ['class', 'office', 'library', 'music', 'art', 'counsel', 'nurse', 'club', 'craft'];
 // 발밑 재질: ① 발 아래 바닥 메시(재질 태그 · 이름) ② 구역 규칙으로 다듬기/대신하기 (footSurface.js)
 const FS = createFootSurface({ THREE, scene });
-const KITCHEN_R = [-47.7, -30.3, 8.3, 12.45];
 function zoneSurface(f, x, z, yRel) {   // 메시를 못 찾았을 때 · 구역 고유 바닥
   if (f === 3) return 'roofpaint';                                  // 옥상 우레탄 방수 도막
   if (f === 4) return 'concrete';                                   // 지하 설비층
   if (f === 5) return yRel > .5 ? 'stage' : 'sportwood';            // 체육관 마루 · 무대
   if (f === 6) return 'wet';                                        // 수영장 데크 · 탈의실
-  if (f === 7) return x > KITCHEN_R[0] && x < KITCHEN_R[1] && z > KITCHEN_R[2] && z < KITCHEN_R[3] ? 'kitchen' : 'tile';
+  if (f === 0 && inCafe(x, z)) { const r = cafeRoom(x - CAFE_SITE.cx, z - CAFE_SITE.cz); return r && (r.fin === 'kit' || r.fin === 'cold') ? 'kitchen' : 'tile'; }
   if (f === 0) { const w = RBG && RBG.where ? (RBG.where(x, z, yRel + .5) || '') : '';
     if (w || (RBG && RBG.inBuilding(x, z))) return rbSurface(w);
     if (!(RBG ? RBG.inBuilding(x, z) : inBldg(x, z))) {             // 바깥: 인도망 → 보도블록, 운동장 → 흙, 나머지 → 잔디
-      const NET = window.__pathNET; if (NET && NET.some(r => x > r[0] && x < r[1] && z > r[2] && z < r[3])) return 'paver';
+      const r = (window.__pathNET || []).filter(r => x > r[0] && x < r[1] && z > r[2] && z < r[3]); if (r.length) return r.some(q => q[4] === 'road') ? 'asphalt' : 'paver';
       if (Math.abs(x) < 27 && z > 15 && z < 59) return 'dirt';
       return 'grass'; } }
   if (f >= 0 && f < 11) { const r = roomAt(f, x, z); if (r && WOOD_ROOMS.includes(r.type)) return 'wood'; if (r && r.type === 'stair') return 'stairs'; }
@@ -2053,7 +2052,6 @@ function teleport(to) {
     if (to.floor === 3 && !P.roofSeen) { P.roofSeen = true; refreshHud(); setTimeout(() => talk('roof', 3200), 600); }
     if (to.floor === 4 && !P.b1Seen) { P.b1Seen = true; setTimeout(() => talk('b1', 3000), 600); }
     if (to.floor === 5 && !P.gymSeen) { P.gymSeen = true; setTimeout(() => talk('gym', 3400), 600); }
-    if (to.floor === 7 && !P.cafeSeen) { P.cafeSeen = true; setTimeout(() => talk('cafe', 3400), 600); }
     if (to.floor === 6 && !P.poolSeen) { P.poolSeen = true; setTimeout(() => talk('pool', 3400), 600); }
     $('fade').style.opacity = 0; state = 'playing';
   }, 700);
@@ -2450,7 +2448,7 @@ async function useRoomObj(p) {
   }
   if (k === 'guardlight') { toggleGuardLight(); return; }
   if (k === 'fac_door') {   // 캠퍼스 시설(대강당 등) 실내 문: 여닫기
-    const D = p.fdoor; D.target = D.target > .5 ? 0 : 1; D.open = D.target > .5; p.label = D.open ? '문 닫기' : '문 열기'; sfx.click(); return; }
+    const D = p.fdoor; if (D.lock) { sfx.lockerRattle ? sfx.lockerRattle(6) : sfx.click(); say('손잡이가 얼어붙어 꿈쩍도 하지 않는다. 벽에 비상 손잡이가 있다.', 2600); return; } D.target = D.target > .5 ? 0 : 1; D.open = D.target > .5; p.label = D.open ? '문 닫기' : '문 열기'; sfx.click(); return; }
   if ((k === 'light_switch' || k === 'elec_panel') && ELEC && ELEC.use(p)) return;   // electrical.js: 회로 · 분전반
   if (k === 'light_switch') {   // 형광등 스위치 (새 본관 · 별관 방마다 + 캠퍼스 건물 출입문 옆)
     const sw = p.sw; sfx.click();
@@ -3097,7 +3095,8 @@ function load(preferBackup) {
   if (CHARACTERS[d.meta.char]) { CHAR = d.meta.char; try { localStorage.setItem(CHAR_KEY, CHAR); } catch (e) { /* ignore */ } }
   applyChar();
   // 2) 플레이어 · 진행
-  Object.assign(P, d.player); if (RBG) { const m = RBG.mapTeleport({ floor: P.floor, x: P.x, z: P.z, yaw: P.yaw, sh: d.player.sh }, -1, world); P.floor = m.floor; P.x = m.x; P.z = m.z; P.sh = m.sh ?? 0; }   // 예전 건물 기준 세이브도 새 건물의 같은 자리로
+  Object.assign(P, d.player); if (P.floor === 7) { const [x, z] = cafeAt(CAFE_AT.enter); d.player.sh = 0; Object.assign(P, { floor: 0, x, z, yaw: Math.PI / 2, sh: 0 }); }   // 예전 급식실(따로 된 층)에서 저장한 파일 → 새 급식실 현관 안
+  if (RBG) { const m = RBG.mapTeleport({ floor: P.floor, x: P.x, z: P.z, yaw: P.yaw, sh: d.player.sh }, -1, world); P.floor = m.floor; P.x = m.x; P.z = m.z; P.sh = m.sh ?? 0; }   // 예전 건물 기준 세이브도 새 건물의 같은 자리로
   if(restoreOutsideElevatorBay(P,floors[P.floor]?.elevatorBay)){P.sh=P.shV=P.jy=P.jyV=P.vy=0;} P.hiding = null; $('hide').classList.remove('show');$('peekEye').classList.remove('on');
   got.splice(0, TOTAL, ...d.progress.got.slice(0, TOTAL).map(Boolean));
   Object.assign(inv, d.inv); Object.assign(FL, d.progress.FL || {}); B1D && B1D.sync(); campusCctv?.restoreChannels(FL.guardCctvChannels||[]); if (guardRoomController) { syncGuardDevices(); guardRoomController.tick(1); } power = !!d.progress.power;
@@ -4030,7 +4029,7 @@ function areaCheck(dt) {
   const f = P.floor; let k = null;
   if (f === 5) k = P.z < 15.5 ? 'gymStage' : 'gym';
   else if (f === 6) k = P.z < 30.2 ? 'poolLocker' : 'pool';
-  else if (f === 7) k = 'cafe'; else if (f === 3) k = 'roof';
+  else if (f === 0 && inCafe(P.x, P.z)) k = 'cafe'; else if (f === 3) k = 'roof';
   else if (f === 0 && !(RBG ? RBG.inBuilding(P.x, P.z) : inBldg(P.x, P.z))) {
     if (P.z > 60) k = 'gate'; else if (P.x < -40 && Math.abs(P.z - 32) < 9) k = 'westGate'; else if (Math.abs(P.x) < 22 && P.z < -10.5) k = 'annexOut';
   } else if (f === 0 && RBG && RBG.inBuilding(P.x, P.z)) {   // 새 건물: 예전 층 배치(roomAt)로 고르면 음악실에 '교실', 방송실에 '본관 복도' 카드가 떴다 → 새 방 이름으로
@@ -5602,7 +5601,6 @@ function seatFloatingItems() {
   for (const it of world.items) { if (it.seated || it.taken || !it.mesh) continue; const F = floors[it.floor]; if (!F) continue;
     const box = it.kind === 'key' && world.props.find(p => p.kind === 'lock' && p.keyItem === it);
     if (box) seatItem(it, F.y0 + (box.y - .1) + .14);   // 자물쇠 보관함(도서실 idx1 · 과학실 idx2 · 체육관 idx3) 본체 윗면(+.14) — 뚜껑을 열면 그 안에; itemUnbury 가 닫힌 뚜껑 위로 올리지 않게   // 체육관 기록석(.80) 위 다이얼 기구함 본체 윗면(+.14) — 뚜껑을 열면 그 안에
-    else if (it.kind === 'medkit' && near(it, 7, -30.6, 18.35) && it.pos.y - F.y0 > .8) { it.pos.z = 18.43; it.mesh.position.z = 18.43; seatItem(it, F.y0 + .85); }   // 급식실 손세정대 상판(.85) — 세면대 그릇(z ≤ 18.35)을 피해 앞쪽 가장자리로
     else if ((it.kind === 'battery' || it.kind === 'medkit') && it.floor === 4 && it.pos.y - F.y0 < .16) seatItem(it, F.y0 + .02);   // 지하 B1 바닥 슬래브(refinishB1: y0 −.05 ~ +.02)
   }
 }
@@ -6616,7 +6614,7 @@ const XT = { search: null, para: 75 + Math.random() * 40, paraLast: [], mbox: nu
     { f: 6, x: -47.6, z: 25.4, where: '수영장 탈의실', what: '탈의실 사물함', fixedLoot: { quest: 'chlorineLog', item: 'thermos' } },
     { f: 6, x: -48.1, z: 29.2, where: '수영장 탈의실', what: '탈의실 사물함' },
     { f: 6, x: -35.6, z: 29.2, where: '수영장 샤워실', what: '샤워실 사물함' },
-    { f: 7, x: -46.9, z: 20.5, where: '급식실', what: '직원 사물함', fixedLoot: { col: 'c29', item: 'candy' } }
+    { f: 0, x: cafeAt(CAFE_AT.lockerIn)[0], z: cafeAt(CAFE_AT.lockerIn)[1], where: '급식실', what: '직원 사물함', fixedLoot: { col: 'c29', item: 'candy' } }
   );
   // 내용물: 수집품 32종 + 퀘스트 아이템 4종 + 소모품 + 기본 물품 (시드 고정 셔플)
   let seed = 20061012; const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -6746,16 +6744,16 @@ const XT = { search: null, para: 75 + Math.random() * 40, paraLast: [], mbox: nu
     { id: 'gymBooth', f: 5, x: 44.9, z: 26.4, onTop: 1.6, look: 'radioTop', label: '체육관 2층 방송부스 콘솔 — 리허설 릴테이프 파형 복원', game: 'oscilloscope', opts: { title: '체육관 방송·조명 제어부스 — 2008 학예제 리허설 파형 동조' }, reward: { col: 'c31', item: { candy: 1, battery: 1 } }, cap: '스포트라이트가 무대를 비추며 그날의 리허설 음성이 울려 퍼진다 — “하늘아, 내일 본방송 꼭 성공하자!”' },
     { id: 'poolValve', f: 6, x: -51.6, z: 33.3, onTop: .85, look: 'beaker', label: '수질관리실 제어반 — 3연동 다이빙풀 수압 밸브 동조', game: 'valveBalance', opts: { title: '수질관리실 — 3연동 다이빙풀 배수 수압 동조 (42~58 PSI)' }, reward: { col: 'c24', item: { medkit: 1, battery: 1 } }, cap: '다이빙 보조풀의 배수 밸브가 열리며 바닥에 가라앉아 있던 2008년 수영부 초시계가 모습을 드러냈다!' },
     { id: 'poolSauna', f: 6, x: -54.8, z: 23.2, onTop: .42, look: 'radioTop', label: '체온유지실 온열 제어기 — 회로 복구', game: 'fuse', opts: { title: '체온유지실 맥반석 스토브 — 온열 회로 켜기', N: 4 }, reward: { col: 'c32', item: { thermos: 1 } }, cap: '스토브에 따뜻한 온기가 돌며 얼어붙었던 숨이 가라앉는다.' },
-    { id: 'cafe', f: 7, x: -34.6, z: 21.1, look: 'gacha', label: '뽑기 기계 돌리기', game: 'gacha', replay: true },
+    { id: 'cafe', f: 0, x: cafeAt(CAFE_AT.gacha)[0], z: cafeAt(CAFE_AT.gacha)[1], ry: Math.PI, fixed: true, look: 'gacha', label: '뽑기 기계 돌리기', game: 'gacha', replay: true },
     { id: 'art', f: 2, room: '미술실', dx: -1.2, d: 4.0, look: 'easel', label: '이젤 — 그림 조각 짝 맞추기', game: 'memory', opts: { title: '찢긴 그림 조각 짝 맞추기', icons: ['🎨', '🖌', '🗿', '🖼', '✏', '📐', '🌙'] }, reward: { col: 'c06', item: { thermos: 1 } }, cap: '맞춰진 그림 속 소녀가, 눈을 깜빡인 것 같다.' },
     { id: 'av', f: 1, room: '시청각실', dx: 0, d: 3.8, look: 'projector', label: '영사기 — 듀얼 렌즈 초점 & 트래킹 복원', game: 'filmFocus', opts: { title: '시청각실 영사기 — 렌즈 초점 & 필름 트래킹 동기화' }, reward: { item: { thermos: 1, battery: 1 } }, cap: '스크린에 졸업식 장면이 선명하게 멈춘다. 3학년 2반 줄, 한 자리가 비어 있다.' },
     { id: 'club', f: 9, room: '동아리실 (204)', dx: 1.2, d: 3.6, look: 'drum', label: '드럼 — 박자 따라 치기', game: 'simon', opts: { title: '밴드부 드럼 — 따라 치기', pads: ['킥', '스네어', '하이햇', '심벌'], notes: [110, 196, 523, 784] }, reward: { item: { thermos: 1 } }, cap: '마지막 심벌이 울리자 동아리실 불이 한 번 깜빡였다.' },
   ];
   MS.forEach(m => {
-    let x = m.x, z = m.z, ry = 0;
+    let x = m.x, z = m.z, ry = m.ry || 0;
     if (m.room) { const r = roomC(m.f, m.room); if (!r) { console.warn('[mspot] 방 없음', m.room); return; } m.f = r.f; x = r.cx + m.dx; z = r.south ? 1.75 + m.d : -1.75 - m.d; ry = r.south ? Math.PI : 0; }
-    const F = floors[m.f]; if (!F) return; if (!m.onTop) [x, z] = free(F, x, z, .5);
-    const g = new THREE.Group(); g.position.set(x, m.onTop || 0, z); g.rotation.y = ry; g.userData.dynamic = true; LOOKS[m.look](g); F.interior.add(g);
+    const F = floors[m.f]; if (!F) return; if (!m.onTop && !m.fixed) [x, z] = free(F, x, z, .5);
+    const g = new THREE.Group(); g.position.set(x, m.onTop || 0, z); g.rotation.y = ry; g.userData.dynamic = true; LOOKS[m.look](g); (m.fixed && scene.getObjectByName('CAFE_items') || F.interior).add(g);
     if (!m.onTop) F.col.push({ x1: x - .4, x2: x + .4, z1: z - .3, z2: z + .3, h: .9 });   // 가구 위에 올린 것은 새 충돌 없음
     world.props.push({ kind: 'mspot', m, floor: m.f, x, z, y: 1.0, label: m.label, uid: `ms:${m.id}` });
   });
@@ -7367,7 +7365,6 @@ function fzFloor(parent, tex, x1, x2, z1, z2, y, rep, rough = .9) {
   const tx = fzP.textures;
   fzFloor(FLR(3), tx.rooftopUrethane, -36.3, 36.3, -9.9, MAIN_ZS, .014, 5, .95).material.userData.surface = 'roofpaint';   // 발소리 재질 태그
   fzFloor(FLR(1), tx.scienceLabTile, 28.15, 35.85, -9.45, -1.75, .014, 2.4, .55).material.userData.surface = 'ceramic';
-  fzFloor(FLR(7), tx.kitchenTile, -47.7, -30.3, 8.3, 12.45, .014, 2.6, .7).material.userData.surface = 'kitchen';
   // 운동장: 트랙 안쪽 축구장(직선 22m + 양끝 반원) 모양으로 — 트랙 · 선 아래
   const CZ = 40, SX = 11, R0 = 9.56, sh = new THREE.Shape();
   sh.moveTo(-SX, -CZ - R0); sh.lineTo(SX, -CZ - R0); sh.absarc(SX, -CZ, R0, -Math.PI / 2, Math.PI / 2, false); sh.lineTo(-SX, -CZ + R0); sh.absarc(-SX, -CZ, R0, Math.PI / 2, Math.PI * 1.5, false);
@@ -7458,51 +7455,17 @@ function skeletonModel(parent) {
   fzProp(IA(fzP, 'science_acid_craft'), 9, 18.0, -4.25, 1.1, { r: 1.7 });
 }
 
-/* ── 7-5. 급식실: 조리실 안쪽 워크인 냉동창고(새로 지음) · 대형 국솥(숨기) · 가스 화구 ── */
+/* ── 7-5. 급식실 (v558 재건축): 냉동실 얼음 캡슐 · 비상 레버 · 국솥(숨기) · 가스 화구 — 건물 · 가구는 cafeBuild.js, 자리는 cafePlan.js ANCHORS ── */
 {
-  const y0 = floors[7].y0, F7 = floors[7];
-  const g = adopt(fzP.buildCafeteriaProps(V3(-37.5, y0, 10)), FLR(7)), [vat, stove, ice, lever] = g.children;
-  // 냉동창고: x -38.8 ~ -36.0, z 8.3 ~ 10.6 · 남쪽 문 (x -37.75 ~ -36.95)
-  const steel = PM(0xb8bec4, .35, .65), steelD = PM(0x7a8086, .4, .6), H = 2.5;
-  const fw = (x1, x2, z1, z2, h1 = 0, h2 = H) => { pbox(x2 - x1, h2 - h1, z2 - z1, steel, (x1 + x2) / 2, (h1 + h2) / 2, (z1 + z2) / 2, g); if (h1 < .5) { const r = { x1, x2, z1, z2 }; F7.col.push(r); F7.walls.push(r); } };
-  fw(-38.8, -38.65, 8.3, 10.6); fw(-36.15, -36.0, 8.3, 10.6); fw(-38.8, -37.75, 10.45, 10.6); fw(-36.95, -36.0, 10.45, 10.6); fw(-37.75, -36.95, 10.45, 10.6, 2.1, H);
-  pbox(2.8, .1, 2.3, steel, -37.4, H + .05, 9.45, g);
-  pmesh(new THREE.PlaneGeometry(2.5, 2.0), PM(0x9ab8c8, .3, .2, { emissive: 0x0a1820 }), -37.4, .02, 9.45, g, { rx: -Math.PI / 2, cast: false });   // 서리 낀 바닥
-  pbox(.06, .03, 1.2, new THREE.MeshStandardMaterial({ color: 0xc8e8ff, emissive: 0x8ac8ff, emissiveIntensity: 1.4 }), -37.4, H - .05, 9.45, g, { cast: false });
-  pmesh(new THREE.PlaneGeometry(.5, .16), new THREE.MeshBasicMaterial({ map: makeSign('냉동실 −18℃', '#1a3a5a', '#e0f0ff', 26) }), -37.35, 2.28, 10.61, g, { cast: false });
-  [.45, .95, 1.45].forEach(y => { pbox(.42, .03, 1.9, steelD, -38.42, y, 9.4, g); [8.6, 9.5, 10.1].forEach((z, k) => { if ((y * 7 + k) % 3 > .6) pbox(.3, .18 + (k % 2) * .08, .26, PM(k % 2 ? 0x8a3a30 : 0xd8d4c8, .8), -38.42, y + .1 + (k % 2) * .04, z, g); }); });
-  F7.col.push({ x1: -38.65, x2: -38.2, z1: 8.3, z2: 10.4 });
-  ice.position.set(-38.4, 1.08, 9.05);
-  pbox(.07, .02, .2, PM(0x8a7030, .3, .9), -38.4, 1.08, 9.05, g);   // 얼음 속 열쇠
-  lever.position.set(-36.12, 1.35, 9.3); lever.rotation.y = Math.PI / 2;
-  pcyl(.02, .02, .3, PM(0x1a1a1a, .4, .6), -36.2, 1.48, 9.3, g, { rx: -.5 });
-  pmesh(new THREE.PlaneGeometry(.34, .14), new THREE.MeshBasicMaterial({ map: makeSign('비상 개방', '#e8c020', '#1a1a1a', 30) }), -36.14, 1.65, 9.3, g, { ry: -Math.PI / 2, cast: false });
-  // 문짝: 경첩 x -36.95 · 평소 바깥(+z)으로 열려 있다
-  const dp = new THREE.Group(); dp.position.set(-36.95, 0, 10.52); dp.rotation.y = Math.PI / 2; dp.userData.dynamic = true; g.add(dp);
-  pbox(.8, 2.05, .1, steel, -.4, 1.025, 0, dp); pbox(.06, .5, .08, PM(0x30343a, .3, .8), -.7, 1.1, .08, dp); pmesh(new THREE.PlaneGeometry(.22, .3), PM(0x9ab4c4, .1, .2, { transparent: true, opacity: .5 }), -.4, 1.6, .055, dp, { cast: false });
-  FZ.freezerDoor = { piv: dp, t: Math.PI / 2, target: Math.PI / 2 }; FZ.freezerCol = { x1: -37.75, x2: -36.95, z1: 10.42, z2: 10.62 };
-  // 국솥: 스테인리스 원통 + 테두리 + 손잡이 + 기울여 둔 뚜껑
-  vat.position.set(-42.85, .45, 9.9); vat.scale.setScalar(.85);   // 국솥: 작업대(-43.5)와 가스레인지(-42.2) 사이 조리 라인 안 — 남쪽 통로(z 10.6~12.2)를 막던 자리에서 이사
-  pmesh(new THREE.TorusGeometry(.575, .035, 8, 28), steel, -42.85, .9, 9.9, g, { rx: Math.PI / 2 });
-  [-1, 1].forEach(s => pmesh(new THREE.TorusGeometry(.09, .018, 6, 12, Math.PI), steelD, -42.85, .8, 9.9 + s * .6, g, { rz: s * Math.PI / 2 }));
-  pcyl(.6, .6, .04, steelD, -42.85, 1.0, 9.75, g, { rx: .35 });   // 뚜껑: 반쯤 걸쳐 열어 둔 채
-  F7.col.push({ x1: -43.45, x2: -42.25, z1: 9.3, z2: 10.5, h: .9 });
-  // 국솥 받침: 가스 화구 옆(주방 조리 라인)으로 이사 — 주철 삼발이 버너 · 받침 다리 · 벽 쪽 가스 배관 + 노란 중간밸브 · 배수 밸브
-  { const iron = PM(0x2a2a2c, .7, .5), brass = PM(0xc8a030, .35, .8), yel = PM(0xd8b020, .5, .2);
-    pcyl(.5, .5, .05, iron, -42.85, .03, 9.9, g); [0, 1, 2, 3].forEach(k => { const a = k * Math.PI / 2 + .785; pbox(.05, .2, .05, iron, -42.85 + Math.cos(a) * .42, .1, 9.9 + Math.sin(a) * .42, g); });
-    pmesh(new THREE.TorusGeometry(.2, .02, 6, 20), iron, -42.85, .1, 9.9, g, { rx: Math.PI / 2 });
-    pcyl(.022, .022, .7, brass, -42.85, .13, 9.45, g, { rx: Math.PI / 2 }); pcyl(.022, .022, .5, brass, -42.85, .38, 9.12, g); pbox(.08, .05, .05, yel, -42.85, .55, 9.12, g);
-    pcyl(.03, .03, .16, steelD, -42.85, .45, 10.5, g, { rx: Math.PI / 2 }); pbox(.06, .03, .03, PM(0xb02020, .5), -42.85, .45, 10.6, g); }
-  const vatHide = { floor: 7, x: -42.85, z: 9.9, y: y0, dir: { x: 1, z: 0 }, noPick: true, label: '국솥 안에 숨기' }; world.lockers.push(vatHide);
-  // 가스 화구: 기존 조리대(-41, 10) 위에 버너 받침 · 밸브 손잡이
-  stove.visible = false;
-  [[-40.55, 9.8], [-40.55, 10.25]].forEach(([x, z]) => { pmesh(new THREE.TorusGeometry(.13, .012, 6, 18), PM(0x1a1a1a, .5, .6), x, .915, z, g, { rx: Math.PI / 2 }); pcyl(.05, .06, .03, PM(0x3a3a3a, .5, .7), x, .91, z, g); });
-  [-40.3, -40.0].forEach(x => pcyl(.025, .025, .04, PM(0xc81a10, .5), x, .75, 10.52, g, { rx: Math.PI / 2 }));
-  FZ.stoveAt = { x: -40.55, y: y0 + .95, z: 10.0 };
-  fzProp(IA(fzP, 'cafeteria_vat'), 7, -42.85, 9.9, .9, { r: 1.5, hide: vatHide });
-  fzProp(IA(fzP, 'cafeteria_gas_stove'), 7, -40.6, 10.6, .95, { r: 1.4 });
-  fzProp(IA(fzP, 'cafeteria_frozen_key'), 7, -38.3, 9.1, 1.1, { r: 1.25 });
-  fzProp(IA(fzP, 'cafeteria_freezer_lever'), 7, -36.3, 9.3, 1.35, { r: 1.2 });
+  const root = scene.getObjectByName('CAFE_items') || scene, g = adopt(fzP.buildCafeteriaProps(V3(CAFE_SITE.cx, 0, CAFE_SITE.cz)), root), [vat, stove, ice, lever] = g.children, W = k => { const [x, z] = cafeAt(CAFE_AT[k]); return [x, z, CAFE_AT[k][2]]; };
+  vat.visible = stove.visible = false;   // 국솥 · 레인지는 새 모델이 대신한다
+  { const [x, z, y] = W('ice'); ice.position.set(x, y, z); pbox(.07, .02, .2, PM(0x8a7030, .3, .9), x, y, z, g); }   // 얼음 속 열쇠
+  { const [x, z, y] = W('lever'); lever.position.set(x + .02, y, z); lever.rotation.y = Math.PI / 2; pcyl(.02, .02, .3, PM(0x1a1a1a, .4, .6), x - .06, y + .13, z, g, { rx: -.5 });
+    pmesh(new THREE.PlaneGeometry(.34, .14), new THREE.MeshBasicMaterial({ map: makeSign('비상 개방', '#e8c020', '#1a1a1a', 30) }), x + .045, y + .32, z, g, { ry: -Math.PI / 2, cast: false }); }
+  { const [x, z] = W('vat'), vatHide = { floor: 0, x, z, y: 0, dir: { x: 0, z: 1 }, noPick: true, label: '국솥 안에 숨기' }; world.lockers.push(vatHide); fzProp(IA(fzP, 'cafeteria_vat'), 0, x, z, .9, { r: 1.5, hide: vatHide }); }
+  { const [x, z, y] = W('stoveFire'), [sx, sz] = W('stove'); FZ.stoveAt = { x, y, z }; fzProp(IA(fzP, 'cafeteria_gas_stove'), 0, sx, sz, y, { r: 1.3 }); }
+  { const [x, z] = W('ice'); fzProp(IA(fzP, 'cafeteria_frozen_key'), 0, x + .1, z, 1.1, { r: 1.25 }); }
+  { const [x, z, y] = W('lever'); fzProp(IA(fzP, 'cafeteria_freezer_lever'), 0, x - .15, z, y, { r: 1.2 }); }
 }
 
 /* ── 7-6. 옥상: 철망 울타리로 둘러싼 비상발전기 구역(녹슨 철문) · 통신 안테나 단자함 ── */
@@ -7595,7 +7558,7 @@ function zoneLabel() {
   if (f === 0 && z > MAIN_ZS + 1 && z < 62 && Math.abs(x) < 30 && !(RBG ? RBG.inBuilding(x, z) : inBldg(x, z))) return '운동장';
   if (f === 1 && x > 28.1 && x < 35.9 && z < -1.75) return '과학실';
   if (f === 10) { const r = roomAt(f, x, z); if (r && r.type === 'lab') return '과학실'; }
-  if (f === 7) return z < 12.5 ? '급식실 · 조리실' : '급식실';
+  if (f === 0 && inCafe(x, z)) { const r = cafeRoom(x - CAFE_SITE.cx, z - CAFE_SITE.cz); return !r || r.id === 'hall' ? '급식실' : '급식실 · ' + r.name; }
   if (f === 3) return '옥상';
   if (f === 0) {
     for (const zc of MEGA_CAMPUS_ZONES) {
@@ -7610,8 +7573,8 @@ function zoneLabel() {
   }
   return null;
 }
-const ZONE_MAP = { 0: [[GUARD_LAYOUT.cx, GUARD_LAYOUT.cz, '경비실 · 정문 개폐기'], [-11, 15.6, '조회대 마이크'], [-21.6, 61.4, '모래밭 · 타임캡슐'], [.8, (WALKWAY.z1 + WALKWAY.z2) / 2, '실내 연결복도']],
-  1: [[32, -6.2, '과학실 · 시약'], [28.8, -8.6, '골격 모형']], 3: [[19, 2.3, '비상발전기'], [21.1, -4.2, '안테나']], 7: [[-37.4, 9.4, '냉동창고'], [-42.85, 9.9, '국솥'], [-40.6, 10.2, '가스 화구']] };
+const ZONE_MAP = { 0: [[GUARD_LAYOUT.cx, GUARD_LAYOUT.cz, '경비실 · 정문 개폐기'], [-11, 15.6, '조회대 마이크'], [-21.6, 61.4, '모래밭 · 타임캡슐'], [.8, (WALKWAY.z1 + WALKWAY.z2) / 2, '실내 연결복도'], [...cafeAt(CAFE_AT.ice), '냉동실'], [...cafeAt(CAFE_AT.stove), '가스 화구']],
+  1: [[32, -6.2, '과학실 · 시약'], [28.8, -8.6, '골격 모형']], 3: [[19, 2.3, '비상발전기'], [21.1, -4.2, '안테나']] };
 
 /* ── 8. 실내 연결복도: 유리 통로(x -1.6 ~ 3.6) 안쪽에 막힌 실내 복도(폭 3.4m · 천장 2.9m)를 짓는다 ──
    본관 계단실 북문(x 1.25) · 별관 현관(x 0)이 모두 안에 들어오게 가운데 x 0.8. 방화문은 별관 현관 바로 앞(z −12.95) — 닫으면 별관 출입이 막힌다 */
@@ -7920,13 +7883,12 @@ function patchTick(dt) {
   // 냉동창고 문 · 서리 · 체온 경고 · 자동 개방
   const lockedNow = E.freezerLocked;
   if (lockedNow !== FZ.prevLocked) {
-    const F7 = floors[7]; F7.col = F7.col.filter(r => r !== FZ.freezerCol); F7.walls = F7.walls.filter(r => r !== FZ.freezerCol);
-    if (lockedNow) { F7.col.push(FZ.freezerCol); F7.walls.push(FZ.freezerCol); FZ.freezerDoor.target = 0; at(-37.35, floors[7].y0 + 1.2, 10.5).doorBang(0, 1.3); shake = .5; vig('frostVig', 30000); }
-    else { FZ.freezerDoor.target = Math.PI / 2; sfx.doorHinge(.8); $('frostVig').classList.remove('on'); if (E.freezerTimer <= 0) say('…문 잠금이 얼어서 터지듯 풀렸다. 손발이 감각이 없다.', 4000); }
+    const D = FZ.freezerDoor || {}; D.lock = lockedNow; D.open = !lockedNow; D.target = lockedNow ? 0 : 1; if (D.prop) D.prop.label = lockedNow ? '얼어붙은 문 밀어 보기' : '문 닫기';
+    if (lockedNow) { const [x, z] = cafeAt([2, -11]); at(x, 1.2, z).doorBang(0, 1.3); shake = .5; vig('frostVig', 30000); }
+    else { sfx.doorHinge(.8); $('frostVig').classList.remove('on'); if (E.freezerTimer <= 0) say('…문 잠금이 얼어서 터지듯 풀렸다. 손발이 감각이 없다.', 4000); }
     FZ.prevLocked = lockedNow; refreshHud();
   }
-  { const D = FZ.freezerDoor; D.t += (D.target - D.t) * Math.min(1, dt * (D.target < D.t ? 9 : 3)); D.piv.rotation.y = D.t; }
-  if (lockedNow && state === 'playing') { FZ.lastLockFx -= dt; if (FZ.lastLockFx <= 0) { FZ.lastLockFx = 5; caption(`❄ 체온이 떨어진다 — 비상 레버까지 ${Math.ceil(E.freezerTimer)}초`); } if (Math.random() < dt * 6) fx.emit(P.x - Math.sin(P.yaw) * .3, floors[7].y0 + 1.5, P.z - Math.cos(P.yaw) * .3, (Math.random() - .5) * .1, .05, (Math.random() - .5) * .1, 1.2, [.9, .95, 1], .25, .12, 0, .5, .8); }
+  if (lockedNow && state === 'playing') { FZ.lastLockFx -= dt; if (FZ.lastLockFx <= 0) { FZ.lastLockFx = 5; caption(`❄ 체온이 떨어진다 — 비상 레버까지 ${Math.ceil(E.freezerTimer)}초`); } if (Math.random() < dt * 6) fx.emit(P.x - Math.sin(P.yaw) * .3, 1.5, P.z - Math.cos(P.yaw) * .3, (Math.random() - .5) * .1, .05, (Math.random() - .5) * .1, 1.2, [.9, .95, 1], .25, .12, 0, .5, .8); }
   // 가스 화구 불꽃
   if (FZ.flameT > 0) { FZ.flameT -= dt; const S = FZ.stoveAt; for (let k = 0; k < 3; k++) fx.emit(S.x + (Math.random() - .5) * .2, S.y, S.z + (Math.random() - .5) * .5, (Math.random() - .5) * .1, .6 + Math.random() * .4, (Math.random() - .5) * .1, .45, [.3, .5, 1], .7, .1, 0, .4, -.4); }
   // Real CCTV render targets replace the former drawn placeholder frames.
@@ -9937,6 +9899,8 @@ auditAndFixFurnitureAndQuality();
 // 캠퍼스 재배치: 동쪽 스포츠 섹션 · 서쪽 학술 · 생활 섹션 · 주차장 등 철거 (시설 재건축보다 먼저 — 옮긴 것은 재건축 철거에서 지킨다)
 try { console.info('[캠퍼스 재배치]', relayoutCampus({ scene, floors, world })); } catch (e) { console.error('[campus relayout]', e); }
 try { installFacilityRebuild({ THREE, scene, floors, world }); } catch (e) { console.error('[facility rebuild]', e); }
+// 냉동실 문: 평소 열려 있고 손으로 여닫을 수 있다. 얼음 캡슐을 집으면 잠긴다 (fac_door 처리에서 lock 을 본다)
+{ const D = scene.getObjectByName('FAC_cafe')?.userData.doors?.frz; if (D) { D.open = true; D.target = D.t = 1; D.sync(); D.prop = world.props.find(p => p.fdoor === D); if (D.prop) D.prop.label = '문 닫기'; FZ.freezerDoor = D; } else console.warn('[급식실] 냉동실 문 없음'); }
 initSaveIds();
 document.addEventListener('visibilitychange', () => setAudioHidden(document.hidden));   // 숨겨진 탭: 오디오 그래프 정지 (CPU 절약)
 applyQuality(SET.quality === 'auto' ? autoQ() : SET.quality);   // 자동: 보통(해상도 1배)에서 시작해 여유가 있으면 올린다 (높음 1.5배로 시작하면 저사양에서 처음부터 버벅였다)
@@ -10134,6 +10098,7 @@ lateTimer(() => { try { GUARDLIFE = installGuardLife({ THREE, scene, world, sfx,
 lateTimer(() => { try { const n = installDormLife({ THREE, scene, world, Z: FAC_ZONES.dorm, sfx, P, cols: floors[0].col, power: () => !(blackout > 0) && (ELEC?.BLD?.get?.('fac:dorm')?.live?.() ?? true), lang: curLang }); if (n) console.info('[청운학사 상호작용]', n); } catch (e) { console.warn('[dormLife]', e); } }, 5300);
 lateTimer(() => { try { const n = installUnionLife({ THREE, scene, world, Z: FAC_ZONES.union, sfx, P, cols: floors[0].col, elec: z => !(blackout > 0) && (z ? ELEC?.circuitLive?.('fac:union', z) ?? true : ELEC?.BLD?.get?.('fac:union')?.live?.() ?? true), lang: curLang }); if (n) console.info('[학생회관 상호작용]', n); } catch (e) { console.warn('[unionLife]', e); } }, 5600);
 lateTimer(() => { try { const n = installLibraryLife({ THREE, scene, world, Z: FAC_ZONES.library, sfx, P, cols: floors[0].col, elec: z => !(blackout > 0) && (z ? ELEC?.circuitLive?.('fac:library', z) ?? true : ELEC?.BLD?.get?.('fac:library')?.live?.() ?? true), lang: curLang }); if (n) console.info('[도서관 상호작용]', n); } catch (e) { console.warn('[libraryLife]', e); } }, 5750);
+lateTimer(() => { try { const n = installCafeLife({ THREE, scene, world, Z: FAC_ZONES.cafe, sfx, P, cols: floors[0].col, elec: z => !(blackout > 0) && (z ? ELEC?.circuitLive?.('fac:cafe', z) ?? true : ELEC?.BLD?.get?.('fac:cafe')?.live?.() ?? true), lang: curLang }); if (n) console.info('[급식실 상호작용]', n); } catch (e) { console.warn('[cafeLife]', e); } }, 5900);
 lateTimer(() => { try { const n = installFacLife({ THREE, scene, world, zones: FAC_ZONES, sfx, P, cols: floors[0].col, live: id => !(blackout > 0) && (ELEC?.BLD?.get?.('fac:' + id)?.live?.() ?? true), lang: curLang }); if (n) console.info('[역사관 · 천문관 · 대강당 상호작용]', n); } catch (e) { console.warn('[facLife]', e); } }, 5900);
 if (RBG) lateTimer(() => { try { const n = SMART.install({ THREE, scene, world, RBG, sfx, P, CLUES, say, hintSugg: () => hintDirector.boardSuggestions(hintCh(objective())), showNote, openUI, closeUI, clues: () => clues, power: () => power, clockText, playTime: () => playTime, getState: () => state, lang: curLang, where: () => { try { return whereText(); } catch (e) { return ''; } } }); if (n) console.info('[스마트 사물]', n); } catch (e) { console.warn('[smart]', e); } }, 5200);
   // 2단계: 예전 건물의 열쇠 · 쪽지 · 조사 지점을 새 방으로 (나중에 생기는 조사 지점도 몇 번 더 옮긴다)
@@ -10146,8 +10111,8 @@ if (RBG) lateTimer(() => { try { const n = SMART.install({ THREE, scene, world, 
     const pump = async () => { if (busy) return; busy = true; while (Q.length) { const id = Q.shift(); if (state !== 'playing' || isSpeechBusy()) continue; try { await elvAnnounce(id); } catch (e) {} } busy = false; };
     RBG.onElev = (ev, E, near) => { if (!near) return; if (ev === 'open' || ev === 'close') sfx.doorSlide(.7); if (!AV.has(ev)) return; if (ev.startsWith('floor_')) Q.length = 0; if (Q[Q.length - 1] !== ev) Q.push(ev); pump(); }; }
   try { const pr = relayCampusPaths({ world, footprints: RBG.footprints }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
-  loadStoreAnchors(() => import('./storeRebuild.js?v=557')).then(A => { if (!A) return; world.props.push(...storeExamineProps(A)); STORE_AMB = createStoreAmbience(A); });   // 학우매점 조사 지점 · 주변 소리: 3D팀 STORE_ANCHORS 가 없으면 아무것도 안 함
-  import('./neighborhood2008.js?v=557').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
+  loadStoreAnchors(() => import('./storeRebuild.js?v=558')).then(A => { if (!A) return; world.props.push(...storeExamineProps(A)); STORE_AMB = createStoreAmbience(A); });   // 학우매점 조사 지점 · 주변 소리: 3D팀 STORE_ANCHORS 가 없으면 아무것도 안 함
+  import('./neighborhood2008.js?v=558').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)
   { const cl = () => { try { const r = cleanupCampus({ scene, floors }); if (r.hid || r.inst) console.info('[캠퍼스 정리]', r); settleOutdoorProps(); try { setupEnv(renderer, scene); } catch (e) { console.warn('[env]', e); } if (RBG && campusCctv && RBG.cctvFeeds && !RBG._cctvSet) { RBG._cctvSet = true; removeOldCctv(); campusCctv.setFeeds(RBG.cctvFeeds()); if (RBG.oldFloors) campusCctv.setFloorRoots(floors.filter(F => F && !RBG.oldFloors.has(F)).map(F => ({ floor: F.f, interior: F.interior, shell: F.shell, windowFake: F.winFake }))); /* 옛 본관 · 별관 층 껍데기가 CCTV 바깥 화면에서 새 건물 · 마당에 겹쳐 보이던 것 */ campusCctv.restoreChannels(FL.guardCctvChannels || []); }   // CCTV: 옛 본관 · 별관 카메라 → 새 건물 복도 · 현관 · 구름다리
     const nd = autoDetail(scene); try { if (!IGPU && !ENGINE.webgpu && !/[?&]nomacro\b/.test(location.search)) { const mc = applyMacroDetail(scene, { renderer, level: macroLevel() }); if (mc.n) console.info('[표면 거시 변이]', mc); } } catch (e) { console.warn('[macro]', e); } try { if (!IGPU && !ENGINE.webgpu && !/[?&]noprop\b/.test(location.search)) { const pd = applyPropDetail(scene, { items: world.items }); if (pd.n) console.info('[소품 마모 질감]', pd); } } catch (e) { console.warn('[propDetail]', e); } try { sharpenTextures(scene, renderer); const sl = slimHeavyProps(scene); if (sl.n) console.info('[경량화]', sl); } catch (e) {} if (nd) console.info('[표면 디테일]', nd); } catch (e) { console.warn('[cleanup]', e); } }; cl(); window.__campusCleanupNow = cl; [8000, 30000, 80000, 200000].forEach(ms => idleTimeout(cl, ms)); }   // 재배치 잔재 · 인도 위 소품 (늦게 오는 모델 포함)
   case5Place();   rel(); window.__rbRel = rel;
@@ -10449,12 +10414,12 @@ const TP_OLD = [
   ['본관 1F 복도', { floor: 0, x: 0, z: 0, yaw: -Math.PI / 2 }], ['본관 2F 복도', { floor: 1, x: 0, z: 0, yaw: -Math.PI / 2 }],
   ['본관 3F (방송실 앞)', { floor: 2, x: -24, z: 0, yaw: 0 }], ['옥상', { floor: 3, x: 0, z: -7.5, yaw: 0 }],
   ['지하 B1', { floor: 4, x: 0, z: 0, yaw: -Math.PI / 2 }], ['체육관', { floor: 5, x: 38, z: 28.1, yaw: 0 }],
-  ['수영장', { floor: 6, x: -35.5, z: 38, yaw: Math.PI / 2 }], ['급식실', { floor: 7, x: -39, z: 20.5, yaw: 0 }],
+  ['수영장', { floor: 6, x: -35.5, z: 38, yaw: Math.PI / 2 }], ['급식실', { floor: 0, x: cafeAt(CAFE_AT.enter)[0], z: cafeAt(CAFE_AT.enter)[1], yaw: Math.PI / 2 }],
   ['별관 1F', { floor: 8, x: 0, z: .2, yaw: -Math.PI / 2 }], ['별관 2F', { floor: 9, x: 0, z: 0, yaw: -Math.PI / 2 }],
   ['별관 3F', { floor: 10, x: 0, z: 0, yaw: -Math.PI / 2 }], ['서문 앞', { floor: 0, x: -49, z: 32, yaw: Math.PI / 2 }],
   ['1-1 교실 (캠코더)', { floor: 0, x: 8, z: -3, yaw: 0 }], ['B1 펌프실 (명찰)', { floor: 4, x: 32, z: -3, yaw: 0 }], ['방송실 장비실 (민아)', { floor: 2, x: -21.4, z: -5.0, yaw: 0 }],
   ['구역: 경비실', { floor: 0, x: GUARD_LAYOUT.cx, z: GUARD_LAYOUT.cz + .6, yaw: 0 }], ['구역: 운동장 조회대', { floor: 0, x: -10.2, z: 16.2, yaw: 0 }], ['구역: 과학실 (본관 2층)', { floor: 1, x: 32, z: -2.6, yaw: 0 }],
-  ['구역: 급식실 조리실', { floor: 7, x: -33.5, z: 11.6, yaw: Math.PI / 2 }], ['구역: 옥상 발전기', { floor: 3, x: 14.5, z: 5.2, yaw: -Math.PI / 2 }], ['실내 연결복도', { floor: 0, x: 1.6, z: -11.0, yaw: 0 }], ['B1 전기실 (고압 분전반)', { floor: 4, x: -15.4, z: -3.0, yaw: 0 }], ['B1 보일러실', { floor: 4, x: -21.5, z: -2.6, yaw: 0 }], ['수영장 수조 (청록 수중등)', { floor: 6, x: -36.6, z: 32.6, yaw: Math.PI * .75 }], ['남/녀 탈의실·샤워실 입구', { floor: 6, x: -41.0, z: 34.0, yaw: 0 }], ['기계실 철문', { floor: 6, x: -40.0, z: 47.6, yaw: Math.PI }], ...S37_TP(),
+  ['구역: 급식실 조리실', { floor: 0, x: cafeAt([1.0, -6.6])[0], z: cafeAt([1.0, -6.6])[1], yaw: Math.PI / 2 }], ['구역: 옥상 발전기', { floor: 3, x: 14.5, z: 5.2, yaw: -Math.PI / 2 }], ['실내 연결복도', { floor: 0, x: 1.6, z: -11.0, yaw: 0 }], ['B1 전기실 (고압 분전반)', { floor: 4, x: -15.4, z: -3.0, yaw: 0 }], ['B1 보일러실', { floor: 4, x: -21.5, z: -2.6, yaw: 0 }], ['수영장 수조 (청록 수중등)', { floor: 6, x: -36.6, z: 32.6, yaw: Math.PI * .75 }], ['남/녀 탈의실·샤워실 입구', { floor: 6, x: -41.0, z: 34.0, yaw: 0 }], ['기계실 철문', { floor: 6, x: -40.0, z: 47.6, yaw: Math.PI }], ...S37_TP(),
   ['교무실 금고', { floor: 0, x: -10.4, z: -8.0, yaw: Math.PI / 2 }], ['도서실 서랍 (자물쇠 따기)', { floor: 0, x: 32.6, z: -7.4, yaw: 0 }], ['과학실 약품장 (다이얼)', { floor: 1, x: 31, z: -4.8, yaw: Math.PI / 2 }],
   ['체육관 기구함 (다이얼)', { floor: 5, x: 30.6, z: 20.6, yaw: Math.PI / 2 }], ['수영장 배수구 (갈고리)', { floor: 6, x: -41.5, z: 46.9, yaw: 0 }], ['음악실 피아노', { floor: 10, x: -6.2, z: -6.2, yaw: 0 }], ['미술실 그림 퍼즐', { floor: 10, x: -1.2, z: -4.6, yaw: 0 }], ['보건실 녹음기', { floor: 0, x: -5.6, z: 4.6, yaw: -Math.PI / 2 }], ['B1 전기실', { floor: 4, x: -16, z: -4, yaw: Math.PI / 2 }], ['3-3 교실', { floor: 2, x: -8, z: -3, yaw: 0 }], ['음악실', { floor: 10, x: -8, z: -3, yaw: 0 }],
 ];
@@ -10568,7 +10533,7 @@ async function settleFloating() {
   const T = THREE, rc = new T.Raycaster(), bb = new T.Box3(), c = new T.Vector3(), DN = new T.Vector3(0, -1, 0), solids = [];
   let tmpSet = new Set(); const vis = o => { for (let a = o; a; a = a.parent) if (!a.visible && !tmpSet.has(a)) return false; return true; };   // 광선 검사는 visible 을 보지 않는다 → 숨겨진 실내를 실제로 켜지 않고 '보이는 셈' 치고 잰다 (켜 둔 채 프레임을 넘기면 화면에 비쳤다)
   let moved = 0; const st = { t: performance.now() };
-  for (const fl of [0, 4, 5, 6, 7]) {   // 바깥 · 새 본관/별관(0) + 지하 · 체육관 · 수영장 · 급식실 실내
+  for (const fl of [0, 4, 5, 6]) {   // 바깥 · 새 본관/별관(0) + 지하 · 체육관 · 수영장 · 급식실 실내
   const Fi = floors[fl]; if (!Fi) continue; const tmp = fl ? [Fi.interior, Fi.shell].filter(Boolean).filter(r => !r.visible) : []; tmpSet = new Set(tmp);
   scene.updateMatrixWorld(true); solids.length = 0;
   scene.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh && vis(o)) { const m = [].concat(o.material)[0]; if (m && !m.transparent && m.opacity >= 1 && !m.isMeshBasicMaterial) solids.push(o); } });
@@ -10673,7 +10638,7 @@ async function fixWallMounts() { const st = { t: performance.now() };
   const RE = /비상벨|배전반|분전반|두꺼비집|화재경보기|소화기/, red = new T.MeshStandardMaterial({ color: 0xb8231c, roughness: .4 }), grey = new T.MeshStandardMaterial({ color: 0x9aa0a4, roughness: .45, metalness: .5 });
   let n = 0;
   for (const q of world.props) {
-    if (q.floor !== 0 || q.taken || q.mesh || q._wm || q.life || inTwoStory(q.x, q.z) || (await sliceYield(st), false) || !(q.kind === 'bell' || q.kind === 'cbreaker' || RE.test(q.label || ''))) continue;
+    if (q.floor !== 0 || q.taken || q.mesh || q._wm || q.life || inTwoStory(q.x, q.z) || inCafe(q.x, q.z) || (await sliceYield(st), false) || !(q.kind === 'bell' || q.kind === 'cbreaker' || RE.test(q.label || ''))) continue;
     const y = q.rbY != null ? (q.y != null && q.y > q.rbY - .1 ? q.y : q.rbY + (q.y ?? 1)) : (q.y ?? 1), loc = nearS(q.x, y, q.z, 5); let best = null;
     for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { rc.set(new T.Vector3(q.x, Math.max(y, (q.rbY ?? 0) + 1.3), q.z), new T.Vector3(d[0], 0, d[1])); rc.far = 4; const h = rc.intersectObjects(loc, false)[0]; if (h && (!best || h.distance < best.distance)) best = { d: h.distance, distance: h.distance, dir: d }; }
     q._wm = true; if (!best || best.distance <= .55) continue;

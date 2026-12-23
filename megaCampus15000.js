@@ -1,10 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=557';
-import { pbr } from './tex.js?v=557';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=557';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=557';
-import { vegCarrier } from './vegModels.js?v=557';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=558';
+import { pbr } from './tex.js?v=558';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=558';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=558';
+import { vegCarrier } from './vegModels.js?v=558';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -597,20 +597,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pmesh(new THREE.PlaneGeometry(2.1, .34), new THREE.MeshBasicMaterial({ map: makeSign('서린 백주년 시계탑 · 동편 캠퍼스 광장', '#18242c', '#f4e8c8', 20) }), cx + .58, 2.05, cz, g, { ry: Math.PI / 2, cast: false });
       addCol(cx - 1.2, cx + 1.2, cz - 1.2, cz + 1.2);
 
-      // 동편 남북 종단 대로(x = 68.8 / 72.8) 및 동서 보행로(z = 3.0) 가로등
-      const addStreetLamp = (lx, lz) => {
-        pcyl(.08, .11, 4.6, darkMetal, lx, 2.3, lz, g, { seg: 10 });
-        pbox(.85, .08, .12, darkMetal, lx, 4.55, lz, g, { cast: false });
-        pmesh(new THREE.SphereGeometry(.22, 12, 10), lampEm, lx, 4.42, lz, g, { cast: false });
-        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('255,235,185'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 }));
-        sp.scale.setScalar(5.2); sp.position.set(lx, 4.35, lz); g.add(sp);
-      };
-      // 재배치 뒤 야구장(x≥72 · z -5~21) · 도서관(x≥73 · z 30~48) 안에 박히던 동측 열, 학우매점 벽(x 68.3)에 팔이 닿던 등, 농구장 펜스 안 등은 뺀다
-      for (const lz of [-42, -26, -12, 2, 16, 30, 42]) {
-        addStreetLamp(68.8, lz === 16 ? 11 : lz);
-        if (lz < -5) addStreetLamp(72.8, lz);
-      }
-      addStreetLamp(46, 3.0);
+      // 동편 대로 가로등은 streetPlan.js 에서 한꺼번에 세운다 (예전 17기는 본관 벽 속 · 길 양쪽에 겹쳐 있었다)
     }
   }
 

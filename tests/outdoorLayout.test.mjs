@@ -16,11 +16,9 @@ test('야외 농구장 골대: 기둥 뒤끝이 코트 펜스(중심에서 7.5m)
 
 test('거리 휴지통 · 벤치 · 가로등은 캠퍼스 가로등 자리(CAMPUS_LAMPS)를 피한다 (겹침)', async () => {
   const { CAMPUS_LAMPS } = await import('../campusVisuals.js');
-  assert.match(sv, /import \{ CAMPUS_LAMPS \} from '\.\/campusVisuals\.js/);
-  assert.match(sv, /for \(const \[x, z\] of CAMPUS_LAMPS\) used\.push\(\[x, z, \.45\]\);/);
-  assert.ok(CAMPUS_LAMPS.some(([x, z]) => x === -4.3 && z === 58.5), '실측 겹침 자리(-4.3, 58.5) 가로등');
-  // 휴지통(반경 .3)이 실제로 섰던 자리 (-4.85, 58.1) 는 이제 free() 의 used 검사에 걸린다
-  assert.ok(CAMPUS_LAMPS.some(([x, z]) => Math.hypot(x + 4.85, z - 58.1) < .45 + .3));
+  assert.match(sv, /import \{ LAMPS \} from '\.\/streetPlan\.js/);
+  assert.match(sv, /take\(x, z, \.6\); \}\n  let lamps = /);   // 등을 먼저 세우고, 벤치 · 휴지통은 그 자리를 피한다
+  assert.ok(CAMPUS_LAMPS.length > 50 && !CAMPUS_LAMPS.some(([x, z]) => Math.hypot(x + 4.3, z - 58.5) < .5), '실측 겹침 자리(-4.3, 58.5) 에는 이제 등이 없다');
 });
 
 test('?nobake 감사 모드: 바깥(OUT) 굽기 · 캠퍼스 묶음도 건너뛴다 (배치 감사용)', async () => {

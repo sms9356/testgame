@@ -3,12 +3,13 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=557';
-import { outTex, OUT_TILE } from './outdoorTex.js?v=557';
-import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.js?v=557';
-import { clutterKit } from './decorKit.js?v=557';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
-import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=557';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=557';
+import * as PT from './rebuild/periodTex.js?v=558';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=558';
+import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.js?v=558';
+import { clutterKit } from './decorKit.js?v=558';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=558';
+import { LAMPS } from './streetPlan.js?v=558';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=558';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -270,7 +271,8 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       let run = []; const flush = () => { if (run.length >= 2) { const x0 = run[0], x1 = run[run.length - 1], wz = (faceZ((x0 + x1) / 2, 2.6, 20, -1) ?? 10.35) + .02;
           run.forEach(x => { bx('steel', .14, yR, .14, x, yR / 2, zp); col(x - .09, x + .09, zp - .09, zp + .09); n++; });
           bx('steel', x1 - x0 + .2, .16, .12, (x0 + x1) / 2, yR - .08, zp); bx('alu', x1 - x0 + .4, .06, zp - wz + .35, (x0 + x1) / 2, yR + .03, (zp + wz + .35) / 2, 0, 0);
-          bx('alu', x1 - x0 + .4, .16, .04, (x0 + x1) / 2, yR + .02, zp + .35); for (const x of run) bx('steel', .08, .1, zp - wz, x, yR - .05, (zp + wz) / 2); } run = []; };
+          bx('alu', x1 - x0 + .4, .16, .04, (x0 + x1) / 2, yR + .02, zp + .35); for (const x of run) bx('steel', .08, .1, zp - wz, x, yR - .05, (zp + wz) / 2);
+          for (const [lx, lz, , , k] of LAMPS) if (k === 'canopy' && lx > x0 && lx < x1) { bx('alu', 1.24, .05, .22, lx, yR - .025, lz); const t = new THREE.Mesh(new THREE.BoxGeometry(1.16, .03, .14), out08Mat('lens')); t.position.set(lx, yR - .063, lz); root.add(t); info.walkwayLamps = (info.walkwayLamps || 0) + 1; } } run = []; };   // 회랑 천장등 (외등 회로)
       span.forEach(x => { if (x == null) return; if (run.length && x - run[run.length - 1] > 6.6) flush(); run.push(x); }); flush(); info.walkwayPosts = n; }
     // (e) 옥탑 계단실: 평지붕 시설(청운학사 · 학생회관 · 역사관 · 급식실 · 수영장 · 체육관)에 옥상 출입 계단실 (도장 콘크리트 + 철문 + 환기창)
     { let n = 0; const bb = new THREE.Box3();

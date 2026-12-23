@@ -1,9 +1,9 @@
 // 학생회관 생활 상호작용 (v555): 소방 설비(발신기 → 경종 → 수신기 정지 · 복구, 소화전함, 비상등 점검) · 분전반 문 · 무대 조명 · 사진부 안전등과 인화 · 밴드부 악기 · 식당 …
 //   · 공용 종류(수도 · 화장실 칸 · 냉장고 · 가스레인지 · 책장 …)는 dormLife.js 의 것을 그대로 쓴다. 자리는 unionPlan.js 이름표(t), 글은 unionText.js
 //   · 전기 기구는 자기 분기 차단기를 따른다 (분전반에서 내리면 그 방 기구만 꺼진다) · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installPlanLife, spotsOf, TXT as BT, MSG as BM } from './dormLife.js?v=557';
-import { D, KIT, ROOMS, ZW, HYDRANT } from './unionPlan.js?v=557';
-import { TXT as UT, MSG as UM } from './unionText.js?v=557';
+import { installPlanLife, spotsOf, TXT as BT, MSG as BM } from './dormLife.js?v=558';
+import { D, KIT, ROOMS, ZW, HYDRANT } from './unionPlan.js?v=558';
+import { TXT as UT, MSG as UM } from './unionText.js?v=558';
 const HP = Math.PI / 2, FH = D.FH;
 export const TXT = { ...BT, ...UT }, MSG = { ...BM, ...UM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]
@@ -29,7 +29,7 @@ export function installMepLife(o, C) {
   const kinds = ({ THREE, K, b, TXT: T, MSG: M, cyc, calm, soft, lit, say1, stream, swing }) => {
     const { t4, snd, run, rig, box, plane, glow, mat, canvas, pcScreen } = K, red = () => mat('fireRed', () => glow(0xff2a18, .95)), halo = () => mat('fireHalo', () => glow(0xff3a20, .55, { map: soft() }));
     // ── 소방 ── 위치표시등: 늘 켜진 붉은 점 (소화전함 위) · 경보 중에는 번쩍인다
-    const locs = C.HYDRANT.map(([lvl, x, z]) => { const h = plane(root, glow(0xff3a20, .34, { map: soft() }), .22, .22, Z.cx + x, lvl * FH + 1.41, Z.cz + z + .245); h.userData.dynamic = true; h.name = 'UNION_loc'; return h; });
+    const locs = C.HYDRANT.map(([lvl, x, z, ry = 0]) => { const h = plane(root, glow(0xff3a20, .34, { map: soft() }), .22, .22, Z.cx + x + .245 * Math.sin(ry), lvl * FH + 1.41, Z.cz + z + .245 * Math.cos(ry)); h.rotation.y = ry; h.userData.dynamic = true; h.name = 'UNION_loc'; return h; });
     let rv = null; const face = () => { if (!rv) return; const ac = power(rv); rv.fire.visible = fire(); rv.zones.forEach((q, i) => { q.visible = !!F.zone[i]; }); rv.ac.visible = ac; rv.bat.visible = !ac; };
     const bells = () => { let t = 0, n = 0; run(dt => { t += dt; if (F.ring && t > n * 2.2) { n++; if (near()) snd('alarmBell', 2.1); } if (t > 75) F.ring = false; const on = fire(); locs.forEach(h => { h.material.opacity = on ? (Math.sin(t * 9) > 0 ? .85 : .30) : .34; }); return on; }); };
     // ── 무대 조명: 빛기둥 네 줄 (가산 원뿔 · 바닥 빛 · 렌즈) ──
@@ -70,7 +70,7 @@ export function installMepLife(o, C) {
       tv(s) { s.label = () => s.on ? T.tvC : T.tv; return () => { snd('click'); if (s.on) { s.on = false; return ''; } if (!power(s)) return t4(M.noPow); s.on = true; snd('staticNoise', .7); lit(s, g => { const tx = s.tx = canvas(128, 80, (q, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x += 2) { const v = Math.random() ** 1.6 * 200 | 0; q.fillStyle = `rgb(${v},${v + 4},${v + 12})`; q.fillRect(x, y, 2, 1); } }); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; plane(g, new THREE.MeshBasicMaterial({ map: tx }), .455, .28, -.035, .8075, .2169); }, () => { s.tx.offset.set(Math.random(), Math.random()); }, 40); return t4(M.tv); }; },
       mixr(s) { s.label = () => s.on ? T.mixrC : T.mixr; return () => { snd('slide'); if (!s.on && !power(s)) return t4(M.noPow); s.on = ST.stage = !s.on; stage(); ST.cones.visible = true; if (s.on && !s.busy) { s.busy = true; snd('swell'); let v = 0; run(dt => { if (s.on && !power(s)) s.on = ST.stage = false; const to = s.on ? 1 : 0; v += (to - v) * Math.min(1, dt * 2); if (Math.abs(to - v) < .01) v = to; ST.m.forEach(m => { m.opacity = .20 * v; }); ST.p.opacity = .55 * v; ST.l.opacity = .95 * v; if (!v && !s.on) { ST.cones.visible = s.busy = false; return false; } return true; }); } return t4(s.on ? M.mixOn : M.mixOff); }; },
       pasp(s) { s.label = () => T.pasp; return () => { snd('breath'); return t4(ST.stage && power(s) ? M.paspOn : M.pasp); }; },
-      ...(C.more ? C.more({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, rigs, scare, red, halo }) : {}),
+      ...(C.more ? C.more({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, rigs, scare, red, halo, stream }) : {}),
     };
   };
   return installPlanLife({ ...o, power, cfg: { root: C.root, KIT: C.KIT, RULES: C.RULES, ROOMS: C.ROOMS, ZW: C.ZW, TXT: C.TXT, MSG: C.MSG, kinds, extra: C.EXTRA } });

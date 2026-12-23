@@ -3,8 +3,8 @@
 //   · 순수 배치표는 dormPlan.js 에만 있다 (좌표를 여기서 다시 적지 않는다)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import * as PLAN from './dormPlan.js?v=555';
-import { cloneModel } from './rebuild/models.js?v=555';
+import * as PLAN from './dormPlan.js?v=556';
+import { cloneModel } from './rebuild/models.js?v=556';
 const { D, IX, IZ, ZW, GX, ROOMS, room, ST, DORM_KIT, DORM_ROOMS, ANCHORS } = PLAN;
 const PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;   // FL: 마감 바닥 높이
 export const NAMES = { r101: '빈방', r102: '김정민 이상훈 박성호 최재원', r103: '빈방', r104: '정우진 한승철 오동규 윤태식', r201: '빈방', r202: '서지혜 문소라 배은지 조아영', r203: '노현주 신미경 유정화 하수빈', r204: '박다은 권나리 임혜진', r205: '빈방', r206: '송가영 민선아 고은비 장유리' };
@@ -50,10 +50,11 @@ export function swingDoor(B, { hx, hz, lvl = 0, base = 0, da, w = .84, model, sx
 
 // ── 충돌: 외벽(개구부 제외) · 칸막이 · 2층 바닥 · ㄷ자 계단 · 난간 · 가구 ──
 export const dormCols = () => planCols(PLAN);
-export function planCols({ D, IX, IZ, ZW, GX, NB, ROOMS, ST, KIT, META }) {   // [x1, x2, z1, z2, 옵션] (로컬) — 시험에서도 쓴다 · 기숙사와 학생회관이 같은 규칙
-  const W2 = D.W / 2, D2 = D.D / 2, T = D.T, out = [], C = (x1, x2, z1, z2, o = {}) => out.push([x1, x2, z1, z2, o]), hw = D.ENT / 2, P = D.P / 2 + D.LIN;
-  C(-W2, W2, -D2, -D2 + T, { wall: 1 }); C(-W2, -hw, D2 - T, D2, { wall: 1 }); C(hw, W2, D2 - T, D2, { wall: 1 }); C(-hw, hw, D2 - T, D2, { lvl: 1 });
-  for (const s of [-1, 1]) { const a = s * W2, b = s * (W2 - T), g = s > 0 ? 0 : 1; C(a, b, -D2, D2, { lvl: 1 - g }); C(a, b, -D2, -.5, { lvl: g }); C(a, b, .5, D2, { lvl: g }); }   // 동 1층 · 서 2층 = 비상구 자리만 비운다
+export const mainSide = P => P.META.main || 'S';   // 현관이 난 벽 (도서관 = 서쪽)
+export function planCols({ D, IX, IZ, ZW, GX, NB, ROOMS, ST, KIT, META, EXTDOORS }) {   // [x1, x2, z1, z2, 옵션] (로컬) — 시험에서도 쓴다 · 기숙사와 학생회관이 같은 규칙
+  const W2 = D.W / 2, D2 = D.D / 2, T = D.T, out = [], C = (x1, x2, z1, z2, o = {}) => out.push([x1, x2, z1, z2, o]), hw = D.ENT / 2, P = D.P / 2 + D.LIN, mainS = mainSide({ META }) === 'S';
+  C(-W2, W2, -D2, -D2 + T, { wall: 1 }); if (mainS) { C(-W2, -hw, D2 - T, D2, { wall: 1 }); C(hw, W2, D2 - T, D2, { wall: 1 }); C(-hw, hw, D2 - T, D2, { lvl: 1 }); } else C(-W2, W2, D2 - T, D2, { wall: 1 });
+  for (const s of [-1, 1]) for (const l of [0, 1]) { const a = s * W2, b = s * (W2 - T), e = EXTDOORS.find(e => e.l === l && e.s === (s > 0 ? 'E' : 'W')), h = e ? e.w / 2 : 0; if (!e) C(a, b, -D2, D2, { lvl: l }); else { C(a, b, -D2, -h, { lvl: l }); C(a, b, h, D2, { lvl: l }); } }   // 비상구 · 서쪽 현관 자리만 비운다
   for (const lvl of [0, 1]) for (const n of [true, false]) { const q = n ? -1 : 1, z1 = q * (ZW - P), z2 = q * (ZW + P), rs = ROOMS.filter(r => r.lvl === lvl && r.n === n); let a = -IX;
     for (const r of rs) { const gaps = r.open ? [[r.x1 + .12, r.x2 - .12]] : r.lock ? [] : r.door.map(x => [x - .42, x + .42]); for (const [p, e] of gaps) { C(a, p, z1, z2, { lvl }); a = e; }
       if (r.b[1] < NB - 1) { const x = GX[r.b[1] + 1]; C(x - P, x + P, r.z1, r.z2, { lvl }); } }
@@ -64,15 +65,16 @@ export function planCols({ D, IX, IZ, ZW, GX, NB, ROOMS, ST, KIT, META }) {   //
   C(ST.x1, ST.x2, -IZ, ST.zl, { h: ST.land });
   C(ST.a[1] - .07, ST.b[0] + .07, ST.zl - .02, ST.zs, { maxY: 9 }); C(ST.x1, ST.b[0] + .07, ST.zs, ST.zs + .08, { lvl: 1 }); C(ST.a[1], ST.x2, ST.zs, ST.zs + .08, { maxY: 2 });   // 계단 사이 난간 · 2층 난간 · 계단 밑 창고 벽
   // 서쪽 옥외 비상계단 (2층 비상구 → 지면): 참 + 19단 + 난간
-  const ex = -W2 - .62; C(ex - .60, -W2, -.70, .70, { h: FH - .02 }); for (let k = 0; k < 19; k++) C(ex - .5, ex + .5, .70 + k * .255, .70 + (k + 1) * .255, { h: FH - .02 - (k + 1) * .179 });
-  C(ex - .60, ex - .52, -.70, 5.5, { maxY: 9 }); C(ex + .52, ex + .60, .62, 5.5, { maxY: 9 }); C(ex - .60, -W2, -.74, -.66, { maxY: 9 });
+  const q = META.exst === 'E' ? -1 : 1, X = (x1, x2, z1, z2, o) => q > 0 ? C(x1, x2, z1, z2, o) : C(-x2, -x1, -z2, -z1, o);   // 동쪽이면 반 바퀴 돌려 세운다 (북쪽으로 내려간다)
+  const ex = -W2 - .62; X(ex - .60, -W2, -.70, .70, { h: FH - .02 }); for (let k = 0; k < 19; k++) X(ex - .5, ex + .5, .70 + k * .255, .70 + (k + 1) * .255, { h: FH - .02 - (k + 1) * .179 });
+  X(ex - .60, ex - .52, -.70, 5.5, { maxY: 9 }); X(ex + .52, ex + .60, .62, 5.5, { maxY: 9 }); X(ex - .60, -W2, -.74, -.66, { maxY: 9 });
   for (const k of KIT) if (k.c) { const x = k.x + (k.cx || 0), z = k.z + (k.cz || 0); C(x - k.c[0], x + k.c[0], z - k.c[1], z + k.c[1], { lvl: k.f, h: k.c[2] + k.y }); }
   return out;
 }
 
 // 공통 시공 (기숙사 · 학생회관): 충돌 · 가구 · 의자 앉기 · 지붕 설비 · 옥외계단 · 문 · 현관 유리문
 export function buildPlan(B, P, { LITE = false, rigged = null } = {}) {   // rigged: 따로 세우는 모델(여닫는 문짝) 이름 정규식
-  const { ROOMS, ZW, KIT } = P;
+  const { ROOMS, ZW, KIT, D } = P, east = P.META.exst === 'E', mW = mainSide(P) === 'W', q = mW ? -HP : 0, U = (u, n) => mW ? [-D.W / 2 - n, u] : [u, D.D / 2 + n];   // U(벽을 따라, 바깥으로) = 현관 기준 자리
   const Z = B.Z, L = B.L, items = B.kit = KIT.filter(k => k.m !== 'COL').map(k => kitItem(Z, k)), HT = D.H, W2 = D.W / 2, D2 = D.D / 2;
   // 충돌
   for (const [x1, x2, z1, z2, o] of planCols(P)) { if (o.wall) { const r = B.col(x1, x2, z1, z2, { lvl: 0, maxY: 99 }); delete r.maxY; B.ctx.floors[0].walls.push(r); } else B.col(x1, x2, z1, z2, o); }
@@ -80,20 +82,20 @@ export function buildPlan(B, P, { LITE = false, rigged = null } = {}) {   // rig
   B.models.push(...items.filter(i => !(rigged && rigged.test(i.name)) && (!LITE || i.k.c || i.k.t || i.k.y)).map(({ k, ...i }) => i));
   for (const i of items) { const n = i.name; if (/_(PCHR|LCHR|WCHR|FCHR|CHAIR)$/.test(n)) B.seat(i.k.x, i.y + .46, i.k.z, i.ry + PI, 'chair'); else if (n === 'sf_sofa') { const c = Math.cos(i.ry), s = Math.sin(i.ry); for (const a of [-.6, 0, .6]) B.seat(i.k.x + a * c, i.y + .45, i.k.z - a * s, i.ry + PI, 'sofa'); } }
   const M = (name, x, y, z, ry = 0, s = 1) => B.models.push({ name, x: Z.cx + x, y, z: Z.cz + z, ry, s }), RT = HT + .254;
-  M('fac/SM_FAC_EXST', -W2 - .62, 0, 0); for (const x of [-9.68, 9.68]) { M('sf_roof_ac', x, .02, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
+  M('fac/SM_FAC_EXST', (east ? 1 : -1) * (W2 + .62), 0, 0, east ? PI : 0); for (const x of [-9.68, 9.68]) { M('sf_roof_ac', x, .02, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
   for (const u of [2.2, 3.6]) M('sf_roof_ac', -W2 + u, RT, -D2 + 1.6, PI); M('sf_roof_pipe', -W2 + 3, RT, -D2 + .9); [[0, -D2 + 2], [W2 - 2, D2 - 2.4], [-2.5, D2 - 2.4]].forEach(([x, z], i) => M('sf_roof_vent', x, RT, z, i * 1.3)); for (const x of [-W2 + .6, W2 - .6]) M('sf_roof_drain', x, RT, D2 - .6);
   B.box(D.W, .25, D.D, 'SLAB', 0, HT + .125, 0);   // 지붕 슬래브 (campusGrounds2008 의 옥탑 계단실이 이 메시 높이를 읽는다)
   // 문: 침실 · 화장실 · 철문 (방 안쪽으로 90°), 잠긴 방은 닫힌 문짝
   const leaf = r => 'fac/SM_FAC_' + (r.leaf === 'W' ? 'WDOR' : r.leaf === 'S' ? 'SDOR' : 'DDOR');
   for (const r of ROOMS) for (const x of r.door || []) { const z = r.n ? -ZW : ZW; if (r.lock) M(leaf(r), x - .42, r.lvl * FH + FL, z); else swingDoor(B, { hx: x - .42, hz: z, lvl: r.lvl, da: r.n ? HP : -HP, model: leaf(r), label: r.name, px: x, pz: z }); }
-  swingDoor(B, { hx: W2 - .12, hz: .45, lvl: 0, base: HP, da: -HP * 1.05, model: 'fac/SM_FAC_SDOR', sx: 1.07, label: '비상구', px: W2 - .12, pz: 0 }); swingDoor(B, { hx: -W2 + .12, hz: -.45, lvl: 1, base: -HP, da: -HP * 1.05, model: 'fac/SM_FAC_SDOR', sx: 1.07, label: '비상구', px: -W2 + .12, pz: 0 });
+  for (const e of P.EXTDOORS) if (e.k === 'fire') { const s = e.s === 'E' ? 1 : -1; swingDoor(B, { hx: s * (W2 - .12), hz: s * .45, lvl: e.l, base: s * HP, da: -HP * 1.05, model: 'fac/SM_FAC_SDOR', sx: 1.07, label: '비상구', px: s * (W2 - .12), pz: 0 }); }
   { // 현관 양개 유리문 (바깥으로 연다)
-    const lw = .945, z = D2 - .12, glass = new THREE.MeshStandardMaterial({ color: 0x9fb8c4, roughness: .06, metalness: .3, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }), half = s => { const p = new THREE.Group(); p.userData.dynamic = true; p.position.set(B.wx(s * .95), 0, B.wz(z)); B.g.add(p);
+    const lw = .945, glass = new THREE.MeshStandardMaterial({ color: 0x9fb8c4, roughness: .06, metalness: .3, transparent: true, opacity: .28, depthWrite: false, side: THREE.DoubleSide }), half = s => { const p = new THREE.Group(), [x, z] = U(s * .95, -.12); p.userData.dynamic = true; p.position.set(B.wx(x), 0, B.wz(z)); B.g.add(p);
       const bx = (w, h, d, x, y, zz, m) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), L[m][0]); e.position.set(-s * x, y, zz); e.castShadow = m === 'SASH'; p.add(e); }; bx(.06, 2.08, .045, .03, 1.055, 0, 'SASH'); bx(.06, 2.08, .045, lw - .03, 1.055, 0, 'SASH'); bx(lw - .12, .10, .045, lw / 2, .065, 0, 'SASH'); bx(lw - .12, .07, .045, lw / 2, 2.06, 0, 'SASH'); bx(lw - .12, .06, .04, lw / 2, .95, 0, 'SASH'); for (const q of [-1, 1]) bx(.025, .42, .02, lw - .10, 1.18, q * .055, 'CHROME');
       const g = new THREE.Mesh(new THREE.PlaneGeometry(lw - .12, 1.92), glass); g.position.set(-s * lw / 2, 1.07, 0); g.renderOrder = 2; p.add(g); return p; }, a = half(-1), b = half(1), c = B.col(0, 0, 0, 0, { lvl: 0, maxY: 3 });
-    const d = { pivot: a, col: c, open: false, t: 0, target: 0, name: '현관', sync() { a.rotation.y = -HP * 1.02 * this.t; b.rotation.y = HP * 1.02 * this.t; const o = this.t > .45; c.x1 = B.wx(o ? -.99 : -.95); c.x2 = B.wx(o ? -.93 : .95); c.z1 = B.wz(o ? D2 + .02 : z - .04); c.z2 = B.wz(o ? D2 + .80 : z + .04); } }; d.sync();
-    B.ctx.world.props.push({ kind: 'robj', k: 'fac_door', t: 'fac', floor: 0, x: B.wx(0), z: B.wz(z), y: 1.1, r: 1.8, label: '문 열기', fdoor: d }); (B.ctx.world.facDoors ||= []).push(d); }
-  for (const x of [-1.9, 1.9]) B.col(x - .14, x + .14, D2 + 2.12, D2 + 2.40, { lvl: 0, maxY: 3 });
+    const d = { pivot: a, col: c, open: false, t: 0, target: 0, name: '현관', sync() { a.rotation.y = q - HP * 1.02 * this.t; b.rotation.y = q + HP * 1.02 * this.t; const o = this.t > .45, [xa, za] = U(o ? -.99 : -.95, o ? .02 : -.16), [xb, zb] = U(o ? -.93 : .95, o ? .80 : -.08); c.x1 = B.wx(Math.min(xa, xb)); c.x2 = B.wx(Math.max(xa, xb)); c.z1 = B.wz(Math.min(za, zb)); c.z2 = B.wz(Math.max(za, zb)); } }; d.sync(); const [px, pz] = U(0, -.12);
+    B.ctx.world.props.push({ kind: 'robj', k: 'fac_door', t: 'fac', floor: 0, x: B.wx(px), z: B.wz(pz), y: 1.1, r: 1.8, label: '문 열기', fdoor: d }); (B.ctx.world.facDoors ||= []).push(d); }
+  for (const s of [-1.9, 1.9]) { const [x, z] = U(s, 2.26); B.col(x - .14, x + .14, z - .14, z + .14, { lvl: 0, maxY: 3 }); }
   return items;
 }
 

@@ -7,7 +7,7 @@ A = sys.argv[sys.argv.index('--') + 1:]; OUT, AOF = os.path.abspath(A[0]).replac
 J = json.load(open(os.environ['DORM_JSON'], encoding='utf8')); CAD = os.environ['DORM_CAD'].rstrip('/') + '/'; ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')) + '/'
 D, IX, IZ, ZW, GX, RM, CO, WINS, EXT, H, ST, KIT = (J[k] for k in ('D', 'IX', 'IZ', 'ZW', 'GX', 'ROOMS', 'CORRS', 'WINS', 'EXTDOORS', 'HATCH', 'ST', 'KIT')); T, P, FH, CE, LIN = D['T'], D['P'], D['FH'], D['CEIL'], D['LIN']; W2, D2, HT = D['W'] / 2, D['D'] / 2, D['H']
 TILE = dict(F01=2.4, F02=1.8, F04=1.0, F05=2.4, W01=2.2, W01G=2.2, W03=2.2, W04=2.7, W05=1.2, C01=2.4, C03=2.4, C04=2.7, DECO=2.4, TERR=2.4, GRANITE=1.8, SLAB=2.7, ROOF=4.0, BRICK=1.4, PAINT=2.0, CONC=2.7, DARKWOOD=1.6)
-META = J.get('META') or {}; SKIN = {'PIL': 'PAINT', **(META.get('skin') or {})}; BID = META.get('id', 'dorm'); NAME = META.get('file', 'SM_FAC_DORM'); FIN = .20 if META.get('fins') else .07   # 건물별 설정 (unionPlan.js META)
+META = J.get('META') or {}; SKIN = {'PIL': 'PAINT', **(META.get('skin') or {})}; BID = META.get('id', 'dorm'); NAME = META.get('file', 'SM_FAC_DORM'); FIN = .20 if META.get('fins') else .07; MS = META.get('main', 'S')   # 건물별 설정 (unionPlan.js META) · MS = 현관이 난 벽
 rid = {r['id']: r for r in RM}; FACES = []   # (part:재질, 점들, uv 또는 None, AO 여부)
 def uvw(pts, m):
     n = Vector((0, 0, 0)); o = Vector(pts[0])
@@ -119,18 +119,18 @@ ring('ex:GRANITE', 0, .28, .05); ring('ex:BRICK', .28, .85, .032, low3, True); r
 for s, L in (('N', W2), ('S', W2), ('E', D2), ('W', D2)):   # 밑동 흙때
     a = -L - .03; c = [g[:2] for g in gaps[s] if g[2] < 1] + [q[1:] for q in low3 if q[0] == s]
     for g0, g1 in sorted(c) + [(L + .03, None)]: wquad('ex:GRIME', s, a, g0, .29, .85, .036, True, [(a / 2, 0), (g0 / 2, 0), (g0 / 2, 1), (a / 2, 1)]); a = g1
-for s in 'NS': [wbox('ex:PIL', s, x - .15, x + .15, .885, 6.94, 0, FIN if s == 'S' else .07, 'D', True) for x in [(-W2 + .15)] + GX[1:-1] + [W2 - .15] if not (s == 'S' and abs(x) < 2.3)];
-[wbox('ex:PIL', 'S', x - .15, x + .15, 3.2, 6.94, 0, FIN, '', True) for x in GX[1:-1] if abs(x) < 2.3]; [wbox('ex:PIL', s, z - .15, z + .15, .885, 6.94, 0, .07, 'D', True) for s in 'EW' for z in (-D2 + .15, D2 - .15)]
+for s in 'NS': [wbox('ex:PIL', s, x - .15, x + .15, .885, 6.94, 0, FIN if s == 'S' else .07, 'D', True) for x in [(-W2 + .15)] + GX[1:-1] + [W2 - .15] if not (s == 'S' and MS == 'S' and abs(x) < 2.3)];
+[wbox('ex:PIL', 'S', x - .15, x + .15, 3.2, 6.94, 0, FIN, '', True) for x in GX[1:-1] if MS == 'S' and abs(x) < 2.3]; [wbox('ex:PIL', s, z - .15, z + .15, .885, 6.94, 0, .07, 'D', True) for s in 'EW' for z in (-D2 + .15, D2 - .15)]
 for s, L in (('N', W2), ('S', W2), ('E', D2), ('W', D2)): wbox('ex:ALU', s, -L - .1, L + .1, HT + 1.0, HT + 1.05, -.17, .10)
 RT = HT + .25; rw, rd = W2 - .14, D2 - .14; face('ex:ROOF', ((-rw, RT + .004, rd), (rw, RT + .004, rd), (rw, RT + .004, -rd), (-rw, RT + .004, -rd)), None, True); [box('ex:ROOF', *q) for q in ((-rw, rw, RT, RT + .3, -rd, -rd + .014), (-rw, rw, RT, RT + .3, rd - .014, rd), (-rw, -rw + .014, RT, RT + .3, -rd, rd), (rw - .014, rw, RT, RT + .3, -rd, rd))]
 def cyl(m, x, z, y1, y2, r, n=10):
     c = [(x + r * math.cos(i * 2 * math.pi / n), z + r * math.sin(i * 2 * math.pi / n)) for i in range(n)]; [face(m, ((c[i][0], y1, c[i][1]), (c[i][0], y2, c[i][1]), (c[(i + 1) % n][0], y2, c[(i + 1) % n][1]), (c[(i + 1) % n][0], y1, c[(i + 1) % n][1]))) for i in range(n)]; face(m, [(q[0], y2, q[1]) for q in c[::-1]])
 for a in (-1, 1):   # 선홈통
-    for z in (-6.45, 6.45): x = a * (W2 + .10); cyl('ex:PVC', x, z, .12, 6.80, .05); box('ex:PVC', x - .09, x + .09, 6.72, 6.94, z - .09, z + .09); box('ex:PVC', x - .055, x + .055 + a * .10, .03, .13, z - .055, z + .055); [box('ex:FRAME', x - .065, x + .065, y, y + .03, z - .065, z + .065) for y in (1.2, 3.0, 5.2)]
+    for z in (.55 - D2, D2 - .55): x = a * (W2 + .10); cyl('ex:PVC', x, z, .12, 6.80, .05); box('ex:PVC', x - .09, x + .09, 6.72, 6.94, z - .09, z + .09); box('ex:PVC', x - .055, x + .055 + a * .10, .03, .13, z - .055, z + .055); [box('ex:FRAME', x - .065, x + .065, y, y + .03, z - .065, z + .065) for y in (1.2, 3.0, 5.2)]
 # 현관: 캐노피 · 기둥 · 포치 · 문틀
-box('ex:CONC', -2.2, 2.2, 2.89, 3.11, D2, D2 + 2.6, 'N', True); box('ex:ALU', -2.24, 2.24, 3.11, 3.15, D2, D2 + 2.64, 'N'); box('ex:TRIM', -2.1, 2.1, 2.87, 2.89, D2 + .02, D2 + 2.5, 'U')
-for a in (-1, 1): box('ex:PIL', a * 1.9 - .13, a * 1.9 + .13, .03, 2.89, D2 + 2.13, D2 + 2.39, 'UD', True); box('ex:GRANITE', a * 1.9 - .16, a * 1.9 + .16, .03, .33, D2 + 2.10, D2 + 2.42, 'D')
-box('ex:GRANITE', -2.3, 2.3, -.02, .03, D2, D2 + 2.7, 'DN', True); box('ex:RUBBER', -.8, .8, .03, .042, D2 + .35, D2 + 1.25, 'D')
+wbox('ex:CONC', MS, -2.2, 2.2, 2.89, 3.11, 0, 2.6, '', True); wbox('ex:ALU', MS, -2.24, 2.24, 3.11, 3.15, 0, 2.64); wbox('ex:TRIM', MS, -2.1, 2.1, 2.87, 2.89, .02, 2.5, 'U')
+for a in (-1, 1): wbox('ex:PIL', MS, a * 1.9 - .13, a * 1.9 + .13, .03, 2.89, 2.13, 2.39, 'UD', True); wbox('ex:GRANITE', MS, a * 1.9 - .16, a * 1.9 + .16, .03, .33, 2.10, 2.42, 'D')
+wbox('ex:GRANITE', MS, -2.3, 2.3, -.02, .03, 0, 2.7, 'D', True); wbox('ex:RUBBER', MS, -.8, .8, .03, .042, .35, 1.25, 'D')
 hg, eh = D['ENT'] / 2, D['ENTH']
 for s, c, w, h, l, m in [(d['s'], d['c'], d['w'], d['h'], d['l'], d['k']) for d in EXT]:
     y = l * FH; mm = 'ex:' + ('SASH' if m == 'main' else 'FRAME'); a, b = c - w / 2, c + w / 2
@@ -139,7 +139,7 @@ for s, c, w, h, l, m in [(d['s'], d['c'], d['w'], d['h'], d['l'], d['k']) for d 
     wbox('ex:GRANITE', s, a, b, y - .01, y + .014, IN_, .02)
     if m == 'main': wbox(mm, s, a + .05, b - .05, y + 2.10, y + 2.15, -.16, -.08); wquad('ex:GLO', s, a + .05, b - .05, y + 2.15, y + h - .05, -.11); wquad('in:GLI', s, a + .05, b - .05, y + 2.15, y + h - .05, -.13, False)
     else: wbox('ex:CONC', s, a - .3, b + .3, y + h + .22, y + h + .32, 0, .85, '', True); wbox('ex:HOUSING', s, c - .10, c + .10, y + h + .10, y + h + .18, 0, .10)
-wbox('ex:CONC', 'E', -.75, .75, -.02, .02, 0, 1.1, 'D', True)
+[wbox('ex:CONC', d['s'], -.75, .75, -.02, .02, 0, 1.1, 'D', True) for d in EXT if d['k'] == 'fire' and d['l'] == 0]
 # ── 4. 실내 디테일: 문틀 · 걸레받이 · 천장 몰딩 ──
 rail = lambda r: ('DARKWOOD' if r.get('leaf') in (None, 'D') else 'FRAME')
 for r in RM:
@@ -161,8 +161,8 @@ for r in RM + CO:
     for o in RM:
         if o['lvl'] != r['lvl'] or not (cor or o is r): continue
         g = [(o['x1'] + .12, o['x2'] - .12)] if o.get('open') else [(x - .51, x + .51) for x in o['door']]; C[('N' if o['n'] else 'S') if cor else ('S' if o['n'] else 'N')] += g
-    if r.get('lobby'): C['S'].append((-1.07, 1.07))
-    if cor: C['E' if r['lvl'] == 0 else 'W'].append((-.57, .57))
+    for d in EXT:
+        if d['l'] == r['lvl'] and (cor if d['s'] in 'EW' else r.get('lobby') and d['s'] == 'S'): C[d['s']].append((d['c'] - d['w'] / 2 - .07, d['c'] + d['w'] / 2 + .07))
     za = ST['zs'] + .02 if r.get('stair') or r.get('stairTop') else z1
     for m, h1, h2, t, cut in (('in:SKIRT', .012, .11, .012, C), ('in:TRIM', CE - .035, CE, .028, None)):
         if r['fin'] in ('wet', 'ind') and m == 'in:SKIRT' or r['fin'] == 'ind': continue
@@ -176,10 +176,10 @@ box('in:DARKWOOD', hx - t - .20, hx + t + .03, y0 - .035, y0 + .003, a - .08, b 
 for z1_, z2_, x in ((a + .04, m_ + .02, -.02), (a + .20, m_ + .18, .02)):
     [box('in:SASH', hx + x - .01, hx + x + .01, *q) for q in ((y0 + .04, y1 - .04, z1_, z1_ + .03), (y0 + .04, y1 - .04, z2_ - .03, z2_), (y0 + .04, y0 + .07, z1_, z2_), (y1 - .07, y1 - .04, z1_, z2_))]; p = [(hx + x, y0 + .05, z2_), (hx + x, y0 + .05, z1_), (hx + x, y1 - .05, z1_), (hx + x, y1 - .05, z2_)]; face('in:GLI', p); face('in:GLI', [p[1], p[0], p[3], p[2]])
 # 로비 기둥 · 보, 부엌 벽타일, 복도 전선관
-c_ = META.get('col') or dict(x=GX[3], z=3.90); cx, cz = c_['x'], c_['z']; t_ = META.get('tile') or dict(x=-IX + LIN, z1=1.95, z2=5.62, y1=.80, y2=1.64, s='W')
+c_ = META.get('col') or dict(x=GX[3], z=3.90); cx, cz = c_['x'], c_['z']; t_ = META['tile'] if 'tile' in META else dict(x=-IX + LIN, z1=1.95, z2=5.62, y1=.80, y2=1.64, s='W')
 for m, y1_, y2_ in (('W01', 1.15, CE - .24), ('W01G', .01, 1.15)): box('in:' + m, cx - .15, cx + .15, y1_, y2_, cz - .15, cz + .15, 'UD', True)
 box('in:SKIRT', cx - .162, cx + .162, .012, .11, cz - .162, cz + .162, 'D'); box('in:W01', cx - .15, cx + .15, CE - .24, CE + .01, ZW + P / 2 + LIN, IZ - LIN, 'UNS', True)
-q_ = .008 if t_['s'] == 'W' else -.008; box('in:W05', t_['x'], t_['x'] + q_, t_['y1'], t_['y2'], t_['z1'], t_['z2'], t_['s'] + 'D', True)
+t_ and box('in:W05', t_['x'], t_['x'] + (.008 if t_['s'] == 'W' else -.008), t_['y1'], t_['y2'], t_['z1'], t_['z2'], t_['s'] + 'D', True)
 for q in META.get('boxes') or []: box(*q, '', True)   # 무대 · 배관 샤프트 · 흡음판 …
 for l in (0, 1): box('in:PVC', -IX + .1, IX - .1, l * FH + CE - .075, l * FH + CE - .045, ZW - P / 2 - LIN - .03, ZW - P / 2 - LIN, 'S')
 # ── 5. 계단: 논슬립 · 난간 · 계단 밑 창고 벽 ──
@@ -249,6 +249,7 @@ if PREV:   # 미리보기 (블렌더 안에서 먼저 본다)
     cam = bpy.data.objects.new('C', bpy.data.cameras.new('C')); sc.collection.objects.link(cam); sc.camera = cam; sc.render.resolution_x, sc.render.resolution_y = 960, 600; sc.cycles.samples = 20; sc.cycles.use_denoising = True
     CAMS = (((-15, 5, 20), (0, 3, 0), 32), ((15, 6, -20), (0, 3, 0), 32), ((0, 1.6, 5.6), (0, 1.5, -6), 20), ((-4.2, 1.6, 6.2), (.8, 1.2, 1.2), 18), ((0, 1.6, -1.2), (0, 2.0, -6), 18), ((.2, 5.2, -1.3), (-.2, 3.4, -6), 18), ((-9, 1.6, 0), (9, 1.4, 0), 20), ((9.2, 5.2, -1.4), (9.2, 4.5, -6.5), 18))
     if BID == 'union': CAMS = CAMS[:2] + (((-1, 1.6, 6.2), (-5, 1.3, 2), 18), ((2.0, 1.6, 6.3), (9.5, 1.0, 2.5), 18), ((9.8, 1.6, -1.8), (7, 1.1, -6), 18), ((-2, 5.2, 6.2), (-10, 4.4, 3), 18), ((1.4, 5.2, 1.6), (3, 4.4, 6), 18), ((-2.4, 1.6, -1.6), (-3, 1, -6), 18), ((-8.7, 1.6, -1.7), (-10.4, 1.4, -6), 18), ((-6.6, 5.2, -1.7), (-9.5, 4.4, -6), 18), ((0, 1.6, -1.2), (0, 2.0, -6), 18))
+    if BID == 'library': CAMS = (((-20, 5, 16), (0, 3, 0), 28), ((18, 6, -18), (0, 3, 0), 28), ((-10.2, 1.6, .3), (-5, 1.2, 5), 18), ((-3.4, 1.6, 2.2), (4, 1.2, 6), 18), ((9.9, 1.6, 2.2), (4, 1.2, 8), 18), ((2.6, 1.6, -2.0), (7, 1.0, -7), 18), ((-7, 1.6, -1.9), (-9.5, 1.2, -7), 18), ((0, 1.6, 0), (0, 2.2, -7), 18), ((-5.5, 5.2, 2.2), (-3, 4.4, 7), 18), ((2.5, 5.2, 2.2), (7, 4.6, 6), 18), ((2.6, 5.2, -2.0), (7, 4.4, -7), 18), ((1.0, 5.2, -1.6), (-.4, 3.4, -7), 18), ((-4.6, 1.6, -1.9), (-5, 1.0, -7), 18))
     for i, (e, t, f) in enumerate(CAMS):
         cam.location = (e[0], -e[2], e[1]); d = Vector((t[0] - e[0], -(t[2] - e[2]), t[1] - e[1])); cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.data.lens = f; cam.data.clip_start = .02; sc.render.filepath = '%s_%d.png' % (PREV, i); bpy.ops.render.render(write_still=True)
 for o in [o for o in bpy.data.objects if o not in (big, det)]: bpy.data.objects.remove(o)

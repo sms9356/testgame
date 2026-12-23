@@ -1,7 +1,7 @@
 // 역사관 · 과학천문관 · 대강당 생활 상호작용 (v555): 진열장 · 전시 패널 · 천체투영기 · 관측 조작대 · 그랜드 피아노 · 무대 조명 …
 //   · 자리는 facilityRebuild.js put() 이 남긴 배치 목록(root.userData.kit)의 이름표 t. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installPlanLife } from './dormLife.js?v=555';
-import { TXT as UT, MSG as UM } from './unionText.js?v=555';
+import { installPlanLife } from './dormLife.js?v=556';
+import { TXT as UT, MSG as UM } from './unionText.js?v=556';
 const HP = Math.PI / 2, pick = (o, ...k) => Object.fromEntries(k.map(q => [q, o[q]]));
 export const TXT = { ...pick(UT, 'info', 'trop', 'mic', 'piano', 'pasp', 'podm', 'mixr', 'mixrC', 'sdesk', 'pc'),
   vit: ['진열장 들여다보기', 'Look into the display case', '展示ケースをのぞく', '看看陈列柜'], xpnl: ['전시 패널 읽기', 'Read the exhibit panel', '展示パネルを読む', '看展板'], arc: ['자료 상자 살펴보기', 'Look over the archive boxes', '資料箱を見る', '看看资料箱'], cab: ['캐비닛 살펴보기', 'Look over the cabinet', 'キャビネットを見る', '看看铁柜'], rtab: ['열람대 살펴보기', 'Look over the reading table', '閲覧台を見る', '看看阅览桌'], ctab: ['작업대 살펴보기', 'Look over the worktable', '作業台を見る', '看看工作台'],

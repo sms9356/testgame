@@ -163,7 +163,7 @@ if not os.environ.get('CHECK'):
         poly(a, plan[l], 'x', 'y', dict(EXT='#24323f', CORE='#55656f', STAIR='#c9ced0'))
         for i in range(ST['N']):   # 계단 디딤선
             for (x1, x2), z, on in ((ST['a'], ST['zs'] - i * ST['RUN'], True), (ST['b'], ST['zl'] + i * ST['RUN'], True)): a.plot([x1, x2], [-z, -z], color=INK, lw=.5, zorder=5)
-        a.annotate('UP' if not l else 'DN', ((ST['a'][0] + ST['a'][1]) / 2, 4.6), ((ST['a'][0] + ST['a'][1]) / 2, 3.0), arrowprops=dict(arrowstyle='->', color=INK, lw=.9), ha='center', fontsize=8, zorder=6)
+        a.annotate('UP' if not l else 'DN', ((ST['a'][0] + ST['a'][1]) / 2, 1.6 - ST['zs']), ((ST['a'][0] + ST['a'][1]) / 2, -ST['zs']), arrowprops=dict(arrowstyle='->', color=INK, lw=.9), ha='center', fontsize=8, zorder=6)
         for w in WINS:
             if w['l'] != l: continue
             u, h = w['c'] - w['w'] / 2, w['w']; e = {'N': (u, D2 - T), 'S': (u, -D2), 'W': (-W2, -u - h), 'E': (W2 - T, -u - h)}[w['s']]; q = (h, T) if w['s'] in 'NS' else (T, h); a.add_patch(Rectangle(e, *q, fc='#cfe6f2', ec=INK, lw=.8, zorder=5)); (a.plot([e[0], e[0] + q[0]], [e[1] + q[1] / 2] * 2, color=INK, lw=.7, zorder=6) if w['s'] in 'NS' else a.plot([e[0] + q[0] / 2] * 2, [e[1], e[1] + q[1]], color=INK, lw=.7, zorder=6))
@@ -173,6 +173,7 @@ if not os.environ.get('CHECK'):
             if d['l'] == l:
                 w = d['w'] / 2
                 if d['s'] == 'S': [(a.plot([q * w, q * w], [-D2 + T, -D2 + T + w], color=INK, lw=1.4, zorder=6), a.add_patch(Arc((q * w, -D2 + T), 2 * w, 2 * w, theta1=90 if q > 0 else 0, theta2=180 if q > 0 else 90, color=INK, lw=.6))) for q in (-1, 1)]; a.text(0, -D2 - .35, '▲ 주출입구', ha='center', fontsize=9, color=INK)
+                elif d['k'] == 'main': [(a.plot([-W2 + T, -W2 + T + w], [q * w, q * w], color=INK, lw=1.4, zorder=6), a.add_patch(Arc((-W2 + T, q * w), 2 * w, 2 * w, theta1=270 if q > 0 else 0, theta2=360 if q > 0 else 90, color=INK, lw=.6))) for q in (-1, 1)]; a.text(-W2 - .45, 0, '▶ 주출입구', rotation=90, ha='center', va='center', fontsize=9, color=INK)
                 else: x = W2 if d['s'] == 'E' else -W2; a.text(x + (.25 if x > 0 else -.25), .0, '비상구', rotation=90, ha='center', va='center', fontsize=8, color='#1a7a40')
         for r in RM:
             if r['lvl'] == l: a.text(r['cx'], -(r['z1'] + r['z2']) / 2 + (.0 if not r.get('stair') else -1.9), '%s\n%.1f㎡%s' % (r['name'], area[r['id']], ' (잠김)' if r.get('lock') else ''), ha='center', va='center', fontsize=9.5, weight='bold', color=INK, zorder=8, bbox=dict(fc='#ffffffcc', ec='none', pad=1.2))
@@ -191,7 +192,7 @@ if not os.environ.get('CHECK'):
         q = 1 if s == 'S' else -1; a.add_patch(Rectangle((-W2, oy), 2 * W2, D['H'] + 1, fc='#e7e0cf', ec=INK, lw=1.2)); a.add_patch(Rectangle((-W2, oy), 2 * W2, .85, fc='#a9603f', ec=INK, lw=.8)); a.add_patch(Rectangle((-W2, oy + FH - .15), 2 * W2, .3, fc='#2f6e8c', ec=INK, lw=.6)); a.add_patch(Rectangle((-W2 - .1, oy + D['H'] + .15), 2 * W2 + .2, .3, fc='#c9c5ba', ec=INK, lw=.7)); [a.add_patch(Rectangle((x - .15, oy), .3, D['H'] + .15, fc='#d9d2c0', ec=INK, lw=.6)) for x in GX[1:-1]]
         for w in WINS:
             if w['s'] == s: x, y = q * w['c'] - w['w'] / 2, oy + w['l'] * FH + w['y0']; h = w['y1'] - w['y0']; a.add_patch(Rectangle((x, y), w['w'], h, fc='#a9c6d6', ec=INK, lw=1.0, zorder=5)); [a.plot([x + w['w'] * u] * 2, [y, y + h], color='w', lw=1.6, zorder=6) for u in ((.5,) if w['w'] > 1.2 else ())]; w['k'] == 'std' and a.plot([x, x + w['w']], [y + h - .42] * 2, color='w', lw=1.4, zorder=6)
-        if s == 'S': a.add_patch(Rectangle((-1, oy), 2, 2.4, fc='#7d97a6', ec=INK, lw=1.0, zorder=5)); a.plot([0, 0], [oy, oy + 2.4], color=INK, lw=1, zorder=6); a.add_patch(Rectangle((-2.2, oy + 2.89), 4.4, .22, fc='#d8d4c8', ec=INK, lw=1.0, zorder=7)); [a.add_patch(Rectangle((x - .12, oy), .24, 2.9, fc='#d8d4c8', ec=INK, lw=.8, zorder=7)) for x in (-1.9, 1.9)]; a.text(0, oy + 3.32, MT['sign'], ha='center', va='center', fontsize=11, weight='bold', color='#1f5f78', zorder=8, bbox=dict(fc='#f4f2ea', ec=INK, lw=.6))
+        if s == 'S' and MT.get('main', 'S') == 'S': a.add_patch(Rectangle((-1, oy), 2, 2.4, fc='#7d97a6', ec=INK, lw=1.0, zorder=5)); a.plot([0, 0], [oy, oy + 2.4], color=INK, lw=1, zorder=6); a.add_patch(Rectangle((-2.2, oy + 2.89), 4.4, .22, fc='#d8d4c8', ec=INK, lw=1.0, zorder=7)); [a.add_patch(Rectangle((x - .12, oy), .24, 2.9, fc='#d8d4c8', ec=INK, lw=.8, zorder=7)) for x in (-1.9, 1.9)]; a.text(0, oy + 3.32, MT['sign'], ha='center', va='center', fontsize=11, weight='bold', color='#1f5f78', zorder=8, bbox=dict(fc='#f4f2ea', ec=INK, lw=.6))
         a.text(0, oy - .55, t, ha='center', fontsize=12, weight='bold', color=INK); a.plot([-W2 - 1, W2 + 1], [oy, oy], color=INK, lw=1.8)
     a.set_xlim(-W2 - 2, W2 + 2); a.set_ylim(-1.2, 2 * D['H'] + 5.4); f.savefig(OUT + '/elevation.png', dpi=110); pdf.savefig(f); plt.close(f)
     if 'LIGHTS' in J: import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import mep_sheets; mep_sheets.draw(J, dict(sheet=sheet, poly=poly, plan=plan, pdf=pdf, plt=plt, Rectangle=Rectangle, Polygon=Polygon, Arc=Arc, OUT=OUT, W2=W2, D2=D2, INK=INK, T=T))

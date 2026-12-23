@@ -1,10 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=555';
-import { pbr } from './tex.js?v=555';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=555';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=555';
-import { vegCarrier } from './vegModels.js?v=555';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=556';
+import { pbr } from './tex.js?v=556';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=556';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=556';
+import { vegCarrier } from './vegModels.js?v=556';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -352,75 +352,9 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     chunks.push({ id: 'chunk_astro', g, x: cx, z: cz });
   }
 
-  /* =========================================================================
-     ④ [학술·도서관 섹션] 중앙학술정보관 (별동 대도서관 · 마이크로필름 판독실) — 동남 (x: 84, z: 39)
-     ========================================================================= */
-  {
-    const cx = 84, cz = 39, W = 22, D = 18, H = 9.4;
-    const g = new THREE.Group(); g.name = 'chunk_library'; g.userData.dynamic = true; OUT.add(g);
-    buildShell(g, cx, cz, W, D, H, facadeM, stoneM, 'W', woodFloor);
-    // 서측 정문 현관 (2008 리모델링): 벽에 붙은 콘크리트 캐노피 + 알루미늄 앞판에 간판을 평평하게 붙이고, 가는 사각 철주 2개로 받친다
-    //   예전: 석재 판(2.2 × 6.4m)이 굵은 원기둥 2개 위에 떠 있고, 간판은 캐노피 2.4m 앞 허공에 따로 서 있었다 (비스듬히 보면 기울어져 보이고 판은 벽에서 튀어나온 각목처럼 보였다)
-    { const wx = cx - W / 2 - .32, cw = 5.0, cd = 2.1, cy = 3.0, alu = PM(0xb8bcc0, .35, .8);
-      tbox(cd, .22, cw, stoneM, wx - cd / 2, cy, cz, g, undefined, 2);   // 캐노피 슬래브 (벽면에서 2.1m)
-      pbox(.06, .42, cw + .04, alu, wx - cd - .03, cy + .06, cz, g, { cast: false });   // 앞판 (알루미늄 복합판)
-      pbox(cd + .04, .06, .05, alu, wx - cd / 2, cy + .24, cz - cw / 2, g, { cast: false }); pbox(cd + .04, .06, .05, alu, wx - cd / 2, cy + .24, cz + cw / 2, g, { cast: false });
-      pmesh(new THREE.PlaneGeometry(4.7, .36), new THREE.MeshBasicMaterial({ map: makeSign('서린 중앙학술정보관 · 대도서관', '#f4f2ea', '#1f3a5a', 24) }), wx - cd - .065, cy + .06, cz, g, { ry: -Math.PI / 2, cast: false });
-      [-2.2, 2.2].forEach(dz => { pbox(.14, cy - .11, .14, darkMetal, wx - cd + .2, (cy - .11) / 2, cz + dz, g); addCol(wx - cd + .12, wx - cd + .28, cz + dz - .08, cz + dz + .08, false); });
-      pbox(cd - .1, .12, cw - .4, stoneM, wx - cd / 2, .06, cz, g, { cast: false });   // 화강석 디딤판
-      // 문틀 (벽 두께 덮개 · 바깥 케이싱) + 문 위 유리 채광창 · 벽면 현판
-      [-1, 1].forEach(sd => { pbox(.36, 2.6, .08, darkMetal, wx + .16, 1.3, cz + sd * 1.46, g, { cast: false }); pbox(.05, 2.7, .14, darkMetal, wx - .02, 1.35, cz + sd * 1.57, g, { cast: false }); });
-      pbox(.36, .08, 3.0, darkMetal, wx + .16, 2.56, cz, g, { cast: false }); pbox(.05, .12, 3.28, darkMetal, wx - .02, 2.66, cz, g, { cast: false });
-      pbox(.05, .32, 1.2, darkMetal, wx - .03, cy + .62, cz, g, { cast: false });
-      pmesh(new THREE.PlaneGeometry(1.14, .28), new THREE.MeshBasicMaterial({ map: makeSign('도서관 LIBRARY', '#1c2a34', '#f4eedc', 26) }), wx - .06, cy + .62, cz, g, { ry: -Math.PI / 2, cast: false }); }
-    // 대도서관 1층 리모델링 (참고 1층 평면도 · 22.0 × 18.0m): 서측 정문 → 중앙 로비 (원형 열람 테이블 · 2층 계단) / 북측 자료정리실 · 사무실 / 남측 기록보관실 · 멀티미디어실 / 동북 열람실 A · 동남 열람실 B (양면 서가 · 열람 테이블)
-    const x0 = cx - W / 2, x1 = cx + W / 2, z0 = cz - D / 2, z1 = cz + D / 2, xA = x0 + 11, zN = z0 + 5.5, zS = z1 - 5.5, zA = cz - 2.2, zB = cz + 2.2;
-    iwall(g, x0, zN, xA, zN, [[x0 + 2.0, x0 + 3.2], [x0 + 7.4, x0 + 8.6]]); iwall(g, x0 + 5.2, z0, x0 + 5.2, zN);
-    iwall(g, x0, zS, xA, zS, [[x0 + 2.0, x0 + 3.2], [x0 + 7.4, x0 + 8.6]]); iwall(g, x0 + 5.2, zS, x0 + 5.2, z1);
-    iwall(g, xA, z0, xA, zA); iwall(g, xA, zB, xA, z1); iwall(g, xA, zA, x1, zA, [[xA + 1.0, xA + 2.2]]); iwall(g, xA, zB, x1, zB, [[xA + 1.0, xA + 2.2]]);
-    const bookColors = [PM(0x7a2420, .8), PM(0x1e3c58, .8), PM(0x284e34, .8), PM(0x8a6832, .8), PM(0x4a3248, .8)];
-    // (8차) 철제 서류함 (예전: 무늬 없는 회색 기둥처럼 보였다): 도장 강판 텍스처 + 앞면 서랍 4단 (손잡이 · 이름표 홈)
-    const cabM = out08Mat('grey', 0xb4b8b6), cabFront = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const q = c.getContext('2d');
-      q.fillStyle = '#a9aeac'; q.fillRect(0, 0, 256, 512); for (let i = 0; i < 4; i++) { const y = 8 + i * 125; q.fillStyle = '#b8bcba'; q.fillRect(8, y, 240, 117); q.strokeStyle = '#5c605e'; q.lineWidth = 3; q.strokeRect(8, y, 240, 117);
-        q.fillStyle = '#e8e4d4'; q.fillRect(98, y + 18, 60, 22); q.strokeStyle = '#6a6e6c'; q.strokeRect(96, y + 16, 64, 26); q.fillStyle = '#3a3c3e'; q.fillRect(88, y + 56, 80, 14); q.fillStyle = 'rgba(80,60,40,.18)'; q.fillRect(8, y + 100, 240, 17); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: .5, metalness: .35, name: 'lib-cabinet-front' }); })();
-    // (8차) 책 묶음 = 책등 아틀라스 (Blender 에서 구운 2 × 2 칸 · 한 칸 = 0.4 × 0.3m 묶음: 두께 · 높이 · 색 · 금박 띠 · 라벨 · 청구기호가 다른 책들) — 예전 단색 상자 5색
-    const spineM = [[0, 0], [.5, 0], [0, .5], [.5, .5]].map((o, i) => Object.assign(new THREE.MeshStandardMaterial({ map: outTex('books', 'map', [.5, .5], o), roughness: .78 }), { name: 'lib-spines-' + i }));
-    const bookcase = (x, z, len, alongZ, dbl = true) => { const w = alongZ ? (dbl ? .6 : .32) : len, d = alongZ ? len : (dbl ? .6 : .32); pbox(w, 2.1, d, woodDark, x, 1.05, z, g);
-      for (let r = 0; r < 5; r++) for (let k = 0; k < Math.floor(len / .45); k++) { const t = -len / 2 + .25 + k * .45; pbox(alongZ ? w + .02 : .4, .3, alongZ ? .4 : d + .02, spineM[(k + r * 3 + (Math.abs(x * 7 + z * 3) | 0)) % 4], x + (alongZ ? 0 : t), .3 + r * .4, z + (alongZ ? t : 0), g, { cast: false }); }
-      addCol(x - w / 2, x + w / 2, z - d / 2, z + d / 2); };
-    // 열람실 A · B: 벽면 서가 + 양면 서가 2열 + 열람 테이블 (1800×900) + 의자
-    [[z0, zA, 1], [zB, z1, -1]].forEach(([za, zb, s]) => { const zw = s > 0 ? za : zb;
-      bookcase((xA + x1 - 2.8) / 2, zw + s * .2, x1 - 2.8 - xA - .4, false, false); if (s < 0) bookcase(x1 - .2, (za + zb) / 2, zb - za - 3.0, true, false);
-      [xA + 2.6, xA + 4.6].forEach(x => bookcase(x, zw + s * 2.6, 2.6, true));
-      [[xA + 7.6, (za + zb) / 2]].forEach(([x, z]) => { deskT(g, x, z, .9, 1.8, .74, woodLight); [-.6, 0, .6].forEach(d => { addChair(g, x - .7, z + d, Math.PI / 2); addChair(g, x + .7, z + d, -Math.PI / 2); }); }); });
-    world.props.push({ kind: 'robj', k: 'lib_desk', t: 'mega15k', floor: 0, x: xA + 6.6, z: (z0 + zA) / 2, y: .9, r: 2.2, label: '대도서관 열람실 미반납 도서함 조사하기' });
-    // 중앙 로비: 원형 열람 테이블 2 · 화분 · 2층 계단 (동쪽 끝)
-    [cx - 4.5, cx - 1.0].forEach(x => { pcyl(.8, .8, .05, woodLight, x, .72, cz, g, { seg: 20 }); pcyl(.08, .2, .7, darkMetal, x, .35, cz, g); addCol(x - .8, x + .8, cz - .8, cz + .8, false, .75); [0, 1, 2, 3].forEach(k => addChair(g, x + Math.cos(k * Math.PI / 2) * 1.15, cz + Math.sin(k * Math.PI / 2) * 1.15, -k * Math.PI / 2 - Math.PI / 2)); });
-    for (let k = 0; k < 10; k++) pbox(.32, .18, 2.6, stoneM, x1 - 4.4 + k * .32, .09 + k * .18, cz, g); addCol(x1 - 4.6, x1, cz - 1.35, cz + 1.35);
-    pbox(.6, .06, 2.7, PM(0x3a3e42, .4, .6), x1 - 4.6, .95, cz - 1.38, g, { cast: false });
-    // 자료정리실 (북서) · 사무실 (북측) · 기록보관실 (남서) · 멀티미디어실 (남측, 마이크로필름 판독기)
-    [x0 + .5, x0 + 1.5, x0 + 2.5, x0 + 3.5].forEach(x => bookcase(x, z0 + .2, .9, false, false)); deskT(g, x0 + 2.6, z0 + 2.8, 1.8, .9);
-    deskT(g, x0 + 7.8, z0 + 2.0, 1.6, .8); monitor(g, x0 + 7.8, .74, z0 + 1.8, 0); addChair(g, x0 + 7.8, z0 + 2.8, Math.PI, blueFabric); pbox(.9, 1.8, .45, cabM, x0 + 10.2, .9, z0 + .3, g); pmesh(new THREE.PlaneGeometry(.86, 1.74), cabFront, x0 + 10.2, .9, z0 + .53, g, { cast: false }); addCol(x0 + 9.75, x0 + 10.65, z0, z0 + .55);
-    for (let k = 0; k < 4; k++) { pbox(.9, 1.8, .45, cabM, x0 + .6 + k * 1.0, .9, z1 - .3, g); pmesh(new THREE.PlaneGeometry(.86, 1.74), cabFront, x0 + .6 + k * 1.0, .9, z1 - .53, g, { ry: Math.PI, cast: false }); } addCol(x0, x0 + 4.2, z1 - .55, z1);
-    for (let k = 0; k < 3; k++) { const x = x0 + 6.4 + k * 1.4; deskT(g, x, z1 - 1.0, 1.2, .7); monitor(g, x, .74, z1 - .8, Math.PI); }
-    pbox(1.0, .82, .9, woodDark, x0 + 9.8, .41, zS + 1.4, g); pbox(.55, .62, .55, darkMetal, x0 + 9.8, 1.12, zS + 1.4, g); addCol(x0 + 9.3, x0 + 10.3, zS + .95, zS + 1.85);
-    pmesh(new THREE.PlaneGeometry(.46, .38), new THREE.MeshBasicMaterial({ map: makeSign('2008.10.13 호외 — 서린고 심야 실종 사건 특보', '#101814', '#80ffb8', 18) }), x0 + 9.8, 1.15, zS + 1.11, g, { ry: Math.PI, cast: false });
-    world.props.push({ kind: 'robj', k: 'lib_microfilm', t: 'mega15k', floor: 0, x: x0 + 9.8, z: zS + .6, y: 1.1, r: 2.2, label: '마이크로필름 판독기로 2008년 신문 기사 복원하기' });
-    // [2008 도서관 디테일] 로비 대출 · 반납 데스크(바코드 PC · 도장 · 반납함) · 카드 목록함 · 정숙 / 신착 도서 안내 · 반납 도서 카트
-    pbox(2.0, .9, .7, woodDark, x0 + 5.2, .45, zN + 1.1, g); pbox(2.1, .04, .78, woodLight, x0 + 5.2, .92, zN + 1.1, g, { cast: false }); addCol(x0 + 4.2, x0 + 6.2, zN + .75, zN + 1.45, false, .94);
-    monitor(g, x0 + 4.7, .94, zN + .95, Math.PI); addChair(g, x0 + 5.2, zN + .4, 0, blueFabric);
-    pbox(.5, .45, .4, PM(0x5a5e62, .6, .3), x0 + 5.9, 1.165, zN + 1.05, g, { cast: false });
-    pmesh(new THREE.PlaneGeometry(1.5, .32), new THREE.MeshBasicMaterial({ map: makeSign('대출 · 반납', '#1e2a22', '#f0ead8', 26) }), x0 + 5.2, 2.2, zN + .14, g, { cast: false });
-    pbox(.9, 1.2, .45, woodLight, x0 + 5.2, .6, zS - .3, g); addCol(x0 + 4.75, x0 + 5.65, zS - .55, zS - .05);
-    for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) pbox(.24, .2, .02, PM(0xd8c8a0, .7), x0 + 4.92 + k * .28, .2 + r * .26, zS - .535, g, { cast: false });
-    pmesh(new THREE.PlaneGeometry(1.6, .5), new THREE.MeshBasicMaterial({ map: makeSign('정숙 — 휴대전화는 진동으로 · 신착 도서 10월', '#f0ead8', '#2a2018', 18) }), x0 + 5.2, 2.0, zS - .14, g, { ry: Math.PI, cast: false });
-    pbox(.8, .7, .45, PM(0x6a6e72, .5, .5), x0 + 9.6, .55, zN + .6, g); for (let k = 0; k < 6; k++) pbox(.05, .26, .2, bookColors[k % 5], x0 + 9.3 + k * .11, 1.03, zN + .6, g, { cast: false, rz: (k % 3 - 1) * .12 }); addCol(x0 + 9.2, x0 + 10.0, zN + .37, zN + .83);
-    // 북측(광장 조망면) 대도서관 현판 추가
-    pbox(5.8, .62, .1, darkMetal, cx, 8.55, cz - D / 2 - .37, g, { cast: false });   // 벽면(외벽 바깥면 -0.32)에 밀착
-    pmesh(new THREE.PlaneGeometry(5.6, .52), new THREE.MeshBasicMaterial({ map: makeSign('중앙학술정보관 · CENTRAL LIBRARY', '#221a14', '#f4e8c8', 22) }), cx, 8.55, cz - D / 2 - .425, g, { ry: Math.PI, cast: false });
-    chunks.push({ id: 'chunk_library', g, x: cx, z: cz });
-  }
+  // ④ 중앙학술정보관: 옛 건물(chunk_library)은 v556 에서 철거 — 새 건물은 libraryPlan.js · libraryBuild.js. 여기는 조사 지점 2곳만 등록하고 자리는 facilityRebuild.js 가 새 방으로 옮긴다
+  world.props.push({ kind: 'robj', k: 'lib_desk', t: 'mega15k', floor: 0, x: 90.6, z: 33.4, y: .9, r: 2.2, label: '대도서관 열람실 미반납 도서함 조사하기' },
+    { kind: 'robj', k: 'lib_microfilm', t: 'mega15k', floor: 0, x: 82.8, z: 43.1, y: 1.1, r: 2.2, label: '마이크로필름 판독기로 2008년 신문 기사 복원하기' });
 
   /* =========================================================================
      ④-B [동편 캠퍼스 신규 학교 특화 구역 4종] (기존에 없던 한국 고등학교 대표 야외·부속 시설 완비!)
@@ -800,29 +734,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     pmesh(new THREE.PlaneGeometry(.56, .86), new THREE.MeshBasicMaterial({ map: makeSign('P 제2주차장 · 서측 진입 → 동측 출차', '#1e4a9a', '#ffffff', 20) }), px0 + .4, 2.2, pz1 - .37, g, { cast: false });
   }
 
-  // ── 4대 확장 건물 정문에 실제로 여닫을 수 있는 양개 강화유리 출입문(world.doorList 연동) 설치 ──
-  //   청운학사 · 과학천문관 · 학생회관은 시설 재건축(facilityRebuild)이 새 자리 · 남측 현관으로 다시 지었다 → 옛 정문 3곳(새 건물 외벽 속 · 체육관 서벽 속에 박힌 유리문)은 철거, 도서관만 남긴다
-  [
-    { name: '중앙학술정보관 정문', x: 73.0, z: 39.0, ry: -Math.PI / 2, open: 1 },
-  ].forEach(dSpec => {
-    const dGrp = new THREE.Group(); dGrp.position.set(dSpec.x, 0, dSpec.z); dGrp.rotation.y = dSpec.ry; dGrp.userData.dynamic = true; OUT.add(dGrp);
-    const leaves = [[-1.35, -1], [1.35, 1]].map(([hx, s]) => {
-      const piv = new THREE.Group(); piv.position.set(hx, 0, 0); piv.userData.dynamic = true; dGrp.add(piv);
-      const lx = -s * .66;
-      pbox(1.32, 2.38, .04, glassM, lx, 1.19, 0, piv, { cast: false });
-      pbox(1.32, .10, .06, darkMetal, lx, 2.33, 0, piv);
-      pbox(1.32, .14, .06, darkMetal, lx, .07, 0, piv);
-      pbox(.08, 2.38, .06, darkMetal, lx - s * .62, 1.19, 0, piv);
-      pbox(.08, 2.38, .06, darkMetal, lx + s * .62, 1.19, 0, piv);
-      pbox(.98, .045, .09, chromeM, lx, 1.05, .04, piv);
-      pbox(.04, .32, .10, chromeM, lx + s * .42, 1.18, -.04, piv);
-      piv.rotation.y = dSpec.open ? s * 1.35 : 0;
-      return { piv, a: s * 1.35 };
-    });
-    const rect = { x1: dSpec.x - .2, x2: dSpec.x + .2, z1: dSpec.z - 1.35, z2: dSpec.z + 1.35, off: !!dSpec.open };
-    F0.col.push(rect); (F0.doorWalls ||= []).push(rect);
-    world.doorList.push({ kind: 'hinge', floor: 0, x: dSpec.x, z: dSpec.z, open: dSpec.open, target: dSpec.open, leaves, rect, name: dSpec.name });
-  });
+  // 옛 정문 유리문 4곳은 모두 철거: 새 건물의 현관문은 dormBuild.js(buildPlan)가 단다
 
   // ── Google Flow & Meta AI 극사실적 시트지 기반 16종 .glb 3D 모델 (네트워크 캐시 디듀플리케이션 + 거리 기반 AnimationMixer 컬링 적용!) ──
   {

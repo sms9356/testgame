@@ -1,9 +1,9 @@
 // 학생회관 생활 상호작용 (v555): 소방 설비(발신기 → 경종 → 수신기 정지 · 복구, 소화전함, 비상등 점검) · 분전반 문 · 무대 조명 · 사진부 안전등과 인화 · 밴드부 악기 · 식당 …
 //   · 공용 종류(수도 · 화장실 칸 · 냉장고 · 가스레인지 · 책장 …)는 dormLife.js 의 것을 그대로 쓴다. 자리는 unionPlan.js 이름표(t), 글은 unionText.js
 //   · 전기 기구는 자기 분기 차단기를 따른다 (분전반에서 내리면 그 방 기구만 꺼진다) · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installPlanLife, spotsOf, TXT as BT, MSG as BM } from './dormLife.js?v=555';
-import { D, KIT, ROOMS, ZW, HYDRANT } from './unionPlan.js?v=555';
-import { TXT as UT, MSG as UM } from './unionText.js?v=555';
+import { installPlanLife, spotsOf, TXT as BT, MSG as BM } from './dormLife.js?v=556';
+import { D, KIT, ROOMS, ZW, HYDRANT } from './unionPlan.js?v=556';
+import { TXT as UT, MSG as UM } from './unionText.js?v=556';
 const HP = Math.PI / 2, FH = D.FH;
 export const TXT = { ...BT, ...UT }, MSG = { ...BM, ...UM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]
@@ -20,14 +20,16 @@ export const EXTRA = [...HYDRANT.map(([lvl, x, z, ry], i) => ({ kind: 'call', lv
 const ROW = { sc: 'R1', ph: 'R1', mag: 'R2', lob: 'R2', dine: 'R3', band: 'R1', lit: 'R1', vid: 'R2', hall: 'R3', lng: 'R2', conf: 'R2' };
 export const circuitOf = (kind, lvl, x, z) => { if (kind === 'recv') return 'MP FP'; if (kind === 'mixr') return 'LP-2 P1'; if (kind === 'range') return ''; const r = ROOMS.find(r => r.lvl === lvl && x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2), c = r && ROW[r.id]; return c ? `LP-${lvl + 1} ${c}` : ''; };
 
-export function installUnionLife(o) {   // o.elec(회로 이름) → 전기가 살아 있는가
-  const { Z, world, P, elec = () => true, scene } = o, root = scene.getObjectByName('FAC_union'); if (!root || !Z) return 0;
+export const installUnionLife = o => installMepLife(o, { root: 'FAC_union', bld: 'fac:union', KIT, RULES, ROOMS, ZW, TXT, MSG, HYDRANT, EXTRA, circuitOf, pc: '학생회관 PC 로그온' });
+// 전기 · 소방 설계가 있는 건물 공용 (도서관 libraryLife.js 도 쓴다). o.elec(회로 이름) → 전기가 살아 있는가 · C.more(env) → 그 건물만의 종류
+export function installMepLife(o, C) {
+  const { Z, world, P, elec = () => true, scene } = o, root = scene.getObjectByName(C.root); if (!root || !Z) return 0;
   const rigs = root.userData.rigs || {}, F = { zone: [false, false], ring: false, calls: [] }, ST = { amp: false, stage: false }, fire = () => F.zone.some(Boolean), near = () => !P || Math.hypot(P.x - Z.cx, P.z - Z.cz) < 45, scare = v => { if (P) P.fear = Math.min(1, (P.fear || 0) + v); };
-  const power = s => { const m = s && s.m; if (!m) return elec(''); if (s.c === undefined) s.c = circuitOf(s.kind, m.y > 3.3 ? 1 : 0, m.x - Z.cx, m.z - Z.cz); return elec(s.c); };
+  const power = s => { const m = s && s.m; if (!m) return elec(''); if (s.c === undefined) s.c = C.circuitOf(s.kind, m.y > 3.3 ? 1 : 0, m.x - Z.cx, m.z - Z.cz); return elec(s.c); };
   const kinds = ({ THREE, K, b, TXT: T, MSG: M, cyc, calm, soft, lit, say1, stream, swing }) => {
     const { t4, snd, run, rig, box, plane, glow, mat, canvas, pcScreen } = K, red = () => mat('fireRed', () => glow(0xff2a18, .95)), halo = () => mat('fireHalo', () => glow(0xff3a20, .55, { map: soft() }));
     // ── 소방 ── 위치표시등: 늘 켜진 붉은 점 (소화전함 위) · 경보 중에는 번쩍인다
-    const locs = HYDRANT.map(([lvl, x, z]) => { const h = plane(root, glow(0xff3a20, .34, { map: soft() }), .22, .22, Z.cx + x, lvl * FH + 1.41, Z.cz + z + .245); h.userData.dynamic = true; h.name = 'UNION_loc'; return h; });
+    const locs = C.HYDRANT.map(([lvl, x, z]) => { const h = plane(root, glow(0xff3a20, .34, { map: soft() }), .22, .22, Z.cx + x, lvl * FH + 1.41, Z.cz + z + .245); h.userData.dynamic = true; h.name = 'UNION_loc'; return h; });
     let rv = null; const face = () => { if (!rv) return; const ac = power(rv); rv.fire.visible = fire(); rv.zones.forEach((q, i) => { q.visible = !!F.zone[i]; }); rv.ac.visible = ac; rv.bat.visible = !ac; };
     const bells = () => { let t = 0, n = 0; run(dt => { t += dt; if (F.ring && t > n * 2.2) { n++; if (near()) snd('alarmBell', 2.1); } if (t > 75) F.ring = false; const on = fire(); locs.forEach(h => { h.material.opacity = on ? (Math.sin(t * 9) > 0 ? .85 : .30) : .34; }); return on; }); };
     // ── 무대 조명: 빛기둥 네 줄 (가산 원뿔 · 바닥 빛 · 렌즈) ──
@@ -36,7 +38,7 @@ export function installUnionLife(o) {   // o.elec(회로 이름) → 전기가 �
       KIT.filter(k => k.t === 'par').forEach((k, i) => { const a = new THREE.Vector3(Z.cx + k.x - .14, FH + 2.36, Z.cz + k.z), e = new THREE.Vector3(Z.cx - 9.45, FH + .41, Z.cz + 4.0 + (k.z - 4.05) * .75), up = a.clone().sub(e), m = new THREE.Mesh(new THREE.CylinderGeometry(.09, .52, up.length(), 24, 1, true), ST.m[i % 4]); m.position.copy(a).lerp(e, .5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up.normalize()); m.renderOrder = 3; g.add(m);
         const pool = new THREE.Mesh(new THREE.CircleGeometry(.66, 28), ST.p); pool.rotation.x = -HP; pool.position.set(e.x, FH + .418 + i * .001, e.z); pool.renderOrder = 2; const lens = new THREE.Mesh(new THREE.CircleGeometry(.075, 18), ST.l); lens.position.copy(a); lens.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), up.clone().negate()); g.add(pool, lens); }); };
     // ── 분전반 문: 전기 화면(electrical.js)이 열리고 닫힐 때 문짝도 움직인다 ──
-    const link = () => { for (const p of world.props) { if (p.k !== 'elec_panel' || p.bld !== 'fac:union' || p.door) continue; const d = rigs[p.pn === 'LP-1' ? 'lpnd0' : p.pn === 'LP-2' ? 'lpnd1' : ''], st = { a: 0, open: false }; p.door = open => { st.open = open; snd(open ? 'locker' : 'lockerShut', .4); if (d) run(dt => { const to = st.open ? 1.75 : 0; st.a += (to - st.a) * Math.min(1, dt * 6); if (Math.abs(st.a - to) < .004) st.a = to; d.rotation.y = -st.a; return st.a !== to; }); }; } };
+    const link = () => { for (const p of world.props) { if (p.k !== 'elec_panel' || p.bld !== C.bld || p.door) continue; const d = rigs[p.pn === 'LP-1' ? 'lpnd0' : p.pn === 'LP-2' ? 'lpnd1' : ''], st = { a: 0, open: false }; p.door = open => { st.open = open; snd(open ? 'locker' : 'lockerShut', .4); if (d) run(dt => { const to = st.open ? 1.75 : 0; st.a += (to - st.a) * Math.min(1, dt * 6); if (Math.abs(st.a - to) < .004) st.a = to; d.rotation.y = -st.a; return st.a !== to; }); }; } };
     link(); for (const ms of [6000, 14000, 40000]) setTimeout(link, ms)?.unref?.();
     // 인화 사진: 불 켜진 창 하나 (두 번째는 창에 사람)
     const img = who => canvas(256, 192, (q, w, h) => { const l = q.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#2a2a2c'); l.addColorStop(1, '#5a5a5c'); q.fillStyle = l; q.fillRect(0, 0, w, h); q.fillStyle = '#141416'; q.fillRect(0, h * .82, w, h * .18); q.fillStyle = '#8a8a8a'; q.fillRect(26, 48, 204, 112); q.fillStyle = '#6e6e70'; q.fillRect(20, 42, 216, 8); for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) { q.fillStyle = r === 1 && c === 5 ? '#f6f6f0' : '#1c1c1e'; q.fillRect(36 + c * 24.5, 58 + r * 33, 17, 20); }
@@ -51,7 +53,7 @@ export function installUnionLife(o) {   // o.elec(회로 이름) → 전기가 �
       emlt(s) { s.label = () => T.emlt; return () => { snd('click'); if (!s.g) { s.g = new THREE.Group(); for (const x of [-.085, .085]) { plane(s.g, mat('emW', () => glow(0xffffff, .95)), .07, .07, x, .194, .100); plane(s.g, mat('emH', () => glow(0xf4f8ff, .6, { map: soft() })), .46, .46, x, .194, .105); } rig(b, s.m, 'emlt').add(s.g); } s.g.visible = true; let t = 0; run(dt => { t += dt; if (t > 2.6) s.g.visible = false; return t <= 2.6; }); return t4(M.emlt); }; },
       ext: say1('ext', 'click'), mdfb: say1('mdfb', 'locker', .2), shelf: say1('shelf', 'slide'), sdesk: say1('sdesk', 'paper'), mtab: say1('mtab', 'paper'), wbrd: say1('wbrd', 'ui'), phdr: say1('phdr', 'paper'), cams: say1('cams', 'slide'), mag: say1('mag', 'paper'), trop: say1('trop', 'ui'), news: say1('news', 'paper'), serve: say1('serve', 'clank', .15), tret: say1('tret', 'clank', .2), ticket: say1('ticket', 'paper'), tapes: say1('tapes', 'slide'), clipU: say1('clipU', 'paper'), podm: say1('podm', 'paper'),
       copier: s => pw(s, 'copier', () => { if (s.busy) return ''; s.busy = true; snd('copier'); s.bar ||= box(rig(b, s.m, 'copy'), mat('beam', () => glow(0xd8f0ff, .9)), -.03, .03, .9305, .9385, .24, .3035); s.bar.visible = true; let t = 0; run(dt => { t += dt; const u = Math.min(1, t / 1.6); s.bar.position.x = u < .5 ? -.27 + u * 1.04 : .25 - (u - .5) * 1.04; if (t > 1.7) s.bar.visible = false; if (t > 2.6) { s.busy = false; snd('paper'); return false; } return true; }); return t4(M.copier); }),
-      pc(s) { s.label = () => s.on ? T.pcC : T.pc; return () => { snd('click'); if (s.on) { s.on = false; return t4(M.pcBye); } if (!power(s)) return t4(M.noPow); s.on = true; const ttl = '학생회관 PC 로그온'; lit(s, g => { s.scr = plane(g, pcScreen(ttl, 0), .378, .288, 0, .2540, .0092, -.07); }, t => { s.scr.material = pcScreen(ttl, t > 1.8 ? 1 : 0); }); return t4(M.pcOn); }; },
+      pc(s) { s.label = () => s.on ? T.pcC : T.pc; return () => { snd('click'); if (s.on) { s.on = false; return t4(M.pcBye); } if (!power(s)) return t4(M.noPow); s.on = true; const ttl = C.pc; lit(s, g => { s.scr = plane(g, pcScreen(ttl, 0), .378, .288, 0, .2540, .0092, -.07); }, t => { s.scr.material = pcScreen(ttl, t > 1.8 ? 1 : 0); }); return t4(M.pcOn); }; },
       phone(s) { s.label = () => T.phone; return () => { snd('pickupClick'); if (!power(s)) return t4(M.phoneNo); snd('ringback', 2); return cyc(s, M.phone); }; },
       enlg(s) { s.label = () => s.on ? T.enlgC : T.enlg; return () => { snd('click'); if (s.on) { s.on = false; return t4(M.enlgOff); } if (!power(s)) return t4(M.noPow); s.on = true; lit(s, g => { const h = glow(0xff1c08, .42, { map: soft() }), c = new THREE.Mesh(new THREE.SphereGeometry(.05, 14, 10), glow(0xff1c08, .75)); c.position.set(-.26, 1.62, -.16); g.add(c); for (const q of [[.95, .95, 0, .93, .02, -HP], [2.3, 1.7, 0, 1.45, -.405, 0], [3.0, 2.0, .2, .02, .75, -HP]]) plane(g, h, ...q).renderOrder = 2; plane(g, glow(0xffb0a0, .5), .20, .15, 0, .928, .04, -HP); }); return t4(M.enlgOn); }; },
       dtry(s) { s.label = () => T.dtry; s.k = -1; return () => { if (s.busy) return ''; s.busy = true; snd('drip'); const w = (s.k + 1) % 2; if (!s.p) { const g = rig(b, s.m, 'dtry'); s.w = plane(g, mat('phW', () => new THREE.MeshStandardMaterial({ color: 0xe9e6da, roughness: .3 })), .25, .19, -.55, .042, 0, -HP); s.p = plane(g, new THREE.MeshStandardMaterial({ roughness: .25, transparent: true, opacity: 0 }), .235, .176, -.55, .0432, 0, -HP); s.im = []; }
@@ -68,7 +70,8 @@ export function installUnionLife(o) {   // o.elec(회로 이름) → 전기가 �
       tv(s) { s.label = () => s.on ? T.tvC : T.tv; return () => { snd('click'); if (s.on) { s.on = false; return ''; } if (!power(s)) return t4(M.noPow); s.on = true; snd('staticNoise', .7); lit(s, g => { const tx = s.tx = canvas(128, 80, (q, w, h) => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x += 2) { const v = Math.random() ** 1.6 * 200 | 0; q.fillStyle = `rgb(${v},${v + 4},${v + 12})`; q.fillRect(x, y, 2, 1); } }); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; plane(g, new THREE.MeshBasicMaterial({ map: tx }), .455, .28, -.035, .8075, .2169); }, () => { s.tx.offset.set(Math.random(), Math.random()); }, 40); return t4(M.tv); }; },
       mixr(s) { s.label = () => s.on ? T.mixrC : T.mixr; return () => { snd('slide'); if (!s.on && !power(s)) return t4(M.noPow); s.on = ST.stage = !s.on; stage(); ST.cones.visible = true; if (s.on && !s.busy) { s.busy = true; snd('swell'); let v = 0; run(dt => { if (s.on && !power(s)) s.on = ST.stage = false; const to = s.on ? 1 : 0; v += (to - v) * Math.min(1, dt * 2); if (Math.abs(to - v) < .01) v = to; ST.m.forEach(m => { m.opacity = .20 * v; }); ST.p.opacity = .55 * v; ST.l.opacity = .95 * v; if (!v && !s.on) { ST.cones.visible = s.busy = false; return false; } return true; }); } return t4(s.on ? M.mixOn : M.mixOff); }; },
       pasp(s) { s.label = () => T.pasp; return () => { snd('breath'); return t4(ST.stage && power(s) ? M.paspOn : M.pasp); }; },
+      ...(C.more ? C.more({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, rigs, scare, red, halo }) : {}),
     };
   };
-  return installPlanLife({ ...o, power, cfg: { root: 'FAC_union', KIT, RULES, ROOMS, ZW, TXT, MSG, kinds, extra: EXTRA } });
+  return installPlanLife({ ...o, power, cfg: { root: C.root, KIT: C.KIT, RULES: C.RULES, ROOMS: C.ROOMS, ZW: C.ZW, TXT: C.TXT, MSG: C.MSG, kinds, extra: C.EXTRA } });
 }

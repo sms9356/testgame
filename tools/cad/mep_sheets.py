@@ -7,7 +7,8 @@ def loads(J):
     o = {}
     for l in J['LIGHTS']: k = ('LP-%d' % (l['lvl'] + 1), l['br']); o[k] = o.get(k, 0) + VA_FL * len(l['lamps'])
     for f, x, z, ry, br in J['OUTLETS']: k = ('LP-%d' % (f + 1), br); o[k] = o.get(k, 0) + VA_OUT
-    for f in (1, 2): o[('LP-%d' % f, 'P1')] = 4500 if f == 1 else 2400; o[('LP-%d' % f, 'EM')] = 15 * sum(1 for g in J['GUIDES'] + J['EXITS'] + J['EMLS'] if g[0] == f - 1)
+    P1 = (J.get('META') or {}).get('p1', [4500, 2400])   # 전용 회로 부하 (주방 · 무대 …)
+    for f in (1, 2): o[('LP-%d' % f, 'P1')] = P1[f - 1]; o[('LP-%d' % f, 'EM')] = 15 * sum(1 for g in J['GUIDES'] + J['EXITS'] + J['EMLS'] if g[0] == f - 1)
     return o
 def runlen(J, lvl, x, z): p = J['PANEL_AT']['LP-%d' % (lvl + 1)]; return abs(p[0] - x) + abs(p[1] - z) + 3.4   # 배관 길이 (직각 + 위아래)
 def check(J, chk, walk, G, inroom):
@@ -30,7 +31,7 @@ def check(J, chk, walk, G, inroom):
         cells = [(-IX + i * G, -IZ + j * G) for i, j in walk[lvl]][::7]; h = [q for q in J['HYDRANT'] if q[0] == lvl]; ex = [q for q in J['EXTS'] if q[0] == lvl]; g = sorted(q[1] for q in J['GUIDES'] + J['EXITS'] if q[0] == lvl)
         chk(max(min(math.hypot(x - q[1], z - q[2]) for q in h) for x, z in cells) <= 25, 'hydrant radius 25 m, floor %d' % (lvl + 1)); chk(max(min(abs(x - q[1]) + abs(z - q[2]) for q in ex) for x, z in cells) <= 20, 'extinguisher walk 20 m, floor %d' % (lvl + 1)); chk(max(b - a for a, b in zip(g, g[1:])) <= 20, 'guide light spacing, floor %d' % (lvl + 1))
 def draw(J, C):
-    sheet, poly, plan, pdf, plt, R, P, Arc, OUT, W2, D2, INK, T = (C[k] for k in ('sheet', 'poly', 'plan', 'pdf', 'plt', 'Rectangle', 'Polygon', 'Arc', 'OUT', 'W2', 'D2', 'INK', 'T')); EC = dict(L1='#b0301f', L2='#1f5fb0', L3='#1d8a4a', L4='#8a3fa8', R1='#b0301f', R2='#1f5fb0', R3='#1d8a4a'); L = loads(J)
+    sheet, poly, plan, pdf, plt, R, P, Arc, OUT, W2, D2, INK, T = (C[k] for k in ('sheet', 'poly', 'plan', 'pdf', 'plt', 'Rectangle', 'Polygon', 'Arc', 'OUT', 'W2', 'D2', 'INK', 'T')); EC = dict(L1='#b0301f', L2='#1f5fb0', L3='#1d8a4a', L4='#8a3fa8', R1='#b0301f', R2='#1f5fb0', R3='#1d8a4a', L5='#a86a1a', P1='#8a3fa8'); L = loads(J); RC = J['META'].get('recv', [-3.70, True]); east = J['META'].get('exst') == 'E'
     lim = lambda a: (a.set_xlim(-W2 - 1.9, W2 + 2.9), a.set_ylim(-D2 - 3.4, D2 + 1.3))
     def base(a, l):
         poly(a, plan[l], 'x', 'y', dict(EXT='#c9d0d4', CORE='#d9dee1', STAIR='#eceff0'), .5)
@@ -95,8 +96,8 @@ def draw(J, C):
         for q in J['EXITS']: q[0] == l and exitl(a, q[1] - (.25 if q[1] > 9 else -.25 if q[1] < -9 else 0), -q[2] + (.3 if q[2] > 5 else 0))
         for q in J['GUIDES']: q[0] == l and guide(a, q[1], -q[2] - math.cos(q[3]) * .16)
         for q in J['EMLS']: q[0] == l and eml(a, q[1], -q[2] - math.cos(q[3]) * .16)
-        if not l: a.add_patch(R((-10.72, 3.40), .22, .6, fc=RED, ec=RED, zorder=9)); a.text(-10.4, 2.75, 'P형 1급\n수신기 (5회로)', fontsize=7.5, color=RED, va='center', zorder=9); a.plot([-10.5, -10.0, -10.0, hx], [3.55, 3.55, .75, .75], color=RED, lw=1.1, zorder=5); a.add_patch(plt.Circle((10.30, -4.75), .2, fc='w', ec=RED, lw=1.2, zorder=8)); a.text(10.30, -4.75, '자', fontsize=6, ha='center', va='center', color=RED, zorder=9)
-        for (tx, ty, dx) in (((0, -D2, 0), (W2, 0, 1)) if not l else ((-W2, 0, -1), (0, 0, 0))): a.annotate('', (tx + dx * .9, ty - (.9 if dx == 0 and not l else 0)), (tx - dx * .9, ty + (.9 if dx == 0 and not l else 0)), arrowprops=dict(arrowstyle='-|>', color=GR, lw=2.0), zorder=9) if dx or not l else None
+        if not l: a.add_patch(R((-10.72, -RC[0] - .30), .22, .6, fc=RED, ec=RED, zorder=9)); a.text(-10.4, -RC[0] - .95, 'P형 1급\n수신기 (5회로)', fontsize=7.5, color=RED, va='center', zorder=9); a.plot([-10.5, -10.0, -10.0, hx], [-RC[0] - .15, -RC[0] - .15, .75, .75], color=RED, lw=1.1, zorder=5); RC[1] and a.add_patch(plt.Circle((10.30, -4.75), .2, fc='w', ec=RED, lw=1.2, zorder=8)); RC[1] and a.text(10.30, -4.75, '자', fontsize=6, ha='center', va='center', color=RED, zorder=9)
+        for (tx, ty, dx) in ((((-W2, 0, -1), (0, 0, 0)) if not l else ((W2, 0, 1), (0, 0, 0))) if east else ((0, -D2, 0), (W2, 0, 1)) if not l else ((-W2, 0, -1), (0, 0, 0))): a.annotate('', (tx + dx * .9, ty - (.9 if dx == 0 and not l else 0)), (tx - dx * .9, ty + (.9 if dx == 0 and not l else 0)), arrowprops=dict(arrowstyle='-|>', color=GR, lw=2.0), zorder=9) if dx or not l else None
         y = -D2 - 1.3; x = -W2; a.text(x, y + .55, '범 례', fontsize=9.5, weight='bold', color=INK); items = [(lambda q, w: det(a, q, w, 'smk'), '연기 감지기 (광전식 2종)'), (lambda q, w: det(a, q, w, 'dif'), '차동식 열감지기 (2종)'), (lambda q, w: det(a, q, w, 'fix'), '정온식 열감지기 (특종 70℃)'), (lambda q, w: hyd(a, q, w + .12), '옥내소화전함 + 발신기(P) · 경종(B) · 표시등(L)'), (lambda q, w: tri(a, q, w), '분말 소화기 3.3kg'), (lambda q, w: exitl(a, q, w), '피난구유도등'), (lambda q, w: guide(a, q, w), '복도통로유도등 (1m 이하)'), (lambda q, w: eml(a, q, w), '비상조명등 (축전지 20분)')]
         for i, (fn, t) in enumerate(items): qx, qy = x + .4 + (i % 4) * 5.8, y - (i // 4) * .75; fn(qx, qy); a.text(qx + .55, qy, t, fontsize=8, va='center')
         a.text(x, y - 1.6, '경계 구역 %d · 배선 HIV 1.5㎟ × 2~7 (감지기 송배전식, 말단 저항 10kΩ) · 소화전 반경 25m · 소화기 보행 거리 20m 이내 · 녹색 화살표 = 피난 방향' % (l + 1), fontsize=8.4, color=INK); lim(a); f.savefig(OUT + '/fire_%df.png' % (l + 1), dpi=110); pdf.savefig(f); plt.close(f)

@@ -5,13 +5,13 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=555';
-import { pbr } from './tex.js?v=555';
-import { placeModels } from './rebuild/models.js?v=555';
-import * as PT from './rebuild/periodTex.js?v=555';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=555';
-import { buildDorm2 } from './dormBuild.js?v=555'; import { buildUnion2 } from './unionBuild.js?v=555'; import { panelMesh } from './facExhibit.js?v=555';
-import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=555';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=556';
+import { pbr } from './tex.js?v=556';
+import { placeModels } from './rebuild/models.js?v=556';
+import * as PT from './rebuild/periodTex.js?v=556';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=556';
+import { buildDorm2 } from './dormBuild.js?v=556'; import { buildUnion2 } from './unionBuild.js?v=556'; import { buildLibrary2 } from './libraryBuild.js?v=556'; import { panelMesh } from './facExhibit.js?v=556';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=556';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -111,13 +111,14 @@ export function taegukgiTexture() {
 // 캠퍼스 재배치 (campusRelayout.js): 서쪽 = 학술 · 생활(청운학사 · 학생회관 · 역사관 · 과학천문관), 동쪽 = 스포츠(수영장 …), 체육관 자리 = 대강당, 소각장 철거
 export const ZONES = {
   dorm: { cx: -86, cz: -42, W: 22, D: 14 }, union: { cx: -88, cz: 42, W: 22, D: 14 }, aud: { cx: -50, cz: 41.8, W: 18, D: 24 },   // 운동장 서남쪽 (본관에서 운동장 전망이 트이게 — 예전 38, 24)
+  library: { cx: 84, cz: 39, W: 22, D: 18 },   // 중앙학술정보관: v556 재건축 (제자리)
   astro: { cx: -88, cz: 14, W: 20, D: 16 }, hist: { cx: -88, cz: -16, W: 15.6, D: 10.6 },
   cafe: { cx: -61, cz: 13, W: 12.5, D: 18 }, pool: { cx: 58, cz: 35, W: 14, D: 20 }, gym: { cx: 84, cz: -39, W: 20, D: 22 },   // 체육관: 벽 없이 창틀 · 창만 떠 있던 옛 골조 → 새 외관 (실내는 5층 공간)   // 급식실: 운동장 서쪽 · 동측(운동장 쪽) 현관 — 예전 -39, 18.75
 };
 // 옛 자리 (걷어 낼 터)
 const OLD_ZONES = { aud: { cx: -25, cz: -48, W: 18, D: 26 }, aud2: { cx: 38, cz: 24, W: 18, D: 26 }, cafe: { cx: -39, cz: 18.75, W: 18, D: 12.5 }, recy: { cx: 84, cz: 15, W: 16, D: 11 }, astro: { cx: 84, cz: -34, W: 20, D: 16 }, hist: { cx: 84, cz: -11, W: 15.6, D: 10.6 }, pool: { cx: -41, cz: 41, W: 14, D: 20 } };
 export const FACILITY_ZONES = ZONES;
-export const TWO_STORY = ['dorm', 'union', 'astro', 'hist'].map(k => ZONES[k]);
+export const TWO_STORY = ['dorm', 'union', 'library', 'astro', 'hist'].map(k => ZONES[k]);
 export const inTwoStory = (x, z) => TWO_STORY.some(Z => Math.abs(x - Z.cx) < Z.W / 2 + .1 && Math.abs(z - Z.cz) < Z.D / 2 + .1);
 
 function demolish({ scene, floors, world }, zoneList, protect, cols = true) {
@@ -929,7 +930,7 @@ function retexture(F, rules) {   // 실내 층(6 · 7)의 바닥/벽/천장 메�
 // ───────── 설치 ─────────
 export function installFacilityRebuild(ctx) {
   const { world, floors, scene } = ctx, t0 = performance.now();
-  const ids = ['dorm', 'union', 'aud', 'astro', 'hist'], zones = [...ids.map(k => ZONES[k]), ...['aud', 'aud2', 'recy', 'astro', 'hist'].map(k => OLD_ZONES[k])];
+  const ids = ['dorm', 'union', 'library', 'aud', 'astro', 'hist'], zones = [...ids.map(k => ZONES[k]), ...['aud', 'aud2', 'recy', 'astro', 'hist'].map(k => OLD_ZONES[k])];
   // 보존: 퀘스트 물건(메시 있는 것) · 사물함/숨는 곳 메시
   const protect = new Set(); const keep = o => { if (!o) return; o.traverse ? o.traverse(c => protect.add(c)) : protect.add(o); for (let a = o.parent; a; a = a.parent) protect.add(a); };
   // 조상까지 보호하면 그룹이 통째로 살아남으므로, 조상은 walk 단계에서만 통과시키고 메시는 개별 판정 → protect 에는 메시만
@@ -945,11 +946,11 @@ export function installFacilityRebuild(ctx) {
   // 옛 시설 안 물건 정리: 스위치 · 화장실 표시는 새로 만든다, 나머지는 새 위치로
   const inZone = (p, Z) => p.floor === 0 && Math.abs(p.x - Z.cx) < Z.W / 2 + .8 && Math.abs(p.z - Z.cz) < Z.D / 2 + .8;
   world.props = world.props.filter(p => !(ids.some(k => inZone(p, ZONES[k])) && (p.k === 'light_switch' || (p.k === 'campus_wc' && !inZone(p, ZONES.dorm)))));
-  const built = { dorm: buildDorm(ctx, ZONES.dorm), union: buildUnion(ctx, ZONES.union), hist: buildHistory(ctx, ZONES.hist), astro: buildAstro(ctx, ZONES.astro), aud: buildAuditorium(ctx, ZONES.aud) };
+  const built = { dorm: buildDorm(ctx, ZONES.dorm), union: buildUnion(ctx, ZONES.union), library: buildLibrary2(new Fac(ctx, ZONES.library, { id: 'library', name: '중앙학술정보관', levels: 2 }), { LITE, exitMat: EXIT_MAT() }), hist: buildHistory(ctx, ZONES.hist), astro: buildAstro(ctx, ZONES.astro), aud: buildAuditorium(ctx, ZONES.aud) };
   // 시설 실사 GLB 소품: 건물 묶음(FAC_*) 안에 이름별 InstancedMesh 로 (옛 터 정리 again() 은 facNew 묶음을 건드리지 않는다)
   window.__facModels = Promise.all(Object.values(built).map(({ B }) => Promise.all([B.models.length ? placeModels(B.g, B.models, { shadows: false }) : null, B.ready])));
   const place = (p, B, a) => { const [x, z, y, lvl, extra] = a; B.prop(p, x, z, y, lvl || 0); if (extra) Object.assign(p, extra); if (p.mesh) { p.mesh.position.set(p.x, p.y, p.z); } };
-  for (const id of ['dorm', 'union', 'hist', 'astro']) { const { B, anchors } = built[id];
+  for (const id of ['dorm', 'union', 'library', 'hist', 'astro']) { const { B, anchors } = built[id];
     world.props.forEach(p => { if (p.floor === 0 && p.k && anchors[p.k] && inZone(p, ZONES[id])) place(p, B, anchors[p.k]); }); }
   // 대강당: 단상 콘솔 → 강연대, 명찰 → 객석, 테이프 → 조정실 믹서, 숨는 곳 → 무대 커튼 뒤
   { const { B, anchors } = built.aud, Z = ZONES.aud; const fz = world.props.filter(p => p.kind === 'fz' && inZone(p, Z));

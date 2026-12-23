@@ -1,6 +1,6 @@
-import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=555';
+import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=556';
 // 미니맵 / 전체 지도 렌더러
-import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=555';
+import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=556';
 
 const COL = { tech: '#3a4a3a', fusion: '#2c3f55', lang: '#2c3f4a', smart: '#2c3a55', club: '#3a4a2c', cooking: '#3a4a4a', craft: '#4a3f2f', broadcast: '#4a2a2a', boiler: '#4a3a2a', electric: '#4a4a2a', storage: '#3a3a30', records: '#3a4030', cleaning: '#2f3f4a', generator: '#4a2f2f', pump: '#2a3f4a', exit: '#5a2a2a', class: '#27384a', office: '#4a3a28', nurse: '#2f4a46', counsel: '#3f3a4f', library: '#3a4a2c', lab: '#2c4a3a', computer: '#2c3f55', music: '#4a2f3a', art: '#4a432c', toilet: '#38334d', stair: '#5a5a58' };
 
@@ -71,7 +71,7 @@ export function drawMap(ctx, W, H, o) {
     box3D(-98, 6, -78, 22, 9.5, '#2c3e54', '#4c6a8c', '#1a2636');     // 과학천문관 3D 볼륨 (서쪽)
     box3D(-95.8, -21.3, -80.2, -10.7, 5.2, '#5a382e', '#7e5244', '#36201a'); // 서린고 역사관(개교기념관) 3D 볼륨 (서쪽)
     fillRect(51.5, -25.5, 59.5, -17.5, '#8a7248'); strokeRect(51.5, -25.5, 59.5, -17.5, '#d8c088', 1.1); // 씨름장 모래판
-    box3D(73, 30, 95, 48, 9.4, '#4a3628', '#6c503c', '#2c2018');       // 중앙학술정보관(대도서관) 3D 볼륨
+    box3D(73, 30, 95, 48, 8.2, '#4a3628', '#6c503c', '#2c2018');       // 중앙학술정보관(대도서관) 3D 볼륨
     fillRect(74, -23, 94, -7, '#224868'); strokeRect(74, -23, 94, -7, '#78b0d8', 1.2); // 테니스·양궁 코트 (동쪽)
     fillRect(72, -5, 96, 21, '#244a38'); strokeRect(72, -5, 96, 21, '#68b088', 1.2);   // 야구 스타디움 (동쪽)
     box3D(-99, 35, -77, 49, 9.0, '#48342e', '#6a4c42', '#2a1e1a');     // 학생회관·동아리관 3D 볼륨 (인도 z=54~57.2 북쪽에 깔끔히 배치!)

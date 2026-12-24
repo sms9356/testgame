@@ -2,7 +2,7 @@
 //   · 셰이더 · 텍스처는 옛 수영장에서 쓰던 것(assets/models/pool). 치수는 poolPlan.js BASIN 에서만 읽는다
 //   · level = 바닥 기준 수면 높이. full(가득 = 데크 −.10) ↔ empty(바닥 +.03) — 배수 밸브가 움직인다
 import * as THREE from './vendor/three.module.js';
-import { BASIN, SITE } from './poolPlan.js?v=560';
+import { BASIN, SITE } from './poolPlan.js?v=561';
 export const POOL_DIR = 'assets/models/pool/';
 const GLSL = `
 uniform sampler2D uCaus; uniform float uT; uniform float uWY; uniform vec3 uDeep;

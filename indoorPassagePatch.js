@@ -24,11 +24,11 @@ class IndoorCorridorPassagePatch {
     // 실내 연결복도 상태 관리
     this.state = {
       fireDoorClosed: false,
-      fireDoorBarricaded: false,
-      barricadeTimer: 0,         // 방화문 바리케이드 유지 시간 (25초)
+      fireDoorBarricaded: false, // 옛 이름만 남긴다 (빗장은 없다)
+      barricadeTimer: 0,         // 열어 둔 방화문이 저절로 닫힐 때까지 남은 시간 (도어 클로저)
       steamActive: false,
       steamTimer: 0,             // 스팀 분출 유지 시간 (12초)
-      blackoutTriggered: false   // 복도 순차 소등 공포 이벤트 발동 여부
+      blackoutTriggered: false   // 형광등 절전 소등을 했는지
     };
 
     this.interactables = []; // 기존 게임의 E키 상호작용에 추가할 목록
@@ -186,13 +186,13 @@ class IndoorCorridorPassagePatch {
 
     group.add(firePipe, steamPipe, valveWheel, this.steamParticles);
 
-    // 상호작용 등록 ①: 고압 스팀 밸브 개방 (시야 연막 + 소음 유인)
+    // 상호작용 등록 ①: 난방 배관 스팀 밸브
     this._registerInteractable(valveWheel, {
       id: "passage_steam_valve",
-      promptText: "[E] 노후 난방배관 스팀 밸브 열기 (수증기 연막 분출 & 소음 유인)",
-      onInteract: ({ notify, alertMonsterFn }) => {
+      promptText: "[E] 난방 배관 스팀 밸브 열어 보기",
+      onInteract: ({ notify }) => {
         if (this.state.steamActive) {
-          notify("이미 고압 수증기가 뿜어져 나오고 있다.");
+          notify("김이 아직 나오고 있다.");
           return;
         }
         this.state.steamActive = true;
@@ -200,12 +200,11 @@ class IndoorCorridorPassagePatch {
         if (this.steamParticles) this.steamParticles.material.opacity = 0.65;
         this._playSound("steam_burst");
 
-        notify("💨 [스팀 연막 작동] 배관에서 뜨거운 수증기가 터져 나와 통로 시야를 가리고 소음을 냅니다!");
-        if (alertMonsterFn) alertMonsterFn(centerPos, 20.0);
+        notify("배관에서 김이 새어 나와 바닥에 깔린다. 밸브 꼬리표에 「누설 · 6월 신고」라고 적혀 있다.");
       }
     });
 
-    // 3) 통로 중앙 '양개형 철제 방화문(Double Fire Door)' + 소화기 바리케이드
+    // 3) 통로 중앙 '양개형 철제 방화문(Double Fire Door)' + 소화기
     const doorMat = new THREE.MeshStandardMaterial({
       map: this.textures.fireDoorTex,
       roughness: 0.45,
@@ -231,38 +230,28 @@ class IndoorCorridorPassagePatch {
 
     group.add(this.leftDoorPivot, this.rightDoorPivot);
 
-    // 상호작용 등록 ②: 양개형 철제 방화문 닫고 걸어 잠그기 (본관↔별관 물리적 차단)
+    // 상호작용 등록 ②: 양개형 철제 방화문 (열고 닫는다 · 열어 두면 도어 클로저가 천천히 닫는다)
     const doorHandler = {
       id: "passage_fire_door",
-      promptText: "[E] 연결복도 철제 방화문 닫고 빗장 걸기 (25초간 본관↔별관 봉쇄)",
-      onInteract: ({ notify, blockMonsterPathFn, alertMonsterFn }) => {
+      promptText: "[E] 연결복도 방화문 닫기",
+      onInteract: ({ notify, blockMonsterPathFn }) => {
         if (this.state.fireDoorClosed) {
-          this.state.fireDoorClosed = false;
-          this.state.fireDoorBarricaded = false;
-          this.leftDoorPivot.rotation.y = Math.PI * 0.45;
-          this.rightDoorPivot.rotation.y = -Math.PI * 0.45;
-          this._playSound("door_heavy");
-          notify("철제 방화문의 빗장을 풀고 다시 열어젖혔다.");
+          this._setFireDoor(false);
+          this.state.barricadeTimer = 25.0;
+          notify("방화문을 밀어 열었다. 손을 놓으면 천천히 닫힌다.");
           if (blockMonsterPathFn) blockMonsterPathFn(false);
           return;
         }
 
-        this.state.fireDoorClosed = true;
-        this.state.fireDoorBarricaded = true;
-        this.state.barricadeTimer = 25.0;
-        this.leftDoorPivot.rotation.y = 0;
-        this.rightDoorPivot.rotation.y = 0;
-        this._playSound("door_slam");
-
-        notify("🔒 [방화문 봉쇄] 무거운 철제 방화문을 닫고 부서진 걸상 다리를 손잡이에 끼워 잠갔습니다!");
+        this._setFireDoor(true);
+        notify("방화문이 무겁게 닫혔다.");
         if (blockMonsterPathFn) blockMonsterPathFn(true);
-        if (alertMonsterFn) alertMonsterFn(centerPos, 24.0);
       }
     };
     this._registerInteractable(leftDoorMesh, doorHandler);
     this._registerInteractable(rightDoorMesh, doorHandler);
 
-    // 4) 복도 한쪽 구석 '철제 청소도구함(Mop Locker)' (긴급 은신 포인트) & 폐책걸상 바리케이드
+    // 4) 복도 한쪽 구석 '철제 청소도구함(Mop Locker)' & 치워 둔 책걸상
     const mopLocker = new THREE.Mesh(
       new THREE.BoxGeometry(0.75, 1.85, 0.65),
       new THREE.MeshStandardMaterial({ color: 0x3b4d43, roughness: 0.5, metalness: 0.6 })
@@ -273,14 +262,13 @@ class IndoorCorridorPassagePatch {
     this._registerInteractable(mopLocker, {
       id: "passage_mop_locker",
       promptText: "[E] 복도 청소도구함 살펴보기",
-      onInteract: ({ notify, togglePlayerHide }) => {
+      onInteract: ({ notify }) => {
         this._playSound("door_heavy");
-        notify("곰팡이와 락스 냄새가 나는 좁은 청소도구함 안으로 몸을 숨겼다. [Space]로 숨을 참을 수 있다.");
-        if (togglePlayerHide) togglePlayerHide();
+        notify("대걸레와 락스 통이 들어 있다. 문 안쪽 당번표는 10월 10일에서 끝난다.");
       }
     });
 
-    // 5) 천장 형광등 3개 일렬 배치 (순차 소등 공포 연출용)
+    // 5) 천장 형광등 3개 일렬 배치 (절전 소등)
     [-length * 0.32, 0, length * 0.32].forEach((zPos) => {
       const pLight = new THREE.PointLight(0xd8f0ff, 0.85, 9, 1.8);
       pLight.position.set(0, height - 0.25, zPos);
@@ -293,25 +281,21 @@ class IndoorCorridorPassagePatch {
   }
 
   /* =========================================================
-     3. 매 프레임 업데이트 (방화문 바리케이드 타이머, 스팀 연막, 순차 소등 이벤트)
+     3. 매 프레임 업데이트 (방화문 도어 클로저, 스팀, 절전 소등)
      ========================================================= */
   update(dt = 0.016, playerPos, notifyFn) {
     if (!this.passageGroup || !playerPos) return;
 
-    // 1) 방화문 바리케이드 유지 시간 체크
-    if (this.state.fireDoorBarricaded) {
+    // 1) 도어 클로저: 열어 둔 방화문은 시간이 지나고 사람이 비켜서면 저절로 닫힌다
+    if (!this.state.fireDoorClosed && this.state.barricadeTimer > 0) {
       this.state.barricadeTimer -= dt;
       if (this.state.barricadeTimer <= 0) {
-        this.state.fireDoorBarricaded = false;
-        this.state.fireDoorClosed = false;
-        if (this.leftDoorPivot) this.leftDoorPivot.rotation.y = Math.PI * 0.45;
-        if (this.rightDoorPivot) this.rightDoorPivot.rotation.y = -Math.PI * 0.45;
-        this._playSound("door_slam");
-        if (notifyFn) notifyFn("💥 연결복도 방화문에 끼워둔 걸상 다리가 부러지며 문이 다시 열렸습니다!");
+        if (playerPos.distanceTo(this.passageGroup.position) < 2.5) this.state.barricadeTimer = 2;
+        else this._setFireDoor(true);
       }
     }
 
-    // 2) 스팀 연막 지속 시간 체크
+    // 2) 스팀 지속 시간 체크
     if (this.state.steamActive) {
       this.state.steamTimer -= dt;
       if (this.state.steamTimer <= 0) {
@@ -320,7 +304,7 @@ class IndoorCorridorPassagePatch {
       }
     }
 
-    // 3) 복도 첫 진입 시 '차례대로 꺼지는 형광등(Sequential Blackout)' 공포 이벤트
+    // 3) 복도에 처음 들어설 때: 절전 시각이 되어 형광등이 차례로 꺼진다
     const dist = playerPos.distanceTo(this.passageGroup.position);
     if (!this.state.blackoutTriggered && dist < 5.5) {
       this.state.blackoutTriggered = true;
@@ -328,11 +312,17 @@ class IndoorCorridorPassagePatch {
     }
   }
 
+  _setFireDoor(closed) {
+    this.state.fireDoorClosed = closed;
+    if (this.leftDoorPivot) this.leftDoorPivot.rotation.y = closed ? 0 : Math.PI * 0.45;
+    if (this.rightDoorPivot) this.rightDoorPivot.rotation.y = closed ? 0 : -Math.PI * 0.45;
+    this._playSound(closed ? "door_slam" : "door_heavy");
+  }
+
   _triggerSequentialBlackout(notifyFn) {
     if (notifyFn) {
-      notifyFn("연결복도 저편에서부터 천장 형광등이 하나씩 '퍽! 퍽!' 소리를 내며 꺼져 들어온다...");
+      notifyFn("연결복도 형광등이 끝에서부터 하나씩 꺼진다. 벽 스위치에 「절전 타이머 18:00」이라고 적혀 있다.");
     }
-    if (window.schoolPatchAddon) window.schoolPatchAddon.addFear(12);
 
     this.ceilingLights.forEach((light, idx) => {
       setTimeout(() => {

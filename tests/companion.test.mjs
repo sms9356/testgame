@@ -1,6 +1,6 @@
 // 동행 주인공(companion.js) — 대사 고르기 · 대화 · 발자취 · 판정 (브라우저 없이)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { REMARKS, pickRemark, newRemarkMem, placeKind, talkAnswer, TALK_TOPICS, allCompanionStrings, createTrail, trailPush, trailAdvance, trailNearest, compSpeed, unseenFrom, insideBoxes, otherChar } from '../companion.js';
+import { REMARKS, pickRemark, newRemarkMem, placeKind, talkAnswer, TALK_TOPICS, minaTalkAnswer, allCompanionStrings, createTrail, trailPush, trailAdvance, trailNearest, compSpeed, unseenFrom, insideBoxes, otherChar } from '../companion.js';
 import { SPEED } from '../moveFeel.js';
 
 const base = { ch: 1, main: '', loc: '', where: '', clues: [], cam: false, minaFound: false, keys: 0, inside: true, light: true, battery: 80, late: false, idle: 0 };
@@ -35,6 +35,8 @@ test('talk: every topic answers, Mina backstory is gated by progress (no spoiler
   assert.doesNotMatch(talkAnswer('mina', { ...base, ch: 2 }, 'seoyeon')[0], /다섯/);
   assert.match(talkAnswer('mina', { ...base, ch: 3 }, 'jihun')[0], /다섯/);
   assert.match(talkAnswer('mina', { ...base, minaFound: true, ch: 6 }, 'jihun')[0], /찾았어/);
+  for (const w of ['seoyeon', 'jihun']) for (let ch = 1; ch <= 6; ch++) assert.doesNotMatch(talkAnswer('mina', { ...base, ch }, w)[0], /다 뭔가 알고|다들 입을 다물/, 'no conclusion before the evidence');
+  assert.match(minaTalkAnswer('night', { ch: 4 })[0], /그날 밤 난 여기 없었어/);   // 민아는 목격자가 아니다
   const h = talkAnswer('hint', { ...base, main: '경비실 일지 확인', loc: '경비실' }, 'seoyeon'); assert.equal(h[0], '지금 할 일은 이거야. 경비실 일지 확인'); assert.equal(h[1], '경비실 쪽으로 가 보자.');
   assert.deepEqual(talkAnswer('clues', { ...base, clues: ['쪽지 1', '회의록'] }, 'jihun').slice(-1), ['제일 최근에 찾은 건 「회의록」. 그게 마음에 걸려.']);
   assert.notEqual(talkAnswer('small', base, 'seoyeon', 0)[0], talkAnswer('small', base, 'seoyeon', 1)[0]);

@@ -218,7 +218,7 @@ export const deskCal = () => cv(256, 208, (g, w, h) => {
   g.fillStyle = '#fbfaf4'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a4a8a'; g.fillRect(0, 0, w, 40); g.fillStyle = '#fff'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText('2008. 10', w / 2, 29);
   const d = ['일', '월', '화', '수', '목', '금', '토'], cw = w / 7; g.font = 'bold 15px sans-serif'; d.forEach((t, i) => { g.fillStyle = i === 0 ? '#c01818' : i === 6 ? '#2050b0' : '#333'; g.fillText(t, cw * i + cw / 2, 60); });
   g.font = '17px sans-serif'; for (let n = 1; n <= 31; n++) { const p = n + 2, c = p % 7, r = p / 7 | 0; g.fillStyle = c === 0 || n === 3 ? '#c01818' : c === 6 ? '#2050b0' : '#222'; g.fillText(String(n), cw * c + cw / 2, 86 + r * 25); }
-  g.strokeStyle = '#c01818'; g.lineWidth = 2; g.beginPath(); g.arc(cw * 5 + cw / 2, 86 + 2 * 25 - 6, 13, 0, 7); g.stroke();   // 17(금) 동그라미: 학예제 끝
+  g.strokeStyle = '#c01818'; g.lineWidth = 2; g.beginPath(); g.arc(cw * 5 + cw / 2, 86 + 2 * 25 - 6, 13, 0, 7); g.stroke();   // 17(금) 동그라미: '서린제' 끝나는 날(예정)
 });
 // 복도 게시판 게시물 한 장 (투명 바탕): 가정통신문 · 방과후학교 안내 · 학교폭력 예방 포스터 — 상표 · 실존 기관 로고 없음
 export const noticeBoard08 = () => { const t = cv(1024, 384, (g, w, h) => { g.clearRect(0, 0, w, h);

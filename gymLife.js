@@ -1,11 +1,11 @@
 // 체육관 생활 상호작용 (v562): 농구공 던지기 · 전광판 · 넘김 점수판 · 무대 막 · 늑목 · 벽 패드 · 선풍기 · 음향 탁자 · 피아노 · 기구실 …
 //   · 전기 · 소방은 unionLife.js installMepLife, 수도 · 샤워 · 사물함 · 화장실은 dormLife.js 것을 그대로 쓴다. 자리는 gymPlan.js 이름표(t), 글은 gymText.js
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (기구함 자물쇠 · 열쇠 · 녹음 자리는 game.js) · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=560';
-import { spotsOf } from './dormLife.js?v=560';
-import { kitItem } from './dormBuild.js?v=560';
-import { KIT, ROOMS, HYDRANT, LN, ANCHORS, roomAt } from './gymPlan.js?v=560';
-import { TXT as GT, MSG as GM } from './gymText.js?v=560';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=561';
+import { spotsOf } from './dormLife.js?v=561';
+import { kitItem } from './dormBuild.js?v=561';
+import { KIT, ROOMS, HYDRANT, LN, ANCHORS, roomAt } from './gymPlan.js?v=561';
+import { TXT as GT, MSG as GM } from './gymText.js?v=561';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...GT }, MSG = { ...UM, ...GM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이(모델 밑에서), 반경, 지역 x]

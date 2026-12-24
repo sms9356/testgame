@@ -92,7 +92,7 @@ class ClassroomRemodelPatch {
       padding: 8px 18px; border-radius: 4px; font-size: 14px; font-family: monospace;
       z-index: 9970; display: none; pointer-events: none;
     `;
-    div.textContent = "[E] 의자에 앉기 (경계) · [Space/W] 일어나기";
+    div.textContent = "[E] 의자에 앉기 · [Space/W] 일어나기";
     document.body.appendChild(div);
   }
 
@@ -225,7 +225,7 @@ class ClassroomRemodelPatch {
       mesh: seat,
       chairGroup,
       label,
-      promptText: `[E] ${label}에 앉기 (경계)`,
+      promptText: `[E] ${label}에 앉기`,
       onInteract: (playerRef, notifyFn) => {
         this.sitOnChair(chairGroup, playerRef, notifyFn);
       }
@@ -252,7 +252,7 @@ class ClassroomRemodelPatch {
     if (ind) ind.style.display = "block";
 
     this._playSound("sit");
-    if (notifyFn) notifyFn("🪑 의자에 앉았습니다. 복도 발소리를 집중해서 들을 수 있습니다. (일어나려면 이동키 W 또는 Space)");
+    if (notifyFn) notifyFn("의자에 앉았다. (일어나려면 W 또는 Space)");
   }
 
   standUp(playerRef) {

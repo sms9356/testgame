@@ -2,11 +2,11 @@
 //   ── 인도 사각형(window.__pathNET)과 건물 · 시설 금지 구역(window.__pathKEEP + 건물 바닥)을 보고 잔디 쪽 가장자리에만 놓는다
 //   ── 같은 모양은 InstancedMesh 한 벌로 (그리기 호출 최소) · 충돌 상자는 바깥 0층 col 에 추가 · 문 · 현관 앞 3m 는 비운다
 import * as THREE from './vendor/three.module.js';
-import { ZONES as FZ } from './facilityRebuild.js?v=560';
-import { CAMPUS_LAMPS } from './campusVisuals.js?v=560';
-import { swapInstanced, out08Mat } from './outdoorModels.js?v=560';
-import { LAMPS } from './streetPlan.js?v=560';
-import { placeModels } from './rebuild/models.js?v=560';
+import { ZONES as FZ } from './facilityRebuild.js?v=561';
+import { CAMPUS_LAMPS } from './campusVisuals.js?v=561';
+import { swapInstanced, out08Mat } from './outdoorModels.js?v=561';
+import { LAMPS } from './streetPlan.js?v=561';
+import { placeModels } from './rebuild/models.js?v=561';
 
 const S = (c, r = .6, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 function poolTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.52)'); q.addColorStop(.7, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }

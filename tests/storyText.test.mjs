@@ -73,13 +73,13 @@ test('인트로 시네마틱 · 로딩 화면 · 동행 · 무전 문구는 en �
 test('동행 치환(COMP_TEXT): 원문은 실제로 화면에 나오는 문장이고, 치환문에는 "혼자"가 남지 않는다', () => {
   const game = read('game.js');
   const shown = new Set(storyStrings().map(([, s]) => s));
+  const gone = Object.keys(S.COMP_TEXT).slice(13, 15);   // [13] the exposure sentence and [14] the card title belonged to the ending screen that was replaced by E0-E5; story.js may drop both
   for (const [k, v] of Object.entries(S.COMP_TEXT)) {
+    if (gone.includes(k)) continue;
     assert.ok(shown.has(k) && !Object.values(S.COMP_TEXT).includes(k) || game.includes(k) || Object.values(S.VO).some(x => x.text === k), '원문이 쓰이지 않음: ' + k.slice(0, 30));
     assert.notEqual(S.compText(k, true), k);
     assert.doesNotMatch(v, /혼자/, v.slice(0, 30));
   }
-  // 엔딩 화면에서 동행 치환을 거치는 자리
-  for (const re of [/compText\(COVER_END\.text, compOn\(\)\)/, /compText\('두 사람의 증언', compOn\(\)\)/, /VO\[vo\]\.text, compOn\(\)\)/, /sub: compText\(o\.sub, compOn\(\)\)/]) assert.match(game, re);
 });
 
 test('날짜와 요일이 맞는다 (사건 2008.10.12 일 · 지금 2008.10.19 일)', () => {
@@ -112,5 +112,5 @@ test('엔딩 크레딧 자막: 결말마다 후일담 + 맺음말이 있고, 동
     assert.ok(caps.length >= 3, kind + fin);
     for (const on of [false, true]) for (const c of caps.map(t => S.compText(t, on))) for (const l of ['en', 'ja', 'zh']) assert.ok(L[l][c], `${l}: ${c}`);
   }
-  assert.match(read('game.js'), /creditsHtml\(creditCaptions\(kind, fin\)\.map\(t => compText\(t, compOn\(\)\)\)\)/);
+  assert.match(read('game.js'), /creditsHtml\(caps\)/);
 });

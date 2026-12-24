@@ -1,7 +1,7 @@
 // 더빙 · 자막: voice/manifest.json 의 사전 생성 음성(내장) + 캐릭터별 성도 포먼트/피치 변조 및 브라우저 신경망 음성 합성(Web Speech) 하이브리드 엔진
-import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=560';
-import { isSeen, markSeen } from './seenLines.js?v=560';
-export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=560';
+import { playVoice, stopVoice, loadVoice, isVoicePlaying } from './audio.js?v=561';
+import { isSeen, markSeen } from './seenLines.js?v=561';
+export { isSeen, markSeen, seenCount, clearSeen } from './seenLines.js?v=561';
 
 const SPEAKER = {
   seoyeon: '🎙 김서연 (서현고 방송부 2학년)',
@@ -26,7 +26,7 @@ const SPEAKER = {
   pa: '📢 서린고 교내 방송',
   ghost: '📢 출처 불명의 방송',
   guard: '🔦 당직 경비원 · 박종철 아저씨',
-  friend: '📼 단짝 친구 · 이수아',
+  friend: '📼 단짝 친구 · 백수아',
   friend2: '📼 단짝 친구 · 박다은',
   junho: '📼 방송부장 3학년 · 이준호',
   snackLady: '📼 매점 아주머니',
@@ -151,7 +151,7 @@ applySubSize();
 let manifestPromise = null;
 export async function loadManifest() {
   if (!manifestPromise) {
-    manifestPromise = fetch('voice/manifest.json?v=560').then(r => r.json()).then(m => {
+    manifestPromise = fetch('voice/manifest.json?v=561').then(r => r.json()).then(m => {
       manifest = { ...manifest, ...m };
       for (const [k, val] of Object.entries(manifest)) {
         if (val && val.audioFile && m[val.audioFile]) {

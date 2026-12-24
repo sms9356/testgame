@@ -3,8 +3,8 @@
 //   · 순수 배치표는 dormPlan.js 에만 있다 (좌표를 여기서 다시 적지 않는다)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import * as PLAN from './dormPlan.js?v=560';
-import { cloneModel } from './rebuild/models.js?v=560';
+import * as PLAN from './dormPlan.js?v=561';
+import { cloneModel } from './rebuild/models.js?v=561';
 const { D, IX, IZ, ZW, GX, ROOMS, room, ST, DORM_KIT, DORM_ROOMS, ANCHORS } = PLAN;
 const PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;   // FL: 마감 바닥 높이
 export const NAMES = { r101: '빈방', r102: '김정민 이상훈 박성호 최재원', r103: '빈방', r104: '정우진 한승철 오동규 윤태식', r201: '빈방', r202: '서지혜 문소라 배은지 조아영', r203: '노현주 신미경 유정화 하수빈', r204: '박다은 권나리 임혜진', r205: '빈방', r206: '송가영 민선아 고은비 장유리' };

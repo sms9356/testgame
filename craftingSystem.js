@@ -32,7 +32,7 @@ class CraftingSystem {
         resultId: "med_kit",
         resultName: "응급 처치 키트",
         ingredients: { bandage: 1, pill: 1 },
-        desc: "즉시 체력 100% 회복, 긴장 해소, 25초간 스태미나 무한 질주."
+        desc: "붕대와 약을 한데 싸 둔 것. 다친 곳을 감는다."
       }
     ];
 
@@ -63,7 +63,7 @@ class CraftingSystem {
     if (!recipe) return false;
 
     if (!this.canCraft(recipe)) {
-      if (notifyUI) notifyUI("필요한 재료가 부족합니다.");
+      if (notifyUI) notifyUI("재료가 모자란다.");
       return false;
     }
 
@@ -76,7 +76,7 @@ class CraftingSystem {
     this.inventory.items[recipe.resultId] = (this.inventory.items[recipe.resultId] || 0) + 1;
     this.playCraftSound();
     
-    if (notifyUI) notifyUI(`[조합 성공] '${recipe.resultName}'을(를) 제작했습니다!`);
+    if (notifyUI) notifyUI(`만들었다 — ${recipe.resultName}`);
     return true;
   }
 
@@ -85,7 +85,7 @@ class CraftingSystem {
      ========================================================= */
   deployTrap(notifyUI) {
     if ((this.inventory.items.trap_can || 0) <= 0) {
-      if (notifyUI) notifyUI("인벤토리에 설치할 '경보 함정'이 없습니다.");
+      if (notifyUI) notifyUI("지금은 쓸 수 없다.");
       return false;
     }
 
@@ -106,7 +106,7 @@ class CraftingSystem {
     this.scene.add(trapGroup);
     this.activeTraps.push({ group: trapGroup, position: pos, triggered: false });
 
-    if (notifyUI) notifyUI("바닥에 경보 함정을 설치했습니다. 누군가 밟으면 경보가 울립니다.");
+    if (notifyUI) notifyUI("바닥에 내려놓았다.");
     return true;
   }
 
@@ -115,14 +115,14 @@ class CraftingSystem {
      =========================================================  */
   throwShortBomb(cameraDir, notifyUI, alertMonsterFn) {
     if ((this.inventory.items.short_bomb || 0) <= 0) {
-      if (notifyUI) notifyUI("투척할 '쇼트 폭탄'이 없습니다.");
+      if (notifyUI) notifyUI("지금은 쓸 수 없다.");
       return false;
     }
 
     this.inventory.items.short_bomb--;
     this.playThrowSound();
 
-    if (notifyUI) notifyUI("쇼트 폭탄을 던졌습니다! 잠시 후 푸른 스파크와 함께 터집니다.");
+    if (notifyUI) notifyUI("멀리 던졌다.");
 
     // 1.2초 뒤 착탄 지점에서 폭발 및 스파크 발생
     setTimeout(() => {
@@ -145,7 +145,7 @@ class CraftingSystem {
      ========================================================= */
   useMedKit(playerState, notifyUI) {
     if ((this.inventory.items.med_kit || 0) <= 0) {
-      if (notifyUI) notifyUI("보유 중인 '응급 처치 키트'가 없습니다.");
+      if (notifyUI) notifyUI("응급 처치 키트가 없다.");
       return false;
     }
 
@@ -159,7 +159,7 @@ class CraftingSystem {
     }
 
     this.playHealSound();
-    if (notifyUI) notifyUI("응급 처치 키트를 사용했다! HP가 회복되고, 긴장이 풀리며 25초간 지치지 않는다.");
+    if (notifyUI) notifyUI("붕대로 다친 곳을 감았다. 한결 움직이기 편하다.");
     return true;
   }
 
@@ -179,9 +179,9 @@ class CraftingSystem {
         trap.triggered = true;
         this.playTrapTriggerSound();
 
-        if (notifyUI) notifyUI("⚠ [경보 함정 작동] 누군가 함정을 밟았습니다!");
+        if (notifyUI) notifyUI("어디선가 짧은 경보음이 났다.");
         if (typeof alertMonsterFn === "function") {
-          alertMonsterFn(trap.position, 35, 0); // 큰 소음으로 괴물 어그로 고정
+          alertMonsterFn(trap.position, 35, 0); // 큰 소리
         }
 
         // 함정 메쉬 제거

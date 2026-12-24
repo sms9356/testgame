@@ -1,22 +1,22 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=560';
-import * as PT from './rebuild/periodTex.js?v=560';
-import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=560'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=560';
-import * as B1 from './b1Plan.js?v=560'; import { bakeStatic } from './bake.js?v=560';
-import { stairCols } from './b1StairGeom.js?v=560';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=560';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=560';
-import { placeGuardKit } from './guardKit.js?v=560';
-import { NOTES } from './story.js?v=560';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=560';
-import { elevatorBay } from './elevatorLayout.js?v=560';
-import { removeDuplicateModels } from './placement.js?v=560';
-import { clutterKit, hsh, shade, setSeats, bannerAtlas } from './decorKit.js?v=560';
-import { buildSafe } from './safeModel.js?v=560';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=560';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=560'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=560';
-import { loadSurfaceTexture } from './materialTextures.js?v=560'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=560'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=560'; import { buildWindowFakes } from './windowInteriors.js?v=560';
+import * as T from './tex.js?v=561';
+import * as PT from './rebuild/periodTex.js?v=561';
+import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=561'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=561';
+import * as B1 from './b1Plan.js?v=561'; import { bakeStatic } from './bake.js?v=561';
+import { stairCols } from './b1StairGeom.js?v=561';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=561';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=561';
+import { placeGuardKit } from './guardKit.js?v=561';
+import { NOTES } from './story.js?v=561';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=561';
+import { elevatorBay } from './elevatorLayout.js?v=561';
+import { removeDuplicateModels } from './placement.js?v=561';
+import { clutterKit, hsh, shade, setSeats, bannerAtlas } from './decorKit.js?v=561';
+import { buildSafe } from './safeModel.js?v=561';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=561';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=561'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=561';
+import { loadSurfaceTexture } from './materialTextures.js?v=561'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=561'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=561'; import { buildWindowFakes } from './windowInteriors.js?v=561';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -678,14 +678,14 @@ export function buildWorld(scene) {
   const TAPES = {
     tape1: { title: '녹음 테이프 — 보건교사 임소연 선생님', spk: '보건교사 임소연', fx: 'radio' },
     tape2: { title: '녹음 테이프 — 방송부 민아 선배', spk: '선배 박민아', fx: 'radio' },
-    tape3: { title: '녹음 테이프 — 교무부장 권오현 (5인 은폐 회의)', spk: '교무부장 권오현', fx: 'radio' },
-    tape4: { title: '녹음 테이프 — 3-2 윤하늘 하교 방송 리허설', spk: '3-2 윤하늘', fx: 'radio' },
-    tape5: { title: '녹음 테이프 — 교무부장의 마지막 참회록', spk: '교무부장 권오현', fx: 'radio' },
+    tape3: { title: '녹음 테이프 — 교무부장 권오현 (교무회의실)', spk: '교무부장 권오현', fx: 'radio' },
+    tape4: { title: '녹음 테이프 — 3-2 윤하늘 기념방송 리허설', spk: '3-2 윤하늘', fx: 'radio' },
+    tape5: { title: '녹음 테이프 — 교무부장 권오현 (지하 자료실)', spk: '교무부장 권오현', fx: 'radio' },
     tape_homeroom: { title: '녹음 테이프 — 3-2 담임 정은수 선생님', spk: '3-2 담임 정은수', fx: 'radio', minSh: 0 },
     tape_science: { title: '녹음 테이프 — 과학부장 최동혁 선생님', spk: '과학부장 최동혁', fx: 'radio', minSh: 0 },
     tape_pe: { title: '녹음 테이프 — 체육부장 강태식 선생님 (기록석)', spk: '체육부장 강태식', fx: 'radio', minSh: 0 },
     // 2008년 민아가 모은 증언 카세트 — 서로 엇갈리는 진술을 맞춰 보며 가설을 검증한다
-    ts_junho: { title: '증언 카세트 — 방송부 3학년 이준호 (2008 인터뷰)', spk: '이준호 (방송부장 3학년)', fx: 'radio', minSh: 0 },
+    ts_junho: { title: '증언 카세트 — 방송부장 이준호', spk: '이준호 (방송부장 3학년)', fx: 'radio', minSh: 0 },
     ts_snack: { title: '증언 카세트 — 학우매점 아주머니', spk: '매점 아주머니 최순덕', fx: 'radio', minSh: 0 },
     ts_snack2: { title: '증언 카세트 — 매점 외상 장부', spk: '매점 아주머니 최순덕', fx: 'radio', minSh: 0 },
     ts_cook: { title: '증언 카세트 — 급식실 조리실장', spk: '조리실장 하정숙', fx: 'radio', minSh: 0 },
@@ -706,16 +706,16 @@ export function buildWorld(scene) {
     cr_2_4: { title: '반장 녹음 — 2학년 4반 반장 임태호', spk: '2학년 4반 반장 임태호', fx: 'radio', minSh: 0 },
     cr_2_5: { title: '반장 녹음 — 2학년 5반 반장 한소영', spk: '2학년 5반 반장 한소영', fx: 'radio', minSh: 0 },
     ts_dorm: { title: '증언 카세트 — 청운학사 사감 선생님', spk: '청운학사 사감 문정희', fx: 'radio', minSh: 0 },
-    ts_lib2: { title: '증언 카세트 — 중앙학술정보관 사서 (2008)', spk: '대도서관 사서 정미란', fx: 'radio', minSh: 0 },
+    ts_lib2: { title: '증언 카세트 — 도서실 사서 송지혜', spk: '도서실 사서 송지혜', fx: 'radio', minSh: 0 },
     ts_astro: { title: '증언 카세트 — 과학천문관 지도교사', spk: '천문부 지도교사 서재훈', fx: 'radio', minSh: 0 },
     ts_history: { title: '증언 카세트 — 역사관 전시 관리인', spk: '역사관 관리인 최만석', fx: 'radio', minSh: 0 },
-    ts_union: { title: '증언 카세트 — 2008 서현고 학생회장 인터뷰 (민아 취재)', spk: '서현고 학생회장 한유리 (2008 · 옛 서린고 학생회 승계)', fx: 'radio', minSh: 0 },
-    ts_auditor: { title: '증언 카세트 — 대강당 음향 담당 (2008)', spk: '방송부장 이준호', fx: 'radio', minSh: 0 },
+    ts_union: { title: '증언 카세트 — 학생회 서기 한유리', spk: '서린고 학생회 서기 한유리', fx: 'radio', minSh: 0 },
+    ts_auditor: { title: '증언 카세트 — 대강당 음향 조정실', spk: '방송부장 이준호', fx: 'radio', minSh: 0 },
     ts_lake: { title: '증언 카세트 — 호심정 산책하던 주민', spk: '인근 주민 송경자', fx: 'radio', minSh: 0 },
-    ts_pool2: { title: '증언 카세트 — 수영부 코치 (기계실 기록)', spk: '수영부 코치 강태식', fx: 'radio', minSh: 0 },
-    ts_bunker: { title: '증언 카세트 — 방공호 서고 봉인 기록', spk: '교무부장 권오현 (봉인 녹취)', fx: 'radio', minSh: 0 },
+    ts_pool2: { title: '증언 카세트 — 체육부장 강태식 (수영장 기계실)', spk: '체육부장 강태식', fx: 'radio', minSh: 0 },
+    ts_bunker: { title: '증언 카세트 — 교무부장 권오현 (방공호 서고)', spk: '교무부장 권오현', fx: 'radio', minSh: 0 },
     ts_incin: { title: '증언 카세트 — 소각장 용역 기사', spk: '소각장 용역 기사 김덕배', fx: 'radio', minSh: 0 },
-    ts_green: { title: '증언 카세트 — 생물부 후배의 고백', spk: '생물부 1학년 오세린', fx: 'radio', minSh: 0 },
+    ts_green: { title: '증언 카세트 — 생물부 1학년 오세린', spk: '생물부 1학년 오세린', fx: 'radio', minSh: 0 },
     ts_electric: { title: '증언 카세트 — 학교 전기 기사', spk: '전기 기사 배만수', fx: 'radio', minSh: 0 },
     ts_pe2: { title: '증언 카세트 — 체육부장 강태식 (두 번째 테이프)', spk: '체육부장 강태식', fx: 'radio', minSh: 0 },
     ts_reporter2: { title: '증언 카세트 — 서린일보 한진우 기자', spk: '서린일보 기자 한진우', fx: 'radio', minSh: 0 },
@@ -724,10 +724,10 @@ export function buildWorld(scene) {
     gd_radio3: { title: '경비 무전 교신 ③ 23:20 — 정전, 지하의 소리가 멎다', spk: '당직 경비원 박종철', fx: 'radio' },
     gd_log1: { title: '경비 근무 일지 — 2008.10.12 (교대 기록)', spk: '당직 경비원 박종철', fx: 'none' },
     gd_log2: { title: '경비 근무 일지 — 2008.10.13 새벽 (찢으라던 장)', spk: '당직 경비원 박종철', fx: 'none' },
-    gd_log3: { title: '경비 근무 일지 — 10.14 휴업 전 마지막 근무', spk: '당직 경비원 박종철', fx: 'none' },
-    ts_guard: { title: '증언 카세트 — 전 당직 경비원 박종철 (2008, 민아 녹음)', spk: '전 경비원 박종철', fx: 'radio', minSh: 0 },
+    gd_log3: { title: '경비 근무 일지 — 2008.10.14 (마지막 근무)', spk: '당직 경비원 박종철', fx: 'none' },
+    ts_guard: { title: '증언 카세트 — 당직 경비원 박종철 (민아 녹음)', spk: '경비원 박종철', fx: 'radio', minSh: 0 },
     ts_mina: { title: '증언 카세트 — 민아의 취재 녹음 (셋째 날)', spk: '선배 박민아', fx: 'radio', minSh: 0 },
-    tape_librarian: { title: '녹음 테이프 — 하늘의 단짝 박다은의 눈물의 참회록', spk: '3학년 2반 박다은', fx: 'radio', minSh: 0 },
+    tape_librarian: { title: '녹음 테이프 — 3학년 2반 박다은', spk: '3학년 2반 박다은', fx: 'radio', minSh: 0 },
     tape_counselor: { title: '녹음 테이프 — 상담교사 오미경 선생님', spk: '상담교사 오미경', fx: 'radio', minSh: 0 },
   };
   const mTape = S(null, { color: 0x2a2a2c, roughness: .5, metalness: .3 });
@@ -750,9 +750,9 @@ export function buildWorld(scene) {
     props.push({ kind: 'tape', id, floor: cur.f, x, z, y, label: '녹음기 재생', ...TAPES[id], anim: { type: 'tape', g, reelL, reelR, playBtn, led, playT: 0 } });
   }
   const PHOTOS = {
-    p1: { img: 'old_class', title: '사진 — 3학년 2반', text: '칠판에 “다시, 여기서.” 라고 적힌 교실 사진.<br>뒷면: <b>“10.12 마지막 수업”</b>' },
-    p2: { img: 'gym_stage', title: '사진 — 기념 방송 리허설', text: '무대 커튼 뒤에 흐릿한 사람 그림자가 찍혀 있다. 그날 리허설에 명단에 없는 누군가가 있었다.<br>뒷면: “이 사진, 버려 줘.”' },
-    p3: { img: 'v_corridor', title: '사진 — 3층 복도', text: '복도 끝에 누군가 서 있다.<br>찍힌 날짜가 <b>오늘</b>이다.' },
+    p1: { img: 'old_class', title: '사진 — 3학년 2반', text: '월요일 아침의 교실. 칠판에 “다시, 여기서.” 라고 적혀 있고, 창가 책상 하나가 줄에서 빠져 있다.<br>뒷면: <b>“10.13 — 조회 전”</b>' },
+    p2: { img: 'gym_stage', title: '사진 — 10월 12일 밤 체육관', text: '관람석 불이 꺼지는 사이에 찍힌 사진. 기구실 환기구 앞에 운동복 차림의 어른이 서 있다.<br>뒷면: “이 사진, 버려 줘.”' },
+    p3: { img: 'v_corridor', title: '사진 — 교무회의실 앞 복도', text: '불 꺼진 복도. 끝 방 문틈으로만 불빛이 샌다.<br>찍힌 날짜: <b>10월 13일 새벽</b>' },
   };
   const photoTex = {};
   function addPhoto(id, x, y, z, ry = 0) {
@@ -847,17 +847,17 @@ export function buildWorld(scene) {
 
   /* ---------- 방 가구 ---------- */
   const boardTexts = [
-    ['다시, 여기서', '2008.10.12 — 잊지 않는다'],
-    ['10/12 야간 자율학습', '23:40 하교 방송 예정'],
+    ['다시, 여기서', '10월 13일, 조회 전'],
+    ['10/12 기념방송 리허설', '대강당 19:00 ~ 21:00'],
     ['지하 배수실 출입 금지', '— 교무부'],
-    ['10/12 결석 3명?', '출석부 수정됨 (교무부)'],
+    ['10/13 결석 1명', '출석부는 교무실에 있음'],
     ['출 석 확 인', '3학년 2반 윤하늘 — 결 석 처 리'],
-    ['진상 규명하라', '서린고 재학생 일동']
+    ['07:40 긴급 조회', '질문은 받지 않음']
   ];
   const OFFICERS_BY_SEED = [
     { pres: '이 준 호', vpres: '김 민 지', noisy: ['박 철 수  正', '김 영 호  ㅜ', '최 진 우  ㅡ'], duty: '12번 · 27번' },
-    { pres: '정 태 현', vpres: '서 다 은', noisy: ['한 동 민  正', '박 세 진  ㅜ', '조 성 훈  ㅡ'], duty: '05번 · 19번' },
-    { pres: '강 민 수', vpres: '이 수 아', noisy: ['김 태 우  正', '배 준 형  ㅡ', '오 지 훈  ㅜ'], duty: '08번 · 24번' },
+    { pres: '정 태 현', vpres: '서 지 은', noisy: ['한 동 민  正', '박 세 진  ㅜ', '조 성 훈  ㅡ'], duty: '05번 · 19번' },
+    { pres: '강 민 수', vpres: '이 은 지', noisy: ['김 태 우  正', '배 준 형  ㅡ', '오 지 훈  ㅜ'], duty: '08번 · 24번' },
   ];
   function makeClassroomBoard98(lines = [], opts = {}) {
     const W = 1024, H = 320;
@@ -902,7 +902,7 @@ export function buildWorld(scene) {
     // 좌측 분필 필기: 날짜 · 주번 · 공지
     g.fillStyle = 'rgba(240, 245, 238, 0.88)';
     g.font = `bold 20px ${T.FONT}`; g.textAlign = 'left';
-    g.fillText('10월 12일 (일)', 22, 42);
+    g.fillText('10월 10일 (금)', 22, 42);
     g.font = `bold 17px ${T.FONT}`;
     g.fillStyle = 'rgba(245, 232, 168, 0.90)';
     g.fillText('[일일 주번]', 22, 82);
@@ -913,7 +913,7 @@ export function buildWorld(scene) {
     g.fillStyle = 'rgba(235, 240, 234, 0.82)';
     g.font = `15px ${T.FONT}`;
     g.fillText('• 야간자율학습 정숙', 22, 180);
-    g.fillText('• 방송제 리허설 22시', 22, 206);
+    g.fillText('• 12(일) 리허설 19시', 22, 206);
     g.fillText('• 창문·소등 철저 확인', 22, 232);
 
     // 우측 상단 분필 필기: 반장 · 부반장
@@ -935,7 +935,7 @@ export function buildWorld(scene) {
       g.fillText(nm, 806, 214 + k * 32);
     });
 
-    // 4) 중앙 영역 (x: 220 ~ 775): 초자연 현상으로 실시간 써지는 분필 글씨!
+    // 4) 중앙 영역 (x: 220 ~ 775): 월요일 아침까지 남아 있던 분필 글씨
     const arr = Array.isArray(lines) ? lines.filter(Boolean) : (lines ? [String(lines)] : []);
     if (arr.length) {
       arr.forEach((t, i) => {
@@ -990,26 +990,26 @@ export function buildWorld(scene) {
   // 교실 상세 배치 (22개 교실 시트 · 소품 좌표 CSV: 방 8.0 × 7.5m, X = 서→동, Y = 칠판→뒤쪽)
   // 소모품: [노트·교과서, 필통·연필, 물병·종이컵, 쓰레기·파손물] · 단서: [이름, 상태, X, Y]
   const CLS = {
-    '1-1': { c: [[6.09, 5.32], [1.45, 2.88], [2.52, 4.86], [5.31, 4.65]], clue: ['출석부', '사라진 첫 출석부', 3.87, 4.89] },
-    '1-2': { c: [[3.62, 3.77], [6.3, 4.82], [5.57, 2.35], [3.71, 2.84]], clue: ['찢어진 공지', '벽에 남은 낙서', 3.39, 4.95] },
-    '1-3': { c: [[5.9, 5.14], [6.12, 2.01], [1.33, 3.25], [6.19, 5.9]], clue: ['졸업사진', '오래된 사진', 5.55, 5.35] },
-    '2-1': { c: [[2.4, 3.1], [5.2, 4.4], [6.4, 2.6], [3.1, 5.6]], clue: ['시험지', '멈춘 시험 시간', 3.39, 4.95] },
-    '2-3': { c: [[5.1, 2.7], [1.9, 4.6], [4.4, 5.5], [6.5, 3.6]], clue: ['수학 노트', '풀리지 않은 문제', 3.04, 2.76] },
-    '2-4': { c: [[2.2, 2.4], [4.8, 3.3], [6.2, 5.0], [1.6, 5.9]], clue: ['빈 사진 액자', '바뀐 교실 번호', 5.23, 5.81] },
-    '2-5': { c: [[5.7, 4.1], [3.3, 5.2], [1.8, 2.6], [4.6, 2.2]], clue: ['사진 필름', '빛바랜 필름', 2.69, 3.02] },
-    '3-3': { c: [[2.6, 4.2], [5.9, 3.0], [4.1, 5.7], [6.6, 4.9]], clue: ['학생 이름표', '사라진 명찰', 5.23, 5.81] },
-    '3-4': { c: [[5.4, 2.5], [2.1, 3.9], [3.6, 5.4], [1.4, 2.2]], clue: ['방송 메모', '방송이 끊긴 순간', 2.69, 3.02] },
-    '3-5': { c: [[1.9, 4.4], [4.9, 2.4], [6.1, 4.5], [3.9, 3.7]], clue: ['연필 스케치', '찢긴 그림', 3.34, 2.84] },
-    '1-4': { c: [[1.92, 4.43], [5.37, 2.25], [4.24, 5.5], [6.46, 3.95]], clue: ['녹슨 열쇠', '닫힌 서랍', 3.04, 2.76] },
-    '1-5': { c: [[4.47, 2.58], [6.3, 3.71], [3.62, 4.44], [5.78, 3.55]], clue: ['낡은 학교지도', '비어 있는 교실', 5.23, 5.81] },
-    '2-2': { c: [[5.9, 5.14], [6.12, 2.01], [1.33, 3.25], [6.19, 5.9]], clue: ['카세트테이프', '녹음된 증언', 5.55, 5.35] },
-    '3-1': { c: [[5.9, 5.14], [6.12, 2.01], [1.33, 3.25], [6.19, 5.9]], clue: ['마지막 시간표', '마지막 정규 수업', 5.55, 5.35] },
-    '3-2': { c: [[1.92, 4.43], [5.37, 2.25], [4.24, 5.5], [6.46, 3.95]], clue: ['손상된 휴대전화', '연결되지 않는 전화', 3.04, 2.76] },
-    '3-6': { c: [[5.65, 5.49], [2.21, 3.19], [3.78, 2.64], [3.0, 5.26]], clue: ['잠긴 서랍', '잠긴 모임 장소', 1.61, 5.58] },
-    '3-7': { c: [[5.02, 5.3], [6.33, 4.47], [2.3, 5.8], [3.69, 4.59]], clue: ['수첩 낱장', '남겨진 기록', 6.24, 4.9] },
-    '3-8': { c: [[6.48, 3.53], [1.99, 5.79], [5.51, 4.44], [1.34, 5.34]], clue: ['붉은 명단', '잠금된 마지막 교실', 6.16, 5.1] },
-    'C-01': { c: [], clue: ['로그 기록 USB', '전원이 꺼진 마지막 접속', 3.5, 6.6] }, 'M-01': { c: [], clue: ['찢어진 악보', '새벽 방송과 악보', 3.5, 6.6] },
-    'A-01': { c: [], clue: ['얼굴이 지워진 초상 스케치', '지워진 그림 속 인물', 3.5, 6.6] }, 'S-01': { c: [], clue: ['과거 실험일지', '실험 기록과 유리병', 3.5, 6.6] },
+    '1-1': { c: [[6.09, 5.32], [1.45, 2.88], [2.52, 4.86], [5.31, 4.65]], clue: ['출석부', '걷어 갔던 출석부', 3.87, 4.89] },
+    '1-2': { c: [[3.62, 3.77], [6.3, 4.82], [5.57, 2.35], [3.71, 2.84]], clue: ['반쪽짜리 공지', '월요일에 뗀 공지', 3.39, 4.95] },
+    '1-3': { c: [[5.9, 5.14], [6.12, 2.01], [1.33, 3.25], [6.19, 5.9]], clue: ['졸업사진', '수정 테이프가 붙은 교정쇄', 5.55, 5.35] },
+    '2-1': { c: [[2.4, 3.1], [5.2, 4.4], [6.4, 2.6], [3.1, 5.6]], clue: ['시험지', '월요일 조회 메모', 3.39, 4.95] },
+    '2-3': { c: [[5.1, 2.7], [1.9, 4.6], [4.4, 5.5], [6.5, 3.6]], clue: ['수학 노트', '불 켜진 다섯 방', 3.04, 2.76] },
+    '2-4': { c: [[2.2, 2.4], [4.8, 3.3], [6.2, 5.0], [1.6, 5.9]], clue: ['빈 사진 액자', '사라진 자리 배치표', 5.23, 5.81] },
+    '2-5': { c: [[5.7, 4.1], [3.3, 5.2], [1.8, 2.6], [4.6, 2.2]], clue: ['사진 필름', '잘려 나간 세 칸', 2.69, 3.02] },
+    '3-3': { c: [[2.6, 4.2], [5.9, 3.0], [4.1, 5.7], [6.6, 4.9]], clue: ['학생 이름표', '반납한 이름표', 5.23, 5.81] },
+    '3-4': { c: [[5.4, 2.5], [2.1, 3.9], [3.6, 5.4], [1.4, 2.2]], clue: ['방송 메모', '다른 펜으로 적은 한 줄', 2.69, 3.02] },
+    '3-5': { c: [[1.9, 4.4], [4.9, 2.4], [6.1, 4.5], [3.9, 3.7]], clue: ['연필 스케치', '숨겨 둔 그림', 3.34, 2.84] },
+    '1-4': { c: [[1.92, 4.43], [5.37, 2.25], [4.24, 5.5], [6.46, 3.95]], clue: ['서랍 열쇠', '누가 열어 본 서랍', 3.04, 2.76] },
+    '1-5': { c: [[4.47, 2.58], [6.3, 3.71], [3.62, 4.44], [5.78, 3.55]], clue: ['학교 약도', '가위표 친 비상구', 5.23, 5.81] },
+    '2-2': { c: [[5.9, 5.14], [6.12, 2.01], [1.33, 3.25], [6.19, 5.9]], clue: ['카세트테이프', '걷어 가지 못한 테이프', 5.55, 5.35] },
+    '3-1': { c: [[5.9, 5.14], [6.12, 2.01], [1.33, 3.25], [6.19, 5.9]], clue: ['시간표', '1교시가 없던 월요일', 5.55, 5.35] },
+    '3-2': { c: [[1.92, 4.43], [5.37, 2.25], [4.24, 5.5], [6.46, 3.95]], clue: ['꺼진 휴대전화', '돌려받지 못한 압수품', 3.04, 2.76] },
+    '3-6': { c: [[5.65, 5.49], [2.21, 3.19], [3.78, 2.64], [3.0, 5.26]], clue: ['잠긴 서랍', '방송부가 모이던 자리', 1.61, 5.58] },
+    '3-7': { c: [[5.02, 5.3], [6.33, 4.47], [2.3, 5.8], [3.69, 4.59]], clue: ['수첩 낱장', '조회 시간에 적은 말', 6.24, 4.9] },
+    '3-8': { c: [[6.48, 3.53], [1.99, 5.79], [5.51, 4.44], [1.34, 5.34]], clue: ['서약서 명단', '이름을 가린 복사본', 6.16, 5.1] },
+    'C-01': { c: [], clue: ['로그 디스켓', '전원이 꺼지기 직전의 접속', 3.5, 6.6] }, 'M-01': { c: [], clue: ['반주 악보', '음악 선생님의 메모', 3.5, 6.6] },
+    'A-01': { c: [], clue: ['덧칠한 초상화', '버리지 않은 그림', 3.5, 6.6] }, 'S-01': { c: [], clue: ['실험일지', '세 번 반려된 점검 요청', 3.5, 6.6] },
   };
   const csvXZ = (cx, X, Y) => [cx - 4 + X, -9.6 + Y * 7.85 / 7.5];
   const mProj = S(null, { color: 0xd8d8d0, roughness: .45 }), mScreenR = S(null, { color: 0xeeeeea, roughness: .8 });
@@ -1226,7 +1226,7 @@ export function buildWorld(scene) {
     for (let k = 0; k < 3; k++) shelf3D(cx + (k - 1) * 1.45, zN + .26, 0, 1.25, 2.15, .42, 6, .85);
     // 동쪽 벽면: 대형 『2008학년도 2학기 주간 학사일정 및 교직원 담당 현황판』 칠판 & 달력
     add(mWoodDark, .05, 1.28, 3.2, cx + 3.82, 1.15, -5.6);
-    plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('2008학년도 2학기 주간 학사일정표  |  10.15 학예제 · 11.13 수능  |  교무부 · 학생부 · 연구부 (NEIS)', '#162c22', '#f2ead4', 20) }), 3.08, 1.16, cx + 3.79, 1.79, -5.6, -Math.PI / 2);
+    plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('2008학년도 2학기 주간 학사일정표  |  10.15 서린제 · 11.13 수능  |  교무부 · 학생부 · 연구부 (NEIS)', '#162c22', '#f2ead4', 20) }), 3.08, 1.16, cx + 3.79, 1.79, -5.6, -Math.PI / 2);
     plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeCalendar(), roughness: .9 }), .52, .65, cx + 3.82, 1.78, -8.1, -Math.PI / 2);
 
     // ② 북쪽 중앙 상석: 교감 · 교무부장 헤드 데스크 (z = -7.85, 남쪽을 바라봄)
@@ -1340,7 +1340,7 @@ export function buildWorld(scene) {
   }
   function lab(cx) {
     const zN = -9.6;
-    frontWall(cx, zN, true, ['불을 끄지 마']);
+    frontWall(cx, zN, true, ['실험 뒤 가스 밸브 확인']);
     [-2.4, 2.4].forEach(dx => [-7.4, -4.8].forEach(z => {
       add(mBlack, 1.0, .06, 2.0, cx + dx, .86, z); add(mMetal, .9, .86, 1.9, cx + dx, 0, z, { col: true });
       [-.5, .5].forEach(dz => stool(cx + dx + (dx < 0 ? .88 : -.88), z + dz, false));
@@ -1359,7 +1359,7 @@ export function buildWorld(scene) {
   }
   function computer(cx) {
     const zN = -9.6;
-    frontWall(cx, zN, true, ['시스템 오류']);
+    frontWall(cx, zN, true, ['파일은 꼭 저장할 것']);
     const scr = cur.pcScreens ||= [];
     // 학생용 PC 책상: 좌우 3줄 × 2대 (가운데 통로), 모두 칠판(-z)을 향한다
     const deskG = merge([bx(1.5, .04, .72, 0, .74, 0), bx(.04, .72, .68, -.73, .36, 0), bx(.04, .72, .68, .73, .36, 0), bx(1.42, .3, .02, 0, .55, -.34), bx(1.42, .02, .5, 0, .2, -.08)]);
@@ -1455,7 +1455,7 @@ export function buildWorld(scene) {
       g.strokeStyle = 'rgba(40,34,28,.75)'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(250, 400, 90, 120, 0, 0, 7); g.stroke(); g.beginPath(); g.moveTo(130, 600); g.quadraticCurveTo(250, 500, 370, 600); g.stroke();
       for (let i = 0; i < 80; i++) { g.lineWidth = .7; g.beginPath(); const x = 160 + rnd() * 180, y = 290 + rnd() * 230; g.moveTo(x, y); g.lineTo(x + 8, y + 12); g.stroke(); }
       g.fillStyle = '#3a2a22'; g.font = '24px serif'; g.fillText('예술은,', 40, 230); g.fillText('언젠가 다시 피어나니까.', 40, 262);
-      g.fillStyle = 'rgba(90,60,30,.25)'; g.fillRect(0, h - 40, w, 40); g.fillStyle = '#2a2420'; g.font = '18px sans-serif'; g.fillText('1 9 9 8 . 1 0 . 1 2  ·  별관 3층 미술실', 40, h - 14);
+      g.fillStyle = 'rgba(90,60,30,.25)'; g.fillRect(0, h - 40, w, 40); g.fillStyle = '#2a2420'; g.font = '18px sans-serif'; g.fillText('2008. 10. 15 ~ 10. 17  ·  별관 3층 미술실', 40, h - 14);
       g.fillStyle = 'rgba(60,40,20,.35)'; g.beginPath(); g.moveTo(w, 0); g.lineTo(w - 70, 0); g.lineTo(w, 90); g.fill();
     });
     // 바닥 물감 얼룩 데칼 · 팔레트 · 앞치마
@@ -1652,7 +1652,7 @@ export function buildWorld(scene) {
   const binSmallG = merge([new THREE.CylinderGeometry(.11, .1, .3, 14).translate(0, .15, 0), new THREE.CylinderGeometry(.115, .115, .025, 14).translate(0, .31, 0)]);
   const rollG = new THREE.CylinderGeometry(.055, .055, .1, 14).rotateZ(Math.PI / 2);
   const mPaperRoll = S(null, { color: 0xe8e4d8, roughness: .95 });
-  const STALL_SCRIBBLE = [['3번 칸 열지 마', '#2a3a8a'], ['휴지 좀 채워라', '#8a1018'], ['시험 망함 ㅠ', '#1a3a9a'], ['민아 ♥ 하늘', '#3a3a3a'], ['관리인 열쇠 봤음', '#2a2a2a'], ['10.12 11:40', '#5a1010'], ['선생님 미워', '#2a4a2a'], ['3번 칸 왜 잠갔지?', '#3a2a5a']];
+  const STALL_SCRIBBLE = [['3번 칸 열지 마', '#2a3a8a'], ['휴지 좀 채워라', '#8a1018'], ['시험 망함 ㅠ', '#1a3a9a'], ['지영 ♥ 민수', '#3a3a3a'], ['관리인 열쇠 봤음', '#2a2a2a'], ['10.12 11:40', '#5a1010'], ['선생님 미워', '#2a4a2a'], ['3번 칸 왜 잠갔지?', '#3a2a5a']];
   // 남 / 여 화장실: 본관 북쪽 = 남자(3층은 여자), 남쪽 = 여자, 별관은 1 · 3층 남자 · 2층 여자
   const toiletGender = (f, south, annex, cx = 0, name = '') => {
     if (name && name.includes('여자')) return 'f';
@@ -1683,7 +1683,7 @@ export function buildWorld(scene) {
     for (let i = 0; i < N; i++) {
       const a = xs(i) + (i === 0 ? .1 : .06), b = xs(i + 1) - .06, xc = (xs(i) + xs(i + 1)) / 2, w = b - a, locked = G === 'f' && i === 2;
       const d = hingeDoor(a, zF, w, 1.75, .13, 1.35, !locked, mStallDoor, '칸막이 문'); d.stall = true; d.stallNo = i + 1; if (locked) d.locked = true;
-      if (!locked) { lockers.push({ floor: cur.f, x: xc, z: -8.15, y: cur.y0, dir: { x: 0, z: 1 }, stallDoor: d, noPick: true, label: '칸막이 안에 숨기 (문을 닫는다)' }); props.push({ kind: 'flush', floor: cur.f, x: xc, z: -9.05, y: .55, label: '변기 물 내리기 — 큰 소리가 난다' }); }
+      if (!locked) { lockers.push({ floor: cur.f, x: xc, z: -8.15, y: cur.y0, dir: { x: 0, z: 1 }, stallDoor: d, noPick: true, label: '화장실 칸' }); props.push({ kind: 'flush', floor: cur.f, x: xc, z: -9.05, y: .55, label: '변기 물 내리기' }); }
       else {   // 잠긴 3번 칸: 문 아래 15cm 틈으로 피 묻은 실내화 두 짝
         const wsh = S(null, { color: 0xd8d0c4, roughness: .7 }), rsh = S(null, { color: 0x6a0c0c, roughness: .4 });
         [-.09, .09].forEach(dx => { add(wsh, .09, .06, .24, xc + dx, 0, -7.86); add(rsh, .092, .015, .1, xc + dx, .06, -7.8); }); blood('splat', xc, .012, -7.95, .7, 0, true);
@@ -1727,7 +1727,7 @@ export function buildWorld(scene) {
       // 소변기 상부 화강암 선반 (우산·소지품 거치 선반)
       add(S(null, { color: 0x8a8e92, roughness: .35, metalness: .15 }), .26, .04, 2.82, X0 + .13, 1.36, -5.0);
       meshAt(new THREE.CircleGeometry(.11, 14).scale(1, 1.5, 1), S(null, { color: 0x14100a, roughness: .05 }), X0 + .12, .55, UZ[1], Math.PI / 2);   // 막힌 가운데 소변기: 검은 오물
-      props.push({ kind: 'search', floor: cur.f, x: X0 + .2, z: UZ[1], y: .8, label: '막힌 소변기 뒤지기', loot: { item: 'tape' }, where: '화장실', id: 'urinal' });
+      props.push({ kind: 'search', floor: cur.f, x: X0 + .2, z: UZ[1], y: .8, label: '막힌 소변기 살펴보기', loot: { item: 'tape' }, where: '화장실', id: 'urinal' });
     } else {   // 여자화장실 서벽: 파우더룸 화장대 + 3D 거울(WC-004) 2기 + 간접조명 + 위생용품 자판기 + 전신거울
       add(mAlu, .03, .86, 1.7, X0 + .015, 1.1, -5.2); plane(cur.interior, mMirrorT, 1.62, .8, X0 + .035, 1.53, -5.2, Math.PI / 2);
       model('h133/WC-004', X0 + .04, .95, -5.65, Math.PI / 2);
@@ -1759,7 +1759,7 @@ export function buildWorld(scene) {
       const bwl = meshAt(basinG, mPorc, X1 - .26, .86, z); bwl.material = mPorc;
       model('h133/WC-001', X1 - .26, 0, z, -Math.PI / 2, { s: .84 });
       meshAt(new THREE.CircleGeometry(.03, 10).rotateX(-Math.PI / 2), mChrome, X1 - .26, .775, z);
-      meshAt(tapG, mTap, X1 - .08, .9, z, -Math.PI / 2); props.push({ kind: 'sink', floor: cur.f, x: X1 - .3, z, y: .95, sinkNo: i, label: '세면대 수도꼭지 틀기 (세수 · 물소리로 유인)' });
+      meshAt(tapG, mTap, X1 - .08, .9, z, -Math.PI / 2); props.push({ kind: 'sink', floor: cur.f, x: X1 - .3, z, y: .95, sinkNo: i, label: '세면대 수도꼭지 틀기' });
       meshAt(trapG, mTap, X1 - .26, .76, z, -Math.PI / 2);
       add(mAlu, .3, .04, .04, X1 - .15, .74, z);   // 받침 브래킷
       // 세면대 사이 물비누 디스펜서 & 고체 비누 받침
@@ -2916,7 +2916,7 @@ export function buildWorld(scene) {
       const red = new THREE.LineBasicMaterial({ color: 0xc01818 }); const pts = [];
       for (let k = 0; k < pins.length - 1; k += 1) pts.push(new THREE.Vector3(x1 - .035, pins[k][1], pins[k][0]), new THREE.Vector3(x1 - .035, pins[(k + 3) % pins.length][1], pins[(k + 3) % pins.length][0]));
       cur.interior.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), red)); }
-    graffiti('그날 밤을 기억해', cx, 2.5, z1 - .02, Math.PI, 2.2);
+    graffiti('반출 금지 — 교무부', cx, 2.5, z1 - .02, Math.PI, 2.2);
     const t4 = A(4.3, 7.3, 1.4, 1.1); // 4 녹음 테이프 (교무부장의 마지막 녹음)
     add(mCardboard, .6, .45, .45, t4.x, 0, t4.z, { col: true }); tapeRecorder('tape5', t4.x, .45, t4.z, .3);
     const p5 = A(7.9, 5.2, .8, 2.4); // 5 은닉 통로 (배수실로 돌아가는 좁은 틈)
@@ -2991,7 +2991,7 @@ export function buildWorld(scene) {
       const mkR = rx => { const r = dyn(new THREE.Group()); r.position.set(rx, .066, -.01); r.add(new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .012, 14), mWhite)); r.add(new THREE.Mesh(new THREE.BoxGeometry(.076, .015, .012), mDarkMetal)); r.add(new THREE.Mesh(new THREE.BoxGeometry(.012, .015, .076), mDarkMetal)); rg.add(r); return r; };
       const reelL = mkR(-.07), reelR = mkR(.07);
       const led = dyn(new THREE.Mesh(new THREE.SphereGeometry(.014, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff3020 }))); led.position.set(.12, .068, .06); rg.add(led);
-      props.push({ kind: 'robj', k: 'principal_recorder', t: 'principal', floor: cur.f, x: cx + .45, z: -7.45, y: .88, r: 2.3, label: '교장실 비밀 녹취기 재생 — 교장선생님 육성 녹음 듣기', anim: { type: 'tape', g: rg, reelL, reelR, playBtn, led, playT: 0 } }); }
+      props.push({ kind: 'robj', k: 'principal_recorder', t: 'principal', floor: cur.f, x: cx + .45, z: -7.45, y: .88, r: 2.3, label: '교장실 탁상 녹음기 재생하기', anim: { type: 'tape', g: rg, reelL, reelR, playBtn, led, playT: 0 } }); }
     trophyCase(cx + 3.55, -7.9, -Math.PI / 2, 1.6); shelf3D(cx - 3.62, -7.6, Math.PI / 2, 1.6, 2.0, .4, 5, .8);
     potPlant(cx + 3.3, 0, -2.4, false); papers(cx, -8, -2.4, 6);
   }
@@ -3134,7 +3134,7 @@ export function buildWorld(scene) {
     deskChair(cx, -5.0, Math.PI);
     cyl(mGlass, .05, .22, cx + .15, .75, -5.65, 10); for (let k = 0; k < 3; k++) { const pc = meshAt(new THREE.CylinderGeometry(.0045, .0045, .19, 6), S(null, { color: [0xd8a020, 0x2a5a8a, 0xb03028][k], roughness: .6 }), cx + .15 + rr(-.02, .02), .93 + rr(0, .02), -5.65 + rr(-.02, .02)); if (pc && pc.rotation) { pc.rotation.z = rr(-.14, .14); pc.rotation.x = rr(-.14, .14); } }
     plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('3-2 윤하늘', '#e8e4d8', '#2a2a2a', 30), roughness: .8 }), .2, .06, cx - .15, .757, -5.5, 0, -Math.PI / 2);
-    graffiti('집에 가고 싶어', cx - 2.2, 1.6, -1.765, Math.PI, 2.0);
+    graffiti('하늘아 어디야', cx - 2.2, 1.6, -1.765, Math.PI, 2.0);
     for (let k = 0; k < 4; k++) add(mCardboard, rr(.4, .6), rr(.3, .5), rr(.4, .6), cx + rr(-2.4, 2.4), 0, -3.0 + rr(-.4, .3), { ry: rr(-.5, .5) });
     classClue(cx, '3-2'); papers(cx, -8, -2.4, 10);
   }
@@ -3405,7 +3405,7 @@ export function buildWorld(scene) {
     ceilingDamage(-34, 34, -1.2, 1.2, 9); SLOTS.forEach(cx => { if (rnd() < .5) ceilingDamage(cx - 3, cx + 3, -8.5, -2.5, 1); });
     exitSign(0, 2.95, -1.43); exitSign(-35, 2.9, 0, Math.PI / 2); exitSign(35, 2.9, 0, -Math.PI / 2);
     extinguisher(-1.6, -1.25); extinguisher(33.5, 1.2);
-    graffiti(pick(['2008.10.12 잊지 않는다', '학교는 거짓말쟁이', '진실을 밝혀라', '윤하늘 어디 있어?']), SLOTS[2] + 2.5, 1.6, -1.44, 0, 2.6);
+    graffiti(pick(['12일 밤에 본 사람?', '학교는 거짓말쟁이', '교내 이상 없음?', '윤하늘 어디 있어?']), SLOTS[2] + 2.5, 1.6, -1.44, 0, 2.6);
     [-26, 6, 22].forEach(x => bin(x, 1.15));
     if (!o.basement || f === 4) { alarmBell(-12.5, -1.43, 0); cctv(-35.6, CH, -1.2, 0, {target:[0,1.5,0],label:AREA_NAMES[f]+' · 복도 서쪽'}); cctv(35.6, CH, -1.2, 0, {target:[0,1.5,0],label:AREA_NAMES[f]+' · 복도 동쪽'}); }
     if (f === 0) { addPhoto('p1', SLOTS[6] + 2.6, .76, -8.7, .2); blood('drag', -3, .015, -.4, 1.8, 1.5, true); }
@@ -3875,7 +3875,7 @@ export function buildWorld(scene) {
     add(mWoodDark, .12, 3.3, .4, 36.5, 0, z1 - .15); add(mWoodDark, .12, 3.3, .4, 39.5, 0, z1 - .15); add(mWoodDark, 3.12, .12, .4, 38, 3.24, z1 - .15);
     plane(F.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('비상구', '#0a3a1a', '#7dffa0', 30) }), 1.4, .35, 38, 3.7, z1 - t - .02, Math.PI);
     plane(F.interior, mClockM, .9, .9, 43, 5.4, z1 - t - .02, Math.PI);
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('제 41회 서린 체육대회 · 학예제', '#1b2c46', '#f0e4b8', 22), roughness: .85 }), 3.8, .85, 33, 3.6, z1 - t - .03, Math.PI);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('제 41회 서린 체육대회 · 10월 24일', '#1b2c46', '#f0e4b8', 22), roughness: .85 }), 3.8, .85, 33, 3.6, z1 - t - .03, Math.PI);
     // 벽면 충격방지 안전 쿠션 매트 (코트 남벽·서벽 하단)
     for (let x = 29.2; x <= 35.4; x += 1.55) add(mPadBlue, 1.42, 1.85, .08, x, .15, z1 - t - .05);
     for (let x = 40.6; x <= 42.4; x += 1.55) add(mPadBlue, 1.42, 1.85, .08, x, .15, z1 - t - .05);
@@ -3965,7 +3965,7 @@ export function buildWorld(scene) {
     tbl(mWoodDark, 1.6, .75, .8, 22.2, 0, 14.2, { col: true }); deskChair(22.2, 13.3, 0); crt(21.8, .76, 14.2, Math.PI);   // 화면이 의자(북쪽) 쪽을 본다
     tbl(mWoodDark, 1.6, .75, .8, 25.4, 0, 14.2, { col: true }); deskChair(25.4, 13.3, 0);
     trophyCase(20.6, 16.5, Math.PI / 2, 1.8);
-    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('[빛바랜 액자] 2008 제41회 체육대회 결승 대진표  |  계주 마지막 주자: 3-2 윤하늘', '#f0eee6', '#1e2830', 20), roughness: .4 }), 2.8, 1.2, 24.0, 1.75, gz0 + t + .03, 0);
+    plane(F.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('2008 제41회 체육대회 대진표 (10. 24)  |  계주 마지막 주자: 3-2 윤하늘', '#f0eee6', '#1e2830', 20), roughness: .4 }), 2.8, 1.2, 24.0, 1.75, gz0 + t + .03, 0);
     for (let k = 0; k < 4; k++) add(mLockerT, .62, 1.85, .52, 21.2 + k * .66, 0, 19.45, { col: true, ry: Math.PI });
     // 체육용구 보관실 가구: 대형 용구 선반 2열 · 뜀틀(Vaulting Box) · 농구공 바구니 카트 · 줄다리기 밧줄 · 평균대
     shelf3D(20.6, 22.8, Math.PI / 2, 2.8, 2.1, .55, 4, 0);
@@ -4356,14 +4356,13 @@ export function buildWorld(scene) {
     { const [x, z] = A.hatch; add(mDarkMetal, 1.0, .05, .8, x, .01, z); for (let k = 0; k < 4; k++) add(mRust, .9, .012, .03, x, .062, z - .3 + k * .2); meshAt(new THREE.TorusGeometry(.06, .012, 6, 12).rotateX(Math.PI / 2), mChrome, x + .35, .07, z);
       doors.push({ floor: 4, x, z, r: 1.1, needPower: true, label: '철제 덮개 들어 올리기 (좁은 통로)', to: { floor: 4, x: 29.8, z: 3.1, yaw: Math.PI } }); }
     { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 340; const g = cv.getContext('2d'), tx = (t, f, x, y, c = '#1c1a17') => { g.fillStyle = c; g.font = f; g.fillText(t, x, y); }; g.fillStyle = '#dcd3ba'; g.fillRect(0, 0, 512, 340); g.textAlign = 'center';
-      tx('서 린 일 보', 'bold 50px serif', 256, 54); tx('호 외   ·   2008년 10월 13일 월요일', '17px serif', 256, 80); g.fillRect(16, 90, 480, 3); tx('서린고 심야 실종 사건', 'bold 42px serif', 256, 138); tx('학교 “확인 중” … 지하 펌프실 통제', 'bold 23px serif', 256, 170);
+      tx('서 린 일 보', 'bold 50px serif', 256, 54); tx('호 외   ·   2008년 10월 13일 월요일', '17px serif', 256, 80); g.fillRect(16, 90, 480, 3); tx('서린고 3학년 연락 두절', 'bold 42px serif', 256, 138); tx('학교 “연습 마치고 귀가 … 교내 이상 없음”', 'bold 22px serif', 256, 170);
       g.fillStyle = '#6d675a'; for (let c = 0; c < 4; c++) for (let r = 0; r < 14; r++) if (c !== 1 || r > 8) g.fillRect(20 + c * 120, 190 + r * 10, r % 5 === 4 ? 58 : 106 - (r * 7 + c * 5) % 9, 4); g.fillStyle = '#4b463c'; g.fillRect(140, 188, 106, 82); g.fillStyle = '#857d6c'; g.fillRect(150, 222, 86, 48); g.fillRect(176, 204, 34, 20);   // 사진: 어두운 교사 윤곽
       const mT = new THREE.CanvasTexture(cv); mT.colorSpace = THREE.SRGBColorSpace; const mP = new THREE.MeshStandardMaterial({ map: mT, roughness: .92 }); plane(F.interior, mP, .62, .41, 33.52, 1.46, -1.487);   // 펌프실 문 옆 복도 벽에 붙인 호외 (바닥의 신문은 폴리스라인 모델)
       addNote('n_seomun_ilbo', A.ilbo[0], A.ilbo[2], A.ilbo[1]); }
     secretRoom(32);
-    // 복도: 비상 통로 (서쪽 끝 철문 · 열쇠 다섯) · 낙서 · 끌린 자국 · 비상벨 · 감시 카메라 · 사물함
+    // 복도: 비상 통로 (서쪽 끝 철문 · 열쇠 다섯) · 비상벨 · 감시 카메라 · 사물함
     doors.push({ floor: 4, x: A.exit[0], z: A.exit[1], r: 1.6, label: '비상 통로 (정문 방향)', need: KEY_NAMES.length, to: { floor: 0, x: -12, z: 67.5, yaw: Math.PI } });
-    graffiti('2008.10.12 잊지 않는다', 14.4, 1.6, -1.49, 0, 2.4); blood('drag', 10, .03, .2, 2, 1.57, true); blood('splat', -20, .03, -.5, 1.4, 0, true);
     alarmBell(-12.5, -1.47, 0); keep(props, 'bell::4:-125:-8'); const cy = B1.D.CEIL - .012;
     cctv(-35.6, cy, -1.2, 0, { mountY: cy, target: [0, 1.5, 0], label: AREA_NAMES[4] + ' · 복도 서쪽' }); cctv(35.6, cy, -1.2, 0, { mountY: cy, target: [0, 1.5, 0], label: AREA_NAMES[4] + ' · 복도 동쪽' });
     for (const x of B1.LOCKERS) { for (let k = -1; k < 2; k++) { const lx = x + k * .66; add(mLockerT, .62, 1.85, .5, lx, .02, -1.24, { col: true }); const sl = plane(F.interior, new THREE.MeshBasicMaterial({ color: 0x0a0a0a }), .06, .35, lx + .12, 1.35, -.98); if (sl) { sl.userData.dynamic = true; LOCKER_BOXES.push({ slot: sl, f: 4, x: lx }); } }
@@ -4591,7 +4590,7 @@ export function buildWorld(scene) {
     OUT.add(b);
   }
   plane(OUT, new THREE.MeshBasicMaterial({ map: T.makeSign('서 린 고 등 학 교  서 문 (西 門)', '#1c1812', '#e8dfc0', 26), color: 0xb0aa98 }), 4.2, .58, -113.25, 3.92, 55.6, Math.PI / 2);
-  doors.push({ floor: 0, x: -112.4, z: 55.6, r: 2.8, label: '서문 (쇠사슬)', win: true, locked: '녹슨 쇠사슬로 단단히 묶여 있다. 열쇠 조각을 모두 모으면 풀릴지도 모른다.' });
+  doors.push({ floor: 0, x: -112.4, z: 55.6, r: 2.8, label: '서문 (쇠사슬)', win: true, locked: '새 쇠사슬이 감겨 있다. 자물쇠 꼬리표에 「교무부」. 지금은 열 수 없다.' });
 
   // 서문 바깥쪽 서쪽 외곽 대로(x: -126 ~ -114.8) / 횡단보도 / 가로등 & 제2주차장 내 통학버스 배치
   const mYellow = new THREE.MeshBasicMaterial({ color: 0x9a8a30 }), mWhiteL = new THREE.MeshBasicMaterial({ color: 0xaaa89c });
@@ -4910,8 +4909,8 @@ export function buildWorld(scene) {
     if (window.__oldGuard) plane(OUT, new THREE.MeshBasicMaterial({ map: T.makeSign('경비실', '#1e2a2e', '#d9e4d0', 34), color: 0x9aa59a }), 1.1, .3, GUARD_LAYOUT.originX + 1.1, 2.30, GUARD_LAYOUT.originZ + .125, 0);
     Object.assign(guardRoom, { holder, furnitureColliders, fallback: G, fallbackDoorPivot: doorPivot, doorCollider, ceilingCover: false, templates: { wall: mFacade, floor: mFloorTile, wood: mWood, metal: mMetal, fabric: guardFabric }, layout: GUARD_LAYOUT });
     props.push({ kind: 'robj', k: 'guarddoor', t: 'guard', floor: 0, x: GUARD_LAYOUT.doorX + .425, z: GUARD_LAYOUT.doorZ, y: 1.05, r: 1.5, label: '경비실 문 닫기' });
-    props.push({ kind: 'robj', k: 'guardlog', t: 'guard', floor: 0, ...GUARD_LAYOUT.log, x: 5.6, z: 67.14, r: 2.1, label: '경비실 심야 순찰 일지 & 경비원 육성 녹음 확인하기' });
-    props.push({ kind: 'robj', k: 'guard_recorder', t: 'guard', floor: 0, x: 6.45, z: 67.08, y: 0.84, r: 2.1, label: '경비실 보이스레코더 — 일주일 전 그날 밤 경비원 녹취록 재생' });
+    props.push({ kind: 'robj', k: 'guardlog', t: 'guard', floor: 0, ...GUARD_LAYOUT.log, x: 5.6, z: 67.14, r: 2.1, label: '경비실 순찰 일지 펼쳐 보기' });
+    props.push({ kind: 'robj', k: 'guard_recorder', t: 'guard', floor: 0, x: 6.45, z: 67.08, y: 0.84, r: 2.1, label: '경비실 보이스레코더 재생하기' });
     props.push({ kind: 'robj', k: 'guardcctv', t: 'guard', floor: 0, ...GUARD_LAYOUT.cctv, label: 'CCTV 전원 끄기' });
     guardAnnex = buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, model: (n, x, y, z, ry, o = {}) => model(n, x, y, z, ry, { ...o, out: true }), makeSign: T.makeSign, mats: { facade: mFacade, wall: mWall, white: mWhite, floor: mFloorTile, wood: mWood, metal: mMetal, glass: mWinIn } });
     col(GANX.x1 - .95, GANX.x1, GANX.doorZ1 - .02, GANX.doorZ1 + .04, true);

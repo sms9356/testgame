@@ -1,13 +1,12 @@
 // 사용자 제공 「메가 익스팬션 & 엔진 최적화」 패치 — 클래스 원문 그대로 (모듈로 감싸기만 함). 게임 연결: game.js §17
 import * as THREE from './vendor/three.module.js';
-import { vegCarrier } from './vegModels.js?v=560';
+import { vegCarrier } from './vegModels.js?v=561';
 /**
  * ============================================================================
- * 〈서린고 : 잊혀진 시간〉 대규모 공간 확장 · 60FPS 성능 안정화 · 광대한 스토리 · 미니게임 · 수집품 패치
- * - 1) 청크 컬링(Zone Frustum/Distance Culling) & 동적 라이트 풀링(Light Pool)으로 렉 완벽 제거
- * - 2) 캠퍼스 대규모 확장 구역(대강당/체육관, 중앙 중정, 지하 보존서고) 생성기
- * - 3) 4막 스토리 매니저 & 3대 수집품(명찰 12종, 카세트테이프 6종, 비망록 8종) 도감 UI
- * - 4) 실시간 인터랙티브 미니게임 3종 (전압 타이밍, 주파수 동조, 다이얼 해정)
+ * 〈서린고 : 잊혀진 시간〉 캠퍼스 확장 구역 · 성능 안정화 · 서약서를 쓴 학생들의 명찰과 증언 테이프
+ * - 1) 청크 컬링(Zone Frustum/Distance Culling)
+ * - 2) 캠퍼스 확장 구역(대강당, 중앙 중정, 지하 방공호) 생성기
+ * - 3) 명찰 12개(10월 13일 서약서를 쓴 학생들이 뒷면에 적어 둔 한 줄) · 증언 테이프 6개 · J 키 기록
  * ============================================================================
  */
 class MegaSchoolExpansionAndOptimizer {
@@ -29,59 +28,39 @@ class MegaSchoolExpansionAndOptimizer {
     this.managedLights = [];    // { light, baseIntensity, worldPos }
     this.sharedCache = { geometries: new Map(), materials: new Map(), textures: new Map() };
 
-    // 2. 광대한 스토리(4막) 및 수집품(Collectibles) 상태
+    // 2. 찾아낸 명찰 · 증언 테이프
     this.storyState = {
-      currentAct: 1,
-      actTitles: {
-        1: "제1막: 고립된 자정 (본관의 흔적)",
-        2: "제2막: 금지된 실험 (별관 연결통로 돌파)",
-        3: "제3막: 물에 잠긴 기록 (지하 시설과 수조)",
-        4: "제4막: 2008년의 새벽 (최후의 탈출)"
-      },
-      nametags: new Set(),  // 수집한 학생 명찰 (최대 12개)
-      tapes: new Set(),     // 수집한 카세트테이프 (최대 6개)
-      documents: new Set(), // 수집한 비망록 일지 (최대 8개)
+      nametags: new Set(),  // 찾은 명찰 (12)
+      tapes: new Set(),     // 들은 테이프 (6)
       totalNametags: 12,
-      totalTapes: 6,
-      totalDocs: 8
+      totalTapes: 6
     };
 
-    // 수집품 상세 로어(Lore) 데이터
+    // 명찰: 10월 13일 조회 뒤 서약서를 쓴 열두 명. 뒷면 볼펜 글씨 = 그날 밤 · 이튿날 아침 선생님들이 한 일 (때 순서대로)
+    // 테이프: 저마다의 변명과 진술. 그 말을 깨는 문서는 다른 방에 있다
     this.LORE_DB = {
       nametags: [
-        { id: "tag_01", name: "2-3 김서윤", zone: "본관 1층 상담실", desc: "뒷면에 '선생님이 지하실로 내려오라고 했다'고 적혀 있다." },
-        { id: "tag_02", name: "2-1 박지호", zone: "본관 지하 펌프실", desc: "배수구 철망 사이에 끼어 있던 진흙 묻은 명찰." },
-        { id: "tag_03", name: "1-4 최유진", zone: "별관 3층 음악실", desc: "그랜드 피아노 건반 아래에 숨겨져 있던 명찰." },
-        { id: "tag_04", name: "3-2 한도윤", zone: "별관 2층 과학준비실", desc: "시약에 부식되어 이름이 반쯤 지워져 있다." },
-        { id: "tag_05", name: "2-2 이수아", zone: "별관 2층 동아리실", desc: "암실 인화 수조 안에서 건져낸 붉은 명찰." },
-        { id: "tag_06", name: "3-1 정민재", zone: "본관 1층 보건실", desc: "커튼 친 침대 매트리스 밑에 끼워져 있었다." },
-        { id: "tag_07", name: "1-2 강하은", zone: "별관 1층 요리실(101)", desc: "차갑게 식은 오븐 안에서 발견된 명찰." },
-        { id: "tag_08", name: "2-4 윤성현", zone: "본관 3층 학생회실", desc: "학생회 투표함 바닥에 들어 있던 명찰." },
-        { id: "tag_09", name: "3-3 조예린", zone: "별관 3층 전시공간", desc: "유리 쇼케이스 안에 전시품처럼 놓여 있었다." },
-        { id: "tag_10", name: "1-1 신동혁", zone: "지하 수영장 탈의실", desc: "젖은 사물함 바닥에 붙어 있던 명찰." },
-        { id: "tag_11", name: "2-3 오채원", zone: "대강당 무대 뒤", desc: "무대 조명 콘솔 옆에 놓여 있던 명찰." },
-        { id: "tag_12", name: "3-4 배준서", zone: "옥상 물탱크 옆", desc: "옥상 철망에 걸려 바람에 흔들리던 마지막 명찰." }
+        { id: "tag_11", name: "2-3 오채원", time: "22:45", desc: "의자를 다 접고 대강당을 나왔다. 경비 아저씨가 본관 환기구에 귀를 대고 있다가 교무실 쪽으로 뛰어갔다." },
+        { id: "tag_10", name: "1-1 신동혁", time: "22:47", desc: "체육관 관람석 불이 한꺼번에 꺼졌다. 강태식 선생님이 “너희는 못 들은 걸로 해라”라고 했다. 무슨 소리였는지는 말해 주지 않았다." },
+        { id: "tag_01", name: "2-3 김서윤", time: "22:50", desc: "현관에서 교무부장 선생님이 방송부 선배들을 집으로 보냈다. 하늘 선배만 없었다. 한 선배가 자꾸 뒤를 돌아봤다." },
+        { id: "tag_03", name: "1-4 최예은", time: "23:00", desc: "매점 옆 공중전화에 교무부장 선생님이 있었다. “네, 아침까지만” 하고 끊었다. 나를 보더니 기숙사로 가라고 했다." },
+        { id: "tag_06", name: "3-1 정민재", time: "23:20", desc: "본관만 불이 나갔다. 과학부장 선생님이 계단에 서서 “세 번이나 올렸는데” 하고 혼잣말을 했다." },
+        { id: "tag_04", name: "3-2 한도윤", time: "23:40", desc: "운동장 스피커가 지직거리다 뚝 끊겼다. 조금 뒤 지하 환기구에서 하늘이 목소리가 들렸다. 사감 선생님이 창문을 닫으라고 했다." },
+        { id: "tag_08", name: "2-4 윤성현", time: "01:00", desc: "본관은 깜깜한데 교무회의실 창에만 손전등 불빛이 모여 있었다. 선생님들 차는 한 대도 안 나갔다." },
+        { id: "tag_05", name: "2-2 이나래", time: "05:50", desc: "새벽 운동을 나왔다가 봤다. 교무부장 선생님이 장화를 신고 본관 지하로 내려갔다. 비도 안 오는 날이었다." },
+        { id: "tag_02", name: "2-1 박지호", time: "05:55", desc: "보건실 앞 복도가 젖어 있었다. 보건 선생님이 담요 두 장을 안고 뛰어갔다. 운동화에서 물이 났다." },
+        { id: "tag_09", name: "3-3 조예린", time: "06:02", desc: "재단 승합차가 후문으로 나갔다. 운전은 교무부장 선생님이 했다. 뒷유리는 안에서 신문지로 가려 놓았다." },
+        { id: "tag_07", name: "1-2 강하은", time: "06:20", desc: "구급차가 정문까지 왔다가 그냥 돌아갔다. 교감 선생님이 “애들 장난 전화입니다” 하고 종이에 서명했다." },
+        { id: "tag_12", name: "3-4 배준서", time: "07:30", desc: "출석부를 가지러 갔다. 교감 선생님이 3-2 출석부 한 칸을 볼펜으로 채우고 있었다. 조회도 하기 전이었다." }
       ],
       tapes: [
-        { id: "tape_01", title: "테이프 #1: 상담교사의 면담 기록", transcript: "“그날 상담을 마치고 나오는데, 하늘이가 방송 원고를 보여 줬어요. 기념 방송은 자기가 꼭 하겠다고요. 아이가 사라진 뒤에도 교장 선생님은 결석으로 적으라고 했어요. 지하에서 들리던 소리를 저는 들었습니다. 못 들은 척했을 뿐이에요.”" },
-        { id: "tape_02", title: "테이프 #2: 야간 경비원의 순찰 기록", transcript: "“순찰 일지, 밤 열한 시 사십 분. 정전 직전에 펌프실 쪽에서 문 두드리는 소리가 났어유. 열쇠는 교무부장이 가져갔다고 혔고요. 본관과 별관 연결통로 방화문은 닫아 둬요. 그 그림자는 손전등을 비추거나 큰 공명음이 나면 뒤로 물러나더라고.”" },
-        { id: "tape_03", title: "테이프 #3: 과학교사의 점검 증언", transcript: "“과학 준비실에서 예비 퓨즈를 찾고 있었습니다. 불이 나간 뒤 지하 펌프 소리도 끊겼어요. 아이가 아직 아래에 있다는 말을 듣고도 전기부터 복구하려 했죠. 그날 방송을 잡으려면 수신기를 구십팔 점 사 메가헤르츠에 맞추세요. 그 주파수만은 아직 살아 있습니다.”" },
-        { id: "tape_04", title: "테이프 #4: 방송부원의 마지막 송출", transcript: "“담력 체험이라고, 잠깐만 문을 잠그자고 했어요. 하늘 선배가 안에서 그만하라고 했는데도 우린 웃었어요. 정전이 나자 다 도망쳤고요. 누구라도 듣고 있다면 옥상 안테나로 가 주세요. 교내에선 신호가 막혀요. 이번엔 제발 그 목소리를 밖으로 보내 주세요.”" },
-        { id: "tape_05", title: "테이프 #5: 교장실 비밀 녹취록", transcript: "“보고서에는 실종이라고 썼네. 학교 이름이 신문에 나는 게 두려웠어. 그 아이 부모에게조차 정전 얘기는 하지 말라고 했지. 교장실 괘종시계를 자정에 맞추면 서고 금고가 열리네. 정문 열쇠 다섯 조각과 함께, 우리가 감춘 기록도 찾아 주게.”" },
-        { id: "tape_06", title: "테이프 #6: 서연이 남긴 녹음 메모", transcript: "“이 녹음을 듣는다면 우리 길이 엇갈린 거야. 정문까지 가 봤는데 개폐기에 전원이 안 들어와. 증거만 모아서는 안 돼. 열두 개의 명찰에 적힌 이름을 모두 찾아 줘. 하늘 선배도, 그날 남겨진 사람들도 잊히지 않도록. 이번엔 꼭 끝까지 가자.”" }
+        { id: "tape_01", title: "증언 테이프 1 — 행정실 직원", who: "📼 행정실 직원", transcript: "월요일 아침에 출근했더니 제 책상에 서약서 열두 장이 올라와 있었어요. 학생 이름은 벌써 찍혀 있었고요. 교감 선생님이 서명만 받아 오라고 했어요. 무슨 일이냐고 물으니까, 조회 때 휴교를 알릴 거라고만 했어요. 저는 심부름만 했어요. 정말 그것뿐이에요." },
+        { id: "tape_02", title: "증언 테이프 2 — 당직 경비 박종철", who: "🔦 당직 경비원 · 박종철 아저씨", transcript: "밤 열 시 사십오 분이었어유. 환기구에서 뭐 두드리는 소리가 나길래 교무실에 가서 지하 열쇠를 달라 혔지유. 교무부장님이 애들은 다 보냈다, 배관 소리다, 그러데유. 열한 시 오 분에는 무전으로 지하는 돌지 말라 혔고. 그래서 안 돌았어유. 열쇠는 나한티 없었어유." },
+        { id: "tape_03", title: "증언 테이프 3 — 과학부장 최동혁", who: "📼 과학부장 · 최동혁 선생님", transcript: "정전은 열한 시 이십 분입니다. 본관 부하가 넘쳤어요. 예비 퓨즈 하나로는 안 됐습니다. 저는 분전반만 봤습니다. 지하에 누가 있는지는 들은 바 없습니다. 안전 요청은 규정대로 올렸고, 결재는 제 소관이 아닙니다. 이제 됐습니까." },
+        { id: "tape_04", title: "증언 테이프 4 — 3-2 담임 정은수", who: "📼 3학년 2반 담임 · 정은수 선생님", transcript: "하늘이 담임입니다. 월요일 아침에 출석부를 폈더니 하늘이 칸에 벌써 결석이라고 적혀 있었어요. 제 글씨가 아니었습니다. 고쳐 달라고 했더니 교감 선생님이 서류대로 하라고 하셨어요. 저는 서명하지 않았습니다. 화요일에 전출 통보를 받았어요." },
+        { id: "tape_05", title: "증언 테이프 5 — 교장 한경수", who: "📼 제9대 교장 · 한경수", transcript: "학교 입장은 하나일세. 학생은 연습을 마치고 귀가하던 중에 연락이 끊겼네. 교내에는 이상이 없었어. 지하 열쇠는 당직 경비가 관리하는 걸세. 내가 보고를 받은 건 아침 일곱 시 반이야. 그 전에는 전화 한 통 받은 적이 없네." },
+        { id: "tape_06", title: "증언 테이프 6 — 박민아의 취재 녹음", who: "📱 박민아 (취재 녹음)", transcript: "박민아, 취재 녹음. 토요일 밤이다. 발표문에는 귀가 중이라고 되어 있다. 그런데 정문 경비 일지에는 하늘 언니가 나간 기록이 없다. 방송실 장비실에 예약 타이머가 있다고 들었다. 확인하고 나온다. 오래 걸리면 다은 언니한테 전화할 것." }
       ]
-    };
-
-    // 3. 미니게임 상태
-    this.minigame = {
-      active: false,
-      type: null,
-      cursorPos: 0,
-      cursorDir: 1,
-      stage: 0,
-      freqValue: 92.0,
-      targetFreq: 98.4,
-      onSuccess: null
     };
 
     this.interactables = [];
@@ -101,7 +80,7 @@ class MegaSchoolExpansionAndOptimizer {
     this._injectMegaUI();
     this._bindMegaHotkeys();
 
-    console.log("[MegaExpansion] 대규모 공간 확장 · 60FPS 최적화 · 스토리/미니게임 엔진 가동 완료");
+    console.log("[MegaExpansion] ready");
   }
 
   // WebGL 렌더러 해상도 및 섀도우맵 최적화로 저사양/고해상도 모니터 프레임 드랍 방지
@@ -199,7 +178,6 @@ class MegaSchoolExpansionAndOptimizer {
     );
     velvetCurtain.position.set(-W / 2 + 2.5, 3.5, -D / 2 + 4.6);
 
-    // 단상 위 연설대 (2008년 졸업식 방송 미니게임 트리거)
     const podium = new THREE.Mesh(
       new THREE.BoxGeometry(0.9, 1.25, 0.65),
       new THREE.MeshStandardMaterial({ color: 0x4a2c1a })
@@ -208,16 +186,11 @@ class MegaSchoolExpansionAndOptimizer {
 
     g.add(stage, velvetCurtain, podium);
 
-    // 상호작용: 대강당 단상 방송 콘솔 (주파수 동조 미니게임 실행)
+    // 리허설 녹음 테이프가 걸린 음향 콘솔 (동작은 game.js 가 연결한다)
     podium.userData.interactable = {
       id: "gym_stage_podium",
-      promptText: "[E] 대강당 단상 음향 콘솔 조작 — [미니게임: 주파수 동조] 실행",
-      onInteract: ({ notify }) => {
-        this.openRadioTunerMinigame(() => {
-          this.advanceStoryAct(2, notify);
-          if (notify) notify("📻 [주파수 98.4MHz 동조 성공] 스피커에서 교장실 비밀 금고 힌트와 함께 실종 사건의 진실이 흘러나옵니다!");
-        });
-      }
+      promptText: "[E] 대강당 단상 음향 콘솔 — 끊긴 리허설 테이프 잇기",
+      onInteract: () => {}
     };
     this.interactables.push({ mesh: podium, ...podium.userData.interactable });
 
@@ -274,13 +247,8 @@ class MegaSchoolExpansionAndOptimizer {
 
     statueBase.userData.interactable = {
       id: "courtyard_founder_statue",
-      promptText: "[E] 중정 창립자 석상 비문 조사 — [미니게임: 석상 다이얼 퍼즐]",
-      onInteract: ({ notify }) => {
-        this.openVoltageTimingMinigame(() => {
-          if (notify) notify("🗝 석상 받침대 비밀 홈이 열리며 [2008년 카세트테이프 #5]와 비상 배터리를 획득했습니다!");
-          this.collectLoreItem("tape", "tape_05", notify);
-        });
-      }
+      promptText: "[E] 창립자 흉상 — 받침대 뒤 점검함 열어 보기",
+      onInteract: () => {}
     };
     this.interactables.push({ mesh: statueBase, ...statueBase.userData.interactable });
 
@@ -324,12 +292,12 @@ class MegaSchoolExpansionAndOptimizer {
     parentGroup.add(mesh);
 
     const itemInfo = (isTape ? this.LORE_DB.tapes : this.LORE_DB.nametags).find(x => x.id === itemId) || {
-      id: itemId, name: itemId, title: itemId, desc: "오래된 기록물이다.", transcript: "..."
+      id: itemId, name: itemId, title: itemId, time: "", desc: "", transcript: "..."
     };
 
     mesh.userData.interactable = {
       id: `collect_${itemId}`,
-      promptText: isTape ? `[E] 📼 카세트테이프 수거 및 재생 (${itemInfo.title})` : `[E] 🏷️ 실종 학생 명찰 수거 (${itemInfo.name})`,
+      promptText: isTape ? `[E] 증언 카세트테이프 듣기 (${itemInfo.title.split(' — ').pop()})` : `[E] 명찰 뒷면 읽기 (${itemInfo.name})`,
       onInteract: ({ notify }) => {
         if (!mesh.visible) return;
         mesh.visible = false;
@@ -345,149 +313,20 @@ class MegaSchoolExpansionAndOptimizer {
     if (category === "nametag") {
       this.storyState.nametags.add(itemId);
       const info = this.LORE_DB.nametags.find(x => x.id === itemId);
-      const count = this.storyState.nametags.size;
-      if (notifyFn) {
-        notifyFn(`🏷️ [학생 명찰 수집 (${count}/12)] '${info ? info.name : itemId}' — ${info ? info.desc : ""}`);
-      }
-      if (count >= 4 && this.storyState.currentAct < 2) this.advanceStoryAct(2, notifyFn);
-      if (count >= 8 && this.storyState.currentAct < 3) this.advanceStoryAct(3, notifyFn);
-      if (count >= 12) this.advanceStoryAct(4, notifyFn);
+      if (notifyFn && info) notifyFn(`명찰 뒷면 · ${info.name} — ${info.time} — ${info.desc}`);
     } else if (category === "tape") {
       this.storyState.tapes.add(itemId);
       const info = this.LORE_DB.tapes.find(x => x.id === itemId);
-      const count = this.storyState.tapes.size;
       this._playTapeVoiceEffect();
-      if (notifyFn && info) {
-        notifyFn(`📼 [녹음테이프 (${count}/6) 재생] ${info.title}\n${info.transcript}`);
-      }
+      if (notifyFn && info) notifyFn(`테이프를 틀었다 — ${info.title}`);
     }
     this._updateJournalUI();
-  }
-
-  advanceStoryAct(actNum, notifyFn) {
-    if (actNum <= this.storyState.currentAct) return;
-    this.storyState.currentAct = actNum;
-    const title = this.storyState.actTitles[actNum];
-    const banner = document.getElementById("patch-act-banner");
-    if (banner && title) {
-      banner.textContent = title;
-      banner.classList.add("show");
-      setTimeout(() => banner.classList.remove("show"), 4500);
-    }
-    if (notifyFn && title) notifyFn(`📖 [스토리 챕터 갱신] ${title}`);
-    this._updateJournalUI();
-  }
-
-  /* =========================================================
-     4. 인게임 미니게임 UI & 로직 (① 전압 타이밍 퍼즐  ② 주파수 동조 퍼즐)
-     ========================================================= */
-  openVoltageTimingMinigame(onSuccessCallback) {
-    this.minigame.active = true;
-    this.minigame.type = "voltage";
-    this.minigame.cursorPos = 0;
-    this.minigame.stage = 0;
-    this.minigame.onSuccess = onSuccessCallback;
-
-    const modal = document.getElementById("patch-minigame-modal");
-    const content = document.getElementById("patch-mg-body");
-    if (modal && content) {
-      modal.style.display = "flex";
-      content.innerHTML = `
-        <div style="font-size:16px;font-weight:bold;color:#ffcc44;margin-bottom:8px;">⚡ [미니게임] 노후 배전반 전압 동기화 (3단계)</div>
-        <div style="font-size:12px;color:#ccc;margin-bottom:14px;">움직이는 바늘이 <b style="color:#33ff77;">초록색 안전 구간(40%~65%)</b>에 들어왔을 때 <b>[Space]</b> 또는 <b>[클릭]</b>하세요! (<span id="mg-volt-stage">0</span> / 3 성공)</div>
-        <div style="position:relative;width:100%;height:28px;background:#181c20;border:2px solid #556;border-radius:4px;overflow:hidden;">
-          <div style="position:absolute;left:40%;width:25%;top:0;bottom:0;background:rgba(40,220,100,0.38);border-left:2px solid #2f8;border-right:2px solid #2f8;"></div>
-          <div id="mg-volt-cursor" style="position:absolute;left:0%;top:0;bottom:0;width:8px;background:#ff3333;box-shadow:0 0 8px #ff3333;"></div>
-        </div>
-        <div style="margin-top:14px;display:flex;justify-content:space-between;">
-          <button id="mg-volt-hit-btn" style="padding:8px 20px;background:#2b6e44;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:bold;">⚡ 스위치 투입 (Space)</button>
-          <button id="mg-close-btn" style="padding:8px 14px;background:#444;color:#ddd;border:none;border-radius:4px;cursor:pointer;">닫기 (Esc)</button>
-        </div>
-      `;
-      document.getElementById("mg-volt-hit-btn").onclick = () => this._handleVoltageHit();
-      document.getElementById("mg-close-btn").onclick = () => this.closeMinigame();
-    }
-  }
-
-  _handleVoltageHit() {
-    if (!this.minigame.active || this.minigame.type !== "voltage") return;
-    const p = this.minigame.cursorPos;
-    if (p >= 38 && p <= 67) {
-      this.minigame.stage++;
-      this._playSFX("collect");
-      const stEl = document.getElementById("mg-volt-stage");
-      if (stEl) stEl.textContent = String(this.minigame.stage);
-      if (this.minigame.stage >= 3) {
-        const cb = this.minigame.onSuccess;
-        this.closeMinigame();
-        if (cb) cb();
-      }
-    } else {
-      // 실패 시 스파크 사운드 및 처음 단계로 리셋
-      this.minigame.stage = 0;
-      this._playSFX("spark_fail");
-      const stEl = document.getElementById("mg-volt-stage");
-      if (stEl) stEl.textContent = "0 (과부하 리셋!)";
-    }
-  }
-
-  openRadioTunerMinigame(onSuccessCallback) {
-    this.minigame.active = true;
-    this.minigame.type = "radio";
-    this.minigame.freqValue = 90.2;
-    this.minigame.targetFreq = 98.4;
-    this.minigame.onSuccess = onSuccessCallback;
-
-    const modal = document.getElementById("patch-minigame-modal");
-    const content = document.getElementById("patch-mg-body");
-    if (modal && content) {
-      modal.style.display = "flex";
-      content.innerHTML = `
-        <div style="font-size:16px;font-weight:bold;color:#77ffaa;margin-bottom:8px;">📻 [미니게임] 비상 방송 주파수 동조기</div>
-        <div style="font-size:12px;color:#ccc;margin-bottom:12px;">슬라이더를 조절해 신호 감도가 100%가 되는 <b>목표 공명 주파수(98.4 MHz)</b>에 맞추세요.</div>
-        <div style="font-size:26px;font-family:monospace;text-align:center;color:#55ff99;margin:10px 0;" id="mg-freq-display">90.2 MHz (신호 감도: 12%)</div>
-        <input id="mg-freq-slider" type="range" min="88.0" max="108.0" step="0.2" value="90.2" style="width:100%;cursor:pointer;" />
-        <div style="margin-top:14px;text-align:right;">
-          <button id="mg-close-btn" style="padding:8px 14px;background:#444;color:#ddd;border:none;border-radius:4px;cursor:pointer;">닫기</button>
-        </div>
-      `;
-      const slider = document.getElementById("mg-freq-slider");
-      const disp = document.getElementById("mg-freq-display");
-      slider.oninput = (e) => {
-        const val = parseFloat(e.target.value);
-        const diff = Math.abs(val - this.minigame.targetFreq);
-        const strength = Math.max(0, Math.round((1 - diff / 10) * 100));
-        disp.textContent = `${val.toFixed(1)} MHz (신호 감도: ${strength}%)`;
-        if (diff < 0.25) {
-          this._playSFX("collect");
-          const cb = this.minigame.onSuccess;
-          this.closeMinigame();
-          if (cb) cb();
-        }
-      };
-      document.getElementById("mg-close-btn").onclick = () => this.closeMinigame();
-    }
-  }
-
-  closeMinigame() {
-    this.minigame.active = false;
-    const modal = document.getElementById("patch-minigame-modal");
-    if (modal) modal.style.display = "none";
   }
 
   /* =========================================================
      5. 매 프레임 업데이트: 60FPS 구역 청크 컬링 + 라이트 풀링 + 미니게임 커서
      ========================================================= */
   update(dt = 0.016, playerPos) {
-    // 1) 전압 타이밍 미니게임 바늘 이동
-    if (this.minigame.active && this.minigame.type === "voltage") {
-      this.minigame.cursorPos += this.minigame.cursorDir * dt * 88.0;
-      if (this.minigame.cursorPos >= 96) { this.minigame.cursorPos = 96; this.minigame.cursorDir = -1; }
-      if (this.minigame.cursorPos <= 0)  { this.minigame.cursorPos = 0;  this.minigame.cursorDir = 1; }
-      const curEl = document.getElementById("mg-volt-cursor");
-      if (curEl) curEl.style.left = `${this.minigame.cursorPos}%`;
-    }
-
     if (!playerPos) return;
 
     // 2) 0.25초 주기로 구역 청크 가시성(Chunk Culling) 및 라이트 풀링 최적화 수행!
@@ -526,21 +365,14 @@ class MegaSchoolExpansionAndOptimizer {
   }
 
   /* =========================================================
-     6. 스토리/수집품 도감(`J` 키) 및 미니게임 모달 UI 주입
+     6. journal UI (J)
      ========================================================= */
   _injectMegaUI() {
-    if (document.getElementById("patch-minigame-modal")) return;
+    if (document.getElementById("patch-lore-journal")) return;
 
     const style = document.createElement("style");
     style.textContent = `
-      #patch-act-banner {
-        position: fixed; top: 18%; left: 50%; transform: translateX(-50%);
-        background: rgba(8, 10, 14, 0.92); border-top: 2px solid #b82828; border-bottom: 2px solid #b82828;
-        color: #f0e8dc; padding: 14px 38px; font-size: 20px; font-family: serif; letter-spacing: 3px;
-        z-index: 9994; pointer-events: none; opacity: 0; transition: opacity 0.45s ease;
-      }
-      #patch-act-banner.show { opacity: 1; }
-      #patch-minigame-modal, #patch-lore-journal {
+      #patch-lore-journal {
         position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78);
         z-index: 9996; display: none; align-items: center; justify-content: center;
       }
@@ -552,21 +384,12 @@ class MegaSchoolExpansionAndOptimizer {
     `;
     document.head.appendChild(style);
 
-    const banner = document.createElement("div");
-    banner.id = "patch-act-banner";
-    document.body.appendChild(banner);
-
-    const mgModal = document.createElement("div");
-    mgModal.id = "patch-minigame-modal";
-    mgModal.innerHTML = `<div class="patch-modal-card" id="patch-mg-body"></div>`;
-    document.body.appendChild(mgModal);
-
     const journal = document.createElement("div");
     journal.id = "patch-lore-journal";
     journal.innerHTML = `
       <div class="patch-modal-card" style="width:540px;">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:10px;margin-bottom:12px;">
-          <b style="font-size:17px;color:#ffd277;">📖 2008 성운고 사건 기록 & 수집품 도감 [J]</b>
+          <b style="font-size:17px;color:#ffd277;">서약서를 쓴 학생들 [J]</b>
           <button onclick="document.getElementById('patch-lore-journal').style.display='none'" style="background:#333;color:#fff;border:none;padding:4px 10px;cursor:pointer;">✕</button>
         </div>
         <div id="patch-journal-content" style="font-size:13px;line-height:1.6;max-height:360px;overflow-y:auto;"></div>
@@ -579,16 +402,16 @@ class MegaSchoolExpansionAndOptimizer {
   _updateJournalUI() {
     const box = document.getElementById("patch-journal-content");
     if (!box) return;
-    const actTitle = this.storyState.actTitles[this.storyState.currentAct];
-    box.innerHTML = `
-      <div style="background:#1c2228;padding:10px;border-left:3px solid #d93838;margin-bottom:12px;">
-        <b>현재 진행 챕터:</b> ${actTitle}<br/>
-        <span style="color:#aaa;font-size:12px;">진엔딩 조건: 민아 선배 구출 · 옥상 구조 문자 발송 · 실종 학생 명찰 12개 수집 중 하나를 이룬 뒤 정문으로 나가기</span>
-      </div>
-      <div style="margin-bottom:8px;"><b>🏷️ 실종 학생 명찰 수집 현황:</b> ${this.storyState.nametags.size} / 12</div>
-      <div style="margin-bottom:12px;"><b>📼 2008년 카세트테이프 수집 현황:</b> ${this.storyState.tapes.size} / 6</div>
-      <div style="font-size:12px;color:#99aabb;">※ 각 특별실(교장실, 상담실, 보건실, 음악실, 동아리실, 수영장, 대강당 등)을 수색해 단서를 모으세요.</div>
-    `;
+    const S = this.storyState;
+    const tags = this.LORE_DB.nametags.filter((t) => S.nametags.has(t.id));
+    const tapes = this.LORE_DB.tapes.filter((t) => S.tapes.has(t.id));
+    const row = (head, body) => '<div style="margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #2a3138;"><b style="color:#ffd277;">' + head + '</b><br/>' + body + '</div>';
+    box.innerHTML =
+      '<div style="background:#1c2228;padding:10px;border-left:3px solid #6b5a34;margin-bottom:12px;">10월 13일 조회가 끝난 뒤, 열두 명이 서약서에 이름을 썼다.<br/>말하지 않겠다고 쓴 대신, 명찰 뒤에 한 줄씩 적어 두고 갔다.</div>' +
+      '<div style="margin-bottom:8px;"><b>명찰</b> <span>' + tags.length + ' / ' + S.totalNametags + '</span></div>' +
+      tags.map((t) => row(t.time + ' · ' + t.name, t.desc)).join('') +
+      '<div style="margin:12px 0 8px;"><b>증언 테이프</b> <span>' + tapes.length + ' / ' + S.totalTapes + '</span></div>' +
+      tapes.map((t) => row(t.title, t.transcript)).join('');
   }
 
   _bindMegaHotkeys() {
@@ -596,11 +419,6 @@ class MegaSchoolExpansionAndOptimizer {
       if (e.code === "KeyJ") {
         const el = document.getElementById("patch-lore-journal");
         if (el) el.style.display = (el.style.display === "flex") ? "none" : "flex";
-      } else if (e.code === "Space" && this.minigame.active && this.minigame.type === "voltage") {
-        e.preventDefault();
-        this._handleVoltageHit();
-      } else if (e.code === "Escape" && this.minigame.active) {
-        this.closeMinigame();
       }
     });
   }

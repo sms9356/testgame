@@ -212,7 +212,7 @@ class New37UniqueRoomsPatch {
      3. 37개 구역 전용 '완전 신규' 3D 특수 오브젝트 생성기들
      ========================================================= */
 
-  // ① [보관실] 핸들 회전식 이동 모빌랙 (핸들을 돌리면 서가가 옆으로 열리며 비밀 통로/단서 노출!)
+  // ① [보관실] 핸들 회전식 이동 서가 (핸들을 돌리면 서가가 옆으로 열린다)
   _buildMobileArchiveRack() {
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.1, 0.75), this.mats.darkSteel);
@@ -292,7 +292,7 @@ class New37UniqueRoomsPatch {
     return g;
   }
 
-  // ⑦ [동아리실] 사진부 암실(Darkroom) 붉은 안전등 & 심령사진 인화 수조
+  // ⑦ [동아리실] 사진부 암실(Darkroom) 붉은 안전등 & 인화 수조
   _buildDarkroomPhotoTray() {
     const g = new THREE.Group();
     const table = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.82, 0.7), this.mats.darkSteel);
@@ -305,7 +305,7 @@ class New37UniqueRoomsPatch {
     return g;
   }
 
-  // ⑧ [기자재실/전시공간] 1000W 할로겐 스포트라이트 삼각대 (괴물 시야 실명 트랩)
+  // ⑧ [기자재실/전시공간] 할로겐 투광기 삼각대
   _buildHalogenFloodlightTripod() {
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.25, 1.65, 8), this.mats.darkSteel);
@@ -345,21 +345,19 @@ class New37UniqueRoomsPatch {
       // ---------------- [본관 지하 1층] ----------------
       case "청소도구실":
         mount(this._buildUVSterilizerAndEyeChart(), "N", 0, 1.6, 0.6, 1.5,
-          "[E] 회전식 탈수기 카트 페달 밟기 (금속 회전 소음이 난다)",
-          ({ notify, alertMonster }) => {
+          "[E] 탈수기 페달 밟아 보기",
+          ({ notify }) => {
             this._playSFX("clang");
-            if (notify) notify("🪣 탈수기 기어가 요란하게 돌아가며 지하 복도의 시선을 끈다!");
-            if (alertMonster) alertMonster(centerPos, 20);
+            if (notify) notify("탈수통이 몇 바퀴 돌다 멎는다. 마른 걸레가 그대로 들어 있다.");
           });
         break;
 
       case "기계실":
         mount(this._buildBlowerTurbineUnit(), "N", -1.2, 1.5, 0.8, 1.6,
-          "[E] 원심 송풍기 터빈 과부하 가동 (환기 덕트 굉음 발생)",
-          ({ notify, alertMonster }) => {
+          "[E] 급기 송풍기 켜 보기",
+          ({ notify }) => {
             this._playSFX("turbine");
-            if (notify) notify("🌀 대형 원심 송풍기가 맹렬하게 회전하며 지하의 탁한 안개를 밀어낸다!");
-            if (alertMonster) alertMonster(centerPos, 28);
+            if (notify) notify("송풍기가 덜덜거리다 돈다. 운전 일지는 10월 12일 23:20 「정전 · 정지」에서 끊겨 있다.");
           });
         break;
 
@@ -370,10 +368,10 @@ class New37UniqueRoomsPatch {
         sumpPit.position.set(0, 0.02, -1.2);
         group.add(sumpPit);
         sumpPit.userData.interactable = {
-          promptText: "[E] 침수된 배수 집수정 철망 아래 수색 (방수 케이스 건져내기)",
+          promptText: "[E] 배수 집수정 철망 들여다보기",
           onInteract: ({ notify }) => {
             this._playSFX("splash");
-            if (notify) notify("💧 차가운 지하수가 고인 배수구 철망 아래에서 [방수 처리된 마스터 보안키]를 건져 올렸다!");
+            if (notify) notify("철망 아래로 검은 물이 고여 있다. 벽에는 물이 찼다 빠진 자국이 띠처럼 남았다.");
           }
         };
         this.interactables.push({ mesh: sumpPit, ...sumpPit.userData.interactable });
@@ -383,24 +381,23 @@ class New37UniqueRoomsPatch {
       case "시설창고실":
       case "자재창고":
         mount(this._buildHalogenFloodlightTripod(), "W", -1.5, 0.8, 0.8, 1.7,
-          `[E] ${roomName} 이동식 알루미늄 작업대 밀어 넘어뜨리기 (추격 경로 방해)`,
-          ({ notify, alertMonster }) => {
+          `[E] ${roomName} 이동식 작업대 살펴보기`,
+          ({ notify }) => {
             this._playSFX("clang");
-            if (notify) notify("🚧 철제 자재 거치대를 바닥에 쓰러뜨려 요란한 소음과 함께 장애물을 만들었다!");
-            if (alertMonster) alertMonster(centerPos, 24);
+            if (notify) notify("작업대 위 빈 상자에 「비상등 교체용」이라고 적혀 있다. 들어온 적이 없는 물건이다.");
           });
         break;
 
       // ---------------- [본관 1층 ~ 3층] ----------------
       case "상담실":
       case "진로상담실": {
-        // 단방향 투시경(One-Way Mirror) 관찰벽 장착
+        // 벽 거울과 상담 기록철
         const mirrorWall = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 0.08), this.mats.oneWayMirror);
         mirrorWall.position.y = 1.4;
         mount(mirrorWall, "N", 0, 2.2, 0.2, 1.8,
-          `[E] ${roomName} 단방향 투시경 너머 관찰 기록지 확인`,
+          `[E] ${roomName} 상담 기록철 보기`,
           ({ notify }) => {
-            if (notify) notify("🪞 단방향 거울 너머로 누군가 학생들을 몰래 관찰하며 적어둔 상담 기록이 놓여 있다.");
+            if (notify) notify("3-2 칸에서 한 사람 것만 빠져 있다. 빈자리에 「교감 대출」이라고 적은 종이가 꽂혀 있다.");
           });
         break;
       }
@@ -408,11 +405,10 @@ class New37UniqueRoomsPatch {
       case "교장실": {
         const clockSet = this._buildGrandfatherClockAndWallSafe();
         mount(clockSet, "N", 0, 2.0, 0.5, 2.1,
-          "[E] 교장실 괘종시계 태엽 감기 (액자 뒤 매립형 비밀 금고 열기)",
+          "[E] 교장실 괘종시계 보기",
           ({ notify }) => {
             this._playSFX("chime");
-            if (clockSet.userData.secretFrame) clockSet.userData.secretFrame.position.x = 1.25;
-            if (notify) notify("🕰 괘종시계 바늘을 자정(12시)에 맞추자, 옆 벽면의 초상화 액자가 밀리며 비밀 금고가 드러났다!");
+            if (notify) notify("시계는 맞게 간다. 유리문에 「10.13 09:00 이사장님」이라고 적은 종이가 끼워져 있다.");
           });
         break;
       }
@@ -420,21 +416,20 @@ class New37UniqueRoomsPatch {
       case "회의실":
       case "학생회실":
         mount(this._buildServerRackAndUPS(), "N", 0, 1.8, 0.7, 1.9,
-          `[E] ${roomName} 빔프로젝터 & 확성기 방송 콘솔 작동`,
+          `[E] ${roomName} 빔프로젝터 콘솔 켜 보기`,
           ({ notify }) => {
             this._playSFX("beep");
-            if (notify) notify("📽 프로젝터 불빛이 켜지며 스크린에 '비상 대피 구역 및 금고 변경 코드' 슬라이드가 비춰진다!");
+            if (notify) notify(roomName === "학생회실" ? "마지막으로 띄운 화면이 남아 있다. 서린제 부스 배치도 위에 「무기한 연기」라고 적혀 있다." : "마지막으로 띄운 화면이 남아 있다. 「대외 발표 문안 3차 · 10월 13일 07:20 저장」");
           });
         break;
 
       case "보건실":
       case "보건실보조":
         mount(this._buildUVSterilizerAndEyeChart(), "W", -1.2, 1.6, 0.6, 1.7,
-          `[E] ${roomName} 시력검사표 백라이트 켜기 / UV 소독기에서 아드레날린 주사기 꺼내기`,
+          `[E] ${roomName} 시력검사표 조명 켜기`,
           ({ notify }) => {
             this._playSFX("beep");
-            if (window.schoolPatchAddon) window.schoolPatchAddon.addFear(-30);
-            if (notify) notify("💉 자외선 소독기에서 [응급 진정 주사기]를 꺼내 투여했다! 시력검사표 하단에 붉은 숫자 [0419]가 선명히 보인다! (긴장 -30%)");
+            if (notify) notify("시력검사표에 불이 들어온다. 옆에 걸린 기록지 0419번, 10월 13일 검사는 전부 취소로 적혀 있다.");
           });
         break;
 
@@ -445,10 +440,10 @@ class New37UniqueRoomsPatch {
         vending.add(vendHit);
         getN37Vend().then(p => { if (!p) return; const v = p.clone(true); vending.add(v); vendHit.material.transparent = true; vendHit.material.opacity = 0.01; vendHit.material.depthWrite = false; });
         mount(vending, "E", -1.0, 1.1, 0.75, 1.95,
-          "[E] 교사휴게실 자판기 동전 반환구 뒤지기 / 캔 음료 뽑기 (스태미나 회복)",
+          "[E] 교사휴게실 자판기 살펴보기",
           ({ notify }) => {
             this._playSFX("clang");
-            if (notify) notify("🥤 자판기에서 덜컥 소리와 함께 차가운 캔 음료가 떨어졌다! (스태미나 즉시 100% 회복)");
+            if (notify) notify("커피 칸에만 품절 등이 들어와 있다. 옆 휴지통은 빈 캔으로 가득하다.");
           });
         break;
       }
@@ -458,13 +453,13 @@ class New37UniqueRoomsPatch {
       case "교재창고실": {
         const mobileRack = this._buildMobileArchiveRack();
         mount(mobileRack, "N", 0, 1.8, 0.8, 2.1,
-          `[E] ${roomName} 핸들식 모빌랙(이동 서가) 원형 핸들 돌리기 (비밀 공간 개방)`,
+          `[E] ${roomName} 이동 서가 핸들 돌리기`,
           ({ notify }) => {
             this._playSFX("turbine");
             mobileRack.userData.slidOpen = !mobileRack.userData.slidOpen;
             mobileRack.position.x = mobileRack.userData.slidOpen ? 1.1 : 0;
             if (mobileRack.userData.wheel) mobileRack.userData.wheel.rotation.z += Math.PI;
-            if (notify) notify("⚙ 무거운 모빌랙 핸들을 돌리자 철제 서가가 레일을 따라 옆으로 밀리며 뒤쪽 숨겨진 벽면이 드러났다!");
+            if (notify) notify("서가가 레일을 따라 밀린다. 안쪽 칸에서 2008년 10월 자리만 비어 있다.");
           });
         break;
       }
@@ -474,11 +469,10 @@ class New37UniqueRoomsPatch {
       case "작업실":
       case "공예실":
         mount(this._buildBlowerTurbineUnit(), "W", 0, 1.4, 0.8, 1.5,
-          `[E] ${roomName} 탁상용 그라인더/전기가마 스위치 켜기 (불꽃 스파크 & 고주파 소음)`,
-          ({ notify, alertMonster }) => {
+          `[E] ${roomName} 탁상 그라인더 켜 보기`,
+          ({ notify }) => {
             this._playSFX("clang");
-            if (notify) notify("⚡ 그라인더 휠이 회전하며 강렬한 불꽃 스파크가 튄다! 날카로운 금속 마찰음이 별관에 울려 퍼진다!");
-            if (alertMonster) alertMonster(centerPos, 26);
+            if (notify) notify("숫돌이 돌다 멎는다. 받침에 놋쇠 가루가 남아 있다. 누가 열쇠를 깎았다.");
           });
         break;
 
@@ -488,10 +482,10 @@ class New37UniqueRoomsPatch {
       case "실습준비실":
       case "과학준비실":
         mount(this._buildUVSterilizerAndEyeChart(), "E", 0, 1.6, 0.7, 1.6,
-          `[E] ${roomName} 초음파 세척기 / 액체질소 냉각 밸브 작동`,
+          `[E] ${roomName} 세척기 돌려 보기`,
           ({ notify }) => {
             this._playSFX("splash");
-            if (notify) notify("🧪 초음파 세척기 수조가 진동하며 녹슨 열쇠 표면의 오염물질이 벗겨졌다!");
+            if (notify) notify(/과학|실습/.test(roomName) ? "세척기에 비커 네 개가 들어 있다. 시약 대장은 10월 10일 금요일에서 끝난다." : "세척기에 컵 여섯 개가 들어 있다. 10월 10일 급식이 마지막이었다.");
           });
         break;
 
@@ -499,31 +493,28 @@ class New37UniqueRoomsPatch {
       case "멀티미디어실":
       case "언어실":
         mount(this._buildServerRackAndUPS(), "N", 0, 1.7, 0.75, 2.0,
-          `[E] ${roomName} 무정전 전원장치(UPS) 연결 — 손전등 & 휴대폰 배터리 100% 급속 충전!`,
+          `[E] ${roomName} 무정전 전원장치에 휴대폰 꽂기`,
           ({ notify }) => {
             this._playSFX("beep");
-            if (window.player) window.player.battery = 100;
-            if (notify) notify("🔋 [UPS 급속 충전 완료] 비상 서버 전원장치에 케이블을 연결해 손전등과 휴대폰 배터리를 100% 충전했다!");
+            if (notify) notify("휴대폰을 잠깐 꽂아 두었다. 장치 옆면 점검표에 「본관 분전반 과부하, 세 번째 보고」라고 적혀 있다.");
           });
         break;
 
       case "동아리실":
         mount(this._buildDarkroomPhotoTray(), "W", -1.0, 1.6, 0.7, 1.5,
-          "[E] 사진부 암실(Darkroom) 인화액 수조에 필름 담그기 (2008년 필름 현상)",
+          "[E] 사진부 암실 현상 접시 보기",
           ({ notify }) => {
             this._playSFX("splash");
-            if (notify) notify("📷 붉은 암실 조명 아래 인화지 위로 '교무실 금고 뒤에 숨겨진 통로' 사진이 서서히 떠올랐다!");
+            if (notify) notify("현상 접시에 인화지 한 장이 남아 있다. 리허설 무대다. 맨 뒤에 교무부장이 서 있다.");
           });
         break;
 
       case "음악실":
         mount(this._buildOrchestraGongAndTimpani(), "N", 0, 1.5, 0.5, 1.9,
-          "[E] 대형 황동 징(Gong) 쳐 보기",
-          ({ notify, alertMonster }) => {
+          "[E] 징 쳐 보기",
+          ({ notify }) => {
             this._playSFX("gong");
-            if (typeof window.onPatchFlashStunMonster === "function") window.onPatchFlashStunMonster(4.0);
-            if (notify) notify("🔔 [콰아아앙—!] 거대한 황동 징의 저주파 공명이 별관 전체를 뒤흔든다!");
-            if (alertMonster) alertMonster(centerPos, 40);
+            if (notify) notify("징이 길게 운다. 채 손잡이에 「서린제 개막」이라고 적은 종이가 감겨 있다.");
           });
         break;
 
@@ -532,10 +523,10 @@ class New37UniqueRoomsPatch {
       case "2층홀":
       case "3층홀":
         mount(this._buildHalogenFloodlightTripod(), "E", 0, 0.8, 0.8, 1.75,
-          `[E] ${roomName} 1000W 할로겐 투광기 점등 (입구 방향 강력한 섬광 방어벽 생성)`,
+          `[E] ${roomName} 할로겐 투광기 켜 보기`,
           ({ notify }) => {
             this._playSFX("beep");
-            if (notify) notify("💡 1000W 할로겐 스포트라이트가 복도 입구를 향해 눈부신 빛을 뿜어낸다!");
+            if (notify) notify("투광기가 환하게 켜진다. 대여표에 「10.12 지하 · 교무부」라고 적혀 있다.");
           });
         break;
     }

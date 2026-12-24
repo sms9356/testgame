@@ -4,6 +4,8 @@ import { CARDS, LINKS, DEDUCTIONS, makeCtx, foundCards, normalizeBoard, tryLink,
 import { NOTES } from '../story.js';
 import { NOTES_V2 } from '../storyV2.js';
 
+const TAPE_SRC = ['world.js', 'story.js'].map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('');   // recorders placed in the school
+
 const ctxOf = (docs, flags = {}, got = []) => makeCtx({ docs: docs.map(id => ({ id })), flags, got });
 
 test('카드는 찾은 것만 보인다 · 빈 진행엔 카드가 없다', () => {
@@ -18,7 +20,7 @@ test('데이터 무결성: 연결 · 질문의 카드 id 가 모두 있고, 문�
   const ids = new Set(CARDS.map(c => c.id));
   for (const l of LINKS) { assert.ok(ids.has(l.a) && ids.has(l.b), l.a + '|' + l.b); }
   for (const d of DEDUCTIONS) for (const s of d.slots) for (const a of s.ans) assert.ok(ids.has(a), d.id + ':' + a);
-  for (const c of CARDS) for (const n of c.need) if (n.startsWith('doc:') && !/^doc:(ts_|q4b)/.test(n)) assert.ok(NOTES[n.slice(4)] || NOTES_V2[n.slice(4)], n);
+  for (const c of CARDS) for (const n of c.need) if (n.startsWith('doc:') && !/^doc:(ts_|q4b)/.test(n)) assert.ok(NOTES[n.slice(4)] || NOTES_V2[n.slice(4)] || (n.startsWith('doc:tape') && TAPE_SRC.includes(`'${n.slice(4)}'`)), n);
 });
 
 test('빨간 실: 맞는 연결은 저장 · 틀린 연결은 저장 안 함(벌칙 없음) · 4개마다 건전지', () => {

@@ -1,7 +1,7 @@
 // 체육관 재건축 (v562) — 설계 gymPlan.js, 공용 시공 hallBuild.js. 이 파일: 방 이름 · 규칙 · 전기 · 소방 표지와 점수판 숫자. 상호작용은 gymLife.js
-import * as PLAN from './gymPlan.js?v=560';
-import { hallCols } from './hallKit.js?v=560';
-import { buildHall, NAVY, RED, YEL, GRN, BLU, PAP } from './hallBuild.js?v=560';
+import * as PLAN from './gymPlan.js?v=561';
+import { hallCols } from './hallKit.js?v=561';
+import { buildHall, NAVY, RED, YEL, GRN, BLU, PAP } from './hallBuild.js?v=561';
 const { IX, IZ, G, BG, LN, PANEL_AT, HYDRANT } = PLAN, PI = Math.PI, HP = PI / 2;
 export const gymCols = () => hallCols(PLAN);
 export const DOORN = { lobHall: '체육관', peHall: '체육교사실', pe: '체육교사실', wcm: '남자 화장실', wcf: '여자 화장실', chg: '탈의실', swg: '무대 옆방', ctl: '조정실' };

@@ -1,4 +1,4 @@
-// Ghosts are witnesses and story apparitions. Legacy combat state is never resumed.
+// Nothing in the school hunts the player. This keeps the legacy figure in its idle state so old saves never resume a chase.
 export function settleStoryGhost(g) {
   Object.assign(g,{state:'story',enraged:false,hunt:null,target:null,path:[],fake:null,lockSearch:null,findT:0,lightT:0,chaseT:0,away:0});
 }

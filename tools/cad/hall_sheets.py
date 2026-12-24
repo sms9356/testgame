@@ -46,8 +46,8 @@ def draw(J, PL, items, load, OUT):
     f, a = sheet('종단면도 · 횡단면도', 'A-201'); CLR = dict(EXT='#24323f', ROOF='#6c7a80', SLAB='#8b979d', DECK='#b58a4c', CORE='#55656f', COL='#55656f'); top = max(v['h'] + v.get('rise', 0) for v in VOL); o = -top - 5
     for k, w in PL['long']: a.add_patch(Polygon([(-q.y / 1000, q.z / 1000) for q in w.discretize(Deflection=4)], closed=True, fc=CLR[k], ec=INK, lw=.7))
     for k, w in PL['cross']: a.add_patch(Polygon([(q.x / 1000, o + q.z / 1000) for q in w.discretize(Deflection=4)], closed=True, fc=CLR[k], ec=INK, lw=.7))
-    for y, t in [(0, '바닥 ±0')] + sorted({(v['h'], '처마 +%s' % mm(v['h'])) for v in VOL}) + [(top, '용마루 +%s' % mm(top))]: a.plot([-D2, D2 + .6], [y, y], color=DIM, lw=.5, ls='--'); a.text(D2 + .8, y, t, fontsize=8, va='center', color=DIM); a.plot([-W2, W2 + .6], [o + y] * 2, color=DIM, lw=.5, ls='--')
-    a.text(0, -1.2, '종단면도 (동쪽을 본다 · 왼쪽 = 북)', ha='center', fontsize=12, weight='bold'); a.text(0, o - 1.2, '횡단면도 (북쪽을 본다 · 왼쪽 = 서)', ha='center', fontsize=12, weight='bold'); a.set_xlim(-D2 - 2, D2 + 5); a.set_ylim(o - 2.5, top + 2); save(f, 'A201_section')
+    for y, t in [(0, '바닥 ±0')] + sorted({(v['h'], '처마 +%s' % mm(v['h'])) for v in VOL}) + ([(top, '용마루 +%s' % mm(top))] if top > max(v['h'] for v in VOL) + .05 else []): a.plot([-D2, D2 + .6], [y, y], color=DIM, lw=.5, ls='--'); a.text(D2 + .8, y, t, fontsize=8, va='center', color=DIM); a.plot([-W2, W2 + .6], [o + y] * 2, color=DIM, lw=.5, ls='--')
+    a.text(0, -1.2, '종단면도 (동쪽을 본다 · 왼쪽 = 북)', ha='center', fontsize=12, weight='bold'); a.text(0, o - 1.2, '횡단면도 (북쪽을 본다 · 왼쪽 = 서)', ha='center', fontsize=12, weight='bold'); H2 = max(D2, W2); a.set_xlim(-H2 - 2, H2 + 5); a.set_ylim(o - 2.5, top + 2); save(f, 'A201_section')
     f, a = sheet('입면도', 'A-301'); y0 = 0
     for s, t in ((MT['main'], '정면도 (주출입구)'), (dict(W='E', E='W', S='N', N='S')[MT['main']], '배면도')):
         ew = s in 'EW'; sg = 1 if s in 'SW' else -1; half = D2 if ew else W2

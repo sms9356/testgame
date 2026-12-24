@@ -3,7 +3,7 @@
 //   · 메시는 처음 만질 때 만든다. 닫힌 모델(InstancedMesh 한 칸)을 감추고 「속이 빈 몸통 + 문짝」으로 바꿔 끼운다 — 모델을 못 불러오면 닫힌 모습 그대로 글만 나온다
 //   · 전기가 필요한 것(냉장고 불 · PC · 복합기)은 전력 상태를 따른다. 새 조명 0 (빛은 가산 혼합 판)
 //   · 교무실 모델이 없는 저사양 · ?nostaff3d 에서는 아무것도 만들지 않는다
-import { makeLife, ease, localAt } from './lifeKit.js?v=560';
+import { makeLife, ease, localAt } from './lifeKit.js?v=561';
 export { ease };
 export const TXT = {
   fridge: ['냉장고 열기', 'Open the fridge', '冷蔵庫を開ける', '打开冰箱'], fridgeC: ['냉장고 닫기', 'Close the fridge', '冷蔵庫を閉める', '关上冰箱'],
@@ -27,7 +27,7 @@ export const MSG = {
     ['클립 한 움큼, 지우개, 다 쓴 수정테이프. 별다른 것은 없다.', 'A handful of clips, an eraser, used-up correction tape. Nothing special.', 'クリップ一握り、消しゴム、使い切った修正テープ。特に何もない。', '一把回形针、橡皮、用完的修正带。没什么特别的。']],
   pcOn: ['본체 팬이 돌고 화면이 켜졌다. 교무업무 로그인 창 — 비밀번호를 모르면 더는 들어갈 수 없다.', 'The fan spins up and the screen lights: a staff login window. No password, no entry.', 'ファンが回り画面がついた。校務ログイン画面 — パスワードがなければ入れない。', '主机风扇转起，屏幕亮了：教务登录窗口。没有密码进不去。'],
   pcOff: ['본체 전원 단추가 헛딸깍거린다. 전기가 들어오지 않는다.', 'The power button clicks uselessly. There is no electricity.', '電源ボタンが空しくカチッと鳴る。電気が来ていない。', '电源键空响了一声。没有电。'], pcBye: ['화면이 꺼지고 팬 소리가 잦아든다.', 'The screen goes dark and the fan winds down.', '画面が消え、ファンの音が静まる。', '屏幕熄灭，风扇声渐渐停了。'],
-  copyOn: ['위이잉— 유리판 아래로 빛이 지나간다. 누가 덮어 둔 수업 시간표가 한 장 복사돼 나왔다.', 'Whirr— light sweeps under the glass. A copy of the timetable someone left inside slides out.', 'ウィーン—ガラスの下を光が走る。誰かが置いたままの時間割が一枚コピーされた。', '嗡——光从玻璃下扫过。有人落在里面的课程表被复印了一张。'],
+  copyOn: ['위이잉— 유리판 아래로 빛이 지나간다. 3-2 출석부 한 쪽이 복사돼 나왔다. 10월 13일 칸에 수정액 자국이 떠 있다.', 'Whirr— Light passes under the glass. Out comes a page of the 3-2 attendance book. Correction fluid shows in the box for October 13.', 'ウィーン— ガラスの下を光が通る。3-2の出席簿の一ページが複写されて出てきた。10月13日の欄に修正液の跡が浮いている。', '嗡——光从玻璃板下掠过，印出了3-2点名册的一页。10月13日那格显出修正液的痕迹。'],
   copyFull: ['용지 없음 표시가 깜빡인다. 급지함이 비었다.', 'The "no paper" lamp blinks. The tray is empty.', '「用紙なし」が点滅している。トレイは空だ。', '“缺纸”灯在闪。纸盒空了。'],
   copyOff: ['복사 버튼을 눌러도 불빛 하나 들어오지 않는다.', 'The copy button does nothing. Not a single lamp lights.', 'コピーボタンを押してもランプ一つつかない。', '按下复印键，一盏灯都没亮。'],
   tapOn: ['수도관이 한 번 덜컹하더니 찬물이 쏟아진다. 손을 적시자 정신이 조금 든다.', 'The pipe knocks once and cold water pours out. Wetting my hands clears my head a little.', '水道管が一度ガタンと鳴り、冷たい水が出る。手を濡らすと少し落ち着いた。', '水管咯噔一响，冷水涌出。湿了湿手，清醒了些。'],

@@ -102,14 +102,14 @@ def five():
     for a, b in [(0, 1), (1, 2), (0, 3), (3, 4), (4, 2)]:   # 빨간 실
         d = ImageDraw.Draw(base); d.line([centers[a], centers[b]], fill=(170, 30, 30, 200), width=2)
     for c in centers: ImageDraw.Draw(base).ellipse([c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6], fill=(190, 40, 36, 255), outline=(90, 10, 10, 255))
-    f = font(15, 700); ImageDraw.Draw(base).text((W - 214, H - 30), '1998.10.12 — 다섯 몫의 기록', font=f, fill=(70, 30, 26))
+    f = font(15, 700); ImageDraw.Draw(base).text((W - 214, H - 30), '2008.10.12 — 다섯 몫의 기록', font=f, fill=(70, 30, 26))
     save(vignette(base.convert('RGB'), .35), 'img/case/five.webp', 74)
 
 # ── 2. 1998년 그날 밤: 본관 현관 — 바랜 필름 사진 + 날짜 각인 ──
 def night98():
     im = crop(load('ui/title_main.webp'), .30, .22, .70, .86)
     im = tone(im, (255, 226, 180), .35, .10, 1.05, .6); im = leak(im, .96, .08, (255, 110, 40), .5, .3)
-    im = fit(im, 720, 540); im = stamp(grain(vignette(im, .6), 5, 7), "'98 10 12", 340, 492, 22)   # 로딩 화면 오른쪽 그늘(ldVig)에 가리지 않게 가운데 쪽
+    im = fit(im, 720, 540); im = stamp(grain(vignette(im, .6), 5, 7), "'08 10 12", 340, 492, 22)   # 로딩 화면 오른쪽 그늘(ldVig)에 가리지 않게 가운데 쪽
     save(im, 'img/case/night98.webp', 66)
 
 # ── 3. 문틈의 쪽지: 펌프실 철문 아래 · 손전등 원 안의 찢어진 쪽지 ──
@@ -194,7 +194,7 @@ def news():
     save(vignette(grain(pg, 6, 21), .35), 'img/case/intro_paper.webp', 70)
 def rehearsal():
     im = fit(crop(load('img/gym_stage.webp'), .02, .14, 1, 1), 560, 360)
-    save(stamp(grain(vignette(tone(im), .5), 6, 31), "'98 10 12", 380, 322, 18), 'img/case/rehearsal.webp', 70)
+    save(stamp(grain(vignette(tone(im), .5), 6, 31), "'08 10 12", 380, 322, 18), 'img/case/rehearsal.webp', 70)
 
 if __name__ == '__main__':   # python tools/art_archive.py [five night98 slip endings board news rehearsal]  (인자 없으면 전부)
     for n in sys.argv[1:] or ['five', 'night98', 'slip', 'endings', 'board', 'news', 'rehearsal']: globals()[n]()

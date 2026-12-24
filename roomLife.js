@@ -1,7 +1,7 @@
 // 교실 · 특별실 생활 상호작용 (2008): 사물함 · 청소함 · 교탁 서랍 · 분리수거함 · 커튼 · TV · PC / 개수대 · 가스레인지 · 골격 모형 · 전자레인지 · 드릴 · 드럼 · 기타 · 독서실 등 · 책 …
 //   · assets/models/room 모델(rebuild/mainBuilding.js 의 rm)이 놓인 방에만 생긴다 — 저사양 · ?noroom3d 는 예전 글 상호작용 그대로
 //   · 움직임 · 조사 지점은 lifeKit.js. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 전력 상태를 따른다 · 새 조명 0
-import { makeLife, ease, localAt } from './lifeKit.js?v=560';
+import { makeLife, ease, localAt } from './lifeKit.js?v=561';
 export const TXT = {
   lock: ['사물함 열기', 'Open the locker', 'ロッカーを開ける', '打开储物柜'], lockC: ['사물함 닫기', 'Close the locker', 'ロッカーを閉める', '关上储物柜'],
   broom: ['청소함 열기', 'Open the broom closet', '掃除用具入れを開ける', '打开清洁柜'], broomC: ['청소함 닫기', 'Close the broom closet', '掃除用具入れを閉める', '关上清洁柜'],
@@ -21,45 +21,45 @@ export const TXT = {
 };
 export const MSG = {
   lock: [
-    ['교과서 줄 옆에 실내화 한 켤레. 문 안쪽 거울에 내 얼굴이 비친다 — 뒤쪽 책상 하나가 조금 움직인 것 같다.', 'Indoor shoes beside a row of textbooks. In the door mirror I see my face — and I think a desk behind me just shifted.', '教科書の横に上履きが一足。扉の鏡に自分の顔が映る — 後ろの机が少し動いた気がする。', '课本旁放着一双室内鞋。门内的镜子映出我的脸——身后的一张桌子好像动了一下。'],
+    ['교과서 줄 옆에 실내화 한 켤레. 문 안쪽에 쪽지가 붙어 있다. “10/13 교복 검사”.', 'Indoor shoes beside a row of textbooks. A note inside the door: "10/13 uniform check".', '教科書の列の横に上履きが一足。扉の内側にメモ。「10/13 制服検査」。', '一排课本旁放着一双室内鞋。门内侧贴着纸条：“10/13 校服检查”。'],
     ['이름표가 없는 칸이다. 공책 표지마다 이름 자리만 칼로 도려냈다.', 'No name tag on this one. On every notebook the name has been cut out with a blade.', '名札のないロッカー。ノートの表紙はどれも名前の所だけ切り抜かれている。', '没有名牌的一格。每本笔记本封面上，写名字的地方都被刀挖掉了。'],
     ['시간표 옆에 “10/11 야자 끝나고 같이 가기”라고 적힌 분홍 쪽지. 답장은 없다.', 'Beside the timetable, a pink note: "10/11 walk home together after night study". No reply.', '時間割の横にピンクのメモ。「10/11 夜自習のあと一緒に帰ろう」。返事はない。', '课程表旁贴着粉色便条：“10/11 晚自习后一起回家”。没有回复。'],
     ['체육복에서 섬유유연제 냄새가 난다. 며칠 전까지 누가 쓰던 칸이다.', 'The gym clothes still smell of fabric softener. Someone was using this days ago.', '体操着から柔軟剤の匂いがする。数日前まで誰かが使っていた。', '运动服上还有柔顺剂的味道。几天前还有人在用。'],
-    ['문제집 사이에 끼운 급식표. 13일 뒤 칸부터는 아무 표시도 없다.', 'A lunch menu between the workbooks. After the 13th, nothing has been marked.', '問題集に挟まった給食表。13日より後には何の印もない。', '习题册里夹着午餐表。13 号以后再没有任何记号。']],
+    ['문제집 사이에 끼운 급식표. 먹은 날마다 표시했다. 13일 칸부터는 비어 있다.', 'A lunch menu tucked into a workbook. Each day eaten is ticked. From the 13th on it is blank.', '問題集に挟んだ給食の献立表。食べた日に印がある。13日の欄からは空白だ。', '夹在习题集里的供餐表。吃过的日子都打了勾。从13日那格起就空了。']],
   ldrw: [
-    ['출석부 — 10월 12일 칸에 결석 표시 대신 작은 동그라미만 줄지어 있다.', 'The attendance book. Under October 12 there are no absence marks, only a row of small circles.', '出席簿 — 10月12日の欄に欠席印の代わりに小さな丸だけが並んでいる。', '点名册——10月12日那一栏没有缺勤记号，只有一排小圆圈。'],
-    ['분필 반 토막, 빨간 사인펜, 압수한 만화책 한 권. 표지에 “돌려받으러 안 왔음”이라고 적혀 있다.', 'Half a stick of chalk, a red pen, a confiscated comic. On the cover: "never came to get it back".', '折れたチョーク、赤ペン、没収した漫画が一冊。表紙に「取りに来なかった」とある。', '半截粉笔、红笔、一本没收的漫画。封面写着“没有来取”。'],
-    ['서랍이 뻑뻑하다. 안쪽에서 누군가 밀고 있는 것처럼 — 그러다 툭, 열렸다.', 'The drawer sticks, as if someone were pushing from inside — then it gives with a thud.', '引き出しが固い。内側から誰かが押しているように — そしてコトッと開いた。', '抽屉很紧，好像里面有人顶着——然后咚的一声开了。']],
+    ['출석부 겉장만 남아 있다. 속지 자리에 “교무실 회수”라고 적은 종이가 끼워져 있다.', 'Only the cover of the attendance book is left. In place of the pages, a slip: "Collected by the staff room."', '出席簿は表紙だけ残っている。中身の代わりに“職員室回収”と書いた紙がはさんである。', '点名册只剩封皮。内页的位置夹着一张纸，写着“教务室收回”。'],
+    ['분필 반 토막, 빨간 사인펜, 압수한 만화책 한 권. 책갈피로 10월 13일 조회 전달 사항이 꽂혀 있다. “질문은 받지 말 것.”', 'Half a stick of chalk, a red pen, one confiscated comic. Its bookmark is the October 13 assembly memo: "Take no questions."', 'チョークの半かけ、赤いサインペン、没収した漫画が一冊。しおり代わりに10月13日の朝礼連絡がはさんである。“質問は受けないこと。”', '半截粉笔、红色签字笔、一本没收的漫画。里面夹着10月13日集会的通知当书签：“不要接受提问。”'],
+    ['서랍이 뻑뻑하다. 당겨 보니 비어 있다. 바닥에 압정 하나가 굴러다닌다.', 'The drawer sticks. Empty when it gives. One thumbtack rolls around the bottom.', '引き出しが固い。引いてみると空だ。底で画鋲が一つ転がる。', '抽屉很紧。拉开来是空的，只有一枚图钉在底下滚。']],
   binX: [
-    ['구겨진 방송 원고 한 장 — “모두, 집으로 돌아가세요.”', 'A crumpled broadcast script: "Everyone, please go home."', 'しわくちゃの放送原稿が一枚 —「みなさん、家に帰りなさい」。', '一张揉皱的广播稿——“大家，请回家吧。”'],
-    ['찢어진 기사 스크랩. “서린고 ‘단순 실종’…”', 'A torn clipping: "Seorin High: \'a simple disappearance\'..."', '破れた記事の切り抜き。「ソリン高『単なる失踪』…」', '撕破的剪报：“瑞林高中‘单纯失踪’……”'],
-    ['빈 우유팩과 매점 빵 봉지뿐이다.', 'Only empty milk cartons and bread wrappers from the school store.', '空の牛乳パックと売店のパンの袋だけだ。', '只有空牛奶盒和小卖部的面包袋。'],
-    ['종이류 칸에 가정통신문 다발 — “10월 12일 야간 자율학습 없음”.', 'In the paper bin, a bundle of notices to parents: "No night study on October 12".', '紙類の箱に保護者宛てのお知らせの束 —「10月12日 夜間自習なし」。', '纸类桶里有一叠家长通知——“10月12日 晚自习取消”。']],
-  broomX: ['빗자루와 대걸레가 가지런히 서 있다. 문 안쪽 청소 당번표의 마지막 줄만 비어 있다.', 'Brooms and a mop stand in line. On the duty chart inside the door only the last row is blank.', 'ほうきとモップが並んでいる。扉の内側の当番表は最後の行だけ空白だ。', '扫帚和拖把排得整整齐齐。门内的值日表只有最后一行空着。'],
+    ['구겨진 조회 원고. “학생은 귀가하던 중”에 빨간 줄이 두 번 그어져 있다.', 'A crumpled assembly script. "The student was on the way home" is underlined twice in red.', 'くしゃくしゃの朝礼原稿。“生徒は帰宅途中”に赤線が二本引いてある。', '揉皱的集会讲稿。“学生在回家途中”下面划了两道红线。'],
+    ['찢어진 신문 조각. “서린고 3학년 학생 연락 두절”까지만 남아 있다.', 'A torn strip of newspaper. All that is left: "Seorin High senior out of contact."', '破れた新聞の切れ端。“ソリン高3年生 連絡途絶”までしか残っていない。', '撕碎的报纸一角。只剩下“瑞林高中三年级学生失联”。'],
+    ['빈 우유팩과 매점 빵 봉지뿐이다.', 'Just empty milk cartons and snack-bar bread wrappers.', '空の牛乳パックと購買のパンの袋だけだ。', '只有空牛奶盒和小卖部的面包袋。'],
+    ['종이류 칸에 가정통신문 한 묶음. “별도 안내가 있을 때까지 휴교합니다.”', 'A bundle of letters home in the paper bin: "School is closed until further notice."', '紙類の所に保護者向けプリントの束。“別途お知らせするまで休校します。”', '废纸格里有一叠家长通知：“停课至另行通知为止。”']],
+  broomX: ['빗자루 · 쓰레받기 · 걸레 · 분무기. 철문 안쪽에 매직으로 “방송부는 오늘 청소 빼 주기”라고 적혀 있다.', 'Broom, dustpan, rags, spray bottle. Inside the door in felt pen: "Broadcast club is off cleaning today."', 'ほうき・ちりとり・雑巾・霧吹き。扉の内側にマジックで“放送部は今日の掃除免除”と書いてある。', '扫帚、簸箕、抹布、喷壶。铁门内侧用记号笔写着“广播社今天免打扫”。'],
   curtOn: ['레일이 드르륵 울리며 커튼이 닫혔다. 바깥 불빛이 가려지자 교실이 더 어두워졌다.', 'The rail rattles and the curtains close. With the outside light gone the room feels darker.', 'レールが鳴ってカーテンが閉まった。外の明かりが消え、教室がさらに暗くなった。', '轨道哗啦一响，窗帘合上了。外面的光被挡住，教室更暗了。'],
   curtOff: ['커튼을 걷었다. 창 너머로 운동장이 보인다.', 'I pull the curtains open. The schoolyard lies beyond the glass.', 'カーテンを開けた。窓の向こうに校庭が見える。', '拉开窗帘，窗外是操场。'],
-  tvOn: ['지지직— 화면 조정 색띠가 떴다. 교육방송이 끝난 시간이다. 색띠 사이로 사람 옆모습 같은 얼룩이 스친다.', 'Static, then colour bars. Broadcasting is over for the day. Between the bars something like a profile slides by.', 'ザザッ— カラーバーが出た。放送はもう終わっている。帯の間を人の横顔のような影がよぎった。', '滋啦——出现了彩条。节目早已结束。彩条之间掠过一个像人侧脸的影子。'],
+  tvOn: ['지지직— 화면 조정 색띠가 떴다. 교내 방송이 나오지 않을 때 뜨는 화면이다.', 'Bzzt— Color bars. It is what shows when the school channel is off the air.', 'ジジッ— 画面調整のカラーバーが出た。校内放送が流れていないときの画面だ。', '滋滋——出现了彩条。校内广播停播时就是这个画面。'],
   tvOff: ['전원 단추를 눌러도 대기등이 들어오지 않는다. 검은 화면에 손전등 불빛만 비친다.', 'The standby lamp stays dark. The black screen only reflects my flashlight.', '電源を押しても待機ランプがつかない。黒い画面に懐中電灯の光だけが映る。', '按下电源，指示灯也不亮。黑屏上只映着手电的光。'],
   tvBye: ['화면이 가운데 점 하나로 오그라들다 꺼졌다.', 'The picture shrinks to a dot and dies.', '画面が中央の一点に縮んで消えた。', '画面缩成一个点，熄灭了。'],
   pcOn: ['팬이 돌고 화면이 켜졌다. 로그인 창 — 비밀번호를 모르면 더는 들어갈 수 없다.', 'The fan spins up and the screen lights: a login window. No password, no entry.', 'ファンが回り画面がついた。ログイン画面 — パスワードがなければ入れない。', '风扇转起，屏幕亮了：登录窗口。没有密码进不去。'],
   pcOff: ['전원 단추가 헛딸깍거린다. 전기가 들어오지 않는다.', 'The power button clicks uselessly. No electricity.', '電源ボタンが空しく鳴る。電気が来ていない。', '电源键空响了一声。没有电。'], pcBye: ['화면이 꺼지고 팬 소리가 잦아든다.', 'The screen goes dark and the fan winds down.', '画面が消え、ファンの音が静まる。', '屏幕熄灭，风扇声渐渐停了。'],
   tapOn: ['수도관이 덜컹하더니 찬물이 쏟아진다. 손을 적시자 정신이 조금 든다.', 'The pipe knocks and cold water pours out. Wetting my hands clears my head a little.', '水道管がガタンと鳴り、冷たい水が出る。手を濡らすと少し落ち着いた。', '水管咯噔一响，冷水涌出。湿了湿手，清醒了些。'], tapOff: ['수도를 잠갔다. 배수구로 마지막 물이 꾸르륵 빠져나간다.', 'I turn it off. The last of the water gurgles down the drain.', '蛇口を閉めた。最後の水が排水口へ流れていく。', '关上水龙头，最后一点水咕噜噜流走了。'],
-  stoveOn: ['딱, 딱— 파란 불꽃이 둥글게 올라왔다. 바람도 없는데 불꽃이 전부 문 쪽으로 눕는다.', 'Tick, tick — a ring of blue flame. There is no draught, yet every flame leans toward the door.', 'カチ、カチ— 青い炎が丸く上がった。風もないのに炎が全部ドアの方へ傾く。', '嗒、嗒——蓝色火苗围成一圈。没有风，火苗却全都朝门的方向倒。'], stoveOff: ['불을 껐다. 삼발이가 식으며 톡톡 소리를 낸다.', 'I turn it off. The grate ticks as it cools.', '火を消した。五徳が冷めてチリチリ鳴る。', '关了火，炉架冷却时发出轻轻的噼啪声。'],
+  stoveOn: ['딱, 딱— 파란 불꽃이 둥글게 올라왔다. 문틈 바람에 불꽃이 한쪽으로 눕는다.', 'Click, click— Blue flames rise in a ring. A draft under the door bends them to one side.', 'カチ、カチ— 青い炎が輪になって上がった。戸のすき間風で炎が片側へ傾く。', '嗒、嗒——蓝色火苗围成一圈燃起。门缝的风把火苗吹向一边。'], stoveOff: ['불을 껐다. 삼발이가 식으며 톡톡 소리를 낸다.', 'I turn it off. The grate ticks as it cools.', '火を消した。五徳が冷めてチリチリ鳴る。', '关了火，炉架冷却时发出轻轻的噼啪声。'],
   skel: [
     ['손끝이 닿자 뼈마디가 달그락거리며 흔들린다. 나사 하나가 빠져 있다.', 'At my touch the bones clatter and sway. One of the screws is missing.', '指が触れると骨がカタカタ揺れる。ねじが一本抜けている。', '指尖一碰，骨节咔嗒作响地晃动。少了一颗螺丝。'],
-    ['흔들림이 멎는 데 한참 걸린다. 턱이 아까보다 조금 더 벌어진 것 같다.', 'It takes a long time to stop swaying. The jaw seems a little wider open than before.', '揺れが止まるまで長くかかる。顎がさっきより少し開いた気がする。', '晃了很久才停。下巴好像比刚才张得更开了。'],
-    ['이번에는 흔들리지 않는다. 고개가 천천히 이쪽으로 돌아온다.', 'This time it does not sway. The skull turns slowly toward me.', '今度は揺れない。頭がゆっくりこちらを向く。', '这次它没有晃。头慢慢转向了我。']],
-  mwOn: ['웅— 노란 불이 켜지고 빈 접시가 돈다. 유리문에 비친 내 뒤가 신경 쓰인다.', 'It hums, a yellow light comes on, an empty plate turns. I keep checking the reflection behind me.', 'ブーン—黄色い明かりがつき、空の皿が回る。扉に映る背後が気になる。', '嗡——黄灯亮起，空盘子转着。玻璃门里映出的身后让人在意。'], mwOff: ['단추를 눌러도 표시창이 깜깜하다.', 'The display stays dark.', 'ボタンを押しても表示は真っ暗だ。', '按了按钮，显示屏还是黑的。'],
-  drillOn: ['모터가 울부짖는다. 온 복도가 다 들었을 것이다.', 'The motor howls. The whole hallway must have heard that.', 'モーターが唸る。廊下中に響いただろう。', '电机嘶吼起来。整条走廊都该听见了。'], drillOff: ['벨트가 헐겁게 돌다 멈췄다.', 'The belt slackens and stops.', 'ベルトが緩く回って止まった。', '皮带松松地转了几圈，停了。'], drillNo: ['스위치가 헛돈다. 전기가 없다.', 'The switch does nothing. No power.', 'スイッチが空回りする。電気がない。', '开关空转，没有电。'],
-  drum: [['둥— 하고 울린 소리가 방음벽에 먹혀 금세 사라졌다.', 'A thud, swallowed at once by the soundproof walls.', 'ドン—という音は防音壁に吸われてすぐ消えた。', '咚——声音立刻被隔音墙吞掉了。'], ['심벌이 떨린다. 떨림이 멎었는데도 어딘가에서 박자가 이어진다.', 'The cymbal shivers. Even after it stops, the beat goes on somewhere.', 'シンバルが震える。止まったのに、どこかで拍子が続いている。', '镲片颤动。它停下之后，某处的节拍还在继续。']],
+    ['흔들림이 멎는 데 한참 걸린다. 받침대 바퀴가 헐겁다.', 'It takes a while to stop swaying. The casters on the stand are loose.', '揺れが止まるまで長くかかる。台の車輪がゆるい。', '晃了好一会儿才停。底座的轮子松了。'],
+    ['이번에는 흔들리지 않는다. 목 나사가 풀려 고개만 건드린 쪽으로 돌아온다.', 'It does not sway this time. The neck screw is loose, and only the head turns toward my hand.', '今度は揺れない。首のねじがゆるんでいて、頭だけが触れた側へ回る。', '这次没有晃。脖子的螺丝松了，只有头朝碰它的一边转过来。']],
+  mwOn: ['웅— 노란 불이 켜지고 빈 접시가 돈다. 유리문에 “사용 후 닦을 것” 쪽지.', 'Hum— A yellow light comes on and the empty plate turns. A note on the door: "Wipe after use".', 'ブーン— 黄色い明かりがつき、空の皿が回る。ガラス戸に「使用後は拭くこと」のメモ。', '嗡——黄灯亮起，空盘子转着。玻璃门上贴着“用后请擦净”。'], mwOff: ['단추를 눌러도 표시창이 깜깜하다.', 'The display stays dark.', 'ボタンを押しても表示は真っ暗だ。', '按了按钮，显示屏还是黑的。'],
+  drillOn: ['모터가 돈다. 받침에 누런 쇳가루가 남아 있다. 열쇠를 깎은 가루다.', 'The motor turns. Yellow filings lie on the base. They come from cutting a key.', 'モーターが回る。台に黄色い金属粉が残っている。鍵を削った粉だ。', '电机转起来。底座上留着黄色的金属屑，是磨钥匙磨出来的。'], drillOff: ['벨트가 헐겁게 돌다 멈췄다.', 'The belt slackens and stops.', 'ベルトが緩く回って止まった。', '皮带松松地转了几圈，停了。'], drillNo: ['스위치가 헛돈다. 전기가 없다.', 'The switch does nothing. No power.', 'スイッチが空回りする。電気がない。', '开关空转，没有电。'],
+  drum: [['둥— 하고 울린 소리가 방음벽에 먹혀 금세 사라졌다.', 'A thud, swallowed at once by the soundproof walls.', 'ドン—という音は防音壁に吸われてすぐ消えた。', '咚——声音立刻被隔音墙吞掉了。'], ['심벌이 길게 떨린다. 손으로 잡자 멎는다.', 'The cymbal rings on. It stops when I hold it.', 'シンバルが長く震える。手でつかむと止まった。', '镲片震了很久。用手一捏就停了。']],
   gtr: [['쨍— 줄 하나가 반음쯤 내려앉아 있다.', 'Twang — one string has dropped about a semitone.', 'ビーン—弦が一本、半音ほど下がっている。', '铮——有一根弦低了约半个音。'], ['앰프가 꺼져 있는데 울림이 오래 남는다.', 'The amp is off, yet the note hangs in the air.', 'アンプは切れているのに、余韻が長く残る。', '音箱没开，余音却久久不散。']],
   lampOn: ['깜빡, 깜빡— 형광등이 켜졌다. 칸막이 안쪽에 “집중!”이라고 쓴 쪽지가 붙어 있다.', 'Flicker, flicker — the tube lights up. A note inside the partition says "Focus!".', 'チカ、チカ—蛍光灯がついた。仕切りの内側に「集中！」のメモ。', '闪了两下，灯管亮了。隔板里贴着“专心！”的纸条。'], lampNo: ['스위치를 올려도 켜지지 않는다.', 'I flip the switch. Nothing.', 'スイッチを入れてもつかない。', '拨了开关，没亮。'],
   book: [
     ['『한국 현대 단편선』. 대출 카드 마지막 줄: 2008. 10. 10. 반납 도장이 없다.', '"Modern Korean Short Stories". Last line on the card: 2008. 10. 10. No return stamp.', '『韓国現代短編選』。貸出カードの最後の行：2008. 10. 10。返却印がない。', '《韩国现代短篇选》。借书卡最后一行：2008. 10. 10。没有归还章。'],
-    ['『수학의 기초』. 여백마다 연필로 그린 방송실 문. 전부 조금씩 열려 있다.', '"Foundations of Mathematics". In every margin, a pencil sketch of the broadcast room door, each slightly open.', '『数学の基礎』。余白ごとに鉛筆で描かれた放送室の扉。どれも少し開いている。', '《数学基础》。每页空白处都用铅笔画着广播室的门，每扇都微微开着。'],
+    ['『수학의 기초』. 여백마다 연필로 그린 방송실 마이크. 귀퉁이에 “3-2”.', '"Foundations of Mathematics". A broadcast mic pencilled in every margin. "3-2" in one corner.', '『数学の基礎』。余白ごとに鉛筆で描いた放送室のマイク。隅に「3-2」。', '《数学基础》。每页空白处都用铅笔画着广播室的麦克风。角上写着“3-2”。'],
     ['『별자리 이야기』. 책갈피 대신 끼운 네잎클로버가 바싹 말랐다.', '"Stories of the Constellations". A four-leaf clover used as a bookmark has dried to paper.', '『星座の話』。しおり代わりの四つ葉のクローバーがからからに乾いている。', '《星座的故事》。当书签的四叶草已经干透了。'],
     ['백과사전 한 권이 거꾸로 꽂혀 있었다. 바로 꽂았더니 옆 책이 툭, 앞으로 나온다.', 'One encyclopedia was upside down. I set it right, and the next book nudges itself forward.', '百科事典が一冊逆さまだった。直すと、隣の本がコトッと前に出てきた。', '有一本百科全书插反了。我把它插正，旁边那本却啪地往外冒了一截。']],
-  bedOn: ['커튼을 걷었다. 구겨진 시트에 누군가 누웠던 자국이 남아 있다.', 'I pull the curtain back. The creased sheet still holds the shape of someone.', 'カーテンを開けた。しわの寄ったシーツに誰かが寝ていた跡が残っている。', '拉开床帘。皱巴巴的床单上还留着有人躺过的痕迹。'], bedOff: ['커튼을 쳤다. 천 너머로 침대 용수철이 한 번 삐걱인다.', 'I draw the curtain. Beyond the cloth a bed spring creaks once.', 'カーテンを閉めた。布の向こうでベッドのばねが一度きしむ。', '拉上床帘。布后面，床的弹簧吱呀响了一声。'],
+  bedOn: ['커튼을 걷었다. 구겨진 시트에 누군가 누웠던 자국이 남아 있다.', 'I pull the curtain back. The creased sheet still holds the shape of someone.', 'カーテンを開けた。しわの寄ったシーツに誰かが寝ていた跡が残っている。', '拉开床帘。皱巴巴的床单上还留着有人躺过的痕迹。'], bedOff: ['커튼을 쳤다. 고리 하나가 빠져 끝자락이 늘어진다.', 'I draw the curtain. One hook is missing, and the end sags.', 'カーテンを引いた。フックが一つ外れて端が垂れている。', '拉上了帘子。掉了一个挂钩，边上垂了下来。'],
 };
 const R = n => 'room/SM_RM_' + n;
 const hash = (a, b, k = 0) => { const v = Math.sin(a * 12.9898 + b * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
@@ -127,7 +127,7 @@ export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power =
     tv(s, b) { const T = s.q.room.type === 'class' ? [TXT.tv, TXT.tvC] : [TXT.tvR, TXT.tvRC]; s.label = () => T[s.on ? 1 : 0]; const off = () => { s.on = false; if (s.scr) s.scr.visible = false; };
       return () => { snd('click'); if (s.on) { off(); return t4(MSG.tvBye); } if (!power()) return t4(MSG.tvOff);
         s.on = true; snd('staticNoise', .8); if (!s.scr) { const crt = s.m.name.endsWith('CRTC'), g = rig(b, s.m, 'tv'), h = new THREE.Group(); if (crt) h.position.set(-.035, .7775, .1395); else { h.position.set(0, 0, .17); h.rotation.x = .10; } g.add(h); s.scr = plane(h, bars(), crt ? .455 : .866, crt ? .28 : .486, 0, .030, .0774); s.sh = plane(h, new THREE.MeshBasicMaterial({ color: 0x050508, transparent: true, opacity: .4, depthWrite: false }), .13, .36, 0, .06, .0779); s.scr.attach(s.sh); }
-        s.scr.visible = true; let t = 0; run((dt, now) => { t += dt; if (!s.on) return false; if (!power()) { off(); return false; } const j = t < .5 ? Math.random() : 1; s.scr.scale.y = .9 + .1 * j; const u = (t - 2.2) / 1.6; s.sh.visible = u > 0 && u < 1; s.sh.position.x = -.5 + u * 1.0; if (t > 45) { off(); return false; } return true; });
+        s.scr.visible = true; let t = 0; run((dt, now) => { t += dt; if (!s.on) return false; if (!power()) { off(); return false; } const j = t < .5 ? Math.random() : 1; s.scr.scale.y = .9 + .1 * j; s.sh.visible = false; if (t > 45) { off(); return false; } return true; });
         return t4(MSG.tvOn); }; },
     pc(s, b) { s.label = () => s.on ? TXT.pcC : TXT.pc; const off = () => { s.on = false; if (s.scr) s.scr.visible = false; }, title = s.q.room.type === 'computer' ? '컴퓨터실 로그온' : '학급 PC 로그인';
       return () => { snd('click'); if (s.on) { off(); return t4(MSG.pcBye); } if (!power()) return t4(MSG.pcOff);

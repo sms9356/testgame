@@ -170,7 +170,7 @@ class PoolAndMachineryExpansionPatch {
         type: "heavy_door",
         mesh: heavyDoor,
         isOpen: false,
-        promptText: idx === 0 ? "[E] 기계실 헤비 스틸 도어 열기" : "[E] 장비창고 철문 열기",
+        promptText: idx === 0 ? "[E] 기계실 철문 열기" : "[E] 장비창고 철문 열기",
         onInteract: ({ notify }) => {
           doorInteract.isOpen = !doorInteract.isOpen;
           heavyDoor.rotation.y = doorInteract.isOpen ? Math.PI * 0.55 : 0;

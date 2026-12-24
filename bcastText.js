@@ -50,7 +50,7 @@ export const MSG = {
   ],
   avOn: ['릴레이가 딸깍거리고, 창 위 모니터 네 대가 차례로 밝아진다.', 'A relay clicks, and the four monitors above the window brighten one by one.', 'リレーがカチカチと鳴り、窓の上のモニター四台が順に明るくなる。', '继电器咔嗒作响，窗户上方的四台监视器依次亮起。'],
   avOff: ['화면이 한가운데 점으로 오그라들며 꺼진다.', 'The pictures shrink to a dot and go out.', '画面が真ん中の点に縮んで消える。', '画面缩成中央的一个点，熄灭了。'],
-  avGhost: ['두 번째 모니터 속 앵커석에 누가 앉아 있다. 창 너머를 보면, 의자는 비어 있다.', 'On the second monitor someone is sitting at the anchor desk. Through the window, the chair is empty.', '二番目のモニターのアンカー席に誰かが座っている。窓の向こうを見ると、椅子は空だ。', '第二台监视器里，主播席上坐着一个人。透过窗户看去，椅子是空的。'],
+  avGhost: ['두 번째 모니터는 녹화 화면이다. 앵커석에서 하늘이 원고를 넘긴다. 창 너머 그 의자는 비어 있다.', 'The second monitor is playing a recording. At the anchor desk Haneul turns a page. Through the window, that chair is empty.', '二番目のモニターは録画だ。アンカー席でハヌルが原稿をめくる。窓の向こうのその椅子は空いている。', '第二台监视器放的是录像。主播席上，夏娜翻着稿子。窗那边，同一把椅子空着。'],
   batt: [
     ['밀폐 축전지 두 개. 정전이 되어도 비상 방송은 이십 분 버틴다고 적혀 있다.', 'Two sealed batteries. The note says emergency broadcast lasts twenty minutes in a blackout.', '密閉型バッテリーが二つ。停電しても非常放送は二十分もつと書いてある。', '两块密封蓄电池。上面写着停电时应急广播能撑二十分钟。'],
     ['단자에 하얀 가루가 피었다. 점검표의 마지막 날짜는 9월 30일이다.', 'White powder has grown on the terminals. The last date on the check sheet is September 30.', '端子に白い粉が吹いている。点検表の最後の日付は9月30日だ。', '端子上结了一层白粉。检查表最后的日期是9月30日。'],
@@ -77,12 +77,12 @@ export const MSG = {
     ['반쯤 쓴 원고. “…그래서 오늘은 일찍” 에서 끊겼다.', 'A half-written script. It breaks off at “…so today, early”.', '書きかけの原稿。「…だから今日は早く」で途切れている。', '写了一半的稿子，停在“……所以今天早点”。'],
   ],
   wb: [
-    ['10월 둘째 주 당번표에서 멈춰 있다. 12일 일요일 칸에 「리허설 22:00 · 하교 방송 23:40」이라고 크게 적혀 있다.', 'The duty roster stopped at the second week of October. Sunday the 12th reads, in large letters, “Rehearsal 22:00, dismissal broadcast 23:40”.', '10月第2週の当番表で止まっている。12日、日曜の欄に「リハーサル22:00・下校放送23:40」と大きく書いてある。', '值班表停在十月第二周。12日星期日一格大大地写着“彩排22:00·放学广播23:40”。'],
+    ['10월 둘째 주 당번표에서 멈춰 있다. 12일 칸에 「기념방송 리허설 19:00 대강당」. 구석에 다른 글씨로 작게 「23:40」.', 'The roster stopped at the second week of October. The 12th reads "Anniversary broadcast rehearsal, 19:00, auditorium". In the corner, in another hand, a small "23:40".', '当番表は10月第2週で止まっている。12日の欄に「記念放送リハーサル 19:00 大講堂」。隅に別の字で小さく「23:40」。', '值班表停在10月第二周。12日那格写着“纪念广播彩排 19:00 大礼堂”。角落里有另一个人的小字“23:40”。'],
     ['당번표는 10월 12일에서 멈췄다. 그 뒤로 아무도 지우지 않았다.', 'The roster stops at October 12. Nobody has wiped it since.', '当番表は10月12日で止まっている。それから誰も消していない。', '值班表停在10月12日。之后没有人擦过。'],
   ],
   mirror: [
     ['방송 나가기 전에 옷매무새를 보던 거울이다. 유리 아래쪽에 손자국이 남아 있다.', 'The mirror for a last look before going on air. Handprints remain low on the glass.', '放送前に身だしなみを見る鏡だ。ガラスの下のほうに手の跡が残っている。', '上播前整理仪容用的镜子。玻璃下方留着手印。'],
-    ['거울 속 녹음실 창에 사람 그림자가 비친다. 돌아보면 마이크 스탠드뿐이다.', 'In the mirror, a figure shows in the studio window. You turn around: only a mic stand.', '鏡の中の録音室の窓に人影が映る。振り返ると、マイクスタンドだけだ。', '镜中录音室的窗上映出人影。回头一看，只有麦克风支架。'],
+    ['거울 테두리에 사진 한 장이 끼워져 있다. 방송부 여섯 명이 이 자리에 서 있다. 가운데가 하늘이다.', 'A photo is tucked into the frame. Six club members stand right here. Haneul is in the middle.', '鏡の縁に写真が一枚挟んである。放送部の六人がこの場所に立っている。真ん中がハヌルだ。', '镜框上夹着一张照片。广播社六个人就站在这里，中间是夏娜。'],
   ],
   torch: [
     ['받침에서 뽑자 불이 흐리게 들어왔다가 꺼진다. 건전지가 다 됐다.', 'Pulled from its holder, it glows faintly and dies. The batteries are spent.', '受けから抜くとぼんやり灯って消えた。電池切れだ。', '从座上抽出来，微弱地亮了一下就灭了。电池用完了。'],
@@ -95,7 +95,7 @@ export const MSG = {
   ],
   trophy: [
     ['「2007 전국 고교 방송제 대상 — 서린고 방송부」. 컵 안쪽에 먼지가 앉았다.', '“2007 National High School Broadcast Festival, Grand Prize — Seorin High Broadcast Club.” Dust has settled inside the cup.', '「2007 全国高校放送祭 大賞 — ソリン高 放送部」。カップの内側にほこりが積もっている。', '“2007全国高中广播节大奖——瑞林高中广播部”。奖杯里落了灰。'],
-    ['부원 단체 사진. 뒷줄 한 사람의 얼굴에만 빛이 번져 있다.', 'A group photo of the club. Light has bled over one face in the back row.', '部員の集合写真。後列の一人の顔だけ光でにじんでいる。', '部员合影。后排只有一个人的脸被光晕染花了。'],
+    ['부원 단체 사진. 한 사람의 얼굴 위 유리에만 엄지 자국이 여러 번 겹쳐 있다. 하늘이다.', 'The club photo. Over one face the glass is covered with thumbprints, one on top of another. It is Haneul.', '部員の集合写真。一人の顔の上のガラスにだけ、親指の跡が何度も重なっている。ハヌルだ。', '社员合影。只有一个人的脸上方，玻璃上叠着好几个拇指印。是夏娜。'],
   ],
   lowc: [
     ['악보와 반주 CD가 번호대로 꽂혀 있다. 맨 앞 장은 「학교종」이다.', 'Sheet music and backing CDs stand in number order. The first is “School Bell”.', '楽譜と伴奏CDが番号順に並んでいる。先頭は「学校の鐘」だ。', '乐谱和伴奏CD按编号排好。第一张是《校钟》。'],
@@ -125,7 +125,7 @@ export const MSG = {
   ],
   flw: [
     ['꽃잎 사이에 먼지가 끼어 있다. 화분 밑에 눌러 둔 쪽지 — 「카메라에서 보면 반 뼘 왼쪽」.', 'Dust between the petals. A slip under the vase: “Half a hand to the left, seen from camera.”', '花びらの間にほこりがたまっている。鉢の下にメモ — 「カメラから見て半分左」。', '花瓣间积了灰。花盆下压着纸条——“从镜头看往左半掌”。'],
-    ['노란 조화. 물을 준 자국이 있다. 누가 장난친 모양이다.', 'Yellow artificial flowers. Someone has watered them, as a joke perhaps.', '黄色い造花。水をやった跡がある。誰かのいたずららしい。', '黄色的假花，居然有浇过水的痕迹。大概是谁的恶作剧。'],
+    ['노란 조화. 화분 밑에 접힌 쪽지 — 「기념방송 끝나면 하늘이 줄 것」.', 'Yellow artificial flowers. A folded note under the pot — "For Haneul, after the anniversary broadcast".', '黄色い造花。鉢の下に畳んだメモ —「記念放送が終わったらハヌルにあげる」。', '黄色的假花。花盆下有张折好的纸条——“纪念广播结束后送给夏娜”。'],
   ],
   lect: [
     ['안쪽 선반에 교장 선생님 인사말 원고가 접혀 있다. 여백에 「여기서 3초 쉬기」라고 적혀 있다.', 'The principal’s speech lies folded on the inner shelf. “Pause 3 seconds here” is pencilled in the margin.', '内側の棚に校長先生のあいさつ原稿が畳んである。余白に「ここで3秒休む」とある。', '里侧的隔板上放着校长致辞稿。空白处写着“在这里停3秒”。'],
@@ -137,7 +137,7 @@ export const MSG = {
   ],
   cam: [
     ['뷰파인더 안에 빈 뉴스 책상이 잡혀 있다. 초점은 의자 등받이에 맞춰져 있다.', 'The empty news desk sits in the viewfinder. The focus is set on the back of the chair.', 'ファインダーの中に空のニュースデスクが収まっている。ピントは椅子の背に合っている。', '取景器里是空着的新闻桌。焦点对在椅背上。'],
-    ['앵커석에 누가 앉아 있다. 눈을 떼고 보면 빈 의자뿐이다.', 'Someone is sitting at the anchor desk. You look up: only an empty chair.', 'アンカー席に誰かが座っている。目を離して見ると、空の椅子だけだ。', '主播席上坐着人。移开眼睛一看，只有空椅子。'],
+    ['뷰파인더 옆에 쪽지가 붙어 있다. 「하늘이 키에 맞춤 — 건드리지 말 것」', 'A note is stuck beside the viewfinder. "Set for Haneul\'s height — do not touch".', 'ファインダーの横にメモが貼ってある。「ハヌルの背に合わせた — 触らないこと」', '取景器旁贴着纸条：“按夏娜的身高调好了——别动”。'],
     ['배터리 표시가 깜박인다. 테이프는 들어 있지 않다.', 'The battery mark blinks. There is no tape inside.', '電池マークが点滅している。テープは入っていない。', '电池标志在闪。里面没有磁带。'],
   ],
   camNo: ['배터리가 없다. 뷰파인더가 검다.', 'No battery. The viewfinder is black.', 'バッテリーがない。ファインダーは真っ暗だ。', '没有电池。取景器一片漆黑。'],
@@ -145,9 +145,9 @@ export const MSG = {
   litsOn: ['무대등 다섯이 차례로 달아오른다. 뉴스 책상 뒤로 그림자가 길게 눕는다.', 'Five spotlights warm up in turn. A long shadow falls behind the news desk.', '五つのライトが順に熱を帯びる。ニュースデスクの後ろに長い影が落ちる。', '五盏射灯依次亮起。新闻桌后拖出长长的影子。'],
   litsOff: ['필라멘트가 식으며 틱, 틱 소리를 낸다.', 'The filaments tick as they cool.', 'フィラメントが冷えて、チッ、チッと鳴る。', '灯丝冷却，发出嘀、嗒的轻响。'],
   rad: [
-    ['지직거리는 잡음 사이로 숨소리가 들린다. 아주 가까이서.', 'Through the crackling static, I hear breathing. Very close.', 'ジリジリというノイズの間から息遣いが聞こえる。すぐ近くで。', '滋滋的杂音中传来呼吸声。近在耳边。'],
-    ['“…들려? 수아야, 다은아…” 헤드폰을 벗자 방 안이 너무 조용하다.', '“…Can you hear me? Su-a, Daeun…” When I take the headphones off, the room is far too quiet.', '「…聞こえる？スア、ダウン…」ヘッドホンを外すと、部屋は静かすぎる。', '“……听得到吗？秀雅，多恩……”摘下耳机，房间里安静得过分。'],
-    ['아무 소리도 나지 않는다. 그런데 오른쪽 귀만 차갑다.', 'No sound at all. But my right ear has gone cold.', '何の音もしない。なのに右耳だけが冷たい。', '什么声音都没有。可只有右耳冰凉。'],
+    ['지직거리는 잡음만 들린다. 헤드폰 줄이 탁자가 아니라 장비실 문 밑으로 이어진다.', 'Only crackling. The headphone lead runs not to the desk but under the equipment room door.', 'ジリジリという雑音だけだ。ヘッドホンの線は机ではなく、機材室の扉の下へ続いている。', '只有滋滋的杂音。耳机线没有接到桌上，而是从器材室门底下伸了进去。'],
+    ['“…들려? 수아야, 다은아…” 10월 12일 리허설 테이프다. 말끝에 웃음소리가 섞인다.', '"…Can you hear me? Su-a, Da-eun…" It is the rehearsal tape from October 12. It trails off in laughter.', '「…聞こえる？スア、ダウン…」10月12日のリハーサルのテープだ。最後に笑い声が混じる。', '“……听得到吗？秀雅，多恩……”是10月12日的彩排录音，末尾夹着笑声。'],
+    ['아무 소리도 나지 않는다. 테이프가 끝까지 돌아갔다.', 'No sound at all. The tape has run to its end.', '何の音もしない。テープが最後まで回りきっている。', '什么声音都没有。磁带已经走到头了。'],
   ],
   mst: [
     ['방송 원본 테이프가 눕혀져 있다. 칸마다 습기 먹은 약봉지가 하나씩 들어 있다.', 'Master tapes lie flat. A damp packet of silica gel sits in every compartment.', '放送の原本テープが寝かせてある。段ごとに湿った乾燥剤が一つずつ入っている。', '播出母带平放着。每一格都有一小包受潮的干燥剂。'],
@@ -159,13 +159,13 @@ export const MSG = {
   ],
   chr: [
     ['촘촘한 부직포다. 가운데에 어깨높이로 손때가 탔다.', 'Dense felt. The middle is grubby at shoulder height.', '目の詰まった不織布だ。真ん中が肩の高さで手垢じみている。', '细密的无纺布。中间齐肩的地方有手垢。'],
-    ['천이 저 혼자 조금 흔들렸다. 창은 다 닫혀 있다.', 'The cloth sways a little by itself. Every window is shut.', '布がひとりでに少し揺れた。窓は全部閉まっている。', '布自己轻轻晃了一下。窗户全都关着。'],
+    ['천 아랫단이 조금 흔들린다. 바닥 환기구에서 바람이 올라온다.', 'The hem of the cloth sways a little. Air is rising from the floor vent.', '布のすそが少し揺れている。床の換気口から風が上がってくる。', '布的下摆轻轻晃着。风从地面通风口吹上来。'],
   ],
   fcart: [['방청석용 접의자 열두 개. 하나는 다리가 휘어 따로 묶어 두었다.', 'Twelve folding chairs for an audience. One with a bent leg is tied up separately.', '観覧席用のパイプ椅子が十二脚。一つは脚が曲がって別に縛ってある。', '十二把观众用折叠椅。其中一把腿弯了，单独捆着。']],
   mstd: [['삐걱 소리가 나며 높이가 조금 내려간다. 조임쇠가 헐겁다.', 'It creaks and sinks a little. The clamp is loose.', 'きしんで少し下がる。締め具がゆるい。', '吱呀一声降下一点。夹扣松了。'], ['키 작은 사람에게 맞춰져 있다. 그대로 두었다.', 'It is set for someone short. You leave it as it is.', '背の低い人に合わせてある。そのままにしておいた。', '高度是按个子矮的人调的。就这样放着吧。']],
   shl: [
     ['낡은 릴 녹음기와 턴테이블, 메가폰 두 개. 릴 녹음기에 1978년 비품 번호가 붙어 있다.', 'An old open-reel recorder, a turntable, two megaphones. The recorder has a 1978 inventory number.', '古いオープンリールと、ターンテーブル、メガホンが二つ。リールには1978年の備品番号が貼ってある。', '旧开盘录音机、唱机、两个扩音喇叭。录音机上贴着1978年的资产编号。'],
-    ['상자 옆면에 「방송제 조명」, 「축제 음향」이라고 적혀 있다. 맨 아래 상자 하나만 비스듬하다.', 'Boxes marked “Festival lights” and “Festival sound”. One at the bottom sits askew.', '箱の横に「放送祭 照明」「文化祭 音響」と書いてある。一番下の箱だけ斜めだ。', '箱子侧面写着“广播节灯光”“校庆音响”。只有最下面一个箱子歪着。'],
+    ['상자 옆면에 「서린제 조명」, 「서린제 음향」이라고 적혀 있다. 맨 아래 상자 하나만 비스듬하다.', 'Boxes marked “Seorin Festival lights” and “Seorin Festival sound”. One at the bottom sits askew.', '箱の横に「ソリン祭 照明」「ソリン祭 音響」と書いてある。一番下の箱だけ斜めだ。', '箱子侧面写着“瑞林节灯光”“瑞林节音响”。只有最下面一个箱子歪着。'],
   ],
   dev: [
     ['24시간 타이머의 핀 하나가 23:40 자리에 눌려 있다. 콘센트에 카세트 덱이 물려 있다.', 'One pin of the 24-hour timer is pressed in at 23:40. The cassette deck is plugged into it.', '24時間タイマーのピンが一本、23:40の位置で押し込まれている。コンセントにはカセットデッキがつながっている。', '24小时定时器有一根销子按在23:40的位置。插座上接着卡带机。'],

@@ -2,22 +2,22 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=560';
-import { placeModels } from './rebuild/models.js?v=560';
-import { installArtFrames } from './rebuild/artFrames.js?v=560';
-import { carve, subdivide } from './rebuild/transplant.js?v=560';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=561';
+import { placeModels } from './rebuild/models.js?v=561';
+import { installArtFrames } from './rebuild/artFrames.js?v=561';
+import { carve, subdivide } from './rebuild/transplant.js?v=561';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=560';
-import { outTex, sharedOutMat } from './outdoorTex.js?v=560';
-import { ENGINE } from './engine.js?v=560';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=560';
-import { buildFireLife } from './rebuild/fireLife.js?v=560';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=560';
-import { buildB1Stair, doorStand } from './b1StairBuild.js?v=560'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=560';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=560';
-import { SET } from './settings.js?v=560';
-import { setSeats, allSeats } from './decorKit.js?v=560';
-import * as BCP from './bcastPlan.js?v=560';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=561';
+import { outTex, sharedOutMat } from './outdoorTex.js?v=561';
+import { ENGINE } from './engine.js?v=561';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=561';
+import { buildFireLife } from './rebuild/fireLife.js?v=561';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=561';
+import { buildB1Stair, doorStand } from './b1StairBuild.js?v=561'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=561';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=561';
+import { SET } from './settings.js?v=561';
+import { setSeats, allSeats } from './decorKit.js?v=561';
+import * as BCP from './bcastPlan.js?v=561';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -444,7 +444,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     }
     for (const d of world.doors) if (!d._rb && isOld(d.floor, d.x, d.z)) { d._rb = true; d.floor = park(d.floor); dropped++; }
     for (const d of world.doorList) if (!d._rb && isOld(d.floor, d.x, d.z)) { d._rb = true; d.floor = park(d.floor); }
-    // 화장실 칸 숨기(칸막이 문) → 새 화장실 칸 앞 (층 대응, 모자라면 다른 층 빈 칸)
+    // 화장실 칸(칸막이 문) → 새 화장실 칸 앞 (층 대응, 모자라면 다른 층 빈 칸)
     const slots = R._stallSlots ||= [MAIN, ANX].flatMap(b => (b.props || []).filter(q => q.kind === 'toilet').flatMap(q => [0, 1, 2].map(k => ({ b, f: q.floor, lx: q.x + 2.25 - .85, lz: 2.4 + k * 1.6 + .8, used: false }))));
     for (const l of world.lockers) if (!l._rb && isOld(l.floor, l.x, l.z)) { l._rb = true;
       if (!l.stallDoor) { l.floor = park(l.floor); continue; }
@@ -523,7 +523,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
         const dx = x - p.x, dz = z - p.z; for (const k of Object.keys(p)) { const o = p[k]; if (o && o.isObject3D && k !== 'parent') { o.position.x += dx; o.position.z += dz; } } p.x = x; p.z = z; if (p.px != null) { p.px += dx; p.pz += dz; } done = true; } }
     // 옛 건물에서 옮겨 온 물건 중 새 방에 어울리지 않는 것: 세면대 · 수도꼭지는 물 쓰는 방에만, 옛 형광등 스위치는 새 건물 스위치가 있으니 걷는다
     for (const p of W.props) { if (!p._old || p._drop || p.floor !== 0 || !p.label) continue; const rm = R.roomAt(p.x, p.z, (p.rbY ?? 0) + .1), rn = rm ? (rm.name || rm.label || '') : '';
-      const junk = p.kind === 'fz' && /홀 전시 작품|할로겐 투광기|사진부 암실|스팀 밸브|방화문 닫고/.test(p.label);   // 새 건물에 없는 옛 홀 · 암실 · 연결복도 장치
+      const junk = p.kind === 'fz' && /홀 전시 작품|할로겐 투광기|사진부 암실|스팀 밸브|연결복도 방화문/.test(p.label);   // 새 건물에 없는 옛 홀 · 암실 · 연결복도 장치
       if (junk) { for (const o of objsOf(p)) o.visible = false; p._drop = true; continue; }
       const wet = /수도꼭지|세면대|싱크|개수대/.test(p.label) && !/화장실|과학실|가정실|미술실|보건실/.test(rn), oldSw = p.kind !== 'switch' && /스위치/.test(p.label) && /형광등|전등|조명/.test(p.label);
       if (wet || oldSw) { for (const o of objsOf(p)) o.visible = false; p._drop = true; } }
@@ -930,7 +930,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
         const pj = new THREE.Group(), [cx, cz] = B.toWorld((r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2); pj.position.set(cx, rb + (B.spec.CEIL || 2.7), cz); pj.rotation.y = ang; group.add(pj);
         mesh(new THREE.CylinderGeometry(.02, .02, .28, 8), dkM, 0, -.14, 0, pj); mesh(new THREE.BoxGeometry(.32, .1, .26), acM, 0, -.32, 0, pj); const ln = mesh(new THREE.CylinderGeometry(.035, .035, .03, 14), lensM, -.1, -.32, .135, pj); ln.rotation.x = Math.PI / 2;   // 천장 빔프로젝터
         p.mesh = g; p.mesh2 = pj; p.hang = true; const [ix, iz] = B.toWorld(ax, r.z1 + .8); p.x = ix; p.z = iz; p.y = 1.6; if (p.px != null) { p.px = ix; p.pz = iz; } up++; continue; }
-      if (!/의자|소파|장비|PC|믹서|스위처|데크|콘솔|세척기|그라인더|무정전|단말기|보관함|실험대|투시경|회의록|서류/.test(lab)) continue; p._eq = true;
+      if (!/의자|소파|장비|PC|믹서|스위처|데크|콘솔|세척기|그라인더|무정전|단말기|보관함|실험대|상담 기록철|회의록|서류/.test(lab)) continue; p._eq = true;
       const seat = /의자|소파/.test(lab), lo = seat ? .35 : .6, hi = seat ? .62 : 2.2; let best = null, bd = 3;
       for (const c of B.col) { if (c.y2 == null || c.y2 < rb + lo || c.y2 > rb + hi || (c.y1 != null && (c.y1 > rb + .1 || c.y1 < rb - .5)) || c.x2 - c.x1 > 3 || c.z2 - c.z1 > 3) continue;
         const cx = (c.x1 + c.x2) / 2, cz = (c.z1 + c.z2) / 2; if (cx < r.x1 || cx > r.x2 || cz < r.z1 || cz > r.z2) continue; const d = Math.hypot(cx - rr.lx, cz - rr.lz); if (d < bd && !occ(...B.toWorld(cx, cz), rb, p)) { bd = d; best = { cx, cz }; } }

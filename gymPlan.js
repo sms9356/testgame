@@ -1,7 +1,7 @@
 // 체육관 재건축 설계 데이터 (v562) — 건축 · 기구 · 전기 · 소방 · 급배수를 한 벌로 적고 CAD(tools/cad/hall_cad.py) · 블렌더(tools/tex/hall_shell.py) · 게임(hallBuild.js)이 함께 쓴다
 //   28 × 40m · 큰 홀(농구 28 × 15 한 면, 처마 7.0 · 용마루 8.9m 아치 지붕) + 서쪽 낮은 날개(현관 로비 · 체육교사실 · 화장실 · 탈의실 · 기구실). 북쪽 = 무대 · 조정실
 //   현관은 서쪽 (동편 대로). 기구실 바닥 점검구 아래로 수영장 기계실 ↔ 본관 지하 펌프실을 잇는 공동구가 지나간다 (이야기: 강태식이 여기서 두드리는 소리를 들었다)
-import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=560';
+import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=561';
 export const SITE = Object.freeze({ cx: 90, cz: -30, W: 28, D: 40 });
 const S_ = site(SITE); export const inGym = S_.inside, siteAt = S_.at;
 export const D = Object.freeze({ W: 28, D: 40, T: .24, P: .12, LIN: 0, FH: 3.6, CEIL: 3.0, H: 3.5, DADO: 1.2, DOOR: .9, DOORH: 2.1, EAVE: 7.0, RIDGE: 8.9 });

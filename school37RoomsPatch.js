@@ -9,7 +9,7 @@ function getS37Sofa() { if (typeof document === 'undefined') return Promise.reso
  * ============================================================================
  * 〈서린고 : 잊혀진 시간〉 본관(18실) & 별관(19실) 37개 구역 3D 가구·텍스처·동선 마스터 패치
  * - 1) 겹침 방지 AABB 점유 스캐너 (기존 가구/문 앞 1.6m 자동 회피)
- * - 2) 최소 1.5m 폭의 플레이어 & 괴물 이동 동선(Walkable Nav-Corridor) 보장
+ * - 2) 최소 1.5m 폭의 이동 동선(Walkable Nav-Corridor) 보장
  * - 3) 37개 실별 맞춤형 3D 리얼 가구/오브젝트 프리팹 & PBR 텍스처 자동 생성
  * ============================================================================
  */
@@ -428,7 +428,7 @@ class School37RoomsMasterPatch {
       // ==================== [본관 지하 1층] ====================
       case "청소도구실":
         place(this._prefabCookingStation(), -hw + 0.4, -hd + 0.3, 0, 2.1, 0.85, 1.0, false, {
-          promptText: "[E] 대걸레 세척 싱크대 수색 (락스/절연테이프 파밍)"
+          promptText: "[E] 대걸레 싱크대 선반 뒤지기"
         });
         place(this._prefabHeavyStorageRack(), hw - 0.3, -hd + 0.3, 0, 1.6, 0.6, 2.0);
         break;
@@ -436,7 +436,7 @@ class School37RoomsMasterPatch {
       case "기계실":
       case "펌프실":
         place(this._prefabIndustrialPumpUnit(), -hw + 0.5, -hd + 0.5, 0, 1.6, 0.9, 1.8, false, {
-          promptText: `[E] ${roomName} 메인 가압 밸브 조작 (배관 소음 발생)`
+          promptText: `[E] ${roomName} 급수 밸브 돌려 보기`
         });
         place(this._prefabIndustrialPumpUnit(), hw - 0.5, -hd + 0.5, Math.PI, 1.6, 0.9, 1.8);
         place(this._prefabHeavyStorageRack(), -hw + 0.3, hd - 1.2, Math.PI / 2, 1.6, 0.6, 2.0);
@@ -449,7 +449,7 @@ class School37RoomsMasterPatch {
       case "보관실":
         // 창고류: 좌우 벽면을 따라 디귿(ㄷ)자로 선반을 배치하고 중앙 보행 통로(2.2m)를 뻥 뚫어줌!
         place(this._prefabHeavyStorageRack(), -hw + 0.2, -hd + 0.5, Math.PI / 2, 0.7, 1.6, 2.0, false, {
-          promptText: `[E] ${roomName} 선반 박스 뒤지기 (아이템 탐색)`
+          promptText: `[E] ${roomName} 선반 상자 뒤지기`
         });
         place(this._prefabHeavyStorageRack(), hw - 0.2, -hd + 0.5, -Math.PI / 2, 0.7, 1.6, 2.0);
         place(this._prefabHeavyStorageRack(), 0, -hd + 0.2, 0, 1.6, 0.7, 2.0);
@@ -458,7 +458,7 @@ class School37RoomsMasterPatch {
       // ==================== [본관 1층 ~ 3층] ====================
       case "교장실":
         place(this._prefabExecutiveDeskSet(), 0, -hd + 0.8, 0, 1.9, 1.4, 1.1, false, {
-          promptText: "[E] 교장 집무실 서랍 조사 (학교 기밀 문서 확인)"
+          promptText: "[E] 교장 책상 서랍 살펴보기"
         });
         place(this._prefabSofaLoungeSet(), -hw + 0.8, 0.4, Math.PI / 2, 1.2, 1.8, 0.9);
         place(this._prefabDisplayPedestal(), hw - 0.4, -hd + 0.4, 0, 0.7, 0.7, 1.7);
@@ -468,16 +468,16 @@ class School37RoomsMasterPatch {
       case "진로상담실":
       case "교사휴게실":
         place(this._prefabSofaLoungeSet(), -hw + 0.7, -hd + 0.8, 0, 1.8, 1.2, 0.9, false, {
-          promptText: `[E] ${roomName} 소파에 앉아 숨 고르기 (긴장 -15%)`
+          promptText: `[E] ${roomName} 소파에 앉아 숨 고르기`
         });
         place(this._prefabHeavyStorageRack(), hw - 0.3, -hd + 0.4, -Math.PI / 2, 0.7, 1.6, 2.0);
         break;
 
       case "회의실":
       case "학생회실":
-        // 회의실: 중앙에 회의 테이블을 두되, 사방 둘레로 최소 1.5m 회전/도주 동선을 완벽히 확보!
+        // 회의실: 중앙에 회의 테이블을 두되, 사방 둘레로 최소 1.5m 동선을 비운다
         place(this._prefabExecutiveDeskSet(), 0, -0.4, 0, 2.2, 1.2, 0.8, true, {
-          promptText: `[E] ${roomName} 회의록 및 안건 서류 읽기`
+          promptText: `[E] ${roomName} 회의록 서류철 보기`
         });
         place(this._prefabHeavyStorageRack(), -hw + 0.3, -hd + 0.3, 0, 1.6, 0.6, 2.0);
         break;
@@ -485,13 +485,13 @@ class School37RoomsMasterPatch {
       case "보건실":
       case "보건실보조":
         place(this._prefabBedWithCurtain(), -hw + 0.5, -hd + 0.6, 0, 1.1, 2.0, 1.8, false, {
-          promptText: "[E] 보건실 침대 옆 응급 밴드 탐색"
+          promptText: "[E] 보건실 침대 옆 서랍 뒤지기"
         });
         if (roomName === "보건실") {
           place(this._prefabBedWithCurtain(), hw - 0.5, -hd + 0.6, 0, 1.1, 2.0, 1.8);
         }
         place(((p) => { p.userData.infirmaryKind = "cabinetOpen"; p.userData.infirmaryFootprint = { x: .2425, z: .2225 }; return p; })(this._prefabHeavyStorageRack()), 0, -hd + 0.2, 0, 1.4, .85, 1.8, false, {
-          promptText: "[E] 보건실 유리 약품장 열기 (진정제/붕대 파밍)"
+          promptText: "[E] 보건실 유리 약품장 열기"
         });
         break;
 
@@ -500,7 +500,7 @@ class School37RoomsMasterPatch {
       case "전시공간":
         // 홀 & 전시공간: 통행량이 가장 많은 곳이므로 중앙은 완전히 비우고 모서리에만 전시 좌대 배치!
         place(this._prefabDisplayPedestal(), -hw + 0.5, -hd + 0.5, 0, 0.7, 0.7, 1.7, false, {
-          promptText: `[E] ${roomName} 전시 작품 및 명패 살펴보기`
+          promptText: `[E] ${roomName} 전시 작품 보기`
         });
         place(this._prefabDisplayPedestal(), hw - 0.5, -hd + 0.5, 0, 0.7, 0.7, 1.7);
         break;
@@ -510,7 +510,7 @@ class School37RoomsMasterPatch {
       case "세척실":
       case "실습준비실":
         place(this._prefabCookingStation(), -hw + 0.8, -hd + 0.6, 0, 2.1, 0.9, 1.2, false, {
-          promptText: `[E] ${roomName} 스테인리스 싱크대 수도 틀기 / 조리도구 조사`
+          promptText: `[E] ${roomName} 싱크대 수도 틀기`
         });
         place(this._prefabCookingStation(), hw - 0.8, -hd + 0.6, 0, 2.1, 0.9, 1.2);
         break;
@@ -527,7 +527,7 @@ class School37RoomsMasterPatch {
         roomGroup.add(pegWall);
 
         place(this._prefabHeavyStorageRack(), -hw + 0.3, -hd + 0.5, Math.PI / 2, 0.7, 1.6, 2.0, false, {
-          promptText: `[E] ${roomName} 공구/시약 보관함 수색 (절연테이프·배터리 파밍)`
+          promptText: `[E] ${roomName} 보관함 뒤지기`
         });
         place(this._prefabExecutiveDeskSet(), hw - 0.7, -hd + 0.6, 0, 1.8, 1.0, 0.9);
         break;
@@ -537,21 +537,21 @@ class School37RoomsMasterPatch {
       case "언어실":
       case "멀티미디어실":
         place(this._prefabLanguageBoothRow(), -hw + 0.9, -hd + 0.7, 0, 2.2, 0.8, 1.2, false, {
-          promptText: `[E] ${roomName} 단말기 모니터 전원 켜기`
+          promptText: `[E] ${roomName} 단말기 전원 켜기`
         });
         place(this._prefabLanguageBoothRow(), hw - 0.9, -hd + 0.7, 0, 2.2, 0.8, 1.2);
         break;
 
       case "동아리실":
         place(this._prefabSofaLoungeSet(), -hw + 0.7, -hd + 0.7, 0, 1.8, 1.2, 0.9, false, {
-          promptText: "[E] 동아리실 낡은 일지 및 부원 명단 확인"
+          promptText: "[E] 동아리실 활동 일지 보기"
         });
         place(this._prefabGrandPiano(), hw - 0.6, -hd + 0.7, -Math.PI / 4, 1.5, 1.8, 1.1);
         break;
 
       case "음악실":
         place(this._prefabGrandPiano(), -hw + 0.9, -hd + 0.9, Math.PI / 6, 1.6, 1.9, 1.2, false, {
-          promptText: "[E] 그랜드 피아노 건반 누르기 (피아노 소리가 별관에 울린다)"
+          promptText: "[E] 그랜드 피아노 건반 눌러 보기"
         });
         place(this._prefabLanguageBoothRow(), hw - 0.9, -hd + 0.7, 0, 2.2, 0.8, 1.0);
         break;
@@ -559,7 +559,7 @@ class School37RoomsMasterPatch {
       case "작업실":
       case "공예실":
         place(this._prefabPotteryAndCraftSet(), -hw + 0.8, -hd + 0.6, 0, 1.8, 0.9, 1.2, false, {
-          promptText: `[E] ${roomName} 전기가마 및 물레 작업대 조사`
+          promptText: `[E] ${roomName} 전기가마와 물레 보기`
         });
         place(this._prefabDisplayPedestal(), hw - 0.5, -hd + 0.5, 0, 0.7, 0.7, 1.7);
         break;

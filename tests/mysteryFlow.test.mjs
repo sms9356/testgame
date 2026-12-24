@@ -49,7 +49,7 @@ test('old keypad success cannot unlock a different pad after session or UI repla
 test('leaving a pool memory clears its tint; a replaced session is never touched',async()=>{
  for(const changed of ['floor','session']){
   let release,removed=0;
-  const ctx={storySession:1,P:{floor:6},state:'playing',storyCalm(){},$:()=>({classList:{add(){},remove(){removed++;}}}),fx:{glitch(){},emit(){}},sfx:{drip(){}},setFace(){},caption(){},floors:{6:{y0:0}},Math,line:()=>new Promise(r=>release=r),wait:async()=>{}};
+  const ctx={storySession:1,P:{floor:6},state:'playing',storyCalm(){},$:()=>({classList:{add(){},remove(){removed++;}}}),fx:{glitch(){},emit(){}},sfx:{drip(){}},setFace(){},caption(){},floors:{6:{y0:0}},Math,line:async()=>0,wait:()=>new Promise(r=>release=r)};
   vm.createContext(ctx);vm.runInContext(method('async function poolFlashback() {','/* ---------- 교실의 기억'),ctx);
   const pending=ctx.poolFlashback();if(changed==='floor')ctx.P.floor=0;else ctx.storySession++;
   release(1);await pending;assert.equal(removed,changed==='floor'?1:0);

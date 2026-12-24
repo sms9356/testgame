@@ -38,17 +38,10 @@ class RestroomSystem {
       type: "restroom_sink",
       mesh: basin,
       group,
-      promptText: "[E] 세면대 수도꼭지 틀기 (정신 차리기 / 물소리로 유인)",
-      onInteract: (playerState, notifyUI, alertMonsterFn) => {
-        const isBlood = false, _isBloodOld = Math.random() < 0.25;
-        if (isBlood) {
-          if (playerState) playerState.fear = Math.min(100, (playerState.fear || 0) + 18);
-          if (notifyUI) notifyUI("낡은 배관에서 녹슨 흙탕물이 쏟아진다.");
-        } else {
-          if (playerState) playerState.fear = Math.max(0, (playerState.fear || 0) - 25);
-          if (notifyUI) notifyUI("시원한 수돗물로 세수를 했다. (긴장 -25%)");
-        }
-        if (typeof alertMonsterFn === "function") alertMonsterFn(group.position, 14);
+      promptText: "[E] 세면대 수도꼭지 틀기",
+      onInteract: (playerState, notifyUI) => {
+        if (playerState) playerState.fear = Math.max(0, (playerState.fear || 0) - 25);
+        if (notifyUI) notifyUI("찬물로 세수를 했다. 비누가 바짝 말라 갈라져 있다.");
       }
     };
     basin.userData.interactable = sinkObj;

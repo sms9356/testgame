@@ -17,8 +17,8 @@ test('방송 원고: 바르게 고발했을 때만 두 어른의 이름을 읽�
   assert.match(read('game.js'), /air!=='right'\)\{storySub\(CHOICE_TEXT\.air\[air\]/);
 });
 test('재수사가 시작된 결말에는 묻혔다는 후일담이 나오지 않는다', () => {
-  const E = JSON.stringify([ST.ENDING_EPILOGUE.record, ST.ENDING_SHOT.record, ST.creditCaptions('record', 'A')]);
-  assert.doesNotMatch(E, /특이사항 없음|서랍 속|적히지 않았다/); assert.ok(!ST.ENDING_STINGER.record); assert.match(read('game.js'), /end === 'normal' && ep !== 'record'/);
+  const E = JSON.stringify([V.OUTRO_V2.E3, V.OUTRO_V2.E3weak, V.ENDING_TEXT.E3]);
+  assert.doesNotMatch(E, /특이사항 없음|서랍 속|적히지 않았다/); assert.match(read('game.js'), /E === 'E0' && c4 !== 1 && c4 !== 2\) setTimeout\(\(\) => line\('endNormal'\)/);
 });
 test('하늘은 찾는 중인 사람으로만 적는다', () => {
   for (const f of ['game.js', 'story.js', 'storyV2.js', 'roomEvents.js']) assert.doesNotMatch(read(f), /1990 – 2008|유가족|유족|추모 방송|국화가 놓인|하얀 국화/, f);
@@ -30,6 +30,6 @@ test('기록끼리 맞는다: 진열장 자리 · 열쇠 시각 · 1012 번호 �
   assert.doesNotMatch(s, /문자를 보낸 것도 저였습니다/); assert.doesNotMatch(g, /<b>1[01]\.(2\d|0\d)<\/b> 「/); assert.doesNotMatch(g, /교무부장 선생님 지시로 펌프실/);
 });
 test('새 글은 영어 · 일본어 · 중국어가 모두 있다', () => {
-  const T = V.ENDING_TEXT, A = V.CHOICE_TEXT.air, list = [T.E0.none, T.E2.other, T.E3.right, A.hold, A.wrong, V.CHOICE_TEXT.c4.text, V.NOTES_V2.n_vice_memo.text.split('<br>')[0], ST.CHAPTER_BEATS[2].cliff, ST.CHAPTER_BEATS[3].cliff, ...Object.values(ST.ENDING_SHOT).flatMap(x => [x.meta, x.body]), ...['true', 'normal', 'record', 'scape'].flatMap(k => ST.ENDING_EPILOGUE[k].flatMap(c => [c.meta, c.head, c.body])), ...ST.creditCaptions('record', 'A'), ST.NOTES ? '' : ''].filter(Boolean);
+  const T = V.ENDING_TEXT, A = V.CHOICE_TEXT.air, list = [T.E0.none, T.E2.other, T.E3.right, A.hold, A.wrong, V.CHOICE_TEXT.c4.text, V.NOTES_V2.n_vice_memo.text.split('<br>')[0], ST.CHAPTER_BEATS[2].cliff, ST.CHAPTER_BEATS[3].cliff, T.minaLeft, ...Object.values(V.OUTRO_V2).filter(o => o.cards).flatMap(o => [o.shot.meta, o.shot.body, ...o.caps, ...o.cards.flatMap(c => [c.meta, c.head, c.body]).filter(t => t !== '1012')])].filter(Boolean);
   for (const t of list) for (const l in L) assert.ok(L[l][t] && !/[가-힣]/.test(L[l][t]), `${l}: ${t.slice(0, 60)}`);
 });

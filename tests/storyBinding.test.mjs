@@ -46,8 +46,10 @@ test('다섯 책임자 장부: 구역 순서는 증거(got) 순서와 같고, �
   L = evidenceLedger({ got: [false, false, true], documents: ['q7a'] });   // 과학실: 회수하면 단서는 자동 · 진술까지 → 완료
   assert.deepEqual(L.rows[2], { ...CULPRITS[2], hint: true, ev: true, word: true, stage: 3, done: true });
   assert.equal(L.evidence, 1); assert.equal(L.done, 1);
-  assert.match(ledgerStepText(L.rows[2]), /^과학부장 · 과학실 — 단서 ✓ \/ 증거 ✓ \/ 진술 ✓$/);
-  assert.equal(evidenceLedger({ got: 'bad', documents: null }).stages, 0);   // 손상 값
+  assert.ok(ledgerStepText(L.rows[2]).startsWith(`${CULPRITS[2].who} · ${CULPRITS[2].room} — `)); assert.equal((ledgerStepText(L.rows[2]).match(/✓/g) || []).length, 3);
+  for (const c of CULPRITS) { const row = ev => ledgerStepText({ ...c, hint: true, ev, word: false }); assert.ok(row(true).includes(c.orig) && row(true).includes(c.fault)); assert.ok(!row(false).includes(c.orig) && !row(false).includes(c.fault)); }   // orig and fault stay hidden until the original is found
+  assert.equal(new Set(CULPRITS.map(c => c.name)).size, 5);
+  assert.equal(evidenceLedger({ got: 'bad', documents: null }).stages, 0);
   assert.equal(evidenceLedger({ documents: [{ id: 'n22' }] }).started, true);   // 서약서 — 다섯 이름을 알게 된다
   const g = buildMissionGroups({ flags: {}, documents: [{ id: 'n19' }], objective, got: [true] });
   const five = g[2].items.find(x => x.id === 'five');
@@ -67,8 +69,8 @@ test('엔딩 후일담: 풀어 낸 추리만 결말 화면에 남고, 결말마�
 
 const src = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
 test('game.js 연결: 결말 화면 · 퀘스트 일지 · 증거 획득 알림이 새 장부/보드를 쓴다', () => {
-  const win = src.slice(src.indexOf('async function winGame() {'), src.indexOf('const gate = world.gate;'));
-  assert.equal((win.match(/endBoardHTML\(end\)/g) || []).length, 2);   // COVER-UP · TRUE/NORMAL 모두
+  const win = src.slice(src.indexOf('async function winGameV2() {'), src.indexOf('function enterLocker('));
+  assert.equal((win.match(/endBoardHTML\(E === 'E3' \? 'record' : end\)/g) || []).length, 1);
   assert.match(src, /buildMissionGroups\(\{[^}]*got\}\)/);
   assert.match(src, /CULPRITS\[it\.idx\]/);
   assert.match(src, /'⚠ 증언 불일치', `[^`]*추리 보드/);   // 진술이 어긋나면 보드에서 지적하라고 안내
@@ -78,7 +80,7 @@ test('game.js 연결: 결말 화면 · 퀘스트 일지 · 증거 획득 알림�
   vm.createContext(ctx); vm.runInContext(fn, ctx);
   const h = ctx.endBoardHTML('true');
   assert.ok(h.includes(EPI_HEAD.true) && h.includes(DEDUCTIONS.find(d => d.id === 'doors').epi) && h.includes('1 / ' + DEDUCTIONS.length));
-  assert.match(h, /다섯 책임자 중 1명/);
+  assert.match(h, />\S+ \S+ \S+ 1\S/); assert.ok(ctx.endBoardHTML('record').includes(EPI_HEAD.record));
   assert.equal(vm.runInContext('FL = null; endBoardHTML("normal")', ctx), '');   // 망가진 상태에서도 결말 화면을 막지 않는다
 });
 

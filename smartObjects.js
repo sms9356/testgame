@@ -6,7 +6,7 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=560';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=561';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -43,10 +43,10 @@ export const DRAWER_POOL = [
   ['빈 카세트 테이프 케이스 두 개. 라벨: “리허설 B면 — 손대지 말 것”.', 'Two empty cassette cases. Label: "Rehearsal side B — do not touch".', '空のカセットケースが二つ。ラベル「リハーサルB面 — 触るな」。', '两个空磁带盒。标签：“彩排B面——别碰”。', ['bcast', '1012']],
   ['구겨진 가정통신문 — “10월 12일 야간 자율학습 없음”.', 'A crumpled parent letter — "No night study on Oct 12".', 'くしゃくしゃの家庭通信 — 「10月12日 夜間自習なし」。', '揉皱的家长通知——“10月12日无晚自习”。', ['1012']],
   ['열쇠고리만 남은 열쇠 꾸러미 고리. 꼬리표 끈에 “B-0…”까지만 읽힌다.', 'An empty key ring. The tag string reads only "B-0…".', '鍵のない鍵束の輪。タグには「B-0…」までしか読めない。', '只剩钥匙圈。标签上只看得清“B-0…”。', ['b1', 'staff']],
-  ['도서 대출 카드 묶음. 맨 위 카드의 “반납” 도장만 잉크 색이 다르다.', 'A stack of library cards. The "returned" stamp on the top one is a different ink.', '図書貸出カードの束。一番上の「返却」印だけインクの色が違う。', '一叠借书卡。最上面那张的“已还”章墨色不同。', ['library', 'haneul']],
+  ['도서 대출 카드 묶음. 맨 위 카드의 “반납” 도장만 잉크 색이 다르고, 날짜는 휴교 중이다.', 'A stack of library cards. The "returned" stamp on the top one is a different ink, dated during the closure.', '図書貸出カードの束。一番上の「返却」印だけインクの色が違い、日付は休校中だ。', '一叠借书卡。只有最上面那张的“已还”章墨色不同，日期还在停课期间。', ['library', 'haneul']],
   ['건전지 하나와 고무줄, 다 쓴 볼펜 세 자루.', 'One battery, a rubber band, three dead pens.', '電池一本と輪ゴム、インク切れのボールペン三本。', '一节电池、橡皮筋、三支没水的圆珠笔。', []],
-  ['출석부 사본. 3학년 2반 윤하늘 — 10월 13일부터 “전학” 도장.', 'Attendance copy. Class 3-2, Yoon Haneul — "transferred" stamp from Oct 13.', '出席簿の写し。3年2組ユン・ハヌル — 10月13日から「転校」印。', '点名册复印件。三年二班尹夏娜——10月13日起盖“转学”章。', ['haneul', '1012']],
-  ['교무부 회의록 한 장. “펌프실 점검 — 다음 학기로 연기” 줄에 형광펜.', 'A page of staff minutes. "Pump room inspection — postponed" is highlighted.', '教務部会議録の一枚。「ポンプ室点検 — 来学期に延期」に蛍光ペン。', '一页教务会议记录。“泵房检修——推迟到下学期”被荧光笔划出。', ['pump', 'vp']],
+  ['출석부 사본. 3학년 2반 윤하늘 — 10월 13일 칸을 긁어낸 자국 위에 “결석”.', 'Attendance copy. Class 3-2, Yoon Haneul — the box for Oct 13 was scraped clean, then marked "absent".', '出席簿の写し。3年2組ユン・ハヌル — 10月13日の欄は削った跡の上に「欠席」。', '点名册复印件。三年二班尹夏娜——10月13日那格刮过，上面写着“缺席”。', ['haneul', '1012']],
+  ['교무부 회의록 한 장. “배수 펌프 교체 — 예산 없음, 반려” 줄에 형광펜.', 'A page of staff minutes. "Drain pump replacement — no budget, rejected" is highlighted.', '教務部会議録の一枚。「排水ポンプ交換 — 予算なし、却下」に蛍光ペン。', '一页教务会议记录。“更换排水泵——无预算，驳回”被荧光笔划出。', ['pump', 'vp']],
   ['경비실 무전기 충전 일지. 2008년 10월 12일 칸만 찢겨 있다.', 'A guard radio charging log. The Oct 12, 2008 row is torn out.', '警備室無線の充電日誌。2008年10月12日の欄だけ破られている。', '门卫对讲机充电日志。2008年10月12日那格被撕掉了。', ['guard', '1012']],
   ['사진부 밀착 인화지 한 장 — 방송실 창문에 비친 손전등 불빛.', 'A photo club contact sheet — a flashlight glinting in the broadcast room window.', '写真部のベタ焼き — 放送室の窓に映る懐中電灯の光。', '摄影社的印样——广播室窗上映着手电光。', ['bcast']],
   ['“별관 전기 — 본관과 계통 분리 (1997 공사)” 라고 적힌 도면 쪽.', 'A plan sheet: "Annex power — separate circuit from main building (1997 works)".', '「別館電気 — 本館と系統分離（1997工事）」と書かれた図面。', '一页图纸：“别馆供电——与本馆分开（1997年施工）”。', ['annex', 'elec']],
@@ -62,7 +62,7 @@ export function drawerContents(seedKey, n = 2) {
 const BROADCAST = [
   ['[9시 뉴스] 원·달러 환율이 하루 새 크게 올랐습니다… 금융 위기 여파가 계속되고 있습니다.', '[9 o\'clock news] The won-dollar rate jumped again today… the financial crisis continues.', '［9時ニュース］ウォン・ドル相場が一日で大きく上昇… 金融危機の余波が続いています。', '［九点新闻］韩元兑美元汇率一天内大幅上涨……金融危机的余波仍在持续。'],
   ['[일기예보] 내일 아침 올가을 들어 가장 쌀쌀하겠습니다. 수험생 여러분 감기 조심하세요.', '[Weather] Tomorrow morning will be the coldest this fall. Exam takers, watch out for colds.', '［天気予報］明日の朝はこの秋一番の冷え込み。受験生の皆さん風邪に注意。', '［天气预报］明早将是今秋最冷。考生们注意别感冒。'],
-  ['[교육 방송] 수능 D-34, 언어 영역 마무리 특강… 비문학 지문은 첫 문단에서…', '[Edu channel] CSAT D-34, Korean language wrap-up… for non-fiction passages, the first paragraph…', '［教育放送］修能D-34、国語仕上げ講座… 非文学は最初の段落で…', '［教育频道］高考倒计时34天，语文冲刺……非文学阅读先看第一段……'],
+  ['[교육 방송] 수능 D-25, 언어 영역 마무리 특강… 비문학 지문은 첫 문단에서…', '[Edu channel] CSAT D-25, Korean language wrap-up… for non-fiction passages, the first paragraph…', '［教育放送］修能D-25、国語仕上げ講座… 非文学は最初の段落で…', '［教育频道］高考倒计时25天，语文冲刺……非文学阅读先看第一段……'],
   ['[스포츠] 올림픽 금메달의 여운… 대표팀 선수들이 모교를 찾았습니다.', '[Sports] Still glowing from the summer Olympic gold… the national team visited their old schools.', '［スポーツ］夏の五輪金メダルの余韻… 代表選手たちが母校を訪問。', '［体育］夏季奥运金牌余温未散……国家队队员回到母校。'],
   ['[심야 라디오] 다음 사연입니다. “일주일 전 오늘, 친구가 집에 오지 않았어요…” …지직.', '[Late-night radio] Next letter: "A week ago today, my friend never came home…" …kzzt.', '［深夜ラジオ］次のお便りです。「一週間前の今日、友達が帰ってこなかった…」…ザザッ。', '［深夜电台］下一封来信：“一周前的今天，朋友没有回家……”……滋滋。', ['1012']],
   ['[가요 순위] 이번 주 1위 곡이 흘러나온다. 후렴만 몇 번이고 반복된다.', '[Music chart] This week\'s No.1 plays. The chorus loops again and again.', '［歌謡ランキング］今週の1位曲が流れる。サビばかり繰り返す。', '［歌曲排行］本周第一名的歌在放，副歌一遍又一遍。'],
@@ -70,11 +70,11 @@ const BROADCAST = [
 
 // 교내 인트라넷 게시판 (2008) — need: 그 단서를 알아야 보이는 글
 export const POSTS = [
-  { d: '2008.10.06', a: '교무부', t: ['[공지] 개교 기념일(10.12) 행사 안내', '[Notice] Founding day (10/12) events', '［お知らせ］開校記念日(10.12)行事', '［通知］校庆日(10.12)活动安排'], b: ['올해는 방송부 창립 30주년. 기념 방송은 하지 않습니다. 문의는 교무부로.', 'Broadcast club\'s 30th anniversary this year. No memorial broadcast. Ask the staff office.', '今年は放送部創立30周年。記念放送は行いません。教務部まで。', '今年是广播社成立30周年。不做纪念广播。详询教务部。'], tags: ['1012', 'bcast', 'staff'] },
-  { d: '2008.10.17', a: '시설', t: ['[시설] 본관 분전반 교체 공사', '[Facilities] Main building breaker panel replacement', '［施設］本館分電盤の交換工事', '［设施］本馆配电盘更换工程'], b: ['10.11~12 본관 전원 수시 차단. 별관은 별도 계통이라 영향 없음. 지하 B1 전기실 출입 금지.', 'Main building power cut on and off 10/11–12. Annex is on a separate circuit. B1 electrical room off limits.', '10.11〜12 本館電源を随時遮断。別館は別系統で影響なし。地下B1電気室は立入禁止。', '10.11~12 本馆随时断电。别馆是独立线路不受影响。地下B1电气室禁止入内。'], tags: ['elec', 'annex', 'b1'] },
-  { d: '2008.10.14', a: '익명', need: 'n21', t: ['[자유] 일요일 방송부 리허설 때 지하에서 소리 들었다는 사람?', '[Free] Anyone hear noises in the basement during Sunday\'s broadcast rehearsal?', '［自由］日曜の放送部リハーサルのとき、地下で音を聞いた人いる？', '［自由］周日广播部彩排时，有人听到地下室有声音吗？'], b: ['선배한테 들었는데 그날 밤 리허설 끝나고 한 명이 집에 못 갔대. 학교는 가출이라고 했고.', 'A senior told me someone never got home after that night\'s rehearsal. The school called it running away.', '先輩から聞いたけど、あの夜リハーサルの後、一人が家に帰れなかったって。学校は家出だと。', '听学长说那晚彩排后有一个人没回家。学校说她是离家出走。'], tags: ['bcast', 'haneul', '1012'] },
+  { d: '2008.10.06', a: '교무부', t: ['[공지] 방송부 30주년 기념방송 리허설(10.12) 안내', '[Notice] Broadcast club 30th anniversary rehearsal (10/12)', '［お知らせ］放送部30周年記念放送リハーサル(10.12)', '［通知］广播社30周年纪念广播彩排(10.12)'], b: ['10월 12일(일) 19:00~21:00, 대강당. 끝나면 바로 귀가할 것. 문의는 교무부로.', 'Sunday, October 12, 19:00–21:00, auditorium. Go straight home afterwards. Ask the academic affairs office.', '10月12日（日）19:00〜21:00、大講堂。終了後はすぐ帰宅すること。問い合わせは教務部まで。', '10月12日（周日）19:00~21:00，大礼堂。结束后立即回家。详询教务部。'], tags: ['1012', 'bcast', 'staff'] },
+  { d: '2008.10.10', a: '시설', t: ['[시설] 본관 분전반 교체 공사', '[Facilities] Main building breaker panel replacement', '［施設］本館分電盤の交換工事', '［设施］本馆配电盘更换工程'], b: ['10.11~12 본관 전원 수시 차단. 별관은 별도 계통이라 영향 없음. 지하 B1 전기실 출입 금지.', 'Main building power cut on and off 10/11–12. Annex is on a separate circuit. B1 electrical room off limits.', '10.11〜12 本館電源を随時遮断。別館は別系統で影響なし。地下B1電気室は立入禁止。', '10.11~12 本馆随时断电。别馆是独立线路不受影响。地下B1电气室禁止入内。'], tags: ['elec', 'annex', 'b1'] },
+  { d: '2008.10.14', a: '익명', need: 'n21', t: ['[자유] 일요일 방송부 리허설 때 지하에서 소리 들었다는 사람?', '[Free] Anyone hear noises in the basement during Sunday\'s broadcast rehearsal?', '［自由］日曜の放送部リハーサルのとき、地下で音を聞いた人いる？', '［自由］周日广播部彩排时，有人听到地下室有声音吗？'], b: ['선배 말로는 리허설 끝나고 한 명이 집에 안 왔대. 학교는 귀가 중에 연락이 끊겼다고만 하고.', 'A senior says one of them never came home after the rehearsal. The school only says she lost contact on the way.', '先輩の話では、リハーサルの後、一人が家に帰ってこなかったって。学校は帰宅中に連絡が途絶えたとしか言わない。', '听学长说，彩排后有一个人没回家。学校只说是回家途中失去了联系。'], tags: ['bcast', 'haneul', '1012'] },
   { d: '2008.10.15', a: '도서실', need: 'n25', t: ['[도서] 연체 도서 일괄 정리', '[Library] Overdue books cleared', '［図書］延滞図書の一括整理', '［图书］逾期图书统一清理'], b: ['휴업 전 연체 기록은 전산 이관 때 “반납”으로 일괄 처리합니다. 『집으로 가는 길』 포함.', 'Overdue records from before the closure will be bulk-marked "returned" in the migration. Incl. "The Way Home".', '休業前の延滞記録は電算移行時に一括「返却」扱い。『家へ帰る道』含む。', '停课前的逾期记录在系统迁移时统一标为“已还”。包括《回家的路》。'], tags: ['library', 'haneul'] },
-  { d: '2008.10.16', a: '익명', need: 'n27', t: ['[자유] 정은수 선생님 전근 가신대', '[Free] Ms. Jeong Eun-su is being transferred?', '［自由］チョン・ウンス先生、転勤だって', '［自由］听说郑恩秀老师要调走了'], b: ['3-2 담임 선생님, 결석 처리 문제로 교장이랑 싸우시고 사흘 만에 전근 발령 났대.', 'The 3-2 homeroom teacher fought the principal over an absence record — and got a transfer order three days later.', '3-2の担任、欠席処理のことで校長と揉めて、三日で転勤の辞令が出たって。', '3-2班主任为缺勤处理和校长吵了一架，三天后就接到了调令。'], tags: ['jeong', 'principal'] },
+  { d: '2008.10.16', a: '익명', need: 'n27', t: ['[자유] 정은수 선생님 전근 가신대', '[Free] Ms. Jeong Eun-su is being transferred?', '［自由］チョン・ウンス先生、転勤だって', '［自由］听说郑恩秀老师要调走了'], b: ['3-2 담임 선생님이 출석부 결석 처리에 도장을 안 찍으셨대. 바로 다음 날 발령 났고.', 'The 3-2 homeroom teacher refused to stamp the absence record. The transfer order came the very next day.', '3-2の担任が、出席簿の欠席処理に判を押さなかったって。すぐ次の日に辞令が出た。', '听说3-2班主任没在缺席记录上盖章。第二天就下了调令。'], tags: ['jeong', 'principal'] },
   { d: '2008.10.18', a: '행정실', need: 'h3', t: ['[행정] 별관 야간 전기 사용 내역 정정', '[Admin] Correction: annex night power usage', '［行政］別館夜間電力使用の訂正', '［行政］别馆夜间用电记录更正'], b: ['2008.10.12 별관 3층 사용 기록은 “기록 오류”로 삭제 처리함.', 'The 2008-10-12 annex 3F usage record is deleted as a "logging error".', '2008.10.12 別館3階の使用記録は「記録ミス」として削除。', '2008.10.12 别馆三楼使用记录作为“记录错误”删除。'], tags: ['annex', 'principal', '1012'] },
   { d: '2008.10.18', a: '익명', need: 'n23', t: ['[자유] 펌프실 문 열려 있었다던데?', '[Free] Wasn\'t the pump room door open?', '［自由］ポンプ室の扉、開いてたって？', '［自由］听说泵房门是开着的？'], b: ['방송부 선배들은 펌프실 문이 열려 있었다고 하더라. 근데 경비 아저씨는 잠겨 있었다고…', 'The broadcast seniors say the pump room door was open. But the guard said it was locked…', '放送部の先輩はポンプ室の扉が開いていたと。でも警備員さんは鍵がかかってたって…', '广播社学长说泵房门开着。可门卫大叔说是锁着的……'], tags: ['pump', 'guard', 'bcast'] },
 ];
@@ -82,7 +82,7 @@ export const POSTS = [
 // 단서 · 사물 글에서 태그(사람 · 장소 · 날짜/시각) 뽑기 — 한국어 원문 기준
 export const TAGDEF = {
   haneul: { g: 'p', re: /하늘/, n: ['윤하늘', 'Haneul', 'ハヌル', '夏娜'] }, mina: { g: 'p', re: /민아/, n: ['민아', 'Mina', 'ミナ', '敏雅'] }, sua: { g: 'p', re: /수아/, n: ['수아', 'Su-a', 'スア', '秀雅'] },
-  daeun: { g: 'p', re: /다은/, n: ['다은', 'Da-eun', 'ダウン', '多恩'] }, junho: { g: 'p', re: /준호/, n: ['이준호', 'Jun-ho', 'ジュノ', '俊浩'] }, vp: { g: 'p', re: /교무부장/, n: ['교무부장', 'Head of academics', '教務部長', '教务部长'] },
+  daeun: { g: 'p', re: /다은/, n: ['다은', 'Da-eun', 'ダウン', '多恩'] }, junho: { g: 'p', re: /준호/, n: ['이준호', 'Jun-ho', 'ジュノ', '俊浩'] }, vp: { g: 'p', re: /교무부장/, n: ['교무부장', 'Head of Academic Affairs', '教務主任', '教务主任'] },
   principal: { g: 'p', re: /교장(?!실)|교장실/, n: ['교장', 'Principal', '校長', '校长'] }, guard: { g: 'p', re: /경비/, n: ['경비원', 'Night guard', '警備員', '门卫'] }, librarian: { g: 'p', re: /사서/, n: ['사서', 'Librarian', '司書', '图书管理员'] },
   jeong: { g: 'p', re: /정은수/, n: ['정은수 선생님', 'Ms. Jeong', 'チョン先生', '郑老师'] },
   bcast: { g: 'l', re: /방송/, n: ['방송실', 'Broadcast room', '放送室', '广播室'] }, pump: { g: 'l', re: /펌프실/, n: ['펌프실', 'Pump room', 'ポンプ室', '泵房'] }, library: { g: 'l', re: /도서|대출/, n: ['도서실', 'Library', '図書室', '图书室'] },
@@ -300,26 +300,26 @@ export function createSmart() {
       if (!powered()) { snd('click'); msg = ['모니터가 까맣다. 전원 버튼을 눌러도 반응이 없다 — 전기가 먼저다.', 'The monitor is black. The power button does nothing — power first.', 'モニターは真っ暗。電源ボタンも反応しない — まず電気だ。', '显示器一片黑，按电源也没反应——得先来电。'][LI[L] ?? 0]; }
       else { s.on = true; snd('click'); openIntranet(o); return ''; }
     } else if (k === 'phone') {
-      snd('click'); msg = powered() ? ['수화기를 들자 뚜— 신호음. 단축번호 1번 “경비실” 을 누르자 한참 신호만 가다 끊겼다.', 'Dial tone. Speed dial 1 "Guard room" rings and rings, then cuts off.', 'ツー…と発信音。短縮1番「警備室」は鳴り続けて切れた。', '嘟——拨号音。快捷键1“门卫室”响了很久后断了。'][LI[L] ?? 0] : ['수화기 너머가 조용하다. 아주 멀리서 숨소리 같은 잡음.', 'Silence on the line. Far away, a hiss like breathing.', '受話器の向こうは静かだ。遠くで息のような雑音。', '听筒那头很安静。远处有像呼吸的杂音。'][LI[L] ?? 0];
+      snd('click'); msg = powered() ? ['수화기를 들자 뚜— 신호음. 단축번호 1번 “경비실” 을 누르자 한참 신호만 가다 끊겼다.', 'Dial tone. Speed dial 1 "Guard room" rings and rings, then cuts off.', 'ツー…と発信音。短縮1番「警備室」は鳴り続けて切れた。', '嘟——拨号音。快捷键1“门卫室”响了很久后断了。'][LI[L] ?? 0] : ['수화기에서 아무 소리도 나지 않는다. 교환기에 전기가 없다.', 'Nothing from the receiver. The exchange has no power.', '受話器から何の音もしない。交換機に電気が来ていない。', '听筒里什么声音都没有。交换机没电。'][LI[L] ?? 0];
       note(o, '교내 전화 단축번호 1번 — 경비실. 아무도 받지 않는다.', ['guard']);
     } else if (k === 'intercom') {
-      snd('staticNoise', .3); msg = ['인터폰 버튼을 누르자 치직— “…방송실입니다. 리허설 중이니 …” 녹음된 목소리처럼 끊긴다.', 'Kzzt— "…Broadcast room. Rehearsal in progress, so…" cuts off like a recording.', 'ザッ—「…放送室です。リハーサル中なので…」録音のように途切れる。', '滋——“……这里是广播室，正在彩排……”像录音一样断了。'][LI[L] ?? 0];
+      snd('staticNoise', .3); msg = ['인터폰 버튼을 누르자 치직— “…방송실입니다. 리허설 중이니…” 응답 테이프가 거기서 끊긴다.', 'I press the intercom. Crackle— "…Broadcast room. We\'re in rehearsal, so…" The answering tape cuts out there.', 'インターホンを押すとジジッ—「…放送室です。リハーサル中なので…」応答テープがそこで切れる。', '按下对讲键，滋滋——“……这里是广播室，正在彩排……”应答录音到这里就断了。'][LI[L] ?? 0];
       note(o, '인터폰 — “방송실입니다. 리허설 중이니…” 녹음 같은 목소리.', ['bcast']);
     } else if (k === 'clock') {
       const c = ctx.clockText ? ctx.clockText() : '23:00'; snd('click');
-      msg = powered() ? [`초침이 째깍거린다. ${c}.`, `The second hand ticks. ${c}.`, `秒針が刻む。${c}。`, `秒针滴答作响。${c}。`][LI[L] ?? 0] : [`시계는 11시 40분에 멈춰 있다. 내 시계는 ${c}.`, `The clock is stopped at 11:40. My watch says ${c}.`, `時計は11時40分で止まっている。自分の時計は${c}。`, `钟停在11点40分。我的表是${c}。`][LI[L] ?? 0];
-      if (!powered()) note(o, '벽시계가 11시 40분(23:40)에 멈춰 있다.', ['2340']);
+      msg = powered() ? [`초침이 째깍거린다. ${c}.`, `The second hand ticks. ${c}.`, `秒針が刻む。${c}。`, `秒针滴答作响。${c}。`][LI[L] ?? 0] : [`시계는 11시 20분에 멈춰 있다. 내 시계는 ${c}.`, `The clock is stopped at 11:20. My watch says ${c}.`, `時計は11時20分で止まっている。自分の時計は${c}。`, `钟停在11点20分。我的表是${c}。`][LI[L] ?? 0];
+      if (!powered()) note(o, '벽시계가 11시 20분(23:20)에 멈춰 있다. 전기가 나간 시각이다.', ['2320']);
     } else if (k === 'board') { openWriter(o); return ''; }
     else if (k === 'fan') {
       if (!powered()) { msg = ['스위치를 돌려도 날개가 꿈쩍 않는다.', 'The blades won\'t budge.', 'スイッチを回しても羽根は動かない。', '转了开关，扇叶纹丝不动。'][LI[L] ?? 0]; snd('click'); }
       else { s.on = !s.on; snd('click'); msg = s.on ? ['덜덜거리며 선풍기가 돈다. 먼지 냄새.', 'The fan rattles to life. Smell of dust.', 'ガタガタと扇風機が回る。埃の匂い。', '电扇哐哐地转起来，一股灰味。'][LI[L] ?? 0] : T('off') + '.'; }
     } else if (k === 'blinds') { s.open = !s.open; snd('slide'); msg = s.open ? ['블라인드를 올렸다. 운동장 가로등 불빛이 줄무늬로 들어온다.', 'Blinds up. Streetlight comes in stripes.', 'ブラインドを上げた。街灯が縞模様に差し込む。', '拉起百叶窗，路灯光一条条照进来。'][LI[L] ?? 0] : T('closed') + '.'; }
     else if (k === 'vending') { snd('clank', .3); msg = powered() ? ['불이 들어온 자판기. 300원짜리 캔커피 칸만 “품절”.', 'The machine glows. Only the 300-won canned coffee is "sold out".', '自販機が光る。300ウォンの缶コーヒーだけ「売切」。', '饮料机亮着。只有300韩元的罐装咖啡“售罄”。'][LI[L] ?? 0] : ['전원이 꺼진 자판기. 동전 반환구에 2008년 발행 500원 동전 하나.', 'Unpowered. A 2008 500-won coin sits in the return slot.', '電源の切れた自販機。返却口に2008年発行の500ウォン硬貨。', '饮料机没电。退币口里有一枚2008年的500韩元硬币。'][LI[L] ?? 0]; if (!powered()) note(o, '자판기 반환구의 2008년 500원 동전.', ['1012']); }
-    else if (k === 'fountain') { snd('drip'); if (ctx.P) { ctx.P.stamina = 100; ctx.P.tired = false; } msg = ['녹 맛이 나는 물이 졸졸 나온다. (스태미나 회복)', 'Rusty-tasting water trickles out. (stamina restored)', '錆の味の水がちょろちょろ出る。（スタミナ回復）', '流出带锈味的水。（体力恢复）'][LI[L] ?? 0]; }
+    else if (k === 'fountain') { snd('drip'); if (ctx.P) { ctx.P.stamina = 100; ctx.P.tired = false; } msg = ['녹 맛이 나는 물이 졸졸 나온다. 일주일 동안 고여 있던 물이다.', 'Rusty-tasting water trickles out. It has been sitting in the pipe for a week.', '錆の味の水がちょろちょろ出る。一週間、管にたまっていた水だ。', '细细流出带铁锈味的水。在管子里积了一周。'][LI[L] ?? 0]; }
     else if (k === 'piano') { snd('click'); playNotes([67, 67, 69, 69, 67, 67, 64]); msg = ['건반 몇 개를 눌렀다 — 솔 솔 라 라 솔 솔 미. 조율이 반음쯤 내려앉아 있다.', 'A few keys — G G A A G G E. About a semitone flat.', '鍵盤をいくつか — ソソララソソミ。半音ほど狂っている。', '按了几个键——索索拉拉索索米。音准低了半音。'][LI[L] ?? 0]; note(o, '음악실 피아노 — 솔 솔 라 라 솔 솔 미 (학교종).', ['music']); }
     else if (k === 'metronome') { snd('click'); msg = ['태엽을 감자 똑딱똑딱 — 템포 표시가 60에 테이프로 고정돼 있다.', 'Tick-tock — the tempo is taped at 60.', 'ゼンマイを巻くとカチカチ — テンポは60でテープ止め。', '上了发条，滴答滴答——速度被胶带固定在60。'][LI[L] ?? 0]; }
     else if (k === 'microscope') {
-      const SL = [['양파 껍질 세포 — 교과서 그림 그대로다.', 'Onion skin cells — just like the textbook.', 'タマネギの表皮細胞 — 教科書通り。', '洋葱表皮细胞——和课本一模一样。'], ['연못물 표본. 짚신벌레가 빙글빙글 돈다.', 'Pond water. A paramecium spins.', '池の水。ゾウリムシがくるくる回る。', '池塘水样本，草履虫在打转。'], ['라벨 “08.10.12 펌프실 배수” — 탁한 물 속에 녹 부스러기.', 'Label "08.10.12 pump room drain" — murky water, rust flakes.', 'ラベル「08.10.12 ポンプ室排水」— 濁った水に錆の粉。', '标签“08.10.12 泵房排水”——浑水里有铁锈渣。', ['pump', '1012']]];
+      const SL = [['양파 껍질 세포 — 교과서 그림 그대로다.', 'Onion skin cells — just like the textbook.', 'タマネギの表皮細胞 — 教科書通り。', '洋葱表皮细胞——和课本一模一样。'], ['연못물 표본. 짚신벌레가 빙글빙글 돈다.', 'Pond water. A paramecium spins.', '池の水。ゾウリムシがくるくる回る。', '池塘水样本，草履虫在打转。'], ['라벨 “08.10.13 펌프실 배수” — 탁한 물 속에 녹 부스러기와 실오라기 하나.', 'Label "08.10.13 pump room drain" — murky water with rust flakes and a single thread.', 'ラベル「08.10.13 ポンプ室 排水」— 濁った水に錆のかけらと糸くずが一本。', '标签“08.10.13 泵房排水”——浑水里有铁锈碎屑和一根线头。', ['pump', '1012']]];
       const sl = SL[(s.n - 1) % SL.length]; snd('click'); msg = pick4(sl, L); note(o, sl[0], sl[4] || []);
     } else if (k === 'book') { openBook(o); return ''; }
     else if (k === 'shelf') { snd('paper'); const BK = [['『수학의 정석』 열 권이 나란히. 한 권만 거꾸로 꽂혀 있다.', 'Ten math workbooks; one is upside down.', '数学の参考書が十冊。一冊だけ逆さま。', '十本数学参考书，只有一本倒着插。'], ['졸업 앨범 1995~2007. 2007년판만 없다.', 'Yearbooks 1995–2007. Only 2007 is missing.', '卒業アルバム1995〜2007。2007年版だけない。', '1995~2007届毕业相册，独缺2007届。']]; const e = BK[(s.n - 1) % 2]; msg = pick4(e, L); note(o, e[0]); }
@@ -372,10 +372,10 @@ export function createSmart() {
     // 화분 · 전화기 · PC: 상자 대신 모델 (불러올 때까지 · 실패하면 상자 그대로). [이름, x, y, z, 배율]
     const MD = { plant: ['potted_plant_04', 0, 0, 0, 2.6], phone: ['staff/SM_STF_PHONE', 0, .77, .02, 1], pc: ['staff/SM_STF_PC', .04, .742, -.08, .8] }[k];
     if (MD) { const top = k === 'plant' ? 0 : k === 'pc' ? .74 : .77, olds = g.children.filter(m => m !== o.scr && m.position.y > top); if (k === 'plant') olds.push(...g.children.filter(m => !olds.includes(m)));
-      import('./rebuild/models.js?v=560').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
+      import('./rebuild/models.js?v=561').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
         if (o.scr) { o.scr.scale.set(.30 / .36, .23 / .3, 1); o.scr.position.set(.04, .742 + .2024, -.0695); o.scr.rotation.x = -.07; } }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     // 철제 캐비닛: 속이 보이는 몸통 + 경첩 문짝 (교무실 캐비닛과 같은 모델). 불러올 때까지 · 실패하면 상자 그대로
-    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=560').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
+    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=561').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
       L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(body, L, R); o.leafL = L; o.leafR = R; o.ang = O(o.id).open ? 1.85 : 0; swing(o); }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     g.position.set(o.wx, o.y0 + (wall ? 0 : 0), o.wz); g.rotation.y = o.yaw; g.name = 'SMART_' + o.kind; g.userData.rbKeep = true; g.userData.dynamic = true;
     g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
@@ -429,7 +429,7 @@ export function createSmart() {
         if (o.leafR) { const to = s && s.open ? 1.85 : 0; if (o.ang !== to) { o.ang += (to - o.ang) * .1; if (Math.abs(o.ang - to) < .004) o.ang = to; swing(o); } }   // 문이 천천히 돌아간다
         if (o.blades && s && s.on && pw) o.blades.rotation.z -= .35;
         if (o.arm && s && s.n) o.arm.rotation.z = Math.sin(now / 500 * Math.PI) * .4;
-        if (o.hh && now - (o._ct || 0) > 1000) { o._ct = now; const [hh, mm] = pw && ctx.clockText ? ctx.clockText().split(':').map(Number) : [11, 40]; o.hh.rotation.z = -((hh % 12) + mm / 60) / 12 * Math.PI * 2; o.mh.rotation.z = -mm / 60 * Math.PI * 2; } }
+        if (o.hh && now - (o._ct || 0) > 1000) { o._ct = now; const [hh, mm] = pw && ctx.clockText ? ctx.clockText().split(':').map(Number) : [11, 20]; o.hh.rotation.z = -((hh % 12) + mm / 60) / 12 * Math.PI * 2; o.mh.rotation.z = -mm / 60 * Math.PI * 2; } }
     };
     requestAnimationFrame(tick);
   }
@@ -489,8 +489,8 @@ export function createSmart() {
     show(`${head(T('intranet'))}${rows}<div style="margin-top:8px"><button data-act="close">${esc(T('close'))}</button></div>`, 'pc'); syncLabel(o); applyVisual(o); mina(o); }
   // 책 — 펼쳐 읽기 + 자세히 보기(돌려 보기)
   const BOOK = [
-    ['『서린고 40년사』 — 1974년 3월 2일 개교. 방송부는 1968년 지역 청소년 방송반에서 이어졌다.', '"Seorin High: 30 Years" — opened March 2, 1974. The broadcast club grew out of a 1968 youth radio group.', '『ソリン高校30年史』— 1974年3月2日開校。放送部は1968年の地域青少年放送班から。', '《瑞林高中三十年史》——1974年3月2日建校。广播社源自1968年的地区青少年广播班。', ['annex']],
-    ['2008년 학교 일지 — 10월 12일 칸: “개교 기념 방송 리허설. 이상 없음.” 볼펜 자국이 두 번 덧칠돼 있다.', '2008 school log — Oct 12: "Founding broadcast rehearsal. No issues." The pen strokes were traced twice.', '2008年学校日誌 — 10月12日：「開校記念放送リハーサル。異常なし。」ペン跡が二度なぞられている。', '2008年校务日志——10月12日：“校庆广播彩排，无异常。”笔迹被描过两遍。', ['1012', 'bcast']],
+    ['『서린고 40년사』 — 1968년 3월 2일 개교. 1978년 방송부 창립. 2008년 쪽에는 자를 대고 오려 낸 자리가 있다.', '"Seorin High: A 40-Year History" — opened March 2, 1968. Broadcast club founded 1978. A strip has been cut from the 2008 page along a ruler.', '『ソリン高校40年史』— 1968年3月2日開校。1978年放送部創設。2008年のページに定規を当てて切り取った跡がある。', '《瑞林高中40年史》——1968年3月2日建校。1978年广播社成立。2008年那页有用尺子比着裁掉的痕迹。', ['annex']],
+    ['2008년 학교 일지 — 10월 12일 칸: “방송부 기념방송 리허설. 이상 없음.” 볼펜 자국이 두 번 덧칠돼 있다.', '2008 school log — Oct 12: "Broadcast club anniversary rehearsal. No issues." The pen strokes were traced twice.', '2008年学校日誌 — 10月12日：「放送部 記念放送リハーサル。異常なし。」ペン跡が二度なぞられている。', '2008年校务日志——10月12日：“广播社纪念广播彩排，无异常。”笔迹被描过两遍。', ['1012', 'bcast']],
     ['책 사이에 끼워진 대출증 — 윤하늘, 『집으로 가는 길』, 반납 예정 10.19.', 'A library slip tucked inside — Yoon Haneul, "The Way Home", due 10/19.', '本に挟まった貸出票 — ユン・ハヌル、『家へ帰る道』、返却予定10.19。', '书里夹着借书条——尹夏娜，《回家的路》，应还日期10.19。', ['haneul', 'library']],
   ];
   function openBook(o) { cur = o; const s = O(o.id), p = s.page || 0, e = BOOK[p], L = lg(); s.seen = true; note(o, e[0], e[4]);

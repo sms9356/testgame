@@ -5,7 +5,7 @@
 //   · 저사양(igpu) 프리셋이거나 주소에 ?nodecor60 이 있으면 통째로 빠지고 예전 모습(상자 서류철 · 층별 안내도)으로 돌아간다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { classInfo, weekDuty } from './rebuild/classData.js?v=560';
+import { classInfo, weekDuty } from './rebuild/classData.js?v=561';
 
 const item = (assetId, name, sizeMeters, type, verdict, minimumDistance, o = {}) => ({ assetId, name, modelPath: `decor/SM_DEC_${assetId}`, sizeMeters, type, rotation: 'yaw', variants: 1, collisionMode: 'none', interactMode: 'none', enabledQuality: ['low', 'mid', 'high', 'ultra'], sourceLicense: 'original', verdict, minimumDistance, ...o });
 export const CATALOG = Object.fromEntries([   // sizeMeters: 너비 · 깊이 · 높이
@@ -108,9 +108,9 @@ export const CELLS = {   // [쪽, x, y, w, h]
 const DESIGN = { duty: [256, 375], months: [1444, 390], guide: [768, 538] };   // 그림을 그린 기준 크기 (칸 크기에 맞춰 줄여 그린다)
 export const TEXT = {
   duty: { title: '학급 당번표', rows: ['주번', '우유 급식', '칠판 · 분필', '분리수거', '화분 물 주기', '출석부 · 통신문'], foot: '매주 월요일 조회 때 바뀝니다' },
-  months: { title: '2008학년도 2학기 월별 행사', list: [['9월', ['학급 임원 선출', '동아리 발표 준비']], ['10월', ['학예제 15~17일', '체육대회 24일', '수학여행 28~30일 (2학년)']], ['11월', ['수능 13일 (3학년)', '교내 독서 감상문 시상']], ['12월', ['2학기 기말고사', '겨울방학식']]] },
-  photo: [['우리 반 이야기', ['가을 소풍', '체육 시간', '도서실 봉사']], ['함께한 하루', ['학예제 준비', '점심시간', '교정 청소']]],
-  news: { name: '서린고 신문', sub: '학교 신문반 · 2008년 10월호', head: '학예제 10월 15일 막 오른다', deck: '사흘 동안 강당과 본관 4층 복도에서', body: ['올해 학예제가 15일부터 17일까지 열린다.', '사진부와 미술부는 본관 4층 복도에', '작품을 걸고, 밴드부는 강당 무대에 선다.', '학급마다 부스를 하나씩 맡아 준비 중이다.'], side: ['체육대회 24일 운동장에서', '학우매점 가을 새 메뉴', '도서실 새 책 60권 들어와', '아침 등굣길 자전거 조심'] },
+  months: { title: '2008학년도 2학기 월별 행사', list: [['9월', ['학급 임원 선출', '동아리 발표 준비']], ['10월', ['서린제 15~17일', '체육대회 24일', '수학여행 28~30일 (2학년)']], ['11월', ['수능 13일 (3학년)', '교내 독서 감상문 시상']], ['12월', ['2학기 기말고사', '겨울방학식']]] },
+  photo: [['우리 반 이야기', ['가을 소풍', '체육 시간', '도서실 봉사']], ['함께한 하루', ['서린제 준비', '점심시간', '교정 청소']]],
+  news: { name: '서린고 신문', sub: '학교 신문반 · 2008년 10월호', head: '서린제 10월 15일 막 오른다', deck: '사흘 동안 강당과 본관 4층 복도에서', body: ['올해 서린제가 15일부터 17일까지 열린다.', '사진부와 미술부는 본관 4층 복도에', '작품을 걸고, 밴드부는 강당 무대에 선다.', '학급마다 부스를 하나씩 맡아 준비 중이다.'], side: ['체육대회 24일 운동장에서', '학우매점 가을 새 메뉴', '도서실 새 책 60권 들어와', '아침 등굣길 자전거 조심'] },
   spine: ['교무 일지', '공문철', '수업 계획', '학사 일정', '회의록', '비품 대장'], tray: ['기 안', '검 토', '완 결'], history: ['학교 연혁', '1968 – 2008', '서린고등학교'], health: ['보건 기록', '빈 양식'],
 };
 const PHOTOS = [['photo_autumn_2006', 'photo_gym_2005', 'photo_library_2008'], ['photo_seorinje_2007', 'photo_classroom_2006', 'photo_spring_1999']];
@@ -142,7 +142,7 @@ function drawPage(page, g, img, names) {
   // 학교 신문 (유리함 안): 앞면 한 장 + 옆 단신
   at('news', (w, h) => { const T = TEXT.news; g.fillStyle = '#a87c4c'; g.fillRect(0, 0, w, h); grain(w, h, 2600, .16); g.save(); g.translate(20, 16); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(6, 7, w - 40, h - 36); g.fillStyle = '#efeadb'; g.fillRect(0, 0, w - 40, h - 36); const pw = w - 40;
     g.fillStyle = '#17202c'; g.font = 'bold 74px serif'; g.fillText(T.name, pw / 2, 78); g.font = `18px ${F}`; g.fillText(T.sub, pw / 2, 108); g.fillRect(18, 120, pw - 36, 4); g.font = `bold 43px ${F}`; g.fillText(T.head, pw / 2, 176, pw - 36); g.font = `24px ${F}`; g.fillStyle = '#444'; g.fillText(T.deck, pw / 2, 212, pw - 36);
-    g.save(); g.filter = 'grayscale(1)'; ph('photo_seorinje_2007', 18, 230, pw - 36, 232); g.restore(); g.fillStyle = '#555'; g.font = `15px ${F}`; g.fillText('지난해 학예제 모습 (사진부)', pw / 2, 484);
+    g.save(); g.filter = 'grayscale(1)'; ph('photo_seorinje_2007', 18, 230, pw - 36, 232); g.restore(); g.fillStyle = '#555'; g.font = `15px ${F}`; g.fillText('지난해 서린제 모습 (사진부)', pw / 2, 484);
     g.textAlign = 'left'; g.fillStyle = '#222'; g.font = `17px ${F}`; T.body.forEach((t, k) => g.fillText(t, 22, 520 + k * 28)); g.fillStyle = '#999'; g.fillRect(pw - 206, 500, 1.5, 206); T.side.forEach((t, k) => { g.fillStyle = '#17202c'; g.font = `bold 16px ${F}`; g.fillText(t, pw - 196, 522 + k * 48, 180); g.fillStyle = '#b9b3a2'; g.fillRect(pw - 196, 531 + k * 48, 172, 5); g.fillRect(pw - 196, 541 + k * 48, 140, 5); });
     g.fillStyle = '#b9b3a2'; for (let k = 0; k < 7; k++) g.fillRect(22, 632 + k * 12, 316 - (k % 3) * 34, 5); g.restore(); for (const [x, y] of [[30, 26], [w - 30, 26], [30, h - 30], [w - 30, h - 30]]) { g.fillStyle = '#c43030'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); } });
   TEXT.spine.forEach((t, i) => at('spine' + i, (w, h) => { g.fillStyle = '#f3efe2'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a2a2a'; g.lineWidth = 4; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#1c1c1c'; g.font = `bold 21px ${F}`; g.fillText('2008', w / 2, 36); const c = [...t.replace(/ /g, '')]; g.font = `bold ${c.length > 3 ? 36 : 42}px ${F}`; c.forEach((q, k) => g.fillText(q, w / 2, 84 + k * (c.length > 3 ? 41 : 50))); }));

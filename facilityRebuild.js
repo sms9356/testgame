@@ -5,13 +5,13 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=560';
-import { pbr } from './tex.js?v=560';
-import { placeModels } from './rebuild/models.js?v=560'; import { buildB1Fac } from './b1Build.js?v=560'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=560';
-import * as PT from './rebuild/periodTex.js?v=560';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=560';
-import { buildDorm2 } from './dormBuild.js?v=560'; import { buildUnion2 } from './unionBuild.js?v=560'; import { buildLibrary2 } from './libraryBuild.js?v=560'; import { buildCafe2 } from './cafeBuild.js?v=560'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=560'; import { panelMesh } from './facExhibit.js?v=560';
-import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=560';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=561';
+import { pbr } from './tex.js?v=561';
+import { placeModels } from './rebuild/models.js?v=561'; import { buildB1Fac } from './b1Build.js?v=561'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=561';
+import * as PT from './rebuild/periodTex.js?v=561';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=561';
+import { buildDorm2 } from './dormBuild.js?v=561'; import { buildUnion2 } from './unionBuild.js?v=561'; import { buildLibrary2 } from './libraryBuild.js?v=561'; import { buildCafe2 } from './cafeBuild.js?v=561'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=561'; import { panelMesh } from './facExhibit.js?v=561';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=561';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -644,7 +644,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   // 지역역사 전시: 진열장 2 + 벽면 패널 3
   { const r = byName(R0, '지역역사 전시'), cx = (r.x1 + r.x2) / 2; [-1.15, 1.15].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 0, k ? 'VITE' : 'VITB'));
     [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 0, 'PANEL', ['서린동 옛 지도', '1970년대 학교 앞 거리', '지역 신문 스크랩'][k]));
-    [['기증품 · 졸업생 기증', '1회 졸업 앨범 · 교복 단추 · 학생증 (1971)'], ['기증품 · 서린동 주민 기증', '옛 교문 현판 탁본 · 등사기 (1999)']].forEach(([t, d], k) => B.sign(t, d, .62, .13, cx + (k ? 1.15 : -1.15), .44, (r.z1 + r.z2) / 2 + .392, 0, ['#efe6cf', '#3a2a18'])); }
+    [['기증품 · 졸업생 기증', '1회 졸업 앨범 · 교복 단추 · 학생증 (1971)'], ['기증품 · 서린동 주민 기증', '옛 교문 현판 탁본 · 등사기 (1979)']].forEach(([t, d], k) => B.sign(t, d, .62, .13, cx + (k ? 1.15 : -1.15), .44, (r.z1 + r.z2) / 2 + .392, 0, ['#efe6cf', '#3a2a18'])); }
   // 사무실: 책상 2 + 서가 2
   { const r = byName(R0, '사무실'); F.desk(B, r.x1 + 1.3, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.desk(B, r.x1 + 2.7, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.chair(B, r.x1 + 1.3, r.z1 + 2.0, Math.PI, 0); F.chair(B, r.x1 + 2.7, r.z1 + 2.0, Math.PI, 0);
     F.shelf(B, r.x2 - .35, r.z1 + 1.3, -Math.PI / 2, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'PANEL']); F.shelf(B, r.x2 - .35, r.z1 + 2.3, -Math.PI / 2, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['CORK', 'WHITE']); }
@@ -663,7 +663,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   // 1층 복도 연표 띠 (사무실 복도 벽 · 1968 개교 ~ 2008 개교 40주년) — 한 장의 캔버스
   { const c = document.createElement('canvas'); c.width = 2048; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#2b2219'; g.fillRect(0, 0, 2048, 256); g.fillStyle = '#c9a85a'; g.fillRect(40, 128, 1968, 6);
     g.textAlign = 'center'; g.font = 'bold 34px "Noto Sans KR", sans-serif'; g.fillText('서린고등학교 발자취 · 1968 ~ 2008', 1024, 52);
-    [['1968', '개교 · 6학급'], ['1971', '제1회 졸업'], ['1978', '신관 준공'], ['1988', '체육관 준공'], ['2003', '급식실 개관'], ['2008', '개교 40주년 · 방송제']].forEach(([y, t], i) => { const x = 140 + i * 354;
+    [['1968', '개교 · 6학급'], ['1971', '제1회 졸업'], ['1978', '신관 준공'], ['1988', '체육관 준공'], ['2003', '급식실 개관'], ['2008', '개교 40주년 · 서린제']].forEach(([y, t], i) => { const x = 140 + i * 354;
       g.fillStyle = '#c9a85a'; g.beginPath(); g.arc(x, 131, 12, 0, 7); g.fill(); g.font = 'bold 40px "Noto Sans KR", sans-serif'; g.fillText(y, x, 105); g.fillStyle = '#efe6cf'; g.font = '500 28px "Noto Sans KR", sans-serif'; g.fillText(t, x, 190, 280); });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; B.mesh(new THREE.PlaneGeometry(3.6, .45), new THREE.MeshStandardMaterial({ map: t, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 }), -5.3, 1.55, .845, { ry: Math.PI }); B.box(3.68, .53, .025, 'DARKWOOD', -5.3, 1.55, .865); B.box(3.72, .03, .05, 'BRASS', -5.3, 1.29, .85);
     (B.g.userData.artAvoid ||= []).push(...[-6.6, -5.3, -4.0].map(x => ({ x: B.wx(x), z: B.wz(.85), y: 1, r: .8 }))); }   // 액자(artFrames)가 연표 위에 걸리지 않게
@@ -880,7 +880,7 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
   // 디테일 보강: 측벽 흡음 패널 · 객석 통로 발밑등 · 행사 현수막 · 보면대 · 마이크 스탠드 · 모니터 스피커 · 흩어진 팸플릿 · 소화기
   for (let z = zStage + 2.2; z < zLobby - 1; z += 2.4) [-1, 1].forEach(s => { B.box(.05, 2.2, 1.9, (Math.round(z) % 2) ? 'FABRIC' : 'VELVET', s * (hx - .03), 3.2, z); B.box(.06, .08, 2.0, 'DARKWOOD', s * (hx - .04), 1.0, z); });
   for (let k = 0; k < nRow; k++) { const z = seatZ0 + k * rowGap; [-.62, .62].forEach(x => B.box(.08, .05, .04, 'WHITE', x, .2, z + .3)); }
-  B.sign('제1회 서린고 방송제 · 방송부 창립 30주년 기념 하교 방송', '2008. 10. 12 리허설 22:00 · 하교 방송 23:40', 7.2, .9, 0, hallCeil - 1.9, zStage - .32, 0, ['#5a1020', '#f4e6c0']);
+  B.sign('서린고 방송부 창립 30주년 기념방송', '2008. 10. 12 (일) 리허설 19:00 ~ 21:00', 7.2, .9, 0, hallCeil - 1.9, zStage - .32, 0, ['#5a1020', '#f4e6c0']);
   [[-1.8, -.9], [-1.0, -1.1], [1.2, -1.0]].forEach(([x, dz], k) => B.put('room/SM_RM_MSTD', 0, x, zStage + dz - 1.2, Math.PI + (k - 1) * .3, { y: stageH + .003 }));
   [-.6, .6].forEach(x => B.put('room/SM_RM_MIC', 0, x, zStage - .9, 0, { y: stageH + .003 }));
   [-2.6, 2.6].forEach(x => B.put('fac/SM_FAC_WEDG', 0, x, zStage - .45, Math.PI, { y: stageH + .003 }));
@@ -896,11 +896,11 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
   // 외관 보강 (남측 현관 앞): 공연 포스터 게시함 2 · 세로 현수막 2 · 화분 4 · 벤치 2 · 바닥 안내판
   { const zf = B.Z.D / 2 + .02;
     [-1, 1].forEach(s => { const x = s * 4.2; B.box(1.3, 1.7, .12, 'ALU', x, 1.45, zf + .06); B.box(1.15, 1.5, .02, 'CORK', x, 1.45, zf + .13);
-      B.sign(s < 0 ? '방송제 리허설' : '하교 방송 30주년', s < 0 ? '10.12 PM 10:00 · 4층 방송실' : '10.12 PM 11:40 · 하교 방송', 1.0, .5, x, 1.75, zf + .15, 0, ['#f2eadb', '#5a1020']);
+      B.sign(s < 0 ? '기념방송 리허설' : '방송부 창립 30주년', s < 0 ? '10. 12 (일) 19:00 ~ 21:00 · 대강당' : '서린제 10. 15 ~ 10. 17 · 대강당', 1.0, .5, x, 1.75, zf + .15, 0, ['#f2eadb', '#5a1020']);
       B.box(.9, 3.2, .02, 'VELVET', s * 6.6, 4.4, zf + .03); B.sign('서린고', '', .8, .3, s * 6.6, 5.6, zf + .045, 0, ['#5a1020', '#f4e6c0']);
       [2.9, 7.6].forEach(px => { const x2 = s * px, z2 = zf + 1.1; B.box(.7, .45, .7, 'CONC', x2, .225, z2); B.box(.62, .03, .62, 'SOIL' in lib() ? 'SOIL' : 'DARKWOOD', x2, .45, z2); B.model('potted_plant_04', x2, .46, z2, px, 3.4); B.col(x2 - .35, x2 + .35, z2 - .35, z2 + .35, {}); });   // 콘크리트 화분대 + 실사 화분 (예전: 갓 모양 원통 덤불)
       const bx = s * 5.3, bz = zf + 2.4; B.model('sf_park_bench', bx, 0, bz, 0); B.col(bx - .92, bx + .92, bz - .3, bz + .3, { h: .5 }); });   // 실사 공원 벤치 (예전: 판자 + 상자 다리)
-    B.box(.6, .9, .04, 'WHITE', 2.0, .7, zf + 3.0, { rx: -.2 }); B.sign('관계자 외 출입금지', '2008 안전 점검 · 폐쇄', .55, .3, 2.0, .78, zf + 3.04, 0, ['#f4f0e4', '#b01818']); }
+    B.box(.6, .9, .04, 'WHITE', 2.0, .7, zf + 3.0, { rx: -.2 }); B.sign('관계자 외 출입금지', '휴교 중 · 교무부', .55, .3, 2.0, .78, zf + 3.04, 0, ['#f4f0e4', '#b01818']); }
   B.finish();
   // 비상구 2 (동 · 서 측벽 앞쪽) 표지
   [-1, 1].forEach(s => B.sign('비 상 구', '', .7, .2, s * (hx - .02), 2.5, zStage + 3, -s * Math.PI / 2, ['#0a3a1a', '#7dffa0']));
@@ -953,7 +953,7 @@ export function installFacilityRebuild(ctx) {
   const place = (p, B, a) => { const [x, z, y, lvl, extra] = a; B.prop(p, x, z, y, lvl || 0); if (extra) Object.assign(p, extra); if (p.mesh) { p.mesh.position.set(p.x, p.y, p.z); } };
   for (const id of ['dorm', 'union', 'library', 'hist', 'astro']) { const { B, anchors } = built[id];
     world.props.forEach(p => { if (p.floor === 0 && p.k && anchors[p.k] && inZone(p, ZONES[id])) place(p, B, anchors[p.k]); }); }
-  // 대강당: 단상 콘솔 → 강연대, 명찰 → 객석, 테이프 → 조정실 믹서, 숨는 곳 → 무대 커튼 뒤
+  // 대강당: 단상 콘솔 → 강연대, 명찰 → 객석, 테이프 → 조정실 믹서, 들어가 보는 자리 → 무대 커튼 뒤
   { const { B, anchors } = built.aud, Z = ZONES.aud; const fz = world.props.filter(p => p.kind === 'fz' && inZone(p, Z));
     fz.forEach(p => { const lab = p.label || ''; const a = /콘솔|단상/.test(lab) ? [...anchors.lectern, 2.2, 0] : /명찰/.test(lab) ? [...anchors.tag, .6, 0] : /테이프/.test(lab) ? [...anchors.mixer, .95, 0] : null; if (!a) return;
       const [x, z, y] = a; const wx = B.wx(x), wz = B.wz(z); if (p.mesh) { const dx = wx - p.x, dz = wz - p.z; p.mesh.position.x += dx; p.mesh.position.z += dz; p.mesh.position.y += (y - (p.y ?? y)); } p.x = wx; p.z = wz; p.y = y;

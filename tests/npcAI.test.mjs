@@ -114,6 +114,8 @@ test('follow helpers: goal behind the player, falls back sideways; speed tiers',
 // 대사: 처음 인사 → 홀수 번째 장 힌트가 막연 → 장소 → 방법으로, HINT_GAP 안에 또 물으면 다른 얘기 · 정답(숫자)은 말하지 않는다
 test('dialogue: gradual hint escalation with memory, never spoils answers', () => {
   const L = NPC_LINES.mina, c = { ch: 2, main: '금고를 열어라', where: '본관 1층 · 교무실' }, m = newMemory();
+  // 민아는 그날 밤 이 학교에 없었다: 목격자처럼 말하거나 옛 이야기 말투를 쓰지 않는다
+  for (const s of mindStrings()) assert.ok(!/그날도|그날 밤에도 여기|그날 밤에도 여길|그날 밤엔|그날 생각|비 소리|그 시절|다 들었대|다 알고 있었/.test(s), 'not a witness: ' + s);
   const say = t => pickLine('mina', L, c, m, t, NPC_HINT_MAIN);
   assert.equal(say(0).topic, 'greet');
   const h0 = say(1); assert.equal(h0.topic, 'hint'); assert.equal(h0.tier, 0); assert.equal(h0.text, CH_HINT[2][0]);

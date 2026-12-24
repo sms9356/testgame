@@ -2,11 +2,11 @@
 //   · 전기 · 소방(발신기 · 수신기 · 소화전함 · 분전반 문)은 unionLife.js installMepLife, 수도 · 사물함 · 세탁기는 dormLife.js 것을 그대로 쓴다. 자리는 cafePlan.js 이름표(t), 글은 cafeText.js
 //   · 물 = 급수 주밸브가 잠기면 이 건물의 모든 수도에서 나오지 않는다, 불 = 가스 중간 밸브가 잠기면 켜지지 않는다
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (냉동실 레버 · 얼음 열쇠 · 화구 조사 지점은 game.js) · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=560';
-import { spotsOf } from './dormLife.js?v=560';
-import { kitItem } from './dormBuild.js?v=560';
-import { KIT, ROOMS, HYDRANT, roomAt } from './cafePlan.js?v=560';
-import { TXT as CT, MSG as CM } from './cafeText.js?v=560';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=561';
+import { spotsOf } from './dormLife.js?v=561';
+import { kitItem } from './dormBuild.js?v=561';
+import { KIT, ROOMS, HYDRANT, roomAt } from './cafePlan.js?v=561';
+import { TXT as CT, MSG as CM } from './cafeText.js?v=561';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...CT }, MSG = { ...UM, ...CM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]

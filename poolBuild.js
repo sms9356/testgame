@@ -1,7 +1,7 @@
 // 수영장 재건축 (v562) — 설계 poolPlan.js, 공용 시공 hallBuild.js. 이 파일: 방 이름 · 규칙 · 수심 · 전기 · 소방 표지. 물은 poolWater.js, 상호작용은 poolLife.js
-import * as PLAN from './poolPlan.js?v=560';
-import { hallCols } from './hallKit.js?v=560';
-import { buildHall, NAVY, RED, YEL, GRN, BLU, PAP } from './hallBuild.js?v=560';
+import * as PLAN from './poolPlan.js?v=561';
+import { hallCols } from './hallKit.js?v=561';
+import { buildHall, NAVY, RED, YEL, GRN, BLU, PAP } from './hallBuild.js?v=561';
 const { IX, IZ, G, BG, LN, Y, PANEL_AT, HYDRANT, BASIN } = PLAN, PI = Math.PI, HP = PI / 2;
 export const poolCols2 = () => hallCols(PLAN);
 export const DOORN = { mech: '기계실', staffHall: '안전요원실', men: '남자 탈의실', women: '여자 탈의실', gear: '비품실', warm: '온기실' };

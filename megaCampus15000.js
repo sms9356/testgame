@@ -1,16 +1,16 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=560';
-import { pbr } from './tex.js?v=560';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=560';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=560';
-import { vegCarrier } from './vegModels.js?v=560';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=561';
+import { pbr } from './tex.js?v=561';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=561';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=561';
+import { vegCarrier } from './vegModels.js?v=561';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
 export const MEGA_CAMPUS_ZONES = [   // 위치 이름표 (캠퍼스 재배치 후 좌표: 서쪽 학술 · 생활 / 동쪽 스포츠)
   { id: 'dorm', name: '청운학사 (기숙사 단지)', x: -86, z: -42, w: 22, d: 14, color: '#4a322c' },
-  { id: 'lake', name: '청운호 수변공원 · 호심정', x: -9, z: -86, w: 34, d: 20, color: '#244e58' },
+  { id: 'lake', name: '호수 공원 · 호심정', x: -9, z: -86, w: 34, d: 20, color: '#244e58' },
   { id: 'astro', name: '과학천문관 · 관측돔', x: -88, z: 14, w: 20, d: 16, color: '#2c3e54' },
   { id: 'history', name: '서린고 역사관 · 개교기념관', x: -88, z: -16, w: 16, d: 11, color: '#5a382e' },
   { id: 'fountain', name: '야외수돗가 · 씨름장', x: 56, z: -16, w: 12, d: 16, color: '#2e4a44' },
@@ -207,11 +207,11 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
 
   // ── 5대 섹션 게이트 아치 현판 ──
   [
-    [-52, -33.8, Math.PI / 2, '◀ [학술·생활 섹션] 청운학사 · 역사관 · 과학천문관'],
-    [-52, 55.6, Math.PI / 2, '◀ [학생문화 섹션] 학생회관·소극장  |  서문(西門)'],
-    [52, -33.8, -Math.PI / 2, '[학술·연구 섹션] 생물부 생태온실 · 야외음악당 ▶'],
-    [52, 36.6, -Math.PI / 2, '[학술·복지 섹션] 중앙학술정보관(대도서관) · 학교매점 ▶'],
-    [-9, -64, 0, '▲ [생태공원 섹션] 청운호 수변공원 · 호심정 팔각정'],
+    [-52, -33.8, Math.PI / 2, '◀ 청운학사 · 역사관 · 과학천문관'],
+    [-52, 55.6, Math.PI / 2, '◀ 학생회관 · 소극장  |  서문(西門)'],
+    [52, -33.8, -Math.PI / 2, '생물부 온실 · 야외 음악당 ▶'],
+    [52, 36.6, -Math.PI / 2, '중앙학술정보관 · 학교 매점 ▶'],
+    [-9, -64, 0, '▲ 호수 공원 · 호심정'],
   ].forEach(([gx, gz, ry, title]) => {
     const ag = new THREE.Group(); ag.position.set(gx, 0, gz); ag.rotation.y = ry; ag.userData.dynamic = true; OUT.add(ag);
     [-3.2, 3.2].forEach(ox => {
@@ -225,7 +225,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
   });
 
   // ① 청운학사: 옛 건물(chunk_dorm · sf_pro_dorm_* 6종)은 v555 에서 철거 — 새 건물은 dormPlan.js · dormBuild.js. 여기는 조사 지점 3곳만 등록하고 자리는 facilityRebuild.js 가 새 방으로 옮긴다
-  for (const [k, x, z, y, label] of [['dorm_log', -80.2, -38.6, .95, '1층 사감실 4채널 CCTV 관제석 & 점호 일지 조사하기'], ['dorm_locker', -87.8, -36.25, 4.7, '기숙사 2층 사생 사물함 파밍하기'], ['dorm_study', -81.8, -38.8, 4.6, '기숙사 2층 심야 정독실 카렐 부스 비밀 수첩 해독하기']])
+  for (const [k, x, z, y, label] of [['dorm_log', -80.2, -38.6, .95, '사감실 점호 일지 읽기'], ['dorm_locker', -87.8, -36.25, 4.7, '204호 사물함 열어 보기'], ['dorm_study', -81.8, -38.8, 4.6, '2층 정독실 자석 시간표 살펴보기']])
     world.props.push({ kind: 'robj', k, t: 'mega15k', floor: 0, x, z, y, r: 2.4, label });
 
   /* =========================================================================
@@ -275,7 +275,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     pbox(.50, .07, .38, PM(0xa88238, .3, .8), 0, .035, .17, capLidPiv);
     pbox(.08, .05, .04, goldM, 0, .02, .36, capLidPiv);
     addCol(cx2 - .65, cx2 + .65, cz2 - .65, cz2 + .65);
-    world.props.push({ kind: 'robj', k: 'lake_capsule', t: 'mega15k', floor: 0, x: cx2, z: cz2 + 1.25, y: 1.1, r: 2.2, label: '호심정 정자 위 2008 졸업생 봉인함 열기', anim: { type: 'lid', lidPiv: capLidPiv, openAngle: -1.45, t: 0, active: false } });
+    world.props.push({ kind: 'robj', k: 'lake_capsule', t: 'mega15k', floor: 0, x: cx2, z: cz2 + 1.25, y: 1.1, r: 2.2, label: '호심정 나무 상자 열어 보기', anim: { type: 'lid', lidPiv: capLidPiv, openAngle: -1.45, t: 0, active: false } });
     // 수생식물 (연잎 · 연꽃) · 호안 석재
     const padM = PM(0x2d6a36, .8), lotusM = PM(0xf0a8c8, .6);
     [[-15, -90], [-12, -82], [-6, -91], [-4, -81.5], [-17, -89.5], [1, -82]].forEach(([x, z], k) => { pmesh(new THREE.CircleGeometry(.45, 12), padM, x, .15, z, g, { rx: -Math.PI / 2, cast: false }); if (k % 2 === 0) pmesh(new THREE.SphereGeometry(.12, 8, 6), lotusM, x + .1, .22, z, g); });
@@ -284,7 +284,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     [-16, -11, -3, 2].forEach(x => { pbox(1.8, .06, .5, woodLight, x, .45, z1 - 1.6, g); pbox(1.8, .4, .06, woodLight, x, .72, z1 - 1.35, g); [-.75, .75].forEach(d => pbox(.06, .44, .45, darkMetal, x + d, .22, z1 - 1.6, g, { cast: false })); addCol(x - .9, x + .9, z1 - 1.85, z1 - 1.3, false, .5); });
     [[x0 + 1.8, z0 + 1.8], [x1 - 1.8, z0 + 1.8], [x0 + 1.8, z1 - 1.8], [x1 - 1.8, z1 - 1.8], [cx, z0 + 1.6], [-14, z1 - 1.6], [-6, z1 - 1.6]].forEach(([x, z]) => { pcyl(.05, .07, 3.5, PM(0x1a1a1c, .5, .5), x, 1.75, z, g); pbox(.28, .38, .28, new THREE.MeshStandardMaterial({ color: 0xfff0d0, emissive: 0xffd898, emissiveIntensity: .9 }), x, 3.6, z, g, { cast: false }); });
     [[-8.0, z1 - 1.6], [5.5, z1 - 1.6]].forEach(([x, z]) => { pbox(.4, .8, .4, woodDark, x, .4, z, g); addCol(x - .2, x + .2, z - .2, z + .2); });
-    { const sx = cx + 1.8, sz = z1 - .6; pbox(.9, 1.8, .1, woodDark, sx, .9, sz, g); pmesh(new THREE.PlaneGeometry(.8, 1.0), new THREE.MeshBasicMaterial({ map: makeSign('청운호 수변공원 · 데크 전망대 · 호심정 · 산책로', '#f2ead6', '#2a4a2a', 14) }), sx, 1.2, sz + .06, g, { cast: false }); addCol(sx - .45, sx + .45, sz - .05, sz + .05); }
+    { const sx = cx + 1.8, sz = z1 - .6; pbox(.9, 1.8, .1, woodDark, sx, .9, sz, g); pmesh(new THREE.PlaneGeometry(.8, 1.0), new THREE.MeshBasicMaterial({ map: makeSign('호수 공원 · 데크 전망대 · 호심정 · 산책로', '#f2ead6', '#2a4a2a', 14) }), sx, 1.2, sz + .06, g, { cast: false }); addCol(sx - .45, sx + .45, sz - .05, sz + .05); }
     // 외곽 수목 (벚나무 · 느티) — 실물 모델 (veg09 · 예전 다면체 덩어리 자리 그대로 · 높이 약 4.4m) · 10월: 벚 붉은 단풍 · 느티 마른 올리브
     { const lake = [], up = new THREE.Vector3(0, 1, 0);
       for (let k = 0; k < 18; k++) { const t2 = k / 18 * Math.PI * 2, x = cx + Math.cos(t2) * 16.3, z = cz + Math.sin(t2) * 9.3; if (Math.abs(x - cx) < 2.5 && z > cz) continue;
@@ -325,8 +325,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     // 관측 제어실 (남서): 관측 제어 콘솔 (1800×800×750) + 모니터 3 · 서버 랙 · 성도 화면
     { const kz = z1 - .8; pbox(1.8, .75, .8, PM(0x2a2e34, .5, .4), x0 + 3.0, .375, kz, g); addCol(x0 + 2.1, x0 + 3.9, kz - .4, kz + .4, false, .75); [-.6, 0, .6].forEach(d => monitor(g, x0 + 3.0 + d, .75, kz + .1, Math.PI));
       pbox(.6, 1.9, .8, PM(0x16181c, .5, .5), x0 + .5, .95, kz, g); addCol(x0 + .2, x0 + .8, kz - .4, kz + .4); addChair(g, x0 + 3.0, kz - .9, Math.PI);
-      pmesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({ map: makeSign('2008.10.12 천체 성도 좌표 — 황도 12궁 & 페가수스자리 관측 중', '#0c1828', '#70e8ff', 20) }), xA - .08, 2.0, z1 - 1.6, g, { ry: -Math.PI / 2, cast: false }); }
-    world.props.push({ kind: 'robj', k: 'astro_console', t: 'mega15k', floor: 0, x: x0 + 3.0, z: z1 - 1.9, y: 1.1, r: 2.2, label: '천체관측소 성도 주파수 콘솔 조작하기' });
+      pmesh(new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshBasicMaterial({ map: makeSign('가을 밤하늘 성도 — 페가수스자리', '#0c1828', '#70e8ff', 20) }), xA - .08, 2.0, z1 - 1.6, g, { ry: -Math.PI / 2, cast: false }); }
+    world.props.push({ kind: 'robj', k: 'astro_console', t: 'mega15k', floor: 0, x: x0 + 3.0, z: z1 - 1.9, y: 1.1, r: 2.2, label: '관측 기록계 살펴보기' });
     // 전시 공간 (가운데): 태양계 행성 모형 (애니메이션) · 벽면 전시 진열장 · 원형 진열대
     const ox = (xA + xB) / 2, oz = cz - 1.4;
     pcyl(1.0, 1.15, .7, darkMetal, ox, .35, oz, g, { seg: 16 });
@@ -353,8 +353,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
   }
 
   // ④ 중앙학술정보관: 옛 건물(chunk_library)은 v556 에서 철거 — 새 건물은 libraryPlan.js · libraryBuild.js. 여기는 조사 지점 2곳만 등록하고 자리는 facilityRebuild.js 가 새 방으로 옮긴다
-  world.props.push({ kind: 'robj', k: 'lib_desk', t: 'mega15k', floor: 0, x: 90.6, z: 33.4, y: .9, r: 2.2, label: '대도서관 열람실 미반납 도서함 조사하기' },
-    { kind: 'robj', k: 'lib_microfilm', t: 'mega15k', floor: 0, x: 82.8, z: 43.1, y: 1.1, r: 2.2, label: '마이크로필름 판독기로 2008년 신문 기사 복원하기' });
+  world.props.push({ kind: 'robj', k: 'lib_desk', t: 'mega15k', floor: 0, x: 90.6, z: 33.4, y: .9, r: 2.2, label: '대출 데스크 서랍과 미반납 목록 보기' },
+    { kind: 'robj', k: 'lib_microfilm', t: 'mega15k', floor: 0, x: 82.8, z: 43.1, y: 1.1, r: 2.2, label: '서린일보 합본 넘겨 보기' });
 
   /* =========================================================================
      ④-B [동편 캠퍼스 신규 학교 특화 구역 4종] (기존에 없던 한국 고등학교 대표 야외·부속 시설 완비!)
@@ -405,7 +405,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       mm(gRack, galvM); mm(gTire, tireM); mm(gChrome, chromeM); mm(gSeat, darkMetal); gCol.forEach((a, i) => mm(a, PM(bikeColors[i], .4, .5)));
       // 배수 트렌치 그레이팅 (남측 도로 가장자리, 200 폭)
       pbox(12.0, .02, .2, darkMetal, bxC, .005, bzC + 2.45, g, { cast: false }); for (let k = 0; k < 60; k++) pbox(.02, .025, .18, chromeM, bxC - 5.9 + k * .2, .012, bzC + 2.45, g, { cast: false });
-      world.props.push({ kind: 'robj', k: 'east_bikes', t: 'mega15k', floor: 0, x: bxC, z: bzC, y: .9, r: 2.4, label: '자전거 보관소 자물쇠 걸린 학생 자전거 바구니 조사하기' });
+      world.props.push({ kind: 'robj', k: 'east_bikes', t: 'mega15k', floor: 0, x: bxC, z: bzC, y: .9, r: 2.4, label: '자전거 바구니 살펴보기' });
 
       // ★ 한국 학교 상징: 야외 타일 수돗가 · 단체 음수대 (x: 58.0, z: -11.2, 길이 8.4m × 양면 수도꼭지 8구)
       const fxC = 58.0, fzC = -11.2;
@@ -424,7 +424,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pmesh(new THREE.PlaneGeometry(2.6, .28), new THREE.MeshBasicMaterial({ map: makeSign('야외 음수대 (수돗가) · 물을 아껴 씁시다', '#163832', '#e8fff8', 20) }), fxC, 1.45, fzC, g, { cast: false });
       pmesh(new THREE.PlaneGeometry(2.6, .28), new THREE.MeshBasicMaterial({ map: makeSign('야외 음수대 (수돗가) · 물을 아껴 씁시다', '#163832', '#e8fff8', 20) }), fxC, 1.45, fzC, g, { ry: Math.PI, cast: false });
       addCol(fxC - 4.1, fxC + 4.1, fzC - .75, fzC + .75);
-      world.props.push({ kind: 'robj', k: 'east_fountain', t: 'mega15k', floor: 0, x: fxC, z: fzC + 1.25, y: .95, r: 2.2, label: '야외 타일 수돗가 수도꼭지 틀어 찬물로 세수하기 (긴장 완화 · 스태미나 회복)' });
+      world.props.push({ kind: 'robj', k: 'east_fountain', t: 'mega15k', floor: 0, x: fxC, z: fzC + 1.25, y: .95, r: 2.2, label: '수돗가에서 세수하기' });
     }
 
     // ── (2) 체육부 전통 씨름장(원형 모래판 · 차양막) & 3단 철봉·평행봉 체력단련장 (x: 58.0, z: -21.5) ──
@@ -463,7 +463,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
         [-1.4, 1.4].forEach(dz => pcyl(.035, .035, 1.35, darkMetal, bx0 + 2.2 + ox, .675, bz0 + dz, g));
         pcyl(.028, .028, 3.0, chromeM, bx0 + 2.2 + ox, 1.35, bz0, g, { rx: Math.PI / 2 });
       });
-      world.props.push({ kind: 'robj', k: 'east_ssireum', t: 'mega15k', floor: 0, x: sxC, z: szC + 3.3, y: .4, r: 2.5, label: '씨름장 모래판 파헤쳐 2008년 체육대회 유실물 수색하기' });
+      world.props.push({ kind: 'robj', k: 'east_ssireum', t: 'mega15k', floor: 0, x: sxC, z: szC + 3.3, y: .4, r: 2.5, label: '씨름장 모래판 살펴보기' });
     }
 
     // ── (3) 서린고 역사관 · 개교기념관 (워커블 적벽돌 단층 박물관) & 구관 동종(학교 종) 종각 (x: 84.0, z: -11.0) ──
@@ -490,10 +490,10 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       [-1, 1].forEach(s => { const zc = hzC + s * hd / 4, zw = s < 0 ? z0 : z1;
         for (let k = 0; k < (s < 0 ? 3 : 4); k++) tallCase(g, xA + 1.4 + k * 1.9, zw - s * .35, 1.2, .6);
         vitrine(g, (xA + x1) / 2, zc, 1.8, .75); vitrine(g, (xA + x1) / 2 + 2.6, zc, 1.2, .6);
-        pmesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: makeSign(s < 0 ? '서린고 40년 연혁 (1968~2008)  |  2008.10.12 제40회 개교기념 방송제 특별전시' : '서린 지역 역사 지도 · 향토 유물', '#1c1612', '#f4e4c0', 18) }), x1 - .08, 1.9, zc, g, { ry: -Math.PI / 2, cast: false }); });
+        pmesh(new THREE.PlaneGeometry(2.6, 1.5), new THREE.MeshBasicMaterial({ map: makeSign(s < 0 ? '서린고 40년 연혁 (1968~2008)  |  방송부 30년 사진전 (1978~2008)' : '서린 지역 역사 지도 · 향토 유물', '#1c1612', '#f4e4c0', 18) }), x1 - .08, 1.9, zc, g, { ry: -Math.PI / 2, cast: false }); });
       // 황동 타임캡슐 좌대 (전시실 1)
       pbox(1.0, .9, 1.0, stoneM, xA + 1.6, .45, hzC - 1.6, g); pcyl(.28, .28, .6, goldM, xA + 1.6, 1.15, hzC - 1.6, g, { rz: Math.PI / 2 }); addCol(xA + 1.1, xA + 2.1, hzC - 2.1, hzC - 1.1);
-      world.props.push({ kind: 'robj', k: 'east_museum', t: 'mega15k', floor: 0, x: xA + 2.8, z: hzC - 1.4, y: 1.1, r: 2.4, label: '서린고 역사관 개교 40주년 기념 타임캡슐 & 2008년 졸업앨범 기록 조사하기' });
+      world.props.push({ kind: 'robj', k: 'east_museum', t: 'mega15k', floor: 0, x: xA + 2.8, z: hzC - 1.4, y: 1.1, r: 2.4, label: '방송부 30년 사진 살펴보기' });
 
       // ★ 역사관 앞마당(x: 74.5, z: -4.2): 구관 청동 학교 종(銅鍾) 종각 파빌리온
       const bxB = 66.0, bzB = -8.5;   // 동편 대로 서쪽 마당 (예전 72.0: 대로 2.4m 중 1.05m 를 기단이 막았다 · 그 전 74.8, −3.8 은 역사관 진입로 · 건물 모서리)
@@ -507,7 +507,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pbox(.12, .12, .95, woodLight, bxB - .55, 2.08, bzB, g, { ry: Math.PI / 2 });
       pmesh(new THREE.PlaneGeometry(1.8, .28), new THREE.MeshBasicMaterial({ map: makeSign('구관 학교 종 (1968~2008)', '#221a12', '#f6e4b8', 20) }), bxB - 1.18, 2.75, bzB, g, { ry: -Math.PI / 2, cast: false });
       addCol(bxB - 1.35, bxB + 1.35, bzB - 1.35, bzB + 1.35);
-      world.props.push({ kind: 'robj', k: 'east_bell', t: 'mega15k', floor: 0, x: bxB - 1.65, z: bzB, y: 1.4, r: 2.2, label: '구관 청동 학교 종(銅鍾) 타종하기 (종소리가 캠퍼스에 울린다)' });
+      world.props.push({ kind: 'robj', k: 'east_bell', t: 'mega15k', floor: 0, x: bxB - 1.65, z: bzB, y: 1.4, r: 2.2, label: '학교 종 쳐 보기' });
     }
 
     // ── (4) 90년대 공중전화 부스 2동 · 학우매점 야외 평상/파라솔 쉼터 & 학교 분리수거장 · 벽돌 소각장 (x: 84.0, z: +15.0) ──
@@ -531,7 +531,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
         }
         addCol(px - .52, px + .52, pz - .52, pz + .52);
       });
-      world.props.push({ kind: 'robj', k: 'east_payphone', t: 'mega15k', floor: 0, x: 73.6, z: 11.0, y: 1.3, r: 2.2, label: '90년대 교내 공중전화 부스 수화기 들기 (동전 반환구 & 마지막 발신음 확인)' });
+      world.props.push({ kind: 'robj', k: 'east_payphone', t: 'mega15k', floor: 0, x: 73.6, z: 11.0, y: 1.3, r: 2.2, label: '매점 옆 공중전화 살펴보기' });
 
       // 학우매점 야외 목재 평상 2기 & 파라솔 원형 테이블 2기 (x: 76.8, z: 15.5, 19.5)
       [15.2, 19.2].forEach((pz, idx) => {
@@ -580,7 +580,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pcyl(.3, .3, 8.0, chromeM, ixC + .6, 4.0, izC - .6, g); pcyl(.36, .36, .3, darkMetal, ixC + .6, 8.0, izC - .6, g);
       pcyl(.2, .2, 2.6, chromeM, ixC - 1.9, 3.3, izC + .2, g, { rz: Math.PI / 2 });
       pbox(.7, 1.0, .3, PM(0xb02020, .5, .3), rx1 - .3, .5, rzM + .5, g); addCol(rx1 - .45, rx1, rzM + .35, rzM + .65);
-      world.props.push({ kind: 'robj', k: 'east_incinerator', t: 'mega15k', floor: 0, x: ixC - 1.9, z: izC, y: 1.0, r: 2.3, label: '구식 벽돌 소각로 투입구 열어 타다 남은 2008년 방송부 원고 조각 확인하기' });
+      world.props.push({ kind: 'robj', k: 'east_incinerator', t: 'mega15k', floor: 0, x: ixC - 1.9, z: izC, y: 1.0, r: 2.3, label: '소각로 투입구 열어 보기' });
     }
 
     // ── (5) 동편 중앙 교차로(x: 74.8, z: 3.2): 서린 백주년 학술 시계탑 & 동편 대로 가로등 17기 ──
@@ -594,7 +594,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
         pmesh(new THREE.CircleGeometry(.40, 18), lampEm, cx + ox, 4.25, cz + oz, g, { ry, cast: false });
       });
       pmesh(new THREE.SphereGeometry(.38, 16, 12), goldM, cx, 6.32, cz, g);
-      pmesh(new THREE.PlaneGeometry(2.1, .34), new THREE.MeshBasicMaterial({ map: makeSign('서린 백주년 시계탑 · 동편 캠퍼스 광장', '#18242c', '#f4e8c8', 20) }), cx + .58, 2.05, cz, g, { ry: Math.PI / 2, cast: false });
+      pmesh(new THREE.PlaneGeometry(2.1, .34), new THREE.MeshBasicMaterial({ map: makeSign('개교 40주년 기념 시계탑 · 동편 광장', '#18242c', '#f4e8c8', 20) }), cx + .58, 2.05, cz, g, { ry: Math.PI / 2, cast: false });
       addCol(cx - 1.2, cx + 1.2, cz - 1.2, cz + 1.2);
 
       // 동편 대로 가로등은 streetPlan.js 에서 한꺼번에 세운다 (예전 17기는 본관 벽 속 · 길 양쪽에 겹쳐 있었다)
@@ -692,8 +692,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
      ⑥ [학생문화 섹션] 학생회관 · 동아리연합회관 (소극장 · 합주실 · 라운지) — 서남 (x: -88, z: 50)
      ========================================================================= */
   // 옛 건물(chunk_union)은 v555 에서 철거 — 새 건물은 unionPlan.js · unionBuild.js. 여기는 조사 지점 2곳만 등록하고 자리는 facilityRebuild.js 가 새 방으로 옮긴다
-  world.props.push({ kind: 'robj', k: 'union_locker', t: 'mega15k', floor: 0, x: -97.6, z: 39.1, y: 1.1, r: 2.2, label: '동아리연합회 보관함 파밍하기' },
-    { kind: 'robj', k: 'union_console', t: 'mega15k', floor: 0, x: -87.4, z: 37.2, y: 1.0, r: 2.2, label: '학생회관 소극장 음향 콘솔 복구하기' });
+  world.props.push({ kind: 'robj', k: 'union_locker', t: 'mega15k', floor: 0, x: -97.6, z: 39.1, y: 1.1, r: 2.2, label: '동아리연합회 보관함 열어 보기' },
+    { kind: 'robj', k: 'union_console', t: 'mega15k', floor: 0, x: -87.4, z: 37.2, y: 1.0, r: 2.2, label: '소극장 음향 · 조명 콘솔 켜 보기' });
 
   /* =========================================================================
      ⑦ [주차·교통 섹션] 서남 제2대형주차장 (스쿨버스 · 체육부 구단버스 전용 주차장 & 승강장, x: -96 ~ -54, z: 61 ~ 69)

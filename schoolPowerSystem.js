@@ -88,10 +88,10 @@ class SchoolPowerEventSystem {
       mesh: boxMesh,
       led: ledMesh,
       isRestored: false,
-      promptText: "[E] 배전반(두꺼비집) 열기 — 전력 복구 퍼즐 조작",
+      promptText: "[E] 배전반 열기",
       onInteract: (playerState, notifyUI, openPuzzleModalFn) => {
         if (powerBoxObj.isRestored) {
-          if (notifyUI) notifyUI("배전반 전력은 이미 정상 공급 중이다.");
+          if (notifyUI) notifyUI("차단기는 이미 올라가 있다.");
           return;
         }
         // 배전반 스위치 연결 미니게임 팝업창 호출
@@ -120,12 +120,12 @@ class SchoolPowerEventSystem {
     this.playPowerOnSound();
 
     if (notifyUI) {
-      notifyUI("⚡ [전력 복구 성공] 배전반 스위치가 올라갔습니다! 복도 비상등이 켜지며 긴장이 풀립니다.");
+      notifyUI("차단기를 올렸다. 복도 비상등이 켜진다.");
     }
   }
 
   /* =========================================================
-     3. 학교 차임벨(종소리) 방송 이벤트 실행 (발소리 은폐 기믹)
+     3. 학교 차임벨(종소리) 방송
      ========================================================= */
   triggerSchoolChime(notifyUI) {
     this.isChimeActive = true;
@@ -133,7 +133,7 @@ class SchoolPowerEventSystem {
     this.playCreepySchoolChimeSound();
 
     if (notifyUI) {
-      notifyUI("🔊 [학교 방송 시스템] 지직거리는 소음과 함께 기괴한 차임벨이 울려 퍼집니다! (15초간 달리는 소음 은폐)");
+      notifyUI("자동으로 맞춰 둔 수업 종이 울린다.");
     }
   }
 
@@ -178,7 +178,7 @@ class SchoolPowerEventSystem {
           b.isRestored = false;
           b.led.material.color.setHex(0xff2222);
         });
-        if (notifyUI) notifyUI("⚠ 배전반 과부하로 인해 비상 전력이 다시 차단되었습니다.");
+        if (notifyUI) notifyUI("과부하로 차단기가 다시 내려갔다. 비상등이 꺼진다.");
       }
     }
   }

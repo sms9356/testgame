@@ -1,11 +1,11 @@
-// 이야기 상태 v2 — 순수 로직 (THREE · DOM 없음, node 테스트 대상)
+// 이야기 상태 v3 — 순수 로직 (THREE · DOM 없음, node 테스트 대상)
 // 설계: 선택 10개(C1~C10) · 진실 8개(T1~T8) · 결말 6개(E0~E5). 화면에 나오는 글은 storyV2.js 에 있다.
 //   · 진실은 '증거 2갈래 이상' + '플레이어가 직접 이은 추론(보드 실 · 추리 질문 · 선택)' 하나가 있어야 입증된다
 //   · 결말 판정은 위에서부터 처음 맞는 줄 — 마지막 줄(E0)이 나머지 모든 조합을 받는다 (빈칸 0)
 //   · 시각은 목표를 끝낼 때만 간다 (실시간 아님) — clockFor(ch, done, total)
 // world = { docs: Set|Array(문서 id), board: { links: ['a|b'], solved: [id] }, flags: FL, keys: 증거 조각 수 }
 
-export const STORY_V = 2;
+export const STORY_V = 3;   // 3판: C7 첫 물음의 뜻이 바뀌었다 (옛 세이브는 migrateStory 로 옮긴다)
 export const NEED_PIECES = 3;   // 기록부에 필요한 증거 조각 (5개 중 3개 — 2장 금고 + 3장 네 구역 중 두 곳)
 export const TRUTH_IDS = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8'];
 export const MAIN_TRUTHS = TRUTH_IDS.slice(0, 7);
@@ -46,7 +46,7 @@ export const CHOICE_IDS = Object.keys(CHOICES);
 // 고발 3문항 — 후보는 4개, 정답 하나. support: 그 답을 받치는 문서 (오답 후보도 헛다리 문서로 받쳐 ● 만으로 정답이 드러나지 않게)
 export const ACCUSE = {
   q1: { ans: 'prank5', opts: ['prank5', 'students12', 'bcast2', 'nobody'],
-    support: { prank5: TRUTHS.T2.ev, students12: ['cr_1_5', 'cr_1_1', 'n_guard_diary'], bcast2: ['n23', 'q4b', 'q4a'], nobody: ['n3', 'cr_2_2', 'cr_1_2'] } },
+    support: { prank5: TRUTHS.T5.ev, students12: ['cr_1_5', 'cr_1_1', 'n_guard_diary'], bcast2: ['n5', 'n21', 'n23'], nobody: ['n3', 'cr_2_2', 'cr_1_2'] } },
   q2: { ans: 'dean', opts: ['guard', 'dean', 'junho', 'nurse'],
     support: { guard: ['cr_1_4', 'n24', 'gd_log2'], dean: TRUTHS.T3.ev, junho: ['nx_diary98', 'ts_junho', 'q4b'], nurse: ['tape1', 'n2', 'q3a'] } },
   q3: { ans: 'principal', opts: ['vice', 'principal', 'dean', 'chair'],
@@ -84,6 +84,15 @@ export function normalizeStory(v) {
   if (o.confront && typeof o.confront === 'object') for (const [k, v] of Object.entries(o.confront)) if (CONFRONT_IDS.includes(k)) s.confront[k] = !!v;
   s.feedback = Array.isArray(o.feedback) ? o.feedback.filter(x => typeof x === 'string').slice(-20) : [];
   s.reveal = Array.isArray(o.reveal) ? [...new Set(o.reveal.filter(x => REVEAL_KEYS.includes(x)))] : [];
+  return s;
+}
+// 옛 판(v < 3) 세이브 → 3판. 불러올 때 한 번만 부른다 (normalizeStory 는 어디서나 불리므로 여기서만 판을 본다)
+//   · C7 첫 물음의 뜻이 바뀌었다 → 결말을 보지 않은 세이브의 옛 고발은 비우고 다시 묻는다. 이미 끝낸 세이브의 고발은 그대로 둔다
+//   · 다른 선택 · 대면 · 시각 · 드러난 결과는 뜻이 같으므로 그대로 잇는다
+export function migrateStory(v, { finished = false } = {}) {
+  const old = !v || typeof v !== 'object' || !(Number(v.v) >= STORY_V), s = normalizeStory(v);
+  if (v && v.legacyFinal) s.legacyFinal = String(v.legacyFinal);
+  if (old && !finished) { s.accused = null; s.rethink = 0; }
   return s;
 }
 // SCHEMA 5 세이브: 선택은 아직 없음(null) — 진실은 문서 · 보드에서 다시 끌어낸다 (상태에 저장하지 않으므로 그대로 맞는다)

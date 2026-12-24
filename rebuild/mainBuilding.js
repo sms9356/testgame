@@ -4,30 +4,30 @@
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=560';
-import * as PT from './periodTex.js?v=560';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=560';
-import { splitStoreys } from '../interiorCull.js?v=560';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=560';
-import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=560';   // 생활 소품 시범 10종 (본관 1층)
-import { whenIdle } from '../idleTasks.js?v=560';
-import { buildBcast } from '../bcastBuild.js?v=560';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
-import * as B1ST from '../b1Stair.js?v=560';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
-import { wearMaterial, boxUV } from '../decorKit.js?v=560';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=561';
+import * as PT from './periodTex.js?v=561';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=561';
+import { splitStoreys } from '../interiorCull.js?v=561';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=561';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=561';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=561';
+import { buildBcast } from '../bcastBuild.js?v=561';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
+import * as B1ST from '../b1Stair.js?v=561';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
+import { wearMaterial, boxUV } from '../decorKit.js?v=561';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
 const NOTICES = [
-  { t: '가 정 통 신 문', s: '제2008-87호', b: ['10월 10일(금) 개교 40주년', '기념 방송 및 야간 자율학습', '실시 안내', '', '학부모님께서는 자녀의 귀가', '시간을 확인해 주시기 바랍니다.'], c: '#f2ead2', h: '#1a1a1a' },
+  { t: '가 정 통 신 문', s: '제2008-87호', b: ['10월 12일(일) 방송부 30주년', '기념방송 리허설 안내', '대강당 19:00 ~ 21:00', '', '학부모님께서는 자녀의 귀가', '시간을 확인해 주시기 바랍니다.'], c: '#f2ead2', h: '#1a1a1a' },
   { t: '10월 급식 식단표', s: '서린고등학교 영양실', b: ['13(월) 쌀밥 · 미역국 · 제육볶음', '14(화) 카레라이스 · 깍두기', '15(수) 비빔밥 · 계란국', '16(목) 짜장면 · 단무지', '17(금) 김치볶음밥 · 어묵국'], c: '#fff8e0', h: '#2a5a2a' },
-  { t: '제41회 학예제', s: '2008. 10. 15 ~ 10. 17', b: ['합창 · 연극 · 밴드 공연', '사진부 전시 (본관 4층)', '방송부 UCC 상영회', '', '많은 참여 바랍니다'], c: '#e8f0ff', h: '#1a3a8a' },
+  { t: '제41회 서린제', s: '2008. 10. 15 ~ 10. 17', b: ['합창 · 연극 · 밴드 공연', '사진부 전시 (본관 4층)', '방송부 UCC 상영회', '', '※ 무기한 연기 — 교감'], c: '#e8f0ff', h: '#1a3a8a' },
   { t: '면학 분위기 조성', s: '학생부', b: ['복도에서 뛰지 맙시다', '바른 언어를 사용합시다', '쓰레기는 분리수거', '실내화 착용 철저', '', '— 선도부 —'], c: '#f4f0e0', h: '#8a1a1a' },
   { t: '수능 D-34', s: '2009학년도 대학수학능력시험', b: ['11월 13일(목)', '', '"오늘 흘린 땀방울이', '내일의 웃음이 된다"', '', '3학년부'], c: '#fff0f0', h: '#a01818', g3: true },   // 3학년 층에만 (다른 층은 끝의 대체 게시물)
   { t: '방과후학교 안내', s: '2008학년도 2학기', b: ['수능 대비 언어 · 수리 · 외국어', '논술 특강 (3학년)', '컴퓨터 자격증 (1·2학년)', '월~목 16:30 ~ 18:10', '', '— 방과후학교 담당 —'], c: '#eaf3ff', h: '#1a4a9a' },
   { t: '학교폭력 STOP!', s: '학교폭력 예방 주간', b: ['친구는 지켜 주는 것', '보고도 모른 척하면', '방관자입니다', '', '신고 · 상담', '학생부 · 상담실'], c: '#fff6e8', h: '#c02020' },
   { t: '야간 자율학습 안내', s: '교무부', b: ['1·2학년 21:00 까지', '3학년 22:00 까지', '', '22시 이후 교내 잔류 금지', '본관 출입문 22:30 자동 잠금', '— 당직 교사 확인 —'], c: '#eef4ea', h: '#2a2a2a' },
   { t: '10월 학력평가', s: '1 · 2학년 전국연합', b: ['10월 14일(화) 1 ~ 4교시', '', '언어 · 수리 · 외국어', '사회 / 과학 탐구', '', '— 교무부 —'], c: '#eef6ea', h: '#2a6a2a' },   // 1 · 2학년 층 대체 게시물
-  { t: '동아리 활동 안내', s: '창의적 재량 활동', b: ['매주 금요일 6 · 7교시', '밴드부 · 사진부 · 방송부', '미술부 · 문예부 · 봉사부', '', '학예제 발표 준비 중', '— 학생부 —'], c: '#f3eefa', h: '#5a3a8a' },
+  { t: '동아리 활동 안내', s: '창의적 재량 활동', b: ['매주 금요일 6 · 7교시', '밴드부 · 사진부 · 방송부', '미술부 · 문예부 · 봉사부', '', '서린제 발표 준비 중', '— 학생부 —'], c: '#f3eefa', h: '#5a3a8a' },
 ];
 function drawNotice(g, W, H, n) {
   g.fillStyle = n.c; g.fillRect(0, 0, W, H);
@@ -40,7 +40,7 @@ function drawNotice(g, W, H, n) {
 }
 
 // 책상 위 낙서 · 칼자국: 연필 · 볼펜 글씨 + 긁힌 선 (투명 판, 책상 윗면에 붙인다). 6가지를 돌려 쓴다 (재질 공유)
-const GRAF = ['싸이월드 일촌 신청 ㄱㄱ', '졸면 죽는다', '수학 시험 망함 ㅠ', '서린고 3-2 화이팅', '떠든 사람: 김민수', '시험범위 p.41~78'], grafMat = [];
+const GRAF = ['일촌 신청 ㄱㄱ', '졸면 죽는다', '수학 시험 망함 ㅠ', '서린고 3-2 화이팅', '떠든 사람: 김민수', '시험범위 p.41~78'], grafMat = [];
 export function grafMaterial(k) { if (grafMat[k]) return grafMat[k]; const c = document.createElement('canvas'); c.width = 256; c.height = 176; const g = c.getContext('2d');
   const pen = k % 3 === 0 ? 'rgba(40,60,140,.75)' : k % 3 === 1 ? 'rgba(60,60,60,.7)' : 'rgba(120,30,30,.65)';
   g.save(); g.translate(128, 88); g.rotate((k % 2 ? -1 : 1) * .12); g.fillStyle = pen; g.font = `${k % 2 ? 'bold ' : ''}26px "Nanum Pen Script","Gaegu",cursive,sans-serif`; g.textAlign = 'center'; g.fillText(GRAF[k], 0, 0); g.restore();
@@ -64,14 +64,14 @@ function decoAtlas09() {
     g.textAlign = 'left'; g.font = '11px sans-serif'; lines.forEach((l, i) => { g.fillStyle = '#222'; g.fillText(l, 48, 72 + i * 18); });
     for (let i = lines.length; i < 10; i++) { g.fillStyle = 'rgba(40,40,40,.5)'; g.fillRect(48, 67 + i * 18, 60 + r() * 100, 3); }
     if (stamp) { g.strokeStyle = 'rgba(200,30,30,.8)'; g.lineWidth = 3; g.strokeRect(166, 206, 36, 36); g.fillStyle = 'rgba(200,30,30,.8)'; g.font = 'bold 12px serif'; g.textAlign = 'center'; g.fillText('서린', 184, 222); g.fillText('고장', 184, 237); } };
-  cell(0, () => { g.fillStyle = '#9aa3a0'; g.fillRect(0, 0, C, C); g.fillStyle = '#c9c2b0'; g.fillRect(0, 150, C, 106); people(70, 7, 1, 3); g.fillStyle = '#fff'; g.font = 'bold 15px serif'; g.textAlign = 'center'; g.fillText('제23회 졸업 기념 2007. 2.', 128, 30); sepia(); });
+  cell(0, () => { g.fillStyle = '#9aa3a0'; g.fillRect(0, 0, C, C); g.fillStyle = '#c9c2b0'; g.fillRect(0, 150, C, 106); people(70, 7, 1, 3); g.fillStyle = '#fff'; g.font = 'bold 15px serif'; g.textAlign = 'center'; g.fillText('제37회 졸업 기념 2007. 2.', 128, 30); sepia(); });
   cell(1, () => { const gr = g.createLinearGradient(0, 0, 0, C); gr.addColorStop(0, '#9cc0d8'); gr.addColorStop(.55, '#e6e0c8'); gr.addColorStop(.56, '#5f7a48'); gr.addColorStop(1, '#3d5230'); g.fillStyle = gr; g.fillRect(0, 0, C, C);
     [['#6c7d88', 60, 70], ['#56677a', 170, 90], ['#4a5a50', 100, 110]].forEach(([col, x, h]) => { g.fillStyle = col; g.beginPath(); g.moveTo(x - 120, 142); g.lineTo(x, 142 - h); g.lineTo(x + 120, 142); g.fill(); }); sepia(); });
   cell(2, () => { g.fillStyle = '#a8c4da'; g.fillRect(0, 0, C, 150); g.fillStyle = '#7a9a58'; g.fillRect(0, 150, C, 106); g.fillStyle = '#e8e0cc'; g.fillRect(28, 70, 200, 84); g.fillStyle = '#3f6a50'; for (let k = 0; k < 4; k++) g.fillRect(28, 86 + k * 18, 200, 3);
     g.fillStyle = '#4d6a80'; for (let q = 0; q < 4; q++) for (let k = 0; k < 10; k++) g.fillRect(34 + k * 19.5, 74 + q * 18, 12, 9); g.fillStyle = '#b8b0a0'; g.fillRect(0, 178, C, 20); g.fillStyle = '#222'; g.font = 'bold 14px serif'; g.textAlign = 'center'; g.fillText('서린고등학교 전경 (1996)', 128, 232); sepia(); });
   cell(3, () => { g.fillStyle = '#fbf7e8'; g.fillRect(0, 0, C, C); g.strokeStyle = '#b48a2a'; g.lineWidth = 8; g.strokeRect(10, 10, 236, 236); g.lineWidth = 2; g.strokeRect(20, 20, 216, 216); g.fillStyle = '#111'; g.textAlign = 'center'; g.font = 'bold 34px serif'; g.fillText('감 사 패', 128, 70);
     g.font = '14px serif'; ['위 학교는 지역 사회 발전과', '청소년 육성에 이바지한 바', '크므로 이 패를 드립니다.'].forEach((l, i) => g.fillText(l, 128, 112 + i * 22)); g.font = 'bold 15px serif'; g.fillText('2005년 5월 15일', 128, 196); g.fillText('서린시 교육장', 128, 218); });
-  cell(4, () => doc('교직원 회의 자료', ['일시: 2008. 10. 13.(월) 16:40', '장소: 2층 회의실', '1. 학예제 준비 상황 점검', '2. 2학기 중간고사 결과 분석', '3. 야간 자율학습 감독 배정'], false));
+  cell(4, () => doc('교직원 회의 자료', ['일시: 2008. 10. 13.(월) 16:40', '장소: 2층 회의실', '1. 서린제 무기한 연기 안내', '2. 2학기 중간고사 결과 분석', '3. 야간 자율학습 감독 배정'], false));
   cell(5, () => doc('기 안 문', ['문서번호: 서린고-2731', '시행일자: 2008. 10. 10.', '제목: 가을 체육대회 운영 계획', '', '1. 관련: 학사 일정 (10. 24.)'], true));
   cell(6, () => { g.fillStyle = '#f9f9f6'; g.fillRect(0, 0, C, C); g.translate(128, 0); g.scale(2 / 3, 1); g.translate(-128, 0);   // 3:2 판에 붙이므로 가로로 미리 줄여 그린다
     const fx = 128, fy = 128; g.save(); g.translate(fx, fy); g.rotate(Math.atan2(2, 3));
@@ -87,9 +87,9 @@ function decoAtlas09() {
     g.fillStyle = '#222'; g.font = '10px sans-serif'; const sb = ['국어', '수학', '영어', '과학', '사회', '체육', '음악', '한문']; for (let q = 0; q < 7; q++) for (let k = 0; k < 5; k++) g.fillText(sb[(q * 3 + k * 5) % 8], 54 + k * 32, 75 + q * 24); });
   cell(11, () => { doc('수학 I 학습지 (12)', ['1. 다음 행렬의 역행렬을 구하시오.', '', '2. 등비수열의 합 S_n 을 구하시오.'], false, '#fdfdf8'); g.strokeStyle = 'rgba(30,60,160,.7)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(80, 132, 26, 12, -.1, 0, 7); g.stroke(); g.fillStyle = '#c02020'; g.font = 'bold 26px serif'; g.fillText('✓', 176, 196); });
   cell(12, () => { g.fillStyle = '#fff8c8'; g.fillRect(0, 0, C, C); g.fillStyle = '#222'; g.textAlign = 'center'; g.font = 'bold 24px "Nanum Pen Script",cursive,sans-serif'; ['분실물 찾아가세요', 'MP3 (흰색) · 체육복', '— 학생부 앞 —'].forEach((l, i) => g.fillText(l, 128, 80 + i * 44)); });
-  cell(13, () => doc('사진부 신입 부원 모집', ['필름 카메라 · 디카 환영', '암실 실습 (매주 금)', '학예제 사진전 준비', '문의: 2학년 3반'], false, '#eef0f8', '#3a2a7a'));
+  cell(13, () => doc('사진부 신입 부원 모집', ['필름 카메라 · 디카 환영', '암실 실습 (매주 금)', '서린제 사진전 준비', '문의: 2학년 3반'], false, '#eef0f8', '#3a2a7a'));
   cell(14, () => { g.fillStyle = '#e9efe6'; g.fillRect(0, 0, C, C); g.fillStyle = '#2a5a2a'; g.font = 'bold 30px serif'; g.textAlign = 'center'; g.fillText('독서 감상문', 128, 60); g.fillText('대회', 128, 96); g.fillStyle = '#333'; g.font = '13px sans-serif'; ['10. 31.(금) 까지', '도서실 제출', '우수작 시상'].forEach((l, i) => g.fillText(l, 128, 140 + i * 22)); });
-  cell(15, () => doc('학급 회의록', ['일시: 10. 10.(금) 6교시', '안건: 학예제 반 부스', '결정: 추억의 오락실', '서기: ○○○'], false, '#fbfaf3'));
+  cell(15, () => doc('학급 회의록', ['일시: 10. 10.(금) 6교시', '안건: 서린제 반 부스', '결정: 추억의 오락실', '서기: ○○○'], false, '#fbfaf3'));
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 // 교실 뒷벽 게시물 (2008년 10월, 투명 판 한 장 · 반마다 청소 당번표 명단이 다르다): 10월 급식 식단표 · 청소 당번표 · 수능 D-day (2009학년도 수능 11.13)
@@ -757,6 +757,8 @@ export function buildMainBuilding(opt = {}) {
     LY.rooms.filter(r => r.kind === 'class').forEach((r, i) => { if (i % 2 === 0) mdl('fire_alarm', r.x2 + .75, y0 + 1.45, zN + .001); });   // 소화전 맞은편 기둥 옆 벽
     // 2008년 복도 게시물: 앞문과 복도 창 사이 벽에 A4 한 장씩 (가정통신문 · 급식표 · 학급 시간표 · 대회 포스터 · 표어) — 압정 · 누렇게 바랜 종이
     LY.rooms.filter(r => r.kind === 'class').forEach((r, i) => { const g3f = f === 2 && opt.label !== '별관'; let k = (i + f * 3) % (NOTICES.length - 2); if (g3f && i === 2) k = 4; else if (NOTICES[k].g3 && !g3f) k = NOTICES.length - 2 + (f & 1); const p = canvasPlane(.42, .58, 256, 354, (g, W, H) => drawNotice(g, W, H, NOTICES[k]), 'notice' + k, false); p.position.set(r.x2 + .38, y0 + 1.45, zN + .014); artAvoid.push({ x: r.x2 + .38, z: zN, y: y0 + 1.45, r: .3 }); p.rotation.set(0, 0, (k % 3 - 1) * .03); root.add(p); });   // 수능 D-34 는 3학년 층(본관 3층)에만 — 1 · 2학년 층은 학력평가 · 동아리 안내
+    // 보건실 앞문 서쪽 벽(기둥과 문틀 사이 0.4m)에 붙인 A4 안내문 — 미닫이 문짝은 동쪽으로 밀리므로 가리지 않는다 (story.js 1장 끝 캠코더 화면의 그 종이)
+    if (opt.label !== '별관') LY.rooms.filter(r => r.kind === 'class').forEach((r, i) => { if (!/^nurse/.test(PLAN[f][i] || '')) return; const x = r.x1 + .455, p = canvasPlane(.297, .21, 297, 210, (g, W, H) => { g.fillStyle = '#fbfaf4'; g.fillRect(0, 0, W, H); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1a1a1a'; g.font = 'bold 38px sans-serif'; g.fillText('보건교사 병가', W / 2, 62, W - 24); g.font = '27px sans-serif'; g.fillText('10월 13일부터', W / 2, 112, W - 24); g.fillText('급한 일은 교무실로', W / 2, 156, W - 24); g.fillStyle = 'rgba(214,204,150,.8)'; g.fillRect(W / 2 - 24, 0, 48, 14); }, 'nurseLeave', false); p.name = 'nurseLeave'; p.position.set(x, y0 + 1.5, -S.wall / 2 - .014); p.rotation.set(0, Math.PI, .02); root.add(p); artAvoid.push({ x, z: -S.wall / 2, y: y0 + 1.5, r: .25 }); });
     [-1, 1].forEach(sx => mdl('security_camera_01', sx * (LY.L / 2 - .31), y0 + S.CEIL - .15, zN + .2, sx > 0 ? -Math.PI / 2 : Math.PI / 2));   // 복도 끝벽 CCTV: 받침(모델 뒤 0.30m)이 끝벽에 닿게 (본관 · 별관 14대)
     LY.rooms.filter(r => r.kind === 'stair').forEach(r => { const x = r.x1 < 0 ? r.x2 + 2.55 : r.x1 - 2.55; mdl('potted_plant_04', x, y0, zN + .45, 0, { s: 2.6 }); });   // 분리수거함 너머 · 라디에이터 앞 (zN + .35 면 라디에이터에 7cm) (예전 경계 ±0.5m: 계단실 방화문 앞 통로를 0.4m 막았다)
     // 계단실 앞 화분 옆 분리수거함 3통 (일반 · 캔 · 페트, 2008년형 플라스틱) — 북쪽 벽에 붙여 복도 폭 3.2m 는 그대로
@@ -979,8 +981,8 @@ export function buildMainBuilding(opt = {}) {
     const put = (mesh, y, z, dx = .046) => { mesh.position.set(x1 + dx, y, z); mesh.rotation.y = Math.PI / 2; root.add(mesh); };
     // 칠판 필기: 칠판 전체 크기의 투명 판 — 보는 사람 기준 오른쪽 1/3 에만 분필 글씨
     put(canvasPlane(4.8, 1.2, 1536, 384, (g, w, h) => { g.clearRect(0, 0, w, h); const x = w * .7; g.strokeStyle = 'rgba(235,235,225,.55)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 30, 30); g.lineTo(x - 30, h - 30); g.stroke();
-      g.fillStyle = 'rgba(242,242,232,.85)'; g.font = 'bold 50px serif'; g.fillText(CI.grade === 3 ? '10월 10일 (금)  수능 D-34' : '10월 10일 (금)  학예제 D-5', x, 90); g.font = 'bold 44px serif'; g.fillText(`주번: ${a}`, x, 170); g.fillText(`        ${b}`, x, 230);
-      g.font = '36px serif'; g.fillStyle = 'rgba(242,242,232,.7)'; g.fillText(['※ 7교시 후 청소', '※ 석식 · 야자 신청서 제출', '※ 학예제 합창 연습 6교시', '※ 가정통신문 서명 받아 오기'][hsh % 4], x, 310); }, null, true), y0 + 1.55, zc);
+      g.fillStyle = 'rgba(242,242,232,.85)'; g.font = 'bold 50px serif'; g.fillText(CI.grade === 3 ? '10월 10일 (금)  수능 D-34' : '10월 10일 (금)  서린제 D-5', x, 90); g.font = 'bold 44px serif'; g.fillText(`주번: ${a}`, x, 170); g.fillText(`        ${b}`, x, 230);
+      g.font = '36px serif'; g.fillStyle = 'rgba(242,242,232,.7)'; g.fillText(['※ 7교시 후 청소', '※ 석식 · 야자 신청서 제출', '※ 서린제 합창 연습 6교시', '※ 가정통신문 서명 받아 오기'][hsh % 4], x, 310); }, null, true), y0 + 1.55, zc);
     // 시간표 (칠판 오른쪽 벽): 흰 종이 + 요일 칸
     const z2 = zc - 2.4 - .65;
     put(canvasPlane(.8, 1.05, 480, 630, (g, w, h) => ttDraw(g, w, h, CI), 'tt:' + name), y0 + 1.6, z2, .018);   // 시간표는 칠판 옆 맨 벽에 붙인다 (제7차 교육과정 · 반마다 다른 과목 순서 · 담당 선생님)
@@ -1199,23 +1201,23 @@ export function buildMainBuilding(opt = {}) {
       { const sx = x1 + .45, sz = z2 - 3.4; box('steelG', sx - .22, sx + .22, y0, y0 + .04, sz - .17, sz + .17); box('alu', sx - .015, sx + .015, y0 + .04, y0 + 1.95, sz - .015, sz + .015); box('rubber', sx - .2, sx + .2, y0 + .5, y0 + .54, sz - .15, sz + .15); box('alu', sx - .18, sx - .04, y0 + 1.0, y0 + 1.04, sz - .05, sz + .05);   // 신장 · 체중계 (눈금 기둥 + 발판 + 측정 바)
         col.push({ x1: sx - .24, x2: sx + .24, z1: sz - .19, z2: sz + .19, y1: y0, y2: y0 + 1.95 }); }
     } else if (type === 'council') {   // 학생회실: 서쪽 벽 (깃발 북쪽) · 동쪽 벽 서가 북쪽 · 시계
-      post('cou3', 'x', x1, 1, zm + .8, 1.5, .8, 1.0, '2008 학생회 공약', '#1f4f8a', ['· 야자 선택제 건의', '· 급식 만족도 조사', '· 학예제 학생 주도 운영', '· 교내 분실물 센터', '', '— 학생회장 · 부회장 —']);   // 예전: 남쪽 창 유리에 3.4m 현수막이 붙어 있었다 (창 위 부유물) → 빈 서쪽 벽으로
+      post('cou3', 'x', x1, 1, zm + .8, 1.5, .8, 1.0, '2008 학생회 공약', '#1f4f8a', ['· 야자 선택제 건의', '· 급식 만족도 조사', '· 서린제 학생 주도 운영', '· 교내 분실물 센터', '', '— 학생회장 · 부회장 —']);   // 예전: 남쪽 창 유리에 3.4m 현수막이 붙어 있었다 (창 위 부유물) → 빈 서쪽 벽으로
       clock(x1 + .004, 2.5, zm - 1.7, Math.PI / 2);
       corkBoardZ(x1 + .02, 1, z1 + 1.6, z1 + 3.4, y0 + 1.2, y0 + 2.0);
-      post('cou1', 'x', x1 + .03, 1, z1 + 2.5, 1.6, .55, .7, '10월 학생회 일정', '#1f4f8a', ['10/15~17  학예제', '10/20  임원 회의', '10/24  급식 만족도 조사', '10/31  전교 학생 총회']);
-      post('cou2', 'x', x2, -1, zm - 1.2, 1.55, .8, 1.1, '제41회 학예제', '#8a2a5a', ['2008. 10. 15 ~ 17', '합창 · 연극 · 밴드', '사진부 전시 (본관 4층)', '방송부 UCC 상영', '', '학생회 · 학예제 준비위']);
+      post('cou1', 'x', x1 + .03, 1, z1 + 2.5, 1.6, .55, .7, '10월 학생회 일정', '#1f4f8a', ['10/15~17  서린제', '10/20  임원 회의', '10/24  급식 만족도 조사', '10/31  전교 학생 총회']);
+      post('cou2', 'x', x2, -1, zm - 1.2, 1.55, .8, 1.1, '제41회 서린제', '#8a2a5a', ['2008. 10. 15 ~ 17', '합창 · 연극 · 밴드', '사진부 전시 (본관 4층)', '방송부 UCC 상영', '', '학생회 · 서린제 준비위']);
       box('lockerM', x2 - .22, x2 - .02, y0 + .95, y0 + 1.25, zm + .2, zm + .7); box('rubber', x2 - .225, x2 - .22, y0 + 1.12, y0 + 1.14, zm + .38, zm + .52); deco('rp_cncBox', x2 - .22, x2 - .02, y0 + .95, y0 + 1.25, zm + .2, zm + .7);   // 학생 건의함
     } else if (type === 'avroom') {   // 시청각실: 동쪽 벽 (VHS 장 양옆) · 시계
       clock(x2 - .004, 2.45, zm, -Math.PI / 2);
       post('av1', 'x', x2, -1, zm - 1.5, 1.5, .5, .7, '시청각실 이용 안내', '#444', ['사용 후 전원 OFF', '비디오 · DVD 는', '교무부에서 대출', '암막 커튼은 원위치']);
-      post('av2', 'x', x2, -1, zm + 1.5, 1.5, .5, .7, '이번 주 상영', '#2a6a8a', ['10. 14 (화) 6교시', '1학년 안전 교육', '10. 16 (목) 7교시', '학예제 리허설']);
+      post('av2', 'x', x2, -1, zm + 1.5, 1.5, .5, .7, '이번 주 상영', '#2a6a8a', ['10. 14 (화) 6교시', '1학년 안전 교육', '10. 16 (목) 7교시', '서린제 리허설 (취소)']);
     } else if (type === 'storage') {   // 창고: 서쪽 벽 (선반 줄 앞)
       post('sto1', 'x', x1, 1, zm, 1.5, .6, .8, '물품 관리 대장', '#6a6a30', ['소모품 · 비품 반출 시', '관리대장에 기록', '', '※ 소화기 위치: 출입문 옆', '※ 퇴실 시 소등 · 시건']);
     } else if (type === 'computer') {   // 컴퓨터실: 동쪽 벽 (수납장 사이)
       post('com1', 'x', x2, -1, zm, 1.5, .9, .75, '컴퓨터실 이용 수칙', '#1f4f8a', ['1. 음식물 반입 금지', '2. 정품 소프트웨어만 사용', '3. 불법 다운로드 · 게임 금지', '4. 작업 파일은 USB 에 저장', '5. 퇴실 전 모니터 · 본체 종료']);
     } else if (type === 'club') {   // 사진부 암실: 동쪽 벽
       post('clb1', 'x', x2, -1, zm, 1.6, .6, .5, '암실 사용 중', '#a01818', ['빛 주의 · 문을 열지 마시오', '현상액 취급 주의 — 사진부']);
-      post('clb2', 'x', x2, -1, zm + 1.2, 1.4, .5, .6, '학예제 사진 전시', '#444', ['본관 4층 복도', '10. 15 ~ 17', '', '사진부 일동']);
+      post('clb2', 'x', x2, -1, zm + 1.2, 1.4, .5, .6, '서린제 사진 전시', '#444', ['본관 4층 복도', '10. 15 ~ 17', '', '사진부 일동']);
     } else if (type === 'teacher') {   // 교사 휴게실: 서쪽 벽
       clock(x1 + .004, 2.4, zm, Math.PI / 2);
       corkBoardZ(x1 + .02, 1, zm - 1.6, zm - .4, y0 + 1.25, y0 + 2.0);
@@ -1340,9 +1342,9 @@ export function buildMainBuilding(opt = {}) {
         sign('합주 후 앰프 전원 OFF · 볼륨 0', xm, y0 + 2.7, z1 + .03, 2.0, 0, '#202020', '#f0d040'); search('밴드부 합주 녹음 카세트', x1 + .9, z2 - .95, .7); }
       else if (type === 'history') {   // 학교 역사관: 유리 진열장 · 역대 졸업 사진 액자 · 개교 기념 교기 — 2008년 칸만 비어 있다
         box('dkwood', x1, x2, y0 + .02, y0 + .03, z1, z2); for (let k = 0; k < 3; k++) { const cx = x1 + 2.2 + k * 2.4; rm('SHOW', cx, y0, zm, k % 2 ? Math.PI : 0); muteR(() => { box('dkwood', cx - .6, cx + .6, y0, y0 + .8, zm - .35, zm + .35, { solid: true }); box('glass', cx - .58, cx + .58, y0 + .8, y0 + 1.3, zm - .33, zm + .33); box(['brass', 'white', 'cork'][k], cx - .2, cx + .2, y0 + .82, y0 + .95, zm - .1, zm + .1); }); }
-        for (let k = 0; k < 7; k++) { const yr = 2002 + k, x = x1 + 2.4 + (k % 4) * 1.05, yy = k < 4 ? 1.95 : 1.3;   /* 복도 쪽 벽 두 줄 (예전: 남쪽 창 유리 위 한 줄) */ const fr = canvasPlane(.8, .55, 192, 132, (g, W, H) => { g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, W, H); g.fillStyle = yr === 2008 ? '#2a2a2a' : '#b8b0a0'; g.fillRect(10, 10, W - 20, H - 34); g.fillStyle = '#e8d8a0'; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.fillText(yr === 2008 ? '2008 — (사진 없음)' : yr + ' 졸업', W / 2, H - 9); }, 'grad' + yr); fr.position.set(x, y0 + yy, z1 + .03); root.add(fr); }
+        for (let k = 0; k < 7; k++) { const yr = 2002 + k, x = x1 + 2.4 + (k % 4) * 1.05, yy = k < 4 ? 1.95 : 1.3;   /* 복도 쪽 벽 두 줄 (예전: 남쪽 창 유리 위 한 줄) */ const fr = canvasPlane(.8, .55, 192, 132, (g, W, H) => { g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, W, H); g.fillStyle = yr === 2008 ? '#2a2a2a' : '#b8b0a0'; g.fillRect(10, 10, W - 20, H - 34); g.fillStyle = '#e8d8a0'; g.font = 'bold 18px serif'; g.textAlign = 'center'; g.fillText(yr === 2008 ? '2008 — (교체 중)' : yr + ' 졸업', W / 2, H - 9); }, 'grad' + yr); fr.position.set(x, y0 + yy, z1 + .03); root.add(fr); }
         panelX(x1 + .02, Math.PI / 2, zm, y0 + 1.75, 4.2, .9, 'histTimeline', (g, W, H) => { g.fillStyle = '#efe6d0'; g.fillRect(0, 0, W, H); g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, W, 34); g.fillStyle = '#e8d8a0'; g.font = 'bold 24px serif'; g.fillText('서린고 발자취', 14, 25); g.strokeStyle = '#5a3a1e'; g.lineWidth = 4; g.beginPath(); g.moveTo(20, 90); g.lineTo(W - 20, 90); g.stroke();
-          [['1968', '개교 (6학급)'], ['1975', '본관 준공'], ['1988', '별관 증축'], ['2003', '구름다리 설치'], ['2008', '개교 40주년']].forEach(([y, t], i) => { const x = 75 + i * (W - 150) / 4; g.fillStyle = y === '2008' ? '#7a1a1a' : '#5a3a1e'; g.beginPath(); g.arc(x, 90, 8, 0, 7); g.fill(); g.font = 'bold 22px serif'; g.textAlign = 'center'; g.fillText(y, x, 68); g.font = '17px serif'; g.fillStyle = '#333'; g.fillText(t, x, 115); if (y === '2008') { g.fillStyle = '#7a1a1a'; g.fillText('— 기록 없음 —', x, 135); } g.textAlign = 'left'; }); });
+          [['1968', '개교 (6학급)'], ['1978', '신관 준공'], ['1988', '체육관 준공'], ['2003', '급식실 개관'], ['2008', '개교 40주년']].forEach(([y, t], i) => { const x = 75 + i * (W - 150) / 4; g.fillStyle = y === '2008' ? '#7a1a1a' : '#5a3a1e'; g.beginPath(); g.arc(x, 90, 8, 0, 7); g.fill(); g.font = 'bold 22px serif'; g.textAlign = 'center'; g.fillText(y, x, 68); g.font = '17px serif'; g.fillStyle = '#333'; g.fillText(t, x, 115); if (y === '2008') { g.fillStyle = '#7a1a1a'; g.fillText('— 정리 중 —', x, 135); } g.textAlign = 'left'; }); });
         { const fx = x2 - .5, fz = z1 + 2.0; cyl('brass', fx, y0, fz, .18, .05, .2, 12); cyl('brass', fx, y0, fz, .018, 2.3); const gq = new THREE.SphereGeometry(.04, 8, 6); gq.translate(fx, y0 + 2.33, fz); G('brass', gq); col.push({ x1: fx - .2, x2: fx + .2, z1: fz - .2, z2: fz + .2, y1: y0, y2: y0 + 2.3 });
           const fl = canvasPlane(.9, .62, 256, 176, (g, W, H) => { g.fillStyle = '#1f3f7a'; g.fillRect(0, 0, W, H); g.strokeStyle = '#d8b850'; g.lineWidth = 8; g.strokeRect(4, 4, W - 8, H - 8); g.fillStyle = '#f2e6b0'; g.font = 'bold 40px serif'; g.textAlign = 'center'; g.fillText('서린고', W / 2, 80); g.font = '22px serif'; g.fillText('교기 · 校旗', W / 2, 126); }, 'histFlag'); fl.position.set(fx, y0 + 1.9, fz + .47); fl.rotation.y = Math.PI / 2; root.add(fl); }   // 교기 깃대 (금색 받침 · 창끝)
         rm('TROP', x2 - .25, y0, zm + .5, -HP); muteR(() => { box('dkwood', x2 - .45, x2 - .05, y0, y0 + .9, zm - .6, zm + 1.6, { solid: true }); box('glass', x2 - .45, x2 - .05, y0 + .9, y0 + 2.0, zm - .6, zm + 1.6); box('dkwood', x2 - .45, x2 - .05, y0 + 2.0, y0 + 2.06, zm - .6, zm + 1.6); for (let k = 0; k < 5; k++) { const z = zm - .4 + k * .45; cyl('brass', x2 - .25, y0 + .9, z, .05, .12, .07, 10); cyl('brass', x2 - .25, y0 + 1.02, z, .02, .18); cyl('brass', x2 - .25, y0 + 1.2, z, .09, .08, .04, 12); box('dkwood', x2 - .35, x2 - .15, y0 + 1.42, y0 + 1.6, z - .1, z + .1); } });   // 트로피장 (상장 · 우승컵)
@@ -1386,7 +1388,7 @@ export function buildMainBuilding(opt = {}) {
         const fl = plane(tg, .9, .6, fx - .47, y0 + 1.75, fz - .02, Math.PI); fl.material.side = THREE.DoubleSide; fl.rotation.z = .05;
         for (let k = 0; k < 6; k++) box('gold', fx - .04, fx - .03, y0 + 1.42 + k * .07, y0 + 1.46 + k * .07, fz - .01, fz + .01); }
       { const fx = xm - 1.6, fz = z2 - 1.0; cyl('gold', fx, y0, fz, .1, .06, .13, 12); cyl('dkwood', fx, y0 + .06, fz, .018, 2.2); cyl('gold', fx, y0 + 2.26, fz, .035, .08); col.push({ x1: fx - .14, x2: fx + .14, z1: fz - .14, z2: fz + .14, y1: y0, y2: y0 + 2.3 });   // 교기 (남색 바탕 · 금색 교표)
-        const sg = ctex(300, 200, (g, w, h) => { g.fillStyle = '#14285a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8a040'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.lineWidth = 5; g.beginPath(); g.arc(150, 88, 50, 0, 7); g.stroke(); g.fillStyle = '#c8a040'; g.font = 'bold 40px serif'; g.textAlign = 'center'; g.fillText('瑞文', 150, 102); g.font = 'bold 24px sans-serif'; g.fillText('서린고등학교', 150, 176); });
+        const sg = ctex(300, 200, (g, w, h) => { g.fillStyle = '#14285a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c8a040'; g.lineWidth = 6; g.strokeRect(8, 8, w - 16, h - 16); g.lineWidth = 5; g.beginPath(); g.arc(150, 88, 50, 0, 7); g.stroke(); g.fillStyle = '#c8a040'; g.font = 'bold 40px serif'; g.textAlign = 'center'; g.fillText('瑞林', 150, 102); g.font = 'bold 24px sans-serif'; g.fillText('서린고등학교', 150, 176); });
         const fl = plane(sg, .9, .6, fx + .47, y0 + 1.75, fz - .02, Math.PI); fl.material.side = THREE.DoubleSide; fl.rotation.z = -.05;
         for (let k = 0; k < 6; k++) box('gold', fx + .03, fx + .04, y0 + 1.42 + k * .07, y0 + 1.46 + k * .07, fz - .01, fz + .01); }
       // ── 서쪽 벽: 트로피/서적장 · 금고 자리 · 교훈 액자 · 옷걸이 ──
@@ -2041,14 +2043,14 @@ export function buildMainBuilding(opt = {}) {
       // 분실물 보관함
       g.fillStyle = '#f2ead2'; g.fillRect(128, 128, 256, 128); g.strokeStyle = '#7a5a20'; g.lineWidth = 6; g.strokeRect(134, 134, 244, 116); T('분실물 보관함', 256, 172, 'bold 38px sans-serif', '#4a3010'); T('찾아가세요! — 학생부', 256, 222, '22px sans-serif', '#4a3010');
       // 2008년 10월 달력 (10월 1일 = 수요일 · 3일 개천절 — 한글날은 이 무렵 공휴일이 아니었다)
-      { const X = 384; g.fillStyle = '#fbfaf6'; g.fillRect(X, 0, 256, 352); g.fillStyle = '#3a6a3a'; g.fillRect(X, 0, 256, 150); T('2008', X + 128, 40, 'bold 30px sans-serif', '#fff'); T('10  October', X + 128, 92, 'bold 40px serif', '#fff'); T('개교 40주년 · 학예제', X + 128, 132, '18px sans-serif', '#e6f0d0');
+      { const X = 384; g.fillStyle = '#fbfaf6'; g.fillRect(X, 0, 256, 352); g.fillStyle = '#3a6a3a'; g.fillRect(X, 0, 256, 150); T('2008', X + 128, 40, 'bold 30px sans-serif', '#fff'); T('10  October', X + 128, 92, 'bold 40px serif', '#fff'); T('개교 40주년 · 서린제', X + 128, 132, '18px sans-serif', '#e6f0d0');
         ['일', '월', '화', '수', '목', '금', '토'].forEach((d, i) => T(d, X + 20 + i * 36, 166, 'bold 16px sans-serif', i === 0 ? '#c01818' : i === 6 ? '#1838a0' : '#222'));
         for (let d = 1; d <= 31; d++) { const k = d + 2, c = k % 7, r = (k / 7) | 0; T(String(d), X + 20 + c * 36, 194 + r * 30, (d === 10 ? 'bold ' : '') + '17px sans-serif', c === 0 || d === 3 ? '#c01818' : c === 6 ? '#1838a0' : '#222');
           if (d === 10) { g.strokeStyle = '#c01818'; g.lineWidth = 2; g.beginPath(); g.arc(X + 20 + c * 36, 194 + r * 30, 13, 0, 7); g.stroke(); } } }
       // 환경미화: 우리 반 목표 · 칭찬 릴레이 · 독서 마라톤
       const card = (X, Y, w, h, head, hc, lines, bg) => { g.fillStyle = bg; g.fillRect(X, Y, w, h); g.fillStyle = hc; g.fillRect(X, Y, w, 52); T(head, X + w / 2, Y + 27, 'bold 28px sans-serif', '#fff'); lines.forEach((s, i) => T(s, X + 12, Y + 80 + i * 32, '19px sans-serif', '#222', 'left')); };
-      card(640, 0, 192, 256, '우리 반 목표', '#d0562a', ['★ 지각 0명 도전', '★ 2학기 성적 올리기', '★ 학예제 합창 1등', '★ 교실 청결 유지', '★ 서로 존중하기'], '#fff6e4');
-      card(832, 0, 192, 256, '칭찬 릴레이', '#2a8a5a', ['♥ 분리수거 앞장', '♥ 친구 노트 정리', '♥ 칠판 청소 담당', '♥ 학예제 준비', '  — 10월 둘째 주'], '#eef8ec');
+      card(640, 0, 192, 256, '우리 반 목표', '#d0562a', ['★ 지각 0명 도전', '★ 2학기 성적 올리기', '★ 서린제 합창 1등', '★ 교실 청결 유지', '★ 서로 존중하기'], '#fff6e4');
+      card(832, 0, 192, 256, '칭찬 릴레이', '#2a8a5a', ['♥ 분리수거 앞장', '♥ 친구 노트 정리', '♥ 칠판 청소 담당', '♥ 서린제 준비', '  — 10월 둘째 주'], '#eef8ec');
       card(0, 256, 192, 256, '독서 마라톤', '#2a5aa0', [], '#eef2fa');
       for (let r = 0; r < 6; r++) { g.fillStyle = '#c8d2e6'; g.fillRect(14, 334 + r * 28, 164, 2); g.fillStyle = ['#e04040', '#e0a020', '#40a040', '#4070d0', '#a040c0', '#e06080'][r]; g.fillRect(70, 318 + r * 28, 20 + (r * 37 % 90), 12); T(`${r + 1}모둠`, 14, 324 + r * 28, '14px sans-serif', '#223', 'left'); }
       // CCTV 녹화중 안내 스티커
@@ -2119,7 +2121,7 @@ export function buildMainBuilding(opt = {}) {
         g.fillStyle = '#7a1a1a'; g.font = 'bold 30px serif'; g.fillText(T[0], W / 2, 70); g.fillStyle = '#1a1a1a'; g.font = (k ? 'bold 21px' : 'bold 34px') + ' serif'; g.fillText(T[1], W / 2, 135); g.fillStyle = '#777'; g.font = '14px serif'; g.fillText('서린고등학교', W / 2, 188); }, 'frame6:' + k);
       pl.position.set(x, y0 + 1.51, zN + .027); root.add(pl); artAvoid.push({ x, z: zN, y: y0 + 1.51, r: .45 }); });
     if (cls.length > 1) { const r = cls[1], xm = (r.x1 + r.x2) / 2, bl = opt.label || '본관';
-      const txt = bl === '별관' ? ['동아리 신입 부원 모집', '밴드부 · 사진부 · 미술부 — 10월 말까지 동아리실로'] : [['제41회 서린 학예제', '10. 15(수) ~ 17(금) · 강당 · 본관 4층 복도 전시'], ['2008 가을 체육대회', '10. 24(금) · 운동장 · 반별 계주 · 줄다리기'], ['2009학년도 수능 11. 13(목)', '3학년 여러분, 끝까지 힘내세요!'], ['학예제 사진 전시', '사진부 · 미술부 작품 — 4층 복도 10. 15 ~ 17']][f] || ['서린고등학교', ''];
+      const txt = bl === '별관' ? ['동아리 신입 부원 모집', '밴드부 · 사진부 · 미술부 — 10월 말까지 동아리실로'] : [['제41회 서린제', '10. 15(수) ~ 17(금) · 강당 · 본관 4층 복도 전시'], ['2008 가을 체육대회', '10. 24(금) · 운동장 · 반별 계주 · 줄다리기'], ['2009학년도 수능 11. 13(목)', '3학년 여러분, 끝까지 힘내세요!'], ['서린제 사진 전시', '사진부 · 미술부 작품 — 4층 복도 10. 15 ~ 17']][f] || ['서린고등학교', ''];
       const pl = canvasPlane(3.2, .26, 1024, 84, (g, W, H) => { g.fillStyle = '#f8f6f0'; g.fillRect(0, 0, W, H); g.fillStyle = f === 2 && bl !== '별관' ? '#b01818' : '#1f3f8a'; g.fillRect(0, 0, 14, H); g.fillRect(W - 14, 0, 14, H);
         g.textAlign = 'center'; g.font = 'bold 40px sans-serif'; g.fillText(txt[0], W / 2, 42); g.fillStyle = '#333'; g.font = '22px sans-serif'; g.fillText(txt[1], W / 2, 74); }, 'banner6:' + bl + f);
       pl.position.set(xm, y0 + 2.48, zN + .015); root.add(pl); [-1.6, 1.6].forEach(d => box('rubber', xm + d - .01, xm + d + .01, y0 + 2.35, y0 + 2.62, zN, zN + .02)); }

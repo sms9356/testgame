@@ -19,12 +19,13 @@ class FiveZonesExpansionPatch {
     this.missions = {
       guardPowerChecked: false,   // 경비실 정문 스위치 확인 여부
       rooftopGeneratorOn: false,  // 옥상 비상발전기 가동 여부
-      rooftopSignalSent: false,   // 옥상 휴대폰 구조신호 발송 여부 (진엔딩 조건)
-      scienceAcidCrafted: false,  // 과학실 강산 부식액 제작 여부
-      rooftopDoorMelted: false,   // 옥상 녹슨 자물쇠 부식 완료 여부
-      frozenKeyObtained: false,   // 급식실 냉동창고 얼어붙은 열쇠 획득 여부
-      frozenKeyMelted: false,     // 조리실 화구에서 열쇠 해동 완료 여부
-      yardCapsuleDug: false       // 운동장 모래장 타임캡슐 발굴 여부
+      // 이름은 옛 저장과 맞추려고 그대로 둔다. 뜻은 오른쪽 설명을 따른다
+      rooftopSignalSent: false,   // 옥상에서 구조 문자를 보냈다
+      scienceAcidCrafted: false,  // 과학실 실험대 서랍에서 옥상 발전기 구역 열쇠 · 인계 대장을 찾았다
+      rooftopDoorMelted: false,   // 옥상 발전기 구역 철문을 열었다
+      frozenKeyObtained: false,   // 급식실 냉동실 선반에서 얼어붙은 봉투를 꺼냈다
+      frozenKeyMelted: false,     // 봉투를 녹여 식재료 검수표를 읽었다
+      yardCapsuleDug: false       // 운동장 모래장에서 자물쇠가 든 과자 통을 파냈다
     };
 
     // 구역별 실시간 이벤트 상태
@@ -131,7 +132,7 @@ class FiveZonesExpansionPatch {
   }
 
   /* =========================================================
-     2. 구역 ①: 경비실 (CCTV 감시 모니터, 인터폰 유인, 정문 개방 스위치)
+     2. 구역 ①: 경비실 (CCTV 모니터, 정문 개폐기)
      ========================================================= */
   buildGuardhouseProps(originPos) {
     if (!this.scene) return;
@@ -172,20 +173,12 @@ class FiveZonesExpansionPatch {
     // 상호작용 등록: CCTV 모니터
     this._registerInteractable(cctvMonitor, {
       id: "guard_cctv",
-      promptText: "[E] 경비실 4분할 CCTV 모니터 확인 (순찰 경로 · 녹화 확인)",
-      onInteract: ({ notify, revealMonsterOnMap }) => {
-        const isScare = false;
-        this._drawCCTVFrame(isScare);
+      promptText: "[E] 경비실 CCTV 녹화 목록 보기",
+      onInteract: ({ notify }) => {
+        this._drawCCTVFrame(false);
         cctvTex.needsUpdate = true;
         this._playSound("static");
-
-        if (isScare) {
-          this._addPlayerFear(20);
-          notify("📺 [CCTV CAM-03] 녹화 목록에 2008.10.12 23:10~23:50 구간이 삭제된 흔적이 있다.");
-        } else {
-          notify("📺 [CCTV 확인] 본관 복도와 급식실 채널을 스캔했습니다. 움직임은 없습니다.");
-          if (revealMonsterOnMap) revealMonsterOnMap(15.0);
-        }
+        notify("현관 CCTV 녹화 목록. 10월 12일 23:10~23:50 구간만 비어 있다. 지운 계정은 「관리자」다.");
       }
     });
 
@@ -197,10 +190,10 @@ class FiveZonesExpansionPatch {
         this.missions.guardPowerChecked = true;
         if (!this.missions.rooftopGeneratorOn) {
           this._playSound("error");
-          notify("⚠ [전력 부족] 정문 모터가 작동하지 않는다. '옥상 비상발전기'를 먼저 가동해야 한다! (새 목표 등록)");
+          notify("모터가 대답하지 않는다. 조작함 안쪽에 「정전 시 옥상 발전기에서 공급」이라고 적혀 있다.");
         } else {
           this._playSound("power_up");
-          notify("🚨 [정문 개방 시작] 발전기 전력이 공급되어 정문 철문이 열리기 시작합니다!");
+          notify("개폐기에 전원이 들어왔다. 모터가 낮게 돌기 시작한다.");
           if (triggerFinalGateOpen) triggerFinalGateOpen();
         }
       }
@@ -239,7 +232,7 @@ class FiveZonesExpansionPatch {
   }
 
   /* =========================================================
-     3. 구역 ②: 야외 운동장 (조회대 마이크, 흔들리는 그네, 모래장 타임캡슐)
+     3. 구역 ②: 야외 운동장 (조회대 마이크, 모래장)
      ========================================================= */
   buildSchoolYardProps(originPos) {
     if (!this.scene) return;
@@ -259,7 +252,7 @@ class FiveZonesExpansionPatch {
     );
     micStand.position.set(0, 1.35, -0.7);
 
-    // 2) 씨름장/모래장 타임캡슐 발굴 포인트
+    // 2) 씨름장/모래장
     const sandPit = new THREE.Mesh(
       new THREE.CylinderGeometry(2.2, 2.4, 0.12, 16),
       new THREE.MeshStandardMaterial({ color: 0x8a6d4b, roughness: 0.95 })
@@ -269,29 +262,28 @@ class FiveZonesExpansionPatch {
     group.add(podium, micStand, sandPit);
     this.scene.add(group);
 
-    // 상호작용: 조회대 마이크 방송 (초장거리 어그로 유인)
+    // 상호작용: 조회대 마이크
     this._registerInteractable(micStand, {
       id: "yard_mic",
-      promptText: "[E] 조회대 앰프 마이크 켜기 (운동장 전체로 방송)",
-      onInteract: ({ notify, alertMonster }) => {
+      promptText: "[E] 조회대 마이크 켜 보기",
+      onInteract: ({ notify }) => {
         this._playSound("mic_howl");
-        notify("📢 [운동장 조회대] 귀를 찢는 하울링이 밤하늘에 울려 퍼집니다!");
-        if (alertMonster) alertMonster(originPos, 50.0);
+        notify("삐 소리가 짧게 울린다. 받침대에 종이가 붙어 있다. 「10.13 긴급 조회. 교감 선생님 말씀. 질문은 받지 않음」");
       }
     });
 
-    // 상호작용: 모래장 타임캡슐 파헤치기 (열쇠 조각 미션)
+    // 상호작용: 모래장 (며칠 전 누가 묻은 과자 통)
     this._registerInteractable(sandPit, {
       id: "yard_sandpit_capsule",
-      promptText: "[E] 운동장 모래장 파헤치기 (묻힌 물건 수색)",
+      promptText: "[E] 운동장 모래장 파 보기",
       onInteract: ({ notify, giveKeyPiece }) => {
         if (this.missions.yardCapsuleDug) {
-          notify("이미 파헤쳐진 구덩이다.");
+          notify("더 나올 것은 없다. 파낸 모래만 젖어 있다.");
           return;
         }
         this.missions.yardCapsuleDug = true;
         this._playSound("dig");
-        notify("🗝 [미션 완료] 모래 속에서 녹슨 '2008년 졸업 타임캡슐'을 파냈다! 안에서 [열쇠 조각]과 빛바랜 단체 사진을 획득했다!");
+        notify("얕게 묻은 과자 통이 나왔다. 10월 14일자 서린일보로 싼 자물쇠에 매직으로 「B1 비상구」라고 적혀 있다.");
         if (giveKeyPiece) giveKeyPiece();
       }
     });
@@ -300,7 +292,7 @@ class FiveZonesExpansionPatch {
   }
 
   /* =========================================================
-     4. 구역 ③: 과학실 (인체 해골 모형 추격 기믹, 포르말린 표본, 부식액 조합)
+     4. 구역 ③: 과학실 (인체 골격 모형, 실험대 서랍)
      ========================================================= */
   buildScienceLabProps(originPos) {
     if (!this.scene) return;
@@ -314,14 +306,14 @@ class FiveZonesExpansionPatch {
     );
     labTable.position.set(0, 0.425, 0);
 
-    // 2) 시약 플라스크 세트 (강산 부식액 제작용)
+    // 2) 시약 플라스크
     const flask = new THREE.Mesh(
       new THREE.ConeGeometry(0.14, 0.32, 12),
       new THREE.MeshStandardMaterial({ color: 0x44ff77, transparent: true, opacity: 0.8, roughness: 0.1 })
     );
     flask.position.set(0.3, 1.0, 0);
 
-    // 3) 시선을 떼면 움직이는 인체 골격 모형(해골)
+    // 3) 인체 골격 모형 (제자리에 서 있다)
     const skeletonGroup = new THREE.Group();
     skeletonGroup.position.set(-2.5, 0, -2.0);
     const skull = new THREE.Mesh(
@@ -340,18 +332,18 @@ class FiveZonesExpansionPatch {
     group.add(labTable, flask, skeletonGroup);
     this.scene.add(group);
 
-    // 상호작용: 화학 시약 조합 (옥상 잠긴 자물쇠를 녹이는 강산 용액 제작)
+    // 상호작용: 실험대 서랍 (옥상 발전기 구역 열쇠 · 인계 대장)
     this._registerInteractable(flask, {
       id: "science_acid_craft",
-      promptText: "[E] 과학실 실험대 — 고농도 산성 부식액 조합하기",
+      promptText: "[E] 과학실 실험대 서랍 열어 보기",
       onInteract: ({ notify }) => {
         if (this.missions.scienceAcidCrafted) {
-          notify("이미 [산성 부식액]을 조합해 소지하고 있다.");
+          notify("열쇠는 챙겼다. 인계 대장의 반납 칸은 비어 있다.");
           return;
         }
         this.missions.scienceAcidCrafted = true;
-        this._playSound("bubble");
-        notify("🧪 [화학 조합 성공] 황산과 질산을 배합해 [강산성 부식액]을 얻었다! 녹슬어 꿈쩍 않는 옥상 철문 자물쇠를 녹일 수 있다.");
+        this._playSound("dig");
+        notify("서랍에 열쇠와 인계 대장이 있다. 「옥상 발전기 구역 · 10월 9일 대여 · 최동혁 · 안전 점검」. 반납 칸은 비어 있다.");
       }
     });
 
@@ -359,7 +351,7 @@ class FiveZonesExpansionPatch {
   }
 
   /* =========================================================
-     5. 구역 ④: 급식실 (대형 국솥 은신, 냉동창고 감금 탈출, 얼어붙은 열쇠 해동)
+     5. 구역 ④: 급식실 (국솥, 냉동실 선반의 봉투, 화구)
      ========================================================= */
   buildCafeteriaProps(originPos) {
     if (!this.scene) return;
@@ -368,22 +360,22 @@ class FiveZonesExpansionPatch {
 
     const stainlessMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a6, metalness: 0.82, roughness: 0.28 });
 
-    // 1) 은신 가능한 대형 조리용 국솥 (Vat)
+    // 1) 대형 조리용 국솥 (Vat)
     const cookingVat = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.58, 1.05, 16), stainlessMat);
     cookingVat.position.set(-1.8, 0.525, -1.2);
 
-    // 2) 조리실 공업용 가스 화구 (얼어붙은 열쇠 해동용)
+    // 2) 조리실 가스 화구
     const gasStove = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 0.9), stainlessMat);
     gasStove.position.set(0.5, 0.425, -1.5);
 
-    // 3) 냉동창고 두꺼운 철문 & 얼어붙은 열쇠 덩어리
+    // 3) 냉동실 선반의 얼어붙은 봉투
     const freezerItem = new THREE.Mesh(
       new THREE.BoxGeometry(0.35, 0.25, 0.35),
       new THREE.MeshStandardMaterial({ color: 0x88ccff, transparent: true, opacity: 0.78, roughness: 0.1 })
     );
     freezerItem.position.set(3.2, 0.9, -2.0);
 
-    // 4) 냉동창고 내부 비상 탈출 레버
+    // 4) 냉동실 안쪽 개방 레버
     const emergencyLever = new THREE.Mesh(
       new THREE.BoxGeometry(0.18, 0.38, 0.12),
       new THREE.MeshStandardMaterial({ color: 0xd92b2b })
@@ -393,68 +385,56 @@ class FiveZonesExpansionPatch {
     group.add(cookingVat, gasStove, freezerItem, emergencyLever);
     this.scene.add(group);
 
-    // 상호작용 1: 대형 국솥 은신
+    // 상호작용 1: 대형 국솥
     this._registerInteractable(cookingVat, {
       id: "cafeteria_vat",
       promptText: "[E] 대형 조리용 국솥 살펴보기",
-      onInteract: ({ notify, togglePlayerHide }) => {
+      onInteract: ({ notify }) => {
         this._playSound("metal_clang");
-        notify("차갑고 기름때 낀 대형 국솥 안으로 몸을 웅크리고 뚜껑을 덮었다.");
-        if (togglePlayerHide) togglePlayerHide();
+        notify("뚜껑을 들어 보니 종이컵 일곱 개가 포개져 있다. 10월 12일은 급식이 없는 날이었다.");
       }
     });
 
-    // 상호작용 2: 냉동창고 얼음 덩어리 획득 -> 즉시 냉동창고 감금 이벤트 발동!
+    // 상호작용 2: 냉동실 선반의 얼어붙은 봉투
     this._registerInteractable(freezerItem, {
       id: "cafeteria_frozen_key",
-      promptText: "[E] 얼음 덩어리 속에 얼어붙은 물건 꺼내기",
+      promptText: "[E] 냉동실 선반의 얼어붙은 봉투 떼어 내기",
       onInteract: ({ notify }) => {
         if (this.missions.frozenKeyObtained) return;
         this.missions.frozenKeyObtained = true;
         freezerItem.visible = false;
 
-        // 감금 서바이벌 이벤트 시작!
-        this.events.freezerLocked = true;
-        this.events.freezerTimer = 30.0;
-        document.body.classList.add("patch-freezer-locked");
-        this._playSound("metal_clang");
-        notify("❄ [돌발 이벤트: 냉동창고 감금] 등 뒤에서 냉동창고 철문이 쾅 닫히며 잠겼다! 체온이 바닥나기 전에 안쪽 [붉은 비상 탈출 레버]를 당겨라!");
+        this._playSound("dig");
+        notify("성에에 붙은 비닐 봉투를 떼어 냈다. 안의 종이가 얼어서 펴지지 않는다.");
       }
     });
 
-    // 상호작용 3: 냉동창고 내부 비상 레버
+    // 상호작용 3: 냉동실 안쪽 개방 레버 (갇히는 일은 없다)
     this._registerInteractable(emergencyLever, {
       id: "cafeteria_freezer_lever",
-      promptText: "[E] 냉동창고 내부 비상 개방 레버 당기기",
+      promptText: "[E] 냉동실 안쪽 개방 레버 당겨 보기",
       onInteract: ({ notify }) => {
-        if (!this.events.freezerLocked) {
-          notify("냉동창고 문이 열려 있다.");
-          return;
-        }
-        this.events.freezerLocked = false;
-        document.body.classList.remove("patch-freezer-locked");
-        this._playSound("power_up");
-        notify("🔓 비상 압축 밸브가 풀리며 냉동창고 문이 열렸다! 이제 조리실 가스 화구에서 얼어붙은 열쇠를 녹이자.");
+        this._playSound("metal_clang");
+        notify("딸깍. 안에서도 문이 열린다. 스티커에 「안쪽 개방 장치 · 2008년 3월 설치 · 신청 최동혁」이라고 적혀 있다.");
       }
     });
 
-    // 상호작용 4: 조리실 가스 화구 (얼어붙은 열쇠 해동 -> 열쇠 조각 획득)
+    // 상호작용 4: 조리실 가스 화구 (봉투를 녹여 검수표를 읽는다)
     this._registerInteractable(gasStove, {
       id: "cafeteria_gas_stove",
-      promptText: "[E] 조리실 공업용 화구 점화하기",
-      onInteract: ({ notify, giveKeyPiece }) => {
+      promptText: "[E] 조리실 화구 켜 보기",
+      onInteract: ({ notify }) => {
         if (!this.missions.frozenKeyObtained) {
-          notify("가스가 남아 있어 불이 붙는다. 무언가 얼어붙은 것을 녹일 수 있을 것 같다.");
+          notify("가스가 남아 있어 불이 붙는다. 언 것을 녹일 만하다.");
           return;
         }
         if (this.missions.frozenKeyMelted) {
-          notify("이미 얼음을 모두 녹여 열쇠 조각을 꺼냈다.");
+          notify("검수표는 이미 읽었다. 화구 옆에 물이 조금 고여 있다.");
           return;
         }
         this.missions.frozenKeyMelted = true;
         this._playSound("bubble");
-        notify("🔥 [미션 완료] 화구의 뜨거운 열기로 얼음 덩어리를 녹여 그 안에 있던 [열쇠 조각]을 획득했다!");
-        if (giveKeyPiece) giveKeyPiece();
+        notify("성에가 녹고 종이가 펴진다. 「식재료 검수표 · 10.13 05:50 도착 · 후문 앞 재단 승합차 정차로 하차 10분 지연」");
       }
     });
 
@@ -462,14 +442,14 @@ class FiveZonesExpansionPatch {
   }
 
   /* =========================================================
-     6. 구역 ⑤: 옥상 (산성 용액으로 문 개방, 비상발전기 가동, 휴대폰 구조 신호)
+     6. 구역 ⑤: 옥상 (발전기 구역 철문, 비상발전기, 휴대폰 신호)
      ========================================================= */
   buildRooftopProps(originPos) {
     if (!this.scene) return;
     const group = new THREE.Group();
     group.position.copy(originPos);
 
-    // 1) 녹슨 옥상 방화문 (과학실 산성 부식액 필요)
+    // 1) 옥상 발전기 구역 철문 (과학실 실험대 서랍의 열쇠 필요)
     const rooftopDoor = new THREE.Mesh(
       new THREE.BoxGeometry(1.1, 2.1, 0.1),
       new THREE.MeshStandardMaterial({ color: 0x4d3328, roughness: 0.85, metalness: 0.5 })
@@ -493,48 +473,47 @@ class FiveZonesExpansionPatch {
     group.add(rooftopDoor, generator, antenna);
     this.scene.add(group);
 
-    // 상호작용 1: 옥상 녹슨 철문 자물쇠
+    // 상호작용 1: 옥상 발전기 구역 철문
     this._registerInteractable(rooftopDoor, {
       id: "rooftop_rusted_door",
-      promptText: "[E] 녹슬어 달라붙은 옥상 방화문 조사",
+      promptText: "[E] 옥상 발전기 구역 철문 열어 보기",
       onInteract: ({ notify }) => {
         if (!this.missions.scienceAcidCrafted) {
           this._playSound("error");
-          notify("🔒 자물쇠가 붉게 부식되어 열쇠 구멍조차 막혀 있다. 과학실에서 자물쇠를 녹일 [강산성 부식액]을 만들어 와야 한다.");
+          notify("새 자물쇠가 걸려 있다. 꼬리표에 「열쇠: 과학부」라고 적혀 있다.");
           return;
         }
         if (!this.missions.rooftopDoorMelted) {
           this.missions.rooftopDoorMelted = true;
           rooftopDoor.rotation.y = Math.PI * 0.55;
-          this._playSound("bubble");
-          notify("🧪 [옥상 개방] 강산성 부식액을 부어 녹슨 자물쇠를 녹여냈다! 차가운 밤바람과 함께 옥상 문이 열린다.");
+          this._playSound("metal_clang");
+          notify("실험대 서랍의 열쇠가 맞는다. 철문이 뻑뻑하게 열린다.");
         }
       }
     });
 
-    // 상호작용 2: 옥상 비상발전기 시동 (경비실 정문 전력 공급 + 옥상 추격 이벤트)
+    // 상호작용 2: 옥상 비상발전기 (경비실 정문 개폐기에 전원 공급)
     this._registerInteractable(generator, {
       id: "rooftop_generator",
-      promptText: "[E] 옥상 비상발전기 시동 레버 당기기 (정문 전력 공급)",
-      onInteract: ({ notify, alertMonster }) => {
+      promptText: "[E] 옥상 비상발전기 켜기",
+      onInteract: ({ notify }) => {
         if (this.missions.rooftopGeneratorOn) {
-          notify("비상발전기가 요란한 엔진 소리를 내며 가동 중이다. 이제 1층 경비실에서 정문을 열 수 있다!");
+          notify("발전기가 돌고 있다. 제어반에 「정문 개폐기」 등이 들어와 있다.");
           return;
         }
         this.missions.rooftopGeneratorOn = true;
         this._playSound("power_up");
-        notify("⚡ [미션 완료: 비상발전기 가동] 옥상 경광등이 켜지며 경비실 정문 개폐기에 전력이 공급됩니다!");
-        if (alertMonster) alertMonster(originPos, 60.0);
+        notify("발전기가 돈다. 「정문 개폐기」 등이 켜졌다. 옆 칸 「비상등 · 배수 펌프」에는 준공 도장만 있고 전선이 없다.");
       }
     });
 
-    // 상호작용 3: 옥상 통신 안테나 (휴대폰 신호 복구 -> 구조 요청 문자 발송)
+    // 상호작용 3: 옥상 안테나 옆 (신호가 잡히는 자리에서 구조 문자)
     this._registerInteractable(antenna, {
       id: "rooftop_antenna_signal",
-      promptText: "[E] 옥상 난간 안테나 — 휴대폰 전파 잡기 (구조 요청)",
+      promptText: "[E] 옥상 안테나 옆에서 휴대폰 신호 잡기",
       onInteract: ({ notify }) => {
         if (this.missions.rooftopSignalSent) {
-          notify("이미 외부로 구조 요청 좌표를 전송했다.");
+          notify("구조 문자는 이미 보냈다.");
           return;
         }
         this.missions.rooftopSignalSent = true;
@@ -543,7 +522,7 @@ class FiveZonesExpansionPatch {
           if (b.textContent.includes("신호 없음")) b.textContent = "📶 미약한 신호 연결됨";
         });
         this._playSound("power_up");
-        notify("📱 [히든 미션 완료] 옥상 고지대에서 기적적으로 안테나 신호가 1칸 잡혔다! 외부에 긴급 구조 문자를 발송했다! (진엔딩 조건 달성)");
+        notify("신호가 한 칸 잡혔다. 서린고 안에 사람이 있다고 구조 문자를 보냈다.");
       }
     });
 
@@ -551,37 +530,9 @@ class FiveZonesExpansionPatch {
   }
 
   /* =========================================================
-     7. 매 프레임 업데이트 (냉동창고 저체온 데미지 & 과학실 해골 기믹)
+     7. 매 프레임 업데이트 (게임이 부르는 자리. 갇힘 · 움직이는 모형은 없앴다)
      ========================================================= */
-  update(dt = 0.016, playerPos, notifyFn) {
-    // 1) 급식실 냉동창고 감금 시 매초 저체온증 피해
-    if (this.events.freezerLocked) {
-      this.events.freezerTimer -= dt;
-      if (window.player && typeof window.player.hp === "number") {
-        window.player.hp = Math.max(1, window.player.hp - 2.5 * dt);
-      }
-      if (this.events.freezerTimer <= 0) {
-        this.events.freezerLocked = false;
-        document.body.classList.remove("patch-freezer-locked");
-      }
-    }
-
-    // 2) 과학실 인체 해골 모형: 플레이어가 등 돌리고 있을 때 조금씩 다가옴 (Weeping Angel 기믹)
-    if (this.events.mannequinMesh && this.camera && playerPos) {
-      const mPos = this.events.mannequinMesh.position;
-      const dist = mPos.distanceTo(playerPos);
-      if (dist > 1.4 && dist < 9.0) {
-        const camDir = new THREE.Vector3();
-        this.camera.getWorldDirection(camDir);
-        const toMannequin = new THREE.Vector3().subVectors(mPos, playerPos).normalize();
-        // 플레이어가 해골 쪽을 보고 있지 않을 때만(dot < 0.2) 소리 없이 접근
-        if (camDir.dot(toMannequin) < 0.2) {
-          mPos.lerp(playerPos, dt * 0.45);
-          this.events.mannequinMesh.lookAt(playerPos.x, mPos.y, playerPos.z);
-        }
-      }
-    }
-  }
+  update() {}
 
   _registerInteractable(mesh, data) {
     mesh.userData.interactable = data;

@@ -37,7 +37,7 @@ test('하늘의 행방은 열려 있다 — 물길 · 청운호 설명 없이 "�
   assert.match(V2.ENDING_TEXT.E4.text, /끝내 찾지 못했다/);
   assert.match(V2.ENDING_TEXT.E5.text, /끝내 찾지 못했다/);
   assert.match(V2.TRUTH_NAME.T6, /119가 오기 전/);
-  for (const t of ['06:02', '06:10']) assert.ok(all.includes(t), t);
+  for (const t of ['06:02', '06:10', '06:31']) { assert.ok(all.includes(t), t); assert.ok(V2.ENDING_TEXT.E4.text.includes(t), t); }
 });
 
 test('글 표가 판정 표와 맞물린다 (선택지 수 · 고발 후보 · 다섯 어른 · 진실 이름)', () => {
@@ -133,6 +133,19 @@ test('선택마다 모든 갈래에 결과 글이 있다 (수첩 · 정리 카�
   assert.match(V2.C3_NG.text, /세 사람/);
 });
 function ADULT_IDS_ALL() { return Object.keys(ADULTS); }
+
+test('endings E0-E5: every branch has cards, a last scene and captions; game.js reads them and old saves map onto the new names', async () => {
+  const { ENDING_IDS } = await import('../storyState.js'), g = read('game.js'), vm = await import('node:vm');
+  for (const id of ENDING_IDS) { assert.equal(V2.ENDING_TEXT[id].tag, id); assert.ok(V2.ENDING_TEXT[id].title && V2.ENDING_TEXT[id].text, id); }
+  for (const k of [...ENDING_IDS, 'E1left', 'E3weak']) { const O = V2.OUTRO_V2[k]; assert.ok(O.cards.length >= 3 && O.shot.body && O.caps.length >= 3, k); assert.ok(g.includes(`'${k}'`) || ENDING_IDS.includes(k), k); }
+  assert.equal(V2.OUTRO_V2.junho.length, CHOICES.c4.opts);
+  assert.equal(V2.CHAPTERS.length, 6); V2.CHAPTERS.forEach((c, i) => { assert.equal(c.id, i + 1); assert.ok(c.title.split('·')[1].trim()); });
+  const code = g.slice(g.indexOf('const OLD_END = '), g.indexOf('function statClear('));
+  const run = (saved, best) => { const ctx = { ENDING_IDS, ENDINGS_KEY: 'k', localStorage: { getItem: () => saved } }; vm.createContext(ctx); return vm.runInContext(`${code}; JSON.stringify([seenEnds(), ENDING_IDS.map(id => bestTime(${JSON.stringify({ best })}, id)), endName('true'), endName('E3')])`, ctx); };
+  assert.equal(run('["true","finalA","cover"]', { true: 90 }), JSON.stringify([['E1', 'E4'], [0, 0, 0, 0, 90, 0], 'E4', 'E3']));
+  assert.equal(run('["E3","normal","finalA"]', { E3: 50 }), JSON.stringify([['E3'], [0, 0, 0, 50, 0, 0], 'E4', 'E3']));
+  assert.equal(run('broken', undefined), JSON.stringify([[], [0, 0, 0, 0, 0, 0], 'E4', 'E3']));
+});
 
 test('휴업 중인 학교: 급식실 · 음악실 증언은 교직원이 드나든다고 말하지 않고, 재녹음 목록(U)에 있다 — 녹음은 지금 자막 그대로', async () => {
   const { VO } = await import('../story.js');

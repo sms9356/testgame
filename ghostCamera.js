@@ -1,5 +1,5 @@
 /**
- * 〈서린고 : 잊혀진 시간〉 휴대폰 심령 카메라(야간투시) & 플래시 괴물 퇴치 시스템
+ * 〈서린고 : 잊혀진 시간〉 휴대폰 야간 카메라 · 플래시 — 비스듬한 빛에 드러나는 '지운 글씨' · 자국을 찍는다
  * - 외부 에셋 없이 Three.js Layer 2 + Web Audio API + CanvasTexture로 동작
  * (사용자 제공 코드 — 게임 연결은 game.js 의 "심령 카메라 연결" 부분)
  */
@@ -54,12 +54,12 @@ class GhostCameraSystem {
         </div>
         <div class="cam-top-bar">
           <div class="cam-rec"><span class="cam-rec-dot"></span><span>REC · IR NIGHT CAM</span></div>
-          <div id="cam-emf-status">형광 반응: 없음</div>
+          <div id="cam-emf-status">표면 반사: 없음</div>
           <div id="cam-battery-txt">🔋 100%</div>
         </div>
         <div id="cam-reticle"></div>
         <div class="cam-bottom-bar">
-          <div id="cam-clue-hint">맨눈에 보이지 않는 흔적을 비추세요</div>
+          <div id="cam-clue-hint">지운 글씨 · 자국을 비스듬히 비추세요</div>
           <div id="cam-flash-status">[클릭 / R] 플래시 촬영 (배터리 -20%)</div>
         </div>
       `;
@@ -94,7 +94,7 @@ class GhostCameraSystem {
      ========================================================= */
   toggleCamera(notifyUI) {
     if (!this.isActive && this.phoneBattery <= 0) {
-      if (notifyUI) notifyUI("휴대폰 배터리가 방전되어 카메라를 켤 수 없다!");
+      if (notifyUI) notifyUI("휴대폰 배터리가 다 닳아 카메라를 켤 수 없다.");
       return false;
     }
 
@@ -107,7 +107,7 @@ class GhostCameraSystem {
       }
       if (this.nightVisionLight) this.nightVisionLight.intensity = 1.35;
       this.playCamPowerSound(true);
-      if (notifyUI) notifyUI("휴대폰 야간 카메라 ON — 형광 표시 흔적 촬영 가능");
+      if (notifyUI) notifyUI("휴대폰 야간 카메라 켜짐 — 지운 글씨와 자국을 찍을 수 있다");
     } else {
       document.body.classList.remove("ghost-cam-active");
       if (this.camera && this.camera.layers) {
@@ -120,25 +120,25 @@ class GhostCameraSystem {
   }
 
   /* =========================================================
-     3. 맨눈엔 안 보이고 카메라로만 보이는 '심령 단서/금고 힌트' 생성기
+     3. 맨눈엔 잘 안 보이고 비스듬한 빛에만 드러나는 '지운 글씨' · 자국 생성기
      ========================================================= */
-  createHiddenWallClue({ position, rotationY = 0, text = "금고 앞자리: 1 9", subText = "교무실 책상 밑을 확인", clueId = "clue_1" }) {
+  createHiddenWallClue({ position, rotationY = 0, text = "지운 글씨", subText = "연필 자국만 남아 있다", clueId = "clue_1" }) {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
     canvas.height = 256;
     const ctx = canvas.getContext("2d");
 
-    // 투명 배경 위에 형광/핏빛으로 일렁이는 손글씨 렌더링
+    // 투명 배경 위에 눌린 연필 자국처럼 옅은 '지운 글씨'
     ctx.clearRect(0, 0, 512, 256);
-    ctx.shadowColor = "#33ff88";
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = "#b8ffd0";
+    ctx.shadowColor = "rgba(0,0,0,.55)";
+    ctx.shadowBlur = 6;
+    ctx.fillStyle = "#d8d2c2";
     ctx.font = "bold 46px serif";
     ctx.fillText(text, 36, 110);
 
     ctx.font = "26px serif";
-    ctx.fillStyle = "#b8ffd0";
-    ctx.shadowColor = "#40ff90";
+    ctx.fillStyle = "#d8d2c2";
+    ctx.shadowColor = "rgba(0,0,0,.55)";
     ctx.fillText(subText, 40, 175);
 
 
@@ -243,19 +243,19 @@ class GhostCameraSystem {
     }
     if (emfEl) {
       emfEl.textContent = isLockedOn
-        ? `⚠ 형광 잉크 반응 포착! (${emfValue})`
-        : `형광 반응: ${emfValue}`;
+        ? `지운 자국이 드러난다 (${emfValue})`
+        : `표면 반사: ${emfValue}`;
       emfEl.style.color = isLockedOn ? "#ff3b3b" : "#8cffaa";
     }
     if (flashEl) {
       flashEl.textContent = this.flashCooldown > 0
         ? `⚡ 플래시 충전 중... (${this.flashCooldown.toFixed(1)}s)`
-        : `[클릭 / R] 플래시 촬영 (배터리 -${this.flashCost}% · 제압/기록)`;
+        : `[클릭 / R] 플래시 촬영 (배터리 -${this.flashCost}% · 기록)`;
     }
   }
 
   /* =========================================================
-     5. 고출력 카메라 플래시 터뜨리기 (괴물 스턴 퇴치 + 심령 단서 촬영)
+     5. 카메라 플래시 터뜨리기 ('지운 글씨' · 자국 촬영)
      ========================================================= */
   triggerFlash({ monsterObj, stunMonsterCallback, notifyUI, onClueCaptured }) {
     if (!this.isActive) return false;
@@ -266,7 +266,7 @@ class GhostCameraSystem {
     }
 
     if (this.phoneBattery < this.flashCost) {
-      if (notifyUI) notifyUI("배터리가 부족해 고출력 플래시를 터뜨릴 수 없다! (최소 20% 필요)");
+      if (notifyUI) notifyUI("배터리가 부족해 플래시를 쓸 수 없다. (20% 이상 필요)");
       return false;
     }
 
@@ -312,7 +312,7 @@ class GhostCameraSystem {
       }
     }
 
-    // 4. 전방의 숨겨진 심령 단서 촬영 판정
+    // 4. 앞쪽의 '지운 글씨' 촬영 판정
     const aimedClue = this._getAimedClue(8.5);
     if (aimedClue && !aimedClue.photographed) {
       aimedClue.photographed = true;
@@ -327,10 +327,10 @@ class GhostCameraSystem {
         onClueCaptured(aimedClue);
       }
       if (notifyUI && !hitMonster) {
-        notifyUI(`📸 [단서 촬영 완료] '${aimedClue.text}' 기록이 휴대폰 사진첩에 저장되었다.`);
+        notifyUI(`📸 '${aimedClue.text}' — 휴대폰 사진첩에 저장했다.`);
       }
     } else if (!hitMonster && notifyUI) {
-      notifyUI("📸 플래시가 어둠을 가르며 터졌다. (배터리 -20%)");
+      notifyUI("📸 플래시가 터졌다. 찍힌 것은 빈 벽뿐이다. (배터리 -20%)");
     }
 
     return true;

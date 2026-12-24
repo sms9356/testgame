@@ -2,9 +2,9 @@
 //   · 골조 · 문 · 계단 · 충돌 = dormBuild.js buildPlan, 회로 · 스위치 · 문짝 = unionBuild.js 공용 함수. 이 파일: 간판 · 표지 · 청구기호 안내 · 서랍
 //   · 좌표는 libraryPlan.js 에만 있다. 상호작용은 libraryLife.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './libraryPlan.js?v=560';
-import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=560';
-import { fitLights, rigDoor } from './unionBuild.js?v=560';
+import * as PLAN from './libraryPlan.js?v=561';
+import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=561';
+import { fitLights, rigDoor } from './unionBuild.js?v=561';
 const { D, IX, IZ, ZW, ROOMS, room, KIT, ANCHORS, PANEL_AT, META } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH;
 export const libraryCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND|CCAD)$/;   // 여닫는 문짝 · 목록 카드 서랍
@@ -27,7 +27,7 @@ export function buildLibrary2(B, { LITE = false, exitMat } = {}) {
   add(0, '층별 안내', ['2층  자유열람실 · 멀티미디어실', '      보존서고 · 그룹학습실', '1층  종합자료실 · 신문 정기간행물실', '      사서실'], .78, .46, -2.02, 1.70, NB_, 0, ...navy);
   add(0, '정 숙', '휴대전화는 진동으로', .60, .20, .2, 1.98, SI, 0, ...navy); add(0, '대출 · 반납', '학생증을 보여 주세요', .60, .18, w(ref), 2.14, 5.45, HP, ...navy);
   KDC.forEach((t, i) => { const x = .60 + i * 1.72; for (const [z, ry] of [[2.535, PI], [5.275, 0]]) add(0, t, '', .56, .13, x, 1.86, z, ry, ...wood); }); add(0, '900 역사 · 향토', '', .70, .14, e(ref), 2.12, 4.86, -HP, ...wood);
-  add(0, '이번 달 잡지', '빌려 갈 수 없습니다', .60, .16, w(mf), 2.04, -6.50, HP, ...navy); add(0, '마이크로필름', ['필름은 사서에게 신청', '쓰고 나면 전원을 끕니다'], .56, .24, 7.30, 1.86, NI, PI); add(0, '신문 합본', '넘길 때는 두 손으로', .50, .15, 6.20, 1.52, -IZ + INW, 0, ...navy);
+  add(0, '이번 달 잡지', '빌려 갈 수 없습니다', .60, .16, w(mf), 2.04, -6.50, HP, ...navy); add(0, '독서확대기', ['축쇄판은 사서에게 신청', '쓰고 나면 전원을 끕니다'], .56, .24, 7.30, 1.86, NI, PI); add(0, '신문 합본', '넘길 때는 두 손으로', .50, .15, 6.20, 1.52, -IZ + INW, 0, ...navy);
   add(0, '주분전반 MP', '3상 4선 380/220V', .30, .10, w(ofc), 2.02, -7.62, HP, ...yel); add(0, '분전반 LP-1', '1층', .30, .08, w(ofc) + .004, 1.94, -6.62, HP); add(0, 'P형 1급 수신기', '화재 때 울림 · 지구음향 정지 · 복구 순서로', .52, .12, w(ofc) + .004, .80, -5.90, HP, ...red); add(0, '비상 연락', ['경비실 100 · 행정실 105', '소방서 119'], .34, .22, w(ofc), 1.62, -5.20, HP);
   add(1, '분전반 LP-2', '2층', .30, .08, PANEL_AT['LP-2'][0], 2.02, NB_, 0); for (const [f, x] of PLAN.HYDRANT) add(f, '소화전 · 발신기', '화재 때 누르세요', .44, .10, x, 1.62, NB_, 0, ...red);
   add(1, '피난 안내', ['비상구: 2층 동쪽 철제 계단', '소화전 · 발신기: 복도 북쪽'], .62, .22, -2.15, 1.62, NB_, 0);

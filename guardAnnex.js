@@ -1,8 +1,8 @@
 // 경비동 별관: 정문 안쪽 기존 경비실 북쪽 벽에 바로 붙인 관제실 + 열쇠보관실.
 // 중앙 보도(서쪽)로 출입문이 나 있고, 남쪽 벽은 경비실 북쪽 벽과 맞닿는다.
 import * as THREE from './vendor/three.module.js';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=560';
-import { guard3D, MWALL } from './guardKit.js?v=560';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=561';
+import { guard3D, MWALL } from './guardKit.js?v=561';
 const KEEP = new WeakMap();   // 관제실 반환값(화면 · 열쇠 · 보관함 문 …) — 근무실 정리 때도 건드리지 않는다
 
 export const ANNEX = Object.freeze({ x1: 4.8, x2: 11.4, z1: 59.6, z2: 64.95, h: 2.8, t: .15, xp: 8.0, doorZ1: 61.2, doorZ2: 62.2, innerZ1: 60.3, innerZ2: 61.3 });
@@ -11,7 +11,7 @@ export const CABINET_CODE = '2250';
 export const ANNEX_KEYS = [
   { id: 'main', name: '본관 열쇠', tag: '본관 교무실 · 숙직 서류함', color: '#c9a64a' },
   { id: 'gym', name: '체육관 열쇠', tag: '체육관 기구 창고 · 당직 함', color: '#4a8ac9' },
-  { id: 'base', name: '지하실 열쇠', tag: '지하 시설창고 · 기밀 상자', color: '#c94a4a' },
+  { id: 'base', name: '지하실 열쇠', tag: '지하 시설창고 · 잠긴 상자', color: '#c94a4a' },
 ];
 
 function screenTex(label, seed) {
@@ -92,12 +92,13 @@ function paperAtlas() {
     for (let k = 1; k < 16; k++) { const d = 4 + k, y = y0 + rh * (k + .5);
       T(`10/${d}`, (cx[0] + cx[1]) / 2, y, 15, d === 12 ? '#a01010' : '#222', 'center', 1e4, 'normal');
       T(who[k % 3], (cx[1] + cx[2]) / 2, y, 15, '#223', 'center', 1e4, 'normal'); T(who[(k + 1) % 3], (cx[2] + cx[3]) / 2, y, 15, '#223', 'center', 1e4, 'normal');
+      if (d > 14 && k % 3 !== 1) { const c = k % 3 ? 2 : 1; g.strokeStyle = 'rgba(180,30,30,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx[c] + 12, y); g.lineTo(cx[c + 1] - 12, y); g.stroke(); }
       if (d < 12) { g.strokeStyle = 'rgba(180,30,30,.8)'; g.lineWidth = 2; g.beginPath(); g.arc((cx[3] + cx[4]) / 2, y, 8, 0, 7); g.stroke(); }
       if (d === 12) { g.strokeStyle = 'rgba(30,30,30,.85)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx[2] + 8, y); g.lineTo(cx[3] - 8, y); g.stroke(); } }
   });
   paper('contacts', '#f2ead0', (w, h) => {   // 비상연락망
     T('비상연락망', w / 2, 36, 32, '#3a2a1a', 'center'); g.fillStyle = '#3a2a1a'; g.fillRect(20, 60, w - 40, 3);
-    const rows = [['교장', '☎ 000-0000'], ['교감', '☎ 000-0000'], ['행정실장', '☎ 000-0000'], ['시설 담당', '☎ 000-0000'], ['서린 파출소', '☎ 112'], ['소방서', '☎ 119'], ['한전 고장', '☎ 123'], ['경비 용역', '☎ 000-0000']];
+    const rows = [['교장', '☎ 000-0000'], ['교감', '☎ 000-0000'], ['행정실장', '☎ 000-0000'], ['시설 담당', '☎ 000-0000'], ['서린 파출소', '☎ 112'], ['소방서', '☎ 119'], ['전기 고장', '☎ 000-0000'], ['경비 용역', '☎ 000-0000']];
     rows.forEach(([a, b], i) => { const y = 96 + i * ((h - 120) / rows.length); T(a, 24, y, 19, '#2a2018'); T(b, w - 24, y, 18, '#2a2018', 'right', 1e4, 'normal'); g.fillStyle = 'rgba(60,40,20,.25)'; g.fillRect(20, y + 20, w - 40, 1); });
   });
   paper('patrol', '#e6e6de', (w, h) => {   // 순찰 경로 약도

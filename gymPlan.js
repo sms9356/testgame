@@ -17,7 +17,7 @@ export const ROOMS = [
   R('chg', '탈의실', -IX, wx2, z5 + G, z4 - G, 'wet'), R('sto', '기구실', -IX, wx2, -IZ, z5 - G, 'store'),
 ];
 // 홀 농구장 (라인: 블렌더가 바닥에 칠한다)
-export const COURT = { cx: 2.6, cz: 3.0, W: 15 - 1, L: 28 - 1, board: 1.2, three: 6.25 };
+export const COURT = { cx: 1.4, cz: 3.0, W: 15 - 1, L: 28 - 1, board: 1.2, three: 6.25 };
 export const LINES = [];   // 바닥 선: [[x, z], …] — 앞 9개 농구(흰색), 뒤 3개 배구(파랑)
 const TOP = D.EAVE;
 export const WALLS = [
@@ -32,27 +32,37 @@ const win = (s, c, w, y0 = .95, y1 = 2.5) => ({ l: 0, s, c, w, y0, y1, k: 'std' 
 export const WINS = [win('W', 18.25, 1.8), win('W', 8.7, 2.4), high('W', 4.25, 1.6), high('W', .75, 1.6), high('W', -3.3, 2.0), high('W', -8.2, 2.2), high('W', -12.4, 2.2), ...[-7.5, -1.7, 4.1, 9.9, 15.6].map(c => high('E', c, 3.8, 3.7, 5.7)), high('S', -3.6, 3.4, 3.7, 5.7), high('S', 9.4, 3.4, 3.7, 5.7)];
 export const EXTDOORS = [{ l: 0, s: 'W', c: 15.3, w: 2.0, h: 2.4, k: 'main' }, { l: 0, s: 'S', c: 2.9, w: 1.72, h: 2.1, k: 'fire2', name: '비상구' }, { l: 0, s: 'E', c: 17.6, w: 1.72, h: 2.1, k: 'fire2', name: '비상구' }, { l: 0, s: 'W', c: -16.6, w: 1.72, h: 2.1, k: 'load', name: '기구실 반입문' }, { l: 0, s: 'N', c: -5.9, w: .95, h: 2.1, k: 'fire', name: '비상구' }];
 export const COLS = [];
-export const DECKS = [{ x1: xa, x2: xb, z1: -IZ, z2: T + BG, h: SH, m: 'stage' }, { x1: xb, x2: IX, z1: -IZ, z2: T - BG, h: SH, m: 'off' }];
+// 관중석: 동쪽 벽을 따라 콘크리트 4단 · 통로 2 (반 단 디딤) · 접이 좌석 13 × 3 × 4 = 156석. 코트 옆줄에서 1.96m 띄운다
+export const STAND = { x0: IX - 3.4, z1: -10.9, z2: 11.3, rise: .40, first: 1.0, run: .80, tiers: 4, ais: [[-4.15, -3.05], [3.45, 4.55]], blocks: [-10.65, -3.05, 4.55], seats: 13, pitch: .50 };
+const tx = i => i === 0 ? STAND.x0 : STAND.x0 + STAND.first + STAND.run * (i - 1), HS = .35;   // 단 앞선 · 반 단 디딤 폭
+export const tierX = tx;
+const standDeck = () => { const S = STAND, out = [], seg = []; let a = S.z1; for (const [p, q] of S.ais) { seg.push([a, p, 0], [p, q, 1]); a = q; } seg.push([a, S.z2, 0]);
+  for (const [z1, z2, ais] of seg) for (let i = 0; i < S.tiers; i++) { const x1 = tx(i), x2 = i === S.tiers - 1 ? IX : tx(i + 1), h = S.rise * (i + 1), o = { z1, z2, m: 'CONC', stand: 1 }; if (!ais) out.push({ x1, x2, h: +h.toFixed(2), ...o }); else out.push({ x1, x2: x1 + HS, h: +(h - S.rise / 2).toFixed(2), half: 1, ...o }, { x1: x1 + HS, x2, h: +h.toFixed(2), ...o }); }
+  return out; };
+export const DECKS = [{ x1: xa, x2: xb, z1: -IZ, z2: T + BG, h: SH, m: 'stage' }, { x1: xb, x2: IX, z1: -IZ, z2: T - BG, h: SH, m: 'off' }, ...standDeck()];
+// 난간 충돌: 앞 난간(통로에서 끊긴다) · 양끝 난간
+export const VOIDS = [...[[STAND.z1, -4.15], [-3.05, 3.45], [4.55, STAND.z2]].map(([z1, z2]) => ({ x1: STAND.x0, x2: STAND.x0 + .08, z1, z2, o: { h: 1.30 } })), ...[STAND.z1, STAND.z2 - .06].map(z => ({ x1: STAND.x0, x2: IX, z1: z, z2: z + .06, o: { h: 2.6 } }))];
 const flight = (cx, w, z0, dir, n, h, tr = .27) => Array.from({ length: n }, (_, i) => ({ x1: cx - w / 2, x2: cx + w / 2, z1: Math.min(z0 + dir * tr * i, z0 + dir * tr * (i + 1)), z2: Math.max(z0 + dir * tr * i, z0 + dir * tr * (i + 1)), h: h * (n - i) / (n + 1), m: 'stage' }));
 const flightX = (cz, w, x0, dir, n, h, tr = .27) => Array.from({ length: n }, (_, i) => ({ z1: cz - w / 2, z2: cz + w / 2, x1: Math.min(x0 + dir * tr * i, x0 + dir * tr * (i + 1)), x2: Math.max(x0 + dir * tr * i, x0 + dir * tr * (i + 1)), h: h * (n - i) / (n + 1), m: 'stage' }));
 export const STEPS = [...flight(-2.35, 1.2, T + BG, 1, 5, SH), ...flight(8.15, 1.2, T + BG, 1, 5, SH), ...flightX(-17.7, 1.2, xa - G, -1, 5, SH)];
 export const META = { id: 'gym', name: '체육관', title: '서린고등학교 체육관 재건축', sign: '체 육 관', signSub: 'GYMNASIUM · 서린고등학교', file: 'SM_FAC_GYM', ao: 'gym_ao', main: 'W', guard: 1, lineA: 9, gable: [[20 - D.T, -1], [T + BG, 1]], pil: { E: TR, S: [-7.6, .6, 5.4, 13.6], N: [-7.6, -1.5, 5.0, 13.6], W: [-19.8, -10.2, -5.6, 2.5, 6.0, 11.4] }, down: [['E', -17.0, 6.9], ['E', 4.1 + 2.5, 6.9], ['E', 19.6, 6.9], ['W', -19.3, 3.4], ['W', 11.9, 3.4]],
   cams: [[[-32, 7, 26], [-4, 3, 0], 26], [[32, 8, 24], [0, 3, 0], 26], [[-6.6, 1.65, 18.6], [6, 2.6, -10], 16], [[12.6, 1.65, -12.6], [-3, 2.4, 12], 16], [[2.9, 2.65, -18.6], [2.9, 2.2, 10], 16], [[-8.4, 1.65, 19.2], [-13, 1.2, 12], 16], [[-8.5, 1.65, 6.6], [-12.6, 1.0, 10], 15], [[-8.4, 1.65, -6.4], [-12.6, .9, -16], 15], [[-8.4, 1.65, 3.2], [-13, 1.0, 5.4], 14], [[-8.4, 1.65, -1.6], [-13, 1.0, -5], 14], [[13.4, 2.65, -19.3], [10.6, 1.8, -14.4], 14]],
-  cutX: 2.4, cutZ: 3.0, scale: '1/200', note: '농구 한 면(28 × 15m 안쪽 27 × 14) · 관람석 7대 · 무대 +1,000 · 기구 반입: 서쪽 반입문 → 기구실 → 셔터 → 홀',
+  cutX: 2.4, cutZ: 3.0, scale: '1/200', note: '농구 한 면(28 × 15m 안쪽 27 × 14) · 고정 관중석 4단 156석 · 무대 +1,000 · 기구 반입: 서쪽 반입문 → 기구실 → 셔터 → 홀',
   noteK: '농구대는 천장 매달림식 (백보드 아래 2.9m) · 늑목과 벽 패드는 벽에 고정 · 기구실 바닥 점검구 아래 = 공동구 환기', noteP: '파랑 = 급수 (서쪽 인입 → 천장 → 갈래) · 빨강 = 샤워 급탕 (순간온수기) · 갈색 점선 = 배수 (바닥 배수구 → 오수받이)', noteF: '차 = 차동식 (홀은 트러스 밑) · 정 = 정온식 (물 쓰는 방) · 연 = 연기식 (무대 · 기구실) · ▲ 소화기 · ■ 옥내소화전 + 발신기 (반경 25m) · ◆ 비상조명등 · 수신기는 체육교사실' };
-export const NAMES = { GBLC: '이동식 관람석', GBAR: '늑목', GPAD: '벽 패드', GVBX: '뜀틀', GMAT: '매트', GBCG: '공 수레', GVPL: '배구 지주 · 네트', GTTB: '탁구대', GSCB: '점수판', GHRD: '허들', GSPR: '구름판', GCUR: '무대 막', BNCH: '긴 의자', SHOE: '신발장', VNTY: '세면대', KSH1: '선반', RKS1: '중량 선반', BROOM: '청소도구함', DLK: '사물함', CTAB: '접이책상', SRCK: '음향 랙', PODM: '연단', MOPB: '걸레통', FCHR: '접의자', PIANO: '피아노', TROP: '트로피장', DESK: '책상', CABG: '서류함', sf_sofa: '소파', PASP: '스피커', SHWB: '샤워', HYDB: '소화전', FRCV: '화재 수신기' };
+export const NAMES = { GSEA: '관중석 의자', GSEY: '관중석 의자', GSED: '내려온 의자', GBAR: '늑목', GPAD: '벽 패드', GVBX: '뜀틀', GMAT: '매트', GBCG: '공 수레', GVPL: '배구 지주 · 네트', GTTB: '탁구대', GSCB: '점수판', GHRD: '허들', GSPR: '구름판', GCUR: '무대 막', BNCH: '긴 의자', SHOE: '신발장', VNTY: '세면대', KSH1: '선반', RKS1: '중량 선반', BROOM: '청소도구함', DLK: '사물함', CTAB: '접이책상', SRCK: '음향 랙', PODM: '연단', MOPB: '걸레통', FCHR: '접의자', PIANO: '피아노', TROP: '트로피장', DESK: '책상', CABG: '서류함', sf_sofa: '소파', PASP: '스피커', SHWB: '샤워', HYDB: '소화전', FRCV: '화재 수신기' };
 { const c = COURT, h = [c.W / 2, c.L / 2], arc = (cx, cz, r, a0, a1, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const t = a0 + (a1 - a0) * i / n; return [cx + Math.cos(t) * r, cz + Math.sin(t) * r]; });
   LINES.push([[c.cx - h[0], c.cz - h[1]], [c.cx + h[0], c.cz - h[1]], [c.cx + h[0], c.cz + h[1]], [c.cx - h[0], c.cz + h[1]], [c.cx - h[0], c.cz - h[1]]], [[c.cx - h[0], c.cz], [c.cx + h[0], c.cz]], arc(c.cx, c.cz, 1.8, 0, PI * 2, 36));
   for (const s of [-1, 1]) { const e = c.cz + s * h[1], f = e - s * 5.8, b = e - s * 1.575; LINES.push([[c.cx - 3, e], [c.cx - 1.8, f], [c.cx + 1.8, f], [c.cx + 3, e]], arc(c.cx, f, 1.8, 0, PI * 2, 28), [[c.cx - c.three, e], ...arc(c.cx, b, c.three, PI, s > 0 ? PI * 2 : 0, 32), [c.cx + c.three, e]]); }
   const v = 4.5; LINES.push([[c.cx - v, c.cz - 9], [c.cx + v, c.cz - 9], [c.cx + v, c.cz + 9], [c.cx - v, c.cz + 9], [c.cx - v, c.cz - 9]]); for (const s of [-1, 1]) LINES.push([[c.cx - v, c.cz + s * 3], [c.cx + v, c.cz + s * 3]]); }
 
 // ── 기구 · 가구 ── 크기 [폭, 깊이, 높이] (정면 +z)
-export const SZ = { GBLC: [3.0, 1.75, 1.35], GHOP: [1.83, 1.50, 4.1], GBAR: [1.0, .20, 2.6], GPAD: [1.2, .08, 1.8], GVBX: [1.50, .90, 1.15], GMAT: [2.0, 1.05, .95], GBCG: [1.10, .70, 1.05], GVPL: [1.10, .60, 2.5], GTTB: [1.60, .62, 1.65], GSCB: [.90, .40, .70], GHRD: [1.25, .75, .95], GHOL: [1.10, .16, 1.0], GCUR: [3.4, .32, 4.3], GVAL: [12.6, .30, .9], GMLP: [.46, .46, 1.0], GESB: [2.6, .20, 1.3], GGRT: [.90, .90, .04], GRPE: [.30, .30, 5.2], GSPR: [1.20, .75, .30],
+export const SZ = { GSEA: [.48, .24, .84], GSEY: [.48, .24, .84], GSED: [.48, .48, .84], GHOP: [1.83, 1.50, 4.1], GBAR: [1.0, .20, 2.6], GPAD: [1.2, .08, 1.8], GVBX: [1.50, .90, 1.15], GMAT: [2.0, 1.05, .95], GBCG: [1.10, .70, 1.05], GVPL: [1.10, .60, 2.5], GTTB: [1.60, .62, 1.65], GSCB: [.90, .40, .70], GHRD: [1.25, .75, .95], GHOL: [1.10, .16, 1.0], GCUR: [3.4, .32, 4.3], GVAL: [12.6, .30, .9], GMLP: [.46, .46, 1.0], GESB: [2.6, .20, 1.3], GGRT: [.90, .90, .04], GRPE: [.30, .30, 5.2], GSPR: [1.20, .75, .30],
   FCHR: [.44, .47, .81], BNCH: [1.5, .33, .55], SHOE: [2.4, .35, 1.2], INFO: [1.84, .70, 1.23], VNTY: [1.61, .55, .96], KSH1: [1.20, .50, 1.85], RKS1: [1.80, .61, 2.0], DLK: [.40, .50, 1.8], CTAB: [1.80, .75, .74], SRCK: [.60, .65, 1.9], PODM: [.90, .55, 1.2], MOPB: [.63, .43, 1.4], UMBR: [.31, .31, .83], KFBT: [.90, .55, .10] };
 const K = kit(ROOMS, SZ), { put, at, wall, side, hang, room, stalls } = K; export const KIT = K.KIT; export const roomAt = K.roomAt; export { room };
 { // 홀: 농구대(천장 매달림) · 관람석 · 늑목 · 벽 패드 · 점수판
   put(Fa('GHOP'), COURT.cx, COURT.cz - COURT.L / 2 + COURT.board, 0, { y: 2.9, t: 'hoopN' }); put(Fa('GHOP'), COURT.cx, COURT.cz + COURT.L / 2 - COURT.board, PI, { y: 2.9, t: 'hoopS' });
-  [-8.4, -5.35, -2.3, .75, 3.8, 6.85, 9.9].forEach((z, i) => { const x = IX - SZ.GBLC[1] / 2 - .02; put(Fa('GBLC'), x, z, -HP, { t: i === 3 ? 'bleach' : '', cs: [[-.875, -.29, -1.5, 1.5, .42], [-.29, .29, -1.5, 1.5, .84], [.29, .875, -1.5, 1.5, 1.26]] }); });
+  /* 앞줄 등받이의 충돌은 뒷단 바닥 높이까지만: 줄 사이로 지나갈 수 있어야 한다 */ for (let i = 0; i < STAND.tiers; i++) STAND.blocks.forEach((z0, b) => { for (let k = 0; k < STAND.seats; k++) { const down = i === 2 && b === 1 && k === 9, x2 = i === STAND.tiers - 1 ? IX : tx(i + 1), t = down ? 'seatdown' : i === 3 && b === 1 && k === 1 ? 'bleach' : '';
+    put(Fa(down ? 'GSED' : b === 1 ? 'GSEY' : 'GSEA'), x2 - .015, z0 + STAND.pitch * (k + .5), -HP, { r: null, y: STAND.rise * (i + 1), ...(t ? { t } : {}), ...(k % 3 === 1 ? { sit: 1 } : {}), ...(k ? {} : { cs: [[-.24, 0, -.25, STAND.pitch * (STAND.seats - .5), i < 3 ? STAND.rise : .84]] }) }); } });
   for (const z of [3.05, 4.05, -.55, .45]) hang(Fa('GBAR'), 'hall', 'W', z, 0, z > 4 ? 'bars' : '', { c: [.10, .50, 2.6], cx: .10 });
   for (const x of [-6.6, -5.4, -4.2, -3.0, -1.8, -.6, .6].filter(x => x < 1.4)) hang(Fa('GPAD'), 'hall', 'S', x, .12, x === -3 ? 'pad' : ''); for (const x of [4.6, 5.8, 7.0, 8.2, 9.4, 10.6, 11.8]) hang(Fa('GPAD'), 'hall', 'S', x, .12); for (const z of [-3.6, -4.8, -6.0, -7.2]) hang(Fa('GPAD'), 'hall', 'W', z, .12); for (const z of [13.0, 14.2]) hang(Fa('GPAD'), 'hall', 'E', z, .12);
   hang(Fa('GESB'), 'hall', 'S', 2.9, 4.0, 'board'); at('CTAB', -6.4, 8.15, HP, '', { v: [.8, 1, .8], c: [.30, .72, .74] }); at('GSCB', -6.4, 8.15, HP, 'flip', { y: .745, c: undefined }); at('FCHR', -7.15, 7.7, HP + .2, ''); at('FCHR', -7.15, 8.6, HP - .15, '');
@@ -120,5 +130,5 @@ export const WATER = { manhole: [-14.7, 2.6], meter: [-14.62, -5.2] };
 // 조사 지점 · 장치 자리 (옛 체육관 5층 좌표 대신): [x, z, 높이, ry]
 export const ANCHORS = {
   enter: [-12.4, 15.3], out: [-15.2, 15.3], key: [-11.55, 7.80, .80], dial: [-13.0, 10.75, 1.0], note: [-10.95, 7.72, .76], tapePe: [-10.9, 8.42, .76], tapePe2: [-10.95, 8.62, .76], photo: [2.0, -18.6, 2.1], medkit: [-8.35, 9.9, .8], battery: [-6.55, 7.85, .76], locker: [-13.5, -1.33], lockerIn: [-12.7, -1.9],
-  search: [[-8.4, -14.6], [1.6, -18.6], [-6.9, -18.9]], hoop: [COURT.cx, 1.4], booth: [11.55, -14.75, SH], guardBox: [-9.4, 6.45, 1.35], cam: [hx1 + .3, IZ - .3, 5.4], vent: [-10.9, -14.6], stage: [2.9, -17.0, SH],
+  search: [[-8.4, -14.6], [1.6, -18.6], [-6.9, -18.9]], hoop: [COURT.cx, 1.4], under: [12.9, STAND.z2, .75], booth: [11.55, -14.75, SH], guardBox: [-9.4, 6.45, 1.35], cam: [hx1 + .3, IZ - .3, 5.4], vent: [-10.9, -14.6], stage: [2.9, -17.0, SH],
 };

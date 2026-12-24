@@ -13,7 +13,7 @@ const pic = (n, o = {}) => new THREE.MeshStandardMaterial({ map: tx(n, 'map'), n
 // 본체 재질 가운데 학교 공용 재질(lib)에 없는 것
 export const hallMats = L => ({
   MAPLE: () => { const m = pic('sp_maple'); m.userData.surface = 'stage'; return m; }, STAGE: () => { const m = pic('sp_maple', { color: 0xc89a72 }); m.userData.surface = 'stage'; return m; }, MOSA: () => pic('sp_mosa'), SLAT: () => pic('sp_slat'),
-  METALR: () => std(0xb4b9b6, .62, { metalness: .15, side: THREE.DoubleSide }), ROOFF: () => { const m = L.CONC[0].clone(); m.color.setHex(0x7d8f82); return m; }, ROOFR: () => std(0x2c5a44, .55, { metalness: .25 }), LINEW: () => std(0xe9e7dd, .4), LINEB: () => std(0x2a4f9a, .42), LPM: () => L.LPM[0].clone(),
+  METALR: () => std(0xb4b9b6, .62, { metalness: .15, side: THREE.DoubleSide }), ROOFF: () => { const m = L.CONC[0].clone(); m.color.setHex(0x7d8f82); return m; }, ROOFR: () => std(0x2c5a44, .55, { metalness: .25 }), LINEW: () => std(0xe9e7dd, .4), LINEB: () => std(0x2a4f9a, .42), LPM: () => L.LPM[0].clone(), NOSE: () => std(0xc79a22, .6),
 });
 export const HALLAO = /^(MAPLE|STAGE|MOSA|SLAT|METALR|LPM|ROOFF|DARKWOOD|TRIM|PANEL|PIL)$/;
 const SIDE = (P, s, c) => { const W2 = P.D.W / 2, D2 = P.D.D / 2; return { E: { U: (u, n) => [W2 + n, c - u], q: HP }, W: { U: (u, n) => [-W2 - n, c + u], q: -HP }, S: { U: (u, n) => [c + u, D2 + n], q: 0 }, N: { U: (u, n) => [c - u, -D2 - n], q: PI } }[s]; };
@@ -23,7 +23,7 @@ export function buildHall(B, P, { LITE = false, exitMat, doorNames = {}, leaf = 
   const items = B.kit = KIT.map(k => { const i = kitItem(Z, k); if (k.y && Math.abs(k.y - yOf(k.x, k.z)) < 1e-6) i.y += FL; return i; });
   for (const [x1, x2, z1, z2, o] of hallCols(P)) B.col(x1, x2, z1, z2, o);
   B.models.push(...items.filter(i => !RIGGED.test(i.name) && !(P.RIGGED && P.RIGGED.test(i.name)) && (!LITE || i.k.c || i.k.cs || i.k.t || i.k.y > yOf(i.k.x, i.k.z) + .01 || keepLite(i.k))).map(({ k, ...i }) => i));
-  for (const i of items) { const n = i.name, c = Math.cos(i.ry), s = Math.sin(i.ry), at = (a, h, b = 0) => B.seat(i.k.x + a * c + b * s, i.y + h, i.k.z - a * s + b * c, i.ry + PI, 'chair'); if (/_(FCHR|CHAIR|CHR|ASEA)$/.test(n)) at(0, .46); else if (/_BNCH$/.test(n)) for (const a of [-.45, .45]) at(a, .45); else if (/_GBLC$/.test(n)) [[-.9, .30], [.3, .30], [.9, .72], [-.3, .72]].forEach(([a, h], j) => at(a, h + .13, j < 2 ? .74 : .16)); else if (n === 'sf_sofa') for (const a of [-.6, 0, .6]) B.seat(i.k.x + a * c, i.y + .45, i.k.z - a * s, i.ry + PI, 'sofa'); }
+  for (const i of items) { const n = i.name, c = Math.cos(i.ry), s = Math.sin(i.ry), at = (a, h, b = 0) => B.seat(i.k.x + a * c + b * s, i.y + h, i.k.z - a * s + b * c, i.ry + PI, 'chair'); if (/_(FCHR|CHAIR|CHR|ASEA)$/.test(n)) at(0, .46); else if (/_BNCH$/.test(n)) for (const a of [-.45, .45]) at(a, .45); else if (/_GSE[AY]$/.test(n)) { if (i.k.sit) at(0, .44, .24); } else if (n === 'sf_sofa') for (const a of [-.6, 0, .6]) B.seat(i.k.x + a * c, i.y + .45, i.k.z - a * s, i.ry + PI, 'sofa'); }
   // 문
   const doors = {}, mdl = l => 'fac/SM_FAC_' + (leaf[l] || (l === 'S' ? 'SDOR' : 'WDOR'));
   for (const q of innerDoors(WALLS)) doors[q.id] = swingDoor(B, { hx: q.hx, hz: q.hz, lvl: q.y / FH, base: q.base, da: q.da, w: q.w, sx: q.sx, model: mdl(q.leaf), label: doorNames[q.of] || '문', px: q.px, pz: q.pz });

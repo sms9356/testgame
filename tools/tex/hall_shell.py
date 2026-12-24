@@ -144,13 +144,15 @@ for s, u, h in J['META'].get('down') or []: p = lambda y, n=.13: side(s, u, y, n
 c0 = next(d for d in EXT if d['k'] == 'main'); cw, c0 = max(2.2, c0['w'] / 2 + 1.0), c0['c']; cy = D.get('CANOPY', 2.75)   # 현관 캐노피 · 기둥 · 디딤
 wbox('ex:CONC', MS, c0 - cw, c0 + cw, cy, cy + .22, 0, 2.4, '', True); wbox('ex:ALU', MS, c0 - cw - .04, c0 + cw + .04, cy + .22, cy + .26, 0, 2.44); wbox('ex:TRIM', MS, c0 - cw + .1, c0 + cw - .1, cy - .02, cy, .02, 2.3, 'U')
 for a in (-1, 1): wbox('ex:PIL', MS, c0 + a * (cw - .25) - .13, c0 + a * (cw - .25) + .13, .03, cy, 1.98, 2.24, 'UD', True); wbox('ex:GRANITE', MS, c0 + a * (cw - .25) - .16, c0 + a * (cw - .25) + .16, .03, .33, 1.95, 2.27, 'D')
-wbox('ex:GRANITE', MS, c0 - cw - .1, c0 + cw + .1, -.02, .03, 0, 2.5, 'D', True); wbox('ex:RUBBER', MS, c0 - .8, c0 + .8, .03, .042, .35, 1.25, 'D')
+YM = next(d for d in EXT if d['k'] == 'main').get('y', 0) or 0
+if YM < .1: wbox('ex:GRANITE', MS, c0 - cw - .1, c0 + cw + .1, -.02, .03, 0, 2.5, 'D', True)
+wbox('ex:RUBBER', MS, c0 - .8, c0 + .8, YM + (.014 if YM > .1 else .03), YM + (.024 if YM > .1 else .042), .35, 1.25, 'D')
 for d in EXT:
     s, c, w, h, m, y = d['s'], d['c'], d['w'], d['h'], d['k'], d.get('y', 0); mm = 'ex:' + ('SASH' if m == 'main' else 'FRAME'); a, b = c - w / 2, c + w / 2
     for q in ((a, a + .05, y, y + h), (b - .05, b, y, y + h), (a + .05, b - .05, y + h - .05, y + h)): wbox(mm, s, *q, IN_ - .012, .02)
     for q in ((a - .06, a, y, y + h + .06), (b, b + .06, y, y + h + .06), (a, b, y + h, y + h + .06)): wbox(mm, s, *q, 0, .024); wbox(mm, s, *q, IN_ - .012, IN_ + .003)
     wbox('ex:GRANITE', s, a, b, y - .01, y + .014, IN_, .02)
-    if m == 'main': wbox(mm, s, a + .05, b - .05, 2.10, 2.15, -.16, -.08); wquad('ex:GLO', s, a + .05, b - .05, 2.15, h - .05, -.11); wquad('in:GLI', s, a + .05, b - .05, 2.15, h - .05, -.13, False)
+    if m == 'main': wbox(mm, s, a + .05, b - .05, y + 2.10, y + 2.15, -.16, -.08); wquad('ex:GLO', s, a + .05, b - .05, y + 2.15, y + h - .05, -.11); wquad('in:GLI', s, a + .05, b - .05, y + 2.15, y + h - .05, -.13, False)
     else: wbox('ex:CONC', s, a - .3, b + .3, y + h + .22, y + h + .32, 0, 1.25 if m == 'load' else .85, '', True); wbox('ex:HOUSING', s, c - .10, c + .10, y + h + .10, y + h + .18, 0, .10); wbox('ex:CONC', s, a - .3, b + .3, y - .02, y + .02, 0, 1.1, 'D', True)
 W_ = J['WATER']
 def lid(x, z, r, m='ex:FRAME'): c = [(x + r * math.cos(i * math.pi / 10), z + r * math.sin(i * math.pi / 10)) for i in range(20)]; ori(m, [(a, .034, b) for a, b in c], (0, 1, 0)); [ori(m, [(c[i][0], 0, c[i][1]), (c[i - 1][0], 0, c[i - 1][1]), (c[i - 1][0], .034, c[i - 1][1]), (c[i][0], .034, c[i][1])], (c[i][0] - x, 0, c[i][1] - z)) for i in range(20)]
@@ -176,7 +178,8 @@ for w in WALLS:
         if k == 'shut': s = p.get('box', 1); q = lambda n1, n2: sorted((s * n1, s * n2)); ib(w, 'in:PANEL', a - .10, b + .10, y1 + .02, y1 + .36, *q(G, G + .29), '', True); [ib(w, 'in:SASH', *e, y0, y1 + .02, *q(G, G + .06)) for e in ((a - .08, a), (b, b + .08))]; [ib(w, 'in:ALU', a + .005, b - .005, y1 - .055 * i - .052, y1 - .055 * i, *q(G + .010, G + .024)) for i in range(4)]; ib(w, 'in:FRAME', a + .005, b - .005, y1 - .27, y1 - .22, *q(G + .004, G + .034))
         if k == 'stage':   # 무대 앞 널벽: 세로 골 + 환기 살 + 코
             ib(w, 'in:DARKWOOD', a - .16, b + .16, FL, y0, G, G + .02, 'D', True); [ib(w, 'in:BLACK', u - .30, u + .30, .36, .36 + .18, G + .02, G + .024) for u in [a + (b - a) * (i + .5) / 6 for i in range(6)]]; [ib(w, 'in:DARKWOOD', u - .30, u + .30, .36 + .045 * j + .008, .36 + .045 * j + .026, G + .02, G + .034) for u in [a + (b - a) * (i + .5) / 6 for i in range(6)] for j in range(4)]; ib(w, 'in:STAGE', a, b, y0 - .035, y0 + .014, G, G + .045)
-for i, q in enumerate(J['STEPS']): h = q['h']; m = 'in:' + (q.get('m') if q.get('m') in ('CONC', 'TERR', 'F04', 'GRANITE') else 'STAGE'); box(m, q['x1'], q['x2'], FL if q.get('y0') is None else q['y0'], h + FL, q['z1'], q['z2'], 'D', True)
+J['STEPS'] = [q for q in J['STEPS'] if not q.get('ghost')]   # ghost = 충돌만 있는 단 (경사로)
+for i, q in enumerate(J['STEPS']): h = q['h']; m = ('ex:' if q.get('out') else 'in:') + (q.get('m') if q.get('m') in ('CONC', 'TERR', 'F04', 'GRANITE', 'MOSA') else 'STAGE'); box(m, q['x1'], q['x2'], FL if q.get('y0') is None else q['y0'], h + FL, q['z1'], q['z2'], 'D', True)
 for q in J['STEPS']:   # 미끄럼막이 줄
     lx, lz = q['x2'] - q['x1'], q['z2'] - q['z1']; h = q['h'] + FL
     if lz < lx: z = q['z2'] - .035 if not any(abs(o['z1'] - q['z2']) < .01 and o['h'] > q['h'] and abs(o['x1'] - q['x1']) < .01 for o in J['STEPS']) and not any(abs(d['z1'] - q['z2']) < .03 and d['h'] > q['h'] for d in J['DECKS']) else q['z1'] + .035; box('in:BLACK', q['x1'] + .04, q['x2'] - .04, h, h + .003, z - .018, z + .018, 'D')
@@ -215,6 +218,6 @@ for p in J['PIPES']: pipe(PC[p['k']][0], p['pts'], p.get('r', .019 if len(p['id'
 for q in J['PANEL_AT'].values(): x, z, ry = q[:3]; r = room(x + math.sin(ry) * .2, z + math.cos(ry) * .2); [box('in:PVC', *sorted((x + (o if abs(math.cos(ry)) > .5 else 0) - .014, x + (o if abs(math.cos(ry)) > .5 else math.sin(ry) * .028) + .014)), (r['y'] if r else 0) + 1.90, r['ce'] if r else 3, *sorted((z + (o if abs(math.cos(ry)) < .5 else 0) - .014, z + (o if abs(math.cos(ry)) < .5 else math.cos(ry) * .028) + .014)), 'UD') for o in (-.12, 0, .12)]
 if os.path.exists(HERE + '/%s_extra.py' % META['id']): exec(compile(open(HERE + '/%s_extra.py' % META['id'], encoding='utf8').read(), META['id'] + '_extra.py', 'exec'))   # 건물마다 다른 것 (수조 · 객석 단 · 반사판)
 # ── 5. 메시 · AO · 미리보기 · 내보내기 ──
-_t = cut('# ── 6. 블렌더 메시').replace("DARKWOOD=(.2, .1, .05)", "DARKWOOD=(.2, .1, .05), MAPLE=(.62, .42, .2), STAGE=(.5, .3, .14), MOSA=(.12, .42, .46), SLAT=(.3, .17, .08), METALR=(.6, .62, .62), FRAME=(.03, .035, .04), LPM=(.6, .5, .33), LINEW=(.85, .85, .82), LINEB=(.05, .15, .45), C02=(.05, .05, .05), CARPET=(.22, .05, .04), ROOFF=(.2, .22, .2), ROOFR=(.07, .24, .14), TEAL=(.05, .22, .26)")
+_t = cut('# ── 6. 블렌더 메시').replace("DARKWOOD=(.2, .1, .05)", "DARKWOOD=(.2, .1, .05), MAPLE=(.62, .42, .2), STAGE=(.5, .3, .14), MOSA=(.12, .42, .46), SLAT=(.3, .17, .08), METALR=(.6, .62, .62), FRAME=(.03, .035, .04), LPM=(.6, .5, .33), LINEW=(.85, .85, .82), LINEB=(.05, .15, .45), NOSE=(.6, .4, .03), C02=(.05, .05, .05), CARPET=(.22, .05, .04), ROOFF=(.2, .22, .2), ROOFR=(.07, .24, .14), TEAL=(.05, .22, .26)")
 for a, b in (("sc.render.resolution_x, sc.render.resolution_y = 960, 600; sc.cycles.samples = 20", "sc.render.resolution_x, sc.render.resolution_y = 880, 550; sc.cycles.samples = 12; sc.render.engine = os.environ.get('PREV_ENGINE', 'BLENDER_EEVEE'); sc.view_settings.view_transform = 'Standard'"), ("l.data.energy = 90 if len(LT) < 10 else 40", "l.data.energy = 60; l.data.use_shadow = False")): assert _t.count(a) == 1, a; _t = _t.replace(a, b)
 exec(compile(_t, 'dorm_shell.py', 'exec'))

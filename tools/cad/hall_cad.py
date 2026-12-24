@@ -21,7 +21,7 @@ S['COL'] = [B(c['x'] - c['r'], c['x'] + c['r'], 0, c.get('h', D['H']), c['z'] - 
 for k, l in S.items(): [chk(s.isValid() and s.Volume > 0, 'solid ' + k) for s in l]
 def room(x, z, e=0): return next((r for r in RM if r['x1'] - e < x < r['x2'] + e and r['z1'] - e < z < r['z2'] + e), None)
 for i, a in enumerate(RM):
-    for b in RM[i + 1:]: chk(min(a['x2'], b['x2']) - max(a['x1'], b['x1']) < .001 or min(a['z2'], b['z2']) - max(a['z1'], b['z1']) < .001, 'rooms overlap %s %s' % (a['id'], b['id']))
+    for b in RM[i + 1:]: chk(a.get('arch') or b.get('arch') or min(a['x2'], b['x2']) - max(a['x1'], b['x1']) < .001 or min(a['z2'], b['z2']) - max(a['z1'], b['z1']) < .001, 'rooms overlap %s %s' % (a['id'], b['id']))
 name = lambda k: (k.get('t') or k['m'].split('_')[-1]) + '@%.2f,%.2f' % (k['x'], k['z'])
 bx = lambda k: [k['x'] + k.get('cx', 0) - k['c'][0], k['x'] + k.get('cx', 0) + k['c'][0], k['z'] + k.get('cz', 0) - k['c'][1], k['z'] + k.get('cz', 0) + k['c'][1]]
 items = [(k, bx(k)) for k in KIT if 'c' in k] + [({**k, 'c': [0, 0, max(q[4] for q in k['cs'])]}, [k['x'] + min(q[0] for q in k['cs']), k['x'] + max(q[1] for q in k['cs']), k['z'] + min(q[2] for q in k['cs']), k['z'] + max(q[3] for q in k['cs'])]) for k in KIT if 'cs' in k]
@@ -48,13 +48,14 @@ for q in J['IDOORS']:   # 문이 열리는 자리
 G, RAD, STEP = .10, .27, .34; nx, nz = int(2 * IX / G) + 1, int(2 * IZ / G) + 1; CL = J['CLS']
 sup = [[0.] * nx for _ in range(nz)]; blk = [[[] for _ in range(nx)] for _ in range(nz)]
 for x1, x2, z1, z2, o in CL:
+    if o.get('water'): continue   # 물을 뺀 뒤에도 바닥까지 걸어 내려갈 수 있는지 본다
     h = o.get('h'); hh = 99 if h is None else h
     for j in range(max(0, int((z1 - RAD + IZ) / G)), min(nz, int((z2 + RAD + IZ) / G) + 2)):
         for i in range(max(0, int((x1 - RAD + IX) / G)), min(nx, int((x2 + RAD + IX) / G) + 2)):
             x, z = -IX + i * G, -IZ + j * G
             if x1 - RAD < x < x2 + RAD and z1 - RAD < z < z2 + RAD: blk[j][i].append(hh)
             if hh < 5 and x1 - .1 < x < x2 + .1 and z1 - .1 < z < z2 + .1: sup[j][i] = max(sup[j][i], hh) if o.get('deck') or hh <= 1.3 else sup[j][i]
-A0 = J['ANCHORS']['enter']; st = [(int((A0[0] + IX) / G + .5), int((A0[1] + IZ) / G + .5), 0.)]; seen = {st[0][:2]: (0, 0.)}; q = 0
+A0 = J['ANCHORS']['enter']; F0 = room(A0[0], A0[1])['y']; st = [(int((A0[0] + IX) / G + .5), int((A0[1] + IZ) / G + .5), F0)]; seen = {st[0][:2]: (0, F0)}; q = 0
 while q < len(st):
     i, j, f = st[q]; q += 1
     for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):

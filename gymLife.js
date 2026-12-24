@@ -4,19 +4,19 @@
 import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=560';
 import { spotsOf } from './dormLife.js?v=560';
 import { kitItem } from './dormBuild.js?v=560';
-import { KIT, ROOMS, HYDRANT, LN, roomAt } from './gymPlan.js?v=560';
+import { KIT, ROOMS, HYDRANT, LN, ANCHORS, roomAt } from './gymPlan.js?v=560';
 import { TXT as GT, MSG as GM } from './gymText.js?v=560';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...GT }, MSG = { ...UM, ...GM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이(모델 밑에서), 반경, 지역 x]
-export const RULES = [[/^hoop[NS]/, 'hoop', 4.6, -1.7, 1.5], [/^bleach/, 'blch', 1.15, .8, 1.2], [/^bars/, 'bars', .5, 1.4, .9], [/^pad/, 'pad', .4, 1.2, .9], [/^board$/, 'esb', .8, -2.5, 1.1], [/^flip/, 'flip', .75, .3, .9], [/^(balls|cage)/, 'ball', .65, .8, 1.0], [/^mat/, 'matg', .85, .8, 1.1], [/^bench/, 'bench', .45, .5, .9], [/^rope/, 'rope', 0, 0, .9], [/^gfan/, 'wfan', .6, -1.5, 1.1],
+export const RULES = [[/^hoop[NS]/, 'hoop', 4.6, -1.7, 1.5], [/^bleach/, 'blch', .35, .7, .95], [/^seatdown/, 'sdwn', .4, .5, .8], [/^bars/, 'bars', .5, 1.4, .9], [/^pad/, 'pad', .4, 1.2, .9], [/^board$/, 'esb', .8, -2.5, 1.1], [/^flip/, 'flip', .75, .3, .9], [/^(balls|cage)/, 'ball', .65, .8, 1.0], [/^mat/, 'matg', .85, .8, 1.1], [/^bench/, 'bench', .45, .5, .9], [/^rope/, 'rope', 0, 0, .9], [/^gfan/, 'wfan', .6, -1.5, 1.1],
   [/^curt/, 'curt', -.7, 1.4, 1.1], [/^podium/, 'podm', -.6, 1.0, .95], [/^pianoG/, 'pno', .7, .8, 1.05], [/^paG/, 'spk', .55, 1.1, .9], [/^mixG/, 'mixg', .6, .15, .9], [/^rackG/, 'rackg', .6, 1.1, .85], [/^tapes/, 'tapg', .55, 1.1, .85], [/^broom/, 'brmg', .55, 1.1, .8], [/^rack[WS]/, 'stow', .6, 1.1, .85], [/^chairs/, 'chrs', .5, .6, .8],
   [/^shoes/, 'shoe', .5, .8, 1.0], [/^trophyG/, 'trop', .5, 1.2, 1.1], [/^boardL/, 'notice', .45, .1, 1.1], [/^umb/, 'umbg', .4, .6, .75], [/^waterG/, 'water', .5, 1.0, .85], [/^pdesk/, 'sdesk', .62, .8, .8, .3], [/^pcP/, 'pc', .75, .25, .75], [/^phoneP/, 'phone', .75, .1, .65], [/^files/, 'filg', .55, 1.2, .75], [/^lock/, 'lock', .48, 1.2, .55], [/^sofaP/, 'sofa', .6, .5, .95], [/^plan$/, 'wbrd', .5, .1, .9],
   [/^stall/, 'stall', .35, 1.1, .95, .3], [/^urin/, 'urin', .5, 1.0, .6], [/^lav/, 'tap', .5, .95, .95, -.4], [/^mir/, 'mirr', .55, .45, .85, .35], [/^tow/, 'towg', .4, 0, .7], [/^mop/, 'mopg', .5, .7, .75], [/^shower/, 'shower', .85, 1.2, .8],
   [/^vault/, 'vlt', .8, 1.0, 1.0], [/^spring/, 'sprg', 0, .4, .8], [/^net/, 'netg', .6, 1.2, .85], [/^pingpong/, 'ttab', .6, 1.0, 1.0], [/^hurdle/, 'hrdl', .95, .8, .85], [/^hoops/, 'hula', .5, .3, .95], [/^vent/, 'vent', 0, .3, .9], [/^emlt/, 'emlt', .45, -.95, .85], [/^recvG/, 'recv', .45, .5, .85], [/^ext/, 'ext', .35, .55, .75], [/^hyd\d/, 'hyd', .35, .62, 1.0, .50]];
 export const spots = () => spotsOf(KIT, RULES);
 const at = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
-export const EXTRA = HYDRANT.map(([lvl, x, z, ry], i) => { const [cx, cz] = at(x, z, ry, -.20, 0), [lx, lz] = at(x, z, ry, -.20, .45); return { kind: 'call', lvl, x: cx, z: cz, lx, lz, h: 1.33, r: .75, i, ry }; });
+export const EXTRA = HYDRANT.map(([lvl, x, z, ry], i) => { const [cx, cz] = at(x, z, ry, -.20, 0), [lx, lz] = at(x, z, ry, -.20, .45); return { kind: 'call', lvl, x: cx, z: cz, lx, lz, h: 1.33, r: .75, i, ry }; }).concat({ kind: 'undr', lvl: 0, x: ANCHORS.under[0], z: ANCHORS.under[1] + .02, lx: ANCHORS.under[0], lz: ANCHORS.under[1] + .6, h: ANCHORS.under[2], r: .85, ry: 0 });
 const BY = { recv: 'LP-1 EM', esb: 'LP-2 F1', wfan: 'LP-2 F1', mixg: 'LP-2 S2' }, ROW = { lobby: 'LP-1 R1', pe: 'LP-1 R1', hall: 'LP-1 R2', chg: 'LP-1 R2', sto: 'LP-1 R3', ctl: 'LP-2 S2', stg: 'LP-2 S1' };
 export const circuitOf = (kind, lvl, x, z) => { if (BY[kind]) return BY[kind]; const r = roomAt(x, z); return (r && ROW[r.id]) || ''; };
 // 전광판 7획 숫자
@@ -61,7 +61,7 @@ const more = o => ({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, scare
     bars(s) { s.label = () => T.bars; return () => { snd('creak'); calm(.06, 60000, 'bars'); return cyc(s, M.bars); }; }, pad(s) { s.label = () => T.pad; return () => { snd('thump', 1); calm(.05, 60000, 'pad'); return t4(M.pad); }; },
     bench(s) { s.label = () => T.bench; return () => { snd('breathCalm'); calm(.08, 90000, 'bench'); return t4(M.bench); }; }, sofa(s) { s.label = () => T.sofa; return () => { snd('creak'); calm(.08, 90000, 'sofa'); return t4(M.sofa); }; },
     pno(s) { s.label = () => T.pno; return () => { snd('note', [261.6, 329.6, 392, 440, 349.2][(s.q = (s.q ?? -1) + 1) % 5]); return cyc(s, M.pno); }; }, vent(s) { s.label = () => T.vent; return () => { snd('wind'); setTimeout(() => snd('drip'), 900)?.unref?.(); if (!s.n) { s.n = 1; scare(.05); } return cyc(s, M.vent); }; },
-    rope: say1('rope', 'creak'), blch: say1('blch', 'creak'), matg: say1('matg', 'tissue'), podm: say1('podm', 'paper'), spk: say1('spk', 'breath'), rackg: say1('rackg', 'click'), tapg: say1('tapg', 'slide'), brmg: say1('brmg', 'locker', .3), stow: say1('stow', 'rattle', 5), chrs: say1('chrs', 'clank', .2), umbg: say1('umbg', 'ui'), filg: say1('filg', 'slide'), mopg: say1('mopg', 'clank', .1), towg: say1('towg', 'tissue'),
+    rope: say1('rope', 'creak'), blch: say1('blch', 'creak'), sdwn: say1('sdwn', 'creak'), undr: say1('undr', 'breath'), matg: say1('matg', 'tissue'), podm: say1('podm', 'paper'), spk: say1('spk', 'breath'), rackg: say1('rackg', 'click'), tapg: say1('tapg', 'slide'), brmg: say1('brmg', 'locker', .3), stow: say1('stow', 'rattle', 5), chrs: say1('chrs', 'clank', .2), umbg: say1('umbg', 'ui'), filg: say1('filg', 'slide'), mopg: say1('mopg', 'clank', .1), towg: say1('towg', 'tissue'),
     vlt: say1('vlt', 'thump', 1), sprg: say1('sprg', 'thump', 1), netg: say1('netg', 'tissue'), ttab: say1('ttab', 'rattle', 3), hrdl: say1('hrdl', 'clank', .4), hula: say1('hula', 'rattle', 8),
   };
 };

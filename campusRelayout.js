@@ -4,7 +4,7 @@
 //   시설 재건축(facilityRebuild)이 짓는 건물은 ZONES 좌표만 바꾸면 새 자리에 지어지므로, 여기서는 그 안의 조사 지점 · 문 같은 데이터만 옮긴다.
 //   나머지(체육관 외관 · 코트 · 경기장 묶음)는 메시째로 옮긴다: 묶음이 구역 안에 다 들어가면 통째로, 합쳐진(bake) 메시는 삼각형 단위로 나눠서.
 import * as THREE from './vendor/three.module.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=562';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=563';
 
 // [이름, 원래 구역 x1, x2, z1, z2, 새 중심으로의 이동 dx, dz, 회전(90° 배수: 구역 중심 기준 — 출입구 방향을 동편 대로 쪽으로)]
 export const MOVES = [
@@ -16,7 +16,7 @@ export const MOVES = [
 export const FAC_MOVES = {
   hist: { from: [84, -11], to: [-88, -16], W: 15.6, D: 10.6 },
   astro: { from: [84, -34], to: [-88, 14], W: 20, D: 16 },
-  aud: { from: [-25, -48], to: [-50, 41.8], W: 18, D: 24 },
+  aud: { from: [-25, -48], to: [-50.7, 41.7], W: 18, D: 24 },
 };
 // 철거: 제1주차장 · 제2주차장(스쿨버스 · 정류장) · 자전거 보관소 · 소각장(분리수거장 · 공중전화 포함)
 export const REMOVES = [

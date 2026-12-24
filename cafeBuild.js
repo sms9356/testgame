@@ -2,10 +2,10 @@
 //   · 단층이라 충돌 · 문은 여기서 벽 목록(WALLS)으로 만들고, 본체 재질 · 여닫이 · 유리문 · 표지는 dormBuild.js, 회로 · 스위치 · 문짝은 unionBuild.js 공용 함수를 쓴다
 //   · 좌표는 cafePlan.js 에만 있다. 상호작용은 cafeLife.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './cafePlan.js?v=562';
-import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=562';
-import { fitLights, rigDoor } from './unionBuild.js?v=562';
-import { cafeMenuTexture } from './decorKit.js?v=562';
+import * as PLAN from './cafePlan.js?v=563';
+import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=563';
+import { fitLights, rigDoor } from './unionBuild.js?v=563';
+import { cafeMenuTexture } from './decorKit.js?v=563';
 const { D, IX, IZ, G, LN, ROOMS, room, WALLS, EXTDOORS, COLS, KIT, TX, TZ, STOOL, META, YARD, WATER, PANEL_AT, HYDRANT } = PLAN, PI = Math.PI, HP = PI / 2;
 export const RIGGED = /SM_FAC_(HYDD|LPND|KWHL)$/;   // 여닫는 문짝 · 원 밸브 손바퀴
 const open = q => q.k === 'door' || q.k === 'pass' || q.k === 'walk' || q.k === 'serve';   // 바닥까지 트인 개구부 (배식구는 배식대가 막는다)
@@ -30,7 +30,8 @@ export function buildCafe2(B, { LITE = false, exitMat } = {}) {
   const Z = B.Z, W2 = D.W / 2, D2 = D.D / 2, HT = D.H, RT = HT + .254, items = B.kit = KIT.map(k => kitItem(Z, k));
   for (const [x1, x2, z1, z2, o] of cafeCols()) B.col(x1, x2, z1, z2, o);
   // 가구 · 장비 (저사양은 걸리는 것 · 만지는 것 · 벽에 걸린 것만)
-  B.models.push(...items.filter(i => !RIGGED.test(i.name) && (!LITE || i.k.c || i.k.t || i.k.y)).map(({ k, ...i }) => i));
+  const HALLR = ROOMS.find(r => r.id === 'hall');   // 식사공간(13.5 × 15.2m)의 식탁 · 의자는 끝에서 끝까지 보인다
+  B.models.push(...items.filter(i => !RIGGED.test(i.name) && (!LITE || i.k.c || i.k.t || i.k.y)).map(({ k, ...i }) => (HALLR && k.x > HALLR.x1 && k.x < HALLR.x2 && k.z > HALLR.z1 && k.z < HALLR.z2 ? { ...i, far: 24 } : i)));
   for (const x of TX) for (const z of TZ) for (const a of STOOL.dx) for (const s of [-1, 1]) B.seat(x + a, STOOL.y + .012, z + s * STOOL.dz, s < 0 ? PI : 0, 'chair');   // 식탁 붙박이 의자 96
   for (const i of items) if (/_CHAIR$/.test(i.name)) B.seat(i.k.x, i.y + .46, i.k.z, i.ry + PI, 'chair'); else if (i.k.t === 'bench') for (const a of [-.45, .45]) B.seat(i.k.x, .47, i.k.z + a, i.ry + PI, 'chair');
   // 옥상: 배기팬 3 · 물탱크 · 환기구 · 배수구

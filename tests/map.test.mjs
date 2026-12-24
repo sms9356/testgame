@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { GUARD_LAYOUT, GUARD_SPUR } from '../guardRoomLayout.js';
 import { ROOMS as B1_ROOMS, STAIR as B1_STAIR, b1RoomAt } from '../b1Plan.js';
+import { T as TUN } from '../tunnelPlan.js';
 const world = readFileSync(new URL('../world.js', import.meta.url), 'utf8');
 const map = readFileSync(new URL('../map.js', import.meta.url), 'utf8');
 const game = readFileSync(new URL('../game.js', import.meta.url), 'utf8');
 const names = ['SLOTS','LAYOUT','GATE_Z','ANNEX','LAYOUT_S','ANNEX_S','MAIN_ZS','WALKWAY','NORTH_Z','ANNEX_DZ','MEGA'];
 names.sort((a,b) => world.indexOf('export const '+a+' =') - world.indexOf('export const '+b+' ='));
 const constants = names.map(n => { const m = world.match(new RegExp('export const '+n+' = [\\s\\S]*?;')); assert.ok(m, n); return m[0].replace('export ', ''); }).join('\n');
-const draw = new Function('GUARD_LAYOUT', 'GUARD_SPUR', 'B1_ROOMS', 'B1_STAIR', constants + '\n' + map.replace(/^import .*;\s*$/gm, '').replace(/export /g, '') + '\nreturn drawMap;')(GUARD_LAYOUT, GUARD_SPUR, B1_ROOMS, B1_STAIR);
+const draw = new Function('GUARD_LAYOUT', 'GUARD_SPUR', 'B1_ROOMS', 'B1_STAIR', 'TUN', constants + '\n' + map.replace(/^import .*;\s*$/gm, '').replace(/export /g, '') + '\nreturn drawMap;')(GUARD_LAYOUT, GUARD_SPUR, B1_ROOMS, B1_STAIR, TUN);
 const roomSource = game.match(/function roomAt\([^]*?\n}/)[0];
 const roomAt = new Function('b1RoomAt', constants + '\n' + roomSource + '\nreturn roomAt;')(b1RoomAt);
 function record(floor, labels = false, doors = []) {
@@ -30,7 +31,7 @@ test('옥상 남쪽과 확장 구역이 지도에 포함된다', () => {
   assert.ok(hasRect(record(3), -36.3, -9.9, 72.6, 19.8));
   const outside = record(0);
   assert.ok(hasRect(outside, -20, -32, 40, 11.5));
-  assert.ok(hasRect(outside, -59, 29.8, 18, 24));   // 대강당 (운동장 서남쪽으로 이전)
+  assert.ok(hasRect(outside, -67.7, 29.7, 34, 24));   // 대강당 (v563 재건축 · 운동장 서남쪽)
   assert.ok(hasRect(outside, -5, -60, 16, 16));
   assert.ok(hasRect(outside, -1.6, -20.5, 5.2, 10.6));
   assert.ok(hasRect(record(4), 12, -34, 12, 20));

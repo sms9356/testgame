@@ -79,9 +79,9 @@ test('예전 상자 가구는 그려지지 않는다: 책상 · 캐비닛 · 냉
   const a = inRoom(on), b = inRoom(off); assert.ok(b > 500, '상자 판 ' + b); assert.ok(a < b * .05, `모델 자리에 남은 상자 꼭짓점 ${a} / ${b}`);
 });
 
-test('시설 의자: 학생회관 소극장 관객석은 무대(-x)를, 대강당 조정실 의자는 믹서대(-z)를 본다', async () => {
-  const s = await readFile(new URL('../facilityRebuild.js', import.meta.url), 'utf8');
-  const { KIT, room } = await import('../unionPlan.js'), h = room('hall'), c = KIT.filter(k => /FCHR/.test(k.m) && k.f === 1 && k.x > h.x1 && k.x < h.x2 && k.z > h.z1); assert.ok(c.length >= 12); assert.ok(c.every(k => Math.sin(k.ry) < -.95), '관객석은 서쪽 무대를 본다'); assert.match(s, /F\.chair\(B, r\.x1 \+ 3\.0, r\.z1 \+ 1\.3, Math\.PI, 0\)/);
+test('시설 의자: 학생회관 소극장 관객석은 무대(-x)를, 대강당 조정실 의자는 믹서대(-x)를 본다', async () => {
+  const A = await import('../audPlan.js'), q = A.room('booth'), a = A.KIT.filter(k => /FCHR/.test(k.m) && k.x > q.x1 && k.x < q.x2 && k.z > q.z1 && k.z < q.z2); assert.equal(a.length, 2); assert.ok(a.every(k => Math.sin(k.ry) < -.95), '조정실 의자는 서쪽 관찰창 · 믹서대를 본다');
+  const { KIT, room } = await import('../unionPlan.js'), h = room('hall'), c = KIT.filter(k => /FCHR/.test(k.m) && k.f === 1 && k.x > h.x1 && k.x < h.x2 && k.z > h.z1); assert.ok(c.length >= 12); assert.ok(c.every(k => Math.sin(k.ry) < -.95), '관객석은 서쪽 무대를 본다');
 });
 
 // ── 생활 상호작용 (staffLife.js) ──

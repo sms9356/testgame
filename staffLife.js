@@ -3,7 +3,7 @@
 //   · 메시는 처음 만질 때 만든다. 닫힌 모델(InstancedMesh 한 칸)을 감추고 「속이 빈 몸통 + 문짝」으로 바꿔 끼운다 — 모델을 못 불러오면 닫힌 모습 그대로 글만 나온다
 //   · 전기가 필요한 것(냉장고 불 · PC · 복합기)은 전력 상태를 따른다. 새 조명 0 (빛은 가산 혼합 판)
 //   · 교무실 모델이 없는 저사양 · ?nostaff3d 에서는 아무것도 만들지 않는다
-import { makeLife, ease, localAt } from './lifeKit.js?v=562';
+import { makeLife, ease, localAt } from './lifeKit.js?v=563';
 export { ease };
 export const TXT = {
   fridge: ['냉장고 열기', 'Open the fridge', '冷蔵庫を開ける', '打开冰箱'], fridgeC: ['냉장고 닫기', 'Close the fridge', '冷蔵庫を閉める', '关上冰箱'],

@@ -2,9 +2,9 @@
 //   · 골조 · 문 · 계단 · 충돌 = dormBuild.js buildPlan, 회로 · 스위치 · 문짝 = unionBuild.js 공용 함수. 이 파일: 간판 · 표지 · 청구기호 안내 · 서랍
 //   · 좌표는 libraryPlan.js 에만 있다. 상호작용은 libraryLife.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './libraryPlan.js?v=562';
-import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=562';
-import { fitLights, rigDoor } from './unionBuild.js?v=562';
+import * as PLAN from './libraryPlan.js?v=563';
+import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=563';
+import { fitLights, rigDoor } from './unionBuild.js?v=563';
 const { D, IX, IZ, ZW, ROOMS, room, KIT, ANCHORS, PANEL_AT, META } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH;
 export const libraryCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND|CCAD)$/;   // 여닫는 문짝 · 목록 카드 서랍

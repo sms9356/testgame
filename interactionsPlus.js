@@ -4,7 +4,7 @@
 //   방송실 조정실: 카세트 데크에 꽂힌 테이프 틀기 (「학교종」 반주 — 늘어진 카세트 소리)
 //   새 건물 실사 모델: 정수기 물 마시기 · 벽시계 보기 · 소화기 · 화분
 // 메시는 처음 쓸 때만 만든다(커튼) — 평소 그리기 비용은 차임 스위치함 하나뿐. 전등 스위치는 전기팀 담당이라 손대지 않는다.
-import { SPOT as BC_SPOT } from './bcastPlan.js?v=562';
+import { SPOT as BC_SPOT } from './bcastPlan.js?v=563';
 export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNote, P, FL, giveItem }) {
   const wallDeco = o => { o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); if (!bb.isEmpty()) (RBG.wallDeco ||= []).push({ id: o.name, x1: bb.min.x, x2: bb.max.x, z1: bb.min.z, z2: bb.max.z, y1: bb.min.y, y2: bb.max.y }); };   // 벽 장식 등록 — 벽걸이 장치가 피한다
   if (!RBG || !RBG.BLD || installInteractionsPlus.done) return 0; installInteractionsPlus.done = true;

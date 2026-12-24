@@ -1,17 +1,17 @@
 // 캠퍼스 8개 시설 재건축 (사용자 제공 「서린고 8개 시설 종합 콘셉트 설계」 PDF · 시설 면적 일람 · 가구/설비 일람 · 재질/벽지/천장 코드 CSV)
 //   본관 · 별관을 뺀 예전 건물(청운학사 · 학생회관 · 대강당 · 분리수거/소각장 · 과학천문관 · 역사관)은 터(외곽 치수 그대로)의 메시 · 충돌 상자 · 조명을 걷어 내고 새로 짓는다.
-//   급식실(v558) · 체육관 · 수영장(v562)은 걸어 들어가는 진짜 건물이다 (설계 *Plan.js · 시공 *Build.js). 예전에는 실내가 5 · 6 · 7층 공간에 따로 있었다.
+//   급식실(v558) · 체육관 · 수영장(v562) · 대강당(v563)은 걸어 들어가는 진짜 건물이다 (설계 *Plan.js · 시공 *Build.js). 예전에는 실내가 5 · 6 · 7층 공간에 따로 있었다.
 //   공통: 남측 중앙 출입구 · 북측/남측 실 + 가운데 복도 · 2층 건물은 직선 계단 · 600×600 T-bar 천장 · 2구 형광등 · 벽돌/철근콘크리트 외장
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=562';
-import { pbr } from './tex.js?v=562';
-import { placeModels } from './rebuild/models.js?v=562'; import { buildB1Fac } from './b1Build.js?v=562'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=562';
-import * as PT from './rebuild/periodTex.js?v=562';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=562';
-import { buildDorm2 } from './dormBuild.js?v=562'; import { buildUnion2 } from './unionBuild.js?v=562'; import { buildLibrary2 } from './libraryBuild.js?v=562'; import { buildCafe2 } from './cafeBuild.js?v=562'; import { buildGym2 } from './gymBuild.js?v=562'; import { SITE as GYM_SITE, D as GYM_D, inGym } from './gymPlan.js?v=562'; import { buildPool2 } from './poolBuild.js?v=562'; import { SITE as POOL_SITE, D as POOL_D } from './poolPlan.js?v=562'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=562'; import { panelMesh } from './facExhibit.js?v=562';
-import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=562';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=563';
+import { pbr } from './tex.js?v=563';
+import { placeModels } from './rebuild/models.js?v=563'; import { buildB1Fac } from './b1Build.js?v=563'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=563';
+import * as PT from './rebuild/periodTex.js?v=563';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=563';
+import { buildDorm2 } from './dormBuild.js?v=563'; import { buildUnion2 } from './unionBuild.js?v=563'; import { buildLibrary2 } from './libraryBuild.js?v=563'; import { buildCafe2 } from './cafeBuild.js?v=563'; import { buildGym2 } from './gymBuild.js?v=563'; import { SITE as GYM_SITE, D as GYM_D, inGym } from './gymPlan.js?v=563'; import { buildPool2 } from './poolBuild.js?v=563'; import { buildAud2 } from './audBuild.js?v=563'; import { SITE as AUD_SITE, D as AUD_D, ANCHORS as AUD_AT, inAud } from './audPlan.js?v=563'; import { SITE as POOL_SITE, D as POOL_D } from './poolPlan.js?v=563'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=563'; import { panelMesh } from './facExhibit.js?v=563';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=563';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -110,7 +110,7 @@ export function taegukgiTexture() {
 // ───────── 철거 ─────────
 // 캠퍼스 재배치 (campusRelayout.js): 서쪽 = 학술 · 생활(청운학사 · 학생회관 · 역사관 · 과학천문관), 동쪽 = 스포츠(수영장 …), 체육관 자리 = 대강당, 소각장 철거
 export const ZONES = {
-  dorm: { cx: -86, cz: -42, W: 22, D: 14 }, union: { cx: -88, cz: 42, W: 22, D: 14 }, aud: { cx: -50, cz: 41.8, W: 18, D: 24 },   // 운동장 서남쪽 (본관에서 운동장 전망이 트이게 — 예전 38, 24)
+  dorm: { cx: -86, cz: -42, W: 22, D: 14 }, union: { cx: -88, cz: 42, W: 22, D: 14 }, aud: AUD_SITE,   // 대강당: v563 재건축 — 운동장 서남쪽, 정면은 동쪽(운동장 산책로)
   library: { cx: 84, cz: 39, W: 22, D: 18 },   // 중앙학술정보관: v556 재건축 (제자리)
   astro: { cx: -88, cz: 14, W: 20, D: 16 }, hist: { cx: -88, cz: -16, W: 15.6, D: 10.6 },
   cafe: CAFE_SITE, pool: POOL_SITE, gym: GYM_SITE,   // 체육관 · 수영장: v562 재건축 (자리는 설계 파일의 SITE)   // 급식실: 운동장 서쪽 · 동측(운동장 쪽) 현관 — 예전 -39, 18.75
@@ -787,123 +787,6 @@ function buildRecycle(ctx, Z) {   // 분리수거 · 소각장 16 × 11m · 1층
   return { B, anchors: { east_incinerator: [...an.incAt, 1.0, 0] } };
 }
 
-function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · 행사) — 북측 무대 · 측면 준비실 / 객석 200석 / 남측 로비 · 음향조명 조정실 · 장비창고
-  const B = new Fac(ctx, Z, { id: 'aud', name: '대강당', levels: 1, H: 8.0 });
-  const H = B.H, hx = B.Z.W / 2 - WALL_T, hz = B.Z.D / 2 - WALL_T, F = FURN, an = {};
-  shell(B, { sign: '대 강 당', signSub: 'GRAND AUDITORIUM · 2008 개교 40주년 기념관', winStep: 4.2, door: 2.6, noWin: () => false });
-  const zStage = -hz + 6.2, zLobby = hz - 4.6, stageH = 1.0, hallCeil = 7.2;
-  const mk = (name, x1, x2, z1, z2, gaps, fin) => ({ name, x1, x2, z1, z2, lvl: 0, F: fin[0], W: fin[1], C: fin[2], ceil: fin[3], gaps: { N: [], S: [], W: [], E: [], ...gaps } });
-  // 실: 객석 홀 (무대 포함) / 준비실 2 (무대 좌우) / 로비 / 음향·조명 조정실 / 장비창고
-  const wing = 3.0;
-  const hall = mk('객석 · 무대', -hx, hx, -hz, zLobby - .06, { S: [[-1.4, 1.4, 2.6], [-hx + 1.0, -hx + 2.2, 2.1], [hx - 2.2, hx - 1.0, 2.1]] }, ['F03', 'W01', 'C02', hallCeil]);
-  const lobby = mk('로비', -hx + 5.2, hx - 5.2, zLobby + .06, hz, { N: [[-1.4, 1.4, 2.6]], S: [[-1.3, 1.3, 2.6]] }, ['F01', 'W01', 'C01', 3.0]);
-  const ctl = mk('음향 · 조명 조정실', -hx, -hx + 5.1, zLobby + .06, hz, { N: [[-hx + 1.0, -hx + 2.2, 2.1]] }, ['F01', 'W01', 'C01', 3.0]);
-  const sto = mk('장비창고', hx - 5.1, hx, zLobby + .06, hz, { N: [[hx - 2.2, hx - 1.0, 2.1]] }, ['F05', 'W04', 'C04', 3.0]);
-  [hall, lobby, ctl, sto].forEach(r => room(B, r));
-  // 조정실 · 창고 ↔ 로비 칸막이, 홀 ↔ 남측 실 벽 (구멍 제외)
-  B.col(-hx + 5.1, -hx + 5.26, zLobby, hz); B.col(hx - 5.26, hx - 5.1, zLobby, hz);
-  [[-hx, -hx + 1.0], [-hx + 2.2, -1.4], [1.4, hx - 2.2], [hx - 1.0, hx]].forEach(([a, b]) => B.col(a, b, zLobby - .08, zLobby + .08));
-  doorway(B, 'z', zLobby - .06, -hx + 1.0, -hx + 2.2, 0, .9); doorway(B, 'z', zLobby - .06, hx - 2.2, hx - 1.0, 0, .9);
-  // 조정실 관람창 (홀 쪽)
-  { const gl = B.mesh(new THREE.PlaneGeometry(2.6, 1.0), GLASS(), -hx + 3.0, 1.7, zLobby, {}); gl.renderOrder = 2; B.box(2.7, .06, .2, 'FRAME', -hx + 3.0, 1.2, zLobby); B.box(2.7, .06, .2, 'FRAME', -hx + 3.0, 2.2, zLobby); }
-  // 무대 (높이 1.0m) + 앞면 + 계단 (좌우 5단) + 준비실 칸막이 (무대 좌우 날개)
-  const sx1 = -hx + wing, sx2 = hx - wing;
-  B.box(sx2 - sx1, stageH - .004, zStage - (-hz) - .01, 'DARKWOOD', 0, (stageH - .004) / 2, (-hz + .01 + zStage) / 2);   // 뒷벽 라이너와 1cm 띄운다 (같은 면 깜빡임)
-  B.box(sx2 - sx1 - .02, .008, zStage + hz - .03, 'F03', 0, stageH + .002, (-hz + zStage) / 2);   // 무대 마루 (주석에 묻혀 빠져 있던 판)
-  B.box(sx2 - sx1, stageH - .1, .04, 'BLACK', 0, (stageH - .1) / 2, zStage + .02);
-  B.col(sx1, sx2, -hz, zStage, { h: stageH });
-  [sx1 + .6, sx2 - .6].forEach(x => { for (let i = 0; i < 5; i++) { const h = (i + 1) * .2, z = zStage + 1.25 - i * .25; B.box(1.0, h, .25, 'DARKWOOD', x, h / 2, z); B.col(x - .5, x + .5, z - .125, z + .125, { h }); } });
-  // 준비실 (무대 측면 · 좌우): 칸막이벽 + 문
-  [[-hx, sx1, '무대 측면 준비실 (서)'], [sx2, hx, '무대 측면 준비실 (동)']].forEach(([a, b, nm], i) => { const xw = i ? a : b;
-    B.box(.12, hallCeil, zStage + hz, 'W01', xw, hallCeil / 2, (-hz + zStage) / 2); B.box(b - a, hallCeil - 2.2, .12, 'W01', (a + b) / 2, 2.2 + (hallCeil - 2.2) / 2, zStage);
-    B.box(b - a - 1.2, 2.2, .12, 'W01', i ? a + .6 + (b - a - 1.2) / 2 + .6 : a + (b - a - 1.2) / 2, 1.1, zStage);
-    B.col(xw - .08, xw + .08, -hz, zStage); const dx = i ? [a, a + 1.2] : [b - 1.2, b]; B.col(i ? a + 1.2 : a, i ? b : b - 1.2, zStage - .08, zStage + .08); doorway(B, 'z', zStage + .06, dx[0], dx[1], 0, .9);
-    B.box(b - a - .1, .02, zStage + hz - .1, 'C01', (a + b) / 2, 3.0, (-hz + zStage) / 2); B.lamp((a + b) / 2, (-hz + zStage) / 2, 0, 2.96, 1);
-    F.cabinet(B, (a + b) / 2, -hz + .3, 0, 0, .9, .45, 1.8, 'GREYSTEEL'); B.box(.9, .02, .5, 'CHROME', (a + b) / 2, 1.5, -hz + .08, { rx: Math.PI / 2 });
-    B.sign(nm.replace(/ \(.\)/, ''), '', .9, .14, dx[0] + .6, 2.4, zStage + .075, 0, ['#f2efe6', '#1c2226']); });
-  // 무대 커튼 (방염 벨벳) · 상부 막 · 무대 조명바 3 (6000×300×500) · 태극기 · 강연대 · 그랜드피아노
-  B.box(sx2 - sx1, 1.1, .1, 'VELVET', 0, hallCeil - .6, zStage - .2); [-1, 1].forEach(s => { for (let k = 0; k < 6; k++) B.box(.32, hallCeil - 1.2 - stageH, .12, 'VELVET', s * ((sx2 - sx1) / 2 - .2 - k * .26), stageH + (hallCeil - 1.2 - stageH) / 2, zStage - .25 - (k % 2) * .06); });
-  [-1, 1].forEach(s => { const bx0 = s * ((sx2 - sx1) / 2 - .85), y = stageH + 1.35;   // 커튼 묶음 끈 (금색 술 · 무대 측벽 고리)
-    B.box(1.62, .06, .24, 'BRASS', bx0, y, zStage - .28, { rz: s * .05 }); B.cyl(.012, .012, .5, 'BRASS', bx0 - s * .7, y - .28, zStage - .16); B.cyl(.045, .02, .16, 'BRASS', bx0 - s * .7, y - .58, zStage - .16, { seg: 8 });
-    B.box(.05, .1, .1, 'BRASS', s * ((sx2 - sx1) / 2 - .02), y, zStage - .28); });
-  B.box(sx2 - sx1 - .4, hallCeil - 1.6 - stageH, .06, 'VELVET', 0, stageH + (hallCeil - 1.6 - stageH) / 2, -hz + .5);   // 무대 뒤 배경막
-  [-hz + 1.6, -hz + 3.4, zStage - 1.2].forEach(z => { B.box(6.0, .3, .3, 'BLACK', 0, hallCeil - .9, z); for (let k = -2; k <= 2; k++) B.put('fac/SM_FAC_PARL', 0, k * 1.2, z, z > -hz + 3 && z > zStage - 1.5 ? Math.PI : 0, { y: hallCeil - 1.05, t: 'parl' }); B.cyl(.012, .012, .9, 'STEEL', -2.9, hallCeil - .45, z); B.cyl(.012, .012, .9, 'STEEL', 2.9, hallCeil - .45, z); });
-  // 프로시니엄 (무대 개구부 액자): 상부 머리벽 + 좌우 기둥 몰딩 (짙은 목재) — 막 · 커튼은 그 뒤에 걸린다
-  B.box(sx2 - sx1, 1.0, .22, 'W01', 0, hallCeil - .5, zStage + .02); B.box(sx2 - sx1, .16, .06, 'DARKWOOD', 0, hallCeil - 1.06, zStage + .15);
-  [sx1 + .08, sx2 - .08].forEach(x => B.box(.16, hallCeil - stageH - 1.0, .06, 'DARKWOOD', x, stageH + (hallCeil - stageH - 1.0) / 2, zStage + .15));
-  B.box(sx2 - sx1 - .3, .1, .05, 'DARKWOOD', 0, stageH - .05, zStage + .06);   // 무대 앞 단 몰딩
-  // 교기 (깃대 받침 · 무대 동측) — 국기는 뒷벽 중앙, 교기는 무대 위 오른편에 세우는 것이 행사 관례
-  { const fx = sx2 - 1.3, fz = -hz + 1.6, t = canvasSign('서 린', '서린고등학교 · 1968', 512, 340, '#1d2f5e', '#f0dc98');
-    B.cyl(.18, .22, .1, 'BRASS', fx, stageH + .05, fz, { seg: 12 }); B.cyl(.02, .02, 2.6, 'BRASS', fx, stageH + 1.35, fz); B.sph(.05, 'BRASS', fx, stageH + 2.68, fz, { ws: 8, hs: 6 });
-    B.mesh(new THREE.PlaneGeometry(1.05, .7), new THREE.MeshStandardMaterial({ map: t, roughness: .85, side: THREE.DoubleSide }), fx + .55, stageH + 2.2, fz, { rz: -.04 });
-    B.box(.06, .06, .1, 'BRASS', fx + 1.1, stageH + 1.82, fz); B.col(fx - .22, fx + .22, fz - .22, fz + .22, { h: stageH + 2.6 }); }
-  { const fm = new THREE.MeshStandardMaterial({ map: taegukgiTexture(), roughness: .8 }); B.mesh(new THREE.PlaneGeometry(2.7, 1.8), fm, 0, 4.4, -hz + .54); B.box(2.8, 1.9, .03, 'DARKWOOD', 0, 4.4, -hz + .52); }
-  { const lx = 0, lz = zStage - 1.4; B.put('fac/SM_FAC_PODM', 0, lx, lz, 0, { y: stageH + .003, c: [.45, .29, 1.2], t: 'podm' }); an.lectern = [lx, lz + .9]; }
-  B.put('fac/SM_FAC_GPNO', 0, sx1 + 2.4, -hz + 2.6, 0, { y: stageH + .003, c: [.76, 1.05, .95], t: 'gpno' });   // 그랜드 피아노 (건반 = 객석 쪽)
-  // 스피커 2 (무대 앞 좌우)
-  [-1, 1].forEach(s => B.put('fac/SM_FAC_PASP', 0, s * (hx - 1.0), zStage + .6, -s * .18, { c: [.31, .26], t: 'pasp' }));
-  // 객석 200석 (접이식 극장 의자 550 × 900 · 패브릭 좌판/등판 + 스틸 등받이 셸 + 공용 옆판 · 팔걸이): 좌우 블록 10석 × 10열 · 가운데 통로 1.4m · 측면 통로 2.6m
-  //   열 수는 홀 안쪽(로비 칸막이 zLobby 앞 1.3m 뒤통로 확보)에서 계산한다 — 예전엔 12열 고정이라 26m 터 기준 배치가 24m 터에서 마지막 열 · 카펫이 로비 칸막이를 뚫고 나왔다
-  const rowGap = .9, seatZ0 = zStage + 2.4, seatPer = 10, sw = .55, zBackAisle = zLobby - 1.3;
-  const nRow = Math.floor((zBackAisle - .35 - seatZ0) / rowGap) + 1;
-  const seatBlocks = [[-.7 - seatPer * sw, -.7], [.7, .7 + seatPer * sw]];
-  const seatPos = []; for (let rI = 0; rI < nRow; rI++) seatBlocks.forEach(([a]) => { for (let k = 0; k < seatPer; k++) seatPos.push([a + sw * (k + .5), seatZ0 + rI * rowGap, rI]); });
-  {   // 의자 한 자리 = 모델 하나 (공용 받침대는 +x 쪽), 줄마다 서쪽 끝에 받침대 하나 더
-    seatPos.forEach(([x, z]) => B.model('fac/SM_FAC_ASEA', x, .025, z, Math.PI));
-    for (let rI = 0; rI < nRow; rI++) seatBlocks.forEach(([a, b]) => { const z = seatZ0 + rI * rowGap; B.model('fac/SM_FAC_ASED', a - sw / 2, .025, z, Math.PI); B.col(a, b, z - .25, z + .32, { h: .5 }); });
-    // 통로 카펫: 맨 앞 열 앞 ~ 뒤통로 끝 (홀 안쪽만 — 로비 칸막이 0.15m 앞에서 끝난다)
-    { const cz1 = seatZ0 - .9, cz2 = zLobby - .15; B.plane(1.3, cz2 - cz1, 'CARPET', 0, .03, (cz1 + cz2) / 2); }
-    an.tag = [-.7 - 3 * sw, seatZ0 + 4 * rowGap - .45];
-    seatPos.forEach(([x, z]) => B.seat(x, .5, z, 0, 'auditorium'));   // 좌석 목록(decorKit setSeats)에 등록
-    // 객석 열 번호판 (통로 쪽 옆판 끝): 숫자를 한 장의 캔버스에 그리고 UV 로 잘라 한 메시로 합친다
-    { const cv = document.createElement('canvas'); cv.width = 64 * nRow; cv.height = 64; const g2 = cv.getContext('2d'); g2.fillStyle = '#d8c48a'; g2.fillRect(0, 0, cv.width, 64); g2.fillStyle = '#2a1e10'; g2.font = 'bold 40px "Noto Sans KR", sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle';
-      for (let i = 0; i < nRow; i++) g2.fillText(`${i + 1}열`, 32 + i * 64, 34);
-      const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace; const gN = [];
-      for (let rI = 0; rI < nRow; rI++) [-1, 1].forEach(sd => { const pg = new THREE.PlaneGeometry(.12, .08), uv = pg.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setX(k, (rI + uv.getX(k)) / nRow);
-        pg.rotateY(sd < 0 ? Math.PI / 2 : -Math.PI / 2); pg.translate(B.wx(sd * .73), .32, B.wz(seatZ0 + rI * rowGap + .02)); gN.push(pg); });
-      const mn = new THREE.Mesh(mergeGeometries(gN), new THREE.MeshBasicMaterial({ map: t2, color: 0x9a9a90 })); mn.userData.dynamic = true; B.g.add(mn); } }
-  // 노출 트러스 (C-02 차콜 천장 아래) + 형광등 · 무대 PAR
-  for (let z = -hz + 2; z < zLobby; z += 3.2) { B.box(2 * hx, .3, .12, 'BLACK', 0, hallCeil - .2, z); B.box(2 * hx, .06, .06, 'BLACK', 0, hallCeil - .65, z); for (let x = -hx + .8; x < hx; x += 1.6) B.box(.04, .5, .04, 'BLACK', x, hallCeil - .42, z, { rz: .6 }); }
-  // 객석 형광등: 트러스 사이(트러스 z + 1.6) 에 매달고 천장까지 걸이봉 2개 — 예전엔 트러스와 0.2m 어긋난 채 천장 0.7m 아래 허공에 떠 있었다
-  { const ly = hallCeil - 1.1; for (let x = -6; x <= 6; x += 3) for (let z = -hz + 3.6; z < zLobby - 1; z += 3.2) { if (z < zStage + 1) continue; B.lamp(x, z, 0, ly); [-.5, .5].forEach(d => B.cyl(.008, .008, hallCeil - ly - .035, 'STEEL', x + d, (hallCeil + ly + .035) / 2, z)); } }
-  // 조정실: 음향 믹서대 (1200×800×750) + 랙 + 의자 / 창고: 선반 · 접이식 의자 묶음
-  { const r = ctl; B.put('fac/SM_FAC_CTAB', 0, r.x1 + 3.0, r.z1 + .6, 0, { v: [.78, 1.01, 1.05], c: [.7, .4, .75] }); B.put('fac/SM_FAC_MIXR', 0, r.x1 + 3.0, r.z1 + .6, 0, { y: .772, t: 'mixr' });
-    F.chair(B, r.x1 + 3.0, r.z1 + 1.3, Math.PI, 0); B.put('fac/SM_FAC_SRCK', 0, r.x1 + .42, r.z2 - .6, Math.PI / 2, { c: [.31, .32], t: 'srck' }); an.mixer = [r.x1 + 3.0, r.z1 + 1.35];
-    lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); }
-  { const r = sto; [0, 1].forEach(k => F.shelf(B, r.x1 + 1.2 + k * 2.0, r.z2 - .35, Math.PI, 0, 1.8, .45, 1.8, 'GREYSTEEL', 5, ['BLACK', 'PANEL'])); for (let k = 0; k < 4; k++) B.put('fac/SM_FAC_FCHR', 0, r.x1 + .5, r.z1 + .8 + k * .58, Math.PI / 2 + (k % 2 ? .12 : -.08), { c: [.23, .24, .46] }); lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); }
-  { const r = lobby; lampsGrid(B, { ...r, ceil: 3.0 }, 2.4); B.put('room/SM_RM_TROP', 0, r.x1 + .26, (r.z1 + r.z2) / 2, Math.PI / 2, { c: [1.1, .21], t: 'trop' }); B.put('fac/SM_FAC_BNCH', 0, r.x2 - .30, (r.z1 + r.z2) / 2, -Math.PI / 2, { c: [.75, .17, .45] }); B.box(1.6, 1.0, .02, 'CORK', 2.6, 1.6, r.z1 + .08); notice08(B, 1.5, .56, 2.6, 1.6, r.z1 + .095, 0);
-    { const ux = -2.0, uz = r.z2 - .35; B.cyl(.16, .16, .55, 'SS', ux, .275, uz, { seg: 16 }); [['RED', .05, .04], ['BLACK', -.04, -.05]].forEach(([k, a, b]) => B.cyl(.012, .03, .85, k, ux + a, .45, uz + b, { seg: 6, rz: a * 1.2, rx: b * 1.2 })); B.col(ux - .18, ux + .18, uz - .18, uz + .18); }   // 우산꽂이
-    exitPicto(B, 0, 2.8, r.z2 - .015, Math.PI); B.sign('객석 입구', '', 1.4, .22, 0, 2.85, r.z1 + .07, 0, ['#1c2a34', '#f4eedc']); }
-  // 디테일 보강: 측벽 흡음 패널 · 객석 통로 발밑등 · 행사 현수막 · 보면대 · 마이크 스탠드 · 모니터 스피커 · 흩어진 팸플릿 · 소화기
-  for (let z = zStage + 2.2; z < zLobby - 1; z += 2.4) [-1, 1].forEach(s => { B.box(.05, 2.2, 1.9, (Math.round(z) % 2) ? 'FABRIC' : 'VELVET', s * (hx - .03), 3.2, z); B.box(.06, .08, 2.0, 'DARKWOOD', s * (hx - .04), 1.0, z); });
-  for (let k = 0; k < nRow; k++) { const z = seatZ0 + k * rowGap; [-.62, .62].forEach(x => B.box(.08, .05, .04, 'WHITE', x, .2, z + .3)); }
-  B.sign('서린고 방송부 창립 30주년 기념방송', '2008. 10. 12 (일) 리허설 19:00 ~ 21:00', 7.2, .9, 0, hallCeil - 1.9, zStage - .32, 0, ['#5a1020', '#f4e6c0']);
-  [[-1.8, -.9], [-1.0, -1.1], [1.2, -1.0]].forEach(([x, dz], k) => B.put('room/SM_RM_MSTD', 0, x, zStage + dz - 1.2, Math.PI + (k - 1) * .3, { y: stageH + .003 }));
-  [-.6, .6].forEach(x => B.put('room/SM_RM_MIC', 0, x, zStage - .9, 0, { y: stageH + .003 }));
-  [-2.6, 2.6].forEach(x => B.put('fac/SM_FAC_WEDG', 0, x, zStage - .45, Math.PI, { y: stageH + .003 }));
-  for (let k = 0; k < 14; k++) { const x = (Math.sin(k * 7.3) * .5) * 2 * hx * .7, z = zStage + 2.6 + ((k * 3.7) % (zLobby - zStage - 3.2)); B.box(.21, .004, .3, 'WHITE', x, .035, z, { ry: k * 1.3 }); }
-  [-1, 1].forEach(s => extTagged(B, s * (hx - .25), zLobby - .6, -s * Math.PI / 2));   // 분말 소화기 (실사)
-  // 2차 디테일: 무대 앞 단 황동 노싱 · 풋라이트 갓 9 (형광등 묶음에 넣어 스위치로 같이 꺼진다 · 새 광원 없음) · 앞 바닥 검정 에이프런 띠
-  B.box(sx2 - sx1 - .3, .025, .05, 'BRASS', 0, stageH + .005, zStage + .05); B.box(sx2 - sx1, .01, .5, 'BLACK', 0, .012, zStage + .3);
-  for (let k = -4; k <= 4; k++) { const x = k * 1.15; B.box(.42, .08, .12, 'BLACK', x, stageH + .045, zStage - .1, { rx: -.35 }); const g = new THREE.BoxGeometry(.36, .02, .05); g.rotateX(-.35); g.translate(B.wx(x), stageH + .07, B.wz(zStage - .06)); (B.lamps[0] ||= []).push(g); }
-  // 조정실 관람창: 가운데 멀리언 · 창대 · 위 '조정실' 표지 · 창 안쪽 블라인드 반쯤
-  B.box(.05, 1.0, .1, 'FRAME', -hx + 3.0, 1.7, zLobby); B.box(2.8, .04, .3, 'TRIM', -hx + 3.0, 1.18, zLobby - .05); B.sign('음향 · 조명 조정실', '', 1.2, .16, -hx + 3.0, 2.4, zLobby - .13, Math.PI, ['#1c2a34', '#f4eedc']);
-  for (let k = 0; k < 6; k++) B.box(2.55, .012, .04, 'WHITE', -hx + 3.0, 2.15 - k * .05, zLobby + .07, { rx: .9 });
-  B.addSwitch(1.9, B.Z.D / 2 - WALL_T - LIN - .01, Math.PI, 0, '대강당 형광등 스위치');
-  // 외관 보강 (남측 현관 앞): 공연 포스터 게시함 2 · 세로 현수막 2 · 화분 4 · 벤치 2 · 바닥 안내판
-  { const zf = B.Z.D / 2 + .02;
-    [-1, 1].forEach(s => { const x = s * 4.2; B.box(1.3, 1.7, .12, 'ALU', x, 1.45, zf + .06); B.box(1.15, 1.5, .02, 'CORK', x, 1.45, zf + .13);
-      B.sign(s < 0 ? '기념방송 리허설' : '방송부 창립 30주년', s < 0 ? '10. 12 (일) 19:00 ~ 21:00 · 대강당' : '서린제 10. 15 ~ 10. 17 · 대강당', 1.0, .5, x, 1.75, zf + .15, 0, ['#f2eadb', '#5a1020']);
-      B.box(.9, 3.2, .02, 'VELVET', s * 6.6, 4.4, zf + .03); B.sign('서린고', '', .8, .3, s * 6.6, 5.6, zf + .045, 0, ['#5a1020', '#f4e6c0']);
-      [2.9, 7.6].forEach(px => { const x2 = s * px, z2 = zf + 1.1; B.box(.7, .45, .7, 'CONC', x2, .225, z2); B.box(.62, .03, .62, 'SOIL' in lib() ? 'SOIL' : 'DARKWOOD', x2, .45, z2); B.model('potted_plant_04', x2, .46, z2, px, 3.4); B.col(x2 - .35, x2 + .35, z2 - .35, z2 + .35, {}); });   // 콘크리트 화분대 + 실사 화분 (예전: 갓 모양 원통 덤불)
-      const bx = s * 5.3, bz = zf + 2.4; B.model('sf_park_bench', bx, 0, bz, 0); B.col(bx - .92, bx + .92, bz - .3, bz + .3, { h: .5 }); });   // 실사 공원 벤치 (예전: 판자 + 상자 다리)
-    B.box(.6, .9, .04, 'WHITE', 2.0, .7, zf + 3.0, { rx: -.2 }); B.sign('관계자 외 출입금지', '휴교 중 · 교무부', .55, .3, 2.0, .78, zf + 3.04, 0, ['#f4f0e4', '#b01818']); }
-  B.finish();
-  // 비상구 2 (동 · 서 측벽 앞쪽) 표지
-  [-1, 1].forEach(s => B.sign('비 상 구', '', .7, .2, s * (hx - .02), 2.5, zStage + 3, -s * Math.PI / 2, ['#0a3a1a', '#7dffa0']));
-  return { B, anchors: { lectern: an.lectern, tag: an.tag, mixer: an.mixer, curtain: [sx1 + .6, zStage - .6] } };
-}
-
 function retexture(F, rules) {   // 실내 층(지하 4번 층)의 바닥/벽/천장 메시 재질을 코드 재질로 (월드 좌표 UV 로 다시 깐다)
   if (!F || !F.interior) return 0; let n = 0; const bb = new THREE.Box3(), sz = new THREE.Vector3(), v = new THREE.Vector3(); F.interior.updateMatrixWorld(true);
   F.interior.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position || o.userData.facDone) return; const m = Array.isArray(o.material) ? null : o.material; if (!m || m.transparent || (m.emissive && m.emissiveIntensity > .3 && m.emissive.getHex())) return;
@@ -927,6 +810,7 @@ export function installFacilityRebuild(ctx) {
   const protect = new Set(); const keep = o => { if (!o) return; o.traverse ? o.traverse(c => protect.add(c)) : protect.add(o); for (let a = o.parent; a; a = a.parent) protect.add(a); };
   // 조상까지 보호하면 그룹이 통째로 살아남으므로, 조상은 walk 단계에서만 통과시키고 메시는 개별 판정 → protect 에는 메시만
   const keepMesh = new Set(); (world.props || []).forEach(p => { if (p.mesh) p.mesh.traverse(c => keepMesh.add(c)); }); (world.items || []).forEach(i => { if (i.mesh) i.mesh.traverse(c => keepMesh.add(c)); });
+  zones.push({ cx: -33.68, cz: 46.5, W: 2.65, D: 11.2 });   // 대강당 현관 계단 · 경사로 자리 (demolish 가 사방 2m 를 더한다)
   const res = demolish(ctx, zones, keepMesh);
   // 옛 시설 묶음(청운학사 · 학생회관 · 천문관 옛 현관 캐노피 · 간판)과 옛 분리수거장 동쪽 담장(구역 2m 밖)까지 통째로 걷는다 — 소품(keepMesh)은 남김
   { const extra = [[78.3, 94.8, 9.8, 21.2]], kill = [], b3 = new THREE.Box3(), c3 = new THREE.Vector3();
@@ -938,18 +822,17 @@ export function installFacilityRebuild(ctx) {
   // 옛 시설 안 물건 정리: 스위치 · 화장실 표시는 새로 만든다, 나머지는 새 위치로
   const inZone = (p, Z) => p.floor === 0 && Math.abs(p.x - Z.cx) < Z.W / 2 + .8 && Math.abs(p.z - Z.cz) < Z.D / 2 + .8;
   world.props = world.props.filter(p => !(ids.some(k => inZone(p, ZONES[k])) && (p.k === 'light_switch' || (p.k === 'campus_wc' && !inZone(p, ZONES.dorm)))));
-  const built = { dorm: buildDorm(ctx, ZONES.dorm), union: buildUnion(ctx, ZONES.union), library: buildLibrary2(new Fac(ctx, ZONES.library, { id: 'library', name: '중앙학술정보관', levels: 2 }), { LITE, exitMat: EXIT_MAT() }), hist: buildHistory(ctx, ZONES.hist), astro: buildAstro(ctx, ZONES.astro), aud: buildAuditorium(ctx, ZONES.aud) };
+  const audB = new Fac(ctx, ZONES.aud, { id: 'aud', name: '대강당', levels: 1, H: AUD_D.EAVE }); audB.doorY = AUD_D.Y;   // 대강당 재건축 (v563): 현관 · 로비가 1.2m 높다
+  const built = { dorm: buildDorm(ctx, ZONES.dorm), union: buildUnion(ctx, ZONES.union), library: buildLibrary2(new Fac(ctx, ZONES.library, { id: 'library', name: '중앙학술정보관', levels: 2 }), { LITE, exitMat: EXIT_MAT() }), hist: buildHistory(ctx, ZONES.hist), astro: buildAstro(ctx, ZONES.astro), aud: buildAud2(audB, { LITE, exitMat: EXIT_MAT() }) };
   // 시설 실사 GLB 소품: 건물 묶음(FAC_*) 안에 이름별 InstancedMesh 로 (옛 터 정리 again() 은 facNew 묶음을 건드리지 않는다)
   window.__facModels = Promise.all(Object.values(built).map(({ B }) => Promise.all([B.models.length ? placeModels(B.g, B.models, { shadows: false }) : null, B.ready])));
   const place = (p, B, a) => { const [x, z, y, lvl, extra] = a; B.prop(p, x, z, y, lvl || 0); if (extra) Object.assign(p, extra); if (p.mesh) { p.mesh.position.set(p.x, p.y, p.z); } };
   for (const id of ['dorm', 'union', 'library', 'hist', 'astro']) { const { B, anchors } = built[id];
     world.props.forEach(p => { if (p.floor === 0 && p.k && anchors[p.k] && inZone(p, ZONES[id])) place(p, B, anchors[p.k]); }); }
-  // 대강당: 단상 콘솔 → 강연대, 명찰 → 객석, 테이프 → 조정실 믹서, 들어가 보는 자리 → 무대 커튼 뒤
-  { const { B, anchors } = built.aud, Z = ZONES.aud; const fz = world.props.filter(p => p.kind === 'fz' && inZone(p, Z));
-    fz.forEach(p => { const lab = p.label || ''; const a = /콘솔|단상/.test(lab) ? [...anchors.lectern, 2.2, 0] : /명찰/.test(lab) ? [...anchors.tag, .6, 0] : /테이프/.test(lab) ? [...anchors.mixer, .95, 0] : null; if (!a) return;
-      const [x, z, y] = a; const wx = B.wx(x), wz = B.wz(z); if (p.mesh) { const dx = wx - p.x, dz = wz - p.z; p.mesh.position.x += dx; p.mesh.position.z += dz; p.mesh.position.y += (y - (p.y ?? y)); } p.x = wx; p.z = wz; p.y = y;
-      if (/콘솔|단상/.test(lab) && p.mesh) p.mesh.visible = false; });   // 옛 체육관 연설대 상자(짙은 갈색 0.9 × 1.25m)가 새 강연대 0.9m 앞 무대 끝에 겹쳐 서 있었다 — 강연대가 같은 조사 지점이므로 상자만 감춘다
-    (world.lockers || []).forEach(l => { if (l.floor === 0 && inZone(l, Z)) { l.x = B.wx(anchors.curtain[0]); l.z = B.wz(anchors.curtain[1]); l.y = 1.0; } }); }
+  // 대강당: 단상 콘솔 → 무대 연단, 명찰 → 객석 4줄, 테이프 → 조정실 조작대 끝, 숨는 자리 → 무대 막 뒤 (자리는 audPlan ANCHORS [x, z, 높이])
+  { const Z = ZONES.aud; world.props.filter(p => p.kind === 'fz' && inZone(p, Z)).forEach(p => { const lab = p.label || '', con = /콘솔|단상/.test(lab), a = con ? AUD_AT.lectern : /명찰/.test(lab) ? AUD_AT.tag : /테이프/.test(lab) ? AUD_AT.tape04 : null; if (!a) return;
+      const x = Z.cx + a[0], z = Z.cz + a[1]; if (p.mesh) { p.mesh.position.x += x - p.x; p.mesh.position.z += z - p.z; p.mesh.position.y += a[2] - (p.y ?? a[2]); if (con) p.mesh.visible = false; } p.x = x; p.z = z; p.y = a[2]; });   // 옛 연설대 상자는 감춘다 (새 연단이 같은 조사 지점)
+    (world.lockers || []).forEach(l => { if (l.floor === 0 && inZone(l, Z)) { l.x = Z.cx + AUD_AT.curtain[0]; l.z = Z.cz + AUD_AT.curtain[1]; l.y = AUD_AT.curtain[2] + .05; } }); }
   // 급식실 · 체육관 · 수영장: 터를 걷고 새로 짓는다
   const ext = [];
   { const kill2 = demolishExterior(ctx, [OLD_ZONES.cafe, OLD_ZONES.pool]); ext.push(kill2); }
@@ -977,7 +860,7 @@ export function installFacilityRebuild(ctx) {
   const rescue = () => { const C = floors[0].col || [], R = .3;
     const free = (x, z) => !C.some(c => !c.off && !(c.h != null && c.h <= .34) && !(c.y0 != null && c.y0 > 1.5) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R);
     const near = (x, z) => { for (const rr of [.5, .7, .9, 1.1, 1.3]) for (let a = 0; a < 24; a++) { const an = a / 24 * Math.PI * 2; if (free(x + Math.cos(an) * rr, z + Math.sin(an) * rr)) return true; } return false; };
-    const inZ = (x, z) => !inGym(x, z) && zones.some(Z => Math.abs(x - Z.cx) < Z.W / 2 && Math.abs(z - Z.cz) < Z.D / 2);
+    const inZ = (x, z) => !inGym(x, z) && !inAud(x, z) && zones.some(Z => Math.abs(x - Z.cx) < Z.W / 2 && Math.abs(z - Z.cz) < Z.D / 2);
     const fix = (o, get, set) => { const [x, z] = get(); if (!inZ(x, z) || near(x, z)) return;
       for (let d = .2; d < 4; d += .2) for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2, nx = x + Math.cos(an) * d, nz = z + Math.sin(an) * d; if (free(nx, nz) && near(nx, nz)) { set(nx - x, nz - z); return; } } };
     (world.props || []).forEach(p => { if (p.floor !== 0 || (p.y ?? 0) > 3.2) return; fix(p, () => [p.x, p.z], (dx, dz) => { p.x += dx; p.z += dz; if (p.mesh) { p.mesh.position.x += dx; p.mesh.position.z += dz; } }); });

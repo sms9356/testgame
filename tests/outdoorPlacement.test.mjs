@@ -8,11 +8,12 @@ import { NET, LAMPS as LP } from '../streetPlan.js';
 import { SITE } from '../cafePlan.js';
 import { SITE as GYM_SITE } from '../gymPlan.js';
 import { SITE as POOL_SITE } from '../poolPlan.js';
+import { SITE as AUD_SITE } from '../audPlan.js';
 
 const LAMPS = LP.filter(l => l[4] !== 'canopy').map(l => [l[0], l[1]]);
 const src = async f => (process.env.OUTDOOR_SRC_DIR ? readFile(process.env.OUTDOOR_SRC_DIR + '/' + f, 'utf8') : readFile(new URL('../' + f, import.meta.url), 'utf8'));
 const [mega, world, fac] = await Promise.all(['megaCampus15000.js', 'world.js', 'facilityRebuild.js'].map(src));
-const lit = (s, start, end) => { const i = s.indexOf(start); assert.ok(i >= 0, start); const a = s.indexOf(end[0], i), b = s.indexOf(end[1], a); return new Function('CAFE_SITE', 'GYM_SITE', 'POOL_SITE', 'return ' + s.slice(a, b + end[1].length))(SITE, GYM_SITE, POOL_SITE); };
+const lit = (s, start, end) => { const i = s.indexOf(start); assert.ok(i >= 0, start); const a = s.indexOf(end[0], i), b = s.indexOf(end[1], a); return new Function('CAFE_SITE', 'GYM_SITE', 'POOL_SITE', 'AUD_SITE', 'return ' + s.slice(a, b + end[1].length))(SITE, GYM_SITE, POOL_SITE, AUD_SITE); };
 const ZONES = lit(fac, 'export const ZONES = {', ['{', '\n};']);
 const num = (s, re) => { const m = s.match(re); assert.ok(m, String(re)); return +m[1]; };
 const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];

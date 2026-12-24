@@ -6,7 +6,7 @@ export const localAt = (m, x, z) => { const c = Math.cos(m.ry || 0), s = Math.si
 
 export function makeLife({ THREE, scene, world, sfx = {}, lang = () => 'ko', cloneModel, raf = typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : null }) {
   const t4 = a => a[LI[lang()] ?? 0] ?? a[0], snd = (n, ...a) => { try { sfx[n] && sfx[n](...a); } catch (e) { /* 소리 없음 */ } };
-  const get = n => cloneModel ? cloneModel(n) : import('./rebuild/models.js?v=562').then(R => R.cloneModel(n));
+  const get = n => cloneModel ? cloneModel(n) : import('./rebuild/models.js?v=563').then(R => R.cloneModel(n));
   const anims = new Set(); let last = 0, running = false;
   const tick = now => { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; for (const f of [...anims]) if (f(dt, now) === false) anims.delete(f); if (anims.size) raf(tick); else running = false; };
   const run = f => { anims.add(f); if (!running && raf) { running = true; last = 0; raf(tick); } };

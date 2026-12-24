@@ -1,10 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=562';
-import { pbr } from './tex.js?v=562';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=562';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=562';
-import { vegCarrier } from './vegModels.js?v=562';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=563';
+import { pbr } from './tex.js?v=563';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=563';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=563';
+import { vegCarrier } from './vegModels.js?v=563';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -208,7 +208,6 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
   // ── 섹션 게이트 아치 현판 (동쪽 둘은 v562 에서 뺐다: 수영장 앞길 · 테니스장 자리) ──
   [
     [-52, -33.8, Math.PI / 2, '◀ 청운학사 · 역사관 · 과학천문관'],
-    [-52, 55.6, Math.PI / 2, '◀ 학생회관 · 소극장  |  서문(西門)'],
     [-9, -64, 0, '▲ 호수 공원 · 호심정'],
   ].forEach(([gx, gz, ry, title]) => {
     const ag = new THREE.Group(); ag.position.set(gx, 0, gz); ag.rotation.y = ry; ag.userData.dynamic = true; OUT.add(ag);
@@ -834,7 +833,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       });
     };
     // facilityRebuild.js ZONES 가 새로 지은 건물 터 (청운학사 · 학생회관 · 과학천문관 · 역사관 · 대강당 · 체육관 외관 — 외관만 있는 닫힌 상자)
-    const REBUILT = [[-86, -42, 22, 14], [-88, 42, 22, 14], [-88, 14, 20, 16], [-88, -16, 15.6, 10.6], [-50, 41.8, 18, 24], [90, -30, 28, 40], [53, -58, 24, 38]].map(([cx, cz, w, d]) => [cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2]);
+    const REBUILT = [[-86, -42, 22, 14], [-88, 42, 22, 14], [-88, 14, 20, 16], [-88, -16, 15.6, 10.6], [-50.7, 41.7, 34, 24], [90, -30, 28, 40], [53, -58, 24, 38]].map(([cx, cz, w, d]) => [cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2]);
     const placeGlb = (url, placements) => {
       loadCachedGlb(url).then(gltf => {
         if (!gltf) return;

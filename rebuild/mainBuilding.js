@@ -3,18 +3,18 @@
 //   교실 9.0m × 7.5m, 복도 폭 2.7m, 양 끝 U자 계단실(6m × 9m), 중앙 화장실 · 세면대 코어
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
-import { planSet, buildSet } from '../roomSet.js?v=562'; import { ROOMSETS, ROOM_SZ } from '../rooms/index.js?v=562';
+import { planSet, buildSet } from '../roomSet.js?v=563'; import { ROOMSETS, ROOM_SZ } from '../rooms/index.js?v=563';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=562';
-import * as PT from './periodTex.js?v=562';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=562';
-import { splitStoreys } from '../interiorCull.js?v=562';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=562';
-import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=562';   // 생활 소품 시범 10종 (본관 1층)
-import { whenIdle } from '../idleTasks.js?v=562';
-import { buildBcast } from '../bcastBuild.js?v=562';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
-import * as B1ST from '../b1Stair.js?v=562';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
-import { wearMaterial, boxUV } from '../decorKit.js?v=562';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=563';
+import * as PT from './periodTex.js?v=563';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=563';
+import { splitStoreys } from '../interiorCull.js?v=563';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=563';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=563';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=563';
+import { buildBcast } from '../bcastBuild.js?v=563';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
+import * as B1ST from '../b1Stair.js?v=563';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
+import { wearMaterial, boxUV } from '../decorKit.js?v=563';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)

@@ -2,10 +2,10 @@
 //   · 땅 밑 층(4번 층 · 바닥 −30m)이라 건물 묶음을 통째로 내려 놓는다 (facilityRebuild.js Fac: Z.floor · Z.y0) — 안쪽 좌표는 바닥 0 그대로
 //   · 진입 계단실 · 비밀 자료실 · 문 목록 · 단서는 world.js buildB1, 방공호는 game.js. 좌표는 b1Plan.js 에만 있다. 상호작용은 b1Life.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './b1Plan.js?v=562';
-import { loadShell, signAtlas, kitItem } from './dormBuild.js?v=562';
-import { fitLights, rigDoor } from './unionBuild.js?v=562';
-import { cloneModel, placeModels } from './rebuild/models.js?v=562';
+import * as PLAN from './b1Plan.js?v=563';
+import { loadShell, signAtlas, kitItem } from './dormBuild.js?v=563';
+import { fitLights, rigDoor } from './unionBuild.js?v=563';
+import { cloneModel, placeModels } from './rebuild/models.js?v=563';
 const { D, G, ZN, ZS, IX, IZ, SITE, ROOMS, room, WALLS, COLS, BUND, KIT, META, HYDRANT, PANEL_AT, DOORS, WATER, LOCKERS } = PLAN, PI = Math.PI, HP = PI / 2;
 export const RIGGED = /SM_FAC_(HYDD|LPND|KWHL)$/;   // 여닫는 문짝 · 원 밸브 손바퀴
 const open = q => q.k !== 'iwin' && q.k !== 'stair';   // 바닥까지 트인 개구부 (문짝은 world.js 문 목록이 막는다 · 계단실 방화문은 늘 막힌 벽)

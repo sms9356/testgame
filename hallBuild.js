@@ -1,9 +1,9 @@
 // 큰 홀 건물(체육관 · 수영장 · 대강당) 공용 시공 (v562~) — 설계 *Plan.js → CAD(tools/cad/hall_cad.py) → 블렌더 본체(tools/tex/hall_shell.py) 를 게임에 세운다
 //   · 충돌 · 문 · 회로 · 표지 붙이기는 여기서, 건물마다 다른 표지와 장치는 gymBuild.js 처럼 따로 둔다. 좌표는 설계 파일에만 있다
 import * as THREE from './vendor/three.module.js';
-import { hallCols, innerDoors } from './hallKit.js?v=562';
-import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=562';
-import { elecPlan, rigDoor } from './unionBuild.js?v=562';
+import { hallCols, innerDoors } from './hallKit.js?v=563';
+import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=563';
+import { elecPlan, rigDoor } from './unionBuild.js?v=563';
 const PI = Math.PI, HP = PI / 2, FH = 3.6, FL = .012;
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝: 인스턴스로 묶지 않는다
 export const NAVY = ['#24485a', '#f3efe0'], RED = ['#a83226', '#fff4e6'], YEL = ['#f0c818', '#1a1a1a'], GRN = ['#2f6a48', '#f4f2e4'], BLU = ['#1f5f9a', '#f2f6fa'], PAP = ['#f6f3e6', '#26323a'];
@@ -22,7 +22,9 @@ export function buildHall(B, P, { LITE = false, exitMat, doorNames = {}, leaf = 
   const { D, META, ROOMS, WALLS, EXTDOORS, KIT, PANELS, HI_Y = 6.5 } = P, Z = B.Z, W2 = D.W / 2, D2 = D.D / 2, yOf = (x, z) => (ROOMS.find(r => x > r.x1 - .1 && x < r.x2 + .1 && z > r.z1 - .1 && z < r.z2 + .1) || { y: 0 }).y;
   const items = B.kit = KIT.map(k => { const i = kitItem(Z, k); if (k.y && Math.abs(k.y - yOf(k.x, k.z)) < 1e-6) i.y += FL; return i; });
   for (const [x1, x2, z1, z2, o] of hallCols(P)) B.col(x1, x2, z1, z2, o);
-  B.models.push(...items.filter(i => !RIGGED.test(i.name) && !(P.RIGGED && P.RIGGED.test(i.name)) && (!LITE || i.k.c || i.k.cs || i.k.t || i.k.y > yOf(i.k.x, i.k.z) + .01 || keepLite(i.k))).map(({ k, ...i }) => i));
+  // 큰 홀 안의 가구는 끝에서 끝까지 보인다: 실내 가구 거리(14 ~ 30m)를 쓰면 무대에서 객석 의자가 모두 사라졌다 (perfStabilizer 의 far)
+  const BIG = ROOMS.filter(r => (r.x2 - r.x1) * (r.z2 - r.z1) > 120), far = LITE ? 30 : 42, wide = k => BIG.some(r => k.x > r.x1 - .4 && k.x < r.x2 + .4 && k.z > r.z1 - .4 && k.z < r.z2 + .4);
+  B.models.push(...items.filter(i => !RIGGED.test(i.name) && !(P.RIGGED && P.RIGGED.test(i.name)) && (!LITE || i.k.c || i.k.cs || i.k.t || i.k.y > yOf(i.k.x, i.k.z) + .01 || keepLite(i.k))).map(({ k, ...i }) => (wide(k) ? { ...i, far } : i)));
   for (const i of items) { const n = i.name, c = Math.cos(i.ry), s = Math.sin(i.ry), at = (a, h, b = 0) => B.seat(i.k.x + a * c + b * s, i.y + h, i.k.z - a * s + b * c, i.ry + PI, 'chair'); if (/_(FCHR|CHAIR|CHR|ASEA)$/.test(n)) at(0, .46); else if (/_BNCH$/.test(n)) for (const a of [-.45, .45]) at(a, .45); else if (/_GSE[AY]$/.test(n)) { if (i.k.sit) at(0, .44, .24); } else if (n === 'sf_sofa') for (const a of [-.6, 0, .6]) B.seat(i.k.x + a * c, i.y + .45, i.k.z - a * s, i.ry + PI, 'sofa'); }
   // 문
   const doors = {}, mdl = l => 'fac/SM_FAC_' + (leaf[l] || (l === 'S' ? 'SDOR' : 'WDOR'));
@@ -37,11 +39,11 @@ export function buildHall(B, P, { LITE = false, exitMat, doorNames = {}, leaf = 
   // 전기: 회로별 등기구 · 스위치 · 분전반
   const brk = br => { const p = PANELS.find(p => p.rows.some(r => r[0] === br)); return `${p.id} ${br}`; };
   for (const q of P.LIGHTS) {
-    for (const [x, z, rot] of q.lamps) if (q.hi) { B.models.push({ name: 'fac/SM_FAC_GMLP', x: Z.cx + x, y: q.y || HI_Y, z: Z.cz + z, ry: 0, s: 1 }); const g = new THREE.CylinderGeometry(.196, .196, .015, 20); g.translate(Z.cx + x, (q.y || HI_Y) + .03, Z.cz + z); (B.lamps['0|' + q.id] ||= []).push(g); (B.g.userData.lampPts ||= []).push({ x: Z.cx + x, y: q.py || 4.6, z: Z.cz + z, lvl: 0, circ: q.id }); } else B.lamp(x, z, 0, (q.y || (ROOMS.find(r => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2) || { ce: D.CEIL }).ce) - .036, rot, q.id);
+    for (const [x, z, rot] of q.lamps) if (q.hi) { B.models.push({ far, name: 'fac/SM_FAC_GMLP', x: Z.cx + x, y: q.y || HI_Y, z: Z.cz + z, ry: 0, s: 1 }); const g = new THREE.CylinderGeometry(.196, .196, .015, 20); g.translate(Z.cx + x, (q.y || HI_Y) + .03, Z.cz + z); (B.lamps['0|' + q.id] ||= []).push(g); (B.g.userData.lampPts ||= []).push({ x: Z.cx + x, y: q.py || 4.6, z: Z.cz + z, lvl: 0, circ: q.id }); } else B.lamp(x, z, 0, (q.y || (ROOMS.find(r => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2) || { ce: D.CEIL }).ce) - .036, rot, q.id);
     const [x, z, ry] = q.sw; B.addSwitch(x, z, ry, yOf(x, z) / FH, q.name + (q.hi ? '' : ' 형광등'), { circ: q.id, brk: brk(q.br), gang: q.lamps.length > 4 ? 3 : q.lamps.length > 2 ? 2 : 1 }); }
   (B.ctx.world.elecPlans ||= []).push(elecPlan(Z, P, 'fac:' + META.id));
   // 현관 간판 · 표지
-  { const e = EXTDOORS.find(e => e.k === 'main'), { U, q } = SIDE(P, e.s, e.c), y = (D.CANOPY || 2.75) + .47, w = META.signW || 4.1, [a, b] = U(0, 2.36), [c, d] = U(0, 2.395), ns = Math.abs(Math.cos(q)) > .5; B.box(ns ? w + .3 : .06, .42, ns ? .06 : w + .3, 'ALU', a, y, b); B.box(ns ? w + .34 : .08, .03, ns ? .08 : w + .34, 'FRAME', a, y + .225, b); B.sign(META.sign, META.signSub, w, .36, c, y, d, q, META.signCol || ['#f4f2ea', '#1f5f78']); }
+  { const e = EXTDOORS.find(e => e.k === 'main'), { U, q } = SIDE(P, e.s, e.c), y = (D.CANOPY || 2.75) + .47, w = META.signW || 4.1, sh = META.signH || .36, [a, b] = U(0, 2.36), [c, d] = U(0, 2.395), ns = Math.abs(Math.cos(q)) > .5; B.box(ns ? w + .3 : .06, sh + .06, ns ? .06 : w + .3, 'ALU', a, y, b); B.box(ns ? w + .34 : .08, .03, ns ? .08 : w + .34, 'FRAME', a, y + sh / 2 + .045, b); B.sign(META.sign, META.signSub, w, sh, c, y, d, q, META.signCol || ['#f4f2ea', '#1f5f78']); }
   const S = [], add = (t, s, w, h, x, y, z, ry, col = []) => S.push({ t, s, w, h, x, y, z, ry, bg: col[0], fg: col[1] });
   if (signs) signs(add); if (S.length) signAtlas(B, S);
   B.ready = loadShell(B, { ...META, own: hallMats, aok: HALLAO });

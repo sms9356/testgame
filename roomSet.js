@@ -1,8 +1,8 @@
 // 본관 · 별관 방 리모델링 공용 (v564): 방마다 배치표 한 벌 → 모델 · 충돌 · 앉을 자리 · 조사 지점
 //   가구는 본관과 한 덩어리로 합쳐 그린다(mainBuilding 의 mdl). 저사양 · ?noroom3d 는 예전 상자 가구 그대로라 이 파일을 쓰지 않는다
 //   상호작용은 새 시설들과 같은 엔진(unionLife.js installMepLife) — 움직이는 것 · 화면 · 물 · 소리 종류를 그대로 쓴다. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM, RULES as UR } from './unionLife.js?v=562';
-import { kit as makeKit, HP, PI, RY, Fa, St, Gd, Rm, local, half } from './hallKit.js?v=562';
+import { installMepLife, TXT as UT, MSG as UM, RULES as UR } from './unionLife.js?v=563';
+import { kit as makeKit, HP, PI, RY, Fa, St, Gd, Rm, local, half } from './hallKit.js?v=563';
 export { HP, PI, RY, Fa, St, Gd, Rm, local, half, UT, UM, UR };
 const EYE = .012;   // 바닥 마감 위에 살짝 (같은 면 깜빡임 방지)
 

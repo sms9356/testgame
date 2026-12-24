@@ -2,9 +2,9 @@
 //   그림은 랙 모델과 같은 앞판을 정면에서 찍은 것(tools/tex/bcast_ui.py) · 단추 자리는 bcastPlan.js 의 UNITS · 불빛 규칙은 bcastLife.js 와 한 벌 → 화면에서 켠 것이 방 안의 랙에도 켜진다
 //   규칙(예전 콘솔 그대로): 전원 · 앰프 예열 · 교내 전체 · 페이더 60 이상이면 방송할 수 있다. 전원을 끄면 앰프 · 테이프도 꺼진다
 //   #bcPow · #bcAmp · [data-ch] · #bcFad · #bcMeter · #bcTest · #bcTape · #bcAir 는 실제 단추다 (키보드 · 화면 읽기 프로그램에서도 그대로 쓴다)
-import { UNITS, ZONES, U, RW, GROUP, zoneOn, zoneTap, zoneName } from './bcastPlan.js?v=562';
-import { unitLeds, ledOn, panelState, drawSeg, WINS, RGB } from './bcastLife.js?v=562';
-import { UI } from './bcastText.js?v=562';
+import { UNITS, ZONES, U, RW, GROUP, zoneOn, zoneTap, zoneName } from './bcastPlan.js?v=563';
+import { unitLeds, ledOn, panelState, drawSeg, WINS, RGB } from './bcastLife.js?v=563';
+import { UI } from './bcastText.js?v=563';
 
 export const NEED = 60, HOT = 92, HOWL = 85, WARM = 3000, F0 = 1178 / RW, F1 = 1.2, W = 1430, H = 596, SIDE = { x: 1190, y: 244, w: 240, h: 352 };
 // 장비 상태. amp = 예열(0 → 1, 3초 · 시간으로 셈하므로 화면을 닫아도 이어진다) · ch = 켜진 구역을 한 낱말로 (all · main · annex · yard · dorm · mix · '')

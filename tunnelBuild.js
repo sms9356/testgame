@@ -2,7 +2,7 @@
 //   실시간 조명을 더하지 않는다: 켜진 전구는 빛나는 재질과 빛무리, 벽 아래 · 천장 모서리는 정점 색으로 어둡게 칠한다. 그리기 호출 7
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { T, LADDER, GATE, RIBS, RIBX, LAMPS, tunnelCols } from './tunnelPlan.js?v=562';
+import { T, LADDER, GATE, RIBS, RIBX, LAMPS, tunnelCols } from './tunnelPlan.js?v=563';
 const PI = Math.PI, HP = PI / 2;
 export function buildTunnel(root, { conc, ox = 0, y0 = 0, oz = 0 }) {   // root 에 묶음 하나를 붙인다. conc = 콘크리트 재질(무늬 있음)
   const g = new THREE.Group(); g.name = 'B1_tunnel'; g.position.set(ox, y0, oz); g.userData.dynamic = true; root.add(g);

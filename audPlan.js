@@ -1,7 +1,7 @@
 // 대강당 재건축 설계 데이터 (v563) — 건축 · 객석 · 무대 · 전기 · 소방 · 급배수를 한 벌로 적고 CAD(tools/cad/hall_cad.py) · 블렌더(tools/tex/hall_shell.py + aud_extra.py) · 게임(hallBuild.js · audBuild.js)이 함께 쓴다
 //   34 × 24m · 정면은 동쪽(운동장 산책로). 바깥 계단으로 1.2m 올라가 로비 → 방음문 → 객석 맨 뒤로 들어가고, 객석 9단(288석)이 무대 앞 땅 높이까지 내려간다
 //   서쪽 = 무대(+0.95) · 출연자 대기실 · 조광실 · 소품실. 음향 · 조명 조정실은 객석 뒤 가운데 (이야기: 10월 12일 19시 기념방송 리허설이 열린 곳)
-import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=562';
+import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=563';
 export const SITE = Object.freeze({ cx: -50.7, cz: 41.7, W: 34, D: 24 });
 const S_ = site(SITE); export const inAud = S_.inside, siteAt = S_.at;
 export const D = Object.freeze({ W: 34, D: 24, T: .24, P: .12, LIN: 0, FH: 3.6, CEIL: 3.0, H: 4.8, DADO: 1.2, DOOR: .9, DOORH: 2.1, EAVE: 8.4, Y: 1.2, SH: .95, CANOPY: 3.95, PLINTH: 1.12 });
@@ -43,8 +43,10 @@ export const STEPS = [
 // 휠체어 경사로 (현관 남쪽, 1/8)
 export const RAMP = { x1: OUT + .9, x2: OUT + 2.3, z1: 2.6, z2: 12.2, h: Y };
 for (let i = 0; i < 12; i++) STEPS.push({ x1: RAMP.x1, x2: RAMP.x2, z1: RAMP.z1 + .8 * i, z2: RAMP.z1 + .8 * (i + 1), h: +(Y * (11.5 - i) / 12).toFixed(3), m: 'CONC', y0: 0, out: 1, ghost: 1 });
-export const VOIDS = [], LINES = [];
-export const META = { id: 'aud', name: '대강당', title: '서린고등학교 대강당 재건축', sign: '대 강 당', signSub: 'AUDITORIUM · 서린고등학교', file: 'SM_FAC_AUD', ao: 'aud_ao', main: 'E', lineA: 0, fin: { floor: { mach: 'F05' } }, pil: { N: [-15.2, -7.5, -2.1, 1.7, 5.5, 9.6], S: [-15.2, -7.5, -2.1, 1.7, 5.5, 9.6], W: [-6.6, 0, 6.6], E: [-6.4, -4.96 + .1, 4.86, 6.4] }, down: [['N', -16.4, 8.1], ['N', 10.6, 8.1], ['S', -16.4, 8.1], ['S', 10.6, 8.1]],
+// 바깥 난간의 충돌 [x1, x2, z1, z2, 윗면] · 무대 뒷막 — 그림은 tools/tex/aud_extra.py 의 rail() · C02 천
+const BARS = [[OUT + .12, OUT + 2.3, -2.57, -2.51, 2.15], [OUT + 2.31, OUT + 2.37, -2.57, -1.87, 2.15], [OUT + .12, OUT + .84, 2.51, 2.57, 2.15], ...[-2.46, 0, 2.46].map(z => [OUT + 2.55, OUT + 4.1, z - .03, z + .03, 1.98]), ...[RAMP.x1 + .05, RAMP.x2 - .05].map(x => [x - .03, x + .03, RAMP.z1 + .05, RAMP.z2 - .1, 2.05])];
+export const VOIDS = [{ x1: -IX, x2: -IX + .38, z1: -6.9, z2: 6.9 }, ...BARS.map(([x1, x2, z1, z2, h]) => ({ x1, x2, z1, z2, o: { h } }))], LINES = [];
+export const META = { id: 'aud', name: '대강당', title: '서린고등학교 대강당 재건축', sign: '대 강 당', signSub: 'AUDITORIUM · 서린고등학교', signH: .56, file: 'SM_FAC_AUD', ao: 'aud_ao', main: 'E', lineA: 0, fin: { floor: { mach: 'F05' } }, pil: { N: [-15.2, -7.5, -2.1, 1.7, 5.5, 9.6], S: [-15.2, -7.5, -2.1, 1.7, 5.5, 9.6], W: [-6.6, 0, 6.6], E: [-6.4, -4.96 + .1, 4.86, 6.4] }, down: [['N', -16.4, 8.1], ['N', 10.6, 8.1], ['S', -16.4, 8.1], ['S', 10.6, 8.1]],
   cams: [[[34, 7, 14], [6, 3, 0], 26], [[-30, 9, -26], [0, 3, 0], 26], [[8.1, 2.85, 7.6], [-9, 2.4, -1.5], 15], [[-6.6, 1.65, -10.6], [7, 1.6, 4], 15], [[-15.8, 2.6, 0], [6, 1.8, 0], 15], [[16.2, 2.85, -4.2], [11.6, 2.2, 3.6], 14], [[10.8, 2.85, 2.2], [8.7, 2.0, -.6], 13], [[-7.9, 1.65, -7.6], [-15, 1.3, -11], 14], [[-7.9, 1.65, 7.6], [-11.6, 1.3, 11], 14], [[-12.3, 1.65, 11.4], [-16.4, 1.2, 7.6], 14], [[14.4, 2.85, -5.4], [16, 2.0, -11], 14]],
   cutX: -2.0, cutZ: 0, scale: '1/200', note: '객석 288석 (10 · 12 · 10 × 9줄) · 단 높이 133 × 9 = 로비와 객석 앞의 1,200 차이 · 무대 +950 · 무대 앞 너비 12m',
   noteK: '객석 의자는 바닥 고정식 접이 의자 · 조정실은 객석 뒤 가운데에서 무대를 곧게 본다 · 큰 물건은 서쪽 반입문 → 소품실 → 무대', noteP: '파랑 = 급수 (화장실) · 갈색 점선 = 배수', noteF: '차 = 차동식 · 정 = 정온식 (화장실) · 연 = 연기식 (무대 · 조광실 · 소품실) · ▲ 소화기 · ■ 옥내소화전 + 발신기 (반경 25m) · ◆ 비상조명등 · 수신기는 관리실' };
@@ -63,7 +65,7 @@ const K = kit(ROOMS, SZ), { put, at, side, hang, room, stalls } = K; export cons
   at('PODM', -9.3, 1.6, HP, 'podm'); at('GPNO', -12.6, -4.4, HP, 'gpno'); at('FCHR', -11.1, 3.4, HP + .3, 'chairS'); at('FCHR', -11.5, 4.1, HP - .1, ''); at('FCHR', -11.9, 4.8, HP + .2, ''); for (const [z, r] of [[-1.7, .2], [-.8, -.1], [3.0, -.3]]) put(Rm('MSTD'), -10.6, z, HP + r, { r: 'stg', ...(z === -.8 ? { t: 'mstd' } : {}) }); for (const z of [-1.2, .2]) put(Rm('MIC'), -9.2, z, HP, { r: 'stg', ...(z > 0 ? { t: 'micS' } : {}) }); for (const z of [-2.6, 3.6]) put(Fa('WEDG'), -8.15, z, -HP, { r: 'stg', ...(z > 0 ? { t: 'wedg' } : {}) });
   for (const x of [-8.6, -11.4, -14.0]) for (const z of [-4.8, -2.4, 0, 2.4, 4.8]) put(Fa('PARL'), x, z, x < -13 ? -HP : HP, { r: 'stg', y: 4.90, ...(x === -11.4 && z === 0 ? { t: 'parl' } : {}) }); }
 { // 조정실 (객석 뒤): 믹서 · 조명 조작대 · 음향 랙 · 녹음 테이프 선반
-  side('CTAB', 'booth', 'W', -.98, ''); side('CTAB', 'booth', 'W', .98, 'dimd'); put(Fa('MIXR'), bx + G + .42, -.98, HP, { r: 'booth', y: .742, t: 'mixr' }); at('FCHR', 10.0, -.9, -HP + .15, ''); at('FCHR', 10.0, 1.0, -HP - .1, ''); side('SRCK', 'booth', 'S', 10.72, 'srck'); side('KSH1', 'booth', 'E', .55, 'tapesA'); }
+  side('CTAB', 'booth', 'W', -.98, ''); side('CTAB', 'booth', 'W', .98, ''); put(Fa('MIXR'), bx + G + .42, -.98, HP, { r: 'booth', y: .742, t: 'mixr' }); put(Fa('MIXR'), bx + G + .40, .86, HP, { r: 'booth', y: .742, v: [.62, .9, .85], t: 'dimd' }); at('FCHR', 9.64, -.9, -HP + .15, ''); at('FCHR', 9.68, .85, -HP - .1, ''); side('SRCK', 'booth', 'S', 10.72, 'srck'); side('KSH1', 'booth', 'S', 9.78, 'tapesA'); }
 { // 출연자 대기실: 분장 거울 · 접의자 · 사물함 · 소파
   for (const x of [-15.3, -13.4]) { side('CTAB', 'wait', 'N', x, x < -14 ? 'makeup' : ''); hang(Fa('MIRR'), 'wait', 'N', x, 1.0, x < -14 ? 'mirA' : 'mirB', { v: [1.6, 1.1, 1] }); at('FCHR', x + .2, -IZ + 1.12, PI, ''); } put('sf_sofa', -9.6, -IZ + .46, 0, { r: 'wait', c: [.95, .42, .8], t: 'sofaA' }); for (let i = 0; i < 4; i++) side('DLK', 'wait', 'S', -10.75 + i * .41, i === 1 ? 'lockA' : ''); hang('sf_bulletin_board', 'wait', 'S', -15.3, 1.5, 'cue'); hang(Fa('EMLT'), 'wait', 'S', -13.6, 2.6, 'emltE'); put(Rm('BIN'), -16.4, -7.5, HP, { r: 'wait', c: [.21, .19, .71] }); }
 { // 조광실 (분전반 · 조광기) · 소품실
@@ -76,7 +78,7 @@ const K = kit(ROOMS, SZ), { put, at, side, hang, room, stalls } = K; export cons
   side('RKS1', 'sto', 'N', 12.4, 'rackA'); for (const [x, z0] of [[11.62, -10.4], [13.62, -10.4]]) for (let i = 0; i < 12; i++) at('FCHR', x, z0 + i * .11, x < 12 ? HP : -HP, i === 5 && x < 12 ? 'chairs' : '', i ? { c: undefined } : { c: [.24, .85, .81], cz: .60 }); at('MOPB', 13.55, -7.3, -HP, 'mopA', { r: 'sto' });
   for (const [id, men] of [['wcm', 1], ['wcf', 0]]) { const s = men ? 'W' : 'E', o = men ? 'E' : 'W', q = room(id); stalls(id, s, IZ - .50, 3, -1); if (men) for (const z of [9.5, 8.75]) hang(Fa('URIN'), id, o, z, 0, 'urin' + z, { c: [.17, .2, 1.1], cx: -.17 }); side('VNTY', id, men ? 'E' : 'W', 6.95, 'lav' + id); hang(Fa('MIRR'), id, men ? 'E' : 'W', 6.95, 1.15, 'mir' + id, { v: [1.1, .9, 1] }); hang(Fa('TOWL'), id, men ? 'E' : 'W', 8.0, 1.4, 'tow' + id); } }
 // 소화기 (보행거리 20m 안)
-export const EXTS = [[-6.2, -IZ + .16, 0], [-6.2, IZ - .16, PI], [rx - .16, -7.2, -HP], [rx - .16, 7.2, -HP], [P - BG - .18, 7.35 + .0, -HP], [-16.6, 1.5, HP], [fx + .16, -4.75 + 3.0, HP], [IX - .16, -5.9, -HP], [-8.05, -IZ + .16, 0]].map(([x, z, ry]) => [0, x, z, ry]);
+export const EXTS = [[-6.2, -IZ + .16, 0], [-6.2, IZ - .16, PI], [rx - .16, -7.2, -HP], [rx - .16, 7.2, -HP], [P - BG - .18, 7.35 + .0, -HP], [-10.4, -W_ + G + .16, 0], [fx + .16, -4.75 + 3.0, HP], [IX - .16, -5.9, -HP], [-8.05, -IZ + .16, 0]].map(([x, z, ry]) => [0, x, z, ry]);
 for (const [, x, z, ry] of EXTS) put('korean_fire_extinguisher_01', x, z, ry, { t: 'ext', ...(x > 10 && x < 11.1 ? { r: null, y: Y } : {}) });
 // 옥내소화전 2 (어디서나 25m 안): 객석 앞 남쪽 벽 · 로비 북쪽 끝
 export const HYDRANT = [[0, px + .004, 7.95, HP], [0, fx + .004, 1.9 - .15, HP]];
@@ -113,7 +115,7 @@ export const DRAINS = [[13.0, 8.9], [15.3, 8.9]]; for (const [x, z] of DRAINS) p
 export const WATER = { manhole: [14.4, 12.9], meter: [12.9, 12.6] };
 // 조사 지점 · 장치 자리 (옛 대강당 좌표 대신): [x, z, 높이]
 export const ANCHORS = {
-  enter: [15.4, .0], out: [22.2, 0], lectern: [-8.35, 1.6, SH + 1.10], lecternAt: [-9.3, 1.6], tag: [2.75, -.2, tierH(4) + .02], tape04: [10.55, .55, Y + .95], curtain: [-8.15, -5.2, SH], mixer: [9.75, -.98, Y], auditor: [bx + G + .42, -.10, Y + .76], cam: [rx - .35, IZ - .35, 6.2], stage: [-11.0, 0, SH], guard: [-5.6, 0], search: [[-13.0, -10.3], [12.6, -9.6], [-14.6, 10.7]],
+  enter: [15.4, .0], out: [22.2, 0], lectern: [-8.35, 1.6, SH + 1.10], lecternAt: [-9.3, 1.6], tag: [2.75, -.2, tierH(4) + .02], tape04: [9.18, 1.66, Y + .76], curtain: [-8.15, -5.2, SH], mixer: [9.75, -.98, Y], auditor: [bx + G + .42, -.10, Y + .76], cam: [rx - .35, IZ - .35, 6.2], stage: [-11.0, 0, SH], guard: [-5.6, 0], search: [[-13.0, -10.3], [12.6, -9.6], [-14.6, 10.7]],
 };
 // 그 자리 바닥 높이 (객석은 단마다 다르다)
 export const floorY = (x, z) => { const r = roomAt(x, z) || roomAt(x, z, .25); return !r ? (x > LN.R ? Y : 0) : r.id !== 'hall' ? r.y || 0 : x < SEATS.x0 ? 0 : x > LN.R ? Y : tierH(Math.min(SEATS.n - 1, Math.floor((x - SEATS.x0) / SEATS.run))); };

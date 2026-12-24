@@ -25,10 +25,10 @@ test('글: 네 언어가 모두 있다', () => {
 });
 test('상호작용: 종류마다 눌리고 글이 나오며, 끄거나 정전이면 반복이 멈춘다', async () => {
   const scene = new THREE.Scene(), world = { props: [] }, q = [], S = { live: true, snd: [] }; let now = 1000; const Z = { cx: 10, cz: 20 };
-  const tags = [...new Set([...src.matchAll(/t: '([a-z]+)'/g)].map(m => m[1]))].filter(t => LIFE.RULES.some(([re]) => re.test(t))).concat('vita', 'vitb', 'vitc', 'vitd', 'vite', 'vtla', 'vtlb'); assert.ok(tags.length >= 20, String(tags));
-  const g = new THREE.Group(); g.name = 'FAC_aud'; g.userData.facBox = { x0: 0, x1: 20, z0: 10, z1: 30 }; g.userData.kit = [...tags, 'parl', 'parl'].map((t, i) => ({ m: 'fac/X', f: 0, x: i, z: 0, y: .025, ry: 0, t })); const dome = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); dome.name = 'ASTRO_dome'; g.add(dome); scene.add(g);
-  const n = LIFE.installFacLife({ THREE, scene, world, zones: { aud: Z }, live: () => S.live, sfx: new Proxy({}, { get: (t, k) => () => S.snd.push(k) }), P: { fear: .5, x: 10, z: 20 }, lang: () => 'ko', raf: f => q.push(f), cloneModel: async () => new THREE.Group() }); assert.equal(n, tags.length);
+  const tags = [...new Set([...src.matchAll(/t: '([a-z]+)'/g)].map(m => m[1]))].filter(t => LIFE.RULES.some(([re]) => re.test(t))).concat('vita', 'vitb', 'vitc', 'vitd', 'vite', 'vtla', 'vtlb'); assert.ok(tags.length >= 16, String(tags));
+  const g = new THREE.Group(); g.name = 'FAC_hist'; g.userData.facBox = { x0: 0, x1: 20, z0: 10, z1: 30 }; g.userData.kit = tags.map((t, i) => ({ m: 'fac/X', f: 0, x: i, z: 0, y: .025, ry: 0, t })); const dome = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); dome.name = 'ASTRO_dome'; g.add(dome); scene.add(g);
+  const n = LIFE.installFacLife({ THREE, scene, world, zones: { hist: Z }, live: () => S.live, sfx: new Proxy({}, { get: (t, k) => () => S.snd.push(k) }), P: { fear: .5, x: 10, z: 20 }, lang: () => 'ko', raf: f => q.push(f), cloneModel: async () => new THREE.Group() }); assert.equal(n, tags.length);
   const play = async sec => { await new Promise(r => setTimeout(r, 0)); for (let t = 0; t < sec; t += .033) { now += 33; for (const f of q.splice(0)) f(now); } };
-  for (const p of world.props) { assert.ok(p.label.length > 2); const m = p.fn(p); assert.equal(typeof m, 'string', p.life); assert.ok(m.length > 5, p.life); } await play(3); assert.ok(g.getObjectByName('AUD_stage').visible); assert.ok(dome.material.color.r > 1);
-  S.live = false; await play(40); assert.equal(q.length, 0); assert.equal(g.getObjectByName('AUD_stage').visible, false); for (const k of ['proj', 'ocon', 'mixr']) { const p = world.props.find(p => p.life === k); assert.match(p.fn(p), /전기|불이|켜지지|반응/, k); }
+  for (const p of world.props) { assert.ok(p.label.length > 2); const m = p.fn(p); assert.equal(typeof m, 'string', p.life); assert.ok(m.length > 5, p.life); } await play(3); assert.ok(dome.material.color.r > 1);
+  S.live = false; await play(40); assert.equal(q.length, 0); for (const k of ['proj', 'ocon']) { const p = world.props.find(p => p.life === k); assert.match(p.fn(p), /전기|불이|켜지지|반응/, k); }
 });

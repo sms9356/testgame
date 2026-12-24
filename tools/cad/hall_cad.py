@@ -33,7 +33,7 @@ for i, (a, p) in enumerate(items):
     r = room(a['x'], a['z'], .01) or room(a['x'], a['z'], .2)
     if r and abs(a['z']) < IZ: chk(p[0] > r['x1'] - .03 and p[1] < r['x2'] + .03 and p[2] > r['z1'] - .03 and p[3] < r['z2'] + .03, 'inside room %s: %s' % (r['id'], name(a)))
     for c, q in items[i + 1:]:
-        if a['c'][2] + a['y'] > c['y'] + .01 and c['c'][2] + c['y'] > a['y'] + .01: ov = min(min(p[1], q[1]) - max(p[0], q[0]), min(p[3], q[3]) - max(p[2], q[2])); chk(ov <= .02, 'overlap %.2f %s | %s' % (ov, name(a), name(c)))
+        if a['c'][2] + a['y'] > c['y'] + .01 and c['c'][2] + c['y'] > a['y'] + .01: ov = min(min(p[1], q[1]) - max(p[0], q[0]), min(p[3], q[3]) - max(p[2], q[2])); chk(ov <= (.12 if {a['m'].split('_')[-1], c['m'].split('_')[-1]} >= {'FCHR', 'CTAB'} else .02), 'overlap %.2f %s | %s' % (ov, name(a), name(c)))   # 접의자는 접이책상 밑으로 12cm 까지 밀어 넣는다
 def gaps(w): return [p for p in w['op'] if p['k'] in ('door', 'dbl', 'pass', 'shut', 'stage')]
 HI = {}   # 벽 자리에 걸린 물건이 개구부를 가리지 않는다
 for k, b in inside:

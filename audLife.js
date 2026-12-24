@@ -1,15 +1,15 @@
 // 대강당 생활 상호작용 (v563): 무대 조명 · 음향 조작대 · 막 · 연단 마이크 · 피아노 · 객석 · 조정실 · 대기실 · 조광실 …
 //   · 전기 · 소방은 unionLife.js installMepLife, 수도 · 화장실 · 사물함은 dormLife.js 것을 그대로 쓴다. 자리는 audPlan.js 이름표(t), 글은 audText.js
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (명찰 · 증언 테이프 · 녹음기 자리는 game.js) · 새 조명 0: 무대 빛은 가산 재질 한 묶음
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=562';
-import { spotsOf } from './dormLife.js?v=562';
-import { kitItem } from './dormBuild.js?v=562';
-import { KIT, ROOMS, HYDRANT, SH, roomAt } from './audPlan.js?v=562';
-import { TXT as AT, MSG as AM } from './audText.js?v=562';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=563';
+import { spotsOf } from './dormLife.js?v=563';
+import { kitItem } from './dormBuild.js?v=563';
+import { KIT, ROOMS, HYDRANT, SH, roomAt } from './audPlan.js?v=563';
+import { TXT as AT, MSG as AM } from './audText.js?v=563';
 export const TXT = { ...UT, ...AT }, MSG = { ...UM, ...AM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이(모델 밑에서), 반경, 지역 x]
 export const RULES = [[/^seat$/, 'seat', .5, .7, .8], [/^seatF/, 'seatF', .55, .5, .8], [/^seatR/, 'seatR', .5, .5, .8], [/^judge/, 'judge', .6, .8, 1.0], [/^pasp/, 'pasp', .55, 1.1, .9], [/^afan.2/, 'wfan', .7, -1.4, 1.1], [/^afan.1/, 'wfan', .7, -1.7, 1.1], [/^curt/, 'curt', .6, 1.4, 1.1], [/^podm/, 'podm', -.6, 1.0, .95], [/^gpno/, 'gpno', 1.35, .8, 1.1], [/^mstd/, 'mstd', .5, 1.1, .8], [/^micS/, 'micS', .45, 1.3, .8], [/^wedg/, 'wedg', -.5, .2, .8], [/^chairS/, 'chairS', .5, .5, .9],
-  [/^mixr/, 'mixr', .65, .1, .9], [/^dimd/, 'dimd', .75, .8, .9], [/^srck/, 'srck', .6, 1.1, .85], [/^tapesA/, 'tapesA', .55, 1.1, .85], [/^makeup/, 'makeup', .7, .8, 1.0], [/^mir[AB]/, 'mirr', .95, .45, .8], [/^cue/, 'cue', .45, .1, 1.0], [/^sofaA/, 'sofaA', .6, .5, .95], [/^dimr/, 'dimr', .6, 1.1, .85], [/^gel/, 'gel', .55, 1.1, .85], [/^prop/, 'stow', .6, 1.1, .9], [/^broom/, 'brmg', .55, 1.1, .8], [/^rackA/, 'rackA', .6, 1.1, .9], [/^chairs$/, 'chrs', .5, .6, .8],
+  [/^mixr/, 'mixr', .65, .1, .9], [/^dimd/, 'dimd', .72, .1, .9], [/^srck/, 'srck', .6, 1.1, .85], [/^tapesA/, 'tapesA', .55, 1.1, .85], [/^makeup/, 'makeup', .7, .8, 1.0], [/^mir[AB]/, 'mirr', .95, .45, .8], [/^cue/, 'cue', .45, .1, 1.0], [/^sofaA/, 'sofaA', .6, .5, .95], [/^dimr/, 'dimr', .6, 1.1, .85], [/^gel/, 'gel', .55, 1.1, .85], [/^prop/, 'stow', .6, 1.1, .9], [/^broom/, 'brmg', .55, 1.1, .8], [/^rackA/, 'rackA', .6, 1.1, .9], [/^chairs$/, 'chrs', .5, .6, .8],
   [/^trop/, 'trop', .5, 1.2, 1.1], [/^desk/, 'desk', .65, 1.1, .95], [/^bench/, 'bench', .45, .5, .9], [/^boardA/, 'boardA', .45, .1, 1.1], [/^umbA/, 'umbg', .4, .6, .75], [/^waterA/, 'water', .5, 1.0, .85], [/^adesk/, 'adesk', .62, .8, .8, .3], [/^pcA/, 'pc', .75, .25, .75], [/^phoneA/, 'phone', .75, .1, .65], [/^filesA/, 'filg', .55, 1.2, .75], [/^lock/, 'lock', .48, 1.2, .55], [/^planA/, 'planA', .5, .1, .9],
   [/^stall/, 'stall', .35, 1.1, .95, .3], [/^urin/, 'urin', .5, 1.0, .6], [/^lav/, 'tap', .5, .95, .95, -.4], [/^mirwc/, 'mirr', .55, .45, .85, .35], [/^tow/, 'towg', .4, 0, .7], [/^mopA/, 'mopg', .5, .7, .75], [/^emlt/, 'emlt', .45, -.95, .85], [/^recvA/, 'recv', .45, .5, .85], [/^ext/, 'ext', .35, .55, .75], [/^hyd\d/, 'hyd', .35, .62, 1.0, .50]];
 export const spots = () => spotsOf(KIT, RULES);

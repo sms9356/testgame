@@ -1,7 +1,7 @@
-import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=562';
-import { ROOMS as B1_ROOMS, STAIR as B1_STAIR } from './b1Plan.js?v=562';
+import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=563';
+import { ROOMS as B1_ROOMS, STAIR as B1_STAIR } from './b1Plan.js?v=563'; import { T as TUN } from './tunnelPlan.js?v=563';
 // 미니맵 / 전체 지도 렌더러
-import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=562';
+import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=563';
 
 const COL = { tech: '#3a4a3a', fusion: '#2c3f55', lang: '#2c3f4a', smart: '#2c3a55', club: '#3a4a2c', cooking: '#3a4a4a', craft: '#4a3f2f', broadcast: '#4a2a2a', boiler: '#4a3a2a', electric: '#4a4a2a', storage: '#3a3a30', records: '#3a4030', cleaning: '#2f3f4a', generator: '#4a2f2f', pump: '#2a3f4a', exit: '#5a2a2a', class: '#27384a', office: '#4a3a28', nurse: '#2f4a46', counsel: '#3f3a4f', library: '#3a4a2c', lab: '#2c4a3a', computer: '#2c3f55', music: '#4a2f3a', art: '#4a432c', toilet: '#38334d', stair: '#5a5a58' };
 
@@ -43,7 +43,7 @@ export function drawMap(ctx, W, H, o) {
     fillRect(-3, 2, 3, 69, 'rgba(120,120,110,.4)');
     // 기존 건물 평면 + 3D 입체 볼륨
     fillRect(76, -50, 104, -10, '#3a2a2a'); box3D(76, -50, 104, -10, 8.9, '#3a2a2a', '#5c4238', '#281c18');   // 체육관 (동쪽)
-    box3D(-59, 29.8, -41, 53.8, 7.5, '#4a3a28', '#68523a', '#2c2218');   // 대강당 (운동장 서남쪽)
+    box3D(-67.7, 29.7, -33.7, 53.7, 8.4, '#4a3a28', '#68523a', '#2c2218');   // 대강당 (운동장 서남쪽)
     fillRect(-68.9, -3, -54.9, 25, '#3a3030'); box3D(-68.9, -3, -54.9, 25, 3.9, '#3a3030', '#584842', '#261e1c');   // 급식실 (운동장 서쪽)
     fillRect(41, -77, 65, -39, '#2a3a46');   box3D(41, -77, 65, -39, 7.8, '#2a3a46', '#3c586c', '#1a2630');   // 수영장 (동쪽)
     fillRect(GUARD_SPUR.x1, GUARD_SPUR.z1, GUARD_SPUR.x2, GUARD_SPUR.z2, '#55554b');
@@ -82,7 +82,7 @@ export function drawMap(ctx, W, H, o) {
       campusLab('운동장(트랙·축구장)', X(0), Y(36)); campusLab('조회대', X(-11), Y(16.4)); campusLab('스탠드', X(13.5), Y(12.6));
       campusLab('야외농구장', X(58), Y(7)); campusLab('체육관', X(90), Y(-30)); campusLab('급식실', X(-61.9), Y(11)); campusLab('수영장', X(53), Y(-58));
       campusLab('경비동', X(8.1), Y(62.4)); campusLab('경비실·당직실', X(GUARD_LAYOUT.cx), Y(GUARD_LAYOUT.cz)); campusLab(o.rb ? '본관(1~4F)' : '', X(0), Y(-5.2)); campusLab(o.rb ? '별관(1~3F)' : '별관(1~3F)', X(0), Y(o.rb ? -30 : -19.25 - ANNEX_DZ));
-      campusLab('대강당', X(-50), Y(42)); campusLab('중정', X(MEGA.court.x), Y(MEGA.court.z));
+      campusLab('대강당', X(-50.7), Y(41.7)); campusLab('중정', X(MEGA.court.x), Y(MEGA.court.z));
       campusLab('◀ 서문(탈출구)', X(-106), Y(55.6)); campusLab('정문', X(0), Y(GATE_Z) - 8);
       campusLab('생태온실', X(-16.5), Y(-41)); campusLab('학우매점', X(63.5), Y(18)); campusLab('야외음악당', X(35.0), Y(-48.5));
       campusLab('청운정', X(-11.5), Y(63.5));
@@ -103,11 +103,12 @@ export function drawMap(ctx, W, H, o) {
       for (let i = 0; i < 12; i++) { fillRect(.15, 3.94 + i * .3, 2.87, 4.16 + i * .3, '#8d8f86'); fillRect(-2.87, 3.94 + i * .3, -.15, 4.16 + i * .3, '#6d6f68'); } }
     fillRect(28, 1.75, 36, 9.9, '#3a2a48'); strokeRect(28, 1.75, 36, 9.9, '#0c0c0c', 1.5);
     fillRect(12, -34, 24, -14, '#3a3e3c'); strokeRect(12, -34, 24, -14, '#8a8a80', 1.5);
+    for (const [a, b, c, d] of [[TUN.x1, TUN.z1, TUN.x2, TUN.z0], [TUN.x1, TUN.z1, TUN.x3, TUN.z2]]) fillRect(a, b, c, d, '#33484c');   // 공동구: 펌프실 북쪽 → 수영장 기계실 (v562)
     strokeRect(-36.3, -9.9, 36.3, 9.9, '#9ab0be', 2);
     if (labels) { ctx.fillStyle = '#d6d2c2'; ctx.textAlign = 'center';
       B1_ROOMS.forEach(r => { if (r.id === 'corr') return; const n = r.name.replace(/ \(.*/, ''), w = (r.x2 - r.x1) * S - 4; let fs = 12; ctx.font = fs + 'px sans-serif'; while (fs > 8 && ctx.measureText(n).width > w) { fs--; ctx.font = fs + 'px sans-serif'; }
         if (ctx.measureText(n).width <= w) ctx.fillText(n, X(r.cx), Y(r.cz)); else { ctx.save(); ctx.translate(X(r.cx), Y(r.cz)); ctx.rotate(-Math.PI / 2); ctx.fillText(n, 0, 3); ctx.restore(); } });
-      ctx.font = '11px sans-serif'; ctx.fillText('중앙 계단실', X(0), Y(8.55)); ctx.font = '12px sans-serif'; ctx.fillText('비밀 자료실', X(32), Y(6)); ctx.fillStyle = '#d8c890'; ctx.fillText('방공호 · 지하 보존서고', X(18), Y(-24)); }
+      ctx.font = '11px sans-serif'; ctx.fillText('중앙 계단실', X(0), Y(8.55)); ctx.font = '12px sans-serif'; ctx.fillText('비밀 자료실', X(32), Y(6)); ctx.fillStyle = '#d8c890'; ctx.fillText('방공호 · 지하 보존서고', X(18), Y(-24)); ctx.save(); ctx.translate(X((TUN.x1 + TUN.x2) / 2), Y(-26)); ctx.rotate(-Math.PI / 2); ctx.font = '11px sans-serif'; ctx.fillStyle = '#d6d2c2'; ctx.fillText('공동구', 0, 4); ctx.restore(); }
   } else {
     const an = floor >= 8, lay = an ? ANNEX.floors[floor - 8] : LAYOUT[floor], sl = an ? ANNEX.slots : SLOTS, hx = an ? 20.3 : 36.3;
     fillRect(-hx, -1.75, hx, 1.75, '#3d403e');

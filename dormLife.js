@@ -1,8 +1,8 @@
 // 청운학사 생활 상호작용 (v555): 책상 스탠드 · 관물함 · 침대 · 세면대 · 샤워 · 변기 칸 · 세탁기 · 냉장고 · 가스레인지 · 공중전화 · TV · 사감실 장비 · 보일러 · 독서실 등 · 잠긴 방 두드리기 …
 //   · 자리는 dormPlan.js 배치표의 이름표(t)에서 나온다. 단서 · 퍼즐 · 세이브 · 기존 조사 4곳은 건드리지 않는다 · 전기가 필요한 것은 전력을 따른다 · 새 조명 0 · 움직임은 lifeKit.js
-import { makeLife, ease } from './lifeKit.js?v=562';
-import { D, ROOMS, ZW, DORM_KIT } from './dormPlan.js?v=562';
-import { kitItem } from './dormBuild.js?v=562';
+import { makeLife, ease } from './lifeKit.js?v=563';
+import { D, ROOMS, ZW, DORM_KIT } from './dormPlan.js?v=563';
+import { kitItem } from './dormBuild.js?v=563';
 const HP = Math.PI / 2;
 const DTXT = {
   lamp: ['책상 스탠드 켜기', 'Turn on the desk lamp', 'デスクライトをつける', '打开台灯'], lampC: ['책상 스탠드 끄기', 'Turn off the desk lamp', 'デスクライトを消す', '关掉台灯'],

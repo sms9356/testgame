@@ -1,7 +1,7 @@
 // 실내 수영장 재건축 설계 데이터 (v562) — 건축 · 수조 · 여과 · 전기 · 소방 · 급배수를 한 벌로 적고 CAD(tools/cad/hall_cad.py) · 블렌더(tools/tex/hall_shell.py + pool_extra.py) · 게임(hallBuild.js · poolBuild.js)이 함께 쓴다
 //   24 × 38m · 25m 5레인 수조(10 × 25, 깊이 0.98 ~ 1.16m)를 땅을 파지 않고 바닥을 1.2m 높여 지었다. 앞(남쪽)은 로비 · 탈의실 · 안전요원실, 서남쪽 기계실만 땅 높이다
 //   기계실 바닥 사다리 → 공동구 → 본관 지하 펌프실 (이야기: 펌프실로 가는 문은 두 개였다). 물을 빼면 수조 바닥까지 걸어 내려갈 수 있다
-import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=562';
+import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=563';
 export const SITE = Object.freeze({ cx: 53, cz: -58, W: 24, D: 38 });
 const S_ = site(SITE); export const inPool = S_.inside, siteAt = S_.at;
 export const D = Object.freeze({ W: 24, D: 38, T: .24, P: .12, LIN: 0, FH: 3.6, CEIL: 2.8, H: 4.6, DADO: 1.5, DOOR: .9, DOORH: 2.1, EAVE: 6.2, RIDGE: 7.8, Y: 1.2, CANOPY: 3.95, PLINTH: 1.12 });

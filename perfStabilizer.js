@@ -4,10 +4,10 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=562';
-import { whenIdle } from './idleTasks.js?v=562';
-import { dropTransmission } from './rebuild/modelRetex.js?v=562';
-import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=562';
+import { perfMark } from './perfProfiler.js?v=563';
+import { whenIdle } from './idleTasks.js?v=563';
+import { dropTransmission } from './rebuild/modelRetex.js?v=563';
+import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=563';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -112,7 +112,7 @@ function addIm(im, kind) {
   let tri = 0, rr = 0; const gs = new Set(); for (const c of (im.parent ? im.parent.children : [im])) if (c.isInstancedMesh && c.name === im.name && !gs.has(c.geometry)) { gs.add(c.geometry); const cg = c.geometry; if (!cg.boundingSphere) cg.computeBoundingSphere(); tri += (cg.index ? cg.index.count : cg.attributes.position.count) / 3; rr = Math.max(rr, cg.boundingSphere.radius); }
   const heavy = im.name.startsWith('RBM_') && tri > 6000 && rr < 1.2 ? 16 : 0;
   const roof = /^RBM_sf_roof_(tank|mast)/.test(im.name) ? 160 : im.name.startsWith('RBM_sf_roof_') ? 60 : 0;   // 옥상 설비: 바깥 · 다른 옥상에서 보이는 물건이라 실내 가구 거리(24m)를 쓰지 않는다
-  C.ims.push({ roof, im, kind, n, src: im.instanceMatrix.array.slice(0, n * 16), col: im.instanceColor ? im.instanceColor.array.slice(0, n * 3) : null, r: im.geometry.boundingSphere.radius, k: n, heavy });
+  C.ims.push({ roof, far: im.userData.far || 0, im, kind, n, src: im.instanceMatrix.array.slice(0, n * 16), col: im.instanceColor ? im.instanceColor.array.slice(0, n * 3) : null, r: im.geometry.boundingSphere.radius, k: n, heavy });
 }
 
 function cullStep() {
@@ -126,7 +126,7 @@ function cullStep() {
   if (C.fullBig) bigStep(p, 0, C.big.length);   // CCTV 등 다른 카메라: 한 번에 전부 (평소엔 perfTick 이 프레임마다 조금씩)
   const hide = C.instGate ? C.instGate(p) : null;   // 성능 6차: 건물 안이면 다른 층 · 다른 건물 가구 인스턴스는 거리와 상관없이 뺀다
   for (const e of C.ims) {
-    const { im, src, col, n, r } = e, L = e.roof || (e.heavy ? Math.min(e.heavy, lim(e.kind)) : lim(e.kind)), arr = im.instanceMatrix.array, w = im.matrixWorld.elements;
+    const { im, src, col, n, r } = e, L = e.roof || (e.heavy ? Math.min(e.heavy, lim(e.kind)) : Math.max(lim(e.kind), ind ? e.far : 0)), arr = im.instanceMatrix.array, w = im.matrixWorld.elements;
     let k = 0, changed = false;
     for (let i = 0; i < n; i++) {
       const o = i * 16, lx = src[o + 12], ly = src[o + 13], lz = src[o + 14];

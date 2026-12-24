@@ -1,8 +1,8 @@
 // 경비동 생활 상호작용 (2008): 장비 함 · 서류 캐비닛 · 책상 스탠드 · 전기 난로 · 벽걸이 선풍기 · 냉장고 · 라디오 · 인터폰 · 접수창 · TV · 순찰 시계 · 무인경비 조작기 · 방문증 · 근무 수칙 · 화재 수신기 · 야전침대 · 근무복 · 열쇠 걸이판 · 확성기 · 무전기 충전대 + 경비원 사물함 문
 //   · guardKit.js 모델이 놓였을 때만 생긴다 (저사양 · ?noguard3d 는 옛 모습 · 옛 상호작용 그대로). 움직임은 lifeKit.js
 //   · 기존 조사 지점(CCTV · 녹화 테이프 · 장부 · 보관함 · 일지 …) · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 경비실 전력을 따른다 · 새 조명 0
-import { makeLife, ease } from './lifeKit.js?v=562';
-import { GUARD_KIT, kit } from './guardKit.js?v=562';
+import { makeLife, ease } from './lifeKit.js?v=563';
+import { GUARD_KIT, kit } from './guardKit.js?v=563';
 export const TXT = {
   rack: ['장비 함 문 열기', 'Open the equipment rack', '機器ラックを開ける', '打开设备柜'], rackC: ['장비 함 문 닫기', 'Close the equipment rack', '機器ラックを閉める', '关上设备柜'],
   cab: ['서류 캐비닛 열기', 'Open the filing cabinet', '書類棚を開ける', '打开文件柜'], cabC: ['서류 캐비닛 닫기', 'Close the filing cabinet', '書類棚を閉める', '关上文件柜'],

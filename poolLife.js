@@ -1,10 +1,10 @@
 // 수영장 재건축(v562) 상호작용 — 공용 엔진 unionLife.js(installMepLife) 위에 물 · 여과 · 훈련 시계 · 온기실을 얹는다
 //   소방 · 전기 · 샤워 · 사물함 · 화장실은 공용 종류를 그대로 쓰고, 글은 poolText.js 에 있다. 수조 배수 · 열쇠 · 쪽지 · 녹음기 퍼즐은 game.js 가 가진다
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=562';
-import { spotsOf } from './dormLife.js?v=562';
-import { KIT, ROOMS, HYDRANT, roomAt } from './poolPlan.js?v=562';
-import { TXT as PT, MSG as PM } from './poolText.js?v=562';
-import { TXT as GT, MSG as GM } from './gymText.js?v=562';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=563';
+import { spotsOf } from './dormLife.js?v=563';
+import { KIT, ROOMS, HYDRANT, roomAt } from './poolPlan.js?v=563';
+import { TXT as PT, MSG as PM } from './poolText.js?v=563';
+import { TXT as GT, MSG as GM } from './gymText.js?v=563';
 const pick = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]]).filter(e => e[1])), SH = ['bench', 'spk', 'umbg', 'filg', 'towg', 'sofa', 'mopg'];
 export const TXT = { ...UT, ...pick(GT, SH), ...PT }, MSG = { ...UM, ...pick(GM, SH), ...PM };
 // 태그 → [종류, 앞쪽 거리, 높이, 반경, 옆으로]

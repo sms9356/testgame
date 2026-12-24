@@ -1,6 +1,6 @@
 // 구역별 색보정 (colorGrade.js): 바깥 밤 · 복도/교실(형광등) · 지하 · 체육관 — 색조(tint) · 채도(sat) · 대비(con, 로그 공간 18% 회색 기준)
 //   fx.js(WebGL) · fxWebGPU.js(WebGPU) 가 같은 값을 쓴다. 구역이 바뀌면 1초 남짓에 걸쳐 섞인다 (갑자기 색이 바뀌지 않게)
-import { inGym } from './gymPlan.js?v=562';
+import { inGym } from './gymPlan.js?v=563';
 export const GRADES = {
   out: { tint: [.9, .97, 1.1], sat: .82, con: 1.1 },        // 달빛: 푸른 그림자 · 낮은 채도
   in: { tint: [.99, 1.02, .96], sat: .88, con: 1.12 },      // 형광등: 약한 녹색기 · 단단한 대비

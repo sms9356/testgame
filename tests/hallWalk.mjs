@@ -3,7 +3,7 @@
 export const STEP = .34, R = .32, G = .05;
 export const boxes = list => list.map(([a, b, c, d, o = {}]) => ({ x1: Math.min(a, b), x2: Math.max(a, b), z1: Math.min(c, d), z2: Math.max(c, d), ...o }));
 export function field(cols) {
-  const C = 1, map = new Map(); for (const c of cols) for (let i = Math.floor((c.x1 - .3) / C); i <= Math.floor((c.x2 + .3) / C); i++) for (let j = Math.floor((c.z1 - .3) / C); j <= Math.floor((c.z2 + .3) / C); j++) { const k = i * 10000 + j; map.has(k) ? map.get(k).push(c) : map.set(k, [c]); }
+  const C = 1, map = new Map(); for (const c of cols) for (let i = Math.floor((c.x1 - .35) / C); i <= Math.floor((c.x2 + .35) / C); i++) for (let j = Math.floor((c.z1 - .35) / C); j <= Math.floor((c.z2 + .35) / C); j++) { const k = i * 10000 + j; map.has(k) ? map.get(k).push(c) : map.set(k, [c]); }
   const near = (x, z) => map.get(Math.floor(x / C) * 10000 + Math.floor(z / C)) || [];
   const blocked = (x, z, foot, r = R) => near(x, z).some(c => !(c.h != null && c.h <= foot + STEP) && x > c.x1 - r && x < c.x2 + r && z > c.z1 - r && z < c.z2 + r);
   const support = (x, z, foot) => near(x, z).reduce((s, c) => c.h != null && c.h <= foot + STEP && c.h > s && x > c.x1 - .1 && x < c.x2 + .1 && z > c.z1 - .1 && z < c.z2 + .1 ? c.h : s, 0);
@@ -90,8 +90,8 @@ export async function runItems(src, fn) {
 }
 // game.js 의 옛 저장 옮기기(facOldSave · facSettle)를 실제로 돌린다: (층, x, z, 물을 뺐는가) → 새 자리
 export async function oldSaves(g) {
-  const G1 = await import('../gymPlan.js'), Q = await import('../poolPlan.js'), { hallCols } = await import('../hallKit.js'), cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); if (i < 0 || j < 0) throw Error('못 찾음 ' + a); return g.slice(i, j); };
-  const col = [G1, Q].flatMap(X => boxes(hallCols(X)).map(c => ({ ...c, x1: c.x1 + X.SITE.cx, x2: c.x2 + X.SITE.cx, z1: c.z1 + X.SITE.cz, z2: c.z2 + X.SITE.cz }))), P = {}, FL = {};
-  const F = new Function('P', 'FL', 'floors', 'STEP_UP', 'inGym', 'GYM_SITE', 'GYM_AT', 'gymAt', 'gymRoom', 'inPool', 'POOL_SITE', 'POOL_AT', 'poolAt', 'poolRoom', 'POOL_BASIN', 'POOL_Y', cut('const FAC_SURF', 'function zoneSurface(') + cut('function supportAt(', '// 걸어서 오르내리는') + ';return{facHere,facSettle,facOldSave,keyRoom,facFloor}')(P, FL, [{ col }], STEP, G1.inGym, G1.SITE, G1.ANCHORS, G1.siteAt, G1.roomAt, Q.inPool, Q.SITE, Q.ANCHORS, Q.siteAt, Q.roomAt, Q.BASIN, Q.Y);
+  const G1 = await import('../gymPlan.js'), Q = await import('../poolPlan.js'), A = await import('../audPlan.js'), { hallCols } = await import('../hallKit.js'), cut = (a, b) => { const i = g.indexOf(a), j = g.indexOf(b, i); if (i < 0 || j < 0) throw Error('못 찾음 ' + a); return g.slice(i, j); };
+  const col = [G1, Q, A].flatMap(X => boxes(hallCols(X)).map(c => ({ ...c, x1: c.x1 + X.SITE.cx, x2: c.x2 + X.SITE.cx, z1: c.z1 + X.SITE.cz, z2: c.z2 + X.SITE.cz }))), P = {}, FL = {};
+  const F = new Function('P', 'FL', 'floors', 'STEP_UP', 'inGym', 'GYM_SITE', 'GYM_AT', 'gymAt', 'gymRoom', 'inPool', 'POOL_SITE', 'POOL_AT', 'poolAt', 'poolRoom', 'POOL_BASIN', 'POOL_Y', 'inAud', 'AUD_SITE', 'AUD_AT', 'audAt', 'audRoom', 'audFloor', cut('const FAC_SURF', 'function zoneSurface(') + cut('function supportAt(', '// 걸어서 오르내리는') + ';return{facHere,facSettle,facOldSave,keyRoom,facFloor}')(P, FL, [{ col }], STEP, G1.inGym, G1.SITE, G1.ANCHORS, G1.siteAt, G1.roomAt, Q.inPool, Q.SITE, Q.ANCHORS, Q.siteAt, Q.roomAt, Q.BASIN, Q.Y, A.inAud, A.SITE, A.ANCHORS, A.siteAt, A.roomAt, A.floorY);
   const f = (floor, x, z, dry = false) => { Object.assign(P, { floor, x, z, sh: 0, jy: 0, vy: 0 }); FL.poolDrained = dry; F.facOldSave({}); F.facSettle(dry); const h = F.facHere(); return { floor: P.floor, x: P.x, z: P.z, jy: P.jy, room: h && h.id, bld: h && h.bld, blocked: col.some(c => !(c.water && dry) && !(c.h != null && c.h <= P.jy + STEP) && P.x > c.x1 - .3 && P.x < c.x2 + .3 && P.z > c.z1 - .3 && P.z < c.z2 + .3) }; }; f.keyRoom = F.keyRoom; return f;
 }

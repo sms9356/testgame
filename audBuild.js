@@ -1,7 +1,7 @@
 // 대강당 재건축 (v563) — 설계 audPlan.js, 공용 시공 hallBuild.js. 이 파일: 방 이름 · 규칙 · 좌석 줄 번호 · 전기 · 소방 표지. 상호작용은 audLife.js
-import * as PLAN from './audPlan.js?v=562';
-import { hallCols } from './hallKit.js?v=562';
-import { buildHall, NAVY, RED, YEL, BLU, PAP } from './hallBuild.js?v=562';
+import * as PLAN from './audPlan.js?v=563';
+import { hallCols } from './hallKit.js?v=563';
+import { buildHall, NAVY, RED, YEL, BLU, PAP } from './hallBuild.js?v=563';
 const { IX, IZ, G, BG, Y, SH, LN, PANEL_AT, HYDRANT, SEATS, tierH, tierX } = PLAN, PI = Math.PI, HP = PI / 2;
 export const audCols = () => hallCols(PLAN);
 export const DOORN = { lobA: '객석', lobB: '객석', wait: '출연자 대기실', dim: '조광실', prop: '소품실', booth: '조정실', sto: '의자 창고', off: '관리실', wcm: '남자 화장실', wcf: '여자 화장실' };

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { field } from './hallWalk.mjs';
 import { readFile, access } from 'node:fs/promises';
 
 // 본관 지하 1층 재설계 (b1Plan.js 설계 · b1Build.js 시공 · b1Life.js 상호작용 · world.js buildB1 이야기 자리)
@@ -14,7 +15,7 @@ const COLS = BUILD.b1Cols(true).map(([x1, x2, z1, z2, o]) => ({ x1: Math.min(x1,
 COLS.push({ x1: 12, x2: 17.4, z1: -14, z2: -13.68 }, { x1: 18.6, x2: 24, z1: -14, z2: -13.68 });   // 방공호 남벽 (game.js)
 for (const x of LOCKERS) COLS.push({ x1: x - .97, x2: x + .97, z1: -1.49, z2: -.99 });   // 숨는 사물함
 function walk(x0, z0) {
-  const free = (x, z) => !COLS.some(c => !(c.h != null && c.h <= .34) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R), seen = new Map(), q = [[Math.round(x0 / G), Math.round(z0 / G)]];
+  const near = field(COLS).near, free = (x, z) => !near(x, z).some(c => !(c.h != null && c.h <= .34) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R), seen = new Map(), q = [[Math.round(x0 / G), Math.round(z0 / G)]];
   while (q.length) { const [i, j] = q.pop(); for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const k = a + ',' + b, x = a * G, z = b * G; if (seen.has(k) || Math.abs(x) > IX || z < -16.5 || z > IZ || (z < -13.6 && Math.abs(x - 18) > 1.6) || !free(x, z)) continue; seen.set(k, [x, z]); q.push([a, b]); } }
   return [...seen.values()];
 }

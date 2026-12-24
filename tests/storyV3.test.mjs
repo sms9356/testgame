@@ -58,12 +58,9 @@ test('불러오기: 자리 옮기기(mapTeleport)보다 먼저 이야기를 옮�
   assert.ok(a > 0 && m > 0 && t > m); assert.match(body.slice(m, m + 90), /F\.final \|\| F\.endV2/);
   const w = g.slice(g.indexOf('async function winGameV2('), g.indexOf("await storyChoose('c9')")); assert.match(w, /!ST\(\)\.accused\) await storyAccuse\(\)/);
 });
-test('감사 증언 테이프: 대강당 조정실 믹서 옆을 찾고, 자리를 못 찾으면 알린다', () => {
-  const g = read('game.js'), a = g.indexOf("['ts_auditor', () =>"), b = g.indexOf('],', g.indexOf('mega_collect_tape_04', a)), fn = new Function('scene', 'world', 'near', `return (${g.slice(a, b + 1)})[1]();`);
-  const near = (pick, dx, dz) => { const q = pick(); return q && [q.floor, q.x + dx, q.z + dz]; }, tape = { floor: 0, x: -55.7, z: 50.4, fz: { id: 'mega_collect_tape_04' } };
-  const G = { userData: { facBox: { x0: -59, x1: -41, z0: 29.8, z1: 53.8 }, kit: [{ t: 'mixr', x: -5.7, z: 7.8 }] } }, scene = o => ({ getObjectByName: n => n === 'FAC_aud' ? o : null });
-  const p = fn(scene(G), { props: [tape] }, near); assert.equal(p[0], 0); assert.ok(Math.abs(p[1] + 55.18) < .01 && Math.abs(p[2] - 49.7) < .01, p.join());
-  const q = fn(scene(null), { props: [tape] }, near); assert.ok(Math.hypot(q[1] - p[1], q[2] - p[2]) < .3, q.join()); assert.ok(!fn(scene(null), { props: [] }, near));
+test('감사 증언 테이프: 대강당 조정실 조작대 위에 놓이고, 자리를 못 찾으면 알린다', async () => {
+  const g = read('game.js'), A = await import('../audPlan.js'), i = g.indexOf("['ts_auditor', () =>"), fn = new Function('audAt', 'AUD_AT', `return (${g.slice(i, g.indexOf('}],', i) + 2)})[1]();`), [f, x, z, y] = fn(A.siteAt, A.ANCHORS);
+  assert.equal(f, 0); assert.equal(A.roomAt(x - A.SITE.cx, z - A.SITE.cz).id, 'booth'); const m = A.KIT.find(k => k.t === 'mixr'); assert.ok(Math.hypot(m.x + A.SITE.cx - x, m.z + A.SITE.cz - z) < 1.1); assert.ok(y > A.Y + .6 && y < A.Y + 1, String(y));
   assert.match(g, /if \(!p\) \{ console\.warn\('\[site tapes\]/);
 });
 test('청운학사 2층 정독실 일기 · 204호 관물함: 마주 보면 주변 상호작용보다 먼저 잡힌다', () => {

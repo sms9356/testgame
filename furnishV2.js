@@ -4,7 +4,7 @@
 //   놓은 가구는 충돌 상자도 함께 넣어 통과되지 않게 하고, 지금 있는 건물 · 층에서만 그린다.
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import { setIn } from './roomSet.js?v=562';
+import { setIn } from './roomSet.js?v=563';
 const SRC = n => n.startsWith('sf_') ? 'assets/models/sf/' + n + '.glb' : 'assets/models/' + n + '/' + n + '.gltf';
 const M = { sofa: ['sf_sofa', .86, 1], cooler: ['sf_water_cooler', 1.12, 1], shelf: ['steel_frame_shelves_01', 1.85, 1], box: ['cardboard_box_01', .42, 0], chest: ['metal_tool_chest', 1.0, 1], vend: ['sf_vending', 1.82, 1], chair: ['plastic_monobloc_chair_01', .8, 0], board: ['standing_chalkboard_01', 1.65, 1] };
 const PLAN = [

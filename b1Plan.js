@@ -5,7 +5,7 @@
 //   계단실(v560): 1층 중앙 계단실에서 곧장 내려오는 계단 한 벌이라 본관 쪽(0번 층 좌표)에 있다 → b1Stair.js. 여기에는 복도 남벽의 두 짝 방화문만 있고, 그 뒤 STAIR 칸은 막힌 자리다
 //   그대로: 펌프실 · 기계실 · 전기실 자리, 방공호(x 12 ~ 24, z −34 ~ −14), 비밀 자료실(펌프실 바닥 덮개로만), 단서 · 열쇠 · 번호
 const PI = Math.PI, HP = PI / 2;
-import { inTunnel, STAND as TUN } from './tunnelPlan.js?v=562';
+import { inTunnel, STAND as TUN } from './tunnelPlan.js?v=563';
 export const Y0 = -30, SITE = Object.freeze({ cx: 0, cz: 0, W: 72, D: 19.2, y0: Y0, floor: 4 });
 export const D = Object.freeze({ W: 72, D: 19.2, T: .3, P: .2, LIN: 0, FH: 3.6, CEIL: 3.4, H: 3.4, DADO: 1.1, DOOR: 1.0, DOORH: 2.1 });
 export const IX = 36, IZ = 9.6, G = .1, ZN = -1.6, ZS = 1.6;   // 벽 중심선: 복도 북벽 · 남벽

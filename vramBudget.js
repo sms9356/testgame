@@ -7,7 +7,7 @@
 //      이미지(HTMLImageElement · ImageBitmap)는 textureBudget 의 한도(limit)로 — 원본은 그대로 남아 품질을 올리면 되돌아온다.
 //      정적 캔버스(만든 뒤 다시 그리지 않은 것)는 작은 캔버스로 바꾸고, 나중에 다시 그리면(needsUpdate) 원래 캔버스로 되돌린다.
 //   3) 안 쓰는 텍스처 정리: 예전에 씬에 있었지만 지금은 어떤 재질도 쥐지 않는, 이미 GPU 에 올라간 텍스처는 dispose.
-import { readPx } from './textMark.js?v=562';
+import { readPx } from './textMark.js?v=563';
 export const MIP = 4 / 3;
 export const texBytes = (w, h, mip = true) => w * h * 4 * (mip ? MIP : 1);
 const isImg = d => (typeof HTMLImageElement !== 'undefined' && d instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && d instanceof ImageBitmap);
@@ -137,11 +137,15 @@ export function dedupeSources(list, { thumb, same, onMerge = () => {} } = {}) {
 
 // 브라우저용 미리보기 해시 · 전체 비교
 export function canvasHasher(makeCanvas = () => document.createElement('canvas')) {
-  const c = makeCanvas(); c.width = 16; c.height = 16; const g = c.getContext('2d', { willReadFrequently: true });
-  const thumb = r => { const d = r.source.data; g.clearRect(0, 0, 16, 16); g.drawImage(d, 0, 0, 16, 16); const a = g.getImageData(0, 0, 16, 16).data; let h = 2166136261 >>> 0; for (let i = 0; i < a.length; i++) { h ^= a[i]; h = Math.imul(h, 16777619) >>> 0; } return r.w + 'x' + r.h + ':' + h.toString(36); };
+  const N = 32, S = 16, W = N * S, c = makeCanvas(); c.width = W; c.height = W; const g = c.getContext('2d'), stat = { thumbs: 0, reads: 0, same: 0 };
+  const hash = (r, a, k) => { let h = 2166136261 >>> 0; for (let y = 0, o = ((k / N | 0) * W * S + (k % N) * S) * 4; y < S; y++, o += W * 4) for (let i = o; i < o + S * 4; i++) { h ^= a[i]; h = Math.imul(h, 16777619) >>> 0; } return r.w + 'x' + r.h + ':' + h.toString(36); };
+  // 미리보기를 한 판에 모아 그리고 한 번에 읽는다: 그림 카드에서 읽어 오기가 한 번에 수 ms 라, 장마다 읽으면 2천 장에 18초가 걸렸다
+  const prime = (list, put) => { for (let i = 0; i < list.length; i += N * N) { const L = list.slice(i, i + N * N), ok = []; g.clearRect(0, 0, W, W); L.forEach((r, k) => { try { g.drawImage(r.source.data, (k % N) * S, (k / N | 0) * S, S, S); ok[k] = true; } catch (e) { /* 아직 그릴 수 없는 그림 */ } });
+    const a = g.getImageData(0, 0, W, W).data; stat.reads++; L.forEach((r, k) => { if (ok[k]) { stat.thumbs++; put(r, hash(r, a, k)); } }); } };
+  const thumb = r => { let v; prime([r], (q, h) => { v = h; }); return v; };
   const full = d => { const f = makeCanvas(); f.width = d.width; f.height = d.height; const q = f.getContext('2d', { willReadFrequently: true }); q.drawImage(d, 0, 0); return q.getImageData(0, 0, d.width, d.height).data; };
-  const same = (a, b) => { const x = full(a.source.data), y = full(b.source.data); if (x.length !== y.length) return false; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false; return true; };
-  return { thumb, same };
+  const same = (a, b) => { stat.same++; const x = full(a.source.data), y = full(b.source.data); if (x.length !== y.length) return false; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false; return true; };
+  return { thumb, same, prime, stat };
 }
 
 // 예전에 본 텍스처 중 지금 아무 재질도 쥐지 않고 GPU 에 올라가 있는 것 → dispose

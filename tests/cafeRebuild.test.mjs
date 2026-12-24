@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { field } from './hallWalk.mjs';
 import { readFile, access } from 'node:fs/promises';
 
 // 급식실 재건축 (cafePlan.js 설계 · cafeBuild.js 시공 · cafeLife.js 상호작용 · 수도 · 가스 · 전기 · 소방)
@@ -12,7 +13,7 @@ const read = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
 
 const COLS = BUILD.cafeCols().map(([x1, x2, z1, z2, o]) => ({ x1: Math.min(x1, x2), x2: Math.max(x1, x2), z1: Math.min(z1, z2), z2: Math.max(z1, z2), h: o.h })), G = .05, R = .27;
 function walk(x0, z0) {
-  const free = (x, z) => !COLS.some(c => !(c.h != null && c.h <= .34) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R), seen = new Map(), q = [[Math.round(x0 / G), Math.round(z0 / G)]];
+  const near = field(COLS).near, free = (x, z) => !near(x, z).some(c => !(c.h != null && c.h <= .34) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R), seen = new Map(), q = [[Math.round(x0 / G), Math.round(z0 / G)]];
   while (q.length) { const [i, j] = q.pop(); for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const k = a + ',' + b, x = a * G, z = b * G; if (seen.has(k) || Math.abs(x) > 10 || z < -20 || z > 16 || !free(x, z)) continue; seen.set(k, [x, z]); q.push([a, b]); } }
   return [...seen.values()];
 }

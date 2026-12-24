@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { field } from './hallWalk.mjs';
 import { readFile, access } from 'node:fs/promises';
 
 // 청운학사 재건축 (dormPlan.js 설계 · dormBuild.js 시공 · dormLife.js 상호작용)
@@ -12,11 +13,11 @@ const read = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
 
 // 실제 충돌 상자로 걷는다 (game.js 충돌 규칙과 같은 식): 반지름 .27 · 한 번에 오르는 높이 .34
 const COLS = BUILD.dormCols().map(([x1, x2, z1, z2, o]) => { const l = o.lvl || 0, r = { x1: Math.min(x1, x2), x2: Math.max(x1, x2), z1: Math.min(z1, z2), z2: Math.max(z1, z2) }; if (o.h != null) r.h = l * FH + o.h; if (!o.wall) { if (l === 0) { if (o.h == null) r.maxY = o.maxY ?? FH - .2; } else r.y0 = l * FH - .1; } return r; });
-const G = .05, R = .27, STEP = .34;
+const G = .05, R = .27, STEP = .34, near = field(COLS).near;   // 자리마다 가까운 상자만 본다 (hallWalk)
 function walk(x0, z0) {   // (x, z, 발높이) 너비 우선
   const key = (i, j, f) => i + ',' + j + ',' + Math.round(f * 20), seen = new Map(), q = [[Math.round(x0 / G), Math.round(z0 / G), 0]]; seen.set(key(...q[0]), 0);
-  const ground = (x, z, f) => { let g = 0; for (const c of COLS) if (c.h != null && c.h <= f + STEP && x > c.x1 - .1 && x < c.x2 + .1 && z > c.z1 - .1 && z < c.z2 + .1 && c.h > g) g = c.h; return g; };
-  const free = (x, z, f) => !COLS.some(c => !((c.h != null && c.h <= f + STEP) || (c.y0 != null && f + 1.5 < c.y0) || (c.maxY != null && f > c.maxY)) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R);
+  const ground = (x, z, f) => { let g = 0; for (const c of near(x, z)) if (c.h != null && c.h <= f + STEP && x > c.x1 - .1 && x < c.x2 + .1 && z > c.z1 - .1 && z < c.z2 + .1 && c.h > g) g = c.h; return g; };
+  const free = (x, z, f) => !near(x, z).some(c => !((c.h != null && c.h <= f + STEP) || (c.y0 != null && f + 1.5 < c.y0) || (c.maxY != null && f > c.maxY)) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R);
   while (q.length) { const [i, j, f] = q.pop(); for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const x = a * G, z = b * G; if (Math.abs(x) > 14 || Math.abs(z) > 10 || !free(x, z, f)) continue; const g = ground(x, z, f), k = key(a, b, g); if (seen.has(k)) continue; seen.set(k, [x, z, g]); q.push([a, b, g]); } }
   return [...seen.values()].filter(Boolean);
 }

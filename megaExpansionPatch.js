@@ -1,6 +1,6 @@
 // 사용자 제공 「메가 익스팬션 & 엔진 최적화」 패치 — 클래스 원문 그대로 (모듈로 감싸기만 함). 게임 연결: game.js §17
 import * as THREE from './vendor/three.module.js';
-import { vegCarrier } from './vegModels.js?v=562';
+import { vegCarrier } from './vegModels.js?v=563';
 /**
  * ============================================================================
  * 〈서린고 : 잊혀진 시간〉 캠퍼스 확장 구역 · 성능 안정화 · 서약서를 쓴 학생들의 명찰과 증언 테이프

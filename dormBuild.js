@@ -13,18 +13,18 @@ export const kitItem = (Z, k) => ({ name: k.m, x: Z.cx + k.x, y: k.f * FH + k.y 
 
 // 본체 GLB: 재질 이름 「in:W01」 → lib().W01 (in = 실내, ex = 외벽). 넓은 면은 가구 그늘까지 구운 AO 를 곱한다
 const AOK = /^(TERR|F0\d|DECO|W0\d|W01G|C0\d|PAINT|CONC|BRICK|ROOF|GRANITE|SLAB)$/;
-function shellMats(L, aoN) {
+function shellMats(L, aoN, more = null, aok = null) {
   const ao = new THREE.TextureLoader().load(`assets/tex/${aoN}.webp`); ao.flipY = false; ao.channel = 1; ao.anisotropy = 4; const M = {}, std = o => new THREE.MeshStandardMaterial(o);
   const own = { F06: () => { const m = L.F05[0].clone(), t = new THREE.TextureLoader().load('assets/tex/b1_floor.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; m.map = t; m.color.setHex(0xffffff); return m; },   // 기계실 기름때 콘크리트 바닥 (b1_decal.py)
     W01G: () => { const m = L.W01[0].clone(); m.color.setHex(0xa4c2a6); m.roughness = .8; return m; }, GLO: () => std({ color: 0x1c2630, roughness: .08, metalness: .5, emissive: 0x0c1418, emissiveIntensity: .4 }), GFO: () => std({ color: 0x7f9096, roughness: .35, metalness: .1, emissive: 0x10181a, emissiveIntensity: .4 }),
-    GLI: () => std({ color: 0x8fa6b2, roughness: .06, metalness: .3, transparent: true, opacity: .20, depthWrite: false }), GFI: () => std({ color: 0xa9b8bc, roughness: .5, emissive: 0x1a2a38, emissiveIntensity: .35 }) };
-  return name => M[name] ||= (() => { const k = name.split(':')[1]; let m = own[k] ? own[k]() : L[k] ? L[k][0] : L.WHITE[0]; if (AOK.test(k)) { if (!own[k]) m = m.clone(); m.aoMap = ao; m.aoMapIntensity = 1.15; if (k[0] === 'C' && k.length === 3) m.emissive = new THREE.Color(0x0d0f11); } return m; })();
+    GLI: () => std({ color: 0x8fa6b2, roughness: .06, metalness: .3, transparent: true, opacity: .20, depthWrite: false }), GFI: () => std({ color: 0xa9b8bc, roughness: .5, emissive: 0x1a2a38, emissiveIntensity: .35 }), ...(more ? more(L) : {}) };
+  return name => M[name] ||= (() => { const k = name.split(':')[1]; let m = own[k] ? own[k]() : L[k] ? L[k][0] : L.WHITE[0]; if (AOK.test(k) || (aok && aok.test(k))) { if (!own[k]) m = m.clone(); m.aoMap = ao; m.aoMapIntensity = 1.15; if (k[0] === 'C' && k.length === 3) m.emissive = new THREE.Color(0x0d0f11); } return m; })();
 }
 export function loadShell(B, META = PLAN.META) {   // META: 설계 파일의 건물 이름 · 본체 파일 · AO
   const file = `assets/models/fac/${META.file}.glb`;
-  return new Promise(res => new GLTFLoader().load(file, g => { const mat = shellMats(B.L, META.ao), list = []; g.scene.traverse(o => { if (o.isMesh) list.push(o); });
+  return new Promise(res => new GLTFLoader().load(file, g => { const mat = shellMats(B.L, META.ao, META.own, META.aok), list = []; g.scene.traverse(o => { if (o.isMesh) list.push(o); });
     for (const o of list) { const n = o.material.name, k = n.split(':')[1], ext = n.startsWith('ex:'); o.material.dispose(); const m = new THREE.Mesh(o.geometry, mat(n)); m.name = `${B.o.id}_${ext ? '' : 'in_'}${k}`; m.position.set(B.Z.cx, 0, B.Z.cz); m.userData.dynamic = true; m.receiveShadow = true;
-      m.castShadow = ext && /^(PAINT|BRICK|CONC|GRILLE|ALU)$/.test(k); if (/^G[LF][IO]$/.test(k)) m.renderOrder = k === 'GLI' ? 2 : 0; B.g.add(m); if (typeof window !== 'undefined' && window.__perfAdopt) window.__perfAdopt(m); }
+      m.castShadow = ext && /^(PAINT|BRICK|CONC|GRILLE|ALU|ROOF)$/.test(k); if (/^G[LF][IO]$/.test(k)) m.renderOrder = k === 'GLI' ? 2 : 0; B.g.add(m); if (typeof window !== 'undefined' && window.__perfAdopt) window.__perfAdopt(m); }
     res(list.length); }, undefined, e => { console.warn(`[${META.name}] 본체`, e && e.message); res(0); }));
 }
 

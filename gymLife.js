@@ -1,0 +1,68 @@
+// 체육관 생활 상호작용 (v562): 농구공 던지기 · 전광판 · 넘김 점수판 · 무대 막 · 늑목 · 벽 패드 · 선풍기 · 음향 탁자 · 피아노 · 기구실 …
+//   · 전기 · 소방은 unionLife.js installMepLife, 수도 · 샤워 · 사물함 · 화장실은 dormLife.js 것을 그대로 쓴다. 자리는 gymPlan.js 이름표(t), 글은 gymText.js
+//   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (기구함 자물쇠 · 열쇠 · 녹음 자리는 game.js) · 새 조명 0
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=560';
+import { spotsOf } from './dormLife.js?v=560';
+import { kitItem } from './dormBuild.js?v=560';
+import { KIT, ROOMS, HYDRANT, LN, roomAt } from './gymPlan.js?v=560';
+import { TXT as GT, MSG as GM } from './gymText.js?v=560';
+const HP = Math.PI / 2;
+export const TXT = { ...UT, ...GT }, MSG = { ...UM, ...GM };
+// 이름표 → [종류, 모델 앞 거리(지역 z), 높이(모델 밑에서), 반경, 지역 x]
+export const RULES = [[/^hoop[NS]/, 'hoop', 4.6, -1.7, 1.5], [/^bleach/, 'blch', 1.15, .8, 1.2], [/^bars/, 'bars', .5, 1.4, .9], [/^pad/, 'pad', .4, 1.2, .9], [/^board$/, 'esb', .8, -2.5, 1.1], [/^flip/, 'flip', .75, .3, .9], [/^(balls|cage)/, 'ball', .65, .8, 1.0], [/^mat/, 'matg', .85, .8, 1.1], [/^bench/, 'bench', .45, .5, .9], [/^rope/, 'rope', 0, 0, .9], [/^gfan/, 'wfan', .6, -1.5, 1.1],
+  [/^curt/, 'curt', -.7, 1.4, 1.1], [/^podium/, 'podm', -.6, 1.0, .95], [/^pianoG/, 'pno', .7, .8, 1.05], [/^paG/, 'spk', .55, 1.1, .9], [/^mixG/, 'mixg', .6, .15, .9], [/^rackG/, 'rackg', .6, 1.1, .85], [/^tapes/, 'tapg', .55, 1.1, .85], [/^broom/, 'brmg', .55, 1.1, .8], [/^rack[WS]/, 'stow', .6, 1.1, .85], [/^chairs/, 'chrs', .5, .6, .8],
+  [/^shoes/, 'shoe', .5, .8, 1.0], [/^trophyG/, 'trop', .5, 1.2, 1.1], [/^boardL/, 'notice', .45, .1, 1.1], [/^umb/, 'umbg', .4, .6, .75], [/^waterG/, 'water', .5, 1.0, .85], [/^pdesk/, 'sdesk', .62, .8, .8, .3], [/^pcP/, 'pc', .75, .25, .75], [/^phoneP/, 'phone', .75, .1, .65], [/^files/, 'filg', .55, 1.2, .75], [/^lock/, 'lock', .48, 1.2, .55], [/^sofaP/, 'sofa', .6, .5, .95], [/^plan$/, 'wbrd', .5, .1, .9],
+  [/^stall/, 'stall', .35, 1.1, .95, .3], [/^urin/, 'urin', .5, 1.0, .6], [/^lav/, 'tap', .5, .95, .95, -.4], [/^mir/, 'mirr', .55, .45, .85, .35], [/^tow/, 'towg', .4, 0, .7], [/^mop/, 'mopg', .5, .7, .75], [/^shower/, 'shower', .85, 1.2, .8],
+  [/^vault/, 'vlt', .8, 1.0, 1.0], [/^spring/, 'sprg', 0, .4, .8], [/^net/, 'netg', .6, 1.2, .85], [/^pingpong/, 'ttab', .6, 1.0, 1.0], [/^hurdle/, 'hrdl', .95, .8, .85], [/^hoops/, 'hula', .5, .3, .95], [/^vent/, 'vent', 0, .3, .9], [/^emlt/, 'emlt', .45, -.95, .85], [/^recvG/, 'recv', .45, .5, .85], [/^ext/, 'ext', .35, .55, .75], [/^hyd\d/, 'hyd', .35, .62, 1.0, .50]];
+export const spots = () => spotsOf(KIT, RULES);
+const at = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
+export const EXTRA = HYDRANT.map(([lvl, x, z, ry], i) => { const [cx, cz] = at(x, z, ry, -.20, 0), [lx, lz] = at(x, z, ry, -.20, .45); return { kind: 'call', lvl, x: cx, z: cz, lx, lz, h: 1.33, r: .75, i, ry }; });
+const BY = { recv: 'LP-1 EM', esb: 'LP-2 F1', wfan: 'LP-2 F1', mixg: 'LP-2 S2' }, ROW = { lobby: 'LP-1 R1', pe: 'LP-1 R1', hall: 'LP-1 R2', chg: 'LP-1 R2', sto: 'LP-1 R3', ctl: 'LP-2 S2', stg: 'LP-2 S1' };
+export const circuitOf = (kind, lvl, x, z) => { if (BY[kind]) return BY[kind]; const r = roomAt(x, z); return (r && ROW[r.id]) || ''; };
+// 전광판 7획 숫자
+const SEG = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgedc', 'abc', 'abcdefg', 'abcdfg'];
+// 공 궤적: a → b 를 T 초에 지나는 포물선 (아래로 9.8)
+export const arc = (a, b, T) => { const v = [0, 1, 2].map(i => (b[i] - a[i]) / T); v[1] += 4.9 * T; return v; };
+
+const more = o => ({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, scare }) => {
+  const { t4, snd, run, rig, plane, glow, mat, canvas } = K, C = { ball: false }, SC = { a: 0, b: 0 };
+  const ballTex = () => mat('gymBall', () => new THREE.MeshStandardMaterial({ roughness: .72, map: canvas(256, 128, (q, w, h) => { q.fillStyle = '#b5602a'; q.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { q.fillStyle = i % 2 ? 'rgba(255,190,130,.16)' : 'rgba(60,20,0,.16)'; q.fillRect(Math.random() * w, Math.random() * h, 1, 1); } q.strokeStyle = '#1c1410'; q.lineWidth = 2.2; q.beginPath(); q.moveTo(0, h / 2); q.lineTo(w, h / 2); for (const x of [0, .5]) { q.moveTo(x * w + 1, 0); q.lineTo(x * w + 1, h); } for (const x of [.25, .75]) for (const s of [-1, 1]) { q.moveTo((x + s * .11) * w, 0); q.quadraticCurveTo((x + s * .02) * w, h / 2, (x + s * .11) * w, h); } q.stroke(); }) }));
+  // 공 던지기: 손 → 링(또는 링 테) → 바닥에서 튀다가 굴러 멈춘다. 한 번에 한 개
+  let bm = null, busy = false;
+  const shoot = s => { const m = s.m, P = o.P, R = .12, c = Math.cos(m.ry), n = Math.sin(m.ry), ring = [m.x + .375 * n, m.y + .15, m.z + .375 * c], from = [P ? P.x : ring[0] + 4 * n, 1.75, P ? P.z : ring[2] + 4 * c], far = Math.hypot(from[0] - ring[0], from[2] - ring[2]);
+    s.n = (s.n || 0) + 1; const good = (s.n * 7 + Math.round(far * 3)) % 5 < 2, off = good ? 0 : .23, a = s.n * 2.4, to = [ring[0] + Math.cos(a) * off, ring[1] + R, ring[2] + Math.sin(a) * off], T1 = .72 + far * .075, p = from.slice(), v = arc(from, to, T1);
+    if (!bm) { bm = new THREE.Mesh(new THREE.SphereGeometry(R, 24, 16), ballTex()); bm.castShadow = true; bm.userData.dynamic = true; bm.name = 'GYM_ball'; b.root.add(bm); } bm.visible = true; busy = true; snd('throwIt'); let t = 0, st = 0, hits = 0, rest = 0; const X = [o.Z.cx + LN.B + .3, o.Z.cx + 13.5 - 1.8], Zl = [o.Z.cz + LN.T + .4, o.Z.cz + 19.4];
+    run(dt => { t += dt; const N = Math.max(1, Math.ceil(dt / .012)), h = dt / N;
+      for (let i = 0; i < N; i++) { v[1] -= 9.8 * h; for (const j of [0, 1, 2]) p[j] += v[j] * h;
+        if (!st && t >= T1 - .01 && v[1] < 0 && p[1] <= to[1] + .03) { st = 1; if (good) { snd('tissue'); v[0] *= .08; v[2] *= .08; v[1] = -1.6; } else { snd('clank', .35); v[0] = Math.cos(a) * 1.5 + n * 1.2; v[2] = Math.sin(a) * 1.5 + c * 1.2; v[1] = 2.1; } o.say?.(t4(cyc4(s, good)), 3200); }
+        if (p[1] < R + .012 && v[1] < 0) { p[1] = R + .012; if (v[1] < -.5) { hits++; snd('thump', 1); } v[1] = v[1] < -.5 ? -v[1] * .68 : 0; v[0] *= .86; v[2] *= .86; }
+        if (p[0] < X[0] || p[0] > X[1]) { p[0] = Math.min(X[1], Math.max(X[0], p[0])); v[0] *= -.6; } if (p[2] < Zl[0] || p[2] > Zl[1]) { p[2] = Math.min(Zl[1], Math.max(Zl[0], p[2])); v[2] *= -.6; } }
+      bm.position.set(...p); bm.rotation.x += v[2] * dt / R; bm.rotation.z -= v[0] * dt / R; const slow = !v[1] && Math.hypot(v[0], v[2]) < .1; v[0] *= 1 - dt * (v[1] ? 0 : .5); v[2] *= 1 - dt * (v[1] ? 0 : .5); if (slow || t > 14) rest += dt; if (rest > 4) { bm.visible = false; busy = false; return false; } return true; }); };
+  const cyc4 = (s, good) => { const l = good ? M.hoopIn : M.hoopOut; return l[(s.n - 1) % l.length]; };
+  // 넘김 점수판 숫자 (두 자리씩 앞뒤)
+  const cards = s => { const g = rig(b, s.m, 'flip'), h = new THREE.Group(); h.position.set(0, .66, 0); h.rotation.x = -.26; g.add(h); const tex = [...'0123456789'].map(d => canvas(64, 144, (q, w, H) => { q.fillStyle = '#f2efe6'; q.fillRect(0, 0, w, H); q.fillStyle = '#17181a'; q.font = 'bold 118px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(d, w / 2, H / 2 + 6); q.fillStyle = 'rgba(0,0,0,.18)'; q.fillRect(0, H / 2 - 1, w, 2); })); s.dg = [-.29, -.13, .13, .29].map(x => plane(h, new THREE.MeshStandardMaterial({ map: tex[0], roughness: .8 }), .136, .334, x, -.31, .0375)); s.tex = tex; };
+  const show = s => [SC.a / 10 | 0, SC.a % 10, SC.b / 10 | 0, SC.b % 10].forEach((d, i) => { s.dg[i].material.map = s.tex[d]; });
+  // 전광판: 88 시험 점등 → 점수 · 22:47
+  const seg = (g, m, d, cx, cy, h) => { const w = h * .5, t = h * .085, q = { a: [0, h / 2, w, t], g: [0, 0, w, t], d: [0, -h / 2, w, t], f: [-w / 2, h / 4, t, h / 2], b: [w / 2, h / 4, t, h / 2], e: [-w / 2, -h / 4, t, h / 2], c: [w / 2, -h / 4, t, h / 2] }; for (const k of SEG[d]) { const [x, y, a, c] = q[k]; plane(g, m, a * .84, c * .84, cx + x, cy + y, .1725); } };
+  const board = s => (s.full = new THREE.Group(), s.real = new THREE.Group(), s.dot = new THREE.Group(), (g => { const r = mat('gymLedR', () => new THREE.MeshBasicMaterial({ color: 0xff3a1e })), y = mat('gymLedY', () => new THREE.MeshBasicMaterial({ color: 0xffb428 })); g.add(s.full, s.real, s.dot); for (const [q, D] of [[s.full, [8, 8, 8, 8]], [s.real, [2, 2, 4, 7]]]) [-.30, -.10, .10, .30].forEach((x, i) => seg(q, y, D[i], x, .98, .22)); for (const k of [-1, 1]) { [-.24, 0, .24].forEach(d => seg(s.full, r, 8, k * .86 + d, .72, .34)); const n = k < 0 ? 58 : 61; [n / 10 | 0, n % 10].forEach((d, i) => seg(s.real, r, d, k * .86 + (i ? .24 : 0), .72, .34)); } seg(s.full, y, 8, 0, .55, .24); seg(s.real, y, 4, 0, .55, .24); for (const d of [-.05, .05]) plane(s.dot, y, .022, .022, 0, .98 + d, .1725); plane(g, glow(0xff5a28, .16, { map: soft() }), 4.4, 2.6, 0, .65, .22); }));
+  return {
+    hoop(s) { s.label = () => T.hoop; return () => { if (busy) return ''; if (!C.ball) return t4(M.hoopNo); shoot(s); return ''; }; },
+    ball(s) { s.label = () => T.ball; return () => { C.ball = true; snd('thump', 1); return cyc(s, M.ball); }; },
+    esb(s) { s.label = () => s.on ? T.esbC : T.esb; const make = g => board(s)(g); return () => { snd('click'); if (s.on) { s.on = false; return t4(M.esbOff); } if (!power(s)) return t4(M.noPow); s.on = true; snd('tubeBuzz'); setTimeout(() => s.on && snd('beep'), 900)?.unref?.(); lit(s, make, t => { s.full.visible = t < .9; s.real.visible = t >= .9; s.dot.visible = t < .9 || (t * 2 | 0) % 2 === 0; }, 120); return t4(M.esbOn); }; },
+    flip(s) { s.label = () => T.flip; return () => { if (!s.dg) { cards(s); SC.a = 21; SC.b = 24; } else (s.k % 2 ? SC.a = (SC.a + 1) % 100 : SC.b = (SC.b + 1) % 100); snd('paper'); show(s); return cyc(s, [M.flip[1], M.flip[0], M.flip[0]]); }; },
+    // 무대 막: 양쪽 폭이 함께 움직인다 (걷은 모양 ↔ 가운데까지)
+    curt(s) { s.label = () => C.shut ? T.curtC : T.curt; (C.cs ||= []).push(s); return () => { if (C.move) return ''; C.move = true; C.shut = !C.shut; snd('slide'); snd('tissue'); setTimeout(() => snd('slide'), 500)?.unref?.();
+      const go = () => { let t = 0; run(dt => { t = Math.min(1, t + dt / 2.6); const u = t * t * (3 - 2 * t), v = C.shut ? u : 1 - u; for (const q of C.cs) if (q.d) { const k = 1 + v * .92, sg = q.m.k.x < 2.9 ? 1 : -1; q.d.scale.x = k; q.d.position.x = sg * 1.7 * (k - 1); } if (t === 1) { C.move = false; return false; } return true; }); };
+      Promise.all(C.cs.map(q => q.d || q.w ? null : (q.w = K.get(q.m.name).then(d => { q.d = new THREE.Group(); q.d.add(d); rig(b, q.m, 'curt').add(q.d); K.hide(b, q.m); })))).then(go).catch(e => { C.move = false; K.fail('curt', e); }); if (!C.shut && ((s.o = (s.o || 0) + 1) % 2 === 0)) scare(.04); return t4(C.shut ? M.curtOn : M.curtOff[((s.o || 1) - 1) % 2]); }; },
+    wfan(s) { s.label = () => s.on ? T.wfanC : T.wfan; const k = KIT.filter(q => /WFANB$/.test(q.m)).sort((p, q) => Math.hypot(p.x - s.m.k.x, p.z - s.m.k.z) - Math.hypot(q.x - s.m.k.x, q.z - s.m.k.z))[0], m = kitItem(o.Z, k); s.v = 0;
+      const go = () => { if (s.run || !s.d) return; s.run = true; run(dt => { if (s.on && !power(s)) s.on = false; s.v += ((s.on ? 1 : 0) - s.v) * Math.min(1, dt * (s.on ? 1.4 : .7)); if (!s.on && s.v < .01) s.v = 0; s.d.rotation.z -= dt * 26 * s.v; if (!s.on && !s.v) { s.run = false; return false; } return true; }); };
+      return () => { snd('click'); if (s.on) { s.on = false; return t4(M.wfanOff); } if (!power(s)) return t4(M.noPow); s.on = true; snd('tubeBuzz'); if (!s.d && !s.w) { s.w = true; K.get(m.name).then(d => { s.d = new THREE.Group(); s.d.add(d); rig(b, m, 'wfan').add(s.d); K.hide(b, m); go(); }).catch(e => K.fail('wfan', e)); } go(); return t4(M.wfanOn); }; },
+    mixg(s) { s.label = () => s.on ? T.mixgC : T.mixg; return () => { snd('click'); if (s.on) { s.on = false; return t4(M.mixgOff); } if (!power(s)) return t4(M.noPow); s.on = true; lit(s, g => { s.nd = [0, 1].map(i => { const q = plane(g, glow(0x58ff8a, .85), .10, .006, .16 + i * .13, .135, .02); return q; }); plane(g, glow(0x7affa0, .12, { map: soft() }), .6, .4, .1, .16, .06); }, t => s.nd.forEach((q, i) => { q.scale.x = .25 + (i ? .05 : .5 * Math.max(0, Math.sin(t * 2.1) * Math.sin(t * 7.3))); }), 90); return t4(M.mixgOn); }; },
+    bars(s) { s.label = () => T.bars; return () => { snd('creak'); calm(.06, 60000, 'bars'); return cyc(s, M.bars); }; }, pad(s) { s.label = () => T.pad; return () => { snd('thump', 1); calm(.05, 60000, 'pad'); return t4(M.pad); }; },
+    bench(s) { s.label = () => T.bench; return () => { snd('breathCalm'); calm(.08, 90000, 'bench'); return t4(M.bench); }; }, sofa(s) { s.label = () => T.sofa; return () => { snd('creak'); calm(.08, 90000, 'sofa'); return t4(M.sofa); }; },
+    pno(s) { s.label = () => T.pno; return () => { snd('note', [261.6, 329.6, 392, 440, 349.2][(s.q = (s.q ?? -1) + 1) % 5]); return cyc(s, M.pno); }; }, vent(s) { s.label = () => T.vent; return () => { snd('wind'); setTimeout(() => snd('drip'), 900)?.unref?.(); if (!s.n) { s.n = 1; scare(.05); } return cyc(s, M.vent); }; },
+    rope: say1('rope', 'creak'), blch: say1('blch', 'creak'), matg: say1('matg', 'tissue'), podm: say1('podm', 'paper'), spk: say1('spk', 'breath'), rackg: say1('rackg', 'click'), tapg: say1('tapg', 'slide'), brmg: say1('brmg', 'locker', .3), stow: say1('stow', 'rattle', 5), chrs: say1('chrs', 'clank', .2), umbg: say1('umbg', 'ui'), filg: say1('filg', 'slide'), mopg: say1('mopg', 'clank', .1), towg: say1('towg', 'tissue'),
+    vlt: say1('vlt', 'thump', 1), sprg: say1('sprg', 'thump', 1), netg: say1('netg', 'tissue'), ttab: say1('ttab', 'rattle', 3), hrdl: say1('hrdl', 'clank', .4), hula: say1('hula', 'rattle', 8),
+  };
+};
+export const installGymLife = o => installMepLife(o, { root: 'FAC_gym', bld: 'fac:gym', KIT, RULES, ROOMS, ZW: 0, TXT, MSG, HYDRANT, EXTRA, circuitOf, pc: '체육과 PC 로그온', more: more(o) });

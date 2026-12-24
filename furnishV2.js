@@ -4,6 +4,7 @@
 //   놓은 가구는 충돌 상자도 함께 넣어 통과되지 않게 하고, 지금 있는 건물 · 층에서만 그린다.
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
+import { setIn } from './roomSet.js?v=562';
 const SRC = n => n.startsWith('sf_') ? 'assets/models/sf/' + n + '.glb' : 'assets/models/' + n + '/' + n + '.gltf';
 const M = { sofa: ['sf_sofa', .86, 1], cooler: ['sf_water_cooler', 1.12, 1], shelf: ['steel_frame_shelves_01', 1.85, 1], box: ['cardboard_box_01', .42, 0], chest: ['metal_tool_chest', 1.0, 1], vend: ['sf_vending', 1.82, 1], chair: ['plastic_monobloc_chair_01', .8, 0], board: ['standing_chalkboard_01', 1.65, 1] };
 const PLAN = [
@@ -24,7 +25,7 @@ export async function furnishRooms({ scene, RBG, world, getP }) {
   const placed = window.__furnishV2.placed;
   for (const b of RBG.BLD) { if (!b.props || !b.col) continue; const FH = (b.spec && b.spec.FH) || 3.6;
     for (const r of b.props.filter(p => p.kind === 'room' && p.label)) {
-      const pe = PLAN.find(([re]) => re.test(r.label)), plan = pe && pe[1], side = pe && pe[2] === 'side'; if (!plan) continue;
+      const pe = PLAN.find(([re]) => re.test(r.label)), plan = pe && pe[1], side = pe && pe[2] === 'side'; if (!plan || setIn(b, r).length) continue;
       const y = r.floor * FH, pts = (world.props || []).filter(p => p.rbY != null && Math.abs(p.rbY - y) < 1).map(p => b.toLocal(p.x, p.z));
       for (const key of plan) { try {
         const [name, H, wall] = M[key]; const src = await load(name); src.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(src), sz = bb.getSize(new THREE.Vector3()); if (!sz.y) continue;

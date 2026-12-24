@@ -1,8 +1,8 @@
 // 본관 4층 방송실 (v560) — 설계 bcastPlan.js 를 본관(rebuild/mainBuilding.js) 안에 세운다
 //   조정실: 인조석 물갈기 바닥 · 참나무 징두리 · 흰 벽 / 스튜디오: 연회색 고리 카펫 · 청록 + 회색 흡음 천 · 체리색 몰딩 · 단상 / 이중 유리창 · 방음문 자리 · 장비실 · 게시물
 //   충돌 · 앉을 자리 · 조사 지점은 모델을 꺼도(저사양 · ?noroom3d) 똑같다. 본관과 한 덩어리로 합쳐 그리고, 새 조명은 달지 않는다. 움직이는 것 · 불빛 · 상호작용은 bcastLife.js
-import * as PLAN from './bcastPlan.js?v=561';
-import { PERIOD_TIME } from './rebuild/classData.js?v=561';
+import * as PLAN from './bcastPlan.js?v=562';
+import { PERIOD_TIME } from './rebuild/classData.js?v=562';
 const { SITE, EQ, DOOR, GLASS, WIN, STAGE, KIT, SEATS, SPOT, RY } = PLAN, PI = Math.PI, HP = PI / 2;
 export const FLOOR = .03;   // 바닥 마감 두께: 바닥에 서는 물건은 이만큼 올린다 (단상 위는 단상 윗면)
 const H = SITE.CEIL, W = SITE.W, XP = SITE.XP, PT = SITE.T, T = .012;

@@ -3,17 +3,18 @@
 //   교실 9.0m × 7.5m, 복도 폭 2.7m, 양 끝 U자 계단실(6m × 9m), 중앙 화장실 · 세면대 코어
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
+import { planSet, buildSet } from '../roomSet.js?v=562'; import { ROOMSETS, ROOM_SZ } from '../rooms/index.js?v=562';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=561';
-import * as PT from './periodTex.js?v=561';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=561';
-import { splitStoreys } from '../interiorCull.js?v=561';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=561';
-import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=561';   // 생활 소품 시범 10종 (본관 1층)
-import { whenIdle } from '../idleTasks.js?v=561';
-import { buildBcast } from '../bcastBuild.js?v=561';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
-import * as B1ST from '../b1Stair.js?v=561';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
-import { wearMaterial, boxUV } from '../decorKit.js?v=561';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=562';
+import * as PT from './periodTex.js?v=562';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=562';
+import { splitStoreys } from '../interiorCull.js?v=562';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=562';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=562';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=562';
+import { buildBcast } from '../bcastBuild.js?v=562';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
+import * as B1ST from '../b1Stair.js?v=562';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
+import { wearMaterial, boxUV } from '../decorKit.js?v=562';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -412,6 +413,13 @@ export function buildMainBuilding(opt = {}) {
   // 교실 · 특별실 가구 모델 (assets/models/room/SM_RM_* · tools/tex/room_kit.py): 옛 상자 가구는 muteR 로 충돌 · 앉을 자리만 남기고 모습은 모델로. 저사양 · ?noroom3d 는 옛 모습
   const RM3 = !LITE && !/[?&]noroom3d\b/.test(location.search), muteR = fn => { if (!RM3) return fn(); muteG++; try { return fn(); } finally { muteG--; } };
   const rm = (n, x, y, z, ry = 0, o) => { if (RM3 && !muteG) mdl((n.startsWith('STF_') ? 'staff/SM_' : 'room/SM_RM_') + n, x, y, z, ry, o); };
+  // v564 방 배치표 (rooms/*.js · roomSet.js): 배치표가 있는 방은 옛 가구를 짓지 않고 조사 지점 · 쪽지 자리만 남긴다 (quiet). 저사양 · ?noroom3d · ?norooms 는 옛 모습
+  let setOn = 0; const NOSET = !RM3 || /[?&]norooms\b/.test(location.search), setOf = q => (NOSET ? null : ROOMSETS[(MAINB ? 'main:' : 'annex:') + q] || ROOMSETS[q] || null);
+  const quiet = fn => { const A = [models, col, SEATS, wallDeco, clsBoxes, artAvoid, ghosts, doors], n = A.map(a => a.length), k = root.children.length; muteG++; setOn++; try { fn(); } finally { muteG--; setOn--; } A.forEach((a, i) => { a.length = n[i]; }); for (const o of root.children.slice(k)) root.remove(o); };
+  const placeSet = (set, type, R) => { const q = { main: MAINB, type, ...R }, L = set.plan ? planSet(`${MAINB ? 'm' : 'a'}${R.f}:${type}${R.n || ''}`, q, ROOM_SZ, set.plan) : []; buildSet({ mdl, col, seat }, L); if (set.decor) set.decor(setCtx(), q, L); return L; };
+  const setCtx = () => ({ THREE, S, root, box, cyl, book, cl, clBox, mdl, seat, col, props, mat, M, tx, deco09, a08, dome08, pir08, smoke08, emerg08, spk08, fluor, darkMats, wallDeco, artAvoid,
+    // 벽 · 탁자에 붙이는 그림 한 장 (그 층 바닥 기준 높이가 아니라 절대 높이 y) — draw(g, 폭px, 높이px)
+    paint: (id, w, h, x, y, z, ry, draw, o = {}) => { const m = canvasPlane(w, h, Math.round(w * (o.px || 420)), Math.round(h * (o.px || 420)), draw, id, !!o.clear); m.position.set(x, y, z); m.rotation.set(o.flat ? -HP : 0, o.flat ? 0 : ry, o.flat ? ry : 0); m.name = 'rs_' + id; root.add(m); return m; } });
   const HP = Math.PI / 2; let rmHold = false;   // ?nostaff3d 교무실: 의자까지 옛 상자로
   // 벽을 따라 모듈 가구를 이어 놓는다: ax 방향 a..b 를 size 폭 칸으로 나누고 길이에 맞게 조금 늘인다 (base = 모델의 원래 폭)
   const rmRow = (n, ax, at, a, b, y, ry, size = .9, vy = 1, vz = 1, base = size) => { const L = Array.isArray(n) ? n : [n], k = Math.max(1, Math.round((b - a) / size)), w = (b - a) / k; for (let i = 0; i < k; i++) { const c = a + (i + .5) * w; rm(L[i % L.length], ax === 'x' ? c : at, y, ax === 'x' ? at : c, ry, { v: [w / base, vy, vz] }); } };
@@ -536,7 +544,7 @@ export function buildMainBuilding(opt = {}) {
   // 복사기: 하부 급지 서랍 2단 · 본체 · 원고 덮개 · 조작판
   const copier = (x1, x2, z1, z2, y) => { box('white', x1, x2, y, y + .5, z1, z2, { solid: true }); for (let k = 1; k <= 2; k++) box('rubber', x1 - .005, x2 + .005, y + k * .17 - .005, y + k * .17, z1 - .005, z2 + .005); box('white', x1 + .03, x2 - .03, y + .5, y + .95, z1 + .03, z2 - .03); box('rubber', x1, x2, y + .95, y + 1.0, z1, z2); box('screen', x1 + .05, x1 + .3, y + .92, y + .96, z1 - .03, z1 + .1); box('rubber', x1 + .05, x2 - .05, y + .62, y + .64, z1 + .03 - .1, z1 + .03); };
   // ── 단서 배치: 쪽지(story.js NOTES id) · 증언 카세트(voice/<id>.mp3) — 실제 놓인 표면 높이(y) 위에 ──
-  const clueNote = (id, x, y, z, f, ry = 0) => { const g = new THREE.BoxGeometry(.21, .004, .3); g.rotateY(ry); g.translate(x, y + .004, z); G('white', g); props.push({ kind: 'note', id, label: '쪽지 읽기', x, y: y + .1, z, floor: f }); };
+  const clueNote = (id, x, y, z, f, ry = 0) => { const g = new THREE.BoxGeometry(.21, .004, .3); g.rotateY(ry); g.translate(x, y + .004, z); const mg = muteG; if (setOn) muteG = 0; G('white', g); muteG = mg; props.push({ kind: 'note', id, label: '쪽지 읽기', x, y: y + .1, z, floor: f }); };
   const clueTape = (id, x, y, z, f) => { box('screen', x - .13, x + .13, y, y + .07, z - .075, z + .075); box('red', x + .03, x + .07, y + .07, y + .085, z + .03, z + .06); props.push({ kind: 'tape', id, label: '녹음기 재생', x, y: y + .1, z, floor: f }); };
   // 코르크 게시판: 알루미늄 테두리 + 압정으로 꽂힌 공지 · 시간표 종이 (x 방향 벽용 / z 방향 벽용)
   const corkBoard = (xa, xb, ya, yb, z, side) => { const t = .02, zz = side > 0 ? [z, z + t] : [z - t, z]; box('cork', xa, xb, ya, yb, ...zz); box('alu', xa - .03, xb + .03, ya - .03, ya, zz[0], zz[1] + .01); box('alu', xa - .03, xb + .03, yb, yb + .03, zz[0], zz[1] + .01); box('alu', xa - .03, xa, ya, yb, zz[0], zz[1] + .01); box('alu', xb, xb + .03, ya, yb, zz[0], zz[1] + .01);
@@ -772,6 +780,7 @@ export function buildMainBuilding(opt = {}) {
     corridorClutter(f, y0);   // 생활감 3차: 창 아래 주물 라디에이터 · 1층 신발장 · 복도 게시판 압정 쪽지
     traces08(f, y0);   // 7차: 사용 흔적 데칼 (테이프 자국 · 신발 자국 · 손때 · 분필 가루 · 누수 얼룩 · 녹물 · 왁스 길)
     era08Corridor(f, y0);   // 2008 복도 설비 (정수기 · CCTV · 감지기 · 비상조명등 · 스피커 · 소화기 표지)
+    { const q = setOf('corridor'); if (q) placeSet(q, 'corridor', { x1: -LY.L / 2 + S.wall / 2, x2: LY.L / 2 - S.wall / 2, z1: zN, z2: -S.wall / 2, y0, f, rooms: LY.rooms, elx: ELX, csR, last: S.floors - 1 }); }   // v564: 층마다 더하는 소품 · 계단실 표지
   }
   // 옥상 슬래브 + 파라펫
   const yr = yf(S.floors), eSt = opt.roofStair ? LY.rooms.filter(r => r.kind === 'stair').pop() : null, zA_ = zN + 2.8, zL_ = eSt ? SG(eSt).zL : zS;
@@ -1224,7 +1233,9 @@ export function buildMainBuilding(opt = {}) {
       post('tea1', 'x', x1 + .03, 1, zm - 1.0, 1.65, .55, .65, '10월 당직 근무표', '#2a5a3a', ['월 · 수  3학년부', '화 · 목  2학년부', '금  1학년부', '', '※ 22:30 순찰 · 시건 확인']);
     }
   }
-  function special(type, x1, x2, z1, z2, y0, f) { rmHold = type === 'office' && /[?&]nostaff3d\b/.test(location.search); special0(type, x1, x2, z1, z2, y0, f); if (MAINB) roomPlus(type, x1, x2, z1, z2, y0, f); }
+  function special(type, x1, x2, z1, z2, y0, f) { const set = setOf(type); rmHold = type === 'office' && /[?&]nostaff3d\b/.test(location.search);
+    if (set) quiet(() => special0(type, x1, x2, z1, z2, y0, f)); else special0(type, x1, x2, z1, z2, y0, f);
+    if (MAINB && !(set && set.plus === false)) roomPlus(type, x1, x2, z1, z2, y0, f); if (set) placeSet(set, type, { x1, x2, z1, z2, y0, f }); }
   function special0(type, x1, x2, z1, z2, y0, f) {
     y_ = y0; const zm = (z1 + z2) / 2, xm = (x1 + x2) / 2; rmx = xm; rmz = zm;
     // x 방향을 보는 의자 · 원형 스툴 · 칠판 (별관 특별실 공용) — face -1 이면 서쪽(칠판)을 본다
@@ -1936,6 +1947,7 @@ export function buildMainBuilding(opt = {}) {
       // 벽: 하부 진회색 띠 타일 · 상부 연베이지 300×600 · 허리선 포인트
       [[a + .1, a + .112], [b - .112, b - .1]].forEach(([p, q]) => { box('tileD', p, q, y0, y0 + 1.2, .1, zS); box('tileD', p, q, y0 + 1.45, y0 + 1.6, .1, zS); box('tileW', p, q, y0 + 1.2, y0 + 1.45, .1, zS); box('tileW', p, q, y0 + 1.6, y0 + S.CEIL, .1, zS); });
       box('tileD', a + .1, b - .1, y0, y0 + 1.2, zS - .012, zS); box('tileW', a + .1, b - .1, y0 + 1.2, y0 + S.CEIL, zS - .012, zS);
+      const WS = setOf('toilet'), fit = () => {
       // 대변기 칸 (안쪽 끝 벽 쪽부터)
       const n = man ? 3 : 4, cw = man ? .9 : 1.0, cd = man ? 1.5 : 1.6, ch = man ? 1.8 : 1.9, z0 = zS - .1 - (man ? .6 : 0) - n * cw;
       for (let k = 0; k <= n; k++) { const z = z0 + k * cw; bx(SW, 'hpl', .006, cd, .15, .15 + ch, z - .012, z + .012, { solid: true }); bx(SW, 'alu', cd - .03, cd + .01, 0, .15, z - .02, z + .02); }
@@ -1973,6 +1985,7 @@ export function buildMainBuilding(opt = {}) {
       bx(SS, 'alu', .006, .05, .62, .66, zS - .42, zS - .38); bx(SS, 'alu', .03, .16, .6, .63, zS - .415, zS - .385);   // 벽 수전
       bx(SS, 'wood', .08, .1, .45, 1.6, zS - .14, zS - .12); bx(SS, 'mop', .05, .2, .45, .58, zS - .2, zS - .06);   // 개수대 가장자리에 기대 세운 대걸레
       box('alu', (a + b) / 2 - .1, (a + b) / 2 + .1, y0 + .021, y0 + .024, zS / 2 - .1, zS / 2 + .1);
+      }; if (WS) { quiet(fit); placeSet(WS, 'toilet', { x1: a + .1, x2: b - .1, z1: .1, z2: zS, y0, f, man, w, dir, ws, dS, n: man ? 'M' : 'F' }); } else fit();
       props.push({ kind: 'toilet', label: `${g}자 화장실`, x: (a + b) / 2, y: y0, z: 1.2, floor: f });
       props.push({ kind: 'sink', label: `${g}자 화장실 세면대`, x: ws + dS * .7, y: y0 + .9, z: (man ? 3.6 : 3.0) + .9, floor: f });
       props.push({ kind: 'room', type: 'toilet', label: `${g}자 화장실`, x: (a + b) / 2, y: y0, z: zS / 2, floor: f, x1: a + .1, x2: b - .1, z1: .1, z2: zS });   // 화장실 괴담 · 방 판정용
@@ -1986,15 +1999,15 @@ export function buildMainBuilding(opt = {}) {
       wallZ('wall', lx - S.wall / 2, lx + S.wall / 2, S.wall / 2, zS, y0); finishZ(lx + S.wall / 2, 1, 0, zS, y0); finishZ(lx - S.wall / 2, -1, S.wall / 2, zS, y0);   // 교무실 | 현관 칸막이벽
       finishZ(r.x2 - S.wall / 2, -1, 0, zS, y0); finishX(lx, r.x2, zS, -1, y0, [{ a: r.x1 + 2.7, b: r.x2 - 2.7, y1: 0, y2: 2.6 }]);
       box('terr', lx + .1, r.x2 - .1, y0, y0 + .02, .1, zS);
-      for (const sx of [-1, 1]) { const x0 = sx < 0 ? lx + S.wall / 2 + .1 : r.x2 - .55;   // 신발장 (양 벽)
+      const HS = setOf('corehall'), hall = () => { for (const sx of [-1, 1]) { const x0 = sx < 0 ? lx + S.wall / 2 + .1 : r.x2 - .55;   // 신발장 (양 벽)
         for (let k = 0; k < 3; k++) { const z = 1.2 + k * 1.3; box(MAINB ? 'shoeSt' : 'lockerM', x0, x0 + .4, y0, y0 + 1.6, z, z + 1.2, { solid: true }); for (let j = 1; j < 5; j++) box('alu', x0 - .005, x0 + .405, y0 + j * .32, y0 + j * .32 + .015, z, z + 1.2);
           const fx = sx < 0 ? x0 + .4 : x0, d = sx < 0 ? 1 : -1;   // 칸마다 실내화 (흰 고무 + 파란 띠, 앞코가 칸 밖으로 살짝) — 몇 칸은 비었다
           for (let j = 0; j < 5; j++) for (let q = 0; q < 5; q++) { if (((k * 7 + j * 3 + q * 5 + (sx > 0 ? 2 : 0)) % 6) === 0) continue; const zz = z + .06 + q * .23, yy = y0 + j * .32 + .015, xa = Math.min(fx - d * .02, fx + d * .025), xb = Math.max(fx - d * .02, fx + d * .025);
-            [0, .1].forEach(o => { box('white', xa, xb, yy, yy + .05, zz + o, zz + o + .085); box('recycB', xa, xb, yy + .05, yy + .065, zz + o + .01, zz + o + .075); }); } } }
-      box('steelG', r.x1 + .3, r.x1 + 1.1, y0 + .6, y0 + 2.0, zN, zN + .23, { solid: true });
+            [0, .1].forEach(o => { box('white', xa, xb, yy, yy + .05, zz + o, zz + o + .085); box('recycB', xa, xb, yy + .05, yy + .065, zz + o + .01, zz + o + .075); }); } } } };
+      panelBox(r.x1 + .7, y0, zN, f);
       props.push({ kind: 'panel', label: `${f + 1}층 분전반`, x: r.x1 + .7, y: y0 + 1.3, z: zN + .3, floor: f });
       props.push({ kind: 'room', label: '중앙 현관', x1: r.x1 + OFFICE_EXT, x2: r.x2, z1: 0, z2: zS, floor: f });
-      era08Hall(r, lx, y0);   // 2008: 돔 CCTV · 공중전화 · 우산꽂이 · 분실물 보관함
+      if (HS) { quiet(() => { hall(); era08Hall(r, lx, y0); }); placeSet(HS, 'corehall', { x1: lx + S.wall / 2, x2: r.x2 - S.wall / 2, z1: S.wall / 2, z2: zS, y0, f }); } else { hall(); era08Hall(r, lx, y0); }   // 2008: 돔 CCTV · 공중전화 · 우산꽂이 · 분실물 보관함
       return;
     }
     wallZ('wall', xm - .1, xm + .1, 0, zS, y0);
@@ -2026,7 +2039,7 @@ export function buildMainBuilding(opt = {}) {
     }
 
     // 층 분전반 (EPS)
-    box('steelG', r.x1 + .3, r.x1 + 1.1, y0 + .6, y0 + 2.0, zN, zN + .23, { solid: true });   // 코어 서쪽 (동쪽은 엘리베이터 승강장)
+    panelBox(r.x1 + .7, y0, zN, f);   // 코어 서쪽 (동쪽은 엘리베이터 승강장)
     props.push({ kind: 'panel', label: `${f + 1}층 분전반`, x: r.x1 + .7, y: y0 + 1.3, z: zN + .3, floor: f });
   }
   // ── 2008년 현재 시점 설비 (정수기 · CCTV · 무인경비 감지기 · 연기감지기 · 비상조명등 · 방송 스피커 · 공중전화 · 실물화상기 · 프로젝터 등) ──
@@ -2375,7 +2388,8 @@ export function buildMainBuilding(opt = {}) {
   function extinguisher(x, y0, z, ry = 0) { mdl('korean_fire_extinguisher_01', x, y0, z, ry);
     { const g = new THREE.PlaneGeometry(.05, .075); g.rotateZ(.08); g.rotateY(ry); g.translate(x + Math.sin(ry) * .125 + Math.cos(ry) * .03, y0 + .4, z + Math.cos(ry) * .125 - Math.sin(ry) * .03); G('extTag', g); }   // 목에 건 노란 점검표 '2008.03 점검'
     props.push({ kind: 'extinguisher', label: '소화기', x, y: y0 + .3, z }); }
-  function hydrant(x, y0, z, f) { box('red', x - .35, x + .35, y0 + .25, y0 + 1.55, z, z + .2, { solid: true }); box('white', x - .3, x + .3, y0 + 1.2, y0 + 1.42, z + .2, z + .205); props.push({ kind: 'hydrant', label: '옥내소화전', x, y: y0 + 1.0, z: z + .3, floor: f }); }
+  function panelBox(x, y0, z, f) { const q = setOf('panel'); if (q) { col.push({ x1: x - .4, x2: x + .4, z1: z, z2: z + .23, y1: y0 + .6, y2: y0 + 2 }); q.put(setCtx(), x, y0, z, f); } else box('steelG', x - .4, x + .4, y0 + .6, y0 + 2.0, z, z + .23, { solid: true }); }
+  function hydrant(x, y0, z, f) { const q = setOf('hydrant'); if (q) { col.push({ x1: x - .35, x2: x + .35, z1: z, z2: z + .2, y1: y0 + .25, y2: y0 + 1.55 }); q.put(setCtx(), x, y0, z, f); props.push({ kind: 'hydrant', label: '옥내소화전', x, y: y0 + 1.0, z: z + .3, floor: f }); return; } box('red', x - .35, x + .35, y0 + .25, y0 + 1.55, z, z + .2, { solid: true }); box('white', x - .3, x + .3, y0 + 1.2, y0 + 1.42, z + .2, z + .205); props.push({ kind: 'hydrant', label: '옥내소화전', x, y: y0 + 1.0, z: z + .3, floor: f }); }
 
   // 계단실 위 슬래브 · 반자 구멍: 해당 층 위 슬래브에서 계단실 영역을 뺀다 — 단순화: 계단실 영역 위 반자 제거용 표시만 남긴다
   // 병합
@@ -2439,6 +2453,9 @@ export function buildWalkway({ x1, x2, z1, z2, y = 0, sup = null }) {   // sup: 
   const support = new THREE.Group(); support.name = 'REBUILD_BRIDGE_SUPPORT';
   if (y > .5) { const [sa, sb] = sup || [x1 - .3, x2 + .3]; add(mat.conc, sa, sb, y - .6, y - .25, z1, z2, false, support);
     for (const z of [z1 + 1.2, (z1 + z2) / 2, z2 - 1.2]) for (const x of [sa + .2, sb - .2]) add(mat.conc, x - .22, x + .22, 0, y - .6, z - .22, z + .22, true, support); }
-  const id = (x, z) => [x, z];
-  return { root, support, col, walk, lights, toLocal: id, toWorld: id, groundAt: (x, z, feet) => (x >= x1 && x <= x2 && z >= z1 && z <= z2 && Math.abs(feet - y) < .5) ? y : null, props: [], doors: [], tickDoors() {}, nearDoor() { return null; }, models: [], name: '연결 통로' };
+  const id = (x, z) => [x, z], models = [], seats = [];
+  // v564 연결 다리 소품 (rooms/*.js 의 bridge): 난방 · 게시판 · 소화기 · 벤치 — 저사양 · ?noroom3d · ?norooms 는 옛 모습
+  if (y > .5 && ROOMSETS.bridge && (() => { try { return !/[?&](igpu|noroom3d|norooms)\b/.test(location.search) && JSON.parse(localStorage.getItem('haegyo_set') || '{}').quality !== 'igpu'; } catch (e) { return true; } })()) {
+    const L = planSet('w1:bridge', { x1, x2, z1, z2, y0: y, f: 1 }, ROOM_SZ, ROOMSETS.bridge.plan); buildSet({ mdl: (name, mx, my, mz, ry = 0, o = {}) => models.push({ name, x: mx, y: my, z: mz, ry, ...o }), col, seat: (sx, sy, sz, yaw, kind) => seats.push({ x: sx, y: sy, z: sz, yaw, kind }) }, L); if (ROOMSETS.bridge.decor) ROOMSETS.bridge.decor({ THREE, root, mat, add }, { x1, x2, z1, z2, y0: y, f: 1 }, L); }
+  return { root, support, col, walk, lights, seats, toLocal: id, toWorld: id, groundAt: (x, z, feet) => (x >= x1 && x <= x2 && z >= z1 && z <= z2 && Math.abs(feet - y) < .5) ? y : null, props: [], doors: [], tickDoors() {}, nearDoor() { return null; }, models, name: '연결 통로' };
 }

@@ -2,22 +2,22 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=561';
-import { placeModels } from './rebuild/models.js?v=561';
-import { installArtFrames } from './rebuild/artFrames.js?v=561';
-import { carve, subdivide } from './rebuild/transplant.js?v=561';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=562';
+import { placeModels } from './rebuild/models.js?v=562';
+import { installArtFrames } from './rebuild/artFrames.js?v=562';
+import { carve, subdivide } from './rebuild/transplant.js?v=562';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=561';
-import { outTex, sharedOutMat } from './outdoorTex.js?v=561';
-import { ENGINE } from './engine.js?v=561';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=561';
-import { buildFireLife } from './rebuild/fireLife.js?v=561';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=561';
-import { buildB1Stair, doorStand } from './b1StairBuild.js?v=561'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=561';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=561';
-import { SET } from './settings.js?v=561';
-import { setSeats, allSeats } from './decorKit.js?v=561';
-import * as BCP from './bcastPlan.js?v=561';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=562';
+import { outTex, sharedOutMat } from './outdoorTex.js?v=562';
+import { ENGINE } from './engine.js?v=562';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=562';
+import { buildFireLife } from './rebuild/fireLife.js?v=562';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=562';
+import { buildB1Stair, doorStand } from './b1StairBuild.js?v=562'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=562';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=562';
+import { SET } from './settings.js?v=562';
+import { setSeats, allSeats } from './decorKit.js?v=562';
+import * as BCP from './bcastPlan.js?v=562';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };

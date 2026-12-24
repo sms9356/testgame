@@ -1,10 +1,10 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=561';
-import { pbr } from './tex.js?v=561';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=561';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=561';
-import { vegCarrier } from './vegModels.js?v=561';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=562';
+import { pbr } from './tex.js?v=562';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=562';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=562';
+import { vegCarrier } from './vegModels.js?v=562';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -15,11 +15,11 @@ export const MEGA_CAMPUS_ZONES = [   // 위치 이름표 (캠퍼스 재배치 �
   { id: 'history', name: '서린고 역사관 · 개교기념관', x: -88, z: -16, w: 16, d: 11, color: '#5a382e' },
   { id: 'fountain', name: '야외수돗가 · 씨름장', x: 56, z: -16, w: 12, d: 16, color: '#2e4a44' },
   { id: 'library', name: '중앙학술정보관 (대도서관)', x: 84, z: 39, w: 22, d: 18, color: '#4a3628' },
-  { id: 'gym', name: '체육관', x: 84, z: -39, w: 20, d: 22, color: '#3a2a2a' },
-  { id: 'tennis', name: '테니스 · 양궁 훈련장', x: 84, z: -15, w: 20, d: 16, color: '#224868' },
+  { id: 'gym', name: '체육관', x: 90, z: -30, w: 28, d: 40, color: '#3a2a2a' },
+  { id: 'tennis', name: '테니스 · 양궁 훈련장', x: 57, z: 38, w: 16, d: 20, color: '#224868' },
   { id: 'sports', name: '서린고 야구 스타디움', x: 84, z: 8, w: 24, d: 26, color: '#284a3a' },
   { id: 'bball', name: '야외농구장', x: 58, z: 6, w: 14, d: 15, color: '#3a2a22' },
-  { id: 'pool', name: '실내 수영장', x: 58, z: 35, w: 14, d: 20, color: '#2a3a46' },
+  { id: 'pool', name: '실내 수영장', x: 53, z: -58, w: 24, d: 38, color: '#2a3a46' },
   { id: 'union', name: '학생회관 · 동아리관', x: -88, z: 42, w: 22, d: 14, color: '#48382e' },
 ];
 
@@ -205,12 +205,10 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     [[-.18, -.18], [.18, -.18], [-.18, .18], [.18, .18]].forEach(([lx, lz]) => pbox(.04, .44, .04, darkMetal, lx, .22, lz, cg));
   };
 
-  // ── 5대 섹션 게이트 아치 현판 ──
+  // ── 섹션 게이트 아치 현판 (동쪽 둘은 v562 에서 뺐다: 수영장 앞길 · 테니스장 자리) ──
   [
     [-52, -33.8, Math.PI / 2, '◀ 청운학사 · 역사관 · 과학천문관'],
     [-52, 55.6, Math.PI / 2, '◀ 학생회관 · 소극장  |  서문(西門)'],
-    [52, -33.8, -Math.PI / 2, '생물부 온실 · 야외 음악당 ▶'],
-    [52, 36.6, -Math.PI / 2, '중앙학술정보관 · 학교 매점 ▶'],
     [-9, -64, 0, '▲ 호수 공원 · 호심정'],
   ].forEach(([gx, gz, ry, title]) => {
     const ag = new THREE.Group(); ag.position.set(gx, 0, gz); ag.rotation.y = ry; ag.userData.dynamic = true; OUT.add(ag);
@@ -836,16 +834,17 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       });
     };
     // facilityRebuild.js ZONES 가 새로 지은 건물 터 (청운학사 · 학생회관 · 과학천문관 · 역사관 · 대강당 · 체육관 외관 — 외관만 있는 닫힌 상자)
-    const REBUILT = [[-86, -42, 22, 14], [-88, 42, 22, 14], [-88, 14, 20, 16], [-88, -16, 15.6, 10.6], [-50, 41.8, 18, 24], [84, -39, 20, 22]].map(([cx, cz, w, d]) => [cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2]);
+    const REBUILT = [[-86, -42, 22, 14], [-88, 42, 22, 14], [-88, 14, 20, 16], [-88, -16, 15.6, 10.6], [-50, 41.8, 18, 24], [90, -30, 28, 40], [53, -58, 24, 38]].map(([cx, cz, w, d]) => [cx - w / 2, cx + w / 2, cz - d / 2, cz + d / 2]);
     const placeGlb = (url, placements) => {
       loadCachedGlb(url).then(gltf => {
         if (!gltf) return;
         window.__upgradePure3DScene(gltf.scene);
-        placements.forEach(([px, py, pz, ry = 0, sx = 1, sy = 1, sz = 1]) => {
+        placements.forEach(([px, py, pz, ry = 0, sx = 1, sy = 1, sz = 1, keep = false]) => {
           if (REBUILT.some(([x1, x2, z1, z2]) => px > x1 && px < x2 && pz > z1 && pz < z2)) return;   // 새로 지은 시설 안 옛 GLB (청운학사 화강암 코너 기둥 쉘 · 2층 침대 등) — 늦게 불러오면 facilityRebuild 정리(70초)를 지나 새 외벽 밖에 떠 있었다
           const m = gltf.scene.clone(true);
           m.position.set(px, py, pz); m.rotation.y = ry; m.scale.set(sx, sy, sz);
           m.traverse(o => { o.userData.dynamic = true; });
+          if (keep) m.userData.facKeep = m.userData.relaid = m.userData.rbKeep = true;
           OUT.add(m);
           if (gltf.animations && gltf.animations.length) {
             const mx = new THREE.AnimationMixer(m);
@@ -870,8 +869,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       [-55.5, 0, 61.2, Math.PI, 1, 1, 1]
     ]);
     placeGlb('assets/models/sf/sf_anim_weather_radar.glb', [
-      [54.5, 0, -48.5, 0, 1, 1, 1],
-      [84.0, 9.2, -39.0, 0, 1.2, 1.2, 1.2]
+      [-23.5, 0, -43.7, 0, 1, 1, 1, true]
     ]);
     placeGlb('assets/models/sf/sf_anim_orrery_planetarium.glb', [
       [84.0, 0, -34.0, 0, 1, 1, 1]
@@ -918,7 +916,6 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       [-49.99, 0,  4.0, -Math.PI / 2, 1, 1, 1],
       [ 49.99, 0,  4.6, Math.PI / 2, 1, 1, 1],
       [-74.1, 0, -46.5, Math.PI / 2, 1, 1, 1],
-      [ 73.8, 0, -38.5, -Math.PI / 2, 1, 1, 1],
       [ 72.8, 0,  44.5, -Math.PI / 2, 1, 1, 1]
     ]);
 

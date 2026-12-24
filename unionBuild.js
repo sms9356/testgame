@@ -2,9 +2,9 @@
 //   · 골조 · 문 · 계단 · 충돌은 기숙사와 같은 시공 함수(dormBuild.js buildPlan). 이 파일: 분기 회로별 등기구 · 스위치 · 분전반, 소화전 · 분전반 문짝, 표지
 //   · 좌표는 unionPlan.js 에만 있다. 상호작용은 unionLife.js · 매점은 야외 학우매점 하나뿐이다 (여기는 교지편집부실)
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './unionPlan.js?v=561';
-import { buildPlan, planCols, loadShell, signAtlas, kitItem } from './dormBuild.js?v=561';
-import { cloneModel } from './rebuild/models.js?v=561';
+import * as PLAN from './unionPlan.js?v=562';
+import { buildPlan, planCols, loadShell, signAtlas, kitItem } from './dormBuild.js?v=562';
+import { cloneModel } from './rebuild/models.js?v=562';
 const { D, IX, IZ, ZW, ROOMS, room, ST, KIT, ANCHORS, LIGHTS, PANELS, PANEL_AT, META, HATCH } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH;
 export const unionCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝: 인스턴스로 묶지 않고 경첩 묶음으로 세운다

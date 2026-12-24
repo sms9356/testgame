@@ -70,7 +70,7 @@ test('이야기 자리: 옮긴 물건은 옛 저장 이름표를 그대로 달�
   const [w, g, f, e, m] = await Promise.all(['world.js', 'game.js', 'facilityRebuild.js', 'electrical.js', 'map.js'].map(read)), b = w.slice(w.indexOf('  function buildB1() {'), w.indexOf('  buildB1();'));
   for (const u of ['breaker::4:-134:-60', 'tape:ts_electric:4:-144:-34', 'medkit:4:-135:-32', 'robj::4:53:-18', 'bell::4:-125:-8']) assert.ok(b.includes(u), u); for (const u of ["'47:-36'", "'47:-32'", "'47:-29'", "'-320:-24'", "'-270:-25'", "'-108:-30'", "'186:-30'"]) assert.ok(b.includes(u), u);
   for (const u of ['fuse:4:225:-41', 'mop:4:150:-68', 's37_4_-8_1_0', 'n37_4_-24_1_0', 'n37_4_32_1_0']) assert.ok(g.includes(u), u); assert.match(b, /secretRoom\(32\)/); assert.match(w, /setRnd\(3050652333\);[^\n]*지하/);
-  assert.doesNotMatch(g, /refinishB1|B_BOIL|x: 13\.5, z: -1\.1/); assert.match(g, /installB1Life\(\{/); assert.match(g, /if \(f === 4\) return b1RoomAt\(x, z\)/); assert.match(f, /buildB1Fac\(new Fac\(ctx, B1_SITE/); assert.match(e, /for \(const f of \[5, 6\]\)/); assert.match(m, /B1_ROOMS/); assert.match(g, /f === 4 && P\.x > 28 && P\.z > 2\.1/);
+  assert.doesNotMatch(g, /refinishB1|B_BOIL|x: 13\.5, z: -1\.1/); assert.match(g, /installB1Life\(\{/); assert.match(g, /if \(f === 4\) return b1RoomAt\(x, z\)/); assert.match(f, /buildB1Fac\(new Fac\(ctx, B1_SITE/); assert.match(e, /for \(const f of \[4\]\)/); assert.doesNotMatch(e, /floors\[[56]\]|\[5, 6\]/, '옛 체육관 · 수영장 층의 등은 새 건물 분전반이 맡는다'); assert.match(m, /B1_ROOMS/); assert.match(g, /f === 4 && P\.x > 28 && P\.z > 2\.1/);
   assert.doesNotMatch(w, /function (boiler|electric|storage|cleaning|generator|pump|exitRoom)\(/);
 });
 test('글: 네 언어가 모두 있고 종류마다 이름이 있다', () => {

@@ -11,6 +11,8 @@ for i, d in enumerate(TI):
     ori('in:CARPET', [(x1, lo, -IZ), (x1, lo, IZ), (x1, y, IZ), (x1, y, -IZ)], (-1, 0, 0), True)
     for a, b in ((-IZ + .02, -10.2), (-4.45, -3.35), (3.35, 4.45), (10.2, IZ - .02)): box('in:NOSE', x1 - .003, x1 + .04, y - .02, y + .003, a, b, 'DE')
     for z in (-3.42, 3.42): box('in:ALU', x1 + .40, x1 + .52, y, y + .05, z - .02, z + .02, 'D')
+# 조정실 지붕: 얇은 판 · 앞 테두리
+ce_ = bo['ce']; box('in:TRIM', bo['x1'] - 2 * g - .05, bo['x2'], ce_, ce_ + .09, bo['z1'] - 2 * g - .05, bo['z2'] + 2 * g + .05); box('in:DARKWOOD', bo['x1'] - 2 * g - .07, bo['x1'] - 2 * g, ce_ - .10, ce_ + .11, bo['z1'] - 2 * g - .07, bo['z2'] + 2 * g + .07, 'E', True)
 # 무대 문틀: 목재 기둥 · 머리 · 금빛 줄
 op = next(p for p in WALLS[0]['op'] if p['k'] == 'stage'); a, b, y0, y1 = box4(op)
 for s, u in ((-1, a), (1, b)): q = sorted((u + s * .16, u + s * .62)); box('in:DARKWOOD', PX_, PX_ + .10, FL, y1 + .62, *q, 'DW', True); q = sorted((u + s * .20, u + s * .24)); box('in:NOSE', PX_ + .10, PX_ + .106, .9, y1 + .5, *q, 'W')

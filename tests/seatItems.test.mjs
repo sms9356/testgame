@@ -56,7 +56,7 @@ test('자리를 재는 광선은 모두 레이어 7 도 본다 · 녹음기 모�
 });
 test('증언 카세트: 새 역사관 · 천문관 안에 놓은 것은 옛 구역 이동에 휩쓸리지 않는다 · 수영장 카세트는 데크 위', async () => {
   const b = cut('function placeSiteTapes', '\n}'); assert.match(b, /g\.userData\.relaid = /); assert.match(b, /wantTop: SITE_TOP\.has\(id\)/); assert.match(await read('campusRelayout.js'), /a\.userData\.relaid \|\| a\.userData\.facNew/);
-  const { BASIN } = await import('../poolRemodel.js').catch(() => ({ BASIN: { x0: -45.6, x1: -37.4, z0: 32, z1: 45.5 } })), d = /kind: 'drain', floor: 6, x: (-?[\d.]+), z: (-?[\d.]+)/.exec(G), m = /'ts_pool2', \(\) => near\([^\n]*?, ([-\d.]+), ([-\d.]+)\)\]/.exec(G), x = +d[1] + +m[1], z = +d[2] + +m[2]; assert.ok(z > BASIN.z1 + .6 || x < BASIN.x0 || x > BASIN.x1, `${x}, ${z}`);
+  const { BASIN, ANCHORS, Y, roomAt } = await import('../poolPlan.js'), [x, z, y] = ANCHORS.tapePool; assert.match(G, /'ts_pool2', \(\) => \{ const \[x, y, z\] = plAt\('tapePool'\); return \[0, x, z, y\]; \}/); assert.ok(z > BASIN.z2 + .6 || z < BASIN.z1 - .6 || x < BASIN.x1 - .6 || x > BASIN.x2 + .6, `${x}, ${z}`); assert.equal(roomAt(x, z).id, 'hall'); assert.ok(Math.abs(y - Y) < .05, '데크 윗면 ' + y);
 });
 test('교실 책걸상: 책상 윗면 .76m — 충돌 상자 · 이름표 · 낙서 · 악보대 높이가 모두 같다', async () => {
   const { MODEL_BOUNDS } = await import('../modelBounds.js'), mb = await read('rebuild/mainBuilding.js'), S = +/SCH_V = \[1, ([\d.]+), 1\]/.exec(mb)[1], T = +/DESK_TOP = ([\d.]+)/.exec(mb)[1];

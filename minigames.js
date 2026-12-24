@@ -1,7 +1,7 @@
 // 미니게임: 자물쇠 따기 · 다이얼 자물쇠 · 배선 퍼즐 · 피아노 · 슬라이딩 퍼즐 · 갈고리 낚기 · 녹음 순서 · 짝 맞추기 · 주파수 · 순서 따라 하기 · 타이밍 · 테이프 판독
 //          + 증기 배관(압력) · 어둠 속 미로(경비원 순찰) · 맞물린 고리 암호 · 틀린 그림 찾기 · 퓨즈판
 // run(kind, opts) → Promise<{ ok }>. 열려 있는 동안 MG.active 가 true 이고, 키 입력은 여기서 처리한다.
-import { sfx } from './audio.js?v=561';
+import { sfx } from './audio.js?v=562';
 import * as THREE from './vendor/three.module.js';
 
 export const MG = { active: false, win: () => { if (finish) close(true); } };   // win: 디버그용 즉시 성공
@@ -2577,7 +2577,7 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
 }
 
 /* ---------- 22. 3연동 수압 밸브 평형 퍼즐 (수영장 수질관리실 / 기계실) ---------- */
-function valveBalance({ title = '수질관리실 — 3연동 배수 수압 밸브 동조' } = {}) {
+function valveBalance({ title = '기계실 — 3연동 배수 수압 밸브 동조' } = {}) {
   const p = open(title, '밸브 1 · 2 · 3을 클릭(또는 <b>1 · 2 · 3 키</b>)해 회전시켜 세 배관의 수압을 모두 <b style="color:#60ffa0">안전 구역(42 ~ 58 PSI)</b>에 맞춘 뒤 <b>배수 레버(Space)</b>를 당겨라<br>반대로 잠그기: <b>우클릭</b> 또는 <b>Q · W · E</b>');
   const c = canvas(460, 290), g = c.getContext('2d');
   let psi = [24, 72, 30], angs = [0, 0, 0], shown = [24, 72, 30], lastT = performance.now(), lever = 0;

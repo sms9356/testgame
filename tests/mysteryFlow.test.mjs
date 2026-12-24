@@ -47,12 +47,12 @@ test('old keypad success cannot unlock a different pad after session or UI repla
  for(const changed of ['storySession','keypadSequence']){const t=keypadContext();t.ctx.keypadCheck();t.ctx[changed]++;t.timers[0]();assert.equal(t.pad.key.locked,true);assert.equal(t.pad.done,undefined);}
 });
 test('leaving a pool memory clears its tint; a replaced session is never touched',async()=>{
- for(const changed of ['floor','session']){
+ for(const changed of ['floor','session','outside']){
   let release,removed=0;
-  const ctx={storySession:1,P:{floor:6},state:'playing',storyCalm(){},$:()=>({classList:{add(){},remove(){removed++;}}}),fx:{glitch(){},emit(){}},sfx:{drip(){}},setFace(){},caption(){},floors:{6:{y0:0}},Math,line:async()=>0,wait:()=>new Promise(r=>release=r)};
+  const ctx={storySession:1,P:{floor:0,x:53,z:-58},POOLP:{inPool:(x,z)=>Math.abs(x-53)<12&&Math.abs(z+58)<19},state:'playing',storyCalm(){},$:()=>({classList:{add(){},remove(){removed++;}}}),fx:{glitch(){},emit(){}},sfx:{drip(){}},setFace(){},caption(){},floors:{0:{y0:0}},Math,line:async()=>0,wait:()=>new Promise(r=>release=r)};
   vm.createContext(ctx);vm.runInContext(method('async function poolFlashback() {','/* ---------- 교실의 기억'),ctx);
-  const pending=ctx.poolFlashback();if(changed==='floor')ctx.P.floor=0;else ctx.storySession++;
-  release(1);await pending;assert.equal(removed,changed==='floor'?1:0);
+  const pending=ctx.poolFlashback();if(changed==='floor')ctx.P.floor=4;else if(changed==='outside')ctx.P.x=0;else ctx.storySession++;
+  release(1);await pending;assert.equal(removed,changed==='session'?0:1);
  }
 });
 test('장 순서(v2): 증거 조각 → 4장 민아 구출 → 5장 직인 코어 · 기록부 → 6장 방송 — 중간 세이브(코어 먼저 얻음)도 4장으로',()=>{

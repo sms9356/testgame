@@ -183,7 +183,7 @@ export const VO = {
   },
   tape_pe: {
     spk: 'peTeacher', audioId: 'vo_pe_tape',
-    stage: '(체육관 기록석 녹음기 · 체육부장 강태식)',
+    stage: '(체육교사실 책상 위 녹음기 · 체육부장 강태식)',
     text: '체육관 기록석, 강태식이다. 그날 밤 나는 관람석 불을 끄고 있었다. 지하에서 쿵쿵거리는 소리는 들었지. 배관 소리인 줄 알았다. 그 건물은 원래 소리가 난다. 그 뒤로는 바로 퇴근했고, 아무도 못 만났다.'
   },
   tape_librarian: {
@@ -418,9 +418,9 @@ export const ITEMS = {
   letterT: { name: '부치지 못한 편지', icon: '✉', cat: 'key', desc: '담임 정은수 선생님이 하늘의 어머니께 쓴 편지. 우표와 주소가 있으면 부칠 수 있다.' },
   keyhead: { name: '학교 직인', icon: '🗝', cat: 'key', desc: '본관 3층 자율학습실 진열장에 있던 도장. 이름표는 “개교 기념 인장”. 원본에 찍으면 공문서가 된다.' },
   eqKey: { name: '방송실 장비실 열쇠', icon: '🗝', cat: 'key', desc: '경비실 열쇠함 「방송실-장비실 (예비)」 고리에 걸려 있던 낡은 열쇠. 4층 방송실 조정실 안쪽, 잠긴 장비실 철문을 연다.' },
-  poolValveKey: { name: '수질관리실 밸브 핸들', icon: '⚙', cat: 'key', desc: '수영장 탈의실 사물함에서 찾은 주철 밸브 핸들. 수영장 서쪽 수질관리실의 배수 밸브를 돌릴 수 있다.' },
-  gymBoothKey: { name: '체육관 방송부스 열쇠', icon: '🗝', cat: 'key', desc: '체육교사실 사물함에서 발견한 열쇠. 체육관 관람석 상단 방송·조명 제어 부스를 열 수 있다.' },
-  chlorineLog: { name: '2008년 수질 점검 기록표', icon: '📋', cat: 'key', desc: '비공개 수질 점검 기록표. “10월 12일 밤 다이빙 풀 배수 잠금: 3연동 수압 50 PSI 동조 필요”라 적혀 있다.' },
+  poolValveKey: { name: '기계실 밸브 핸들', icon: '⚙', cat: 'key', desc: '수영장 탈의실 사물함에서 찾은 주철 밸브 핸들. 수영장 서남쪽 기계실의 배수 밸브를 돌릴 수 있다.' },
+  gymBoothKey: { name: '체육관 방송부스 열쇠', icon: '🗝', cat: 'key', desc: '체육관 무대 뒤쪽 접의자 더미에서 발견한 열쇠. 무대 옆 조정실의 방송·조명 콘솔을 열 수 있다.' },
+  chlorineLog: { name: '2008년 수질 점검 기록표', icon: '📋', cat: 'key', desc: '비공개 수질 점검 기록표. “10월 12일 밤 수조 배수 잠금: 3연동 수압 50 PSI 동조 필요”라 적혀 있다.' },
   stageReel: { name: '서린제 리허설 릴테이프', icon: '📼', cat: 'key', desc: '제41회 서린제 체육관 리허설 녹음 릴. 상자에 “무기한 연기” 쪽지가 붙어 있다. 체육관 방송부스 콘솔에서 재생할 수 있다.' },
   // 사물함 수색 · 방 이벤트로 얻는 소모품
   candy: { name: '막대사탕', icon: '🍭', cat: 'item', desc: '알록달록한 막대사탕. 먹으면 숨이 고르게 돌아온다.', stack: true },
@@ -649,7 +649,7 @@ export const SIDEQUESTS = [
     { f: 2, room: '방송실', dx: 1.0, d: 2.2, look: 'deck', label: '반주 테이프 틀기', need: 'power', take: 'tapeTrio', doc: 'q2b', goal: '본관 4층 방송실 — 반주 테이프 틀기 (전원 필요)', event: 'song', reward: { medkit: 2 } }] },
   { id: 'nurse', title: '다섯 번째 조각의 주인', steps: [
     { f: 0, room: '보건실', dx: 2.9, d: .55, look: 'letter', label: '약품장 아래 편지 읽기', doc: 'q3a', goal: '본관 1층 보건실 — 약품장 아래 편지' },
-    { f: 6, x: -36.5, z: 44.4, look: 'paper', label: '배수구 앞에 서기', need: 'key4', doc: 'q3b', goal: '수영장 — 배수구 앞 (다섯 번째 조각을 찾은 뒤)',
+    { f: 0, x: 58.4, z: -47.8, y: 1.2, look: 'paper', label: '배수구 앞에 서기', need: 'key4', doc: 'q3b', goal: '수영장 — 배수구 앞 (다섯 번째 조각을 찾은 뒤)',
       choice: { title: '배수구 앞에서', text: '보건교사가 일지 원본을 숨겼던 배수구. 손에는 그 봉투가 있다.', opts: [{ label: '철망 안쪽을 한 번 더 살핀다' }, { label: '그냥 지나간다' }] }, event: 'water', reward: { battery: 1, medkit: 1 } }] },
   { id: 'prank', title: '담력 체험의 네 사람', steps: [
     { f: 2, room: '학생회실', dx: 2.9, d: .55, look: 'paper', label: '방송부 행사 명단 찾기', doc: 'q4a', goal: '본관 2층 회의실 — 방송부 행사 명단' },

@@ -67,7 +67,7 @@ const walk = (p, bk = 'MAIN') => p.evaluate(bk => {
 }, bk);
 // ③ 시설 · 실내 층: 그 층 충돌 상자 중 '벽'(얇고 · 키 큰 · 높이 제한 없는 것) 전부를 양쪽에서 1m 간격으로 향해 걷는다
 //   시설(2층 건물)은 floors[0].col 의 maxY(1층) / y0(2층) 로 층을 나누고, 2층은 P.jy = FH 에서 (위층 바닥판 위) 걷는다
-const ZONES = { 청운학사: [-86, -42, 22, 14, 2], 학생회관: [-88, 42, 22, 14, 2], 대강당: [-50, 41.8, 18, 24, 1], 과학천문관: [-88, 14, 20, 16, 2], 역사관: [-88, -16, 15.6, 10.6, 2], 식당외관: [-61, 13, 12.5, 18, 1], 수영장외관: [58, 35, 14, 20, 1], 체육관외관: [84, -39, 20, 22, 1] };
+const ZONES = { 청운학사: [-86, -42, 22, 14, 2], 학생회관: [-88, 42, 22, 14, 2], 대강당: [-50, 41.8, 18, 24, 1], 과학천문관: [-88, 14, 20, 16, 2], 역사관: [-88, -16, 15.6, 10.6, 2], 식당외관: [-61, 13, 12.5, 18, 1], 수영장: [53, -58, 24, 38, 1], 체육관: [90, -30, 28, 40, 1] };
 const walkCols = (p, spec) => p.evaluate(spec => {
   const g = __g, P = g.P, res = { n: 0, leaks: [], fell: 0 }, FH = 3.6;
   const key = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c, key: c, bubbles: true }));
@@ -106,8 +106,7 @@ try {
   const gd = await A.p.evaluate(() => { const d = __g.world.guardRoom && __g.world.guardRoom.doorCollider; return d ? [d.x1, d.z1] : null; });
   const areas = [...Object.entries(ZONES).map(([tag, [cx, cz, W, D, levels]]) => ({ tag, floor: 0, levels, rect: [cx - W / 2 - .3, cx + W / 2 + .3, cz - D / 2 - .3, cz + D / 2 + .3] })),
     ...(gd ? [{ tag: '경비실', floor: 0, levels: 1, rect: [gd[0] - 5, gd[0] + 5, gd[1] - 5, gd[1] + 5] }] : []),
-    { tag: 'B1', floor: 4, levels: 1, rect: [-200, 200, -200, 200] }, { tag: '체육관', floor: 5, levels: 1, rect: [-200, 200, -200, 200] },
-    { tag: '수영장', floor: 6, levels: 1, rect: [-200, 200, -200, 200] }, { tag: '식당', floor: 7, levels: 1, rect: [-200, 200, -200, 200] }];
+    { tag: 'B1 · 공동구', floor: 4, levels: 1, rect: [-200, 200, -200, 200] }];   // 체육관 · 수영장 · 급식실은 0번 층의 건물 (위 ZONES)
   for (const ar of areas) { const r = await walkCols(A.p, ar);
     console.log(`walk probes ${ar.tag}: ${r.n} (skipped ${r.fell})`);
     check(`player cannot walk through ${ar.tag} walls`, r.n > 3 && r.leaks.length === 0, JSON.stringify(r.leaks.slice(0, 10))); }

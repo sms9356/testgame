@@ -82,7 +82,7 @@ test('글이 바뀐 녹음(stale v2)은 모두 REDUB_V2.md 에 있고, A · B ·
 test('실려 나가는 글에 옛 시간 틀(10년 · 십 년 · 올해도 · 매년 그날 밤 · ten years …)이 없다', () => {
   const STALE = /(?<!\d)10 ?년|(?<![이삼사오육칠팔구])십 ?년|올해도|올핸|매년|해마다|[Tt]en years|10 years|[Dd]ecade|this year too|again this year|every year|(?<![二三四五六七八九])十年|(?<!\d)10年|今年も|今年也|毎年|每年/;
   const ls = d => fs.readdirSync(new URL('../' + d, import.meta.url)).filter(f => /\.(m?js|html)$/.test(f)).map(f => (d ? d + '/' : '') + f);
-  const SHIPPED = [...ls(''), ...ls('rebuild')];
+  const SHIPPED = [...ls(''), ...ls('rebuild'), ...ls('rooms')];
   const ALLOW = [/2010년/g];
   const bad = [];
   for (const f of SHIPPED) {

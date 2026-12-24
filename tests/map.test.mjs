@@ -44,8 +44,11 @@ test('이동 출입구는 일반 문 상태와 구분된다', () => {
   for (const color of ['#74b9e8','#5fc47a','#b04040']) assert.ok(calls.some(c => c.color === color));
   assert.ok(game.includes('...world.doors.filter(d => d.floor === f && d.to)'));
 });
-test('기계실 사다리 착지점이 필터 탱크를 피한다', () => {
-  assert.ok(world.includes('to: { floor: 6, x: -39.4, z: 55.4, yaw: 0 }'));
-  const x=-39.4,z=55.4,r=.3;
-  assert.equal(x > -41.7-r && x < -40.1+r && z > 55.5-r && z < 57.1+r, false);
+test('기계실 사다리 착지점이 여과기 · 펌프를 피한다 (공동구 → 수영장 기계실)', async () => {
+  const P = await import('../poolPlan.js'), { poolCols2 } = await import('../poolBuild.js'); assert.ok(world.includes('[px, pz] = poolAt(POOL_AT.shaft, 1.1);')); assert.ok(world.includes('to: { floor: 0, x: px, z: pz, yaw: .9 }'));
+  const x = P.ANCHORS.shaft[0] + 1.1, z = P.ANCHORS.shaft[1], r = .32; assert.equal(P.roomAt(x, z).id, 'mech'); assert.deepEqual(poolCols2().filter(([a, b, c, d]) => x > a - r && x < b + r && z > c - r && z < d + r), []);
+});
+test('바깥 지도의 체육관 · 수영장이 설계 자리와 같고, 옛 5 · 6 · 7번 층은 바깥 지도로 보인다', async () => {
+  const m = readFileSync(new URL('../map.js', import.meta.url), 'utf8'); for (const f of ['../gymPlan.js', '../poolPlan.js']) { const { SITE: S } = await import(f), q = [S.cx - S.W / 2, S.cz - S.D / 2, S.cx + S.W / 2, S.cz + S.D / 2].join(', '); assert.ok(m.includes('fillRect(' + q) && m.includes('box3D(' + q), f + ' ' + q); }
+  assert.match(m, /o\.floor >= 5 && o\.floor <= 7 \? 0 : o\.floor/);
 });

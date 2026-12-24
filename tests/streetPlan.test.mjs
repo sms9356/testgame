@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { NET, CROSS, TACTILE, LAMPS } from '../streetPlan.js';
 const rd = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
-const fac = await rd('facilityRebuild.js'), i = fac.indexOf('export const ZONES = {'), a = fac.indexOf('{', i), { SITE: CAFE_SITE } = await import('../cafePlan.js');
-const ZONES = new Function('CAFE_SITE', 'return ' + fac.slice(a, fac.indexOf('\n};', a) + 2))(CAFE_SITE);
+const fac = await rd('facilityRebuild.js'), i = fac.indexOf('export const ZONES = {'), a = fac.indexOf('{', i), { SITE: CAFE_SITE } = await import('../cafePlan.js'), GYMP = await import('../gymPlan.js'), POOLP = await import('../poolPlan.js');
+const ZONES = new Function('CAFE_SITE', 'GYM_SITE', 'POOL_SITE', 'return ' + fac.slice(a, fac.indexOf('\n};', a) + 2))(CAFE_SITE, GYMP.SITE, POOLP.SITE);
 const B = [...Object.values(ZONES).map(Z => [Z.cx - Z.W / 2, Z.cx + Z.W / 2, Z.cz - Z.D / 2, Z.cz + Z.D / 2]), [-49, 49, -4, 10]];   // 시설 + 본관
 const hit = (p, q) => p[0] < q[1] - .01 && p[1] > q[0] + .01 && p[2] < q[3] - .01 && p[3] > q[2] + .01, pole = LAMPS.filter(l => l[4] !== 'canopy');
 
@@ -16,8 +16,12 @@ test('길 종류는 셋뿐이고 모든 길이 하나로 이어진다 (외딴 �
   assert.deepEqual(NET.filter((_, k) => !seen.has(k)), []);
 });
 test('건물 현관마다 길이 닿는다', () => {
-  const D = { 정문: [0, 68], 본관: [-3, 11.5], 본관뒤: [-3, -5], 급식실: [-54, 12], 급식실조리원: [-54, 4.2], 급식실비상구: [-61.9, 25.8], 청운학사: [-87.5, -33.5], 역사관: [-89, -9.3], 과학천문관: [-89, 23.4], 학생회관: [-88, 50], 대강당: [-50, 55], 도서관: [72, 39], 체육관: [84.8, -25], 매점: [63.2, 22.4] };
+  const D = { 정문: [0, 68], 본관: [-3, 11.5], 본관뒤: [-3, -5], 급식실: [-54, 12], 급식실조리원: [-54, 4.2], 급식실비상구: [-61.9, 25.8], 청운학사: [-87.5, -33.5], 역사관: [-89, -9.3], 과학천문관: [-89, 23.4], 학생회관: [-88, 50], 대강당: [-50, 55], 도서관: [72, 39], 체육관: GYMP.siteAt([-15, 15.3]), 수영장: POOLP.siteAt([1.8, 23.6]), 수영장경사로: POOLP.siteAt([14.4, 20.6]), 매점: [63.2, 22.4] };
   for (const [n, [x, z]] of Object.entries(D)) assert.ok(NET.some(r => x >= r[0] - .6 && x <= r[1] + .6 && z >= r[2] - .6 && z <= r[3] + .6), n);
+});
+test('새 체육관 · 수영장 자리에는 길이 지나가지 않고, 두 건물은 서로 떨어져 있다', () => {
+  const box = P => [P.SITE.cx - P.SITE.W / 2, P.SITE.cx + P.SITE.W / 2, P.SITE.cz - P.SITE.D / 2, P.SITE.cz + P.SITE.D / 2], g = box(GYMP), p = box(POOLP); for (const b of [g, p]) assert.deepEqual(NET.filter(r => hit(b, r)), [], String(b));
+  assert.ok(g[0] - p[1] >= 6, '건물 사이 ' + (g[0] - p[1])); assert.deepEqual([ZONES.gym, ZONES.pool], [GYMP.SITE, POOLP.SITE]);
 });
 test('횡단보도 · 점자블록은 길 위에만 있다', () => {
   for (const c of CROSS) assert.ok(NET.some(r => r[4] === 'road' && c[0] >= r[0] - .01 && c[1] <= r[1] + .01 && c[2] >= r[2] - .01 && c[3] <= r[3] + .01), '횡단보도 ' + c);

@@ -1,11 +1,11 @@
 // 대강당 생활 상호작용 (v563): 무대 조명 · 음향 조작대 · 막 · 연단 마이크 · 피아노 · 객석 · 조정실 · 대기실 · 조광실 …
 //   · 전기 · 소방은 unionLife.js installMepLife, 수도 · 화장실 · 사물함은 dormLife.js 것을 그대로 쓴다. 자리는 audPlan.js 이름표(t), 글은 audText.js
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (명찰 · 증언 테이프 · 녹음기 자리는 game.js) · 새 조명 0: 무대 빛은 가산 재질 한 묶음
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=561';
-import { spotsOf } from './dormLife.js?v=561';
-import { kitItem } from './dormBuild.js?v=561';
-import { KIT, ROOMS, HYDRANT, SH, roomAt } from './audPlan.js?v=561';
-import { TXT as AT, MSG as AM } from './audText.js?v=561';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=562';
+import { spotsOf } from './dormLife.js?v=562';
+import { kitItem } from './dormBuild.js?v=562';
+import { KIT, ROOMS, HYDRANT, SH, roomAt } from './audPlan.js?v=562';
+import { TXT as AT, MSG as AM } from './audText.js?v=562';
 export const TXT = { ...UT, ...AT }, MSG = { ...UM, ...AM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이(모델 밑에서), 반경, 지역 x]
 export const RULES = [[/^seat$/, 'seat', .5, .7, .8], [/^seatF/, 'seatF', .55, .5, .8], [/^seatR/, 'seatR', .5, .5, .8], [/^judge/, 'judge', .6, .8, 1.0], [/^pasp/, 'pasp', .55, 1.1, .9], [/^afan.2/, 'wfan', .7, -1.4, 1.1], [/^afan.1/, 'wfan', .7, -1.7, 1.1], [/^curt/, 'curt', .6, 1.4, 1.1], [/^podm/, 'podm', -.6, 1.0, .95], [/^gpno/, 'gpno', 1.35, .8, 1.1], [/^mstd/, 'mstd', .5, 1.1, .8], [/^micS/, 'micS', .45, 1.3, .8], [/^wedg/, 'wedg', -.5, .2, .8], [/^chairS/, 'chairS', .5, .5, .9],

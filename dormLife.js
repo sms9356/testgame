@@ -1,8 +1,8 @@
 // 청운학사 생활 상호작용 (v555): 책상 스탠드 · 관물함 · 침대 · 세면대 · 샤워 · 변기 칸 · 세탁기 · 냉장고 · 가스레인지 · 공중전화 · TV · 사감실 장비 · 보일러 · 독서실 등 · 잠긴 방 두드리기 …
 //   · 자리는 dormPlan.js 배치표의 이름표(t)에서 나온다. 단서 · 퍼즐 · 세이브 · 기존 조사 4곳은 건드리지 않는다 · 전기가 필요한 것은 전력을 따른다 · 새 조명 0 · 움직임은 lifeKit.js
-import { makeLife, ease } from './lifeKit.js?v=561';
-import { D, ROOMS, ZW, DORM_KIT } from './dormPlan.js?v=561';
-import { kitItem } from './dormBuild.js?v=561';
+import { makeLife, ease } from './lifeKit.js?v=562';
+import { D, ROOMS, ZW, DORM_KIT } from './dormPlan.js?v=562';
+import { kitItem } from './dormBuild.js?v=562';
 const HP = Math.PI / 2;
 const DTXT = {
   lamp: ['책상 스탠드 켜기', 'Turn on the desk lamp', 'デスクライトをつける', '打开台灯'], lampC: ['책상 스탠드 끄기', 'Turn off the desk lamp', 'デスクライトを消す', '关掉台灯'],
@@ -71,7 +71,7 @@ export const installDormLife = o => installPlanLife(o);
 // 설계 배치표가 있는 건물 공용 (학생회관 unionLife.js 도 쓴다): cfg = { root, KIT, RULES, ROOMS, ZW, FH, TXT · MSG(덮어쓸 글), kinds(env) → 추가 종류, extra(reg) → 배치표에 없는 자리 }
 export function installPlanLife({ THREE, scene, world, Z, sfx = {}, P, power = () => true, lang = () => 'ko', cloneModel, raf, cols = [], cfg = {} }) {
   const TXT = { ...DTXT, ...cfg.TXT }, MSG = { ...DMSG, ...cfg.MSG }, RM = cfg.ROOMS || ROOMS, zw = cfg.ZW || ZW, root = scene.getObjectByName(cfg.root || 'FAC_dorm'); if (!root || !Z) return 0;
-  const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, box, plane, glow, mat } = K, b = { root, toWorld: (x, z) => [x, z], ...(Z.floor ? { fl: Z.floor, host: root } : {}) };   // 땅 밑 층: 덧붙이는 메시도 내려앉은 묶음 안에
+  const K = makeLife({ THREE, scene, world, sfx, lang, cloneModel, raf }), { t4, snd, run, canvas, rig, hide, box, plane, glow, mat } = K, b = cfg.b || { root, toWorld: (x, z) => [x, z], ...(Z.floor ? { fl: Z.floor, host: root } : {}) };   // 땅 밑 층: 덧붙이는 메시도 내려앉은 묶음 안에
   const fac = n => K.get('fac/SM_FAC_' + n), cyc = (s, l) => t4(l[(s.i + (s.k = (s.k ?? -1) + 1)) % l.length]), calm = (v, cd = 45000, key = 'cd') => { if (P && !(calm[key] > Date.now())) { calm[key] = Date.now() + cd; P.fear = Math.max(0, (P.fear || 0) - v); } }; let S1 = null;
   const soft = () => S1 ||= canvas(64, 64, (q, w, h) => { const g = q.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#777'); g.addColorStop(1, '#000'); q.fillStyle = g; q.fillRect(0, 0, w, h); });
   const water = () => mat('water', () => new THREE.MeshStandardMaterial({ color: 0xc4d8de, roughness: .06, transparent: true, opacity: .46, depthWrite: false }));
@@ -112,7 +112,7 @@ export function installPlanLife({ THREE, scene, world, Z, sfx = {}, P, power = (
     knock(s) { s.label = () => TXT.knock; return () => { snd('knock'); return cyc(s, MSG.knock); }; },
   };
   if (cfg.kinds) Object.assign(KIND, cfg.kinds({ THREE, K, b, P, TXT, MSG, fac, cyc, calm, soft, lit, say1, swing, stream, power, water, root }));
-  let count = 0; const reg = (kind, m, x, z, h, r, y0, i) => { const s = { m, kind, i }, fn = KIND[kind](s), p = K.add(b, { kind, m, lx: x, lz: z, h, r, y0 }, s, fn); p.rbY = null; count++; return s; };   // rbY 없음 = 바깥 0층 규칙 (2층 건물은 inTwoStory 가 층을 가른다)
+  let count = 0; const reg = (kind, m, x, z, h, r, y0, i) => { const s = { m, kind, i }, fn = KIND[kind](s), fy = b.local ? Math.floor((y0 + .3) / b.FH) * b.FH : y0, p = K.add(b, { kind, m, lx: x, lz: z, h: h + y0 - fy, r, y0: fy }, s, fn); if (!b.local) p.rbY = null; count++; return s; };   // rbY 없음 = 바깥 0층 규칙 (2층 건물은 inTwoStory 가 층을 가른다)
   spotsOf(cfg.KIT, cfg.RULES).forEach(({ k, kind, fz, h, r, fx }, i) => { const m = kitItem(Z, k), c = Math.cos(m.ry), s = Math.sin(m.ry), [vx, , vz] = m.v || [1, 1, 1], x = m.x + fx * vx * c + fz * vz * s, z = m.z - fx * vx * s + fz * vz * c;
     if (kind === 'bed') { const hx = m.x + -.76 * s, hz = m.z + -.76 * c, p = { kind: 'bed', floor: 0, x: m.x, z: m.z, y: m.y + h, r, life: 'bed', bed: { x: m.x, z: m.z, hx, hz, y: m.y, get say() { return t4(MSG.bed); } }, _rb: true, _rf: true, _eq: true }; Object.defineProperty(p, 'label', { enumerable: true, configurable: true, get: () => t4(TXT.bed), set() {} }); world.props.push(p); count++; return; }
     reg(kind, m, x, z, h, r, m.y, i); });

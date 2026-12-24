@@ -12,7 +12,8 @@ const rd = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
 const [src, game] = await Promise.all(['storeRebuild.js', 'game.js'].map(rd));
 const overlap = (a, b) => a.x1 < b.x2 && b.x1 < a.x2 && a.z1 < b.z2 && b.z1 < a.z2;
 
-test('충돌 상자: 모양이 바르다 · 수영장 담장과 겹치지 않는다 · 「매점 앞」 D 구역은 비어 있다', () => {
+test('충돌 상자: 모양이 바르다 · 남쪽 테니스장 펜스(POOL_FENCE: 옛 수영장 담 자리)와 겹치지 않는다 · 「매점 앞」 D 구역은 비어 있다', () => {
+  assert.deepEqual([POOL_FENCE.x1, POOL_FENCE.x2, POOL_FENCE.z1, POOL_FENCE.z2], [49, 65, 27.94, 28.06]);
   assert.ok(STORE_COLLIDERS.length >= 30, 'n ' + STORE_COLLIDERS.length);
   for (const c of STORE_COLLIDERS) {
     for (const k of ['x1', 'x2', 'z1', 'z2']) assert.ok(Number.isFinite(c[k]), k);

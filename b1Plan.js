@@ -5,6 +5,7 @@
 //   계단실(v560): 1층 중앙 계단실에서 곧장 내려오는 계단 한 벌이라 본관 쪽(0번 층 좌표)에 있다 → b1Stair.js. 여기에는 복도 남벽의 두 짝 방화문만 있고, 그 뒤 STAIR 칸은 막힌 자리다
 //   그대로: 펌프실 · 기계실 · 전기실 자리, 방공호(x 12 ~ 24, z −34 ~ −14), 비밀 자료실(펌프실 바닥 덮개로만), 단서 · 열쇠 · 번호
 const PI = Math.PI, HP = PI / 2;
+import { inTunnel, STAND as TUN } from './tunnelPlan.js?v=562';
 export const Y0 = -30, SITE = Object.freeze({ cx: 0, cz: 0, W: 72, D: 19.2, y0: Y0, floor: 4 });
 export const D = Object.freeze({ W: 72, D: 19.2, T: .3, P: .2, LIN: 0, FH: 3.6, CEIL: 3.4, H: 3.4, DADO: 1.1, DOOR: 1.0, DOORH: 2.1 });
 export const IX = 36, IZ = 9.6, G = .1, ZN = -1.6, ZS = 1.6;   // 벽 중심선: 복도 북벽 · 남벽
@@ -26,6 +27,7 @@ export const planRoom = (x, z) => ROOMS.find(r => x > r.x1 && x < r.x2 && z > r.
 // 게임의 장소 판정: 복도 · 홀은 방이 아니다. 계단실 칸은 예전 이름 그대로 (지도 이름표 · 옛 저장 자리 판정)
 export const b1RoomAt = (x, z) => {
   if (x > STAIR.x1 && x < STAIR.x2 && z > STAIR.z1 && z < STAIR.z2) return { type: 'stair', name: '중앙 계단실', cx: 0, id: '4:4' };
+  if (inTunnel(x, z)) return { type: 'tunnel', name: '공동구', cx: TUN.pump[0], id: '4:tunnel' };   // 펌프실 북쪽 벽 너머: 수영장 기계실로 가는 배관 통로 (v562)
   const r = planRoom(x, z);
   return !r || r.id === 'corr' || r.id === 'hall' ? null : { type: r.type, name: r.name, cx: r.cx, id: '4:' + r.id, south: r.z1 > 0 };
 };
@@ -241,13 +243,13 @@ export function nav() {
 export const zoneAt = (x, z) => b1RoomAt(x, z)?.id || (z < -13.6 ? 'bunker' : x > 27.7 && z > 1.6 ? 'secret' : 'cor');
 // 저장 파일의 자리 검사 (F: 지하 층): 지금 배치에서 멀쩡하면 null, 벽 · 설비 속이거나 걸어 나올 수 없는 틈이면 같은 구역의 안전한 자리 [x, z]
 //   — 열리고 닫히는 문짝, 발로 넘는 낮은 턱은 막힌 것으로 치지 않는다. 옛 대피 홀 자리(지금 계단실 칸)는 방화문 앞으로
-const SAFE = { bunker: ANCHORS.shelterIn, '4:air': [18, -7.7], secret: [29.8, 3.1], '4:4': STAIR_DOOR.stand };
+const SAFE = { bunker: ANCHORS.shelterIn, '4:tunnel': TUN.pump, '4:air': [18, -7.7], secret: [29.8, 3.1], '4:4': STAIR_DOOR.stand };
 export function safeSpot(F, x, z) {
   const zn = zoneAt(x, z); if (zn === '4:4') return SAFE[zn];
   const S = .1, R = .25, doors = new Set(F.doorWalls || []), bin = {}, slot = v => Math.floor(v / 2), goal = [...F.nodes.map(n => [n.x, n.z]), ...Object.values(SAFE)];
   for (const c of F.col) if (!c.off && !doors.has(c) && !(c.h != null && c.h <= .34) && !(c.y0 > 1.5)) for (let i = slot(c.x1 - R); i <= slot(c.x2 + R); i++) (bin[i] ||= []).push(c);   // 2m 칸마다 가까운 벽 · 가구만
   const free = (a, b) => !bin[slot(a)]?.some(c => Math.hypot(a - Math.max(c.x1, Math.min(a, c.x2)), b - Math.max(c.z1, Math.min(b, c.z2))) < R), seen = new Set([0]), q = [[0, 0]];
   if (free(x, z)) for (let k = 0; k < q.length; k++) { const [i, j] = q[k], a = x + i * S, b = z + j * S; if (goal.some(g => Math.hypot(g[0] - a, g[1] - b) < .3)) return null;
-    for (const [u, v] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const id = u * 4096 + v, c = x + u * S, d = z + v * S; if (seen.has(id) || Math.abs(c) > IX || d < SHELTER.z1 || d > IZ) continue; seen.add(id); if (free(c, d)) q.push([u, v]); } }
+    for (const [u, v] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const id = u * 4096 + v, c = x + u * S, d = z + v * S; if (seen.has(id) || (!inTunnel(c, d) && (Math.abs(c) > IX || d < SHELTER.z1 || d > IZ))) continue; seen.add(id); if (free(c, d)) q.push([u, v]); } }
   if (SAFE[zn]) return SAFE[zn]; const own = F.nodes.filter(n => zoneAt(n.x, n.z) === zn), n = (own.length ? own : F.nodes).reduce((p, c) => (Math.hypot(c.x - x, c.z - z) < Math.hypot(p.x - x, p.z - z) ? c : p)); return [n.x, n.z];
 }

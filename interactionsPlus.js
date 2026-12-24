@@ -4,7 +4,7 @@
 //   방송실 조정실: 카세트 데크에 꽂힌 테이프 틀기 (「학교종」 반주 — 늘어진 카세트 소리)
 //   새 건물 실사 모델: 정수기 물 마시기 · 벽시계 보기 · 소화기 · 화분
 // 메시는 처음 쓸 때만 만든다(커튼) — 평소 그리기 비용은 차임 스위치함 하나뿐. 전등 스위치는 전기팀 담당이라 손대지 않는다.
-import { SPOT as BC_SPOT } from './bcastPlan.js?v=561';
+import { SPOT as BC_SPOT } from './bcastPlan.js?v=562';
 export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNote, P, FL, giveItem }) {
   const wallDeco = o => { o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); if (!bb.isEmpty()) (RBG.wallDeco ||= []).push({ id: o.name, x1: bb.min.x, x2: bb.max.x, z1: bb.min.z, z2: bb.max.z, y1: bb.min.y, y2: bb.max.y }); };   // 벽 장식 등록 — 벽걸이 장치가 피한다
   if (!RBG || !RBG.BLD || installInteractionsPlus.done) return 0; installInteractionsPlus.done = true;
@@ -70,7 +70,7 @@ export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNot
       return p.n++ ? '늘어진 반주가 다시 흐른다.' : '데크에 꽂혀 있던 테이프가 돈다. 늘어진 「학교종」 반주. 라벨에 “기념방송 리허설 08.10.12”라고 적혀 있다.'; }, .85);
       add(b, bc.x1 + cx, cz, y0, .95, '방송 큐시트 읽기', () => { sfx.paper(); showNote({ title: '방송 큐시트 — 30주년 기념방송 리허설', text: '19:00 시그널<br>19:05 교장 인사말(녹음)<br>19:10 교가<br>19:20 방송부 30년 사진<br>20:50 마무리 원고 — 윤하늘<br>21:00 종료<br><br>마지막 줄만 펜 색이 다르다. “마무리 원고 바뀜. 교무부 확인 안 받음.”' }); return ''; }, .85); }
     // 새 건물 실사 모델: 정수기 · 자판기 · 소파
-    for (const m of b.models || []) {
+    for (const m of b.models || []) { if (m.set) continue;   // v564 배치표 방은 제 상호작용(roomSet.js)이 있다
       const y0 = Math.floor(((m.y || 0) + .2) / FH) * FH;
       if (/sf_vending/.test(m.name)) { const key = 'vend' + Math.round(m.x) + '_' + Math.round(m.z) + '_' + Math.round(y0); add(b, m.x - .9, m.z, y0, 1.2, '자판기 살펴보기', p => { sfx.clank(.3); if (FL && giveItem && !(FL.plus ||= {})[key]) { FL.plus[key] = 1; giveItem('candy', 1); return '반환구에 사탕이 한 알 들어 있다. 누가 넣어 두고 잊은 모양이다.'; } return pk(['전원이 꺼진 자판기. 안쪽 칸에 캔이 몇 개 남아 있다.', '버튼마다 “품절” 딱지가 붙어 있다. 급하게 붙였는지 하나는 거꾸로다.', '반환구를 더듬었지만 먼지뿐이다.']); }, 1.4); }
       if (/sf_sofa/.test(m.name)) add(b, m.x, m.z, y0, .7, '소파에 앉아 잠깐 쉬기', p => { if (p.cd && performance.now() - p.cd < 15000) return '방금 쉬었다. 그만 일어나자.'; p.cd = performance.now(); sfx.slide(); P.stamina = 100; P.tired = false; P.fear = Math.max(0, (P.fear || 0) - .1); return p.n++ ? '쿠션에 기대 숨을 골랐다.' : '가죽 소파에 앉았다. 누가 누워 있었는지 쿠션 한쪽이 눌려 있다.'; }, 1.4);

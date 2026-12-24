@@ -6,13 +6,13 @@ export const localAt = (m, x, z) => { const c = Math.cos(m.ry || 0), s = Math.si
 
 export function makeLife({ THREE, scene, world, sfx = {}, lang = () => 'ko', cloneModel, raf = typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : null }) {
   const t4 = a => a[LI[lang()] ?? 0] ?? a[0], snd = (n, ...a) => { try { sfx[n] && sfx[n](...a); } catch (e) { /* 소리 없음 */ } };
-  const get = n => cloneModel ? cloneModel(n) : import('./rebuild/models.js?v=561').then(R => R.cloneModel(n));
+  const get = n => cloneModel ? cloneModel(n) : import('./rebuild/models.js?v=562').then(R => R.cloneModel(n));
   const anims = new Set(); let last = 0, running = false;
   const tick = now => { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; for (const f of [...anims]) if (f(dt, now) === false) anims.delete(f); if (anims.size) raf(tick); else running = false; };
   const run = f => { anims.add(f); if (!running && raf) { running = true; last = 0; raf(tick); } };
   const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   // 모델 자리에 겹쳐 놓는 그룹 (좌표 = 모델 지역 좌표)
-  const rig = (b, m, kind) => { const [x, z] = b.toWorld(m.x, m.z), [fx, fz] = b.toWorld(m.x + Math.sin(m.ry || 0), m.z + Math.cos(m.ry || 0)), g = new THREE.Group(); g.position.set(x, m.y, z); g.rotation.y = Math.atan2(fx - x, fz - z); m.v ? g.scale.set(...m.v) : g.scale.setScalar(m.s || 1); g.name = 'LIFE_' + kind; g.userData.rbKeep = true; g.userData.dynamic = true; (b.host || scene).add(g); return g; };
+  const rig = (b, m, kind) => { const tw = b.local ? (p, q) => [p, q] : b.toWorld, [x, z] = tw(m.x, m.z), [fx, fz] = tw(m.x + Math.sin(m.ry || 0), m.z + Math.cos(m.ry || 0)), g = new THREE.Group(); g.position.set(x, m.y, z); g.rotation.y = Math.atan2(fx - x, fz - z); m.v ? g.scale.set(...m.v) : g.scale.setScalar(m.s || 1); g.name = 'LIFE_' + kind; g.userData.rbKeep = true; g.userData.dynamic = true; (b.host || scene).add(g); return g; };
   // 닫힌 모델(InstancedMesh 의 한 칸)을 감춘다 — 거리 컬링(perfStabilizer)이 따로 쥔 원본 행렬(src)도 함께 (그것만 남으면 다음 컬링 때 되살아난다). show 로 되돌린다
   const hidden = new Map();
   const each = (b, m, f) => { let n = 0; (b.root || scene).traverse(o => { if (!o.isInstancedMesh || o.name !== 'RBM_' + m.name) return;

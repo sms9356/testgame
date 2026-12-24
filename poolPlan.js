@@ -1,7 +1,7 @@
 // 실내 수영장 재건축 설계 데이터 (v562) — 건축 · 수조 · 여과 · 전기 · 소방 · 급배수를 한 벌로 적고 CAD(tools/cad/hall_cad.py) · 블렌더(tools/tex/hall_shell.py + pool_extra.py) · 게임(hallBuild.js · poolBuild.js)이 함께 쓴다
 //   24 × 38m · 25m 5레인 수조(10 × 25, 깊이 0.98 ~ 1.16m)를 땅을 파지 않고 바닥을 1.2m 높여 지었다. 앞(남쪽)은 로비 · 탈의실 · 안전요원실, 서남쪽 기계실만 땅 높이다
 //   기계실 바닥 사다리 → 공동구 → 본관 지하 펌프실 (이야기: 펌프실로 가는 문은 두 개였다). 물을 빼면 수조 바닥까지 걸어 내려갈 수 있다
-import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=561';
+import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=562';
 export const SITE = Object.freeze({ cx: 53, cz: -58, W: 24, D: 38 });
 const S_ = site(SITE); export const inPool = S_.inside, siteAt = S_.at;
 export const D = Object.freeze({ W: 24, D: 38, T: .24, P: .12, LIN: 0, FH: 3.6, CEIL: 2.8, H: 4.6, DADO: 1.5, DOOR: .9, DOORH: 2.1, EAVE: 6.2, RIDGE: 7.8, Y: 1.2, CANOPY: 3.95, PLINTH: 1.12 });
@@ -43,7 +43,13 @@ export const STEPS = [
 // 휠체어 경사로 (현관 동쪽, 1/8): 보이는 것은 비탈면 하나, 충돌은 얇은 단
 export const RAMP = { x1: 4.3, x2: 13.9, z1: OUT + .9, z2: OUT + 2.3, h: Y };
 for (let i = 0; i < 12; i++) STEPS.push({ x1: RAMP.x1 + .8 * i, x2: RAMP.x1 + .8 * (i + 1), z1: RAMP.z1, z2: RAMP.z2, h: +(Y * (11.5 - i) / 12).toFixed(3), m: 'CONC', y0: 0, out: 1, ghost: 1 });
-export const VOIDS = [{ x1: B.x1 - .02, x2: B.x2 + .02, z1: B.z1 - .02, z2: B.z2 + .02, o: { water: 1 } }];   // 물이 차 있는 동안 들어가지 못한다 (게임이 물 높이로 끄고 켠다)
+// 난간과 눈높이 관의 충돌 [x1, x2, z1, z2, 윗면]: 그림은 tools/tex/pool_extra.py 의 rail() · 아래 PIPES. 없으면 난간을 뚫고 1.2m 아래로 떨어진다 (체육관은 gymPlan.js VOIDS 가 같은 일을 한다)
+const BARS = [[-9.97, -9.91, 11.58, 12.71, 2.15], [-10.16, -9.91, 12.65, 12.71, 2.15], [-10.20, -10.14, 12.84, 14.38, 1.98],   // 기계실 단 · 계단
+  [B.x1 + 1.10, B.x1 + 1.16, B.z2 - .95, B.z2 - .02, 1.84], [-.67, -.61, OUT + .12, OUT + 2.37, 2.15], [-.67, .02, OUT + 2.31, OUT + 2.37, 2.15], [3.58, 4.27, OUT + 2.31, OUT + 2.37, 2.15], [4.21, 4.27, OUT + .12, OUT + .84, 2.15],   // 수조 계단 · 현관
+  ...[.14, 3.46].map(x => [x - .03, x + .03, OUT + 2.55, OUT + 4.1, 1.98]), ...[RAMP.z1 + .05, RAMP.z2 - .05].map(z => [RAMP.x1 + .05, RAMP.x2 - .1, z - .03, z + .03, 2.05]),   // 현관 계단 · 경사로
+  [13.11, 13.17, 7.4, 10.77, 2.15], [12.06, 13.17, 10.71, 10.77, 2.15], [-7.87, -4.3, -OUT - 1.17, -OUT - 1.11, 2.15], [-7.87, -7.81, -OUT - 1.17, -OUT - .08, 2.15],   // 동쪽 · 북쪽 비상구
+  [-7.65, -6.99, 13.79, 13.91, 2.55], [-10.35, -9.49, 16.39, 16.51, 2.75]];   // 펌프 2 와 여과기 1 에서 천장으로 오르는 관
+export const VOIDS = [{ x1: B.x1 - .02, x2: B.x2 + .02, z1: B.z1 - .02, z2: B.z2 + .02, o: { water: 1 } }, ...BARS.map(([x1, x2, z1, z2, h]) => ({ x1, x2, z1, z2, o: { h } }))];   // 물이 차 있는 동안 들어가지 못한다 (게임이 물 높이로 끄고 켠다)
 export const LINES = [];
 export const META = { id: 'pool', name: '수영장', title: '서린고등학교 실내 수영장 재건축', sign: '실 내 수 영 장', signSub: 'INDOOR POOL · 서린고등학교', file: 'SM_FAC_POOL', ao: 'pool2_ao', main: 'S', lineA: 0, gable: [[LN.S - BG, -1], [-19 + D.T, 1]], fin: { floor: { warm: 'STAGE' }, low: { warm: 'SLAT' }, high: { warm: 'SLAT', pool: 'W01' }, ceil: { warm: 'C04' } }, pil: { E: [-15.4, -10.6, -5.8, -1.0, 3.8, 8.0], W: [-15.4, -10.6, -5.8, -1.0, 3.8, 8.6], N: [-1.6, 5.2], S: [-6.0, -.9, 4.5, 8.9] }, down: [['E', -17.9, 6.0], ['E', 11.8, 4.4], ['W', -17.9, 6.0], ['W', 11.0, 4.4]],
   cams: [[[24, 7, 32], [0, 3, 6], 26], [[-26, 8, -30], [0, 3, 0], 26], [[9.6, 2.85, 10.4], [0, 1.6, -8], 15], [[-7.4, 2.85, -8], [6, 1.6, 6], 15], [[1.8, 2.0, 6], [1.8, .8, -12], 15], [[1.8, 2.85, 12.2], [1.8, 2.3, 18], 16], [[-1.2, 2.85, 18.3], [-5, 2.2, 12.6], 15], [[8.4, 2.85, 18.3], [5, 2.2, 12.6], 15], [[-6.5, 1.65, 18.3], [-11, 1.4, 12.5], 15], [[9.3, 2.85, 18.3], [11, 2.2, 12], 15], [[-8.8, 2.85, -14.4 + 2.8], [-11.4, 2.0, -13.8], 14]],
@@ -75,7 +81,7 @@ for (const [id, wS, o, n] of [['men', 'W', 1, 'M'], ['women', 'E', -1, 'W']]) { 
   put(St('DESK'), 9.9, LN.S + BG + .37, 0, { r: 'staff', c: [.60, .35, .74], t: 'sdeskP' }); put(St('CHAIR'), 9.9, 12.75, PI, { r: 'staff', c: [.24, .24, .9] }); put(St('PHONE'), 10.3, LN.S + BG + .33, 0, { r: 'staff', y: .744, t: 'phoneP' }); put(St('CABG'), 9.42 + .02, 18.52, PI, { r: 'staff', c: [.45, .225, 1.9], t: 'filesP' }); put('sf_sofa', 11.3, 17.0, -HP, { r: 'staff', c: [.42, .95, .8], t: 'sofaP' }); side('DLK', 'staff', 'W', 14.4, 'lockSa'); side('DLK', 'staff', 'W', 14.81, ''); hang(Fa('WBRD'), 'staff', 'W', 16.3, 1.6, 'quality', { v: [.62, .75, 1] }); }
 { // 기계실 (땅 높이): 여과기 2 · 순환 펌프 2 · 약품 2 · 열교환기 · 보일러 · 배수 밸브 · 공동구 사다리
   at('PFLT', -11.05, 16.35 + .1, HP, 'filterA'); at('PFLT', -11.05, 17.85, HP, 'filterB'); at('PPMP', -8.3, 13.0 - .2, 0, 'pumpA'); at('PPMP', -8.3, 13.95 - .1, 0, 'pumpB'); at('PDOS', -6.45, 12.1, -HP, 'doseA'); at('PDOS', -6.45, 12.85, -HP, 'doseB'); at('PHTX', -6.42, 14.9, -HP, 'heatx'); side('BOIL', 'mech', 'E', 16.0, 'boilerP'); side('EXPN', 'mech', 'E', 17.3 - .1, '');
-  put(Fa('PMAN'), -9.95, 15.2, 0, { r: 'mech', t: 'shaft', c: undefined }); hang(Fa('EMLT'), 'mech', 'S', -7.2 - .2, 2.6, 'emltE'); at('MOPB', -6.6, 18.42, PI, 'mopP', { r: 'mech' }); }
+  put(Fa('PMAN'), -9.0, 16.3, 0, { r: 'mech', t: 'shaft', c: [.55, .55, .98] }); hang(Fa('EMLT'), 'mech', 'S', -7.2 - .2, 2.6, 'emltE'); at('MOPB', -6.6, 18.42, PI, 'mopP', { r: 'mech' }); }
 export const EXTS = [[8.1, LN.S - BG - .16, PI], [-5.4, -IZ + .16, 0], [IX - .16, -11.2, -HP], [-IX + .16, 8.6, HP], [.0 - .38, 12.05, HP], [-7.6 + .1, LN.S + BG + .16, 0], [11.5, 14.5 - .2, -HP]].map(([x, z, ry]) => [0, x, z, ry]);
 for (const [, x, z, ry] of EXTS) put('korean_fire_extinguisher_01', x, z, ry, { t: 'ext' });
 export const HYDRANT = [[0, -5.6, LN.S - BG - .004, PI], [0, IX - .004, -14.6, -HP]];
@@ -118,5 +124,5 @@ export const WATER = { manhole: [-13.0, 13.5], meter: [-12.7, 15.8] };
 // 조사 지점 · 장치 자리 (옛 수영장 6층 좌표 대신): [x, z, 높이]
 export const ANCHORS = {
   enter: [1.8, 17.4], out: [1.8, 22.6], key: [1.8, -13.2, .10], drain: [1.8, -13.2, .05], drainDeck: [1.8, -16.0], note10: [2.75, 13.05, Y + 1.10], note20: [7.9, -1.4, Y + .9], foot: [-7.0, 10.2, Y], tape4: [-5.5, 17.6, Y], tapePool: [4.0, 10.2, Y + .02], medkit: [9.45, 11.9, Y + .75], battery: [-9.7, -17.9, Y + .92], lockers: [[-5.6, 17.99], [8.5, 17.99]],
-  search: [[-5.65, 17.2], [8.55, 17.2], [-10.9, -17.3], [9.2, 14.6]], valve: [-8.9, 11.95, 1.05], fuse: [-9.35, -11.95, Y + 1.3], q3: [5.4, 10.2], photo: [1.8, -12.0], cam: [-IX + .3, 10.9, 5.0], shaft: [-9.95, 15.2, 0], doorMech: [-10.7, LN.S], guard: [7.85, -2.6],
+  search: [[-5.65, 17.2], [8.55, 17.2], [-10.9, -17.3], [9.2, 14.6]], valve: [-8.9, 11.95, 1.05], fuse: [-9.35, -11.95, Y + 1.3], q3: [5.4, 10.2], photo: [1.8, -12.0], cam: [-IX + .3, 10.9, 5.0], shaft: [-9.0, 16.3, 0], doorMech: [-10.7, LN.S], guard: [7.85, -2.6],
 };

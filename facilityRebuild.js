@@ -1,17 +1,17 @@
 // 캠퍼스 8개 시설 재건축 (사용자 제공 「서린고 8개 시설 종합 콘셉트 설계」 PDF · 시설 면적 일람 · 가구/설비 일람 · 재질/벽지/천장 코드 CSV)
 //   본관 · 별관을 뺀 예전 건물(청운학사 · 학생회관 · 대강당 · 분리수거/소각장 · 과학천문관 · 역사관)은 터(외곽 치수 그대로)의 메시 · 충돌 상자 · 조명을 걷어 내고 새로 짓는다.
-//   급식실 · 수영장은 실내가 따로 된 층(6 · 7층 공간)이라 퀘스트 장치(배수구 · 냉동창고 · 철문)를 살리고, 바깥 건물을 새로 짓고 실내 마감을 재질 코드로 바꾼다.
+//   급식실(v558) · 체육관 · 수영장(v562)은 걸어 들어가는 진짜 건물이다 (설계 *Plan.js · 시공 *Build.js). 예전에는 실내가 5 · 6 · 7층 공간에 따로 있었다.
 //   공통: 남측 중앙 출입구 · 북측/남측 실 + 가운데 복도 · 2층 건물은 직선 계단 · 600×600 T-bar 천장 · 2구 형광등 · 벽돌/철근콘크리트 외장
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=561';
-import { pbr } from './tex.js?v=561';
-import { placeModels } from './rebuild/models.js?v=561'; import { buildB1Fac } from './b1Build.js?v=561'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=561';
-import * as PT from './rebuild/periodTex.js?v=561';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=561';
-import { buildDorm2 } from './dormBuild.js?v=561'; import { buildUnion2 } from './unionBuild.js?v=561'; import { buildLibrary2 } from './libraryBuild.js?v=561'; import { buildCafe2 } from './cafeBuild.js?v=561'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=561'; import { panelMesh } from './facExhibit.js?v=561';
-import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=561';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=562';
+import { pbr } from './tex.js?v=562';
+import { placeModels } from './rebuild/models.js?v=562'; import { buildB1Fac } from './b1Build.js?v=562'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=562';
+import * as PT from './rebuild/periodTex.js?v=562';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=562';
+import { buildDorm2 } from './dormBuild.js?v=562'; import { buildUnion2 } from './unionBuild.js?v=562'; import { buildLibrary2 } from './libraryBuild.js?v=562'; import { buildCafe2 } from './cafeBuild.js?v=562'; import { buildGym2 } from './gymBuild.js?v=562'; import { SITE as GYM_SITE, D as GYM_D, inGym } from './gymPlan.js?v=562'; import { buildPool2 } from './poolBuild.js?v=562'; import { SITE as POOL_SITE, D as POOL_D } from './poolPlan.js?v=562'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=562'; import { panelMesh } from './facExhibit.js?v=562';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=562';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -113,7 +113,7 @@ export const ZONES = {
   dorm: { cx: -86, cz: -42, W: 22, D: 14 }, union: { cx: -88, cz: 42, W: 22, D: 14 }, aud: { cx: -50, cz: 41.8, W: 18, D: 24 },   // 운동장 서남쪽 (본관에서 운동장 전망이 트이게 — 예전 38, 24)
   library: { cx: 84, cz: 39, W: 22, D: 18 },   // 중앙학술정보관: v556 재건축 (제자리)
   astro: { cx: -88, cz: 14, W: 20, D: 16 }, hist: { cx: -88, cz: -16, W: 15.6, D: 10.6 },
-  cafe: CAFE_SITE, pool: { cx: 58, cz: 35, W: 14, D: 20 }, gym: { cx: 84, cz: -39, W: 20, D: 22 },   // 체육관: 벽 없이 창틀 · 창만 떠 있던 옛 골조 → 새 외관 (실내는 5층 공간)   // 급식실: 운동장 서쪽 · 동측(운동장 쪽) 현관 — 예전 -39, 18.75
+  cafe: CAFE_SITE, pool: POOL_SITE, gym: GYM_SITE,   // 체육관 · 수영장: v562 재건축 (자리는 설계 파일의 SITE)   // 급식실: 운동장 서쪽 · 동측(운동장 쪽) 현관 — 예전 -39, 18.75
 };
 // 옛 자리 (걷어 낼 터)
 const OLD_ZONES = { aud: { cx: -25, cz: -48, W: 18, D: 26 }, aud2: { cx: 38, cz: 24, W: 18, D: 26 }, cafe: { cx: -39, cz: 18.75, W: 18, D: 12.5 }, recy: { cx: 84, cz: 15, W: 16, D: 11 }, astro: { cx: 84, cz: -34, W: 20, D: 16 }, hist: { cx: 84, cz: -11, W: 15.6, D: 10.6 }, pool: { cx: -41, cz: 41, W: 14, D: 20 } };
@@ -206,9 +206,9 @@ class Fac {
   // 충돌: lvl 0/1 (2층 건물은 층마다 높이 범위를 나눈다), h 가 있으면 올라설 수 있는 가구
   col(x1, x2, z1, z2, o = {}) {
     const r = { x1: this.wx(Math.min(x1, x2)), x2: this.wx(Math.max(x1, x2)), z1: this.wz(Math.min(z1, z2)), z2: this.wz(Math.max(z1, z2)) }, lvl = o.lvl || 0, F0 = this.ctx.floors[this.fl];
-    if (o.h != null) r.h = lvl * FH + o.h;
+    if (o.h != null) r.h = lvl * FH + o.h; if (o.water) r.water = 1;   // water: 물이 찬 수조 — 수영장 퍼즐이 off 로 끄고 켠다. 시야(walls)는 막지 않는다
     if (this.levels > 1) { if (lvl === 0) { if (o.h == null) r.maxY = o.maxY ?? FH - .2; } else r.y0 = lvl * FH - .1; }
-    F0.col.push(r); if (o.h == null && this.levels === 1 && o.wall !== false) F0.walls.push(r);
+    F0.col.push(r); if (o.h == null && this.levels === 1 && o.wall !== false && !o.water) F0.walls.push(r);
     return r;
   }
   lamp(x, z, lvl = 0, y = null, rot = 0, circ = '') {   // circ: 분기 회로 이름 (방마다 스위치가 따로인 건물)
@@ -396,10 +396,7 @@ function shell(B, o = {}) {
     const hg = doorGap / 2, dh = 2.4;
     [-1, 1].forEach(s => { bx(.06, dh, t + .04, 'FRAME', s * (hg - .03), dh / 2, -t / 2); bx(.12, dh + .06, .04, 'FRAME', s * (hg + .06), (dh + .06) / 2, .02); });   // 문틀(벽 두께 덮개) · 바깥 케이싱
     bx(doorGap, .06, t + .04, 'FRAME', 0, dh - .03, -t / 2); bx(doorGap + .36, .1, .04, 'FRAME', 0, dh + .05, .02);   // 상인방 · 머리 케이싱
-    if (o.closedDoor) { const lw = hg - .07;
-      [-1, 1].forEach(s => { bx(lw, dh - .08, .05, 'DARKWOOD', s * (lw / 2 + .01), (dh - .08) / 2, -.12); bx(.04, .8, .02, 'CHROME', s * .12, 1.1, -.085); });
-      bx(.02, dh - .08, .06, 'FRAME', 0, (dh - .08) / 2, -.12); cl(-hg, hg, -.2, -.05, { lvl: 0, maxY: 99 }); }
-    else { const lw = hg - .08;   // 유리 양개문: 안쪽으로 90° 열어 벽 안면에 붙여 둔 짝 (통로 폭 그대로)
+    { const lw = hg - .08;   // 유리 양개문: 안쪽으로 90° 열어 벽 안면에 붙여 둔 짝 (통로 폭 그대로)
       [-1, 1].forEach(s => { const u = s * (hg - .1), n = -t - .02 - lw / 2; bx(.04, dh - .1, lw, 'FRAME', u, (dh - .1) / 2, n, {}); const [gx, gz] = P(u - s * .03, n); const gl = B.mesh(new THREE.PlaneGeometry(lw - .1, dh - .3), GLASS(), gx, (dh - .1) / 2, gz, { ry: RY + Math.PI / 2 }); gl.renderOrder = 2; }); } }
   // 현관 비상구 유도등 (문 위)
   { const [x, z] = P(0, .035); bx(.46, .17, .05, 'WHITE', 0, 2.62, .025); B.mesh(new THREE.PlaneGeometry(.42, .14), EXIT_MAT(), x, 2.62, z + (E ? 0 : .021), { ry: RY }).position.x += E ? .021 : 0; }
@@ -907,13 +904,7 @@ function buildAuditorium(ctx, Z) {   // 대강당 18 × 26m · 1층 (공연 · �
   return { B, anchors: { lectern: an.lectern, tag: an.tag, mixer: an.mixer, curtain: [sx1 + .6, zStage - .6] } };
 }
 
-// 수영장 · 체육관: 바깥 건물 신축 (실내는 5 · 6층 공간에서 그대로) + 실내 마감 재질 코드로 교체
-function buildShellOnly(ctx, Z, id, name, sub, H, side) {
-  const B = new Fac(ctx, Z, { id, name, levels: 1, H });
-  shell(B, { sign: name, signSub: sub, winStep: 3.2, closedDoor: true, side, door: 2.4 });   // 실내는 별도 공간 — 기존 출입문(E)으로 들어간다
-  B.finish(); return B;
-}
-function retexture(F, rules) {   // 실내 층(6 · 7)의 바닥/벽/천장 메시 재질을 코드 재질로 (월드 좌표 UV 로 다시 깐다)
+function retexture(F, rules) {   // 실내 층(지하 4번 층)의 바닥/벽/천장 메시 재질을 코드 재질로 (월드 좌표 UV 로 다시 깐다)
   if (!F || !F.interior) return 0; let n = 0; const bb = new THREE.Box3(), sz = new THREE.Vector3(), v = new THREE.Vector3(); F.interior.updateMatrixWorld(true);
   F.interior.traverse(o => { if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position || o.userData.facDone) return; const m = Array.isArray(o.material) ? null : o.material; if (!m || m.transparent || (m.emissive && m.emissiveIntensity > .3 && m.emissive.getHex())) return;
     bb.setFromObject(o); bb.getSize(sz); const y0 = F.y0 || 0; let key = null;
@@ -959,15 +950,18 @@ export function installFacilityRebuild(ctx) {
       const [x, z, y] = a; const wx = B.wx(x), wz = B.wz(z); if (p.mesh) { const dx = wx - p.x, dz = wz - p.z; p.mesh.position.x += dx; p.mesh.position.z += dz; p.mesh.position.y += (y - (p.y ?? y)); } p.x = wx; p.z = wz; p.y = y;
       if (/콘솔|단상/.test(lab) && p.mesh) p.mesh.visible = false; });   // 옛 체육관 연설대 상자(짙은 갈색 0.9 × 1.25m)가 새 강연대 0.9m 앞 무대 끝에 겹쳐 서 있었다 — 강연대가 같은 조사 지점이므로 상자만 감춘다
     (world.lockers || []).forEach(l => { if (l.floor === 0 && inZone(l, Z)) { l.x = B.wx(anchors.curtain[0]); l.z = B.wz(anchors.curtain[1]); l.y = 1.0; } }); }
-  // 급식실 · 수영장: 외관 신축 + 실내 마감 재질 코드 (F-01/W-05/C-01 · F-04/W-05/C-03)
+  // 급식실 · 체육관 · 수영장: 터를 걷고 새로 짓는다
   const ext = [];
-  { const kill2 = demolishExterior(ctx, [OLD_ZONES.cafe, OLD_ZONES.pool, ZONES.pool]); ext.push(kill2); }
+  { const kill2 = demolishExterior(ctx, [OLD_ZONES.cafe, OLD_ZONES.pool]); ext.push(kill2); }
   ext.push(demolish(ctx, [{ cx: CAFE_SITE.cx, cz: 8.9, W: 12.6, D: 31 }], keepMesh).removed);   // 급식실 터 + 북쪽 검수 마당 (z -8.6 ~ 26.4)
   const cafe = buildCafe2(new Fac(ctx, ZONES.cafe, { id: 'cafe', name: '급식실', levels: 1, H: CAFE_D.H }), { LITE, exitMat: EXIT_MAT() });   // 급식실 재건축 (v558): 걸어 들어가는 진짜 건물
   window.__facModels = Promise.all([window.__facModels, cafe.B.models.length ? placeModels(cafe.B.g, cafe.B.models, { shadows: false }) : null, cafe.B.ready]); built.cafe = cafe;
-  buildShellOnly(ctx, ZONES.pool, 'pool', '실내 수영장', 'INDOOR POOL · 학교 수영 교육', 6.4, 'E');
-  buildShellOnly(ctx, ZONES.gym, 'gym', '체 육 관', 'GYMNASIUM · 실내 체육관', 9.0, 'S');
-  const rt = retexture(floors[6], { F: 'F04', W: 'W05', C: 'C03' }) + retexture(floors[4], { F: 'F05', W: 'W04', C: 'C04' });   // 비밀 자료실도 같은 마감 — 지하 B1: 새 건물 설비층 마감 (에폭시 콘크리트 바닥 · 도장 블록벽 · 노출 설비 천장)
+  // 체육관 · 수영장 재건축 (v562): 걸어 들어가는 진짜 건물. 철거 범위는 demolish 가 사방 2m 를 더하므로 그만큼 줄여 적는다 (수영장은 현관 · 비상구 계단까지)
+  ext.push(demolish(ctx, [{ cx: GYM_SITE.cx, cz: GYM_SITE.cz, W: GYM_SITE.W - 2, D: GYM_SITE.D - 2 }, { cx: 53.7, cz: -56.6, W: 23.4, D: 40.2 }], keepMesh).removed);
+  const gymB = new Fac(ctx, ZONES.gym, { id: 'gym', name: '체육관', levels: 1, H: GYM_D.RIDGE }), poolB = new Fac(ctx, ZONES.pool, { id: 'pool', name: '수영장', levels: 1, H: POOL_D.RIDGE }); poolB.doorY = POOL_D.Y;   // 수영장 현관은 1.2m 높은 바닥에 있다
+  built.gym = buildGym2(gymB, { LITE, exitMat: EXIT_MAT() }); built.pool = buildPool2(poolB, { LITE, exitMat: EXIT_MAT() });
+  window.__facModels = Promise.all([window.__facModels, ...[gymB, poolB].map(B => Promise.all([B.models.length ? placeModels(B.g, B.models, { shadows: false }) : null, B.ready]))]);
+  const rt = retexture(floors[4], { F: 'F05', W: 'W04', C: 'C04' });   // 지하 B1: 새 건물 설비층 마감 (에폭시 콘크리트 바닥 · 도장 블록벽 · 노출 설비 천장)
   built.b1 = buildB1Fac(new Fac(ctx, B1_SITE, { id: 'b1', name: '본관 지하', levels: 1, H: B1_D.H }), { LITE });   // 본관 지하 1층 재설계 (v559)
   try { installFacilityDetail2(ctx); } catch (e) { console.warn('[facility detail2]', e); }
   window.__facilityRebuild = { removed: res.removed, ext, retextured: rt, ms: Math.round(performance.now() - t0) };
@@ -983,7 +977,7 @@ export function installFacilityRebuild(ctx) {
   const rescue = () => { const C = floors[0].col || [], R = .3;
     const free = (x, z) => !C.some(c => !c.off && !(c.h != null && c.h <= .34) && !(c.y0 != null && c.y0 > 1.5) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R);
     const near = (x, z) => { for (const rr of [.5, .7, .9, 1.1, 1.3]) for (let a = 0; a < 24; a++) { const an = a / 24 * Math.PI * 2; if (free(x + Math.cos(an) * rr, z + Math.sin(an) * rr)) return true; } return false; };
-    const inZ = (x, z) => zones.some(Z => Math.abs(x - Z.cx) < Z.W / 2 && Math.abs(z - Z.cz) < Z.D / 2);
+    const inZ = (x, z) => !inGym(x, z) && zones.some(Z => Math.abs(x - Z.cx) < Z.W / 2 && Math.abs(z - Z.cz) < Z.D / 2);
     const fix = (o, get, set) => { const [x, z] = get(); if (!inZ(x, z) || near(x, z)) return;
       for (let d = .2; d < 4; d += .2) for (let a = 0; a < 16; a++) { const an = a / 16 * Math.PI * 2, nx = x + Math.cos(an) * d, nz = z + Math.sin(an) * d; if (free(nx, nz) && near(nx, nz)) { set(nx - x, nz - z); return; } } };
     (world.props || []).forEach(p => { if (p.floor !== 0 || (p.y ?? 0) > 3.2) return; fix(p, () => [p.x, p.z], (dx, dz) => { p.x += dx; p.z += dz; if (p.mesh) { p.mesh.position.x += dx; p.mesh.position.z += dz; } }); });
@@ -991,7 +985,7 @@ export function installFacilityRebuild(ctx) {
   [3000, 15000].forEach(ms => setTimeout(rescue, ms));
   return built;
 }
-// 급식실 · 수영장 옛 외관 (바깥 0층 메시) 만 걷어 낸다 — 실내 층(6 · 7)은 건드리지 않는다
+// 급식실 · 수영장의 맨 처음 자리에 남은 옛 외관 (바깥 0층 메시) 만 걷어 낸다
 function demolishExterior(ctx, zones) {
   const { scene, floors } = ctx, v = new THREE.Vector3(), bb = new THREE.Box3(), sz = new THREE.Vector3(); let n = 0;
   const inner = new Set(); [5, 6, 7].forEach(f => { const F = floors[f]; if (F) { inner.add(F.interior); if (F.shell) inner.add(F.shell); } });

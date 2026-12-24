@@ -5,7 +5,7 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=561';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=562';
 
 // 성능 5차: 보통(MSAA 끔)용 값싼 FXAA — 출력(톤매핑 · sRGB) 뒤 화면에 그리는 마지막 패스, 9탭
 export const FXAAShader = {
@@ -314,7 +314,7 @@ export function createFX(renderer, scene, camera) {
     flashT = Math.max(0, flashT - dt * 3.2);
     u.uFlash.value = flashT > 0 ? (Math.sin(flashT * 40) > 0 ? flashT : flashT * .3) * (c.outdoors ? .9 : .25) * opt.flash : 0;
     renderer.getSize(size); u.uRes.value.set(size.x, size.y);
-    blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor }), dt); u.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); u.uSat.value = GR.sat; u.uCon.value = GR.con;
+    blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor, x: camera.position.x, z: camera.position.z }), dt); u.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); u.uSat.value = GR.sat; u.uCon.value = GR.con;
     // 손전등 광선 & 먼지
     coneM.uniforms.uTime.value += dt;
     coneM.uniforms.uI.value = c.flash * (c.outdoors ? .05 : .11);

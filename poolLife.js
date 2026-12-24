@@ -1,15 +1,15 @@
 // 수영장 재건축(v562) 상호작용 — 공용 엔진 unionLife.js(installMepLife) 위에 물 · 여과 · 훈련 시계 · 온기실을 얹는다
 //   소방 · 전기 · 샤워 · 사물함 · 화장실은 공용 종류를 그대로 쓰고, 글은 poolText.js 에 있다. 수조 배수 · 열쇠 · 쪽지 · 녹음기 퍼즐은 game.js 가 가진다
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=561';
-import { spotsOf } from './dormLife.js?v=561';
-import { KIT, ROOMS, HYDRANT, roomAt } from './poolPlan.js?v=561';
-import { TXT as PT, MSG as PM } from './poolText.js?v=561';
-import { TXT as GT, MSG as GM } from './gymText.js?v=561';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=562';
+import { spotsOf } from './dormLife.js?v=562';
+import { KIT, ROOMS, HYDRANT, roomAt } from './poolPlan.js?v=562';
+import { TXT as PT, MSG as PM } from './poolText.js?v=562';
+import { TXT as GT, MSG as GM } from './gymText.js?v=562';
 const pick = (o, ks) => Object.fromEntries(ks.map(k => [k, o[k]]).filter(e => e[1])), SH = ['bench', 'spk', 'umbg', 'filg', 'towg', 'sofa', 'mopg'];
 export const TXT = { ...UT, ...pick(GT, SH), ...PT }, MSG = { ...UM, ...pick(GM, SH), ...PM };
 // 태그 → [종류, 앞쪽 거리, 높이, 반경, 옆으로]
-export const RULES = [[/^block/, 'block', .1, .7, .95], [/^guard/, 'lifeg', .8, 1.1, 1.0], [/^lad[AB]/, 'ladr', .35, .1, .95], [/^reel/, 'reel', .5, .8, 1.0], [/^kick/, 'kick', .5, .9, .95], [/^clock$/, 'pclk', .7, -.3, 1.2], [/^(rules|quality)/, 'qual', .45, .35, 1.0], [/^gear/, 'gear', .6, 1.0, .95], [/^heater/, 'warm', .55, .6, .95],
-  [/^filter/, 'filt', .75, 1.4, .95], [/^pump/, 'pump', .5, .5, .8], [/^dose/, 'dose', .5, .9, .75], [/^heatx/, 'heatx', .5, .9, .8], [/^boilerP/, 'boil', .6, 1.2, .9], [/^shaft/, 'shaft', .4, .6, .95], [/^bench/, 'bench', .45, .5, .9], [/^paP/, 'spk', .55, 1.1, .9], [/^desk/, 'info', .6, 1.0, .95], [/^shoes/, 'shoe', .5, .8, 1.0], [/^boardP/, 'notice', .45, .1, 1.1], [/^umb/, 'umbg', .4, .6, .75], [/^waterP/, 'water', .5, 1.0, .85],
+export const RULES = [[/^block/, 'block', .1, .7, .95], [/^guard/, 'lifeg', .8, 1.1, 1.0], [/^lad[AB]/, 'ladr', .35, .1, 1.15], [/^reel/, 'reel', .5, .8, 1.0], [/^kick/, 'kick', .5, .9, .95], [/^clock$/, 'pclk', .7, -.3, 1.2], [/^(rules|quality)/, 'qual', .45, .35, 1.0], [/^gear/, 'gear', .6, 1.0, .95], [/^heater/, 'warm', .55, .6, .95],
+  [/^filter/, 'filt', .75, 1.4, .95], [/^pump/, 'pump', .5, .5, 1.15], [/^dose/, 'dose', .5, .9, .75], [/^heatx/, 'heatx', .5, .9, .8], [/^boilerP/, 'boil', .6, 1.2, .9], [/^shaft/, 'shaft', .4, .6, .95], [/^bench/, 'bench', .45, .5, .9], [/^paP/, 'spk', .55, 1.1, .9], [/^desk/, 'info', .6, 1.0, .95], [/^shoes/, 'shoe', .5, .8, 1.0], [/^boardP/, 'notice', .45, .1, 1.1], [/^umb/, 'umbg', .4, .6, .75], [/^waterP/, 'water', .5, 1.0, .85],
   [/^sdesk/, 'sdesk', .62, .8, .8, .3], [/^phoneP/, 'phone', .65, .1, .65], [/^files/, 'filg', .55, 1.2, .75], [/^lock/, 'lock', .48, 1.2, .55], [/^sofaP/, 'sofa', .6, .5, .95], [/^stall/, 'stall', .35, 1.1, .95, .3], [/^lav/, 'tap', .5, .95, .95, -.4], [/^mir/, 'mirr', .55, .45, .85, .35], [/^tow/, 'towg', .4, 0, .7], [/^shower/, 'shower', .85, 1.2, .8],
   [/^emlt/, 'emlt', .45, -.95, .85], [/^recvP/, 'recv', .45, .5, .85], [/^ext/, 'ext', .35, .55, .75], [/^hyd\d/, 'hyd', .35, .62, 1.0, .50]];
 export const spots = () => spotsOf(KIT, RULES);

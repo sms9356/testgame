@@ -83,4 +83,4 @@ test('수도 · 가스: 급수 주밸브를 잠그면 물이 안 나오고, 가�
   g.fn(g); assert.equal(k.fn(k), M.noGas[0]); g.fn(g); assert.notEqual(k.fn(k), M.noGas[0]); g.fn(g); await s.play(1); assert.equal(k.label, LIFE.TXT.kett[0]);
 });
 test('차단기: 세척기 회로만 내리면 세척기만 멈춘다', () => { const s = stage({ off: ['LP-2 P1'] }), d = s.of('dish'), u = s.of('uv'); assert.equal(d.fn(d), LIFE.MSG.noPow[0]); assert.notEqual(u.fn(u), LIFE.MSG.noPow[0]); });
-test('덧붙은 상자: 새 급식실 벽 설비 위에 옛 보정용 회색 상자를 달지 않는다', async () => { const g = await read('game.js'), f = g.slice(g.indexOf('async function fixWallMounts('), g.indexOf('[벽걸이 설비]')); assert.match(f, /inCafe\(q\.x, q\.z\)/); });
+test('덧붙은 상자: 새 급식실 벽 설비 위에 옛 보정용 회색 상자를 달지 않는다', async () => { const g = await read('game.js'), f = g.slice(g.indexOf('async function fixWallMounts('), g.indexOf('[벽걸이 설비]')); assert.match(f, /inCafe\(q\.x, q\.z\)/); assert.match(f, /inGym\(q\.x, q\.z\)/); assert.match(f, /inPool\(q\.x, q\.z\)/); });

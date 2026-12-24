@@ -48,11 +48,14 @@ test('every companion string has en/ja/zh translations', () => {
   assert.deepEqual(miss, []);
 });
 
+test('trail: keeps the height of a stand or pool deck on the same floor', () => {
+  const T = createTrail(50); for (let i = 0; i <= 8; i++) trailPush(T, 0, i, 0, Math.min(1.6, i * .4)); const o = { i: 0, f: 0, x: 0, z: 0, y: 0 }; trailAdvance(T, o, 8); assert.equal(o.f, 0); assert.ok(Math.abs(o.y - 1.6) < .05, 'climbs with the player: ' + o.y); assert.ok(!T.pts.slice(1).some(p => p.jump), 'steps are not jumps');
+});
 test('trail: follows only where the player walked, stops at jumps (floor change / elevator)', () => {
   const T = createTrail(50);
   for (let i = 0; i <= 10; i++) trailPush(T, 0, i, 0, 0);
   trailPush(T, 0, 10, 2.5, 0); trailPush(T, 0, 10, 5, 0);   // 모퉁이: 벽을 돌아간 길
-  trailPush(T, 5, 30, 30, 0);  // 다른 층(체육관)으로 넘어감
+  trailPush(T, 4, 30, 30, 0);  // 다른 층(지하)으로 넘어감
   const o = { i: 1, f: 0, x: 0, z: 0, y: 0 };
   trailAdvance(T, o, 12); assert.equal(o.x, 10); assert.ok(o.z > 1.9 && o.z < 2.1, 'turns the corner instead of cutting through');
   trailAdvance(T, o, 10); assert.equal(o.blockedJump, true); assert.equal(o.f, 0, 'does not cross floors by itself');

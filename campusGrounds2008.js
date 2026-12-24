@@ -3,13 +3,13 @@
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PT from './rebuild/periodTex.js?v=561';
-import { outTex, OUT_TILE } from './outdoorTex.js?v=561';
-import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.js?v=561';
-import { clutterKit } from './decorKit.js?v=561';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
-import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=561';
-import { LAMPS } from './streetPlan.js?v=561';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=561';
+import * as PT from './rebuild/periodTex.js?v=562';
+import { outTex, OUT_TILE } from './outdoorTex.js?v=562';
+import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.js?v=562';
+import { clutterKit } from './decorKit.js?v=562';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
+import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=562';
+import { LAMPS } from './streetPlan.js?v=562';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=562';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -238,7 +238,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       info.autumnCrowns = n; }
     info.ginkgo = ginkgo.length; info.juniper = jun.length; info.leaves = leaves.length; }
 
-  // ── 9) 증축 (2008년 공립 고교답게): 철거된 자전거 보관소 자리에 지붕 있는 자전거 보관대 + 체육 창고 별동, 체육관 앞마당 퍼걸러 ──
+  // ── 9) 증축 (2008년 공립 고교답게): 철거된 자전거 보관소 자리에 지붕 있는 자전거 보관대 + 체육 창고 별동 ──
   //   재질 4종 공유 · 타입별 지오메트리 병합 (메시 4개) · 새 조명/그림자 없음 · 충돌 상자는 기둥 · 창고 벽만
   { const B = { steel: [], roof: [], brick: [], plate: [] }; const bx = (k, w, h, d, x, y, z, ry = 0, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, y, z); B[k].push(g); };
     // (a) 자전거 보관대 9.0 × 3.0 (x 53~62, z -6.6~-3.6): 외팔 각관 기둥 + 파란 FRP 골판 경사지붕 + 바닥 거치대 레일
@@ -252,9 +252,6 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       col(cx - w / 2 - .1, cx + w / 2 + .1, cz - d / 2 - .1, cz + d / 2 + .1); info.storeAnnex = 1;
       const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText('증축 2004', 64, 22); g2.font = '11px sans-serif'; g2.fillText('체육 창고 · 서린고', 64, 40);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .22), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(cx - .9, 1.7, cz + d / 2 + .11); root.add(pl); }
-    // (c) 체육관 앞마당 퍼걸러 (현관 캐노피와 테니스장 사이 · 길 동쪽 가장자리): 각관 기둥 4 + 목재 살대
-    { const x0 = 87.0, x1 = 92.0, z0 = -25.2, z1 = -23.8; [[x0, z0], [x1, z0], [x0, z1], [x1, z1]].forEach(([x, z]) => { bx('steel', .12, 2.6, .12, x, 1.3, z); col(x - .08, x + .08, z - .08, z + .08); });
-      [z0, z1].forEach(z => bx('plate', x1 - x0 + .4, .14, .1, (x0 + x1) / 2, 2.62, z)); for (let x = x0; x <= x1 + .01; x += .5) bx('plate', .08, .1, z1 - z0 + .6, x, 2.74, (z0 + z1) / 2); info.pergola = 1; }
     B.conc = []; B.alu = []; B.brick2 = [];
     // 표지판 (캔버스 한 장 · 여러 판이 같은 재질)
     const plate = (txt, sub, x, y, z, ry = 0) => { const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText(txt, 64, 22); g2.font = '11px sans-serif'; g2.fillText(sub, 64, 40);
@@ -274,9 +271,9 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
           bx('alu', x1 - x0 + .4, .16, .04, (x0 + x1) / 2, yR + .02, zp + .35); for (const x of run) bx('steel', .08, .1, zp - wz, x, yR - .05, (zp + wz) / 2);
           for (const [lx, lz, , , k] of LAMPS) if (k === 'canopy' && lx > x0 && lx < x1) { bx('alu', 1.24, .05, .22, lx, yR - .025, lz); const t = new THREE.Mesh(new THREE.BoxGeometry(1.16, .03, .14), out08Mat('lens')); t.position.set(lx, yR - .063, lz); root.add(t); info.walkwayLamps = (info.walkwayLamps || 0) + 1; } } run = []; };   // 회랑 천장등 (외등 회로)
       span.forEach(x => { if (x == null) return; if (run.length && x - run[run.length - 1] > 6.6) flush(); run.push(x); }); flush(); info.walkwayPosts = n; }
-    // (e) 옥탑 계단실: 평지붕 시설(청운학사 · 학생회관 · 역사관 · 급식실 · 수영장 · 체육관)에 옥상 출입 계단실 (도장 콘크리트 + 철문 + 환기창)
+    // (e) 옥탑 계단실: 평지붕 시설(청운학사 · 학생회관 · 역사관 · 급식실)에 옥상 출입 계단실 (도장 콘크리트 + 철문 + 환기창)
     { let n = 0; const bb = new THREE.Box3();
-      for (const id of ['dorm', 'union', 'hist', 'cafe', 'pool', 'gym']) { const G = scene.getObjectByName('FAC_' + id), S = G && G.getObjectByName(id + '_SLAB'); if (!S) continue; bb.setFromObject(S); const top = bb.max.y; if (!(top > 4 && top < 12)) continue;
+      for (const id of ['dorm', 'union', 'hist', 'cafe']) { const G = scene.getObjectByName('FAC_' + id), S = G && G.getObjectByName(id + '_SLAB'); if (!S) continue; bb.setFromObject(S); const top = bb.max.y; if (!(top > 4 && top < 12)) continue;
         const w = 3.0, d = 2.6, h = 2.5, cx = bb.max.x - w / 2 - 1.6, cz = bb.min.z + d / 2 + 1.6;
         bx('conc', w, h, d, cx, top + h / 2, cz); bx('conc', w + .3, .14, d + .3, cx, top + h + .07, cz); bx('steel', .9, 2.0, .05, cx - .5, top + 1.0, cz + d / 2 + .03); bx('alu', .8, .3, .04, cx + .7, top + 1.9, cz + d / 2 + .02); n++; }
       info.rooftopStairs = n; }

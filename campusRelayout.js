@@ -4,13 +4,12 @@
 //   시설 재건축(facilityRebuild)이 짓는 건물은 ZONES 좌표만 바꾸면 새 자리에 지어지므로, 여기서는 그 안의 조사 지점 · 문 같은 데이터만 옮긴다.
 //   나머지(체육관 외관 · 코트 · 경기장 묶음)는 메시째로 옮긴다: 묶음이 구역 안에 다 들어가면 통째로, 합쳐진(bake) 메시는 삼각형 단위로 나눠서.
 import * as THREE from './vendor/three.module.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=561';
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=562';
 
-// [이름, 원래 구역 x1, x2, z1, z2, 새 중심으로의 이동 dx, dz, 회전(0 | π: 구역 중심 기준 반 바퀴 — 출입구 방향을 동편 대로 쪽으로)]
+// [이름, 원래 구역 x1, x2, z1, z2, 새 중심으로의 이동 dx, dz, 회전(90° 배수: 구역 중심 기준 — 출입구 방향을 동편 대로 쪽으로)]
 export const MOVES = [
-  ['체육관', 27.4, 48.6, 11.8, 37.2, 46, -62.5, 0],
   ['야외농구장', 28.2, 44.2, 37.6, 54.2, 22, -40, 0],   // dz -39 → -40: 남측 펜스(z 14.5)가 학우매점 북벽(14.56)에 붙어 겹치던 것 → 1m 띄움
-  ['테니스 · 양궁장', -99.5, -76.5, -25.5, -6.5, 172, 1, Math.PI],   // dz -1 → +1: 북측 펜스(z -25)가 체육관 현관 캐노피(-25.4)를 찌르던 것 → 2.4m 앞마당
+  ['테니스 · 양궁장', -99.5, -76.5, -25.5, -6.5, 145, 54, Math.PI / 2],   // v562: 체육관이 커져 옛 수영장 터(57, 38)로 · 16×20 · 출입문은 동쪽(x 65)
   ['야구 스타디움', -101.5, -74.5, -0.5, 28.5, 172, -6, Math.PI],
 ];
 // 시설 재건축 건물: 옛 자리 → 새 자리 (facilityRebuild ZONES 와 같은 값)
@@ -18,10 +17,10 @@ export const FAC_MOVES = {
   hist: { from: [84, -11], to: [-88, -16], W: 15.6, D: 10.6 },
   astro: { from: [84, -34], to: [-88, 14], W: 20, D: 16 },
   aud: { from: [-25, -48], to: [-50, 41.8], W: 18, D: 24 },
-  pool: { from: [-41, 41], to: [58, 35], W: 14, D: 20 },
 };
 // 철거: 제1주차장 · 제2주차장(스쿨버스 · 정류장) · 자전거 보관소 · 소각장(분리수거장 · 공중전화 포함)
 export const REMOVES = [
+  ['옛 체육관', 27.4, 48.6, 11.8, 37.2],
   ['제1주차장', 14.2, 47.2, 57.2, 69.4],
   ['제2주차장', -99.5, -52.5, 60.6, 70.2],
   ['자전거 보관소', 51.4, 64.6, -7.4, -1.8],
@@ -38,7 +37,7 @@ export function relayoutCampus({ scene, floors, world }) {
   const inner = new Set(); floors.forEach((F, i) => { if (F && i !== 0) { inner.add(F.interior); if (F.shell) inner.add(F.shell); } });
   const moves = MOVES.map(([name, x1, x2, z1, z2, dx, dz, rot]) => ({ name, r: [x1, x2, z1, z2], dx, dz, rot, cx: (x1 + x2) / 2, cz: (z1 + z2) / 2 }));
   // 구역 중심 기준 회전 → 이동 (월드 x, z)
-  const xf = (m, x, z) => { let px = x - m.cx, pz = z - m.cz; if (m.rot) { px = -px; pz = -pz; } return [m.cx + px + m.dx, m.cz + pz + m.dz]; };
+  const xf = (m, x, z) => { const px = x - m.cx, pz = z - m.cz, c = Math.round(Math.cos(m.rot)), s = Math.round(Math.sin(m.rot)); return [m.cx + px * c + pz * s + m.dx, m.cz - px * s + pz * c + m.dz]; };
   const mat = m => { const M = new THREE.Matrix4().makeTranslation(m.cx + m.dx, 0, m.cz + m.dz); if (m.rot) M.multiply(new THREE.Matrix4().makeRotationY(m.rot)); return M.multiply(new THREE.Matrix4().makeTranslation(-m.cx, 0, -m.cz)); };
   const stats = { whole: 0, split: 0, inst: 0, lights: 0, removed: 0, cols: 0, props: 0 };
 
@@ -120,12 +119,12 @@ export function relayoutCampus({ scene, floors, world }) {
       rr._rl = true; ops.push(() => { const [ax, az] = to(J, rr.x1, rr.z1), [bx, bz] = to(J, rr.x2, rr.z2); rr.x1 = Math.min(ax, bx); rr.x2 = Math.max(ax, bx); rr.z1 = Math.min(az, bz); rr.z2 = Math.max(az, bz); rr.facKeep = true; stats.cols++; }); return true; }); }
   const meshMoved = o => { for (let a = o; a; a = a.parent) if (a.userData.relaid) return true; return false; };
   const shift = (mesh, J) => { if (!mesh || meshMoved(mesh)) return; if (J.fac) { mesh.position.x += J.fac.dx; mesh.position.z += J.fac.dz; } else place(mesh, mat(J.m)); };
-  world.props = (world.props || []).filter(p => { if (p.floor !== 0) return true; const J = judge(p.x, p.z); if (!J) return true; if (J.rm) return KEEP_PROP.test(p.label || '');
+  world.props = (world.props || []).filter(p => { if (p._rl) return true; /* 처음부터 새 자리에 놓은 물건 (새 체육관은 옛 천문관 · 역사관 터와 겹친다) */ if (p.floor !== 0 || p.stay) return true; const J = judge(p.x, p.z); if (!J) return true; if (J.rm) return KEEP_PROP.test(p.label || '');
     ops.push(() => { [p.x, p.z] = to(J, p.x, p.z); if (p.bx != null) [p.bx, p.bz] = to(J, p.bx, p.bz); shift(p.mesh, J); stats.props++; }); return true; });
-  (world.items || []).forEach(it => { if (it.floor !== 0 || !it.pos) return; const J = judge(it.pos.x, it.pos.z); if (!J || J.rm) return; ops.push(() => { [it.pos.x, it.pos.z] = to(J, it.pos.x, it.pos.z); shift(it.mesh, J); }); });
-  (world.lockers || []).forEach(l => { if (l.floor !== 0) return; const J = judge(l.x, l.z); if (!J || J.rm) return; ops.push(() => { [l.x, l.z] = to(J, l.x, l.z); if (l.dir && J.m && J.m.rot) { l.dir.x = -l.dir.x; l.dir.z = -l.dir.z; } }); });
-  (world.doors || []).forEach(d => { if (d.floor === 0) { const J = judge(d.x, d.z); if (J && !J.rm) ops.push(() => { [d.x, d.z] = to(J, d.x, d.z); }); }
-    if (d.to && d.to.floor === 0) { const J = judge(d.to.x, d.to.z); if (J && !J.rm) ops.push(() => { [d.to.x, d.to.z] = to(J, d.to.x, d.to.z); if (J.m && J.m.rot && d.to.yaw != null) d.to.yaw += Math.PI; }); } });
+  (world.items || []).forEach(it => { if (it.floor !== 0 || !it.pos || it._rl) return; const J = judge(it.pos.x, it.pos.z); if (!J || J.rm) return; ops.push(() => { [it.pos.x, it.pos.z] = to(J, it.pos.x, it.pos.z); shift(it.mesh, J); }); });
+  (world.lockers || []).forEach(l => { if (l.floor !== 0 || l._rl) return; const J = judge(l.x, l.z); if (!J || J.rm) return; ops.push(() => { [l.x, l.z] = to(J, l.x, l.z); if (l.dir && J.m && J.m.rot) { const c = Math.round(Math.cos(J.m.rot)), s = Math.round(Math.sin(J.m.rot)), { x, z } = l.dir; l.dir.x = x * c + z * s; l.dir.z = -x * s + z * c; } }); });
+  (world.doors || []).forEach(d => { if (d._rl) return; if (d.floor === 0) { const J = judge(d.x, d.z); if (J && !J.rm) ops.push(() => { [d.x, d.z] = to(J, d.x, d.z); }); }
+    if (d.to && d.to.floor === 0) { const J = judge(d.to.x, d.to.z); if (J && !J.rm) ops.push(() => { [d.to.x, d.to.z] = to(J, d.to.x, d.to.z); if (J.m && J.m.rot && d.to.yaw != null) d.to.yaw += J.m.rot; }); } });
   ops.forEach(f => f());
   // 제1주차장 자리에 남아 있던 경비실 물건 → 경비실로: 우편함은 출입문 동쪽 바깥벽, 테이프 #2 는 경비실 안 책상 위 (다른 번호 테이프는 제자리)
   const GUARD_SPOT = [[/우편함/, 8.55, 68.25, null], [/카세트테이프 수거.*테이프 #2/, 6.75, 67.05, .84]];

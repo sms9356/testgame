@@ -17,6 +17,9 @@ test('전시 패널: 건물이 부르는 제목마다 그림 · 설명이 있고
   const labels = [...src.matchAll(/F\.panel\(B,[^\n]*?'PANEL', (\[[^\]]+\]|'[^']+')/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(q => q[1])); assert.ok(labels.length >= 17, String(labels.length)); for (const l of labels) assert.ok(EX.SHEETS[l], l);
   const m = EX.panelMesh(labels.map((label, i) => ({ label, x: i * 2, y: 0, z: 0, ry: 0 }))); assert.ok(m.isMesh); assert.equal(m.geometry.attributes.position.count, labels.length * 4);
 });
+test('체육관 · 수영장은 한 층짜리 큰 홀이라 2층 시설 목록에 없고, 옛 껍데기 시공을 부르지 않는다', () => {
+  const two = /TWO_STORY = (\[[^\]]+\])/.exec(src)[1]; assert.doesNotMatch(two, /gym|pool/); assert.match(src, /gymB = new Fac\(ctx, ZONES\.gym, \{[^}]*levels: 1/); assert.match(src, /poolB = new Fac\(ctx, ZONES\.pool, \{[^}]*levels: 1/); assert.doesNotMatch(src, /buildShellOnly\(ctx, ZONES\.(gym|pool)/);
+});
 test('글: 네 언어가 모두 있다', () => {
   for (const [k, v] of [...Object.entries(LIFE.TXT), ...Object.entries(LIFE.MSG)]) for (const a of Array.isArray(v[0]) ? v : [v]) { assert.equal(a.length, 4, k); assert.match(a[0], /[가-힣]/); assert.doesNotMatch(a[1] + a[2] + a[3], /[가-힣]/, k); }
 });

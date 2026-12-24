@@ -4,11 +4,11 @@
 //   · 등 둘은 비상 회로: 방 스위치 · 차단기와 상관없이 희미하게 켜져 있고, 정전이면 축전지로 더 어둡게 버틴다
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import * as ST from './b1Stair.js?v=561';
-import { STAIN_UV, STAIR_DOOR } from './b1Plan.js?v=561';
-import { signAtlas } from './dormBuild.js?v=561';
-import { cloneModel, placeModels } from './rebuild/models.js?v=561';
-import { makeLife, ease } from './lifeKit.js?v=561';
+import * as ST from './b1Stair.js?v=562';
+import { STAIN_UV, STAIR_DOOR } from './b1Plan.js?v=562';
+import { signAtlas } from './dormBuild.js?v=562';
+import { cloneModel, placeModels } from './rebuild/models.js?v=562';
+import { makeLife, ease } from './lifeKit.js?v=562';
 const { S, DOOR, GATE, GATE_COL, LAMPS, KIT, SIGNS, LEVEL, STAINS, META, OFF } = ST, PI = Math.PI, HP = PI / 2, FA = 'fac/SM_FAC_', LEAF_OPEN = 1.32;
 
 // 본체 재질: 본관 재질을 베껴 구운 그늘(AO)을 곱한다. 본관에 없는 것만 여기서 만든다 [색, 거칠기, 금속]

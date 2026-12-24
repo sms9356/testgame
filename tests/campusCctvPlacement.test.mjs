@@ -20,6 +20,8 @@ test('registered CCTV mounts replace duplicate imported cameras and cover every 
  assert.match(w,/cctv\(cx - 3\.75, CH, -2\.0, Math\.PI \* \.75/);
  assert.match(w,/for \(const f of \[8,9,10\]\)/);
  for(const name of ['체육관 · 무대/코트','수영장 · 풀 홀','급식실 · 식당','옥상 · 발전기/출입구','경비실 · 관제 데스크'])assert.ok(w.includes(name));
+ assert.match(w,/at:gymAt\(GYM_AT\.cam\),y:GYM_AT\.cam\[2\][^\n]*label:'체육관 · 무대\/코트',root:'GYM_items'/);assert.match(w,/at:poolAt\(POOL_AT\.cam\),y:POOL_AT\.cam\[2\][^\n]*label:'수영장 · 풀 홀',root:'POOL_items'/);
+ for(const f of ['../gymPlan.js','../poolPlan.js']){const P=await import(f),[x,z,y]=P.ANCHORS.cam,r=P.roomAt(x,z);assert.equal(r.id,'hall',f);assert.ok(y>r.y+2.5&&y<r.ce,f+' 높이 '+y);assert.ok(Math.min(x-r.x1,r.x2-x,z-r.z1,r.z2-z)<.5,f+' 벽에 붙는다');}
  assert.match(w,/GATE_Z-\.79/);assert.match(w,/mountY:3\.388/);
 });
 test('guardroom uses real target textures, persistent channels and empty booth; recorded clues remain',async()=>{

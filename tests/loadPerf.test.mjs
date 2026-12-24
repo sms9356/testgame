@@ -25,5 +25,5 @@ test('로딩 · 성능 2차 배선: ?perfbase 로 되돌릴 수 있고, 예열�
   assert.match(g, /window\.__loadReport = \(\) =>/, '로딩 분석 보고');
   const f = fs.readFileSync(new URL('../facilityRebuild.js', import.meta.url), 'utf8'); assert.match(f, /userData\.facBox = \{ x0: this\.x0/);
   const t = fs.readFileSync(new URL('../tex.js', import.meta.url), 'utf8'); assert.match(t, /t\.userData\.glowRGB = c/);
-  const p = fs.readFileSync(new URL('../poolRemodel.js', import.meta.url), 'utf8'); assert.match(p, /root\.userData\.noBatch = true/, '수영장은 자체 컬링 → 배칭 제외');
+  const p = fs.readFileSync(new URL('../poolWater.js', import.meta.url), 'utf8'); assert.match(p, /g\.userData\.noBatch = true/, '수영장 물은 자체 컬링 → 배칭 제외'); assert.match(p, /o\.userData\.noBatch = true; g\.add\(o\)/); assert.match(g, /dynamic: true, noBatch: true, facNew: true/, '배수 퍼즐 묶음도');
 });

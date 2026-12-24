@@ -1,8 +1,8 @@
 // 경비동 별관: 정문 안쪽 기존 경비실 북쪽 벽에 바로 붙인 관제실 + 열쇠보관실.
 // 중앙 보도(서쪽)로 출입문이 나 있고, 남쪽 벽은 경비실 북쪽 벽과 맞닿는다.
 import * as THREE from './vendor/three.module.js';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=561';
-import { guard3D, MWALL } from './guardKit.js?v=561';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=562';
+import { guard3D, MWALL } from './guardKit.js?v=562';
 const KEEP = new WeakMap();   // 관제실 반환값(화면 · 열쇠 · 보관함 문 …) — 근무실 정리 때도 건드리지 않는다
 
 export const ANNEX = Object.freeze({ x1: 4.8, x2: 11.4, z1: 59.6, z2: 64.95, h: 2.8, t: .15, xp: 8.0, doorZ1: 61.2, doorZ2: 62.2, innerZ1: 60.3, innerZ2: 61.3 });
@@ -104,10 +104,10 @@ function paperAtlas() {
   paper('patrol', '#e6e6de', (w, h) => {   // 순찰 경로 약도
     T('야간 순찰 경로', 18, 26, 22, '#2a3a4a'); T('정문 → 본관 → 체육관 → B1 · 2시간마다', w - 18, 26, 13, '#444', 'right', 1e4, 'normal');
     g.strokeStyle = '#4a5a6a'; g.lineWidth = 2; g.fillStyle = 'rgba(80,100,120,.15)';
-    const B = [['본관', 90, 70, 300, 70], ['체육관', 400, 100, 90, 90], ['수영장', 20, 170, 80, 70], ['운동장', 150, 165, 220, 75], ['경비실', 400, 225, 60, 34]];
+    const B = [['본관', 40, 84, 280, 62], ['체육관', 414, 62, 76, 100], ['수영장', 336, 46, 62, 88], ['운동장', 150, 165, 220, 75], ['경비실', 400, 225, 60, 34]];
     B.forEach(([n, x, y, bw, bh]) => { g.fillStyle = 'rgba(80,100,120,.15)'; g.strokeStyle = '#4a5a6a'; g.lineWidth = 2; g.fillRect(x, y, bw, bh); g.strokeRect(x, y, bw, bh); T(n, x + bw / 2, y + bh / 2, 15, '#2a3a4a', 'center'); });
-    g.strokeStyle = 'rgba(190,30,30,.9)'; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); [[430, 225], [430, 205], [380, 150], [240, 150], [100, 150], [60, 165], [60, 160], [445, 95]].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.setLineDash([]);
-    [[430, 225], [240, 150], [445, 95], [60, 160]].forEach(([x, y], i) => { g.fillStyle = '#b01818'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); T(String(i + 1), x, y + 1, 12, '#fff', 'center'); });
+    g.strokeStyle = 'rgba(190,30,30,.9)'; g.lineWidth = 3; g.setLineDash([10, 6]); g.beginPath(); [[430, 225], [430, 205], [372, 160], [180, 155], [352, 152], [452, 172], [452, 92], [367, 70]].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.setLineDash([]);
+    [[430, 225], [180, 155], [452, 92], [367, 70]].forEach(([x, y], i) => { g.fillStyle = '#b01818'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill(); T(String(i + 1), x, y + 1, 12, '#fff', 'center'); });
   });
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true; tex.minFilter = THREE.LinearMipmapLinearFilter;
   PAPER = { mat: new THREE.MeshStandardMaterial({ map: tex, roughness: .88, metalness: 0, name: 'guardPapers10' }), rects };

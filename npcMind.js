@@ -146,7 +146,7 @@ export const MINA_LINES = {
   item_bookHome_use: ["빌린 책은 돌려줘야지. 도서실에 반납하는 데가 있었어.","Borrowed books should go back. There was a return slot in the library.","借りた本は返さなきゃ。図書室に返却口があったよ。","借的书要还。图书室有还书的地方。"],
   item_letterT_use: ["부치지 못한 편지라… 부칠 수 있는 걸 같이 찾아보자.","An unsent letter… let's look for what it needs to be sent.","出せなかった手紙か…出せるものを一緒に探そう。","没寄出的信啊…一起找找能让它寄出去的东西吧。"],
   item_valve_use: ["밸브 핸들이면 물을 다루는 곳이야. 수영장 근처 기계실 같은 데.","A valve handle means somewhere that handles water. Like a machine room near the pool.","バルブハンドルなら水を扱う所だね。プール近くの機械室とか。","阀门把手的话，就是管水的地方。比如泳池附近的机房。"],
-  item_booth_use: ["체육관 위쪽에 방송 부스가 있었지. 거기 문 아닐까?","There was a broadcast booth up in the gym. Maybe it's that door?","体育館の上の方に放送ブースがあったよね。そこの扉じゃない？","体育馆上面有个广播间吧。会不会是那扇门？"],
+  item_booth_use: ["체육관 무대 옆에 방송 조정실이 있었지. 거기 문 아닐까?","There was a broadcast control room beside the stage in the gym. Maybe it's that door?","体育館のステージの横に放送調整室があったよね。そこの扉じゃない？","体育馆舞台旁边有个广播控制室吧。会不会是那扇门？"],
   item_eqKey_use: ["방송실 안쪽, 장비실 문이 잠겨 있었잖아.","Inside the broadcast room, the equipment room door was locked, remember?","放送室の奥、機材室の扉が閉まってたよね。","广播室里面，器材室的门是锁着的吧。"],
   item_acid_use: ["옥상 발전기 쪽 철문, 아직 잠겨 있지? 거기에 맞을 것 같아.", "The iron door by the rooftop generator is still locked, right? I think it's for that.", "屋上の発電機のほうの鉄の扉、まだ閉まってるよね？あそこに使えそう。", "屋顶发电机那边的铁门还锁着吧？应该用在那里。"],
   radio_item_key: ["열쇠라고? 고리에 적힌 걸 읽어 줘. 어디 문인지 같이 생각해 보자.","A key? Read me what's on the ring. Let's figure out which door together.","鍵だって？リングに書いてあるの読んで。どこの扉か一緒に考えよう。","钥匙？把环上写的念给我听，一起想想是哪扇门。"],

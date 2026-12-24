@@ -92,8 +92,8 @@ test('4개 언어 문자열이 모두 있다', () => {
   assert.equal(tl('tv', 'ja'), 'ブラウン管テレビ');
 });
 
-test('방 이벤트: 방마다 매칭 · 전원/단서 변형 · 시드 고정 · 쿨다운', () => {
-  for (const L of ['음악실', '과학실', '방송실', '도서실', '교무실 · 행정실', '보건실', '컴퓨터실', '체육관', '2학년 3반', '교장실', '회의실', '진로상담실', '사진부 암실', '학교 역사관', '남자 화장실']) assert.ok(pickRoomEvent(L), L);
+test('방 이벤트: 방마다 매칭 · 전원/단서 변형 · 시드 고정 · 쿨다운', async () => {
+  for (const L of ['음악실', '과학실', '방송실', '도서실', '교무실 · 행정실', '보건실', '컴퓨터실', '체육관', '2학년 3반', '교장실', '회의실', '진로상담실', '사진부 암실', '학교 역사관', '남자 화장실']) assert.ok(pickRoomEvent(L), L); { const { ROOMS } = await import('../gymPlan.js'); for (const r of ROOMS.filter(r => r.id !== 'hall')) assert.ok(pickRoomEvent('체육관 · ' + r.name), r.name); }
   for (const e of ROOM_EVENTS) for (const pool of [e.v, e.pw, e.np, e.prog].filter(Boolean)) for (const l of pool) assert.equal(l.length, 4, e.id);
   assert.match(pickRoomEvent('과학실', { power: true }).ko, /전열기/); assert.match(pickRoomEvent('과학실', { power: false }).ko, /배수 시료/);
   const lib = pickRoomEvent('도서실', { clues: ['n25'] }); assert.ok(lib.progressed); assert.match(lib.ko, /집으로 가는 길/);

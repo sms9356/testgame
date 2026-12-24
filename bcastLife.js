@@ -1,10 +1,10 @@
 // 본관 4층 방송실 불빛 · 화면 · 움직임 · 상호작용 (v560) — 자리는 bcastPlan.js, 글은 bcastText.js
 //   랙 표시등(단추 · 레벨 · 숫자)은 콘솔 화면(bcastUI.js)과 같은 상태 BC 를 읽는다: 화면에서 켠 것이 방 안의 랙에도 켜져 있다
 //   전기가 없으면 비상 방송 대기등(배터리)만 살아 있다 · 새 조명 0 (가산 빛) · 방에서 멀면 통째로 그리지 않고 계산도 쉰다 · 단서 · 퍼즐 · 세이브는 건드리지 않는다
-import { makeLife, localAt } from './lifeKit.js?v=561';
-import { SITE, KIT, inLite, UNITS, ZONES, PA_STACK, AV_STACK, RACK, stackY, STAGE, ONAIR, CLOCKS, PULL, LEAF, SPOT, zoneOn, toWorld } from './bcastPlan.js?v=561';
-import { lift } from './bcastBuild.js?v=561';
-import { TXT as T, MSG as M } from './bcastText.js?v=561';
+import { makeLife, localAt } from './lifeKit.js?v=562';
+import { SITE, KIT, inLite, UNITS, ZONES, PA_STACK, AV_STACK, RACK, stackY, STAGE, ONAIR, CLOCKS, PULL, LEAF, SPOT, zoneOn, toWorld } from './bcastPlan.js?v=562';
+import { lift } from './bcastBuild.js?v=562';
+import { TXT as T, MSG as M } from './bcastText.js?v=562';
 const PI = Math.PI, HP = PI / 2, Y0 = SITE.y0, mm = v => v / 1000;
 
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]

@@ -16,7 +16,7 @@ test('외장 GPU 판별: GTX 1650 · Radeon RX 는 외장, UHD · Vega 내장 ·
 
 test('구역별 색보정: 구역 판정 · 서서히 섞임 · 끄면 중립', () => {
   assert.equal(areaOf({ outdoors: true, floor: 0 }), 'out'); assert.equal(areaOf({ outdoors: false, floor: 4 }), 'base');
-  assert.equal(areaOf({ outdoors: false, floor: 5 }), 'gym'); assert.equal(areaOf({ outdoors: false, floor: 0 }), 'in');
+  assert.equal(areaOf({ outdoors: false, floor: 0, x: 90, z: -30 }), 'gym'); assert.equal(areaOf({ outdoors: false, floor: 0, x: 53, z: -58 }), 'in', '수영장은 체육관 색이 아니다'); assert.equal(areaOf({ outdoors: false, floor: 4, x: 90, z: -30 }), 'base'); assert.equal(areaOf({ outdoors: false, floor: 0 }), 'in');
   const g = newGrade('out'); blendGrade(g, 'base', 1 / 60); assert.ok(g.sat < GRADES.out.sat && g.sat > GRADES.base.sat, '한 프레임엔 조금만');
   for (let i = 0; i < 300; i++) blendGrade(g, 'none', 1 / 60); assert.ok(Math.abs(g.sat - 1) < 1e-3 && Math.abs(g.con - 1) < 1e-3);
   for (const k of Object.keys(GRADES)) { const v = GRADES[k]; assert.ok(v.sat > .5 && v.sat <= 1 && v.con >= 1 && v.con < 1.3, k); }

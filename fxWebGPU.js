@@ -2,8 +2,8 @@
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=561';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=561';
+import { ENGINE } from './engine.js?v=562';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=562';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -153,7 +153,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
     glitchT = Math.max(0, glitchT - dt); U.uGlitch.value = Math.min(1, glitchT + (c.fear > .9 ? (c.fear - .9) * 1.5 * opt.glitch : 0));
     flashT = Math.max(0, flashT - dt * 3.2);
     U.uFlash.value = flashT > 0 ? (Math.sin(flashT * 40) > 0 ? flashT : flashT * .3) * (c.outdoors ? .9 : .25) * opt.flash : 0;
-    renderer.getSize(size); U.uRes.value.set(size.x, size.y); blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor }), dt); U.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); U.uSat.value = GR.sat; U.uCon.value = GR.con;
+    renderer.getSize(size); U.uRes.value.set(size.x, size.y); blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor, x: camera.position.x, z: camera.position.z }), dt); U.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); U.uSat.value = GR.sat; U.uCon.value = GR.con;
     coneU.uTime.value += dt; coneU.uI.value = c.flash * (c.outdoors ? .05 : .11); cone.visible = c.flash > .01;
     camera.getWorldDirection(_dir);
     dU.uTime.value += dt; dU.uCam.value.copy(camera.position); dU.uDir.value.copy(_dir); dU.uI.value = c.flash * .9; dU.uFloor.value = c.floorY;

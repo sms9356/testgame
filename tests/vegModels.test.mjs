@@ -99,7 +99,7 @@ test('광장 · 화단 · 화분: Dodecahedron 덩어리 없음 · 같은 자리
   assert.match(mega, /vegAt\('zelkova', 0, \.61, 0, \.4, \.8, leafM2\.color\);/);
   assert.match(mega, /vegCarrier\(g, 'courtyard', vegE, \{ near: 30, far: 200 \}\);/);
   assert.ok(!/vegPut\('ginkgo', 5\.4,/.test(game), '필로티 기념 식수: 중앙 횡단로 위에 받침 · 충돌 없이 떠 있던 은행나무');
-  assert.match(game, /const pot = \(x, y, z, s = 1\) => vegPut\('potted', x, y, z, x \* 3\.1, \.6 \* s, leafM\.color\);/);
+  assert.match(game, /const pot = \(x, y, z, s = 1\) => \{ vegPut\('potted', x, y, z, x \* 3\.1, \.6 \* s, leafM\.color\); siteVeg\.push\(vegPlE\.pop\(\)\); \};/); assert.match(game, /vegCarrier\(O, 'greenhouse', siteVeg, \{ near: 30, far: 160, cast: true \}\);/, '옮긴 온실의 화분은 자기 묶음으로 그린다');
   assert.match(game, /vegPut\('shrub_azalea', x, \.4, z, x \* 1\.3, \.55, leafM\.color\)/);   // 음악당 화단 (매점 앞 화단은 매점 리디자인이 대신)
   assert.match(game, /vegCarrier\(O, 'planters', vegPlE, \{ near: 30, far: 160, cast: true \}\);/);
   assert.ok(!/Math\.random|rnd\(/.test(vm), 'vegModels 는 난수를 쓰지 않는다');

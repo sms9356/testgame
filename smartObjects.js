@@ -6,7 +6,8 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=561';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=562';
+import { setIn } from './roomSet.js?v=562';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -208,9 +209,14 @@ export function createSmart() {
       for (const r of rooms) {
         const plan = ROOM_PLAN[r.type]; const y0 = r.floor * FH;
         const rk = `${b.name}:${r.floor}:${r.label}:${seenType[r.type + r.floor] = (seenType[r.type + r.floor] || 0) + 1}`;
+        const inset = setIn(b, r);
         plan.forEach((kind, i) => {
-          const spot = findSpot(b, r, y0, kind, usedPts, deco, rk + i); if (!spot) return;
           const id = `so:${rk}:${kind}:${i}`;
+          if (inset.length) {   // v564 배치표 방: 상자를 새로 만들지 않고 배치표가 so 로 정해 준 실물 모델에 붙인다 (정해 주지 않았으면 두지 않는다). 저장 id 는 그대로
+            const m = inset.find(q => q.so === kind && !q.soUsed); if (!m) return; m.soUsed = true; const s = Math.sin(m.ry || 0), c = Math.cos(m.ry || 0), [wx, wz] = b.toWorld(m.x, m.z), [px, pz] = b.toWorld(m.x + s * .55, m.z + c * .55), [fx, fz] = b.toWorld(m.x + s, m.z + c);
+            const o = { id, kind, b, room: r, y0, wx, wz, px, pz, yaw: Math.atan2(fx - wx, fz - wz), grp: null, mount: m };
+            o.prop = { kind: 'look', floor: 0, rbY: y0, x: px, z: pz, y: y0 + (m.y - y0 > .3 ? m.y - y0 : DIM[kind][4]), r: 1.35, label: '', fn: () => use(o), n: 0, _rb: true, _eq: true, smart: id }; world.props.push(o.prop); objs.push(o); syncLabel(o); return; }
+          const spot = findSpot(b, r, y0, kind, usedPts, deco, rk + i); if (!spot) return;
           const o = { id, kind, b, room: r, y0, ...spot, grp: null };
           usedPts.push({ x: spot.px, z: spot.pz, y: y0 });
           // 충돌 상자 (건물 지역 좌표) — 벽걸이는 없음
@@ -345,7 +351,8 @@ export function createSmart() {
     const cyl = (r1, r2, h, m, x = 0, y = 0, z = 0, s = 10) => { const me = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, s), m); me.position.set(x, y, z); g.add(me); return me; };
     const desk = (w = W, d = D, h = .72) => { box(w, .04, d, M.wood, 0, h, 0); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, c]) => box(.04, h, .04, M.steel, a * (w / 2 - .04), h / 2, c * (d / 2 - .04))); };
     const k = o.kind;
-    if (k === 'cabinet') { box(W, H, D, M.steel, 0, H / 2, 0); o.doorL = box(W / 2 - .01, H - .06, .02, M.steel, -W / 4, H / 2, D / 2 + .01); o.doorR = box(W / 2 - .01, H - .06, .02, M.steel, W / 4, H / 2, D / 2 + .01); box(.02, .14, .03, M.dark, -.03, H / 2, D / 2 + .03); box(.02, .14, .03, M.dark, .03, H / 2, D / 2 + .03); }
+    if (o.mount) { if (k === 'tv' && /CRTC$/.test(o.mount.name)) { o.scr = new THREE.Mesh(new THREE.PlaneGeometry(.455, .28), new THREE.MeshBasicMaterial({ color: 0x050607 })); o.scr.position.set(-.035, .8075, .2169); g.add(o.scr); } }
+    else if (k === 'cabinet') { box(W, H, D, M.steel, 0, H / 2, 0); o.doorL = box(W / 2 - .01, H - .06, .02, M.steel, -W / 4, H / 2, D / 2 + .01); o.doorR = box(W / 2 - .01, H - .06, .02, M.steel, W / 4, H / 2, D / 2 + .01); box(.02, .14, .03, M.dark, -.03, H / 2, D / 2 + .03); box(.02, .14, .03, M.dark, .03, H / 2, D / 2 + .03); }
     else if (k === 'pc' || k === 'phone' || k === 'radio' || k === 'microscope' || k === 'book' || k === 'metronome' || k === 'tv') {
       if (k === 'tv') { box(.7, .7, .45, M.dark, 0, .35, 0); } else desk(W, D, k === 'pc' ? .72 : .75);
       const top = k === 'tv' ? .7 : k === 'pc' ? .74 : .77;
@@ -370,12 +377,12 @@ export function createSmart() {
       if (k === 'trophy') { const gl = box(W, H, .01, M.glass, 0, H / 2, D / 2); gl.material = gl.material.clone(); gl.material.transparent = true; gl.material.opacity = .25; } }
     else if (k === 'plant') { cyl(.16, .12, .3, M.pot, 0, .15, 0); for (let i = 0; i < 7; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(.12, 6, 4), M.green); lf.position.set(Math.sin(i * 2.1) * .1, .45 + i * .07, Math.cos(i * 2.1) * .1); lf.scale.set(1, .5, .6); g.add(lf); } }
     // 화분 · 전화기 · PC: 상자 대신 모델 (불러올 때까지 · 실패하면 상자 그대로). [이름, x, y, z, 배율]
-    const MD = { plant: ['potted_plant_04', 0, 0, 0, 2.6], phone: ['staff/SM_STF_PHONE', 0, .77, .02, 1], pc: ['staff/SM_STF_PC', .04, .742, -.08, .8] }[k];
+    const MD = o.mount ? null : { plant: ['potted_plant_04', 0, 0, 0, 2.6], phone: ['staff/SM_STF_PHONE', 0, .77, .02, 1], pc: ['staff/SM_STF_PC', .04, .742, -.08, .8] }[k];
     if (MD) { const top = k === 'plant' ? 0 : k === 'pc' ? .74 : .77, olds = g.children.filter(m => m !== o.scr && m.position.y > top); if (k === 'plant') olds.push(...g.children.filter(m => !olds.includes(m)));
-      import('./rebuild/models.js?v=561').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
+      import('./rebuild/models.js?v=562').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
         if (o.scr) { o.scr.scale.set(.30 / .36, .23 / .3, 1); o.scr.position.set(.04, .742 + .2024, -.0695); o.scr.rotation.x = -.07; } }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     // 철제 캐비닛: 속이 보이는 몸통 + 경첩 문짝 (교무실 캐비닛과 같은 모델). 불러올 때까지 · 실패하면 상자 그대로
-    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=561').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
+    if (k === 'cabinet' && !o.mount) { const olds = [...g.children]; import('./rebuild/models.js?v=562').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
       L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(body, L, R); o.leafL = L; o.leafR = R; o.ang = O(o.id).open ? 1.85 : 0; swing(o); }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     g.position.set(o.wx, o.y0 + (wall ? 0 : 0), o.wz); g.rotation.y = o.yaw; g.name = 'SMART_' + o.kind; g.userData.rbKeep = true; g.userData.dynamic = true;
     g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });
@@ -407,7 +414,7 @@ export function createSmart() {
   }
   function fireEvent(ev, label, vol) {
     evBusy = performance.now() + 4000; const L = lg(), visits = st.visits[label] || 0;
-    const r = pickRoomEvent(label, { power: powered(), clues: ctx.clues ? ctx.clues() : [], visits: Math.max(0, visits - 1), lang: L, seed: 'ev' });
+    const r = pickRoomEvent(label, { power: powered(), clues: [...(ctx.clues ? ctx.clues() : []), ...(ctx.flags ? ctx.flags() : [])], visits: Math.max(0, visits - 1), lang: L, seed: 'ev' });
     if (!r) return; const sfx = ctx.sfx || {};
     setTimeout(() => { if (ctx.getState && ctx.getState() !== 'playing') return;
       try { if (ev.snd === 'notes') playNotes([67, 67, 69, 69, 67], .02 + .05 * vol); else if (sfx[ev.snd]) sfx[ev.snd](ev.snd === 'staticNoise' ? .25 : undefined); } catch (e) { /* ignore */ }

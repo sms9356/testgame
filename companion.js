@@ -7,9 +7,9 @@
 //   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
 //   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
-import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=561';
-import { canTeleportUnseen, occludes } from './minaDirector.js?v=561';
-import { SPEED } from './moveFeel.js?v=561';
+import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=562';
+import { canTeleportUnseen, occludes } from './minaDirector.js?v=562';
+import { SPEED } from './moveFeel.js?v=562';
 
 // ───────────────────────── 1. 대사 (한국어 원문 = 번역 사전 키 · lang/*.json) ─────────────────────────
 // s: 서연이 지훈에게 · j: 지훈이 서연에게 (둘 다 반말 — partnerRadio · story.js 말투)
@@ -457,9 +457,9 @@ export function installCompanion(ctx) {
     const I = info && info();
     if (!enabled || !I || !I.active()) { holder.visible = false; C.vis = false; stats.mode = C.mode = 'off'; return; }
     ensureModel();
-    trailPush(trail, P.floor, P.x, P.z, P.sh || 0);   // 민아와 같은 발자취면 두 번째는 그대로 넘어간다 (0.3m 안 · 같은 점)
+    trailPush(trail, P.floor, P.x, P.z, (P.walkY ?? P.sh ?? 0));   // 민아와 같은 발자취면 두 번째는 그대로 넘어간다 (0.3m 안 · 같은 점)
     if (C.wait > 0) C.wait -= dt;
-    if (!C.placed) { C.placed = true; C.mode = 'off'; C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; C.vis = false; trailJoin(); }
+    if (!C.placed) { C.placed = true; C.mode = 'off'; C.f = P.floor; C.x = P.x; C.z = P.z; C.y = (P.walkY ?? P.sh ?? 0); C.vis = false; trailJoin(); }
     const ready = navReady(), pf = ready ? N.playerLayer() : -9;
     if (ready && pf !== -9) {
       if (C.mode === 'off') { if (navBehind(pf, true) || navBehind(pf, false)) { C.mode = 'nav'; stats.spawns = (stats.spawns || 0) + 1; } }   // 처음 나타남 (게임 시작 · 이어하기 · 설정에서 다시 켬): 보이지 않는 뒤쪽 자리부터
@@ -486,8 +486,8 @@ export function installCompanion(ctx) {
   // 비교용(예전 방식 · 테스트 전용 api.naive — tests/e2e.mjs 가 '예전 → 새' 위반 수를 비교한다): 플레이어 뒤 1.5m 로 곧장 · 층 상자 충돌만 (재건축 건물 벽은 모른다) · 멀어지면 그 자리로
   function naiveTick(dt) {
     const bx = P.x + Math.sin(P.yaw) * 1.5, bz = P.z + Math.cos(P.yaw) * 1.5, dp = Math.hypot(P.x - C.x, P.z - C.z);
-    if (C.f !== P.floor || dp > 14 || Math.abs(C.y - (P.sh || 0)) > 1.6) { C.f = P.floor; C.x = P.x; C.z = P.z; C.y = P.sh || 0; stats.teleports++; C.v = 0; return; }
-    C.y += ((P.sh || 0) - C.y) * Math.min(1, dt * 8); const dx = bx - C.x, dz = bz - C.z, d = Math.hypot(dx, dz), want = dp > 1.9 && d > .25 ? (dp > 5 ? 3.8 : 1.6) : 0;
+    if (C.f !== P.floor || dp > 14 || Math.abs(C.y - (P.walkY ?? P.sh ?? 0)) > 1.6) { C.f = P.floor; C.x = P.x; C.z = P.z; C.y = (P.walkY ?? P.sh ?? 0); stats.teleports++; C.v = 0; return; }
+    C.y += ((P.walkY ?? P.sh ?? 0) - C.y) * Math.min(1, dt * 8); const dx = bx - C.x, dz = bz - C.z, d = Math.hypot(dx, dz), want = dp > 1.9 && d > .25 ? (dp > 5 ? 3.8 : 1.6) : 0;
     C.v += (want - C.v) * Math.min(1, dt * 4); if (C.v < .1 || d < .05) return; const st = Math.min(d, C.v * dt), q = { x: C.x + dx / d * st, z: C.z + dz / d * st };
     if (ctx.collide) ctx.collide((floors[C.f].col || []).filter(c => !c.off && !(c.h != null && c.h <= .34) && Math.abs(c.x1 - q.x) < 30 && Math.abs(c.z1 - q.z) < 30), q, .22);
     C.x = q.x; C.z = q.z; C.yaw = Math.atan2(dx, dz);
@@ -501,7 +501,7 @@ export function installCompanion(ctx) {
     return insideBoxes(F.col || [], C.x, C.z, .12, 0);
   }
   // ── 대화하기 ──
-  function near(r = 2.4) { return C.vis && C.mode !== 'off' && Math.abs(((floors[C.f]?.y0 || 0) + C.y) - ((floors[P.floor]?.y0 || 0) + (P.sh || 0))) < 1.2 && Math.hypot(C.x - P.x, C.z - P.z) < r; }
+  function near(r = 2.4) { return C.vis && C.mode !== 'off' && Math.abs(((floors[C.f]?.y0 || 0) + C.y) - ((floors[P.floor]?.y0 || 0) + (P.walkY ?? P.sh ?? 0))) < 1.2 && Math.hypot(C.x - P.x, C.z - P.z) < r; }
   function pick(fx, fz) { if (VOICE_ONLY || !near()) return null; const dx = C.x - P.x, dz = C.z - P.z, d = Math.hypot(dx, dz) || .01; return (dx * fx + dz * fz) / d > .55 ? { label: TALK_LABEL[who()] } : null; }
   let smallK = 0;
   async function talk(choose) {

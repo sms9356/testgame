@@ -1,13 +1,13 @@
 // 전기 설비 배선 (electrical.js) — 스위치 → 회로 → 등기구 를 한 곳에서 관리한다
 //   · 건물마다 분전반(차단기: 층 · 구역별). 회로가 켜지려면 [스위치 ON] · [차단기 ON] · [건물 전원] 이 모두 있어야 한다
-//       본관 · 지하 · 체육관 · 수영장 · 급식실 · 캠퍼스 시설: 늘 전원(발전기 → 본전원, GEN.gain · power 로 밝기)
+//       본관 · 지하 · 캠퍼스 시설(체육관 · 수영장 · 급식실 포함): 늘 전원(발전기 → 본전원, GEN.gain · power 로 밝기)
 //       별관: 본관과 같이 늘 전원 (FL.anPow 는 제5장 장치 전원만)
 //       순간 정전(blackout) 동안은 모든 등이 꺼진다 (게임 쪽 조명 풀 · RBG.setPower 와 같은 규칙)
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=561';
-import { createPowerGrid } from './powerGrid.js?v=561';
+import { SET } from './settings.js?v=562';
+import { createPowerGrid } from './powerGrid.js?v=562';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -20,7 +20,7 @@ export function installElectrical(ctx) {
   const bld = (id, name, live = () => true) => { let b = BLD.get(id); if (!b) BLD.set(id, b = { id, name, brks: new Map(), live, panels: [] }); return b; };
   const brk = (bid, zone, label) => { const b = BLD.get(bid), id = bid + ':' + zone; let k = b.brks.get(id); if (!k) b.brks.set(id, k = { id, bld: bid, label, def: true }); return k; };
   const brkOn = k => { const v = ST().brk[k.id]; return v == null ? k.def : !!v; };
-  bld('main', '본관'); bld('annex', '별관'); bld('gym', '체육관'); bld('pool', '수영장'); bld('ext', '경비실 · 외등');
+  bld('main', '본관'); bld('annex', '별관'); bld('ext', '경비실 · 외등');
   // 별관도 본관처럼 늘 전원 (스위치 · 차단기로만). 예전엔 FL.anPow(제5장 분전반 퍼즐) 전까지 전원이 없어 별관 등이 아예 안 켜졌다 — 퍼즐은 보안 PC · 진열장 장치 전원만 맡는다
   brk('main', 'B1', '지하층 전등'); brk('main', 'B1c', '지하층 복도 전등');
 
@@ -74,22 +74,22 @@ export function installElectrical(ctx) {
     RBG.allOff = () => { for (const c of circuits) if (c.type === 'rb') c.def = false; rbDirty = true; };
   }
 
-  // ── 2) 지하 · 체육관 · 수영장 · 급식실 (예전 층 4~7): world.js 방 스위치 + 복도 등 ──
-  const LEG = { 4: 'main', 5: 'gym', 6: 'pool' };
+  // ── 2) 지하 (예전 층 4): world.js 방 스위치 + 복도 등. 체육관 · 수영장 · 급식실은 설계도 건물이라 3) 에서 붙는다 (world.elecPlans) ──
+  const LEG = { 4: 'main' };
   try { RBG && RBG.pruneOld(); } catch (e) { /* 예전 층(숨김) 스위치 정리 */ }
   for (const p of world.props) {
     if (p.kind !== 'switch' || !LEG[p.floor]) continue;
-    const bid = LEG[p.floor], k = p.floor === 4 ? BLD.get('main').brks.get('main:B1') : brk(bid, p.floor === 6 ? p.room : 'L', p.floor === 6 ? `${p.name} 전등` : `${BLD.get(bid).name} 전등`);
+    const bid = LEG[p.floor], k = BLD.get('main').brks.get('main:B1');
     const nx = (p.x - p.px) / .55, nz = (p.z - p.pz) / .55;
     const c = addC({ id: `lg:${p.floor}:${p.room}`, type: 'lg', bld: bid, brk: k, label: (p.name || p.room) + ' 형광등', prop: p, floor: p.floor, lamps: floors[p.floor].lamps.filter(l => l.room === p.room), pose: { x: p.px, y: 1.3, z: p.pz, nx, nz }, legacy: true });
     p.elec = c;
   }
   // 복도 · 방 스위치 없는 등: 분전반 차단기로만 (지하 복도는 늘 켜 둔다 — 학교 야간 복도등)
-  for (const f of [4, 5, 6, 7]) { const F = floors[f]; if (!F || !F.lamps) continue;
+  for (const f of [4]) { const F = floors[f]; if (!F || !F.lamps) continue;
     const rooms = new Set(circuits.filter(c => c.type === 'lg' && c.floor === f).map(c => c.prop.room));
     const loose = F.lamps.filter(l => !l.cabin && (!l.room || !rooms.has(l.room)));
     if (!loose.length) continue;
-    const bid = LEG[f], k = f === 4 ? BLD.get('main').brks.get('main:B1c') : brk(bid, 'L', `${BLD.get(bid).name} 전등`);
+    const bid = LEG[f], k = BLD.get('main').brks.get('main:B1c');
     addC({ id: `lgc:${f}`, type: 'lgc', bld: bid, brk: k, label: k.label, floor: f, lamps: loose, def: true, noSwitch: true });
   }
 
@@ -231,10 +231,6 @@ export function installElectrical(ctx) {
     // 본관 · 별관: 층마다 EPS 분전반(이미 있는 강판 함체) 자리에 조작 지점만
     if (RBG) for (const [bid, b] of [['main', RBG.MAIN], ['annex', RBG.ANX]]) for (const q of (b.props || [])) { if (q.kind !== 'panel') continue;
       const [x, z] = b.toWorld(q.x, q.z), [x2, z2] = b.toWorld(q.x, q.z + 1); addPanel(bid, x, q.y - .3, z, x2 - x, z2 - z, { visual: false, rbY: Math.floor(q.y / RBG.MAIN.spec.FH) * RBG.MAIN.spec.FH }); }
-    // 지하 · 체육관 · 수영장 · 급식실: 그 층 분전반 모델(fuse_box · power_box) 살펴보기 지점을 분전반으로
-    for (const f of [5, 6]) { const bid = LEG[f], looks = world.props.filter(q => q.kind === 'look' && q.floor === f && /분전반/.test(q.label));
-      if (looks.length) looks.forEach(q => { q.kind = 'robj'; q.k = 'elec_panel'; q.t = 'elec'; q.label = '분전반 열기'; q.bld = bid; BLD.get(bid).panels.push(q); panelProps.push(q); });
-      else { const c = circuits.find(c => c.type === 'lg' && c.floor === f); if (c) panelBeside(bid, c, { floor: f, y0: 0 }); } }
     // 경비실(경비동 별관) 벽 분전반 모델: 외등 · 경비동
     addPanel('ext', 11.4 - .15 - .02, 1.0, 60.4, -1, 0, { visual: false });
   }
@@ -242,7 +238,7 @@ export function installElectrical(ctx) {
 
   // ── 조작 ──
   function applyAll() { rbDirty = true; if (RBG) RBG.setPower(blackout(), ctx.genGain(), ctx.power()); for (const c of circuits) { if (c.type === 'grp') applyGrp(c); else if (c.type === 'lg' || c.type === 'lgc') applyLg(c); } applyExt(); syncKeys(); syncLabels(); }
-  function applyLg(c) {   // 지하 · 체육관 · 수영장 · 급식실: 게임 조명 풀이 l.off 를 본다
+  function applyLg(c) {   // 지하: 게임 조명 풀이 l.off 를 본다
     const on = c.type === 'lgc' ? swOn(c) : !!c.prop.on, lv = on && feed(c);
     c.lamps.forEach(l => { const was = l.off; l.off = !lv; if (l.mesh) l.mesh.material = (!lv || l.kind === 'dead') ? world.mats.matLampDead : l.mat; if (was && lv && c.type === 'lg') l.start = l.start || ctx.tNow(); });
     if (c.prop) { if (c.prop.key) c.prop.key.rotation.x = on ? -0.32 : 0.32; if (c.prop.led && c.prop.led.material) c.prop.led.material.color.setHex(on || !feed(c) ? 0x163822 : 0x40ff80); }

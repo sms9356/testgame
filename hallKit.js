@@ -32,6 +32,7 @@ export function hallCols({ D, WALLS, EXTDOORS, COLS = [], DECKS = [], STEPS = []
     if (s === 'N' || s === 'S') { const z = s === 'N' ? -D2 : D2 - T; split(-W2, W2, g, (a, b) => C(a, b, z, z + T, { wall: 1 })); } else { const x = s === 'W' ? -W2 : W2 - T; split(-D2, D2, g, (a, b) => C(x, x + T, a, b, { wall: 1 })); } }
   for (const w of WALLS) { const h = w.th / 2, open = w.op.filter(q => ['door', 'dbl', 'pass', 'shut', 'stage'].includes(q.k)).map(q => [q.c - q.w / 2, q.c + q.w / 2]);
     split(w.a, w.b, open, (a, b) => w.ax === 'z' ? C(a, b, w.at - h, w.at + h) : C(w.at - h, w.at + h, a, b)); }
+  { const m = EXTDOORS.find(e => e.k === 'main'); if (m) for (const s of [-1, 1]) { const u = m.c + s * (Math.max(2.2, m.w / 2 + 1) - .25), a = u - .13, b = u + .13, p = 1.98, q = 2.24; if (m.s === 'W') C(-W2 - q, -W2 - p, a, b); else if (m.s === 'E') C(W2 + p, W2 + q, a, b); else if (m.s === 'N') C(a, b, -D2 - q, -D2 - p); else C(a, b, D2 + p, D2 + q); } }   // 현관 캐노피 기둥 둘 (tools/tex/hall_shell.py 의 PIL 과 같은 자리)
   for (const c of COLS) C(c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r);
   for (const d of DECKS) C(d.x1, d.x2, d.z1, d.z2, { h: d.h, deck: 1 }); for (const s of STEPS) C(s.x1, s.x2, s.z1, s.z2, { h: s.h, deck: 1 });
   for (const v of VOIDS) C(v.x1, v.x2, v.z1, v.z2, v.o || {});

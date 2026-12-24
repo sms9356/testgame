@@ -2,12 +2,13 @@
 //   · 전기 · 소방(발신기 · 부수신기 · 소화전함 · 분전반 문)은 unionLife.js installMepLife, 수도 · 사물함은 dormLife.js 것을 그대로 쓴다. 자리는 b1Plan.js 이름표(t), 글은 b1Text.js
 //   · 동력(PP-B1 = LP-2)은 주 차단기가 올라간 뒤에만 산다 — 그 전에는 비상 발전기가 전등 · 콘센트(LP-1)만 버틴다 (game.js 가 elec 으로 넘긴다)
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (송풍기 · 집수정 · 시설창고 선반 · 주 차단기 · 방공호 조사 지점은 game.js) · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=561';
-import { spotsOf } from './dormLife.js?v=561';
-import { KIT, ROOMS, HYDRANT, planRoom } from './b1Plan.js?v=561';
-import { TXT as BT, MSG as BM } from './b1Text.js?v=561';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=562';
+import { spotsOf } from './dormLife.js?v=562';
+import { KIT, ROOMS, HYDRANT, planRoom } from './b1Plan.js?v=562';
+import { TXT as BT, MSG as BM } from './b1Text.js?v=562';
+import { SPOTS as TUNS, TXT as TT, MSG as TM } from './tunnelPlan.js?v=562';
 const HP = Math.PI / 2;
-export const TXT = { ...UT, ...BT }, MSG = { ...UM, ...BM };
+export const TXT = { ...UT, ...BT, ...TT }, MSG = { ...UM, ...BM, ...TM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]
 export const RULES = [[/^boil[AB]/, 'blrM', 1.95, 1.0, .95], [/^htank/, 'htk', .95, 1.0, .9, -.6], [/^expan/, 'expn', .75, 1.0, .8], [/^header/, 'hdr', .65, 1.0, .9], [/^cpump/, 'cpmp', .8, .6, .85], [/^mcc/, 'mcc', .6, 1.2, .75], [/^logB/, 'blog', .65, .8, .85],
   [/^hv[AB]/, 'hv', 1.0, 1.3, .8], [/^trans/, 'trns', 1.0, 1.0, .9], [/^lv[01]/, 'lvb', .6, 1.4, .6], [/^(batt|gbatt|cbatt)$/, 'btt', .6, .8, .8], [/^genset/, 'gen', 1.0, 1.0, 1.1, .5], [/^gctl/, 'gctl', .6, 1.2, .7], [/^daytank/, 'dayt', .65, 1.0, .75], [/^glow/, 'glov', .5, .7, .75],
@@ -20,7 +21,8 @@ export const RULES = [[/^boil[AB]/, 'blrM', 1.95, 1.0, .95], [/^htank/, 'htk', .
   [/^mdf$/, 'mdfr', .55, 1.2, .9], [/^pbx/, 'pbx', .6, 1.1, .85], [/^amprack/, 'ampr', .6, 1.1, .75], [/^cdesk/, 'cdsk', .65, .8, .75, -.35], [/^bunkS/, 'bnk', 1.3, .9, .9], [/^ext$/, 'ext', .35, .55, .75], [/^hydd/, 'hyd', .35, .62, 1.0, .50]];
 export const spots = () => spotsOf(KIT, RULES);
 const at = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
-export const EXTRA = HYDRANT.map(([lvl, x, z, ry], i) => { const [cx, cz] = at(x, z, ry, -.20, 0), [lx, lz] = at(x, z, ry, -.20, .45); return { kind: 'call', lvl, x: cx, z: cz, lx, lz, h: 1.33, r: .75, i, ry }; });
+export const EXTRA = HYDRANT.map(([lvl, x, z, ry], i) => { const [cx, cz] = at(x, z, ry, -.20, 0), [lx, lz] = at(x, z, ry, -.20, .45); return { kind: 'call', lvl, x: cx, z: cz, lx, lz, h: 1.33, r: .75, i, ry }; })
+  .concat(TUNS.map(([kind, x, z, h, r]) => ({ kind, lvl: 0, x, z, h, r })));   // 공동구: 쇠창살문 · 배관 · 물 자국 · 전선 선반
 // 자리 → 자기 분기 회로
 const BY = { recv: 'LP-1 EM', blrM: 'LP-2 P1', cpmp: 'LP-2 P1', bst: 'LP-2 P3', fpm: 'LP-2 P4', opm: 'LP-2 P1', mcc: 'LP-2 P1', drl: 'LP-2 P7', wld: 'LP-2 P7', lvb: 'LP-2', trns: 'LP-2', bms: 'LP-2 P6', pbx: 'LP-1 R2', ampr: 'LP-2 P6', phone: 'LP-1 R2', gen: 'LP-2' }   /* 'LP-2' 만 적은 것 = 동력반 전원(주 차단기)만 본다 */, ROW = { shop: 'LP-1 R1', mgmt: 'LP-1 R1', store: 'LP-1 R1', rec: 'LP-1 R2', comm: 'LP-1 R2' };
 export const circuitOf = (kind, lvl, x, z) => { if (BY[kind] != null) return BY[kind]; const r = planRoom(x, z); return (r && ROW[r.id]) || ''; };
@@ -61,6 +63,9 @@ const more = o => ({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, rigs,
     // ── 문서 보관실 · 통신실 ──
     arc: say1('arc', 'slide'), rdt: say1('rdt', 'paper'), mdfr: say1('mdfr', 'click'), cdsk: say1('cdsk', 'paper'), pbx: live('pbx', 'pbxNo', 'ringback', 1), ampr: live('ampr', 'noPow', 'staticNoise', .5),
     mob(s) { s.label = () => T.mob; return () => { snd('creak'); later(() => snd('clank', .4), 700); return t4(M.mob); }; },
+    // ── 공동구 ──
+    tgate: say1('tgate', 'creak'), tmark: say1('tmark', 'drip'), tcab: say1('tcab', 'click'),
+    tpipe(s) { s.label = () => T.tpipe; return () => { snd('gurgle', 1); const r = cyc(s, M.tpipe); if (s.k % 2 === 0) { later(() => snd('pipeKnock'), 700); later(() => snd('pipeKnock'), 1300); scare(.04); } return r; }; },   // 첫 글(두드리는 소리 두 번)일 때만 소리
     dhm: machine('dhmOn', 'dhmOff', g => lamp(g, -.08, .662, .10, glow(0x50ff80, .9), glow(0x40ff70, .35, { map: soft() })), ['drip', 4], 60),
   };
 };

@@ -1,19 +1,19 @@
 // 체육관 생활 상호작용 (v562): 농구공 던지기 · 전광판 · 넘김 점수판 · 무대 막 · 늑목 · 벽 패드 · 선풍기 · 음향 탁자 · 피아노 · 기구실 …
 //   · 전기 · 소방은 unionLife.js installMepLife, 수도 · 샤워 · 사물함 · 화장실은 dormLife.js 것을 그대로 쓴다. 자리는 gymPlan.js 이름표(t), 글은 gymText.js
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (기구함 자물쇠 · 열쇠 · 녹음 자리는 game.js) · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=561';
-import { spotsOf } from './dormLife.js?v=561';
-import { kitItem } from './dormBuild.js?v=561';
-import { KIT, ROOMS, HYDRANT, LN, ANCHORS, roomAt } from './gymPlan.js?v=561';
-import { TXT as GT, MSG as GM } from './gymText.js?v=561';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=562';
+import { spotsOf } from './dormLife.js?v=562';
+import { kitItem } from './dormBuild.js?v=562';
+import { KIT, ROOMS, HYDRANT, LN, ANCHORS, roomAt } from './gymPlan.js?v=562';
+import { TXT as GT, MSG as GM } from './gymText.js?v=562';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...GT }, MSG = { ...UM, ...GM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이(모델 밑에서), 반경, 지역 x]
-export const RULES = [[/^hoop[NS]/, 'hoop', 4.6, -1.7, 1.5], [/^bleach/, 'blch', .35, .7, .95], [/^seatdown/, 'sdwn', .4, .5, .8], [/^bars/, 'bars', .5, 1.4, .9], [/^pad/, 'pad', .4, 1.2, .9], [/^board$/, 'esb', .8, -2.5, 1.1], [/^flip/, 'flip', .75, .3, .9], [/^(balls|cage)/, 'ball', .65, .8, 1.0], [/^mat/, 'matg', .85, .8, 1.1], [/^bench/, 'bench', .45, .5, .9], [/^rope/, 'rope', 0, 0, .9], [/^gfan/, 'wfan', .6, -1.5, 1.1],
+export const RULES = [[/^hoop[NS]/, 'hoop', 4.6, -1.7, 1.5], [/^bleach/, 'blch', .35, .7, .95], [/^seatdown/, 'sdwn', .4, .5, .8], [/^bars/, 'bars', .5, 1.4, .9], [/^pad/, 'pad', .4, 1.2, .9], [/^board$/, 'esb', .8, -2.5, 1.1], [/^flip/, 'flip', .75, .3, .9], [/^(balls|cage)/, 'ball', .65, .8, 1.0], [/^mat1/, 'matg', 0, .8, 1.0, 1.15], [/^mat/, 'matg', .85, .8, 1.1], [/^bench/, 'bench', .45, .5, .9], [/^rope/, 'rope', 0, 0, .9], [/^gfan/, 'wfan', .6, -1.5, 1.1],
   [/^curt/, 'curt', -.7, 1.4, 1.1], [/^podium/, 'podm', -.6, 1.0, .95], [/^pianoG/, 'pno', .7, .8, 1.05], [/^paG/, 'spk', .55, 1.1, .9], [/^mixG/, 'mixg', .6, .15, .9], [/^rackG/, 'rackg', .6, 1.1, .85], [/^tapes/, 'tapg', .55, 1.1, .85], [/^broom/, 'brmg', .55, 1.1, .8], [/^rack[WS]/, 'stow', .6, 1.1, .85], [/^chairs/, 'chrs', .5, .6, .8],
   [/^shoes/, 'shoe', .5, .8, 1.0], [/^trophyG/, 'trop', .5, 1.2, 1.1], [/^boardL/, 'notice', .45, .1, 1.1], [/^umb/, 'umbg', .4, .6, .75], [/^waterG/, 'water', .5, 1.0, .85], [/^pdesk/, 'sdesk', .62, .8, .8, .3], [/^pcP/, 'pc', .75, .25, .75], [/^phoneP/, 'phone', .75, .1, .65], [/^files/, 'filg', .55, 1.2, .75], [/^lock/, 'lock', .48, 1.2, .55], [/^sofaP/, 'sofa', .6, .5, .95], [/^plan$/, 'wbrd', .5, .1, .9],
   [/^stall/, 'stall', .35, 1.1, .95, .3], [/^urin/, 'urin', .5, 1.0, .6], [/^lav/, 'tap', .5, .95, .95, -.4], [/^mir/, 'mirr', .55, .45, .85, .35], [/^tow/, 'towg', .4, 0, .7], [/^mop/, 'mopg', .5, .7, .75], [/^shower/, 'shower', .85, 1.2, .8],
-  [/^vault/, 'vlt', .8, 1.0, 1.0], [/^spring/, 'sprg', 0, .4, .8], [/^net/, 'netg', .6, 1.2, .85], [/^pingpong/, 'ttab', .6, 1.0, 1.0], [/^hurdle/, 'hrdl', .95, .8, .85], [/^hoops/, 'hula', .5, .3, .95], [/^vent/, 'vent', 0, .3, .9], [/^emlt/, 'emlt', .45, -.95, .85], [/^recvG/, 'recv', .45, .5, .85], [/^ext/, 'ext', .35, .55, .75], [/^hyd\d/, 'hyd', .35, .62, 1.0, .50]];
+  [/^vault/, 'vlt', .8, 1.0, 1.0], [/^spring/, 'sprg', 0, .4, .8], [/^net/, 'netg', .6, 1.2, .85], [/^pingpong/, 'ttab', .6, 1.0, 1.0], [/^hurdle/, 'hrdl', .95, .8, .85], [/^hoops/, 'hula', .5, .3, .95], [/^vent/, 'vent', 0, .3, .9], [/^emlt/, 'emlt', .45, -.95, 1.15], [/^recvG/, 'recv', .45, .5, .85], [/^ext/, 'ext', .35, .55, .75], [/^hyd\d/, 'hyd', .35, .62, 1.0, .50]];
 export const spots = () => spotsOf(KIT, RULES);
 const at = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
 export const EXTRA = HYDRANT.map(([lvl, x, z, ry], i) => { const [cx, cz] = at(x, z, ry, -.20, 0), [lx, lz] = at(x, z, ry, -.20, .45); return { kind: 'call', lvl, x: cx, z: cz, lx, lz, h: 1.33, r: .75, i, ry }; }).concat({ kind: 'undr', lvl: 0, x: ANCHORS.under[0], z: ANCHORS.under[1] + .02, lx: ANCHORS.under[0], lz: ANCHORS.under[1] + .6, h: ANCHORS.under[2], r: .85, ry: 0 });

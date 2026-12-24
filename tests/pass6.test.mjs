@@ -73,17 +73,20 @@ test('게이트: 지금 층만 · 계단실이면 위아래 한 층 · 다른 �
   assert.ok(G.cells.every(c => !c.off) && !G.flat.off);
 });
 
-test('떨어진 공간 띠: 지하(−30) · 체육관(60) · 수영장(100) · 식당(140) — 다른 띠는 끈다', () => {
+test('떨어진 공간 띠: 지하(−30) · 비워 둔 옛 층 번호 5 · 6 · 7(60 · 100 · 140) — 다른 띠는 끈다', () => {
   const Y = bandList([{ y0: 0 }, { y0: 0 }, { y0: -30 }, { y0: 60 }, { y0: 100 }, { y0: 140 }, null]);
   assert.deepEqual(Y, [-30, 0, 60, 100, 140]);
   assert.equal(Y[bandOf(Y, 1.6)], 0); assert.equal(Y[bandOf(Y, 15)], 0); assert.equal(Y[bandOf(Y, -28)], -30); assert.equal(Y[bandOf(Y, 98.4)], 100); assert.equal(Y[bandOf(Y, 67)], 60); assert.equal(Y[bandOf(Y, 141.6)], 140);
   const B = [bld()], G = gates(B); G.bands = Y.map(() => ({ off: false })); G.ground = 1; G.cells.push({ x0: 0, x1: 1, z0: 0, z1: 1, off: false });
   applyZone(B, G, zoneOf(B, 36, 61.6, 19, null), 36, 19, P6C, 2);
   assert.deepEqual(G.bands.map(b => b.off), [true, true, false, true, true]);
-  assert.ok(G.flat.off && G.cells[0].off && G.bld[0].gShell.off && G.bld[0].gAll.off, '체육관에서는 땅 위 건물 · 캠퍼스 · 땅판도 안 그린다');
+  assert.ok(G.flat.off && G.cells[0].off && G.bld[0].gShell.off && G.bld[0].gAll.off, '떨어진 띠에서는 땅 위 건물 · 캠퍼스 · 땅판도 안 그린다');
   assert.ok(G.bld[0].gs.every(s => s.off) && G.bld[0].gf.every(s => s.off), '층 조각(안쪽 · 외벽 쪽)도 모두 뺀다');
 });
 
+test('새 체육관 · 수영장은 땅 위 띠(0)의 건물이라 안에 서도 땅 띠가 켜져 있다 (관중석 맨 위 · 수조 바닥 눈높이 포함)', async () => {
+  const Y = bandList([{ y0: 0 }, { y0: -30 }, { y0: 60 }, { y0: 100 }, { y0: 140 }]), { STAND, D } = await import('../gymPlan.js'), POOL = await import('../poolPlan.js'); for (const y of [STAND.rise * STAND.tiers + 1.6, D.RIDGE, POOL.BASIN.yN + 1.6, POOL.Y + 1.6]) assert.equal(Y[bandOf(Y, y)], 0, String(y));
+});
 // 장면에 붙인 전체 동작: 그리는 동안만 빠지고(레이캐스트 · 로직 그대로) · 밖으로 나오면 다 그린다 · 끄면 원래대로
 const rig = () => {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(); scene.add(camera);

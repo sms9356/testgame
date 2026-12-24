@@ -9,7 +9,7 @@ def draw(J, PL, items, load, OUT):
     [fm.fontManager.addfont('C:/Windows/Fonts/' + f) for f in ('malgun.ttf', 'malgunbd.ttf')]; plt.rcParams['font.family'] = 'Malgun Gothic'; plt.rcParams['axes.unicode_minus'] = False
     D, RM, WL, WINS, EXT, MT, VOL = (J[k] for k in ('D', 'ROOMS', 'WALLS', 'WINS', 'EXTDOORS', 'META', 'VOL')); T = D['T']; W2, D2 = D['W'] / 2, D['D'] / 2; INK, DIM, FUR = '#1b2a3a', '#8a3b2a', '#5b7486'; KN = J.get('NAMES', {})
     TINT = dict(court='#f3e3c0', stage='#e8cfa8', off='#e9e2f0', store='#e6e2d6', lobby='#f2ecdf', wet='#cfe6ec', pool='#cdeaf0', mach='#dcdfe0', seat='#ecd9d9', carpet='#ead6d3'); mm = lambda m: '{:,}'.format(int(round(m * 1000))); pdf = PdfPages(OUT + '/%s_설계도면.pdf' % MT['name'])
-    note = lambda a, t: a.text(-D2, W2 + 2.6, t, fontsize=9.5, color=INK); SC = MT.get('scale', '1/150'); made = []
+    OE = max([W2, *[s['x2'] for s in J.get('STEPS', []) if s.get('out') and s['x2'] > W2 and s['x1'] >= W2 - .01]]); NY = max(W2 + 2.6, OE + .75 if OE > W2 else 0); note = lambda a, t: a.text(-D2, NY, t, fontsize=9.5, color=INK); SC = MT.get('scale', '1/150'); made = []
     def sheet(t, no, sc=None):   # 도면은 가로로 눕힌다: 왼쪽 = 북
         f = plt.figure(figsize=(16.5, 11.7)); a = f.add_axes([.03, .09, .94, .88]); a.set_aspect('equal'); a.axis('off')
         for y, h, l in ((.017, .966, 1.6), (.017, .055, 1)): f.add_artist(Rectangle((.012, y), .976, h, fill=False, ec=INK, lw=l, transform=f.transFigure))
@@ -40,7 +40,7 @@ def draw(J, PL, items, load, OUT):
             for u, v in zip(zs, zs[1:]): a.annotate('', (u, -W2 - 1.3), (v, -W2 - 1.3), arrowprops=ar); a.text((u + v) / 2, -W2 - 1.6, mm(v - u), ha='center', va='center', fontsize=7.5, color=DIM)
             for u, v in zip(xs, xs[1:]): a.annotate('', (-D2 - 1.6, u), (-D2 - 1.6, v), arrowprops=ar); a.text(-D2 - 1.95, (u + v) / 2, mm(v - u), ha='center', va='center', rotation=90, fontsize=7.5, color=DIM)
             a.annotate('', (-D2, -W2 - 2.3), (D2, -W2 - 2.3), arrowprops=ar); a.text(0, -W2 - 2.6, mm(2 * D2), ha='center', va='center', fontsize=8.5, color=DIM); a.annotate('', (-D2 - 2.6, -W2), (-D2 - 2.6, W2), arrowprops=ar); a.text(-D2 - 2.95, 0, mm(2 * W2), ha='center', va='center', rotation=90, fontsize=8.5, color=DIM)
-        a.annotate('N', (-D2 - .4, W2 + 1.7), (-D2 + 1.4, W2 + 1.7), arrowprops=dict(arrowstyle='-|>', color=INK, lw=1.6), va='center', fontsize=12, weight='bold'); a.set_xlim(-D2 - 3.4, D2 + 2.4); a.set_ylim(W2 + 3.2, -W2 - 3.4)
+        a.annotate('N', (-D2 - .4, W2 + 1.7), (-D2 + 1.4, W2 + 1.7), arrowprops=dict(arrowstyle='-|>', color=INK, lw=1.6), va='center', fontsize=12, weight='bold'); a.set_xlim(-D2 - 3.4, D2 + 2.4); a.set_ylim(NY + .6, -W2 - 3.4)
     def save(f, n): f.savefig(OUT + '/%s.png' % n, dpi=100); pdf.savefig(f); plt.close(f); made.append(n)
     f, a = sheet('평면도', 'A-101'); base(a, dimm=True); note(a, '연면적 %.0f㎡ · %s' % (4 * W2 * D2, MT.get('note', ''))); save(f, 'A101_plan')
     f, a = sheet('종단면도 · 횡단면도', 'A-201'); CLR = dict(EXT='#24323f', ROOF='#6c7a80', SLAB='#8b979d', DECK='#b58a4c', CORE='#55656f', COL='#55656f'); top = max(v['h'] + v.get('rise', 0) for v in VOL); o = -top - 5

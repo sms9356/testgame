@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const ls = d => fs.readdirSync(new URL('../' + d, import.meta.url)).filter(f => /\.(m?js|html)$/.test(f)).map(f => (d ? d + '/' : '') + f);
 // 실려 나가는 코드 (tests · tools · server 는 빼고)
-const SHIPPED = [...ls(''), ...ls('rebuild')].filter(f => !/^(tests|tools|server)\//.test(f) && !/\.test\.m?js$/.test(f));
+const SHIPPED = [...ls(''), ...ls('rebuild'), ...ls('rooms')].filter(f => !/^(tests|tools|server)\//.test(f) && !/\.test\.m?js$/.test(f));
 // 글이 아니라 이름인 것 (텍스처 · 함수 이름 · 난수 씨앗) — 화면에 나오지 않는다
 const ALLOW = [/build1998SchoolWallPBR/g, /buildLayered1998Wall/g, /photo_bcast_1998/g, /rng\(1998\)/g];
 const BAN = /1998|[‘'’]98(?![\d'])|10년 ?전|십 ?년 ?전|ten years ago|10 years ago|十年前|10年前/i;

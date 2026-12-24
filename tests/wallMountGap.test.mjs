@@ -45,8 +45,8 @@ test('화장실에는 키 큰 수납장(청소도구함 2.1m)이 없고 걸레 �
 });
 
 test('층 분전반 함체는 복도 벽면(zN)에 붙고, 조작 지점은 함체 바로 앞(복도 한가운데가 아님)', () => {
-  const boxes = [...src.matchAll(/box\('steelG', r\.x1 \+ \.3, r\.x1 \+ 1\.1, y0 \+ \.6, y0 \+ 2\.0, ([^,]+),/g)];
-  assert.ok(boxes.length >= 2);
+  const boxes = [...src.matchAll(/[^n] panelBox\(r\.x1 \+ \.7, y0, ([^,]+), f\)/g)];   // 함체는 panelBox 한 곳에서 짓는다: 벽면 z 에서 앞으로 .23
+  assert.ok(boxes.length >= 2); assert.match(src, /function panelBox\(x, y0, z, f\) \{[^\n]*z1: z, z2: z \+ \.23[^\n]*box\('steelG', x - \.4, x \+ \.4, y0 \+ \.6, y0 \+ 2\.0, z, z \+ \.23/);
   for (const m of boxes) assert.equal(m[1].trim(), 'zN');
   assert.doesNotMatch(src, /mdl\('wall_speaker', r\.x1 \+ \.0[2-9]/);
 });

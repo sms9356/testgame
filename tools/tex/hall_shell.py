@@ -39,9 +39,9 @@ def cells(ax, c, a, b, sg, y0, y1, holes, mat, ys=()):   # 벽 한 면: 개구�
             run = [m, v1, v2]
 def wmat(ax, c, sg):
     def f(u, v):
-        r = room(u, c + sg * .02) if ax == 'z' else room(c + sg * .02, u)
-        if not r: x, z = (u, c + sg * .02) if ax == 'z' else (c + sg * .02, u); return None
-        if v < r['y'] or v > r['ce'] + .001: return None
+        x, z = (u, c + sg * .02) if ax == 'z' else (c + sg * .02, u); r = room(x, z)
+        if r and v > r['ce'] + .001: r = next((o for o in RM if o is not r and o['x1'] < x < o['x2'] and o['z1'] < z < o['z2'] and o['ce'] > v), None)   # 홀 안에 지은 방(대강당 조정실) 위로 이어지는 홀 벽
+        if not r or v < r['y'] or v > r['ce'] + .001: return None
         return 'in:' + (LOWW if v < r['y'] + dado(r) else HIGHW).get(r['fin'], 'W01')
     return f
 box4 = lambda p: (p['c'] - p['w'] / 2, p['c'] + p['w'] / 2, p.get('y0', p.get('y', 0)), p['y1'] if 'y1' in p else p.get('y', 0) + p['h'])
@@ -76,7 +76,7 @@ for c in CL:   # 고창 옆면
     for m, d1, d2 in (('ex:PAINT', 0, -.13), ('in:W01', -.13, -th)):
         for u1, v1, u2, v2 in ((a, y0, a, y1), (b, y0, b, y1), (a, y1, b, y1), (a, y0, b, y0)): p = [q(u1, v1, d1), q(u2, v2, d1), q(u2, v2, d2), q(u1, v1, d2)]; ori(m, p, mid - (Vector(p[0]) + Vector(p[2])) / 2, True)
 src = cut('IN_ = -(T + LIN)', '# ── 3. 외벽')
-for a, b in (("w['y0'] > .8:", ".8 < w['y0'] < 3 and s in 'NSEW':"), (".3 if lo else y0 - .75", ".3 if lo and y0 < 3 else y0 - 1.1 if s in 'NSEW' else y0 - .62")): assert src.count(a) == 1, a; src = src.replace(a, b)
+for a, b in (("w['y0'] > .8:", ".8 < w['y0'] < 3 and s in 'NSEW':"), (".3 if lo else y0 - .75", "max([.3 if lo and y0 < 3 else y0 - 1.1 if s in 'NSEW' else y0 - .62] + [q[3] + .14 for q in OH.get(s, []) if q[2] < y0 - .5 and q[3] < y0 and q[0] < b + .05 and q[1] > a - .05])")): assert src.count(a) == 1, a; src = src.replace(a, b)
 exec(compile(src, 'dorm_shell.py', 'exec'))
 for w in WINS:   # 높은 창 안쪽 공막이 철망틀
     if w['y0'] > 3 and J['META'].get('guard'):

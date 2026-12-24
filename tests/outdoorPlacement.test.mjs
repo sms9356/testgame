@@ -6,11 +6,13 @@ import { readFile } from 'node:fs/promises';
 
 import { NET, LAMPS as LP } from '../streetPlan.js';
 import { SITE } from '../cafePlan.js';
+import { SITE as GYM_SITE } from '../gymPlan.js';
+import { SITE as POOL_SITE } from '../poolPlan.js';
 
 const LAMPS = LP.filter(l => l[4] !== 'canopy').map(l => [l[0], l[1]]);
 const src = async f => (process.env.OUTDOOR_SRC_DIR ? readFile(process.env.OUTDOOR_SRC_DIR + '/' + f, 'utf8') : readFile(new URL('../' + f, import.meta.url), 'utf8'));
 const [mega, world, fac] = await Promise.all(['megaCampus15000.js', 'world.js', 'facilityRebuild.js'].map(src));
-const lit = (s, start, end) => { const i = s.indexOf(start); assert.ok(i >= 0, start); const a = s.indexOf(end[0], i), b = s.indexOf(end[1], a); return new Function('CAFE_SITE', 'return ' + s.slice(a, b + end[1].length))(SITE); };
+const lit = (s, start, end) => { const i = s.indexOf(start); assert.ok(i >= 0, start); const a = s.indexOf(end[0], i), b = s.indexOf(end[1], a); return new Function('CAFE_SITE', 'GYM_SITE', 'POOL_SITE', 'return ' + s.slice(a, b + end[1].length))(SITE, GYM_SITE, POOL_SITE); };
 const ZONES = lit(fac, 'export const ZONES = {', ['{', '\n};']);
 const num = (s, re) => { const m = s.match(re); assert.ok(m, String(re)); return +m[1]; };
 const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
@@ -50,9 +52,9 @@ test('야구장 · 테니스장 진입로는 펜스 출입문까지 이어지고
   const has = r => NET.some(p => p.every((v, i) => Math.abs(v - r[i]) < 1e-6));
   assert.ok(!has([71.7, 72.6, 6.5, 9.5]), '옛 야구장 진입로 (서쪽 펜스, 문 없음)');
   assert.ok(!has([71.7, 73.8, -16.5, -13.5]), '옛 테니스 진입로 (서쪽 펜스, 문 없음)');
-  // 야구장 북쪽 관람 출입문 x 88.2~90.2 (z ≈ -6) · 테니스장 북쪽 출입문 x 82.6~84.2 (z ≈ -24) 앞을 인도가 지난다
+  // 야구장 북쪽 관람 출입문 x 88.2~90.2 (z ≈ -6) · 옮긴 테니스장의 동쪽 출입문 x 65 (z 36.6~38.2) 앞을 인도가 지난다
   assert.ok(NET.some(p => p[0] <= 88.2 && p[1] >= 90.2 && p[2] <= -6 && p[3] >= -6.5), '야구장 출입문 진입로');
-  assert.ok(NET.some(p => p[0] <= 82.6 && p[1] >= 84.2 && p[2] <= -24.5 && p[3] >= -24), '테니스장 출입문 진입로');
+  assert.ok(NET.some(p => p[0] <= 65 && p[1] >= 67.5 && p[2] <= 36.6 && p[3] >= 38.2), '테니스장 출입문 진입로');
 });
 
 // 학우매점 정면 동쪽: 분리수거함 · 동쪽 파라솔 충돌이 1.45m 지그재그 틈만 남기고, 분리수거함이 동편 대로를 20cm 침범하던 것

@@ -53,7 +53,7 @@ const YARD = [
   { x1: 65.92, x2: 66.08, z1: 25.37, z2: 25.53, k: 'sodiumPole' },
 ];
 export const STORE_COLLIDERS = [...WALLS, ...FURN, ...YARD, ...doorLeafBoxes()];
-export const POOL_FENCE = { x1: 51, x2: 65, z1: 25.0, z2: 25.24 };   // 기존 게임 충돌 (건드리지 않음)
+export const POOL_FENCE = { x1: 49, x2: 65, z1: 27.94, z2: 28.06 };   // v562: 옛 수영장 담 자리 → 테니스장 북쪽 펜스 (이름은 그대로)
 export const ZONE_D = { x1: 60.6, x2: 66.4, z1: 21.9, z2: 24.8 };      // 「매점 앞」 빈터: 충돌 상자 없음
 export const STORE_WALKWAY = { x1: 64.3, x2: 69.3, z1: 21.44, z2: 23.6 };  // 문 칸 동쪽 → 동편 대로(x 69.3) · 진입로(z 21.2~23.6) 중 앞벽 바깥: 충돌 상자 · 소품 없음 (폭 2.16m)
 export const WEST_PARASOL = { x: 57.3, z: 23.0 };                     // 예전 (56.8, 24.5) — 담장과 겹치던 것
@@ -154,7 +154,7 @@ export function installStoreRebuild(ctx) {
   // 3) 재질 (묶음마다 하나 · 아틀라스는 자리 표시 텍스처를 먼저 두고 다가가면 이미지만 바꾼다 — 셰이더 재컴파일 없음)
   const placeholder = c => { const cv = typeof document !== 'undefined' ? document.createElement('canvas') : null; if (cv) { cv.width = cv.height = 4; const g = cv.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 4, 4); }
     const t = new THREE.Texture(cv || undefined); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 4; if (cv) t.needsUpdate = true; return t; };
-  const ATLAS = { labels: placeholder('#9a9488'), print: placeholder('#8c8a82') }; let atlasState = 'none';
+  const ATLAS = { labels: placeholder('#9a9488'), print: placeholder('#8c8a82') }; ATLAS.labels.userData.text = ATLAS.print.userData.text = true; let atlasState = 'none';
   const txCache = new Map();
   const tileTex = (name, data = false, dir = 'assets/tex/') => { const key = dir + name; if (txCache.has(key)) return txCache.get(key); const t = typeof document === 'undefined' ? new THREE.Texture() : new THREE.TextureLoader().load(dir + name + '.webp'); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = 8; txCache.set(key, t); return t; };
   const pbr = (m, nrm, rgh, ns) => { if (nrm) { m.normalMap = tileTex(nrm, true); m.normalScale.set(ns, ns); } if (rgh) { m.roughnessMap = tileTex(rgh, true); m.roughness = Math.min(1, m.roughness / .6); } return m; };
@@ -232,7 +232,7 @@ export function installStoreRebuild(ctx) {
   }
   function loadAtlases(small) {
     if (typeof document === 'undefined') return; atlasState = small ? 'small' : 'big'; const sz = small ? 1024 : 2048;
-    for (const k of ['labels', 'print']) new THREE.ImageLoader().load(`${STORE_DIR}${k}_${k === 'labels' && !small ? 4096 : sz}.webp`, img => { const t = ATLAS[k]; t.dispose(); t.image = img; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; });   // dispose: 자리 표시 4px 로 이미 올라간 GPU 텍스처는 크기를 못 바꾼다 (texStorage) → 지우고 새로 올림
+    for (const k of ['labels', 'print']) new THREE.ImageLoader().load(`${STORE_DIR}${k}_${k === 'labels' && !small && ctx.fine && ctx.fine() ? 4096 : sz}.webp`, img => { const t = ATLAS[k]; t.dispose(); t.image = img; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; });   // dispose: 자리 표시 4px 로 이미 올라간 GPU 텍스처는 크기를 못 바꾼다 (texStorage) → 지우고 새로 올림
   }
   // 바깥(간판 · 차양 · 마당)은 바로, 실내 구역은 가까워지면 불러온다
   loadZone('facade'); loadZone('yard'); loadZone('props'); loadZone('remodel');   // remodel: 리모델 v543 소품 (Blender · 천장 선풍기)

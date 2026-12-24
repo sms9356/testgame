@@ -25,7 +25,7 @@ const SHOTS = [
   // 단체 사진 배경 (사람은 tools/photo_people.js 가 같은 카메라로 따로 그려 합성한다 — grid = 바닥 높이 표본 [x0, z0, x1, z1, 간격])
   { id: 'grad_a', tp: [0, 26, 0], cam: [0, 1.8, 32], look: [0, 2.4, 19], fov: 42, grid: [-9, 12, 9, 26, .25] },
   { id: 'grad_b', tp: [0, 30, 0], cam: [5, 1.9, 42], look: [1, 2.8, 20], fov: 42, grid: [-9, 12, 9, 26, .25] },
-  { id: 'gym', tp: [38, 28.1, 5], eye: true, yaw: Math.PI / 2, pitch: .05, fov: 62, exp: 1.6 },
+  { id: 'gym', tp: [92.9, -14, 0], eye: true, yaw: 0, pitch: .05, fov: 62, exp: 1.6 },
   { id: 'library', tp: [17, 2.4, 0], sh: 3.6, eye: true, yaw: -Math.PI / 2 + .3, pitch: -.12, fov: 64, exp: 1.7 },
   { id: 'classroom', tp: [-29.5, 4.6, 0], sh: 7.2, eye: true, yaw: Math.PI / 2 + .25, pitch: -.15, fov: 64, exp: 1.7 },
   { id: 'bcast', tp: [-42.5, 3.2, 0], sh: 10.8, eye: true, yaw: -Math.PI / 2 + .5, pitch: -.12, fov: 64, exp: 1.8, grid: [-49, -3, -36, 10, .25], gridTop: 12.3 },

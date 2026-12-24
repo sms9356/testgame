@@ -1,9 +1,9 @@
 // 큰 홀 건물(체육관 · 수영장 · 대강당) 공용 시공 (v562~) — 설계 *Plan.js → CAD(tools/cad/hall_cad.py) → 블렌더 본체(tools/tex/hall_shell.py) 를 게임에 세운다
 //   · 충돌 · 문 · 회로 · 표지 붙이기는 여기서, 건물마다 다른 표지와 장치는 gymBuild.js 처럼 따로 둔다. 좌표는 설계 파일에만 있다
 import * as THREE from './vendor/three.module.js';
-import { hallCols, innerDoors } from './hallKit.js?v=561';
-import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=561';
-import { elecPlan, rigDoor } from './unionBuild.js?v=561';
+import { hallCols, innerDoors } from './hallKit.js?v=562';
+import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=562';
+import { elecPlan, rigDoor } from './unionBuild.js?v=562';
 const PI = Math.PI, HP = PI / 2, FH = 3.6, FL = .012;
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝: 인스턴스로 묶지 않는다
 export const NAVY = ['#24485a', '#f3efe0'], RED = ['#a83226', '#fff4e6'], YEL = ['#f0c818', '#1a1a1a'], GRN = ['#2f6a48', '#f4f2e4'], BLU = ['#1f5f9a', '#f2f6fa'], PAP = ['#f6f3e6', '#26323a'];

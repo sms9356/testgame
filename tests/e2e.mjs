@@ -261,6 +261,7 @@ async function extrasRun() {
 async function reachAudit() {
   sec('도달성 감사 (막힌 통로 · 가려진 조사 지점)');
   const p = await page();
+  // 새 수영장: 물이 찬 동안 수조 바닥(배수구)은 막혀 있다 — 배수구 조사 지점은 데크에 있고, 물이 빠지면 내려간다 (poolRemodel.test.mjs 가 퍼즐을 돌려 본다)
   // 소프트웨어 GL: 게임 화면에선 매 프레임 전체 장면을 그려 모델 작업(프레임당 하나)이 30초에 하나꼴로 느려진다 → 가벼운 타이틀 화면에서 먼저 다 받는다
   await p.waitForFunction(() => window.__modelsDone, null, { timeout: 180000 });
   await E(p, () => { localStorage.clear(); __g.newGame(); }); await started(p); await skipIntro(p); await W(p, 600);
@@ -270,9 +271,9 @@ async function reachAudit() {
     const g = __g, out = []; g.ghost.active = false; g.state = 'playing'; if (window.__rbRel) window.__rbRel();   // 새 건물: 방금 생긴 조사 지점까지 옮긴 뒤 점검
     g.world.doorList.forEach(d => { if (d.rect) d.rect.off = true; }); (g.world.facDoors || []).forEach(D => { D.t = D.target = 1; D.open = true; D.sync(); });   // 캠퍼스 시설 실내 문도 연다
     g.floors.forEach(F => F && F.col.forEach(c => { if (c.gate) c.off = true; }));   // 미션으로 여는 문(옥상 녹슨 철문 등)도 열린 것으로
-    const SEEDS = { 0: [[0.8, -11.2]], 4: [[18, -16], [1.5, .95]] };   // B1: 계단실 방화문 앞   // 순간이동 문으로만 들어가는 공간 (본관 ↔ 별관 실내 연결복도)
+    const SEEDS = { 0: [[0.8, -11.2]], 4: [[18, -16], [1.5, .95], [28.65, -13]] };   // B1: 계단실 방화문 앞 · 공동구(사다리로만 들어간다)   // 순간이동 문으로만 들어가는 공간 (본관 ↔ 별관 실내 연결복도)
     const S = .2, r = .3, FF = {};
-    const AREA = { 0: [-100, 100, -100, 90, [0, 40]], 1: [-36, 36, -10, 10, [4, 0]], 2: [-36, 36, -10, 10, [4, 0]], 3: [-36, 36, -10, 10, [0, -6]], 4: [-36, 36, -36, 10, [4, 0]], 5: [15, 52, 5, 33, [38, 27]], 6: [-60, -28, 16, 60, [-35.5, 38]], 7: [-49, -29, 7, 23, [-39, 20]], 8: [-21, 21, -10, 10, [-15.2, -5.2]], 9: [-21, 21, -10, 10, [-15.2, -5.2]], 10: [-21, 21, -10, 10, [-15.2, -5.2]] };
+    const AREA = { 0: [-100, 100, -100, 90, [0, 40]], 1: [-36, 36, -10, 10, [4, 0]], 2: [-36, 36, -10, 10, [4, 0]], 3: [-36, 36, -10, 10, [0, -6]], 4: [-36, 41, -44, 10, [4, 0]], 8: [-21, 21, -10, 10, [-15.2, -5.2]], 9: [-21, 21, -10, 10, [-15.2, -5.2]], 10: [-21, 21, -10, 10, [-15.2, -5.2]] };
     const flood = f => { if (FF[f]) return FF[f]; const F = g.floors[f]; const [x0, x1, z0, z1, [sx, sz]] = AREA[f]; const nx = Math.round((x1 - x0) / S), nz = Math.round((z1 - z0) / S);
       // 높이를 따라 걷는다(게임의 STEP_UP 처럼): 발 높이 + 0.4m 이하 윗면은 올라서고(관람석 · 무대 계단을 한 단씩), 그보다 높은 것만 막는다
       const blocked = (x, z, ft = 0) => F.col.some(c => !c.off && !(c.h != null && c.h <= ft + .4) && !(c.y0 != null && c.y0 > ft + 1.5) && x > c.x1 - r && x < c.x2 + r && z > c.z1 - r && z < c.z2 + r);

@@ -1,20 +1,20 @@
-import { FAC_MOVES } from './campusRelayout.js?v=561';
+import { FAC_MOVES } from './campusRelayout.js?v=562';
 // 캠퍼스 인도 재배치: 예전 배치(옛 시설 · 옛 본관 기준)로 깔린 보도블록이 새 건물 벽을 뚫고 지나가거나
 // 서로 겹쳐(같은 높이 → 깜빡임) 지저분했다 → 예전 보도를 모두 걷고, 같은 경로를 격자로 합친 뒤
 // 건물 바닥 사각형을 빼고, 새 현관마다 진입로를 이어 한 장의 겹침 없는 인도로 다시 깐다 (경계엔 연석).
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { ZONES } from './facilityRebuild.js?v=561';
+import { ZONES } from './facilityRebuild.js?v=562';
 
-import { NET, CROSS, TACTILE } from './streetPlan.js?v=561';
-import { sharedOutMat, outTex } from './outdoorTex.js?v=561';
+import { NET, CROSS, TACTILE } from './streetPlan.js?v=562';
+import { sharedOutMat, outTex } from './outdoorTex.js?v=562';
 export { NET };   // 길 좌표 · 종류는 streetPlan.js (설계 v3)
 
 const CELL = .2, X0 = -130, X1 = 130, Z0 = -100, Z1 = 90;
 // 칸 값: 1 보행로 보도블록 · 2 앞마당 판석 · 3 순환로 아스팔트 · 4 보행로 테두리(적갈색 한 줄) · 5 앞마당 테두리(짙은 회색 한 줄)
 const KIND = { walk: 1, plaza: 2, road: 3 };
 // 길을 깔지 않는 자리: 시설 · 코트 · 경기장 · 정자 · 기념석 · 모래밭 · 운동장 잔디
-const KEEP_OUT = [[74, 94, -50, -28], [74, 94, -23, -7], [72, 96, -5, 21], [51, 65, -1.5, 13.5], [73, 95, 30, 48], [58.9, 68.1, 14.8, 21.2], [58, 65.5, -53, -47], [31.2, 38.8, -52, -45],
+const KEEP_OUT = [[49, 65, 28, 48], [72, 96, -5, 21], [51, 65, -1.5, 13.5], [73, 95, 30, 48], [58.9, 68.1, 14.8, 21.2], [65, 66.2, -50.8, -47.2], [-20.4, -12.7, -44.2, -37.8], [-25.2, -21.8, -44.4, -39.3], [31.2, 38.8, -52, -45],
   [-30.6, -19.4, 55.2, 60.5], [-14.3, -8.8, 60.4, 66.6], [-22.2, -17.6, 62.4, 65.7], [3.9, 11.6, 59.3, 68.2], [-27.2, 27.2, 14.9, 53.4], [50.7, 60.2, -26.2, -16.4], [53.0, 62.8, -13.2, -9.6], [-5.2, 11.2, -60.2, -44.0], [-26.6, 8.6, -96.5, -75.5]];
 if (typeof window !== 'undefined') window.__pathKEEP = KEEP_OUT;   // world.js 도 NET 을 읽는다 (node 시험에선 window 없음)
 const near = (a, b) => Math.abs(a - b) < .05;
@@ -105,8 +105,8 @@ export function carveOldWalks(scene, pave, curbMat) {
 }
 
 // 재배치 뒤 남은 잔재 · 인도 위 장애물 정리 (늦게 불러오는 모델이 있어 몇 번 더 돈다)
-//   ① 옛 수영장 현관문(옛 자리 동쪽 벽 바깥) · 옛 야외농구장 바닥 선  ② 새 인도 위에 놓인 작은 인스턴스 소품(화단 풀 · 쓰레기통 · 라바콘 등)
-const LEFTOVER = [[-34.7, -31.5, 38.2, 43.8, 99], [28.0, 44.6, 37.0, 57.0, .06], [69.8, 72.6, -10.0, -7.0, 99], [-49.2, -47.8, 25.8, 27.2, 99]];   // + 동편 대로 위 옛 광장 소품 · 급식실 서쪽 길 위 잔해   // [x1, x2, z1, z2, 이 높이 아래 메시만]
+//   ① 옛 야외농구장 바닥 선  ② 새 인도 위에 놓인 작은 인스턴스 소품(화단 풀 · 쓰레기통 · 라바콘 등)
+const LEFTOVER = [[28.0, 44.6, 37.0, 57.0, .06], [69.8, 72.6, -10.0, -7.0, 99], [-49.2, -47.8, 25.8, 27.2, 99]];   // + 동편 대로 위 옛 광장 소품 · 급식실 서쪽 길 위 잔해   // [x1, x2, z1, z2, 이 높이 아래 메시만]
 const CLEAN_SEEN = new WeakSet();
 export function cleanupCampus({ scene, floors }) {
   const inner = new Set(); floors.forEach((F, i) => { if (F && i) { inner.add(F.interior); if (F.shell) inner.add(F.shell); } });
@@ -124,9 +124,6 @@ export function cleanupCampus({ scene, floors }) {
       const L = LEFTOVER.find(r => c.x > r[0] && c.x < r[1] && c.z > r[2] && c.z < r[3] && bb.max.y < r[4] && bb.min.y > -.5); if (L) { o.visible = false; hid++; } return; }
     o.children.forEach(walk); };
   scene.children.forEach(walk);
-  // 옛 체육관 골조(창틀 · 창 · 띠 — 벽 없이 떠 있던 것): 새 외관(FAC_gym)을 지었으니 걷는다
-  scene.traverse(o => { if (!o.isMesh || !o.visible) return; let rel = false, fac = false; for (let a = o; a; a = a.parent) { if (a.userData && a.userData.relaid) rel = true; if (/^FAC_/.test(a.name || '')) fac = true; } if (!rel || fac) return;
-    bb.setFromObject(o); if (bb.isEmpty() || bb.max.y < .3) return; bb.getCenter(c); if (c.x > 73.4 && c.x < 94.6 && c.z > -50.6 && c.z < -27.4) { o.visible = false; hid++; } });
   hid += carveFloating(scene);
   { const OUT = window.__g && window.__g.world && window.__g.world.OUT; if (OUT && OUT.userData.pave) hid += carveOldWalks(scene, OUT.userData.pave, OUT.userData.curbMat); }
   // 옮긴 시설(역사관 · 천문관 · 대강당 · 수영장)의 옛 자리에 남은 통째 충돌 상자: 빈 땅인데 건물처럼 막혀 있었다

@@ -1,9 +1,9 @@
 // 학생회관 생활 상호작용 (v555): 소방 설비(발신기 → 경종 → 수신기 정지 · 복구, 소화전함, 비상등 점검) · 분전반 문 · 무대 조명 · 사진부 안전등과 인화 · 밴드부 악기 · 식당 …
 //   · 공용 종류(수도 · 화장실 칸 · 냉장고 · 가스레인지 · 책장 …)는 dormLife.js 의 것을 그대로 쓴다. 자리는 unionPlan.js 이름표(t), 글은 unionText.js
 //   · 전기 기구는 자기 분기 차단기를 따른다 (분전반에서 내리면 그 방 기구만 꺼진다) · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installPlanLife, spotsOf, TXT as BT, MSG as BM } from './dormLife.js?v=559';
-import { D, KIT, ROOMS, ZW, HYDRANT } from './unionPlan.js?v=559';
-import { TXT as UT, MSG as UM } from './unionText.js?v=559';
+import { installPlanLife, spotsOf, TXT as BT, MSG as BM } from './dormLife.js?v=560';
+import { D, KIT, ROOMS, ZW, HYDRANT } from './unionPlan.js?v=560';
+import { TXT as UT, MSG as UM } from './unionText.js?v=560';
 const HP = Math.PI / 2, FH = D.FH;
 export const TXT = { ...BT, ...UT }, MSG = { ...BM, ...UM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]

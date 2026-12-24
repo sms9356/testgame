@@ -32,7 +32,7 @@ test('배치: 모델 파일 · 크기표가 있고 벽을 뚫거나 천장에 �
   const bad = [], cr = JSON.parse(await read('assets/models/fac/credits.json'));
   for (const k of KIT) { const b = MODEL_BOUNDS[k.m]; assert.ok(b, k.m); if (k.m.startsWith('fac/')) { assert.ok(cr.assets.includes(k.m.slice(4)), k.m); await access(new URL(`../assets/models/${k.m}.glb`, import.meta.url)); }
     const r = roomAt(k.x, k.z); if (!r) continue; const v = k.v || [1, 1, 1], c = Math.cos(k.ry), s = Math.sin(k.ry), xs = [], zs = []; for (const x of [b[0] * v[0], b[3] * v[0]]) for (const z of [b[2] * v[2], b[5] * v[2]]) { xs.push(k.x + x * c + z * s); zs.push(k.z + z * c - x * s); }
-    const x1 = Math.min(...xs), x2 = Math.max(...xs), z1 = Math.min(...zs), z2 = Math.max(...zs); if (/exit_sign|KHOD|KSLN|KTSK|KRTN/.test(k.m) || k.t === 'hand2') continue;   // 배식구 · 퇴식구를 메우는 대 · 벽 없이 트인 전실 | 조리실 경계의 손 세정대
+    const x1 = Math.min(...xs), x2 = Math.max(...xs), z1 = Math.min(...zs), z2 = Math.max(...zs); if (/_EXL[DLR]|KHOD|KSLN|KTSK|KRTN/.test(k.m) || k.t === 'hand2') continue;   // 배식구 · 퇴식구를 메우는 대 · 벽 없이 트인 전실 | 조리실 경계의 손 세정대
     if (x1 < r.x1 - .07 || x2 > r.x2 + .07 || z1 < r.z1 - .07 || z2 > r.z2 + .07 || k.y + b[4] * v[1] > D.CEIL + .02) bad.push([k.m, r.id, (x1 - r.x1).toFixed(2), (r.x2 - x2).toFixed(2), (z1 - r.z1).toFixed(2), (r.z2 - z2).toFixed(2), (k.y + b[4] * v[1]).toFixed(2)].join(' ')); }
   assert.deepEqual(bad, []);
 });

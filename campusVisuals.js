@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
-import { outTex } from './outdoorTex.js?v=559';
-import { LAMP_LENS } from './outdoorModels.js?v=559';
-import { LAMPS } from './streetPlan.js?v=559';
+import { outTex } from './outdoorTex.js?v=560';
+import { LAMP_LENS } from './outdoorModels.js?v=560';
+import { LAMPS } from './streetPlan.js?v=560';
 
 let turf;
 export function turfMaterial() {

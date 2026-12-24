@@ -11,18 +11,24 @@ const { D, IX, IZ, ROOMS, room, planRoom, b1RoomAt, ANCHORS, LIGHTS, PANELS, OUT
 const read = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
 
 const COLS = BUILD.b1Cols(true).map(([x1, x2, z1, z2, o]) => ({ x1: Math.min(x1, x2), x2: Math.max(x1, x2), z1: Math.min(z1, z2), z2: Math.max(z1, z2), h: o.h })), G = .05, R = .27;
-for (const [x1, x2] of [[-4.15, -1], [1, 4.15]]) COLS.push({ x1, x2, z1: -1.75, z2: -1.45 }); COLS.push({ x1: 12, x2: 17.4, z1: -14, z2: -13.68 }, { x1: 18.6, x2: 24, z1: -14, z2: -13.68 });   // 계단실 앞벽 (world.js) · 방공호 남벽 (game.js)
+COLS.push({ x1: 12, x2: 17.4, z1: -14, z2: -13.68 }, { x1: 18.6, x2: 24, z1: -14, z2: -13.68 });   // 방공호 남벽 (game.js)
 for (const x of LOCKERS) COLS.push({ x1: x - .97, x2: x + .97, z1: -1.49, z2: -.99 });   // 숨는 사물함
 function walk(x0, z0) {
   const free = (x, z) => !COLS.some(c => !(c.h != null && c.h <= .34) && x > c.x1 - R && x < c.x2 + R && z > c.z1 - R && z < c.z2 + R), seen = new Map(), q = [[Math.round(x0 / G), Math.round(z0 / G)]];
-  while (q.length) { const [i, j] = q.pop(); for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const k = a + ',' + b, x = a * G, z = b * G; if (seen.has(k) || Math.abs(x) > IX || z < -16.5 || z > IZ || (z < -13.6 && Math.abs(x - 18) > 1.6) || (Math.abs(x) < 4 && z < -2.6) || !free(x, z)) continue; seen.set(k, [x, z]); q.push([a, b]); } }
+  while (q.length) { const [i, j] = q.pop(); for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) { const k = a + ',' + b, x = a * G, z = b * G; if (seen.has(k) || Math.abs(x) > IX || z < -16.5 || z > IZ || (z < -13.6 && Math.abs(x - 18) > 1.6) || !free(x, z)) continue; seen.set(k, [x, z]); q.push([a, b]); } }
   return [...seen.values()];
 }
-const REACH = walk(0, -2.0), near = (x, z, r, f = () => true) => REACH.some(p => Math.hypot(p[0] - x, p[1] - z) < r && f(p));   // 진입 계단실 앞
+const REACH = walk(...PLAN.STAIR_DOOR.stand), near = (x, z, r, f = () => true) => REACH.some(p => Math.hypot(p[0] - x, p[1] - z) < r && f(p));   // 중앙 계단실 방화문 앞
 
 test('공간: 계단에서 모든 방 · 방폭 전실 · 방공호 앞까지 걸어서 이어진다', () => {
   for (const r of ROOMS) { const n = REACH.filter(p => p[0] > r.x1 && p[0] < r.x2 && p[1] > r.z1 && p[1] < r.z2).length * G * G; assert.ok(n > r.area * .16, `${r.name} ${n.toFixed(1)}㎡`); }
   assert.ok(near(18, -15.35, .3), '방공호 안'); for (const d of DOORS) for (const s of [-1, 1]) assert.ok(near(d.x, d.z + s * .75, .12), `${d.id} 앞뒤`);
+});
+test('계단실 칸: 가구 · 배관 · 등 · 전기 · 소방 기구가 계단이 지나가는 자리에 들어가지 않고, 옛 콘크리트 계단 자리는 대피 홀이 되었다', () => {
+  const inS = (x, z) => x > STAIR.x1 - .9 && x < STAIR.x2 + .9 && z > STAIR.z1 && z < STAIR.z2 + .8, bad = [];   // 양옆 0.9m = 설비 샤프트 (막힌 벽)
+  for (const k of KIT) if (inS(k.x, k.z)) bad.push(k.m); for (const p of PLAN.PIPES) for (let i = 1; i < p.pts.length; i++) for (let t = 0; t <= 1; t += .02) { const [x, , z] = p.pts[i].map((v, j) => p.pts[i - 1][j] + (v - p.pts[i - 1][j]) * t); if (inS(x, z)) { bad.push(p.id); break; } }
+  for (const l of LIGHTS) for (const [x, z] of [...l.lamps, l.sw]) if (inS(x, z)) bad.push(l.id); for (const o of [...OUTLETS, ...DETECT, ...HYDRANT, ...PLAN.EXTS, ...PLAN.EXITS, ...PLAN.GUIDES]) if (inS(o[1], o[2])) bad.push(o.join()); assert.deepEqual(bad, []);
+  const H = room('hall'); assert.ok(H.area > 50, String(H.area)); for (const t of ['BNCH', 'CRTS', 'GSMK', 'WCHR', 'EMLT', 'water_cooler']) assert.ok(KIT.some(k => k.m.endsWith(t) && k.x > H.x1 && k.x < H.x2 && k.z > H.z1 && k.z < H.z2), t); const n = REACH.filter(p => p[0] > H.x1 && p[0] < H.x2 && p[1] > H.z1 && p[1] < H.z2).length * G * G; assert.ok(n > H.area * .4, n.toFixed(1));
 });
 test('안전: 연료 · 보일러 · 발전기 · 고압 전기 · 저수조가 서로 다른 방이고 유류탱크는 방유제 안에 있다', () => {
   const of = t => { const k = KIT.find(q => q.t === t); return planRoom(k.x, k.z).id; }; assert.equal(new Set(['oiltank', 'boilA', 'genset', 'hvA', 'wtank', 'gascyl'].map(of)).size, 6);
@@ -35,14 +41,14 @@ test('조사: 기존 증거 · 임무 자리와 모든 상호작용 자리에 �
 });
 test('장소 판정: 방마다 이름이 있고 복도 · 홀 · 방공호 · 비밀 자료실은 방이 아니다', () => {
   for (const r of ROOMS) { const q = b1RoomAt(r.cx + .3, r.z1 > 0 ? r.z2 - .1 : r.cz); if (['corr', 'hall'].includes(r.id)) assert.equal(q, null); else assert.equal(q.name, r.name); }
-  assert.equal(b1RoomAt(18, -24), null); assert.equal(b1RoomAt(32, 6), null); assert.equal(b1RoomAt(.8, -5.2).type, 'stair'); assert.equal(b1RoomAt(-28, -5).type, 'boiler');
+  assert.equal(b1RoomAt(18, -24), null); assert.equal(b1RoomAt(32, 6), null); assert.equal(b1RoomAt(.8, -5.2), null); assert.equal(b1RoomAt(.8, 5.2).type, 'stair'); assert.equal(b1RoomAt(-28, -5).type, 'boiler');
   const n = PLAN.nav(); for (const p of n.nodes) assert.ok(near(p.x, p.z, .35), `노드 ${p.x},${p.z}`); for (const [a, b] of n.edges) assert.ok(n.nodes[a] && n.nodes[b]);
 });
 test('배치: 모델 파일 · 크기표가 있고 벽을 뚫거나 천장에 닿지 않는다', async () => {
   const bad = [], cr = JSON.parse(await read('assets/models/fac/credits.json'));
   for (const k of KIT) { const b = MODEL_BOUNDS[k.m]; assert.ok(b, k.m); if (k.m.startsWith('fac/')) { assert.ok(cr.assets.includes(k.m.slice(4)), k.m); await access(new URL(`../assets/models/${k.m}.glb`, import.meta.url)); }
     const r = planRoom(k.x, k.z); if (!r) continue; const v = k.v || [1, 1, 1], c = Math.cos(k.ry), s = Math.sin(k.ry), xs = [], zs = []; for (const x of [b[0] * v[0], b[3] * v[0]]) for (const z of [b[2] * v[2], b[5] * v[2]]) { xs.push(k.x + x * c + z * s); zs.push(k.z + z * c - x * s); }
-    const x1 = Math.min(...xs), x2 = Math.max(...xs), z1 = Math.min(...zs), z2 = Math.max(...zs); if (/exit_sign/.test(k.m)) continue;
+    const x1 = Math.min(...xs), x2 = Math.max(...xs), z1 = Math.min(...zs), z2 = Math.max(...zs); if (/_EXL[DLR]/.test(k.m)) continue;
     if (x1 < r.x1 - .07 || x2 > r.x2 + .07 || z1 < r.z1 - .07 || z2 > r.z2 + .07 || k.y + b[4] * v[1] > D.CEIL + .02) bad.push([k.m, r.id, (x1 - r.x1).toFixed(2), (r.x2 - x2).toFixed(2), (z1 - r.z1).toFixed(2), (r.z2 - z2).toFixed(2), (k.y + b[4] * v[1]).toFixed(2)].join(' ')); }
   assert.deepEqual(bad, []);
 });
@@ -54,7 +60,7 @@ test('방향: 보이는 모델과 충돌 상자가 같은 쪽을 향한다', () 
 });
 test('배관: 관 끝이 허공에서 끝나지 않는다 — 설비 · 다른 관 · 벽이나 천장에 닿는다', () => {
   const box = k => { const b = MODEL_BOUNDS[k.m], v = k.v || [1, 1, 1], c = Math.cos(k.ry), s = Math.sin(k.ry), xs = [], zs = []; for (const x of [b[0] * v[0], b[3] * v[0]]) for (const z of [b[2] * v[2], b[5] * v[2]]) { xs.push(k.x + x * c + z * s); zs.push(k.z + z * c - x * s); } return [Math.min(...xs), Math.max(...xs), k.y + b[1] * v[1], k.y + b[4] * v[1], Math.min(...zs), Math.max(...zs)]; };
-  const kit = KIT.filter(k => MODEL_BOUNDS[k.m] && !/WOUT|FIXD|HETD|SMKD|exit_sign/.test(k.m)).map(box), seg = (p, a, b) => { const d = a.map((v, i) => b[i] - v), l = d.reduce((q, v) => q + v * v, 0) || 1, t = Math.max(0, Math.min(1, p.reduce((q, v, i) => q + (v - a[i]) * d[i], 0) / l)); return Math.hypot(...p.map((v, i) => v - a[i] - d[i] * t)); };
+  const kit = KIT.filter(k => MODEL_BOUNDS[k.m] && !/WOUT|FIXD|HETD|SMKD|_EXL[DLR]/.test(k.m)).map(box), seg = (p, a, b) => { const d = a.map((v, i) => b[i] - v), l = d.reduce((q, v) => q + v * v, 0) || 1, t = Math.max(0, Math.min(1, p.reduce((q, v, i) => q + (v - a[i]) * d[i], 0) / l)); return Math.hypot(...p.map((v, i) => v - a[i] - d[i] * t)); };
   const bad = []; for (const p of PLAN.PIPES) for (const e of [p.pts[0], p.pts.at(-1)]) { const [x, y, z] = e;
     if (y > 3.35 || Math.abs(x) > 35.3 || Math.abs(z) > 9.5) continue; if (kit.some(b => x > b[0] - .03 && x < b[1] + .03 && y > b[2] - .03 && y < b[3] + .03 && z > b[4] - .03 && z < b[5] + .03)) continue;
     if (PLAN.PIPES.some(q => q !== p && q.pts.slice(1).some((b, i) => seg(e, q.pts[i], b) < p.r + q.r + .01))) continue; bad.push(`${p.id} ${e}`); }
@@ -100,6 +106,8 @@ test('세월의 때: 얼룩 · 포스터가 자기 방 벽 · 바닥 · 천장�
     const ax = 'NS'.includes(q.s) ? 'z' : 'x', at = ax === 'z' ? q.g.c[2] : q.g.c[0], W = WALLS.filter(w => w.ax === ax && Math.abs(w.at - at) < .35 && q.u > w.a - .1 && q.u < w.b + .1); if (!W.length) bad.push(n + ' 벽 없음');
     for (const w of W) for (const o of w.op) if (Math.abs(o.c - q.u) < (o.w + q.w) / 2 + .06 && q.y - q.h / 2 < o.y1 + .08 && q.y + q.h / 2 > o.y0 - .08) bad.push(n + ' 문 ' + (o.id || o.k));
     if (q.poster) for (const g of signs) if (Math.abs((ax === 'z' ? g.z : g.x) - at) < .05 && Math.abs((ax === 'z' ? g.x : g.z) - q.u) < (g.w + q.w) / 2 && Math.abs(g.y - q.y) < (g.h + q.h) / 2) bad.push(n + ' 안내판 ' + g.t); }
+  // 곰팡이 그림은 왼쪽 · 아래가 반듯하게 잘려 있다: 그 두 변은 벽 구석 · 바닥(뒤집으면 천장)에 닿아야 한다
+  for (const [i, q] of STAINS.entries()) if (q.k === 'mould') { const g = BUILD.stainList()[i], r = room(q.id), j = 'NS'.includes(q.s) ? 0 : 2, cut = g.c[j] - g.u[j] * (q.flip ? -1 : 1) * q.w / 2, lo = q.up ? D.CEIL - (q.y + q.h / 2) : q.y - q.h / 2; if (Math.min(...(j ? [r.z1, r.z2] : [r.x1, r.x2]).map(e => Math.abs(cut - e))) > .03 || lo > .06) bad.push(`mould ${q.id} ${q.s} ${q.u} 잘린 변 ${cut.toFixed(2)}`); }
   assert.deepEqual(bad, []); for (const f of ['b1_stain', 'b1_poster', 'b1_floor']) await access(new URL(`../assets/tex/${f}.webp`, import.meta.url)); assert.equal(new Date(2008, 9, 1).getDay(), 3);   // 달력: 2008년 10월 1일 = 수요일
 });
 test('상호작용: 종류마다 눌리고 글이 나온다 · 모두 지하층에 있다', async () => {

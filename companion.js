@@ -7,9 +7,9 @@
 //   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
 //   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
-import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=559';
-import { canTeleportUnseen, occludes } from './minaDirector.js?v=559';
-import { SPEED } from './moveFeel.js?v=559';
+import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=560';
+import { canTeleportUnseen, occludes } from './minaDirector.js?v=560';
+import { SPEED } from './moveFeel.js?v=560';
 
 // ───────────────────────── 1. 대사 (한국어 원문 = 번역 사전 키 · lang/*.json) ─────────────────────────
 // s: 서연이 지훈에게 · j: 지훈이 서연에게 (둘 다 반말 — partnerRadio · story.js 말투)
@@ -238,9 +238,9 @@ export function trailAdvance(T, o, dist) {
   o.blockedJump = false; return o;
 }
 // 발자취에서 (f, x, z) 에 가장 가까운 점 번호 (r m 안 · 없으면 -1)
-export function trailNearest(T, f, x, z, r = 2.5) {
+export function trailNearest(T, f, x, z, r = 2.5, y = null) {   // y: 발 높이 — 위아래로 겹친 계단에서 다른 층 발자취에 붙지 않게
   let best = -1, bd = r * r; const L = T.pts;
-  for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; if (p.f !== f) continue; const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = i; } }
+  for (let i = L.length - 1; i >= 0; i--) { const p = L[i]; if (p.f !== f || (y != null && Math.abs((p.y || 0) - y) > 1.2)) continue; const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = i; } }
   return best;
 }
 // 발자취 끝(플레이어)에서 뒤로 d m 지점의 번호 — 같은 층 · 건너뛰기 없이. 발자취가 그만큼 길지 않으면 -1
@@ -269,7 +269,7 @@ export function trailFollowStep(F, dt, E) {
   { const q = L[o.i]; if (F.on && q && !q.jump && q.f === F.f && Math.hypot(q.x - F.x, q.z - F.z) > 3.2) F.on = false; }   // 발자취에서 벗어났다(다른 길로 옮겨짐) → 다시 붙는다
   if (F.on && dp > 30) { F.sepT += dt; if (F.sepT > 2) F.on = false; } else F.sepT = 0;
   if (!F.on && L.length) {   // 붙기: 지금 자리 근처 발자취에서 · 없으면 보이지 않을 때만 플레이어 뒤 발자취로
-    const i = dp <= 30 || F.f !== E.pf ? trailNearest(T, F.f, F.x, F.z, 2.5) : -1;   // 다른 층에 남았어도 제 층 발자취를 따라 계단까지 걸어간다
+    const i = dp <= 30 || F.f !== E.pf ? trailNearest(T, F.f, F.x, F.z, 2.5, F.y) : -1;   // 다른 층에 남았어도 제 층 발자취를 따라 계단까지 걸어간다
     if (i >= 0) { F.on = true; o.i = i; }
     else if (E.hidden) { let k = trailBackIndex(T, 2.4); if (k >= 0 && !E.unseen(L[k].f, L[k].x, L[k].z)) k = trailHiddenBack(T, E.pf, E.unseen);
       if (k >= 0) { putAt(F, L[k]); o.i = k; F.on = true; F.stats.rejoins++; } else F.stats.waits++; }

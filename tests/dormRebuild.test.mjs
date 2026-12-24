@@ -43,7 +43,7 @@ test('배치: 모델 파일 · 크기표가 있고 벽을 뚫거나 천장에 �
   for (const k of DORM_KIT) { const b = MODEL_BOUNDS[k.m]; assert.ok(b, k.m); if (k.m.startsWith('fac/')) { assert.ok(cr.assets.includes(k.m.slice(4)), k.m); await access(new URL(`../assets/models/${k.m}.glb`, import.meta.url)); }
     const v = k.v || [1, 1, 1], c = Math.cos(k.ry), s = Math.sin(k.ry), xs = [], zs = []; for (const x of [b[0] * v[0], b[3] * v[0]]) for (const z of [b[2] * v[2], b[5] * v[2]]) { xs.push(k.x + x * c + z * s); zs.push(k.z + z * c - x * s); }
     const x1 = Math.min(...xs), x2 = Math.max(...xs), z1 = Math.min(...zs), z2 = Math.max(...zs), r = ROOMS.concat(PLAN.CORRS).find(r => r.lvl === k.f && k.x >= r.x1 - .01 && k.x <= r.x2 + .01 && k.z >= r.z1 - .01 && k.z <= r.z2 + .01); assert.ok(r, k.m);
-    if (/exit_sign/.test(k.m)) continue; if (x1 < r.x1 - .05 || x2 > r.x2 + .05 || z1 < r.z1 - .05 || z2 > r.z2 + .05 || k.y + b[4] * v[1] > D.CEIL + .02) bad.push([k.m, r.id, (x1 - r.x1).toFixed(2), (r.x2 - x2).toFixed(2), (z1 - r.z1).toFixed(2), (r.z2 - z2).toFixed(2), (k.y + b[4] * v[1]).toFixed(2)].join(' ')); }
+    if (/_EXL[DLR]/.test(k.m)) continue; if (x1 < r.x1 - .05 || x2 > r.x2 + .05 || z1 < r.z1 - .05 || z2 > r.z2 + .05 || k.y + b[4] * v[1] > D.CEIL + .02) bad.push([k.m, r.id, (x1 - r.x1).toFixed(2), (r.x2 - x2).toFixed(2), (z1 - r.z1).toFixed(2), (r.z2 - z2).toFixed(2), (k.y + b[4] * v[1]).toFixed(2)].join(' ')); }
   assert.deepEqual(bad, []);
 });
 test('방향: 보이는 모델과 충돌 상자가 같은 쪽을 향한다 (칸막이가 90도 돌아가 있던 일)', () => {

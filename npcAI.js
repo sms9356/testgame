@@ -7,9 +7,9 @@
 //   · 대사: npcMind.js — 장 · 소지품 · 시간 · 차단기 상태로 고르고, 한 말을 기억하며 힌트를 막연 → 구체로 · 사건 반응(정전 · 처음 온 방 · 증거 · 계단)
 //   · 끄기: ?nonpc (민아는 예전 따라가기로)
 // 앞부분(격자 · A* · 상태 기계)은 THREE 없이 동작한다 (tests/npcAI.test.mjs)
-import { approach, turnSpeed, createLineGate, createSpeechQueue, PRIO, hintDirector as HD, idleBehavior, occludes, canTeleportUnseen, MUTTER_IDS, EXAM_IDS } from './minaDirector.js?v=559';
-import { pickSeat, seatAcross, seatHeight, seatFront, itemComment, decorFor } from './minaInteract.js?v=559';
-import { MIND_VER, MINA_LINES, newMemory, sanitizeMemory, pickLine, reactLine, canReact, markReact, EMO_LINE, EMO_FOLLOW, emotionOf, hintLine, EMOTIONS, CH_HINT as CH_HINT_ } from './npcMind.js?v=559';
+import { approach, turnSpeed, createLineGate, createSpeechQueue, PRIO, hintDirector as HD, idleBehavior, occludes, canTeleportUnseen, MUTTER_IDS, EXAM_IDS } from './minaDirector.js?v=560';
+import { pickSeat, seatAcross, seatHeight, seatFront, itemComment, decorFor } from './minaInteract.js?v=560';
+import { MIND_VER, MINA_LINES, newMemory, sanitizeMemory, pickLine, reactLine, canReact, markReact, EMO_LINE, EMO_FOLLOW, emotionOf, hintLine, EMOTIONS, CH_HINT as CH_HINT_ } from './npcMind.js?v=560';
 
 // ───────────────────────── 1. 걷기 격자 ─────────────────────────
 export function createNavGrid({ x0, z0, x1, z1, cell = .3 }) {
@@ -334,6 +334,9 @@ export function dodgeView(G, x, z, V, clear, occ, out) {
   return false;
 }
 
+// 지하 계단에서 1층 격자로 넘어오기 전인가: 계단실 안에서 발이 바닥 아래이거나, 바닥 높이라도 그 칸을 걸을 수 없을 때(창살문 둘레)
+export const climbing = (p, inPit, free) => p.y > -5 && p.y < .3 && !!inPit && inPit(p.x, p.z) && (p.y < -.1 || !free(p.x, p.z));
+
 export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, debug, mind, elec, now, outdoor, busy, nearby, fails, voice, board, tagName, view, seats, playerSeat, smart }) {
   const MAIN = R.MAIN, ANX = R.ANX || null, FH = MAIN.spec.FH, BLDS = [MAIN, ANX].filter(Boolean);
   const clock = now || (() => performance.now() / 1000);
@@ -506,6 +509,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
   let enabled = true, buildDone = false, lastLine = null, pend = null;   // pend: 격자가 아직 없을 때 불러온 자리
   function playerLayer() {
     if (P.floor !== 0) return -9; const y = P.sh || 0, x = P.x, z = P.z;
+    if (y < -.1 && y > -5 && R.inPit && R.inPit(x, z)) return -9;   // 지하 계단실: 격자가 없다 — 첫 단부터 발자취로 따라온다 (예전 반올림은 계단참까지 1층으로 쳐서 민아가 위에 멈춰 섰다)
     for (let i = 0; i < BB.length; i++) if (inBB(BB[i], x, z)) { const f = Math.round(y / FH); return f >= 0 && f < BLDS[i].spec.floors && grids[f] ? f : -9; }
     return y < 1 && LYR[OUT] && grids[OUT] && walkableAt(grids[OUT], x, z) ? OUT : -9;   // 바깥: 현관 ~ 정문 구역 안에서만 (그 밖은 예전 방식)
   }
@@ -729,6 +733,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     const t0 = performance.now(), pf = playerLayer(), pl = env.player;
     pl.x = P.x; pl.z = P.z; pl.f = pf; pl.y = P.sh || 0; pl.on = isPlaying() && pf !== -9;
     if (pf === -9) { n.active = false; return null; }
+    if (!n.active && m && m.visible && climbing(m.position, R.inPit, (x, z) => walkableAt(grids[0], x, z)) && Math.hypot(m.position.x - P.x, m.position.z - P.z) < 14) return null;   // 아직 지하 계단을 올라오는 중이거나 창살문 문턱(격자는 닫힌 문으로 재서 못 걷는 칸)이다: 걸을 수 있는 복도 칸에 설 때까지 발자취로 마저 걷는다
     if (!n.active) {   // 예전 방식에서 넘어옴: 지금 자리가 같은 층 걸을 수 있는 곳이면 거기서, 아니면 플레이어 뒤에
       n.active = true; const my = m ? m.position.y : -99, f = Math.round(my / FH), q = pend; pend = null;
       if (q && q.f === pf && Math.hypot(q.x - P.x, q.z - P.z) < 25 && place(q.f, q.x, q.z)) { /* 세이브 자리 */ } else

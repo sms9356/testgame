@@ -1,7 +1,7 @@
-import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=559';
-import { ROOMS as B1_ROOMS } from './b1Plan.js?v=559';
+import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=560';
+import { ROOMS as B1_ROOMS, STAIR as B1_STAIR } from './b1Plan.js?v=560';
 // 미니맵 / 전체 지도 렌더러
-import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=559';
+import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=560';
 
 const COL = { tech: '#3a4a3a', fusion: '#2c3f55', lang: '#2c3f4a', smart: '#2c3a55', club: '#3a4a2c', cooking: '#3a4a4a', craft: '#4a3f2f', broadcast: '#4a2a2a', boiler: '#4a3a2a', electric: '#4a4a2a', storage: '#3a3a30', records: '#3a4030', cleaning: '#2f3f4a', generator: '#4a2f2f', pump: '#2a3f4a', exit: '#5a2a2a', class: '#27384a', office: '#4a3a28', nurse: '#2f4a46', counsel: '#3f3a4f', library: '#3a4a2c', lab: '#2c4a3a', computer: '#2c3f55', music: '#4a2f3a', art: '#4a432c', toilet: '#38334d', stair: '#5a5a58' };
 
@@ -109,15 +109,15 @@ export function drawMap(ctx, W, H, o) {
     const B1C = { boiler: '#4a3a30', electric: '#4a4626', generator: '#44403a', cleaning: '#34444a', exit: '#4c3030', airlock: '#3c4238', tank: '#2c4452', pump: '#2c4048', oil: '#46382c', workshop: '#3e4038', storage: '#3e3c36', mgmt: '#38443e', records: '#443e34', comm: '#34384c' };
     fillRect(-36.3, -9.9, 36.3, 9.9, '#26292b');
     B1_ROOMS.forEach(r => { fillRect(r.x1, r.z1, r.x2, r.z2, B1C[r.type] || '#3d403e'); if (r.id !== 'corr') strokeRect(r.x1, r.z1, r.x2, r.z2, '#0c0c0c', 1.5); });
-    fillRect(-4, -9.6, 4, -1.6, '#3a3d3a'); strokeRect(-4, -9.6, 4, -1.6, '#0c0c0c', 1.5);
+    { const q = B1_STAIR; fillRect(q.x1, q.z1, q.x2, q.z2, '#3a3d3a'); strokeRect(q.x1, q.z1, q.x2, q.z2, '#0c0c0c', 1.5);   // 중앙 계단실: 동쪽 = 1층에서 내려오는 첫 비행, 서쪽 = 전실로 내려오는 둘째 비행 (본관 1층 지도와 같은 자리 · 방향)
+      for (let i = 0; i < 12; i++) { fillRect(.15, 3.94 + i * .3, 2.87, 4.16 + i * .3, '#8d8f86'); fillRect(-2.87, 3.94 + i * .3, -.15, 4.16 + i * .3, '#6d6f68'); } }
     fillRect(28, 1.75, 36, 9.9, '#3a2a48'); strokeRect(28, 1.75, 36, 9.9, '#0c0c0c', 1.5);
     fillRect(12, -34, 24, -14, '#3a3e3c'); strokeRect(12, -34, 24, -14, '#8a8a80', 1.5);
     strokeRect(-36.3, -9.9, 36.3, 9.9, '#9ab0be', 2);
-    for (let i = 0; i < 9; i++) fillRect(-3.4, -8.9 + i * .52, 1.4, -8.62 + i * .52, '#8d8f86');   // 계단 디딤판
     if (labels) { ctx.fillStyle = '#d6d2c2'; ctx.textAlign = 'center';
       B1_ROOMS.forEach(r => { if (r.id === 'corr') return; const n = r.name.replace(/ \(.*/, ''), w = (r.x2 - r.x1) * S - 4; let fs = 12; ctx.font = fs + 'px sans-serif'; while (fs > 8 && ctx.measureText(n).width > w) { fs--; ctx.font = fs + 'px sans-serif'; }
         if (ctx.measureText(n).width <= w) ctx.fillText(n, X(r.cx), Y(r.cz)); else { ctx.save(); ctx.translate(X(r.cx), Y(r.cz)); ctx.rotate(-Math.PI / 2); ctx.fillText(n, 0, 3); ctx.restore(); } });
-      ctx.font = '11px sans-serif'; ctx.fillText('진입 계단실', X(-.9), Y(-2.6)); ctx.font = '12px sans-serif'; ctx.fillText('비밀 자료실', X(32), Y(6)); ctx.fillStyle = '#d8c890'; ctx.fillText('방공호 · 지하 보존서고', X(18), Y(-24)); }
+      ctx.font = '11px sans-serif'; ctx.fillText('중앙 계단실', X(0), Y(8.55)); ctx.font = '12px sans-serif'; ctx.fillText('비밀 자료실', X(32), Y(6)); ctx.fillStyle = '#d8c890'; ctx.fillText('방공호 · 지하 보존서고', X(18), Y(-24)); }
   } else {
     const an = floor >= 8, lay = an ? ANNEX.floors[floor - 8] : LAYOUT[floor], sl = an ? ANNEX.slots : SLOTS, hx = an ? 20.3 : 36.3;
     fillRect(-hx, -1.75, hx, 1.75, '#3d403e');

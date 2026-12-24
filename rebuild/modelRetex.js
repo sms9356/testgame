@@ -2,7 +2,7 @@
 //   의자: 파란 플라스틱 좌판 · 등판 → 니스 칠 너도밤나무 합판(결 · 모서리 닳음), 쇠파이프 다리 → 회녹색 도장
 //   책상: 상판 합판에 볼펜 낙서 · 수정액 · 컴퍼스로 판 자국 · 연필 자국, 상판 옆 띠(에지 밴드)는 짙은 갈색
 // 1024² 캔버스 1장씩(원본과 같은 크기 → 텍스처 메모리 증가 없음, 원본은 버린다). 매 프레임 비용 없음.
-import * as THREE from '../vendor/three.module.js';
+import * as THREE from '../vendor/three.module.js'; import { addExitPanel } from './exitPanel.js?v=560';
 
 const rng = seed => { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 function repaint(mat, fn) {
@@ -54,7 +54,7 @@ export function dropTransmission(root) {
   return n;
 }
 export function retexSchoolModel(name, scene) {
-  dropTransmission(scene);
+  dropTransmission(scene); if (addExitPanel(name, scene)) return;   // 유도등: 함체 앞에 빛나는 판
   const fn = JOBS[name]; if (!fn || typeof document === 'undefined') return;
   const seen = new Set(); scene.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (m && !seen.has(m)) { seen.add(m); try { repaint(m, fn); } catch (e) { console.warn('[retex]', name, e && e.message); } } });
 }

@@ -4,9 +4,10 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=559';
-import { whenIdle } from './idleTasks.js?v=559';
-import { dropTransmission } from './rebuild/modelRetex.js?v=559';
+import { perfMark } from './perfProfiler.js?v=560';
+import { whenIdle } from './idleTasks.js?v=560';
+import { dropTransmission } from './rebuild/modelRetex.js?v=560';
+import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=560';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -15,7 +16,7 @@ export function installPerf(ctx) {
   const rig = new THREE.Group(); rig.name = 'perfLightPool'; rig.userData.dynamic = true; scene.add(rig);
   const pool = Array.from({ length: ctx.poolSize || POOL }, () =>   // 성능 4차: 보통 이하는 3개 (픽셀마다 계산하는 점조명 수 — 부팅 때 정해 셰이더 변형이 바뀌지 않게)
  { const l = new THREE.PointLight(0xffffff, 0, 10, 2); l.userData.perfPool = true; rig.add(l); return l; });
-  C = { ...ctx, pool, src: [], units: [], ims: [], big: [], seen: new WeakSet(), seenIm: new WeakSet(), seenBig: new WeakSet(), unitMesh: new WeakSet(), adopt: [], R: 18, avg: 33, t: 0, rebuildT: 0, v: new THREE.Vector3(), b: new THREE.Box3(), s: new THREE.Sphere(), indoors: false };
+  C = { ...ctx, pool, slots: lampSlots(pool), lsN: 0, src: [], units: [], ims: [], big: [], seen: new WeakSet(), seenIm: new WeakSet(), seenBig: new WeakSet(), unitMesh: new WeakSet(), adopt: [], R: 18, avg: 33, t: 0, rebuildT: 0, v: new THREE.Vector3(), b: new THREE.Box3(), s: new THREE.Sphere(), indoors: false };
   rebuild();
   // 늦게 불러오는 실사 소품 인스턴스(rebuild/models.js 의 RBM_*): 예전엔 다음 rebuild(3 · 8 · 15 · 30 · 60 · 120 · 240초, 그것도 멈춰 섰을 때)까지
   //   컬링에 안 들어가 책상 · 의자 · 선풍기 · 소화기 수천 개(측정: 정문에서 940만 삼각형 · 3,850 드로콜)를 통째로 그렸다 → 만들어지는 즉시 등록
@@ -141,28 +142,35 @@ function cullStep() {
   }
 }
 
-function lightStep() {
-  const p = C.camera.getWorldPosition(C.v), cand = [];
+// 켜진 점조명을 카메라에서 가까운 순서로. mark: 바로 전에도 켜져 있던 등인지 적어 둔다 (방금 켠 등은 서서히가 아니라 바로 밝힌다)
+function lightsNear(mark) {
+  const p = C.camera.getWorldPosition(C.v), cand = [], n = mark ? ++C.lsN : 0;
   for (const l of C.src) {
     if (!l.visible || l.intensity <= 0) continue;
     let vis = true; for (let a = l.parent; a; a = a.parent) if (!a.visible) { vis = false; break; }
     if (!vis || !l.parent) continue;
+    if (mark) { l._new = l._lit !== n - 1; l._lit = n; }
+    if (l.userData.dim >= 1) continue;   // dim: 지하 계단을 내려가는 만큼 바닥 위 본관 등을 줄인다 (rebuildGame.js)
     const wp = (l._wp ||= new C.THREE.Vector3()); if (!l._wpT || C.now - l._wpT > 1500) { l.getWorldPosition(wp); l._wpT = C.now + Math.random() * 500; } const d = wp.distanceTo(p);   // 대부분 고정 조명 → 위치는 1.5초마다만 다시 잰다 (매 프레임 588개 행렬 갱신이 컸다)
     if (l.distance > 0 && d > l.distance + 30) continue;
-    cand.push([d + (l.userData.bias || 0), l, wp]);
+    cand.push([d + (l.userData.bias || 0), l]);
   }
-  cand.sort((a, b) => a[0] - b[0]);
-  for (let i = 0; i < C.pool.length; i++) {
-    const q = C.pool[i], c = cand[i];
-    if (!c) { q.intensity = 0; continue; }
-    const l = c[1]; q.position.copy(c[2]); q.color.copy(l.color); q.intensity = l.intensity; q.distance = l.distance; q.decay = l.decay;
-  }
+  return cand.sort((a, b) => a[0] - b[0]).map(c => c[1]);
 }
+const shine = (q, l, k) => { q.position.copy(l._wp); q.color.copy(l.color); q.intensity = l.intensity * (1 - (l.userData.dim || 0)) * k; q.distance = l.distance; q.decay = l.decay; };
+// 다른 카메라(CCTV) 한 장: 그 카메라에서 가까운 등으로 바로 비춘다 — 플레이어 쪽 칸은 건드리지 않는다
+function lightNow() { const near = lightsNear(false); C.pool.forEach((q, i) => { if (near[i]) shine(q, near[i], 1); else q.intensity = 0; }); }
+function lightStep() {
+  const near = lightsNear(true), on = new Set(near); assignSlots(C.slots, near, { live: l => on.has(l), fresh: l => l._new, snap: !!C.lsSnap }); C.lsSnap = false;
+  for (const { src: l } of C.slots) if (l) { l.getWorldPosition(l._wp); l._wpT = C.now + Math.random() * 500; }   // 비추는 등은 자리도 늘 새로 잰다 (들고 다니는 빛 · 옮겨 붙는 층 등이 최대 2초 늦게 따라왔다)
+}
+function lightFade(dt) { if (fadeSlots(C.slots, dt)) C.lsT = 1; for (const s of C.slots) if (s.src) shine(s.q, s.src, s.k); else s.q.intensity = 0; }
 
 export function perfTick(dt, indoors) {
   if (!C) return;
-  C.indoors = !!indoors; C.now = performance.now();
+  C.indoors = !!indoors; C.now = performance.now(); if (C.jump > 0) { C.jump--; C.lsT = 1; C.lsSnap = true; C.cullAt = 0; C.fullBig = true; }
   C.lsT = (C.lsT || 0) + dt; if (C.lsT > .08) { C.lsT = 0; perfMark('L.pre'); lightStep(); perfMark('L.lightStep'); }   // 조명 고르기는 초당 12번이면 충분
+  lightFade(dt);
   const ms = Math.min(250, dt * 1000); C.avg += (ms - C.avg) * .05;
   C.t += dt; C.rebuildT += dt;
   // 늦게 불러오는 소품 GLB(교실 책상 · 의자 인스턴스 등)도 컬링에 넣는다 — 실제 시간 기준: 예전엔 게임 시간(dt 상한) 기준이라
@@ -177,9 +185,11 @@ export function perfTick(dt, indoors) {
   if (!C.cullAt || C.now - C.cullAt > 250) { C.cullAt = C.now; C.t = 0;
     const t0 = performance.now();
     if (C.avg > 45) C.R = Math.max(14, C.R - 1); else if (C.avg < 24) C.R = Math.min(30, C.R + .5);
-    cullStep(); perfMark('L.cullStep'); C.cullMs = Math.round(performance.now() - t0);
+    cullStep(); C.fullBig = false; perfMark('L.cullStep'); C.cullMs = Math.round(performance.now() - t0);
   }
 }
+// 멀리 옮겨 섰을 때(방화문 · 사다리 · 순간이동): 다음 세 프레임 동안 등 고르기 · 거리 컬링을 바로 다시 한다 — 첫 프레임의 카메라는 아직 옛 자리라 한 번으로는 모자란다
+export function perfJump() { if (C) C.jump = 3; }
 // 다른 모듈(예전 건물 정리)이 인스턴스를 걷어 낼 때: 컬링이 들고 있는 원본 행렬에도 반영해야 다시 살아나지 않는다
 // 늦은 배칭(lateBatch)이 새 메시를 만든 뒤: 안개 거리 컬링 목록에 바로 넣는다 (다음 rebuild 를 기다리지 않게)
 export function perfRescanBig() { if (C) scanBig(); }
@@ -257,6 +267,6 @@ export function withPerfCamera(camera, indoors, render) {
   if (!C) return render();
   const previousCamera=C.camera, previousIndoors=C.indoors;
   C.camera=camera;C.indoors=!!indoors;
-  try {C.fullBig=true;lightStep();cullStep();return render();}
-  finally {C.camera=previousCamera;C.indoors=previousIndoors;lightStep();cullStep();C.fullBig=false;}
+  try {C.fullBig=true;lightNow();cullStep();return render();}
+  finally {C.camera=previousCamera;C.indoors=previousIndoors;lightFade(0);cullStep();C.fullBig=false;}
 }

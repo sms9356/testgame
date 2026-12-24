@@ -35,3 +35,10 @@
 
 ## 학우매점 소품 (assets/models/store/store_props.glb)
 - Poly Haven (CC0): plastic_monobloc_chair_01, painted_wooden_bench, plastic_crate_02 — https://polyhaven.com (1k 텍스처, webp 로 변환 · 감량)
+
+## 본관 방송실 (v560)
+- bc_weave_* (흡음 벽 천) · bc_loop_* (고리 카펫) · bc_terr_map (인조석 물갈기 바닥): 직접 생성 (`tools/tex/bcast_tex.py`)
+- bc_screens.webp (모니터 화면): 이 게임 화면을 직접 찍어 만든 것 · assets/img/bc_console.webp (방송 장비 앞판): 직접 만든 3D 모델을 렌더한 것 (`tools/tex/bcast_ui.py`)
+
+## 본관 지하 계단실 (v560)
+- b1st_ao.webp (그늘): 직접 만든 3D 모델에서 구운 것 (`tools/tex/b1stair_shell.py`) · 벽 · 바닥 재질은 본관 것을 그대로 쓴다

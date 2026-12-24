@@ -42,7 +42,7 @@ export async function furnishRooms({ scene, RBG, world, getP }) {
         placed.push({ o, b, f: r.floor, room: r.label, name });
       } catch (e) { console.warn('[furnish v2]', key, e && e.message); } await new Promise(q => setTimeout(q, 0)); }
     } }
-  setInterval(() => { const P = getP(); if (!P) return; const inB = P.floor === 0 && RBG.inBuilding && RBG.inBuilding(P.x, P.z), pf = Math.round((P.sh || 0) / 3.6);
+  setInterval(() => { const P = getP(); if (!P) return; const inB = P.floor === 0 && RBG.inBuilding && RBG.inBuilding(P.x, P.z), pf = Math.max(0, Math.round((P.sh || 0) / 3.6));
     for (const it of placed) it.o.visible = P.floor === 0 && (inB ? it.f === pf : it.f === 0 && Math.hypot(it.o.position.x - P.x, it.o.position.z - P.z) < 40); }, 400);
   return placed.length;
 }

@@ -2,10 +2,10 @@
 //   · 전기 · 소방(발신기 · 부수신기 · 소화전함 · 분전반 문)은 unionLife.js installMepLife, 수도 · 사물함은 dormLife.js 것을 그대로 쓴다. 자리는 b1Plan.js 이름표(t), 글은 b1Text.js
 //   · 동력(PP-B1 = LP-2)은 주 차단기가 올라간 뒤에만 산다 — 그 전에는 비상 발전기가 전등 · 콘센트(LP-1)만 버틴다 (game.js 가 elec 으로 넘긴다)
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (송풍기 · 집수정 · 시설창고 선반 · 주 차단기 · 방공호 조사 지점은 game.js) · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=559';
-import { spotsOf } from './dormLife.js?v=559';
-import { KIT, ROOMS, HYDRANT, planRoom } from './b1Plan.js?v=559';
-import { TXT as BT, MSG as BM } from './b1Text.js?v=559';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=560';
+import { spotsOf } from './dormLife.js?v=560';
+import { KIT, ROOMS, HYDRANT, planRoom } from './b1Plan.js?v=560';
+import { TXT as BT, MSG as BM } from './b1Text.js?v=560';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...BT }, MSG = { ...UM, ...BM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]

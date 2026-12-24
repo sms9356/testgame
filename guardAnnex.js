@@ -1,8 +1,8 @@
 // 경비동 별관: 정문 안쪽 기존 경비실 북쪽 벽에 바로 붙인 관제실 + 열쇠보관실.
 // 중앙 보도(서쪽)로 출입문이 나 있고, 남쪽 벽은 경비실 북쪽 벽과 맞닿는다.
 import * as THREE from './vendor/three.module.js';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=559';
-import { guard3D, MWALL } from './guardKit.js?v=559';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './rebuild/staticBatch.js?v=560';
+import { guard3D, MWALL } from './guardKit.js?v=560';
 const KEEP = new WeakMap();   // 관제실 반환값(화면 · 열쇠 · 보관함 문 …) — 근무실 정리 때도 건드리지 않는다
 
 export const ANNEX = Object.freeze({ x1: 4.8, x2: 11.4, z1: 59.6, z2: 64.95, h: 2.8, t: .15, xp: 8.0, doorZ1: 61.2, doorZ2: 62.2, innerZ1: 60.3, innerZ2: 61.3 });
@@ -166,7 +166,7 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   else { G.add(boxMesh(5.1, 6.95, .74, .79, 63.95, 64.75, desk, 1)); G.add(boxMesh(5.15, 6.9, 0, .74, 64.5, 64.75, dark, 1)); }
   col(5.1, 6.95, 63.95, 64.8, false, .79);
   if (!K3) G.add(boxMesh(5.05, 6.95, .95, 2.5, 64.68, 64.8, dark, 1));
-  const screens = [], labels = ['CAM-01 정문', 'CAM-02 본관 1F 복도', 'CAM-03 B1 복도', 'CAM-04 교무실 앞', 'CAM-05 체육관', 'CAM-06 방송실', 'CAM-07 수영장', 'CAM-08 청운학사', 'CAM-09 옥상'];
+  const screens = [], labels = ['CAM-01 정문', 'CAM-02 본관 1F 복도', 'CAM-03 B1 복도', 'CAM-04 교무실 앞', 'CAM-05 체육관', 'CAM-06 방송실 앞', 'CAM-07 수영장', 'CAM-08 청운학사', 'CAM-09 옥상'];
   for (let i = 0; i < 9; i++) {
     const cx = 5.42 + (i % 3) * .6, cy = 2.17 - Math.floor(i / 3) * .52;
     const sm = new THREE.MeshBasicMaterial({ map: screenTex(labels[i], i + 1), toneMapped: false }), row = Math.floor(i / 3), m = K3 ? plane(G, sm, MWALL.w, MWALL.h, MWALL.x + (i % 3 - 1) * MWALL.sx, MWALL.y + .27 + (2 - row) * MWALL.sy, MWALL.sz, Math.PI) : plane(G, sm, .56, .4, cx, cy, 64.665, Math.PI);

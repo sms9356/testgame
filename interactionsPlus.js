@@ -4,6 +4,7 @@
 //   방송실 조정실: 카세트 데크에 꽂힌 테이프 틀기 (「학교종」 반주 — 늘어진 카세트 소리)
 //   새 건물 실사 모델: 정수기 물 마시기 · 벽시계 보기 · 소화기 · 화분
 // 메시는 처음 쓸 때만 만든다(커튼) — 평소 그리기 비용은 차임 스위치함 하나뿐. 전등 스위치는 전기팀 담당이라 손대지 않는다.
+import { SPOT as BC_SPOT } from './bcastPlan.js?v=560';
 export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNote, P, FL, giveItem }) {
   const wallDeco = o => { o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); if (!bb.isEmpty()) (RBG.wallDeco ||= []).push({ id: o.name, x1: bb.min.x, x2: bb.max.x, z1: bb.min.z, z2: bb.max.z, y1: bb.min.y, y2: bb.max.y }); };   // 벽 장식 등록 — 벽걸이 장치가 피한다
   if (!RBG || !RBG.BLD || installInteractionsPlus.done) return 0; installInteractionsPlus.done = true;
@@ -15,7 +16,7 @@ export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNot
     '1': '<b>[10월 전국연합 학력평가]</b><br>10. 14 (화) 1~4교시 · 언어 · 수리 · 외국어 · 사회/과학 탐구<br>※ 컴퓨터용 사인펜 · 수정테이프 지참',
     '2': '<b>[2학년 수학여행 안내]</b><br>10. 28 (화) ~ 30 (목) 2박 3일 · 경주 · 부산<br>※ 참가 동의서 10. 17 (금) 까지 담임 선생님께',
     '3': '<b>[2009학년도 수능 D-34]</b><br>2008. 11. 13 (목) — 지금 자면 꿈을 꾸지만, 지금 공부하면 꿈을 이룬다' };
-  const add = (b, lx, lz, y0, h, label, fn, r = 1.3) => { const [x, z] = b.toWorld(lx, lz); world.props.push({ kind: 'look', floor: 0, rbY: y0, x, z, y: y0 + h, r, label, fn, n: 0, _rb: true, plus: true }); n++; };
+  const add = (b, lx, lz, y0, h, label, fn, r = 1.3) => { const [x, z] = b.toWorld(lx, lz); world.props.push({ kind: 'look', floor: 0, rbY: y0, x, z, y: y0 + h, r, label, fn, n: 0, _rb: true, _eq: true, plus: true }); n++; };
   for (const b of RBG.BLD) {
     if (!b.props || !b.spec) continue; const FH = b.spec.FH || 3.6;
     const rooms = b.props.filter(p => p.kind === 'room' && p.label);
@@ -63,11 +64,11 @@ export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNot
     }
     // 교실 분리수거함 (mainBuilding classBins 가 남긴 자리)
     for (const q of b.props.filter(p => p.kind === 'binLook')) add(b, q.x, q.z, q.y - .8, .8, '분리수거함 들여다보기', p => { sfx.clank(.4); return pk(['구겨진 방송 원고 한 장 — “모두, 집으로 돌아가세요.”', '찢어진 기사 스크랩. “서린고 ‘단순 실종’…”', '빈 우유팩과 매점 빵 봉지뿐이다.', '종이류 칸에 가정통신문 다발 — “10월 12일 야간 자율학습 없음”.']); }, 1.3);
-    // 방송실 조정실 카세트 데크 (콘솔 위 카세트 케이스 3개 옆 — 예전 자리는 콘솔 끝 너머 빈 바닥) · 큐시트는 콘솔 운영자 쪽 원고 묶음 위: 「학교종」 반주 테이프
+    // 방송실 조정실: 콘솔 왼쪽에 놓인 은색 카세트 데크(「학교종」 반주 테이프) · 콘솔 위 큐시트 — 자리는 설계(bcastPlan.js)
     const bc = rooms.find(r => r.type === 'bcast');
-    if (bc) { const XP = bc.x1 + 9, y0 = bc.floor * FH; add(b, XP - 1.6, bc.z1 + 5.45, y0, .95, '카세트 데크 재생', p => { if (p.playing) return '테이프가 돌아가고 있다.'; p.playing = true; sfx.tape(); playTape(() => { p.playing = false; });
-      return p.n++ ? '늘어진 반주가 다시 흐른다.' : '덜컥— 데크에 꽂혀 있던 테이프가 돌기 시작한다. 늘어진 「학교종」 반주… 라벨: “기념 방송 리허설 08.10.12”'; }, 1.2); }
-    if (bc) add(b, bc.x1 + 9 - 1.6, bc.z1 + 2.2, bc.floor * FH, .95, '방송 큐시트 읽기', () => { sfx.paper(); showNote({ title: '방송 큐시트 — 개교 기념 리허설', text: '22:00 시그널 · 22:05 교장 인사말(녹음) · 22:10 교가 · 22:20 학교종 반주. 마지막 줄만 펜 색이 다르다: “22:20 이후 마이크 끄지 말 것. 무슨 소리가 들려도.”' }); return ''; }, 1.2);
+    if (bc) { const y0 = bc.floor * FH, [dx, dz] = BC_SPOT.deck, [cx, cz] = BC_SPOT.cue; add(b, bc.x1 + dx, dz, y0, .95, '카세트 데크 재생', p => { if (p.playing) return '테이프가 돌아가고 있다.'; p.playing = true; sfx.tape(); playTape(() => { p.playing = false; });
+      return p.n++ ? '늘어진 반주가 다시 흐른다.' : '덜컥— 데크에 꽂혀 있던 테이프가 돌기 시작한다. 늘어진 「학교종」 반주… 라벨: “기념 방송 리허설 08.10.12”'; }, .85);
+      add(b, bc.x1 + cx, cz, y0, .95, '방송 큐시트 읽기', () => { sfx.paper(); showNote({ title: '방송 큐시트 — 개교 기념 리허설', text: '22:00 시그널 · 22:05 교장 인사말(녹음) · 22:10 교가 · 22:20 학교종 반주. 마지막 줄만 펜 색이 다르다: “22:20 이후 마이크 끄지 말 것. 무슨 소리가 들려도.”' }); return ''; }, .85); }
     // 새 건물 실사 모델: 정수기 · 자판기 · 소파
     for (const m of b.models || []) {
       const y0 = Math.floor(((m.y || 0) + .2) / FH) * FH;

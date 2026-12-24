@@ -1,7 +1,7 @@
 // 교실 · 특별실 생활 상호작용 (2008): 사물함 · 청소함 · 교탁 서랍 · 분리수거함 · 커튼 · TV · PC / 개수대 · 가스레인지 · 골격 모형 · 전자레인지 · 드릴 · 드럼 · 기타 · 독서실 등 · 책 …
 //   · assets/models/room 모델(rebuild/mainBuilding.js 의 rm)이 놓인 방에만 생긴다 — 저사양 · ?noroom3d 는 예전 글 상호작용 그대로
 //   · 움직임 · 조사 지점은 lifeKit.js. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 전력 상태를 따른다 · 새 조명 0
-import { makeLife, ease, localAt } from './lifeKit.js?v=559';
+import { makeLife, ease, localAt } from './lifeKit.js?v=560';
 export const TXT = {
   lock: ['사물함 열기', 'Open the locker', 'ロッカーを開ける', '打开储物柜'], lockC: ['사물함 닫기', 'Close the locker', 'ロッカーを閉める', '关上储物柜'],
   broom: ['청소함 열기', 'Open the broom closet', '掃除用具入れを開ける', '打开清洁柜'], broomC: ['청소함 닫기', 'Close the broom closet', '掃除用具入れを閉める', '关上清洁柜'],
@@ -74,7 +74,7 @@ export function planRooms(b) {
   const out = [], FH = (b.spec && b.spec.FH) || 3.6, rooms = (b.props || []).filter(p => p.kind === 'room' && p.x1 != null), used = {};
   const free = (x, z, y0) => !(b.col || []).some(k => x > k.x1 - .1 && x < k.x2 + .1 && z > k.z1 - .1 && z < k.z2 + .1 && (k.y1 ?? 0) < y0 + 1.3 && (k.y2 ?? 9) > y0 + .3);
   const busy = (b.props || []).filter(p => p.x != null && /^(note|tape|search|piano|principalSpot)$/.test(p.kind));
-  const list = (b.models || []).filter(m => m.name.startsWith('room/') && SITE[m.name.slice(11)]).flatMap(m => SITE[m.name.slice(11) + '2'] && m.name.endsWith('COOK') ? [[m, hash(m.x, m.z, 5), 'COOK'], [m, hash(m.x, m.z, 6), 'COOK2']] : [[m, hash(m.x, m.z, 5), m.name.slice(11)]]).sort((p, q) => (q[0].life ? 1 : 0) - (p[0].life ? 1 : 0) || p[1] - q[1]);
+  const list = (b.models || []).filter(m => m.name.startsWith('room/') && !m.bc && SITE[m.name.slice(11)]).flatMap(m => SITE[m.name.slice(11) + '2'] && m.name.endsWith('COOK') ? [[m, hash(m.x, m.z, 5), 'COOK'], [m, hash(m.x, m.z, 6), 'COOK2']] : [[m, hash(m.x, m.z, 5), m.name.slice(11)]]).sort((p, q) => (q[0].life ? 1 : 0) - (p[0].life ? 1 : 0) || p[1] - q[1]);
   for (const [m, , site] of list) {
     const [kind, x, z, h, r, max, at] = SITE[site], y0 = Math.floor((m.y + .3) / FH) * FH, f = Math.round(y0 / FH); if (kind === 'lock' && !m.life) continue;
     const [ix, iz] = localAt(m, 0, .3), rm = rooms.find(q => q.floor === f && ix > q.x1 - .02 && ix < q.x2 + .02 && iz > q.z1 - .02 && iz < q.z2 + .02); if (!rm) continue; const key = kind + '|' + rm.floor + '|' + rm.x1; if ((used[key] || 0) >= max) continue;

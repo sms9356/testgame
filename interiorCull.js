@@ -7,7 +7,7 @@
 //     · 공개 반경(기본 26m) 밖의 바깥 칸 — 바깥 출입문(같은 층)에 다가갈수록 반경을 넓혀 문을 나서기 전에 바깥이 다 그려져 있게
 //   늘 그리는 것(창밖이 비지 않게): 하늘 · 안개를 안 받는 재질 · 넓고 낮은 판(땅 · 길 · 운동장) · 지금 건물의 외벽 쪽 조각 · 반경 안 다른 건물 외벽.
 //   층 판정 · 건물 안팎 판정은 히스테리시스(문턱 0.35m · 층 경계 0.3m)로 문턱에서 깜빡이지 않게 한다.
-import { makeGatedLayersClass, renderDepth } from './lateBatch.js?v=559';
+import { makeGatedLayersClass, renderDepth } from './lateBatch.js?v=560';
 
 export const P6C = { R_IN: 26, R_OPEN: 140, R_DOOR: 9, NEAR_IN: 14, EDGE: 1.0, CELL: 16, FLAT_H: 1.5, FLAT_W: 36, Y_HYS: .3, BOX_HYS: .35, TOL: .004, INSET: .45, STAIR_PAD: 1.5, MOVE: .5 };
 
@@ -109,7 +109,7 @@ function collectBuildings(THREE, scene, R, T) {
     for (const w of walks) if (w.max.x > x0 - 1 && w.min.x < x1 + 1 && w.max.z > z0 - 1 && w.min.z < z1 + 1) {   // 구름다리 · 연결 통로 끝 = 출입구
       const ox = (Math.max(w.min.x, x0) + Math.min(w.max.x, x1)) / 2, oz = (Math.max(w.min.z, z0 - 1) + Math.min(w.max.z, z1 + 1)) / 2, ey = Math.round(Math.max(0, w.min.y + .3) / FH) * FH;
       doors.push({ x: Math.min(Math.max(ox, x0), x1), z: Math.abs(oz - z0) < Math.abs(oz - z1) ? z0 : z1, y: ey }); }
-    B.push({ name: b.root && b.root.name, x0, x1, z0, z1, ix0: x0 + T.INSET, ix1: x1 - T.INSET, iz0: z0 + T.INSET, iz1: z1 - T.INSET, y0: -.5, y1: n * FH + .2, base: 0, fh: FH, n, stairs, doors });
+    B.push({ name: b.root && b.root.name, x0, x1, z0, z1, ix0: x0 + T.INSET, ix1: x1 - T.INSET, iz0: z0 + T.INSET, iz1: z1 - T.INSET, y0: b === R.MAIN ? -4.5 : -.5, y1: n * FH + .2, base: 0, fh: FH, n, stairs, doors });   // 본관: 지하 계단실 바닥(−3.6m)까지 건물 안
   }
   scene.traverse(o => { const b = o.userData && o.userData.p6Box; if (!b) return;   // 그 밖의 건물(매점 등): userData.p6Box = { x0, x1, z0, z1, H, doors }
     B.push({ name: o.name, x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, ix0: b.x0 + T.INSET, ix1: b.x1 - T.INSET, iz0: b.z0 + T.INSET, iz1: b.z1 - T.INSET, y0: -.5, y1: (b.H || 4) + .2, base: 0, fh: b.H || 4, n: 0, stairs: [], doors: b.doors || [] }); });
@@ -243,7 +243,7 @@ export function createInteriorCull({ THREE, renderer, scene, floors, camera, get
         if (i !== Z.bi) return !(Z.open && hdist(p.x, p.z, q.x0, q.x1, q.z0, q.z1) <= T.NEAR_IN);
         if (!(q.n > 0)) return false;
         if (onRoof(q, y)) return !Z.roof && !(Z.stair && Z.st === q.n - 1);   // 옥상 설비: 옥상이나 맨 위층 계단실에서만
-        const k = Math.floor((y + .05 - q.base) / q.fh); return Z.stair ? Math.abs(k - Z.st) > 1 : k !== Z.st; }
+        const k = Math.max(0, Math.floor((y + .05 - q.base) / q.fh)); return Z.stair ? Math.abs(k - Z.st) > 1 : k !== Z.st; }
       return false; };
   }
   // renderer.render 감싸기: 그 카메라 자리로 게이트를 맞추고, 그리는 동안만 게이트가 먹게(renderDepth)

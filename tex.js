@@ -1,5 +1,5 @@
 // 절차적(프로시저럴) 텍스처 — 외부 이미지 없이 캔버스로 휴업 중인 학교의 낡은 질감을 만든다.
-import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=559';
+import * as THREE from './vendor/three.module.js'; import { refineFurnitureTexture, clearFurnitureDetailCache, bakedUrl } from './furnitureTextureDetail.js?v=560';
 
 let seed = 90210;
 export const rnd = () => {
@@ -484,7 +484,7 @@ export const makeCalendar = () => ctex(256, 320, (g, w, h) => {
   stains(g, w, h, 8, 'rgba(90,70,30,.4)', 40); speckle(g, w, h, 300, ['#6a5a40'], 1, 4, .3);
 }, { repeat: false });
 export const makeGraffiti = (text, col = '#3a3a3a') => ctex(512, 128, (g, w, h) => {
-  g.clearRect(0, 0, w, h); g.fillStyle = col; g.font = `900 72px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.clearRect(0, 0, w, h); g.fillStyle = col; g.font = `900 72px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; { const m = g.measureText(text)?.width || 0; if (m > w * .93) g.font = `900 ${Math.floor(72 * w * .93 / m)}px ${FONT}`; }   // 긴 낙서('2008.10.12 잊지 않는다')는 앞뒤가 잘렸다 → 폭에 맞춰 줄인다
   g.save(); g.translate(w / 2, h / 2); g.rotate(-.04); g.fillText(text, 0, 0); g.restore();
   g.globalCompositeOperation = 'source-atop'; drips(g, w, h * .4, h * .6, 30, 'rgba(70,0,0,.9)'); speckle(g, w, h, 300, ['#200'], 2, 6, .5);
 }, { repeat: false });

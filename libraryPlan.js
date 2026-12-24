@@ -136,7 +136,7 @@ export const GUIDES = [[0, -5.70, -D.CORR, 0], [0, 7.60, -D.CORR, 0], [0, 3.60, 
 export const EMLS = [[0, -2.25, -D.CORR, 0], [0, 9.6, -D.CORR, 0], [1, -2.25, -D.CORR, 0], [1, 9.0, D.CORR, PI]];
 for (const [f, x, z, ry] of HYDRANT) { put(F('HYDB'), f, x, z, ry, { c: [.35, .11, 1.5], cz: .10, t: 'hyd' + f }); put(F('HYDD'), f, x - .33, z + .19, ry, { t: 'hydd' + f }); }
 for (const [f, x, z, ry] of EXTS) put('korean_fire_extinguisher_01', f, x, z, ry, { t: 'ext' });
-for (const [f, x, z, ry, y] of EXITS) put('sf_exit_sign', f, x, z, ry, { y });
+for (const [f, x, z, ry, y] of EXITS) put(F('EXLD'), f, x, z, ry, { y });
 for (const [f, x, z, ry] of GUIDES) put(F('EXLW'), f, x, z, ry, { y: .62, t: 'guide' });
 for (const [f, x, z, ry] of EMLS) put(F('EMLT'), f, x, z, ry, { y: 2.12, t: 'emlt' });
 for (const [f, x, z, k] of DETECT) put(F(k === 'smk' ? 'SMKD' : k === 'fix' ? 'FIXD' : 'HETD'), f, x, z, 0, { y: D.CEIL });

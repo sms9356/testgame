@@ -1,6 +1,6 @@
 // 경비동(당직실 · 관제실 · 열쇠보관실) 장비 · 가구 배치표 — 모델은 assets/models/guard (tools/tex/guard_kit.py) + 교무실 · 교실 세트 재사용
 //   좌표 = 월드(바깥 0층). 저사양(igpu) · ?noguard3d 에서는 guardAnnex.js 의 옛 상자 가구가 그대로 나온다
-import { placeModels } from './rebuild/models.js?v=559';
+import { placeModels } from './rebuild/models.js?v=560';
 const HP = Math.PI / 2, PI = Math.PI, g = n => 'guard/SM_GRD_' + n, r = n => 'room/SM_RM_' + n, s = n => 'staff/SM_STF_' + n;
 export const guard3D = () => { try { return !/[?&](igpu|noguard3d)\b/.test(location.search) && JSON.parse(localStorage.getItem('haegyo_set') || '{}').quality !== 'igpu'; } catch (e) { return false; } };
 // 모니터 월 화면 자리 (guardAnnex 의 화면 9개): 랙 밑면 y .79 · 첫 줄 가운데 +.27 · 간격 .60 × .52

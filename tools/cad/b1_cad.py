@@ -1,6 +1,7 @@
 # 본관 지하 1층 CAD (FreeCAD 무화면): 설계 JSON → 솔리드(외벽 · 칸막이 불리언 · 기둥 · 슬래브) → 간섭 · 문 여닫이 · 보행 · 전기 · 소방 · 배관 · 방유제 검사 → FCStd · STEP · DXF · 도면 PDF
 #   freecadcmd tools/cad/b1_cad.py  (환경 변수 B1_JSON = b1_json.mjs 출력, B1_OUT = 출력 폴더, CHECK=1 이면 검사만) · 단위 mm, X = 동, Y = 북(= -z), Z = 위
 import FreeCAD as App, Part, json, os, math, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import b1stair_cad   # 중앙 계단실 (본관 쪽 본체): 검사 · 평면 · 단면
 J = json.load(open(os.environ['B1_JSON'], encoding='utf8')); OUT = os.environ.get('B1_OUT', '.'); os.makedirs(OUT, exist_ok=True)
 D, IX, IZ, RM, WL, KIT, MT, ST = (J[k] for k in ('D', 'IX', 'IZ', 'ROOMS', 'WALLS', 'KIT', 'META', 'STAIR')); P, CE, HT = D['P'], D['CEIL'], D['H']; V = App.Vector; TW = .3
 def B(x1, x2, y1, y2, z1, z2): return Part.makeBox((x2 - x1) * 1000, (z2 - z1) * 1000, (y2 - y1) * 1000, V(x1 * 1000, -z2 * 1000, y1 * 1000))
@@ -13,7 +14,7 @@ for w in WL:
     lo, hi = span(w); q = (lambda a, b, y0, y1, e=0: B(a, b, y0, y1, lo - e, hi + e)) if w['ax'] == 'z' else (lambda a, b, y0, y1, e=0: B(lo - e, hi + e, y0, y1, a, b)); s = q(w['a'], w['b'], .001, HT - .001)
     if w['op']: s = s.cut(Part.makeCompound([q(p['c'] - p['w'] / 2, p['c'] + p['w'] / 2, p['y0'], p['y1'], .05) for p in w['op']]))
     S['EXT' if w.get('out') else 'CORE'].append(s)
-S['COL'] = [B(c['x'] - c['r'], c['x'] + c['r'], 0, HT, c['z'] - c['r'], c['z'] + c['r']) for c in J['COLS']]; S['STAIR'] = [B(ST['x1'], ST['x2'], .001, HT - .001, ST['z1'], ST['z2']).cut(B(ST['x1'] + .3, ST['x2'] - .3, 0, HT, ST['z1'], ST['z2'] - .3)).cut(B(-1, 1, 0, 2.4, ST['z2'] - .4, ST['z2'] + .1))]
+S['COL'] = [B(c['x'] - c['r'], c['x'] + c['r'], 0, HT, c['z'] - c['r'], c['z'] + c['r']) for c in J['COLS']]; J2 = json.load(open(os.environ['B1ST_JSON'], encoding='utf8')); OF, S2 = J2['OFF'], J2['S']; S['STAIR'] = []   # 계단실 본체는 지하층 좌표로 옮겨 평면에 함께 그린다 (아래)
 S['BUND'] = [B(J['BUND']['x1'], J['BUND']['x2'], 0, J['BUND']['h'], J['BUND']['z1'], J['BUND']['z2']).cut(B(J['BUND']['x1'] + .15, J['BUND']['x2'] - .15, -.1, 1, J['BUND']['z1'] + .15, J['BUND']['z2'] - .15))]
 # ── 검사 ──
 for k, l in S.items(): [chk(s.isValid() and s.Volume > 0, 'solid ' + k) for s in l]
@@ -28,13 +29,16 @@ hit = lambda b, r, e=.02: b[0] < r[1] - e and b[1] > r[0] + e and b[2] < r[3] - 
 for i, (a, p) in enumerate(items):
     for c, q in items[i + 1:]:
         if a['c'][2] + a['y'] > c['y'] and c['c'][2] + c['y'] > a['y']: ov = min(min(p[1], q[1]) - max(p[0], q[0]), min(p[3], q[3]) - max(p[2], q[2])); chk(ov <= .015, 'overlap %.2f %s | %s' % (ov, name(a), name(c)))
+SO2 = b1stair_cad.check(J2, J, chk, items); MV = V(-OF['x'] * 1000, OF['z'] * 1000, -OF['y'] * 1000)
+for k in ('WALL', 'STEP'):
+    for s in SO2[k]: q = s.copy(); q.translate(MV); S['STAIR'].append(q)
 def segs(w):   # 벽 조각 (바닥에서 막히는 곳)
     a = w['a']; out = []; lo, hi = span(w)
     for p in sorted(w['op'], key=lambda p: p['c']) + [None]:
         if p and p['y0'] > .3: continue
         e = p['c'] - p['w'] / 2 if p else w['b']; out.append((a, e)); a = p['c'] + p['w'] / 2 if p else 0
     return [((x1, x2, lo, hi) if w['ax'] == 'z' else (lo, hi, x1, x2)) for x1, x2 in out]
-walls = [s for w in WL for s in segs(w)] + [(ST['x1'], ST['x2'], ST['z1'], ST['z2'])]
+walls = [s for w in WL for s in segs(w)] + [(ST['x1'] - 1, ST['x2'] + 1, ST['z1'], IZ)]   # 계단실 칸 · 양옆 샤프트는 지하층에서 막힌 자리
 colb = [(c['x'] - c['r'], c['x'] + c['r'], c['z'] - c['r'], c['z'] + c['r']) for c in J['COLS']]
 for k, b in inside:   # 가구가 벽 · 기둥에 박히지 않는다
     for s in walls + colb: chk(not hit(b, s, .012), 'in wall %s vs %.2f..%.2f,%.2f..%.2f' % (name(k), *s))
@@ -52,7 +56,7 @@ def paint(b, v, e=0):
 for r in RM: paint((r['x1'] + (RAD if r['x1'] == -IX else 0), r['x2'] - (RAD if r['x2'] == IX else 0), r['z1'] - .11, r['z2'] + .11), True)
 BU = J['BUND']; bund = [(BU['x1'], BU['x2'], BU['z1'], BU['z2'])]
 for b in walls + colb + bund + [b for k, b in inside if k['c'][2] + k['y'] > .3 and k['y'] < 1.6]: paint(b, False, RAD)
-st = [(int(IX / G), int((0 - Z0) / G))]; seen = {st[0]: 0}; q = 0
+SD = J['STAIR_DOOR']; st = [(int((SD['stand'][0] + IX) / G), int((SD['stand'][1] - Z0) / G))]; seen = {st[0]: 0}; q = 0
 while q < len(st):
     i, j = st[q]; q += 1
     for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
@@ -62,7 +66,7 @@ for r in RM: n = sum(1 for x, z in pts if r['x1'] < x < r['x2'] and r['z1'] < z 
 for k in KIT:
     if k.get('t') and k['z'] > -13.7 and k['y'] < 2: d = near(k['x'], k['z']); lim = 1.45 if k['m'].split('_')[-1] not in ('OILT', 'BOLR', 'WTNK', 'GENR') else 3.2; chk(d < lim, 'reach %.2f %s' % (d, name(k)))
 for n, a in J['ANCHORS'].items():
-    if n not in ('shelterIn', 'spawnStair', 'gen', 'boil'): d = near(a[0], a[1]); chk(d < 1.15, 'anchor %s reach %.2f' % (n, d))
+    if n not in ('shelterIn', 'gen', 'boil'): d = near(a[0], a[1]); chk(d < 1.15, 'anchor %s reach %.2f' % (n, d))
 for x in J['LOCKERS']: b = (x - .5, x + .5, -1.5, -.95); [chk(not (w['at'] == J['ZN'] and abs(p['c'] - x) < p['w'] / 2 + .75), 'locker %.1f clear of door %s' % (x, p['id'])) for w in WL for p in w['op']]; [chk(not hit(b, q), 'locker %.1f vs %s' % (x, name(k))) for k, q in inside]
 # 전기: 회로 부하 · 전압 강하
 CU = 1 / 58.; pan = J['PANEL_AT']; load = {}
@@ -84,7 +88,7 @@ for x, z in pts[::40]: chk(hyd(x, z) <= 25, 'hydrant reach (%.1f,%.1f) %.1f' % (
 chk(max(seen.values()) <= 60, 'walk to stair %.1f <= 60 m' % max(seen.values()))
 vol = (BU['x2'] - BU['x1'] - .3) * (BU['z2'] - BU['z1'] - .3) * BU['h'] * 1000; chk(vol >= J['WATER']['oilL'] * .7, 'bund holds %.0f L of %d L' % (vol, J['WATER']['oilL']))
 for p in J['PIPES']:   # 관은 방 안(벽 관통은 됨) · 천장 밑, 같은 높이의 두 관이 겹치지 않는다
-    for x, y, z in p['pts']: chk(-IX < x < IX and z > -9.62 and z < 9.6 and p['r'] <= y <= CE - p['r'] + .16, 'pipe %s inside (%.2f,%.2f,%.2f)' % (p['id'], x, y, z)); chk(not (ST['x1'] < x < ST['x2'] and ST['z1'] < z < ST['z2']), 'pipe %s clear of stair' % p['id'])
+    for x, y, z in p['pts']: chk(-IX < x < IX and z > -9.62 and z < 9.6 and p['r'] <= y <= CE - p['r'] + .16, 'pipe %s inside (%.2f,%.2f,%.2f)' % (p['id'], x, y, z)); chk(not (ST['x1'] - 1 < x < ST['x2'] + 1 and ST['z1'] < z < IZ), 'pipe %s clear of stair' % p['id'])
 def sg(p): return [(p, a, b) for a, b in zip(p['pts'], p['pts'][1:])]
 AS = [s for p in J['PIPES'] for s in sg(p)]
 for i, (p, a, b) in enumerate(AS):
@@ -109,4 +113,4 @@ if not os.environ.get('CHECK'):
         import importDXF
         for n, w in PL.items(): o = doc.addObject('Part::Feature', n.upper()); o.Shape = Part.makeCompound([q for k, q in w]); doc.recompute(); importDXF.export([o], OUT + '/b1_%s.dxf' % n)
     except Exception as e: print('dxf fail', repr(e))
-    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import b1_sheets; b1_sheets.draw(J, PL, items, load, OUT)
+    import b1_sheets; b1_sheets.draw(J, PL, items, load, OUT, lambda sheet, save: b1stair_cad.sheets(J2, SO2, sheet, save))

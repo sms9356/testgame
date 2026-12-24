@@ -2,11 +2,11 @@
 //   ── 인도 사각형(window.__pathNET)과 건물 · 시설 금지 구역(window.__pathKEEP + 건물 바닥)을 보고 잔디 쪽 가장자리에만 놓는다
 //   ── 같은 모양은 InstancedMesh 한 벌로 (그리기 호출 최소) · 충돌 상자는 바깥 0층 col 에 추가 · 문 · 현관 앞 3m 는 비운다
 import * as THREE from './vendor/three.module.js';
-import { ZONES as FZ } from './facilityRebuild.js?v=559';
-import { CAMPUS_LAMPS } from './campusVisuals.js?v=559';
-import { swapInstanced, out08Mat } from './outdoorModels.js?v=559';
-import { LAMPS } from './streetPlan.js?v=559';
-import { placeModels } from './rebuild/models.js?v=559';
+import { ZONES as FZ } from './facilityRebuild.js?v=560';
+import { CAMPUS_LAMPS } from './campusVisuals.js?v=560';
+import { swapInstanced, out08Mat } from './outdoorModels.js?v=560';
+import { LAMPS } from './streetPlan.js?v=560';
+import { placeModels } from './rebuild/models.js?v=560';
 
 const S = (c, r = .6, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 function poolTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 2, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.52)'); q.addColorStop(.7, 'rgba(255,255,255,.14)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
@@ -95,7 +95,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   swapInstanced(root, 'bench', 'sv2_seat', ['sv2_seat', 'sv2_back', 'sv2_legs'], { cast: true });
   swapInstanced(root, 'bin', 'sv2_bin', ['sv2_bin', 'sv2_lid']);
   // 캠퍼스 안내도 (정문 앞마당 · 중앙 횡단로 · 서편 대로 남쪽) + 방향 표지 (주요 교차점)
-  const mapLines = ['본관 (교실 · 교무실 · 보건실)  ↑ 정면', '별관 (특별실 · 방송실)  ↑ 본관 뒤', '급식실 · 대강당  ← 서쪽', '체육관 · 수영장 · 도서관  → 동쪽', '청운학사 · 역사관 · 천문관  ← 서편 대로', '호수 정원 · 야외음악당  ↑ 북쪽'];
+  const mapLines = ['본관 (교실 · 교무실 · 방송실)  ↑ 정면', '별관 (음악 · 미술 · 가정 · 기술)  ↑ 본관 뒤', '급식실 · 대강당  ← 서쪽', '체육관 · 수영장 · 도서관  → 동쪽', '청운학사 · 역사관 · 천문관  ← 서편 대로', '호수 정원 · 야외음악당  ↑ 북쪽'];
   const boardTex = signTex(mapLines, '#1e3a2e', '#f2efe4', 640, 400, '서린고등학교 캠퍼스 안내');
   const board = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
     [-.75, .75].forEach(o => { const p = new THREE.Mesh(geo.sign, mPost); p.position.x = o; g.add(p); });

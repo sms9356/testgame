@@ -1,0 +1,67 @@
+{
+ "title": "본관 4층 방송실 가구 · 방송 장비 (2008)",
+ "author": "sms9356 (Blender bpy 로 직접 제작)",
+ "license": "original",
+ "generator": "tools/tex/bcast_kit.py · kitlib.py (Blender 5.3, Cycles 굽기) · 장비 앞판 치수 bcastPlan.js",
+ "date": "2026-12-23",
+ "textures": [
+  {
+   "name": "walnut_veneer (assets/tex/fac_walnut)",
+   "source": "https://polyhaven.com/a/walnut_veneer",
+   "license": "CC0",
+   "use": "나뭇결"
+  },
+  {
+   "name": "green_metal_rust (assets/tex/greymetal)",
+   "source": "https://polyhaven.com/a/green_metal_rust",
+   "license": "CC0",
+   "use": "도장 철판 흠집"
+  },
+  {
+   "name": "rough_linen",
+   "source": "https://polyhaven.com/a/rough_linen",
+   "license": "CC0",
+   "use": "천 · 카펫 짜임"
+  },
+  {
+   "name": "tools/tex/src/bcast/aerial.webp",
+   "source": "이 게임 화면을 직접 찍은 것",
+   "license": "original",
+   "use": "세트 배경 사진"
+  }
+ ],
+ "notes": "상표 · 실제 학교 이름 없음 · 글씨는 모델에 굽지 않음",
+ "assets": [
+  "SM_BC_ASHA",
+  "SM_BC_ASHB",
+  "SM_BC_AVRK",
+  "SM_BC_BATB",
+  "SM_BC_BDRP",
+  "SM_BC_BLRS",
+  "SM_BC_CAMT",
+  "SM_BC_CBLW",
+  "SM_BC_CHDK",
+  "SM_BC_CLTA",
+  "SM_BC_CNSL",
+  "SM_BC_CPC",
+  "SM_BC_CRPC",
+  "SM_BC_CRPK",
+  "SM_BC_CTVB",
+  "SM_BC_FLWR",
+  "SM_BC_LPIP",
+  "SM_BC_MHSG",
+  "SM_BC_MIRN",
+  "SM_BC_NDSK",
+  "SM_BC_ONAR",
+  "SM_BC_PARK",
+  "SM_BC_PLYC",
+  "SM_BC_RDTB",
+  "SM_BC_SDRB",
+  "SM_BC_SPKW",
+  "SM_BC_TARC",
+  "SM_BC_TDEV",
+  "SM_BC_TPSW",
+  "SM_BC_TRCH",
+  "SM_BC_TRPS"
+ ]
+}

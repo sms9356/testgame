@@ -270,7 +270,7 @@ async function reachAudit() {
     const g = __g, out = []; g.ghost.active = false; g.state = 'playing'; if (window.__rbRel) window.__rbRel();   // 새 건물: 방금 생긴 조사 지점까지 옮긴 뒤 점검
     g.world.doorList.forEach(d => { if (d.rect) d.rect.off = true; }); (g.world.facDoors || []).forEach(D => { D.t = D.target = 1; D.open = true; D.sync(); });   // 캠퍼스 시설 실내 문도 연다
     g.floors.forEach(F => F && F.col.forEach(c => { if (c.gate) c.off = true; }));   // 미션으로 여는 문(옥상 녹슨 철문 등)도 열린 것으로
-    const SEEDS = { 0: [[0.8, -11.2]], 4: [[18, -16], [0.8, -5.2]] };   // B1: 계단으로 내려온 자리(철문 안쪽)   // 순간이동 문으로만 들어가는 공간 (본관 ↔ 별관 실내 연결복도)
+    const SEEDS = { 0: [[0.8, -11.2]], 4: [[18, -16], [1.5, .95]] };   // B1: 계단실 방화문 앞   // 순간이동 문으로만 들어가는 공간 (본관 ↔ 별관 실내 연결복도)
     const S = .2, r = .3, FF = {};
     const AREA = { 0: [-100, 100, -100, 90, [0, 40]], 1: [-36, 36, -10, 10, [4, 0]], 2: [-36, 36, -10, 10, [4, 0]], 3: [-36, 36, -10, 10, [0, -6]], 4: [-36, 36, -36, 10, [4, 0]], 5: [15, 52, 5, 33, [38, 27]], 6: [-60, -28, 16, 60, [-35.5, 38]], 7: [-49, -29, 7, 23, [-39, 20]], 8: [-21, 21, -10, 10, [-15.2, -5.2]], 9: [-21, 21, -10, 10, [-15.2, -5.2]], 10: [-21, 21, -10, 10, [-15.2, -5.2]] };
     const flood = f => { if (FF[f]) return FF[f]; const F = g.floors[f]; const [x0, x1, z0, z1, [sx, sz]] = AREA[f]; const nx = Math.round((x1 - x0) / S), nz = Math.round((z1 - z0) / S);

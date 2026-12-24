@@ -98,7 +98,7 @@ for (const [f, id] of [[0, 'sh1'], [1, 'sh2']]) { // 샤워실: 동쪽 벽 샤�
 }
 { // 복도 · 안전 설비
   for (const f of [0, 1]) { put('korean_fire_extinguisher_01', f, -4.1, -.80, 0, { t: 'ext' }); put('korean_fire_extinguisher_01', f, 7.15, .80, PI, { t: 'ext' }); }
-  put('sf_exit_sign', 0, IX - .03, 0, -HP, { y: 2.22 }); put('sf_exit_sign', 1, -IX + .03, 0, HP, { y: 2.22 }); put('sf_exit_sign', 0, 0, IZ - .03, PI, { y: 2.46 });
+  put(F('EXLD'), 0, IX - .03, 0, -HP, { y: 2.22 }); put(F('EXLD'), 1, -IX + .03, 0, HP, { y: 2.22 }); put(F('EXLD'), 0, 0, IZ - .03, PI, { y: 2.46 });
 }
 export const DORM_KIT = Object.freeze(K), KIT = DORM_KIT;
 // 이야기 조사 지점 (기존 증거 id 그대로): [x, z, y, 층]

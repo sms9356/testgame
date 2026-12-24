@@ -3,8 +3,8 @@
 //   · 순수 배치표는 dormPlan.js 에만 있다 (좌표를 여기서 다시 적지 않는다)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import * as PLAN from './dormPlan.js?v=559';
-import { cloneModel } from './rebuild/models.js?v=559';
+import * as PLAN from './dormPlan.js?v=560';
+import { cloneModel } from './rebuild/models.js?v=560';
 const { D, IX, IZ, ZW, GX, ROOMS, room, ST, DORM_KIT, DORM_ROOMS, ANCHORS } = PLAN;
 const PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;   // FL: 마감 바닥 높이
 export const NAMES = { r101: '빈방', r102: '김정민 이상훈 박성호 최재원', r103: '빈방', r104: '정우진 한승철 오동규 윤태식', r201: '빈방', r202: '서지혜 문소라 배은지 조아영', r203: '노현주 신미경 유정화 하수빈', r204: '박다은 권나리 임혜진', r205: '빈방', r206: '송가영 민선아 고은비 장유리' };
@@ -33,7 +33,8 @@ export function signAtlas(B, list, px = 820) {
   const W = 2048; let x = 0, y = 0, rh = 0; for (const q of list) { q.pw = Math.min(W, Math.ceil(q.w * px)); q.ph = Math.ceil(q.h * px); if (x + q.pw > W) { x = 0; y += rh + 2; rh = 0; } q.px = x; q.py = y; x += q.pw + 2; rh = Math.max(rh, q.ph); }
   const H = Math.ceil((y + rh) / 4) * 4, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle'; const pos = [], uv = [], nor = [], idx = [];
   for (const q of list) { const { px: a, py: b, pw: w, ph: h } = q; g.fillStyle = q.bg || '#f1eee2'; g.fillRect(a, b, w, h); g.strokeStyle = q.fg || '#26323a'; g.globalAlpha = .45; g.lineWidth = 2; g.strokeRect(a + 3, b + 3, w - 6, h - 6); g.globalAlpha = 1; g.fillStyle = q.fg || '#26323a'; const F = '"Noto Sans KR","Malgun Gothic",sans-serif', L = Array.isArray(q.s) ? q.s : q.s ? [q.s] : [];
-    const th = L.length ? h * (L.length > 1 ? .26 : .5) : h * .62; g.font = `bold ${Math.round(th)}px ${F}`; g.fillText(q.t, a + w / 2, L.length ? b + th * .72 + h * .04 : b + h / 2 + 1, w - 14); const y0 = th * 1.25 + h * .04, lh = (h - y0 - h * .06) / Math.max(1, L.length); g.font = `500 ${Math.round(Math.min(lh * .74, h * .3))}px ${F}`; L.forEach((s, i) => g.fillText(s, a + w / 2, b + y0 + lh * (i + .5), w - 14));
+    const fit = (wt, n, a) => { g.font = `${wt} ${Math.round(n)}px ${F}`; const m = Math.max(0, ...a.map(s => g.measureText?.(s)?.width || 0)); if (m > w * .9) g.font = `${wt} ${Math.max(8, Math.floor(n * w * .9 / m))}px ${F}`; };   // 긴 글은 눌러 찌그러뜨리지 않고 글자 크기를 줄여 양옆에 여백을 남긴다
+    const th = L.length ? h * (L.length > 1 ? .26 : .5) : h * .62; fit('bold', th, [q.t]); g.fillText(q.t, a + w / 2, L.length ? b + th * .72 + h * .04 : b + h / 2 + 1, w - 14); const y0 = th * 1.25 + h * .04, lh = (h - y0 - h * .06) / Math.max(1, L.length); fit('500', Math.min(lh * .74, h * .3), L); L.forEach((s, i) => g.fillText(s, a + w / 2, b + y0 + lh * (i + .5), w - 14));
     const cs = Math.cos(q.ry), sn = Math.sin(q.ry), n = pos.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(B.wx(q.x + u * q.w / 2 * cs), q.y + v * q.h / 2, B.wz(q.z - u * q.w / 2 * sn)); nor.push(sn, 0, cs); uv.push((a + (u + 1) / 2 * w) / W, 1 - (b + (1 - v) / 2 * h) / H); } idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeBoundingSphere();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.hero = true;   // 글씨가 있는 한 장: VRAM 예산(vramBudget.js)이 마지막까지 줄이지 않는다

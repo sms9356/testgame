@@ -28,7 +28,7 @@ test('1 · 2 · 체육관 12등은 철망 수은등(highbay)이고 조명 풀은
   assert.match(gymW, /\[33, 38, 43\]\.forEach\(x => \[12, 17, 22, 27\]\.forEach\(z => areaLamp\(x, z, H - 1\.5, 'gym', 'highbay'\)\)\)/);
   assert.match(world, /function areaLamp\(x, z, y, room = null, style = null\)/);
   assert.match(world, /highbay: true/);
-  assert.match(game, /o\.l\.highbay \? 9\.5 : 12; p\.decay = o\.l\.highbay \? 2\.1 : 1\.7;/);
+  assert.match(game, /l\.highbay \? 9\.5 : 12; p\.decay = l\.highbay \? 2\.1 : 1\.7;/);
   assert.match(game, /lerp\(\.34, \.66, dk\) \* \(P\.floor === 5 \? \.6 : 1\)/);
   const cages = gymF.match(/K\.tor\('steel', \.45/g); assert.ok(cages && cages.length === 1, '가드 링은 반복문 안 한 줄');
 });

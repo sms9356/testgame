@@ -2,10 +2,10 @@
 //   · 단층이라 충돌 · 문은 여기서 벽 목록(WALLS)으로 만들고, 본체 재질 · 여닫이 · 유리문 · 표지는 dormBuild.js, 회로 · 스위치 · 문짝은 unionBuild.js 공용 함수를 쓴다
 //   · 좌표는 cafePlan.js 에만 있다. 상호작용은 cafeLife.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './cafePlan.js?v=559';
-import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=559';
-import { fitLights, rigDoor } from './unionBuild.js?v=559';
-import { cafeMenuTexture } from './decorKit.js?v=559';
+import * as PLAN from './cafePlan.js?v=560';
+import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=560';
+import { fitLights, rigDoor } from './unionBuild.js?v=560';
+import { cafeMenuTexture } from './decorKit.js?v=560';
 const { D, IX, IZ, G, LN, ROOMS, room, WALLS, EXTDOORS, COLS, KIT, TX, TZ, STOOL, META, YARD, WATER, PANEL_AT, HYDRANT } = PLAN, PI = Math.PI, HP = PI / 2;
 export const RIGGED = /SM_FAC_(HYDD|LPND|KWHL)$/;   // 여닫는 문짝 · 원 밸브 손바퀴
 const open = q => q.k === 'door' || q.k === 'pass' || q.k === 'walk' || q.k === 'serve';   // 바닥까지 트인 개구부 (배식구는 배식대가 막는다)
@@ -56,7 +56,7 @@ export function buildCafe2(B, { LITE = false, exitMat } = {}) {
   const S = [], e = .008, add = (t, s, w, h, x, y, z, ry, bg, fg) => S.push({ t, s, w, h, x, y, z, ry, bg, fg }), navy = ['#24485a', '#f3efe0'], red = ['#a83226', '#fff4e6'], yel = ['#f0c818', '#1a1a1a'], grn = ['#2f6a48', '#f4f2e4'], blu = ['#1f5f9a', '#f2f6fa'];
   const hall = LN.S + G + e, kS = LN.S - G - e, kN = LN.K + G + e, pS = LN.K - G - e, W = -IX + e, E = IX - e;
   add('식기세척실', '조리원만', .30, .14, -3.62, 2.24, hall, 0, ...navy); add('영양사실', '상담은 5교시 뒤에', .36, .14, 5.95, 2.24, hall, 0, ...navy); add('전처리실', '', .30, .10, -5.0, 2.22, kN, 0, ...navy); add('식품창고', '', .30, .10, -1.15, 2.22, kN, 0, ...navy); add('냉장실', '0 ~ 5℃', .34, .13, 2.0, 2.20, kN, 0, ...blu); add('조리원 휴게실', '', .40, .10, 5.1, 2.22, kN, 0, ...navy); add('냉동실', '-18℃ 이하', .34, .13, 2.0, 2.20, LN.F + G + e, 0, ...blu); add('영양사실', '', .30, .10, 4.35, 2.22, LN.O - G - e, PI, ...navy);
-  add('배 식 구', '식판 → 밥 → 국 → 반찬', 1.60, .26, .25, 2.70, hall, 0, ...grn); add('퇴 식 구', '잔반 · 식판 · 수저를 나누어 주세요', 1.20, .22, -5.3, 2.18, hall + .16, 0, ...grn); add('손을 씻고 식사합시다', '비누로 30초', .80, .18, 4.42, 1.10, hall, 0, ...blu);
+  add('배 식 구', '식판 → 밥 → 국 → 반찬', 1.60, .26, .25, 2.43, hall + .27, 0, ...grn); add('퇴 식 구', '잔반 · 식판 · 수저를 나누어 주세요', 1.20, .22, -5.3, 2.18, hall + .16, 0, ...grn); add('손을 씻고 식사합시다', '비누로 30초', .80, .18, 4.42, 1.10, hall, 0, ...blu);
   add('원산지 표시판', ['쌀 국내산 · 김치 국내산(배추 · 고춧가루)', '돼지고기 국내산 · 쇠고기 호주산', '닭고기 국내산 · 고등어 국내산'], .84, .44, E, 1.72, 2.02 + .02 - .22, -HP, '#f6f3e6', '#26323a');
   add('식당 이용 안내', ['점심 12:10 ~ 13:10 · 저녁 17:50 ~ 18:50', '3학년 → 2학년 → 1학년 차례로', '뛰지 않기 · 새치기 하지 않기'], .92, .44, W, 1.86, 13.10, HP, ...navy); add('수요일은 잔반 없는 날', '먹을 만큼만 받아요', .90, .24, 3.6, 1.92, IZ - e, PI, ...grn); add('오늘의 잔반', ['월 38kg · 화 41kg', '수 12kg · 목 35kg'], .50, .30, W, 1.62, .75, HP, '#f6f3e6', '#26323a'); add('우유는 한 사람 한 개', '', .46, .12, W, 1.22, -.72, HP, ...blu);
   add('위생 수칙', ['위생복 · 위생모 · 앞치마 · 장화', '손 씻기 → 소독 → 입실', '반지 · 시계는 빼 둡니다'], .60, .36, W, 1.66, -6.60 - .10, HP, ...blu);

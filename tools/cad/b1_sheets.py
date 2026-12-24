@@ -1,4 +1,4 @@
-# 본관 지하 1층 도면 7장: 평면 · 단면 · 장비 배치 · 배관 계통 · 전기 평면 · 회로표 · 소방 (b1_cad.py 가 부른다)
+# 본관 지하 1층 도면 9장: 평면 · 중앙 계단실 평면 · 단면 · 계단실 단면 · 장비 배치 · 배관 계통 · 전기 평면 · 회로표 · 소방 (b1_cad.py 가 부른다)
 import math, os
 import matplotlib; matplotlib.use('Agg')
 import matplotlib.pyplot as plt
@@ -8,7 +8,7 @@ from matplotlib import font_manager as fm
 KN = dict(BOLR='보일러', BLWR='급기 송풍기', HTNK='급탕 탱크', EXPN='팽창탱크', CPMP='순환펌프', HEDR='난방 헤더', MCCP='동력반', LVSB='저압반', HVCB='특고압반', TRFM='변압기', BATT='축전지', GENR='비상발전기', GCPN='발전기반', DAYT='소출조', OILT='유류탱크', OPMP='이송펌프', SNDB='모래함', WTNK='SMC 저수조 27톤', BSTR='급수 부스터', FPMP='소화펌프', PTNK='압력탱크',
           ALRV='알람밸브', CYLB='CO₂ 용기', EXRK='소화기 거치대', MDFR='MDF', PBXC='구내교환기', WBNH='작업대', DRPR='탁상 드릴', PRCK='파이프 선반', WELD='용접기', RKS1='중량 선반', RKS2='중량 선반', CHST='의자 더미', MBRK='이동 서가', DHUM='제습기', MSNK='걸레 씻는 곳', CCRT='청소차', GSMK='방독면함', CRTS='비상 물자', BMSP='감시반', RACK='방송 랙', DESK='책상', CABG='문서함', KWTR='급수 관리대', FRCV='수신기', COT='간이침대', SUMP='집수정')
 CP = dict(fire='#c02020', cold='#1f66c0', hot='#d8602a', heat='#8a5a9a', oil='#a07800', drain='#7a5a2a', exh='#606a70')
-def draw(J, PL, items, load, OUT):
+def draw(J, PL, items, load, OUT, extra=None):
     [fm.fontManager.addfont('C:/Windows/Fonts/' + f) for f in ('malgun.ttf', 'malgunbd.ttf')]; plt.rcParams['font.family'] = 'Malgun Gothic'; plt.rcParams['axes.unicode_minus'] = False
     D, RM, WL, MT, IX, IZ, P = (J[k] for k in ('D', 'ROOMS', 'WALLS', 'META', 'IX', 'IZ', 'ZS')); P = D['P']; CE, HT = D['CEIL'], D['H']; INK, DIM, FUR = '#1b2a3a', '#8a3b2a', '#5b7486'
     TINT = dict(corr='#f1efe6', mach='#dfe6ea', elec='#f6ecd2', wet='#d5e8f0', off='#e9e2f0', bunk='#dfe3d6'); mm = lambda m: '{:,}'.format(int(round(m * 1000))); pdf = PdfPages(OUT + '/본관지하_설계도면.pdf'); note = lambda a, t: a.text(-IX, -12.9, t, fontsize=10, color=INK)
@@ -23,13 +23,13 @@ def draw(J, PL, items, load, OUT):
         s = J['SHELTER']; [rect(a, *q, fc='#eef0ea', ec=INK, lw=1, ls='--', zorder=1) for q in ((s['x1'], s['x2'], -15.4, s['z2']), (28, 36, 1.75, 9.9))]; a.text(18, 14.55, '방공호 · 보존서고 (그대로, 북쪽으로 20m)', ha='center', fontsize=9); a.text(32, -5.8, '비밀 구역 (도면에 없음)', ha='center', fontsize=9, color='#8a8f94')
         for r in RM: tint and rect(a, r['x1'], r['x2'], r['z1'], r['z2'], fc=TINT[r['fin']], ec='none', zorder=1)
         for k, w in PL['plan']: a.add_patch(Polygon([(q.x / 1000, q.y / 1000) for q in w.discretize(Deflection=2)], closed=True, fc='#24323f' if k == 'EXT' else '#fff' if k == 'STAIR' else '#55656f', fill=k not in ('STAIR', 'BUND'), ec=INK, lw=.7, zorder=4))
-        a.text(0, 5.6, '진입 계단실\n(그대로)', ha='center', va='center', fontsize=10, weight='bold', color=INK, zorder=8)
+        a.text(0, -8.35, '중앙 계단실 (A-102)', ha='center', va='center', fontsize=8, weight='bold', color=INK, zorder=8); a.text(-1.5, -2.7, '전실', ha='center', va='center', fontsize=8, color=INK, zorder=8)
         for w in WL:
             for p in w['op']:
                 u, v = p['c'] - p['w'] / 2, p['c'] + p['w'] / 2; q = (u, v, w['at'] - P / 2, w['at'] + P / 2) if w['ax'] == 'z' else (w['at'] - P / 2, w['at'] + P / 2, u, v); z = w['at'] + p.get('into', 0) * P / 2
                 if p['k'] == 'iwin': rect(a, *q, fc='#cfe6f2', ec=INK, lw=.6, zorder=5)
-                for h, n, d in (((u, p['w'] / 2, 1), (v, p['w'] / 2, -1)) if p['k'] == 'dbl' else (((u, p['w'], 1),) if p.get('hinge', -1) < 0 else ((v, p['w'], -1),)) if p['k'] in ('door', 'blast') else ()):
-                    a.plot([h, h], [-z, -(z + p['into'] * n)], color=INK, lw=3 if p['k'] == 'blast' else 1.4, zorder=6); t0 = (0 if d > 0 else 90) if p['into'] < 0 else (270 if d > 0 else 180); a.add_patch(Arc((h, -z), 2 * n, 2 * n, theta1=t0, theta2=t0 + 90, color=INK, lw=.5, zorder=6))
+                for h, n, d in (((u, p['w'] / 2, 1), (v, p['w'] / 2, -1)) if p['k'] in ('dbl', 'stair') else (((u, p['w'], 1),) if p.get('hinge', -1) < 0 else ((v, p['w'], -1),)) if p['k'] in ('door', 'blast') else ()):
+                    p = dict(p, into=p.get('into', 1)); a.plot([h, h], [-z, -(z + p['into'] * n)], color=INK, lw=3 if p['k'] == 'blast' else 1.4, zorder=6); t0 = (0 if d > 0 else 90) if p['into'] < 0 else (270 if d > 0 else 180); a.add_patch(Arc((h, -z), 2 * n, 2 * n, theta1=t0, theta2=t0 + 90, color=INK, lw=.5, zorder=6))
         if furn: [rect(a, *b, fc='#ffffffb0', ec=FUR, lw=.6, zorder=2) for k, b in items if k['z'] > -14]
         if names: [a.text((r['x1'] + r['x2']) / 2 - (12 if r['id'] == 'corr' else 0), -(r['z1'] + r['z2']) / 2, '%s\n%.1f㎡' % (r['name'], r['area']), ha='center', va='center', fontsize=10 if r['area'] > 40 else 8, weight='bold', color=INK, zorder=8, bbox=dict(fc='#ffffffc8', ec='none', pad=1)) for r in RM]
         if dimm:
@@ -40,7 +40,7 @@ def draw(J, PL, items, load, OUT):
             a.annotate('', (-36, -11.6), (36, -11.6), arrowprops=ar); a.text(0, -11.45, mm(72), ha='center', fontsize=9, color=DIM)
         a.annotate('N', (-38, 13.4), (-38, 11.4), arrowprops=dict(arrowstyle='-|>', color=INK, lw=1.6), ha='center', fontsize=13, weight='bold'); a.set_xlim(-38.8, 37.4); a.set_ylim(-13.6, 15.6)
     def save(f, n): f.savefig(OUT + '/%s.png' % n, dpi=80); pdf.savefig(f); plt.close(f)
-    f, a = sheet('지하 1층 평면도', 'A-101'); base(a, dimm=True); note(a, '바닥 면적 %.0f㎡ · 북쪽 = 물 · 불 · 전기 설비 / 남쪽 = 연료 · 작업 · 보관 · 관리 · 발전기실과 유류탱크실 분리 · 방공호는 방폭 전실(문 두 겹)을 지난다 · 비상 철문 = 복도 서쪽 끝' % (4 * IX * IZ)); save(f, 'A101_plan')
+    f, a = sheet('지하 1층 평면도', 'A-101'); base(a, dimm=True); note(a, '바닥 면적 %.0f㎡ · 북쪽 = 물 · 불 · 전기 설비 / 남쪽 = 연료 · 작업 · 보관 · 관리 · 발전기실과 유류탱크실 분리 · 방공호는 방폭 전실(문 두 겹)을 지난다 · 비상 철문 = 복도 서쪽 끝' % (4 * IX * IZ)); save(f, 'A101_plan'); extra and extra(sheet, save)
     f, a = sheet('횡단면도 (전기실 — 복도 — 시설창고, x = -15.5m)', 'A-201', '1/50')
     for k, w in PL['cut']: a.add_patch(Polygon([(-q.y / 1000, q.z / 1000) for q in w.discretize(Deflection=2)], closed=True, fc='#8b979d' if k == 'SLAB' else '#24323f' if k == 'EXT' else '#55656f', ec=INK, lw=.7))
     [a.text(10.3, y, t, fontsize=10, va='center', color=DIM) for y, t in ((0, '바닥 ±0'), (CE, '천장 +' + mm(CE)), (1.1, '걸레받이 띠 +1,100'))]; [a.text(z, .5, t, ha='center', fontsize=12) for z, t in ((-5.6, '전기실'), (0, '복도'), (5.6, '시설창고'))]
@@ -77,6 +77,6 @@ def draw(J, PL, items, load, OUT):
     for l, x, z, k in J['DETECT']: a.add_patch(Circle((x, -z), .28, fc='w', ec=R, lw=1.2, zorder=8)); a.text(x, -z, dict(dif='차', fix='정', smk='연')[k], fontsize=7.5, ha='center', va='center', color=R, zorder=9)
     [a.plot(x, -z, marker='^', ms=9, color=R, zorder=9) for l, x, z, r in J['EXTS']]
     for l, x, z, r in J['HYDRANT']: rect(a, x - .35, x + .35, z - .25, z, fc=R, ec=INK, zorder=9); a.add_patch(Circle((x, -z), 12.5, fill=False, ec=R, lw=.6, ls=':', zorder=3))
-    for g, t in ((J['EXITS'], '비상구'), (J['GUIDES'], '유도')): [a.text(x, -z, t, fontsize=6.5, color='w', ha='center', va='center', zorder=10, bbox=dict(fc='#1a9048', ec='none', pad=1.2)) for l, x, z, y_, r in g]
+    for g, t in ((J['EXITS'], '비상구'), (J['GUIDES'], '유도')): [a.text(x, -z, t, fontsize=6.5, color='w', ha='center', va='center', zorder=10, bbox=dict(fc='#1a9048', ec='none', pad=1.2)) for l, x, z, *_ in g]
     [a.plot(x, -z, marker='D', ms=7, color='#d09000', zorder=9) for l, x, z, r in J['EMLS'] if z > -13]; note(a, '차 = 차동식 · 정 = 정온식 (보일러 · 발전기 · 유류) · 연 = 연기식 · ▲ 소화기 · ■ 옥내소화전 (점선 = 12.5m) · ◆ 비상조명등'); save(f, 'F101_fire')
     pdf.close(); print('drawings ok', sorted(os.listdir(OUT)))

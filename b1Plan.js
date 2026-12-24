@@ -1,53 +1,54 @@
-// 본관 지하 1층(B1) 재설계 데이터 (v559) — 건축 · 설비 · 전기 · 소방 · 급배수를 한 벌로 적고 CAD(tools/cad/b1_cad.py) · 블렌더(tools/tex/b1_shell.py) · 게임(b1Build.js · world.js · map.js)이 함께 쓴다
+// 본관 지하 1층(B1) 재설계 데이터 (v559 · v560 계단 자리 바꿈) — 건축 · 설비 · 전기 · 소방 · 급배수를 한 벌로 적고 CAD(tools/cad/b1_cad.py) · 블렌더(tools/tex/b1_shell.py) · 게임(b1Build.js · world.js · map.js)이 함께 쓴다
 //   좌표 = 지하층 로컬 (m): x 동(+) · z 남(+) · y 위 (바닥 0 = 월드 −30). THREE 를 쓰지 않는다
-//   구조: 72 × 19.2m. 가운데 복도(폭 3m) 양쪽에 방. 북쪽 = 물 · 불 · 전기 설비, 남쪽 = 연료 · 작업 · 보관 · 관리. 가운데 = 진입 계단실(그대로) ↔ 대피 홀
+//   구조: 72 × 19.2m. 가운데 복도(폭 3m) 양쪽에 방. 북쪽 = 물 · 불 · 전기 설비, 남쪽 = 연료 · 작업 · 보관 · 관리. 가운데 = 대피 홀(북) ↔ 계단실 방화문(남)
 //   바뀐 점: 외줄 복도 → 양쪽 복도 / 발전기와 연료 탱크 분리(유류탱크실) / 전기실 옆에 발전기실 / 저수조실 신설 / 방공호는 청소도구실 벽 대신 방폭 전실(문 두 겹)로 들어간다
-//   그대로: 계단실 · 펌프실 · 기계실 · 전기실 자리, 방공호(x 12 ~ 24, z −34 ~ −14), 비밀 자료실(펌프실 바닥 덮개로만), 단서 · 열쇠 · 번호
+//   계단실(v560): 1층 중앙 계단실에서 곧장 내려오는 계단 한 벌이라 본관 쪽(0번 층 좌표)에 있다 → b1Stair.js. 여기에는 복도 남벽의 두 짝 방화문만 있고, 그 뒤 STAIR 칸은 막힌 자리다
+//   그대로: 펌프실 · 기계실 · 전기실 자리, 방공호(x 12 ~ 24, z −34 ~ −14), 비밀 자료실(펌프실 바닥 덮개로만), 단서 · 열쇠 · 번호
 const PI = Math.PI, HP = PI / 2;
 export const Y0 = -30, SITE = Object.freeze({ cx: 0, cz: 0, W: 72, D: 19.2, y0: Y0, floor: 4 });
 export const D = Object.freeze({ W: 72, D: 19.2, T: .3, P: .2, LIN: 0, FH: 3.6, CEIL: 3.4, H: 3.4, DADO: 1.1, DOOR: 1.0, DOORH: 2.1 });
 export const IX = 36, IZ = 9.6, G = .1, ZN = -1.6, ZS = 1.6;   // 벽 중심선: 복도 북벽 · 남벽
-export const STAIR = Object.freeze({ x1: -4.16, x2: 4.16, z1: -9.6, z2: -1.45 });   // 진입 계단실 (world.js stairRoom · 손대지 않는다)
+export const STAIR = Object.freeze({ x1: -3, x2: 3, z1: 1.7, z2: 9.3 });   // 진입 계단실이 차지하는 칸 (안쪽 치수는 b1Stair.js S − OFF · 지하층 좌표에서는 들어갈 수 없다). 양옆 1m 는 막힌 배관 샤프트
+export const STAIR_DOOR = Object.freeze({ id: 'stairDoor', x: 1.5, z: 1.6, w: 1.6, h: 2.1, stand: [1.5, .95] });   // 계단실 방화문 (b1Stair.js DOOR 와 같은 문) · stand: 문 앞에 서는 자리
 export const SHELTER = Object.freeze({ x1: 12, x2: 24, z1: -34, z2: -14 }), SECRET = Object.freeze({ x1: 28, x2: 36, z1: 1.75, z2: 9.9 });
 const R = (id, name, type, x1, x2, z1, z2, fin, o = {}) => ({ id, name, type, lvl: 0, fin, x1, x2, z1, z2, cx: (x1 + x2) / 2, cz: (z1 + z2) / 2, area: (x2 - x1) * (z2 - z1), ...o });
 const n1 = -IZ, n2 = ZN - G, s1 = ZS + G, s2 = IZ;
 export const ROOMS = [
   R('corr', '지하 복도', 'corridor', -IX, IX, ZN + G, ZS - G, 'corr'),
-  R('boil', '기계실 (보일러)', 'boiler', -IX, -20 - G, n1, n2, 'mach'), R('elec', '전기실 (수변전)', 'electric', -20 + G, -12 - G, n1, n2, 'elec'), R('gen', '발전기실', 'generator', -12 + G, -4.16, n1, n2, 'mach'),
+  R('boil', '기계실 (보일러)', 'boiler', -IX, -20 - G, n1, n2, 'mach'), R('elec', '전기실 (수변전)', 'electric', -20 + G, -12 - G, n1, n2, 'elec'), R('gen', '발전기실', 'generator', -12 + G, -4.16, n1, n2, 'mach'), R('hall', '대피 홀', 'shelterHall', -3.84, 3.84, n1, ZN + G, 'corr'),
   R('clean', '청소도구실', 'cleaning', 4.16, 8 - G, n1, n2, 'wet'), R('fire', '소방시설실', 'exit', 8 + G, 16.7 - G, n1, n2, 'mach'), R('air', '방폭 전실', 'airlock', 16.7 + G, 19.3 - G, -13.68, n2, 'bunk'),
   R('tank', '저수조실', 'tank', 19.3 + G, 28 - G, n1, n2, 'wet'), R('pump', '펌프실', 'pump', 28 + G, IX, n1, n2, 'wet'),
   R('oil', '유류탱크실', 'oil', -IX, -28 - G, s1, s2, 'mach'), R('shop', '유지보수실', 'workshop', -28 + G, -20 - G, s1, s2, 'mach'), R('store', '시설창고', 'storage', -20 + G, -11 - G, s1, s2, 'mach'),
-  R('mgmt', '시설관리실', 'mgmt', -11 + G, -4 - G, s1, s2, 'off'), R('hall', '대피 홀', 'shelterHall', -4 + G, 4 - G, ZS - G, s2, 'corr'), R('rec', '문서 보관실', 'records', 4 + G, 20 - G, s1, s2, 'off'), R('comm', '통신실', 'comm', 20 + G, 27.69, s1, s2, 'elec'),
+  R('mgmt', '시설관리실', 'mgmt', -11 + G, -4 - G, s1, s2, 'off'), R('rec', '문서 보관실', 'records', 4 + G, 20 - G, s1, s2, 'off'), R('comm', '통신실', 'comm', 20 + G, 27.69, s1, s2, 'elec'),
 ];
 export const room = id => ROOMS.find(r => r.id === id);
 export const planRoom = (x, z) => ROOMS.find(r => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2) || null;
-// 게임의 장소 판정: 복도 · 홀은 방이 아니다. 계단실은 예전 이름 그대로
+// 게임의 장소 판정: 복도 · 홀은 방이 아니다. 계단실 칸은 예전 이름 그대로 (지도 이름표 · 옛 저장 자리 판정)
 export const b1RoomAt = (x, z) => {
-  if (x > STAIR.x1 && x < STAIR.x2 && z > STAIR.z1 && z < STAIR.z2) return { type: 'stair', name: '진입 계단실', cx: 0, id: '4:4' };
+  if (x > STAIR.x1 && x < STAIR.x2 && z > STAIR.z1 && z < STAIR.z2) return { type: 'stair', name: '중앙 계단실', cx: 0, id: '4:4' };
   const r = planRoom(x, z);
   return !r || r.id === 'corr' || r.id === 'hall' ? null : { type: r.type, name: r.name, cx: r.cx, id: '4:' + r.id, south: r.z1 > 0 };
 };
-// 개구부 { c 가운데, w 폭, y0, y1, k: door(철문) · dbl(두 짝 철문) · pass(트임) · iwin(고정창) · blast(방폭문) }
+// 개구부 { c 가운데, w 폭, y0, y1, k: door(철문) · dbl(두 짝 철문) · pass(트임) · iwin(고정창) · blast(방폭문) · stair(계단실 방화문: 늘 닫혀 막힌 것으로 친다 — 문짝 · 지나가기는 b1StairBuild.js) }
 const dr = (c, id, o = {}) => ({ c, w: D.DOOR, y0: 0, y1: D.DOORH, k: 'door', id, hinge: -1, ...o }), db = (c, id, o = {}) => dr(c, id, { w: 1.6, k: 'dbl', ...o });
 // 벽: ax 'z' = z 가 일정 (동서로 뻗는다). g = 두께의 절반, sides = 그리는 면(기본 둘 다), out = 땅에 닿은 바깥벽
 export const WALLS = [
-  { ax: 'z', at: ZN, a: -IX, b: STAIR.x1, op: [db(-27, 'boil', { into: -1 }), db(-16, 'elec', { into: -1 }), db(-9.3, 'gen', { into: -1 })] },
-  { ax: 'z', at: ZN, a: STAIR.x2, b: IX, op: [dr(6.0, 'clean', { into: -1 }), dr(11.0, 'fire', { into: -1 }), { c: 18, w: 1.2, y0: 0, y1: 2.05, k: 'blast', id: 'blastA', into: -1, hinge: -1 }, dr(22.0, 'tank', { into: -1 }), db(32, 'pump', { into: -1 })] },
-  { ax: 'z', at: ZS, a: -IX, b: IX, op: [dr(-31, 'oil', { into: 1 }), db(-24, 'shop', { into: 1 }), db(-15.5, 'store', { into: 1 }), { c: -8.9, w: 1.8, y0: 1.0, y1: 2.1, k: 'iwin', id: 'mgmtWin' }, dr(-6.0, 'mgmt', { into: 1, hinge: 1 }), { c: 0, w: 7.8, y0: 0, y1: 2.9, k: 'pass', id: 'hall' }, dr(8.0, 'rec', { into: 1 }), dr(17.0, 'rec2', { into: 1, hinge: 1 }), dr(23.0, 'comm', { into: 1 })] },
+  { ax: 'z', at: ZN, a: -IX, b: IX, op: [db(-27, 'boil', { into: -1 }), db(-16, 'elec', { into: -1 }), db(-9.3, 'gen', { into: -1 }), { c: 0, w: 7.68, y0: 0, y1: 2.9, k: 'pass', id: 'hall' }, dr(6.0, 'clean', { into: -1 }), dr(11.0, 'fire', { into: -1 }), { c: 18, w: 1.2, y0: 0, y1: 2.05, k: 'blast', id: 'blastA', into: -1, hinge: -1 }, dr(22.0, 'tank', { into: -1 }), db(32, 'pump', { into: -1 })] },
+  { ax: 'z', at: ZS, a: -IX, b: IX, op: [dr(-31, 'oil', { into: 1 }), db(-24, 'shop', { into: 1 }), db(-15.5, 'store', { into: 1 }), { c: -8.9, w: 1.8, y0: 1.0, y1: 2.1, k: 'iwin', id: 'mgmtWin' }, dr(-6.0, 'mgmt', { into: 1, hinge: 1 }), { c: STAIR_DOOR.x, w: STAIR_DOOR.w, y0: 0, y1: STAIR_DOOR.h, k: 'stair', id: STAIR_DOOR.id }, dr(8.0, 'rec', { into: 1 }), dr(17.0, 'rec2', { into: 1, hinge: 1 }), dr(23.0, 'comm', { into: 1 })] },
   ...[-20, -12, 8].map(at => ({ ax: 'x', at, a: n1, b: ZN + G, op: [] })),
   { ax: 'x', at: 16.7, a: -13.68, b: ZN + G, op: [] }, { ax: 'x', at: 19.3, a: -13.68, b: ZN + G, op: [] }, { ax: 'x', at: 28, a: n1, b: ZN + G, op: [] },
   { ax: 'z', at: -13.84, a: 16.8, b: 19.2, op: [{ c: 18, w: 1.2, y0: 0, y1: 2.05, k: 'blast', id: 'blastB', into: 1, hinge: -1 }], g: .16, sides: [1] },   // 방공호 남벽과 만나는 곳
-  { ax: 'x', at: -4, a: n1, b: n2, op: [], g: .16, sides: [-1], w: 1 }, { ax: 'x', at: 4, a: n1, b: n2, op: [], g: .16, sides: [1], w: 1 },
-  ...[-28, -20, -11, -4, 4, 20].map(at => ({ ax: 'x', at, a: ZS - G, b: s2, op: [] })), { ax: 'x', at: 27.85, a: s1, b: s2, op: [], g: .16, sides: [-1], w: 1 },
+  { ax: 'x', at: -4, a: n1, b: ZN + G, op: [], g: .16 }, { ax: 'x', at: 4, a: n1, b: ZN + G, op: [], g: .16 },   // 대피 홀 옆벽 (콘크리트 32cm: 옛 계단실 벽 자리)
+  ...[-28, -20, -11, 20].map(at => ({ ax: 'x', at, a: ZS - G, b: s2, op: [] })), { ax: 'x', at: -4, a: ZS - G, b: s2, op: [], sides: [-1] }, { ax: 'x', at: 4, a: ZS - G, b: s2, op: [], sides: [1] }, { ax: 'x', at: 27.85, a: s1, b: s2, op: [], g: .16, sides: [-1], w: 1 },
   { ax: 'x', at: -IX, a: n1, b: s2, op: [], g: 0, sides: [1], out: -1 }, { ax: 'x', at: IX, a: n1, b: ZS, op: [], g: 0, sides: [-1], out: 1 },
-  { ax: 'z', at: n1, a: -IX, b: STAIR.x1, op: [], g: 0, sides: [1], out: -1 }, { ax: 'z', at: n1, a: STAIR.x2, b: 16.7, op: [], g: 0, sides: [1], out: -1 }, { ax: 'z', at: n1, a: 19.3, b: IX, op: [], g: 0, sides: [1], out: -1 }, { ax: 'z', at: s2, a: -IX, b: 28, op: [], g: 0, sides: [-1], out: 1 },
+  { ax: 'z', at: n1, a: -IX, b: 16.7, op: [], g: 0, sides: [1], out: -1 }, { ax: 'z', at: n1, a: 19.3, b: IX, op: [], g: 0, sides: [1], out: -1 }, { ax: 'z', at: s2, a: -IX, b: 28, op: [], g: 0, sides: [-1], out: 1 },
 ];
 // 문짝: 경첩 자리 hx · 여는 각 a (방 쪽) · 좌우 뒤집기 sx — 충돌 · 여닫기 · 저장은 world.js 문 목록(doorList), 모델은 b1Build.js
 const LEAF = { door: [.93, 'BDOR'], dbl: [.735, 'BDBL'], blast: [1.13, 'BLDR'] };
 export const DOORS = WALLS.filter(w => w.ax === 'z').flatMap(w => w.op.filter(q => LEAF[q.k]).map(q => { const [lw, m] = LEAF[q.k];
   return { id: q.id, k: q.k, x: q.c, z: w.at, w: q.w, into: q.into, m: 'fac/SM_FAC_' + m, leaves: (q.k === 'dbl' ? [-1, 1] : [q.hinge]).map(s => ({ hx: q.c + s * (q.k === 'dbl' ? lw : lw / 2), a: q.into * s * HP * .97, sx: -s, w: lw })) }; }));
 export const BLAST = [{ id: 'blastA', x: 18, z: ZN }, { id: 'blastB', x: 18, z: -13.84 }];   // 방폭문 두 겹: 복도 ↔ 전실 ↔ 방공호 (방공호 남벽 z −14 ~ −13.68)
-export const COLS = [{ x: 14.75, z: 3.4, r: .2 }, { x: -31.5, z: -4.2, r: .2 }, { x: -3.55, z: 5.6, r: .2 }, { x: 3.55, z: 5.6, r: .2 }];
+export const COLS = [{ x: 14.75, z: 3.4, r: .2 }, { x: -31.5, z: -4.2, r: .2 }, { x: -3.49, z: -5.6, r: .2 }, { x: 3.49, z: -5.6, r: .2 }];
 export const BUND = { x1: -35.35, x2: -29.85, z1: 5.35, z2: 8.75, h: .5, t: .15 };   // 유류탱크 방유제 (탱크 용량을 모두 받는 턱)
 export const META = { id: 'b1', name: '본관 지하 1층', title: '서린고등학교 본관 지하 1층 재설계', sign: '', file: 'SM_FAC_B1', ao: 'b1_ao', main: 'N' };
 
@@ -109,8 +110,8 @@ const desk = (id, s, u, t) => { const [x, z] = wall(room(id), s, u, .37); return
 }
 { // 대피 홀
   const w = room('hall');
-  for (const z of [3.0, 7.6]) { put(Fa('BNCH'), w.x1 + .22, z, HP, { c: [.17, .75, .5], t: 'benchH' + z }); put(Fa('BNCH'), w.x2 - .22, z, -HP, { c: [.17, .75, .5] }); }
-  side('CRTS', 'hall', 'S', -2.7, 'crateB'); side('CRTS', 'hall', 'S', -1.45, ''); side('GSMK', 'hall', 'S', 2.95, 'gasmaskH'); put('sf_water_cooler', 1.95, s2 - .28, PI, { c: [.22, .26, 1.32], t: 'waterH' }); put(Fa('WCHR'), .9, 9.0, PI, { c: [.33, .45, .9], t: 'wchair' }); hang(Fa('EMLT'), 'hall', 'E', 4.45, 2.30, 'emltH');
+  for (const z of [-3.0, -7.6]) { put(Fa('BNCH'), w.x1 + .22, z, HP, { c: [.17, .75, .5], t: 'benchH' + z }); put(Fa('BNCH'), w.x2 - .22, z, -HP, { c: [.17, .75, .5] }); }
+  side('CRTS', 'hall', 'N', -2.7, 'crateB'); side('CRTS', 'hall', 'N', -1.45, ''); side('GSMK', 'hall', 'N', 2.95, 'gasmaskH'); put('sf_water_cooler', 1.95, n1 + .28, 0, { c: [.22, .26, 1.32], t: 'waterH' }); put(Fa('WCHR'), .9, -9.0, 0, { c: [.33, .45, .9], t: 'wchair' }); hang(Fa('EMLT'), 'hall', 'E', -4.45, 2.30, 'emltH');
 }
 export const RACKX = [7.35, 9.35, 11.35], RACKZ = [4.95, 5.90, 6.85, 7.80];
 { // 문서 보관실: 양면 서가 셋 · 벽 서가 · 이동식 서가 · 열람 책상
@@ -130,7 +131,7 @@ export const RACKX = [7.35, 9.35, 11.35], RACKZ = [4.95, 5.90, 6.85, 7.80];
   for (const x of [20.0, 21.4]) put(Fa('BUNK'), x, -15.30, PI, { c: [.53, 1.05, 1.7], t: x < 21 ? 'bunkS' : '' }); at('CRTS', 15.55, -14.62, PI, 'crateS');
 }
 // 소화기 · 옥내소화전 (어디서든 25m 안)
-export const EXTS = [[-28.4, -1.86, PI], [-14.6, -1.86, PI], [-7.7, -1.86, PI], [12.2, -1.86, PI], [20.9, -1.86, PI], [30.4, -1.86, PI], [-29.8, 1.86, 0], [-22.4, 1.86, 0], [-12.9, 1.86, 0], [3.74, 2.05, -HP], [18.2, 1.86, 0], [24.2, 1.86, 0], [-4.7, 1.35, PI], [33.9, 1.35, PI]].map(([x, z, ry]) => [0, x, z, ry]);
+export const EXTS = [[-28.4, -1.86, PI], [-14.6, -1.86, PI], [-7.7, -1.86, PI], [12.2, -1.86, PI], [20.9, -1.86, PI], [30.4, -1.86, PI], [-29.8, 1.86, 0], [-22.4, 1.86, 0], [-12.9, 1.86, 0], [3.68, -2.05, -HP], [18.2, 1.86, 0], [24.2, 1.86, 0], [-4.7, 1.35, PI], [33.9, 1.35, PI]].map(([x, z, ry]) => [0, x, z, ry]);
 for (const [, x, z, ry] of EXTS) put('korean_fire_extinguisher_01', x, z, ry, { t: 'ext' });
 const local = (x, z, ry, lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
 export const HYDRANT = [[0, -19.95, ZS - G - .004, PI], [0, 5.55, ZS - G - .004, PI], [0, 25.9, ZS - G - .004, PI]];
@@ -147,25 +148,25 @@ Object.entries(PANEL_AT).forEach(([, [x, z, ry]], i) => { put(Fa('LPNO'), x, z, 
 // 전등: 등기구 [x, z, 돌림] · 스위치 [x, z, ry]
 const line = (xs, z, r = 0) => xs.map(x => [x, z, r]), e8 = .008, L = (id, name, br, lamps, sw, o = {}) => ({ id, name, lvl: 0, br, lamps, sw, ...o }), nd = n2 - e8, sd = s1 + e8;
 export const LIGHTS = [
-  L('corW', '복도 서쪽', 'L1', line([-33.5, -28.5, -23.5, -13.5, -8.5], 0), [-6.35, ZN + G + e8, 0]), L('corE', '복도 동쪽', 'L2', line([-1.6, 1.6, 8.5, 13.5, 23.5, 28.5, 33.5], 0), [4.62, ZN + G + e8, 0]), L('hall', '대피 홀', 'L2', line([-1.8, 1.8], 4.2).concat(line([-1.8, 1.8], 7.4)), [-4 + G + e8, 2.05, HP]),
+  L('corW', '복도 서쪽', 'L1', line([-33.5, -28.5, -23.5, -13.5, -8.5], 0), [-6.35, ZN + G + e8, 0]), L('corE', '복도 동쪽', 'L2', line([-1.6, 1.6, 8.5, 13.5, 23.5, 28.5, 33.5], 0), [4.62, ZN + G + e8, 0]), L('hall', '대피 홀', 'L2', line([-1.8, 1.8], -4.2).concat(line([-1.8, 1.8], -7.4)), [-3.84 + e8, -2.05, HP]),
   L('boil', '기계실', 'L3', [[-33.5, -4.6, 0], [-28.2, -4.4, 0], [-23.9, -4.6, 0], [-30.0, -7.6, 0]], [-25.95, nd, PI]), L('elec', '전기실', 'L3', [[-17.8, -4.6, 0], [-14.2, -4.6, 0], [-14.2, -7.2, 0]], [-14.95, nd, PI]), L('gen', '발전기실', 'L3', [[-10.1, -4.2, 0], [-6.2, -4.2, 0], [-8.0, -8.3, 0]], [-8.25, nd, PI]),
   L('clean', '청소도구실', 'L4', [[6.0, -5.6, 0]], [6.72, nd, PI]), L('fire', '소방시설실', 'L4', [[10.4, -5.4, 0], [14.2, -5.4, 0]], [11.72, nd, PI]), L('air', '방폭 전실', 'L4', [[18, -4.4, 1], [18, -11.2, 1]], [18.86, nd, PI]), L('tank', '저수조실', 'L4', [[21.8, -4.2, 0], [25.6, -4.2, 0]], [22.72, nd, PI]), L('pump', '펌프실', 'L4', [[30.0, -5.0, 0], [34.0, -5.0, 0]], [33.02, nd, PI]),
   L('oil', '유류탱크실', 'L5', [[-32.6, 3.9, 0]], [-30.28, sd, 0]), L('shop', '유지보수실', 'L5', [[-25.8, 6.6, 0], [-22.6, 6.6, 0], [-24, 3.6, 0]], [-22.95, sd, 0]), L('store', '시설창고', 'L5', [[-17.4, 5.2, 0], [-13.6, 5.2, 0]], [-14.45, sd, 0]), L('mgmt', '시설관리실', 'L5', [[-8.9, 4.4, 0], [-6.2, 4.4, 0], [-7.3, 7.6, 0]], [-6.72, sd, 0]),
   L('rec', '문서 보관실', 'L6', [[6.2, 3.1, 0], [10.35, 3.1, 0], [8.35, 6.4, 1], [10.35, 6.4, 1], [13.2, 6.4, 1], [17.0, 4.6, 0]], [8.72, sd, 0]), L('comm', '통신실', 'L6', [[22.6, 5.0, 0], [25.6, 5.0, 0]], [23.72, sd, 0]),
 ];
-export const OUTLETS = [[-27.9 + e8, 4.6, HP, 'R1'], [-23.9, s2 - e8, PI, 'R1'], [-7.2, s2 - e8, PI, 'R1'], [-10.9 + e8, 5.6, HP, 'R1'], [-19.9 + e8, 9.2, HP, 'R1'], [4.1 + e8, 3.68, HP, 'R2'], [19.9 - e8, 5.15, -HP, 'R2'], [13.7, s2 - e8, PI, 'R2'], [27.69 - e8, 4.5, -HP, 'R2'], [23.3, s2 - e8, PI, 'P6'], [2.4, s2 - e8, PI, 'R1'], [-20.1 - e8, -3.6, -HP, 'R1']].map(([x, z, ry, br]) => [0, x, z, ry, br]);
+export const OUTLETS = [[-27.9 + e8, 4.6, HP, 'R1'], [-23.9, s2 - e8, PI, 'R1'], [-7.2, s2 - e8, PI, 'R1'], [-10.9 + e8, 5.6, HP, 'R1'], [-19.9 + e8, 9.2, HP, 'R1'], [4.1 + e8, 3.68, HP, 'R2'], [19.9 - e8, 5.15, -HP, 'R2'], [13.7, s2 - e8, PI, 'R2'], [27.69 - e8, 4.5, -HP, 'R2'], [23.3, s2 - e8, PI, 'P6'], [2.4, n1 + e8, 0, 'R1'], [-20.1 - e8, -3.6, -HP, 'R1']].map(([x, z, ry, br]) => [0, x, z, ry, br]);
 OUTLETS.forEach(([, x, z, ry]) => put(Fa('WOUT'), x, z, ry, { y: .35 }));
 // ── 소방 ── 감지기: 보일러 · 발전기 = 정온식, 전기 · 통신 · 보관 = 연기식, 나머지 = 차동식
 const det = (k, ...p) => p.map(([x, z]) => [0, x, z, k]);
 export const DETECT = [
-  ...det('smk', [-31, .5], [-21, .5], [-11, .5], [6, .5], [16, .5], [26.5, .5], [35, .5], [0, 3.6], [0, 7.4], [-17, -6.2], [-13.6, -3.2], [7.0, 3.6], [12.3, 5.6], [17.6, 6.6], [22.0, 6.4], [25.8, 6.6], [18, -7.8]),
+  ...det('smk', [-31, .5], [-21, .5], [-11, .5], [6, .5], [16, .5], [26.5, .5], [35, .5], [0, -3.6], [0, -7.4], [-17, -6.2], [-13.6, -3.2], [7.0, 3.6], [12.3, 5.6], [17.6, 6.6], [22.0, 6.4], [25.8, 6.6], [18, -7.8]),
   ...det('fix', [-34.6, -5.4], [-27.0, -6.0], [-21.2, -4.2], [-30.4, -3.2], [-6.0, -5.0], [-10.8, -8.6], [-33.6, 4.6], [-29.4, 7.0], [6.2, -4.0]),
   ...det('dif', [9.6, -4.0], [14.6, -7.4], [20.4, -3.2], [26.6, -3.6], [29.8, -3.6], [34.4, -4.2], [-26.4, 4.6], [-21.6, 5.0], [-18.4, 6.8], [-13.0, 3.6], [-7.6, 5.8]),
 ];
 DETECT.forEach(([, x, z, k]) => put(Fa({ dif: 'FIXD', fix: 'HETD', smk: 'SMKD' }[k]), x, z, 0, { y: D.CEIL - .001 }));
-export const EXITS = [[0, 0, -1.43, 2.42, 0], [0, -IX + .02, 0, 2.52, HP]];   // 계단실 (문틀 바로 위 — 보온 배관(밑 2.56m) 아래로 보인다) · 서쪽 비상 철문
-export const GUIDES = [[0, -14, ZS - G - .02, 2.36, PI], [0, 14.4, ZS - G - .02, 2.36, PI], [0, 29.4, ZS - G - .02, 2.36, PI], [0, 18, -1.72, 2.40, PI], [0, 0, s2 - .02, 2.45, PI]];
-EXITS.concat(GUIDES).forEach(([, x, z, y, ry]) => put('sf_exit_sign', x, z, ry, { y }));
+export const EXITS = [[0, STAIR_DOOR.x, ZS - G - .02, 2.42, PI], [0, -IX + .02, 0, 2.52, HP]];   // 계단실 방화문 위 · 서쪽 비상 철문
+export const GUIDES = [[0, -14, ZS - G - .02, 2.36, PI, -1], [0, 14.4, ZS - G - .02, 2.36, PI, 1], [0, 29.4, ZS - G - .02, 2.36, PI, 1], [0, 18, -1.72, 2.40, PI, 0], [0, 0, -1.72, 3.03, PI, 0]];   // 끝 값 = 화살표 (마주 본 사람의 오른쪽 1 · 왼쪽 -1 · 문 위 0): 계단실 방화문 쪽을 가리킨다 · 대피 홀은 나가는 쪽 상인방
+EXITS.concat(GUIDES).forEach(([, x, z, y, ry, d]) => put(Fa(d ? d > 0 ? 'EXLR' : 'EXLL' : 'EXLD'), x, z, ry, { y }));
 export const EMLS = KIT.filter(k => /_EMLT$/.test(k.m)).map(k => [0, k.x, k.z, k.ry]);
 // ── 배관 ── 천장 밑 노출: [x, y, z] · k: fire(소화 적색) · cold(급수 청띠) · hot(온수 적띠) · heat(난방 보온) · oil · drain · exh(배기 연도), r 반지름
 //   관 끝은 설비 접속구에 붙는다: J(이름표, 모델 안 자리 x · 높이 · z) — 설비를 옮기면 관도 따라간다 (tests/b1Rebuild 가 끝마다 확인)
@@ -198,23 +199,23 @@ export const TRENCH = [{ x1: -31.6, x2: -21.6, z: -5.35 }, { x1: 29.6, x2: 30.6,
 for (const t of TRENCH) for (let i = 0; i < Math.round(t.x2 - t.x1); i++) put(Fa('KTRG'), t.x1 + .5 + i, t.z, 0);
 // ── 세월의 때 ── 얼룩 그림 한 장(assets/tex/b1_stain.webp · 구상 이미지 Flow → tools/tex/b1_decal.py)의 칸 [왼쪽, 위, 폭, 높이] px
 export const STAIN_UV = { oil: [0, 0, 384, 384], damp: [384, 0, 384, 384], leak: [768, 0, 128, 384], rust: [896, 0, 128, 384], peel: [0, 384, 352, 352], crack: [352, 384, 352, 352], mould: [704, 384, 320, 352], scuff: [0, 736, 512, 288], rust3: [512, 736, 512, 288] };
-// 붙이는 자리 [종류, 가로 자리, 높이, 폭, 키, 면, 면 위치 · 좌우 뒤집기]: 면 N/S/W/E = 방의 그 벽(방 이름), F = 바닥 · C = 천장 (가로 자리 = [x, z])
+// 붙이는 자리 [종류, 가로 자리, 높이, 폭, 키, 면, 면 위치 · 좌우 뒤집기]: 면 N/S/W/E = 방의 그 벽(방 이름), F = 바닥 · C = 천장 (가로 자리 = [x, z]) · 곰팡이(mould)는 왼쪽 · 아래가 반듯하게 잘린 구석용 그림이라 벽 구석에만 붙인다
 const st = (k, id, s, u, y, w, h, o = {}) => ({ k, id, s, u, y, w, h, ...o });
 export const STAINS = [
-  st('damp', 'corr', 'N', -31.4, 2.55, 1.9, 1.5), st('leak', 'corr', 'N', -22.95, 2.0, .42, 1.9), st('peel', 'corr', 'N', -12.7, 1.42, 1.0, .9), st('scuff', 'corr', 'N', -18.7, .72, 1.5, .8), st('mould', 'corr', 'N', 13.6, .66, 1.2, 1.3), st('crack', 'corr', 'N', 28.9, 1.8, 1.3, 1.4), st('damp', 'corr', 'N', 15.2, 2.5, 1.7, 1.5, { flip: 1 }),
-  st('peel', 'corr', 'S', -28.0, 2.45, 1.2, 1.1), st('leak', 'corr', 'S', 12.9, 1.9, .40, 1.8), st('scuff', 'corr', 'S', 20.4, .74, 1.4, .75, { flip: 1 }), st('crack', 'corr', 'S', -12.1, 2.3, 1.2, 1.3, { flip: 1 }), st('damp', 'corr', 'S', 30.4, 2.3, 2.0, 1.8), st('rust', 'corr', 'S', -20.55, 1.0, .28, .9), st('mould', 'corr', 'S', -34.4, .62, 1.1, 1.2), st('damp', 'corr', 'E', .3, 2.2, 1.7, 1.7),
+  st('damp', 'corr', 'N', -31.4, 2.55, 1.9, 1.5), st('leak', 'corr', 'N', -22.95, 2.0, .42, 1.9), st('peel', 'corr', 'N', -11.35, 1.42, .9, .8), st('scuff', 'corr', 'N', -18.7, .72, 1.5, .8), st('crack', 'corr', 'N', 28.9, 1.8, 1.3, 1.4), st('damp', 'corr', 'N', 15.2, 2.5, 1.7, 1.5, { flip: 1 }),
+  st('peel', 'corr', 'S', -28.0, 2.45, 1.2, 1.1), st('leak', 'corr', 'S', 12.9, 1.9, .40, 1.8), st('scuff', 'corr', 'S', 20.4, .74, 1.4, .75, { flip: 1 }), st('crack', 'corr', 'S', -12.1, 2.3, 1.2, 1.3, { flip: 1 }), st('damp', 'corr', 'S', 30.4, 2.3, 2.0, 1.8), st('rust', 'corr', 'S', -20.55, 1.0, .28, .9), st('mould', 'corr', 'S', -35.45, .61, 1.1, 1.2, { flip: 1 }), st('mould', 'corr', 'S', 35.4, .61, 1.2, 1.2), st('damp', 'corr', 'E', .3, 2.2, 1.7, 1.7),
   st('oil', 'corr', 'F', [-24.6, .35], 0, 1.3, 1.3), st('damp', 'corr', 'F', [28.8, -.3], 0, 2.2, 1.8), st('damp', 'corr', 'C', [-19.6, .1], 0, 2.2, 2.0), st('damp', 'corr', 'C', [12.4, -.2], 0, 1.9, 2.0, { flip: 1 }),
   st('oil', 'boil', 'F', [-23.92, -6.55], 0, 1.5, 1.5), st('oil', 'boil', 'F', [-31.1, -6.35], 0, 1.1, 1.1, { flip: 1 }), st('rust3', 'boil', 'N', -23.9, 1.7, 1.3, 1.1), st('damp', 'boil', 'W', -6.4, 2.4, 1.8, 1.7), st('leak', 'boil', 'N', -29.0, 2.2, .45, 2.0), st('crack', 'boil', 'E', -7.0, 1.9, 1.3, 1.4),
   st('crack', 'elec', 'N', -13.3, 1.9, 1.3, 1.5, { flip: 1 }), st('scuff', 'elec', 'S', -13.0, .8, 1.2, .7), st('damp', 'elec', 'C', [-18.4, -3.0], 0, 1.6, 1.5), st('oil', 'gen', 'F', [-9.5, -7.95], 0, 1.3, 1.3), st('rust', 'gen', 'N', -7.0, 2.35, .34, 1.1), st('leak', 'gen', 'E', -6.9, 2.0, .42, 1.8), st('scuff', 'gen', 'S', -10.9, .8, 1.1, .7),
-  st('mould', 'clean', 'N', 7.0, .62, 1.2, 1.2), st('damp', 'clean', 'W', -5.6, 2.2, 1.5, 1.4), st('peel', 'clean', 'C', [6.4, -7.2], 0, 1.1, 1.0), st('rust', 'fire', 'F', [9.05, -8.95], 0, .5, .8), st('leak', 'fire', 'W', -8.3, 2.1, .42, 1.9), st('damp', 'fire', 'N', 11.7, 2.4, 1.7, 1.6),
-  st('damp', 'air', 'E', -11.7, 2.1, 1.7, 1.7), st('crack', 'air', 'W', -8.8, 1.9, 1.3, 1.5), st('leak', 'air', 'W', -12.6, 2.1, .42, 1.9), st('damp', 'tank', 'N', 20.3, 2.4, 1.5, 1.5), st('rust', 'tank', 'E', -4.62, 1.2, .30, 1.1), st('mould', 'tank', 'W', -2.4, .62, 1.1, 1.2), st('damp', 'tank', 'F', [21.2, -3.75], 0, 2.0, 1.6),
-  st('damp', 'pump', 'N', 33.6, 2.3, 1.9, 1.8), st('mould', 'pump', 'W', -9.0, .66, 1.1, 1.3), st('leak', 'pump', 'E', -3.5, 2.0, .45, 1.9), st('rust3', 'pump', 'N', 29.4, 2.4, 1.2, 1.0), st('damp', 'pump', 'F', [32.4, -4.6], 0, 2.4, 2.0), st('peel', 'pump', 'C', [30.8, -7.6], 0, 1.2, 1.1),
+  st('mould', 'clean', 'N', 7.3, .61, 1.2, 1.2, { flip: 1 }), st('damp', 'clean', 'W', -5.6, 2.2, 1.5, 1.4), st('peel', 'clean', 'C', [6.4, -7.2], 0, 1.1, 1.0), st('rust', 'fire', 'F', [9.05, -8.95], 0, .5, .8), st('leak', 'fire', 'W', -8.3, 2.1, .42, 1.9), st('damp', 'fire', 'N', 11.7, 2.4, 1.7, 1.6),
+  st('damp', 'air', 'E', -11.7, 2.1, 1.7, 1.7), st('crack', 'air', 'W', -8.8, 1.9, 1.3, 1.5), st('leak', 'air', 'W', -12.6, 2.1, .42, 1.9), st('damp', 'tank', 'N', 20.3, 2.4, 1.5, 1.5), st('rust', 'tank', 'E', -4.62, 1.2, .30, 1.1), st('mould', 'tank', 'W', -2.25, .61, 1.1, 1.2), st('damp', 'tank', 'F', [21.2, -3.75], 0, 2.0, 1.6),
+  st('damp', 'pump', 'N', 33.6, 2.3, 1.9, 1.8), st('mould', 'pump', 'W', -2.25, .66, 1.1, 1.3), st('leak', 'pump', 'E', -3.5, 2.0, .45, 1.9), st('rust3', 'pump', 'N', 29.4, 2.4, 1.2, 1.0), st('damp', 'pump', 'F', [32.4, -4.6], 0, 2.4, 2.0), st('peel', 'pump', 'C', [30.8, -7.6], 0, 1.2, 1.1),
   st('oil', 'oil', 'F', [-29.1, 3.05], 0, 1.1, 1.1), st('damp', 'oil', 'W', 5.4, 2.3, 1.7, 1.6), st('rust', 'oil', 'E', 6.0, 2.2, .30, 1.2), st('oil', 'shop', 'F', [-24.7, 6.0], 0, 1.4, 1.4, { flip: 1 }), st('oil', 'shop', 'F', [-23.3, 8.0], 0, .8, .8), st('scuff', 'shop', 'N', -26.3, .8, 1.3, .75), st('peel', 'shop', 'E', 8.6, 2.4, 1.1, 1.0), st('damp', 'shop', 'C', [-25.6, 4.4], 0, 1.8, 1.7),
-  st('scuff', 'store', 'N', -18.4, .8, 1.4, .8), st('damp', 'store', 'E', 3.0, 2.3, 1.4, 1.5), st('mould', 'store', 'S', -19.1, 2.7, 1.1, 1.2, { up: 1 }), st('peel', 'mgmt', 'E', 8.4, 2.5, 1.2, 1.1), st('damp', 'mgmt', 'C', [-9.6, 6.6], 0, 1.8, 1.6), st('scuff', 'mgmt', 'E', 2.6, .7, 1.1, .6),
-  st('peel', 'hall', 'E', 5.9, 2.45, 1.4, 1.3), st('damp', 'hall', 'C', [-.7, 5.9], 0, 2.2, 2.0), st('crack', 'hall', 'W', 6.2, 2.3, 1.3, 1.4), st('scuff', 'hall', 'E', 8.7, .7, 1.2, .7), st('mould', 'hall', 'S', -3.3, .62, 1.0, 1.1), st('leak', 'rec', 'S', 11.6, 2.2, .42, 1.9), st('damp', 'rec', 'C', [13.0, 4.4], 0, 1.9, 1.8), st('mould', 'rec', 'E', 9.0, 2.7, 1.0, 1.2, { up: 1 }), st('crack', 'comm', 'N', 25.6, 2.1, 1.3, 1.4), st('damp', 'comm', 'W', 8.3, 2.4, 1.5, 1.5),
+  st('scuff', 'store', 'N', -18.4, .8, 1.4, .8), st('damp', 'store', 'E', 3.0, 2.3, 1.4, 1.5), st('mould', 'store', 'S', -19.35, 2.79, 1.1, 1.2, { up: 1, flip: 1 }), st('peel', 'mgmt', 'E', 8.4, 2.5, 1.2, 1.1), st('damp', 'mgmt', 'C', [-9.6, 6.6], 0, 1.8, 1.6), st('scuff', 'mgmt', 'E', 2.6, .7, 1.1, .6),
+  st('peel', 'hall', 'E', -7.0, 2.45, 1.4, 1.3), st('damp', 'hall', 'C', [-.7, -5.9], 0, 2.2, 2.0), st('crack', 'hall', 'W', -6.6, 2.3, 1.3, 1.4), st('scuff', 'hall', 'E', -8.8, .7, 1.1, .7), st('mould', 'hall', 'N', -3.34, .56, 1.0, 1.1), st('scuff', 'corr', 'S', 3.35, .74, 1.2, .7), st('leak', 'corr', 'S', -.65, 2.05, .40, 1.8), st('leak', 'rec', 'S', 11.6, 2.2, .42, 1.9), st('damp', 'rec', 'C', [13.0, 4.4], 0, 1.9, 1.8), st('mould', 'rec', 'E', 9.1, 2.79, 1.0, 1.2, { up: 1, flip: 1 }), st('crack', 'comm', 'N', 25.6, 2.1, 1.3, 1.4), st('damp', 'comm', 'W', 8.3, 2.4, 1.5, 1.5),
 ];
 // 포스터 · 달력: 그림 = assets/tex/b1_poster.webp (2×2 칸), 글씨는 b1Build.js 가 그린다 [종류, 방, 벽, 가로 자리, 높이, 폭]
-export const POSTERS = [['fire', 'corr', 'S', -29.45, 1.62, .54], ['fire', 'oil', 'W', 4.20, 1.62, .50], ['safe', 'shop', 'W', 4.55, 1.62, .54], ['safe', 'corr', 'N', -14.1, 1.62, .50], ['civil', 'hall', 'E', 3.45, 1.62, .54], ['civil', 'air', 'W', -7.75, 1.62, .50], ['cal', 'mgmt', 'W', 6.62, 1.62, .40], ['cal', 'boil', 'E', -2.30, 1.62, .36]];
+export const POSTERS = [['fire', 'corr', 'S', -29.45, 1.62, .54], ['fire', 'oil', 'W', 4.20, 1.62, .50], ['safe', 'shop', 'W', 4.55, 1.62, .54], ['safe', 'corr', 'N', -14.1, 1.62, .50], ['civil', 'hall', 'E', -3.45, 1.62, .54], ['civil', 'air', 'W', -7.75, 1.62, .50], ['cal', 'mgmt', 'W', 6.62, 1.62, .40], ['cal', 'boil', 'E', -2.30, 1.62, .36]];
 export const WATER = { tankTon: 5 * 3 * 2 * .9, oilL: Math.round(PI * .82 * .82 * 4.3 * 1000 * .92) };
 
 // ── 조사 지점 · 획득물 (world.js 가 읽는다) ── [x, z, 높이]
@@ -225,7 +226,7 @@ export const ANCHORS = {
   fuse: [-19.62, 2.50, .912], nx_ups: [-11.1, -3.6, .02], mop: [6.35, -6.8, .02], battC: [24.9, -2.6, .02],
   nametag: [29.0, -4.5], paper: [32.0, -3.45], ilbo: [32.35, -3.75, .03], nx_slip: [32.45, -1.95, .02], hatch: [34.2, -2.8], ladder: [28.65, -2.7], sump: [32, -5.75, .4],
   box: [-12.55, 3.35, 0], shelf: [-15.05, 8.45, 1.1], battD: [-18.95, 2.45, .02], cards: [5.6, 1.83, 1.35], n12: [4.52, 2.72, .756], tape3: [4.52, 3.22, .754], ts_junho: [4.52, 4.02, .754], ts_reporter2: [4.52, 4.62, .754], n22: [19.5, 4.05, .744], np_9811: [19.1, 4.95, .02],
-  exit: [-35.35, 0], blastA: [18, ZN], blastB: [18, -13.84], shelterIn: [18, -15.35], spawnStair: [.8, -5.2], hall: [0, 5.2], gen: [-8.0, -6.35], boil: [-25.45, -7.55],
+  exit: [-35.35, 0], blastA: [18, ZN], blastB: [18, -13.84], shelterIn: [18, -15.35], spawnStair: STAIR_DOOR.stand, hall: [0, -5.2], gen: [-8.0, -6.35], boil: [-25.45, -7.55],
 };
 // 유령 · 동행 길찾기 노드: 복도 줄 + 문 앞 → 방 안
 export function nav() {
@@ -234,15 +235,15 @@ export function nav() {
   const xs = [...new Set([-34, -30, -20, -12, -4, 0, 4, 14, 20, 26, 29, 34, ...doors.map(d => d.x)])].sort((p, q) => p - q), cn = xs.map(x => id(x, 0));
   for (let i = 1; i < cn.length; i++) E.push([cn[i - 1], cn[i]]);
   for (const d of doors) E.push([cn[xs.indexOf(d.x)], id(d.x, d.z)]);
-  E.push([cn[xs.indexOf(0)], id(0, -2.6)]); return { nodes: N, edges: E };
+  return { nodes: N, edges: E };
 }
 // 구역 이름: 방 · 계단실이 아니면 방공호 · 비밀 자료실 · 복도(홀)
 export const zoneAt = (x, z) => b1RoomAt(x, z)?.id || (z < -13.6 ? 'bunker' : x > 27.7 && z > 1.6 ? 'secret' : 'cor');
 // 저장 파일의 자리 검사 (F: 지하 층): 지금 배치에서 멀쩡하면 null, 벽 · 설비 속이거나 걸어 나올 수 없는 틈이면 같은 구역의 안전한 자리 [x, z]
-//   — 열리고 닫히는 문짝, 발로 넘는 낮은 턱은 막힌 것으로 치지 않는다. 계단실은 재설계 전과 같으므로 손대지 않는다
-const SAFE = { bunker: ANCHORS.shelterIn, '4:air': [18, -7.7], secret: [29.8, 3.1] };
+//   — 열리고 닫히는 문짝, 발로 넘는 낮은 턱은 막힌 것으로 치지 않는다. 옛 대피 홀 자리(지금 계단실 칸)는 방화문 앞으로
+const SAFE = { bunker: ANCHORS.shelterIn, '4:air': [18, -7.7], secret: [29.8, 3.1], '4:4': STAIR_DOOR.stand };
 export function safeSpot(F, x, z) {
-  const zn = zoneAt(x, z); if (zn === '4:4') return null;
+  const zn = zoneAt(x, z); if (zn === '4:4') return SAFE[zn];
   const S = .1, R = .25, doors = new Set(F.doorWalls || []), bin = {}, slot = v => Math.floor(v / 2), goal = [...F.nodes.map(n => [n.x, n.z]), ...Object.values(SAFE)];
   for (const c of F.col) if (!c.off && !doors.has(c) && !(c.h != null && c.h <= .34) && !(c.y0 > 1.5)) for (let i = slot(c.x1 - R); i <= slot(c.x2 + R); i++) (bin[i] ||= []).push(c);   // 2m 칸마다 가까운 벽 · 가구만
   const free = (a, b) => !bin[slot(a)]?.some(c => Math.hypot(a - Math.max(c.x1, Math.min(a, c.x2)), b - Math.max(c.z1, Math.min(b, c.z2))) < R), seen = new Set([0]), q = [[0, 0]];

@@ -3,7 +3,7 @@
 //   · 메시는 처음 만질 때 만든다. 닫힌 모델(InstancedMesh 한 칸)을 감추고 「속이 빈 몸통 + 문짝」으로 바꿔 끼운다 — 모델을 못 불러오면 닫힌 모습 그대로 글만 나온다
 //   · 전기가 필요한 것(냉장고 불 · PC · 복합기)은 전력 상태를 따른다. 새 조명 0 (빛은 가산 혼합 판)
 //   · 교무실 모델이 없는 저사양 · ?nostaff3d 에서는 아무것도 만들지 않는다
-import { makeLife, ease, localAt } from './lifeKit.js?v=559';
+import { makeLife, ease, localAt } from './lifeKit.js?v=560';
 export { ease };
 export const TXT = {
   fridge: ['냉장고 열기', 'Open the fridge', '冷蔵庫を開ける', '打开冰箱'], fridgeC: ['냉장고 닫기', 'Close the fridge', '冷蔵庫を閉める', '关上冰箱'],
@@ -34,9 +34,9 @@ export const MSG = {
   tapOff: ['수도를 잠갔다. 개수대 바닥으로 물방울이 떨어진다.', 'I turn it off. Drops fall into the sink.', '蛇口を閉めた。流しに水滴が落ちる。', '关上水龙头，水滴落进水槽。'],
 };
 const M = n => 'staff/SM_STF_' + n;
-// 어디에 무엇을: 닫힌 모델 목록 → 상호작용 자리 [종류, 모델, 지역 좌표(모델 앞), 높이]. notes = 단서 쪽지 자리(그 책상은 비워 둔다)
+// 어디에 무엇을: 닫힌 모델 목록 → 상호작용 자리 [종류, 모델, 지역 좌표(모델 앞), 높이]. notes = 단서 쪽지 자리(그 책상은 비워 둔다). m.bc = 방송실 가구 — 제 상호작용(bcastLife.js)이 따로 있다
 export function planStaff(models, notes = []) {
-  const out = [], of = n => (models || []).filter(m => m.name === M(n)), at = (m, x, z) => localAt({ ...m, s: 1 }, x, z);
+  const out = [], of = n => (models || []).filter(m => m.name === M(n) && !m.bc), at = (m, x, z) => localAt({ ...m, s: 1 }, x, z);
   const push = (kind, m, x, z, h, r) => { const [lx, lz] = at(m, x, z); out.push({ kind, m, lx, lz, h, r }); };
   of('FRIDGE').forEach(m => push('fridge', m, 0, .42, 1.0, 1.25)); of('COPIER').forEach(m => push('copy', m, .1, .45, 1.0, 1.25)); of('SINK').forEach(m => push('tap', m, -.37, .36, 1.0, 1.2));
   of('CABS').forEach((m, i) => { if (i !== 1) push('cab', m, 0, .36, 1.05, 1.15); });   // 가운데 칸은 원래 있던 「서류함 뒤지기」 자리

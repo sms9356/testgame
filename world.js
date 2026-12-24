@@ -1,22 +1,22 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=559';
-import * as PT from './rebuild/periodTex.js?v=559';
-import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=559'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=559';
-import * as B1 from './b1Plan.js?v=559'; import { bakeStatic } from './bake.js?v=559';
-import { b1PourBoxes, stairCols } from './b1StairGeom.js?v=559';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=559';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=559';
-import { placeGuardKit } from './guardKit.js?v=559';
-import { NOTES } from './story.js?v=559';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=559';
-import { elevatorBay } from './elevatorLayout.js?v=559';
-import { removeDuplicateModels } from './placement.js?v=559';
-import { clutterKit, hsh, shade, setSeats, bannerAtlas } from './decorKit.js?v=559';
-import { buildSafe } from './safeModel.js?v=559';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=559';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=559'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=559';
-import { loadSurfaceTexture } from './materialTextures.js?v=559'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=559'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=559'; import { buildWindowFakes } from './windowInteriors.js?v=559';
+import * as T from './tex.js?v=560';
+import * as PT from './rebuild/periodTex.js?v=560';
+import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=560'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=560';
+import * as B1 from './b1Plan.js?v=560'; import { bakeStatic } from './bake.js?v=560';
+import { stairCols } from './b1StairGeom.js?v=560';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=560';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=560';
+import { placeGuardKit } from './guardKit.js?v=560';
+import { NOTES } from './story.js?v=560';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=560';
+import { elevatorBay } from './elevatorLayout.js?v=560';
+import { removeDuplicateModels } from './placement.js?v=560';
+import { clutterKit, hsh, shade, setSeats, bannerAtlas } from './decorKit.js?v=560';
+import { buildSafe } from './safeModel.js?v=560';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=560';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=560'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=560';
+import { loadSurfaceTexture } from './materialTextures.js?v=560'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=560'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=560'; import { buildWindowFakes } from './windowInteriors.js?v=560';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -1923,7 +1923,6 @@ export function buildWorld(scene) {
   const EL_LABEL = { 4: 'B1', 0: '1F', 1: '2F', 2: '3F', 8: '1F', 9: '2F', 10: '3F' };
   function elevator(cx) {
     const bay=elevatorBay(cx),x=bay.doorX,z=bay.doorZ;cur.elevatorBay=bay;
-    if (cur.basement) { wallSeg(bay.front, bay.front + .2, bay.z1, bay.z2, 0, FH); return; }   // 지하 B1: 승강기 없음 (예전 본관 승강로 자리) — 막힌 벽
     // A continuous full-height wall reserves a shaft, rather than a freestanding cabin in the landing.
     wallSeg(bay.front,bay.front+.2,bay.z1,z-bay.halfOpening,0,FH);
     wallSeg(bay.front,bay.front+.2,z+bay.halfOpening,bay.z2,0,FH);
@@ -1949,7 +1948,7 @@ export function buildWorld(scene) {
     // 계단 하부(지하면/천장면)에 단차 블록이 절대 튀어나오지 않도록 L자형 디딤판(Tread 4cm) + 챌판(Riser 4cm) + 매끄러운 경사 슬래브(Soffit) 구조로 정밀 시공!
     const W = 1.3, xa = cx - 3.15, xb = cx - 1.85, n = 10, run = .48, LND = FH / 2, rise = LND / n, z0 = -3.0, zl = z0 - n * run;
     const hx1 = cx - 2.55, hx2 = cx - 1.2, hz1 = zl - .1, hz2 = -3.0;
-    const hasDown = cur.annex ? cur.f > 8 : !cur.basement, hasUp = cur.annex ? cur.f < 10 : true;
+    const hasDown = cur.annex ? cur.f > 8 : true, hasUp = cur.annex ? cur.f < 10 : true;
     const L = Math.hypot(n * run, LND), th = Math.atan2(LND, n * run);
     const mUnderSlab = S(null, { color: 0xd8d2c4, roughness: .85 });
 
@@ -2044,40 +2043,11 @@ export function buildWorld(scene) {
       cur.interior.add(new THREE.Mesh(merge(hr), mWoodDark), new THREE.Mesh(merge(bal), mRailSteel));
     };
 
-    // ── B1 진입 계단 재타설 (4차 · 지하 1층 계단 재타설) ──
-    //   보행 판정(game.js stairH: 1번 비행 x < cx−2.5 · z −2.9→−7.7 · 0→2.0m / 층참 z ≤ −7.7 · 2.0m / 2번 비행 cx−2.5 ~ cx−1.2 · z −7.7→−2.9 · 2.0→4.0m)과
-    //   치수를 1:1 로 맞춘 콘크리트 일체 계단: 단마다 바닥부터 꽉 찬 콘크리트 덩어리(하부 빈틈 · 떠 있는 판 없음) + 테라조 디딤판 캡 + 노란 논슬립,
-    //   층참 매스 · 중앙 내력벽 · 동쪽 난간 · 서쪽 벽 손잡이 · 천장 위 계단 샤프트(벽 · 덮개 슬래브) · 꼭대기 '본관 1층' 철문
-    function b1Pour() {
-      const n = 10, RS = LND / n, RN = run, G = b1PourBoxes({ cx, FH, LND, run, n }), { zS, zL, x1a, x1b, x2a, x2b } = G;   // 치수는 b1StairGeom.js (테스트 공용)
-      const ph = ch => { const f = `fac_conc_${ch}.webp`, M = (globalThis.__texByFile ||= new Map()); let t = M.get(f); if (!t) { t = new THREE.TextureLoader().load(new URL('./assets/tex/' + f, import.meta.url).href); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; if (ch === 'map') t.colorSpace = THREE.SRGBColorSpace; M.set(f, t); } return t; };
-      const mPour = new THREE.MeshStandardMaterial({ map: ph('map'), normalMap: ph('normal'), roughnessMap: ph('rough'), roughness: 1, color: 0xcfd2cb });   // 지하 기계실 벽과 같은 콘크리트 사진 (예전 재질은 어두운 바위처럼 보였다)
-      const mTread = S(null, { color: 0xb8b4aa, roughness: .55 }), mNs = S(null, { color: 0xd8b020, roughness: .5 }), mDark = S(null, { color: 0x2e3236, roughness: .45, metalness: .7 }), mDoorB1 = S(null, { color: 0x4a5a52, roughness: .55, metalness: .5 });
-      const toBx = a => a.map(([x1, x2, y1, y2, z1, z2]) => bx(x2 - x1, y2 - y1, z2 - z1, (x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2));
-      const lay = (g, t) => { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const sx = Math.abs(n.getX(i)) > .5, sy = Math.abs(n.getY(i)) > .5; uv.setXY(i, (sx ? p.getZ(i) : p.getX(i)) / t, (sy ? p.getZ(i) : p.getY(i)) / t); } return g; };   // 단마다 무늬가 처음부터 되풀이되지 않게 방 좌표로 편다
-      const pour = toBx(G.pour), caps = toBx(G.caps), ns = toBx(G.ns), steel = [], wood = [];
-      // 손잡이: 서쪽 벽 (1번 비행) · 동쪽 열린 쪽 (2번 비행 · 층참 가장자리) — 브래킷 · 동자 기둥 · 원목 레일
-      const H = .9; wood.push(tube(.025, x1a + .06, H, zS, x1a + .06, LND + H, zL), tube(.025, x1b - .06, H, zS, x1b - .06, LND + H, zL));
-      for (let k = 0; k <= 4; k++) { const t = k / 4, z = zS + (zL - zS) * t, y = LND * t + H; steel.push(tube(.01, x1a, y - .02, z, x1a + .06, y - .02, z)); }
-      wood.push(tube(.028, x2b - .03, LND + H, zL, x2b - .03, FH + H, zS), tube(.028, x2b - .03, LND + H, -9.55, x2b - .03, LND + H, zL), tube(.028, x2b - .03, FH + H, zS, x2b - .03, FH + H, -1.9));
-      for (let k = 0; k <= n; k++) { const z = zL + RN * k, y = LND + RS * k; steel.push(tube(.012, x2b - .03, y, z, x2b - .03, y + H, z)); }
-      for (let k = 0; k <= 4; k++) { const z = -9.55 + k * (zL + 9.55) / 4; steel.push(tube(.012, x2b - .03, LND, z, x2b - .03, LND + H, z)); }
-      [[pour, mPour], [caps, mTread], [ns, mNs], [steel, mDark], [wood, mWoodDark]].forEach(e => { if (!e[0].length) return; const g = merge(e[0]), m = new THREE.Mesh(e[1] === mPour ? lay(g, 2.7) : g, e[1]); m.userData.b1Pour = true; m.receiveShadow = true; cur.interior.add(m); });
-      // 천장 위 계단 샤프트: 2번 비행이 B1 천장(3.0 ~ 3.6m)을 뚫고 4.0m 까지 오르므로 벽 · 덮개 슬래브로 감싼다
-      const TOP = FH + 2.5;
-      cur.interior.add(boxMesh(x1a - .3, x1a, CH, TOP, -9.9, -1.6, mPlaster98), boxMesh(x1a - .3, x2b + .3, CH, TOP, -9.9, -9.6, mPlaster98), boxMesh(x2b, x2b + .3, CH - .6, TOP, -9.9, -1.6, mPlaster98),
-        boxMesh(x1a, x2b, CH - .6, TOP, -1.9, -1.6, mPlaster98), boxMesh(x1a - .3, x2b + .3, TOP, TOP + .2, -9.9, -1.6, mUnderSlab));
-      // 꼭대기 철문 '본관 1층' (철문을 지나면 새 본관 중앙 계단 밑 B1 철문 자리로 나간다 — game.js stairStep)
-      cur.interior.add(boxMesh(x2a + .05, x2b - .05, FH, FH + 2.1, -1.93, -1.9, mDoorB1));
-      plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('↑ 본관 1층', '#0a5a2a', '#ffffff', 30), color: 0xd0d0d0 }), .8, .2, (x2a + x2b) / 2, FH + 2.3, -1.935, 0);
-      cur.lamps.push({ x: (x1a + x2b) / 2, y: cur.y0 + FH + 2.2, z: -5.6, kind: 'on', mat: matLampOn });
-    }
-
     const floorPiece = (x1, x2, z1, z2, y) => { const m = flat(cur.interior, mFloorTile, x1, x2, z1, z2, y); const uv = m.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + x1 / 4, uv.getY(i) - z2 / 4); return m; };
     const cw = cx - 3.85;
     if (hasDown) { floorPiece(cx - 4, cw, -9.6, -1.75, 0); floorPiece(hx2, cx + 4, -9.6, -1.75, 0); floorPiece(cw, hx2, hz2, -1.75, 0); }
     else floorPiece(cx - 4, cx + 4, -9.6, -1.75, 0);
-    if (cur.basement) b1Pour(); else core(0, hasDown, !hasUp);   // B1: 옛 ㄷ자 철골 · 판재 계단(core) 대신 새 콘크리트 일체 타설 계단 (b1Pour)
+    core(0, hasDown, !hasUp);
 
     const liner = (y1, y2) => {
       const h = y2 - y1, y = (y1 + y2) / 2;
@@ -2174,27 +2144,22 @@ export function buildWorld(scene) {
         boxMesh(cx - 3.85, cx - 2.5, FH, FH + TH, zs, zs + .2, wm), boxMesh(cx - 2.5, hx2, FH + 2.25, FH + TH, zs, zs + .2, wm), boxMesh(cx - 4.15, hx2 + .2, FH + TH, FH + TH + .2, -9.9, zs + .2, mUnderSlab));
       const rl = [tube(.03, cx - 2.5, FH + .95, zs, cx - 2.5, FH + .95, zl)]; for (let k = 0; k <= 8; k++) rl.push(tube(.012, cx - 2.5, FH, zs - k * (zs - zl) / 8, cx - 2.5, FH + .95, zs - k * (zs - zl) / 8));
       cur.interior.add(new THREE.Mesh(merge(rl), mRailSteel));
-    } else if (hasUp && !cur.basement) { core(FH, true, !!cur.annex && cur.f === 9); room(FH); flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, FH + CH, 4, false); }   // B1 위로는 옛 1층 계단실 미리보기를 짓지 않는다 (옛 1층은 새 본관으로 바뀌었다 — b1Pour 의 계단 샤프트가 맡는다)
+    } else if (hasUp) { core(FH, true, !!cur.annex && cur.f === 9); room(FH); flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, FH + CH, 4, false); }
     else flat(cur.interior, mCeil, cx - 4, cx + 4, -9.6, -1.75, CH, 4, false);
     if (hasDown) { liner(-(FH - CH), 0); core(-FH, false, false); room(-FH); floorPiece(cx - 4, cx + 4, -9.6, -1.75, -FH); }
     if (cur.stairCx == null) cur.stairCx = cx;
     for (const [x1, x2, z1, z2] of stairCols(cx, z0, hasUp)) col(x1, x2, z1, z2);   // b1StairGeom.js (테스트 공용)
     elevator(cx);
-    if (cur.f === 0 || cur.f === 4) plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign(cur.f === 0 ? '↓ B1 지하층' : 'B1 지하 설비층  ↑ 본관 1층', '#1a1a1a', '#e8d070', 26), color: 0xb0a890 }), 1.2, .3, cx - 3.83, 2.3, -4.2, Math.PI / 2);
-    if (cur.f <= 2 && !cur.annex && !cur.basement) {
+    if (cur.f === 0) plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('↓ B1 지하층', '#1a1a1a', '#e8d070', 26), color: 0xb0a890 }), 1.2, .3, cx - 3.83, 2.3, -4.2, Math.PI / 2);
+    if (cur.f <= 2 && !cur.annex) {
       add(mWoodDark, .12, 2.45, .28, cx + .05, 0, -9.75); add(mWoodDark, .12, 2.45, .28, cx + 1.55, 0, -9.75); add(mWoodDark, 1.62, .12, .28, cx + .8, 2.45, -9.75);
       flat(cur.interior, mFloorTile, cx + .05, cx + 1.55, -10.2, -9.5, .012);
       const lbl = cur.f === 0 ? '후문 · 필로티 광장 (별관 1F 직결) ↑' : (cur.f + 1) + '층 구름다리 통로 (별관 ' + (cur.f + 1) + 'F 직결) ↑';
       plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign(lbl, '#182c38', '#d8f0e8', 22), color: 0x9aa59a }), 1.85, .32, cx + .8, 2.75, -9.56);
-    } else if (!cur.basement) win3D(cur.interior, 1.7, 1.8, cx + 1.0, 1.9, -9.58);
-    const sg2 = new THREE.MeshBasicMaterial({ map: T.makeSign(cur.f === 4 ? '▲ 1층 올라가는 계단' : (cur.f === 10 ? '▼ 아래층 내려가는 계단' : '▲ 위층   ▼ 아래층'), '#1e2a2e', '#d9e4d0', 24), color: 0x9aa59a });
+    } else win3D(cur.interior, 1.7, 1.8, cx + 1.0, 1.9, -9.58);
+    const sg2 = new THREE.MeshBasicMaterial({ map: T.makeSign(cur.f === 10 ? '▼ 아래층 내려가는 계단' : '▲ 위층   ▼ 아래층', '#1e2a2e', '#d9e4d0', 24), color: 0x9aa59a });
     plane(cur.interior, sg2, 1.25, .32, cx - 3.83, 2.35, -2.35, Math.PI / 2);
     model('korean_fire_extinguisher_01', cx + 1.65, 0, -3.0, -Math.PI / 2); model('korean_fire_extinguisher_01', cx + 1.65, 0, -3.4, -Math.PI / 2 + .3);
-    if (cur.basement) {
-      plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('B1  설비 · 창고 · 기록', '#1e2a2e', '#d9e4d0', 22), roughness: .8 }), 1.4, .35, cx + 2.025, 1.7, -4.5, -Math.PI / 2);
-      plane(cur.interior, new THREE.MeshStandardMaterial({ map: T.makeSign('B1', '#c8a020', '#1a1a1a', 40), roughness: .8 }), .5, .3, cx - 2.5, 2.6, -9.56);
-      cctv(cx + 1.85, CH, -9.3, -Math.PI * .25, {label:'B1 · 진입 계단실'});
-    }
   }
 
   /* ---------- 방송실 · 지하층 방 가구 ---------- */
@@ -2352,7 +2317,7 @@ export function buildWorld(scene) {
     // 스피커 정면
     const spk = cv(128, 192, (g, w, h) => { g.fillStyle = '#18181a'; g.fillRect(0, 0, w, h); const ring = (x, y, r) => { for (let k = 0; k < 4; k++) { g.fillStyle = ['#2a2a2c', '#0c0c0d', '#1e1e20', '#3a3a3c'][k]; g.beginPath(); g.arc(x, y, r * (1 - k * .24), 0, 7); g.fill(); } }; ring(64, 128, 50); ring(64, 42, 20); dust(g, w, h, 12); });
     // '교내방송' 포스터
-    const poster = cv(384, 540, (g, w, h) => { g.fillStyle = '#d6cbb0'; g.fillRect(0, 0, w, h); dust(g, w, h, 30); g.fillStyle = '#20304a'; g.fillRect(0, 0, w, 120); g.fillStyle = '#e8e2d0'; g.font = 'bold 54px serif'; g.fillText('교내방송', 40, 82); g.fillStyle = '#2a2420'; g.font = 'bold 34px serif'; g.fillText('함께 만드는', 40, 200); g.fillText('우리의 학교', 40, 248); g.strokeStyle = '#b03028'; g.lineWidth = 6; for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(190, 400, k * 32, -2.4, -.75); g.stroke(); } g.fillStyle = '#b03028'; g.beginPath(); g.arc(190, 400, 14, 0, 7); g.fill(); g.fillStyle = '#2a2420'; g.font = '20px sans-serif'; g.fillText('방송부원 모집 · 3층 방송실', 40, h - 30); g.fillStyle = 'rgba(70,50,30,.3)'; g.beginPath(); g.moveTo(0, h); g.lineTo(80, h); g.lineTo(0, h - 100); g.fill(); });
+    const poster = cv(384, 540, (g, w, h) => { g.fillStyle = '#d6cbb0'; g.fillRect(0, 0, w, h); dust(g, w, h, 30); g.fillStyle = '#20304a'; g.fillRect(0, 0, w, 120); g.fillStyle = '#e8e2d0'; g.font = 'bold 54px serif'; g.fillText('교내방송', 40, 82); g.fillStyle = '#2a2420'; g.font = 'bold 34px serif'; g.fillText('함께 만드는', 40, 200); g.fillText('우리의 학교', 40, 248); g.strokeStyle = '#b03028'; g.lineWidth = 6; for (let k = 1; k < 4; k++) { g.beginPath(); g.arc(190, 400, k * 32, -2.4, -.75); g.stroke(); } g.fillStyle = '#b03028'; g.beginPath(); g.arc(190, 400, 14, 0, 7); g.fill(); g.fillStyle = '#2a2420'; g.font = '20px sans-serif'; g.fillText('방송부원 모집 · 4층 방송실', 40, h - 30); g.fillStyle = 'rgba(70,50,30,.3)'; g.beginPath(); g.moveTo(0, h); g.lineTo(80, h); g.lineTo(0, h - 100); g.fill(); });
     const M = o => S(null, o);
     BM = {
       mixer: new THREE.MeshStandardMaterial({ map: mixer, roughness: .55, metalness: .25 }),
@@ -2800,7 +2765,7 @@ export function buildWorld(scene) {
     extinguisher(-27.55, -1.95);
     plane(cur.interior, B.poster, .55, .78, -26.6, 1.65, -1.79, Math.PI);
     plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign('서린고등학교 교육방송국 (MBS) · 2008 방송편집실 & 레코딩 스튜디오', '#101c2e', '#f8e4a8', 21) }), 3.2, .52, -25.4, 2.38, -1.80, Math.PI);
-    cctv(W_EXT + .12, CH, -2.0, Math.PI * .75, { label: '3F · 방송실' });
+    cctv(W_EXT + .12, CH, -2.0, Math.PI * .75, { label: '4F · 방송실' });
 
 
   }
@@ -4361,18 +4326,14 @@ export function buildWorld(scene) {
   }
 
   /* ---------- 본관 지하 1층 (v559 재설계) ----------
-     벽 · 방 · 설비 · 전등은 b1Plan.js(설계) → b1Build.js(시공) 가 세운다. 여기는 이야기에 매인 것만: 진입 계단실 · 비밀 자료실 · 문 목록 · 단서 · 사물함 · 감시 카메라 · 길찾기
+     벽 · 방 · 설비 · 전등은 b1Plan.js(설계) → b1Build.js(시공) 가 세운다. 여기는 이야기에 매인 것만: 비밀 자료실 · 문 목록 · 단서 · 사물함 · 감시 카메라 · 길찾기
      uid: 자리를 옮긴 물건은 예전 이름표를 그대로 달아 옛 저장 파일이 그대로 읽힌다 */
   function buildB1() {
     curWall = mBase; const A = B1.ANCHORS;
     const F = { f: 4, y0: B1.Y0, basement: true, plan: true, interior: new THREE.Group(), shell: new THREE.Group(), col: [], walls: [], lamps: [], nodes: [], edges: [] };
     F.interior.position.y = F.y0; F.shell.position.y = F.y0; scene.add(F.interior, F.shell); floors.push(F); cur = F;
     const keep = (list, uid) => { list[list.length - 1].uid = uid; }, pin = list => { list[list.length - 1].onTop = true; };   // onTop: 설계도의 책상 위에 앉힌 것 — 늦은 위치 보정(game.js 내려놓기 · 벌리기)이 옮기지 않는다 (받치는 책상이 인스턴스 모델이라 광선이 못 본다)
-    // 진입 계단실 (예전 자리 그대로)
-    { const cx = 0; wallSeg(cx - 4.15, cx - 1, -1.75, -1.45, 0, CH); wallSeg(cx + 1, cx + 4.15, -1.75, -1.45, 0, CH); wallSeg(cx - 1, cx + 1, -1.75, -1.45, 2.4, CH);
-      add(mWoodDark, .1, 2.4, .36, cx - 1.0, 0, -1.6); add(mWoodDark, .1, 2.4, .36, cx + 1.0, 0, -1.6); for (const b of [-4, 4]) wallSeg(b - .15, b + .15, -9.6, -1.75, 0, CH); wallSeg(-4.15, 4.15, -9.9, -9.6, 0, FH);
-      stairRoom(cx); const tube1 = dyn(new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .12), matLampOn)); tube1.position.set(.9, CH - .1, -5.6); F.interior.add(tube1); add(lampHousing, 1.4, .04, .22, .9, CH - .06, -5.6);
-      F.lamps.push({ x: .9, y: F.y0 + CH - .5, z: -5.6, kind: 'on', mat: matLampOn, mesh: tube1, room: '4:0' }); lightSwitch(1.4, -1.78, Math.PI, '4:0', '진입 계단실'); props[props.length - 1].on = true;   /* 내려오면 바로 보이게: 발전기 회로 비상등처럼 켜 둔다 */ }
+    // 드나드는 계단은 본관 쪽에 한 벌만 있다 (b1Stair.js 설계 → b1StairBuild.js 시공): 1층 중앙 계단실에서 −3.6m 전실까지 이어지고, 이 층과는 복도 남벽의 방화문(b1Plan.js STAIR_DOOR)에서 만난다
     // 방 문 (b1Build.js 가 철문 모델을 문짝 자리에 단다)
     for (const d of B1.DOORS) { const rect = { x1: d.x - d.w / 2, x2: d.x + d.w / 2, z1: d.z - .1, z2: d.z + .1, off: false };
       const leaves = d.leaves.map(l => { const piv = dyn(new THREE.Group()); piv.position.set(l.hx, 0, d.z); F.interior.add(piv); return { piv, a: l.a, sx: l.sx, m: d.m }; });

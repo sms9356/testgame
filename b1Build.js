@@ -2,20 +2,21 @@
 //   · 땅 밑 층(4번 층 · 바닥 −30m)이라 건물 묶음을 통째로 내려 놓는다 (facilityRebuild.js Fac: Z.floor · Z.y0) — 안쪽 좌표는 바닥 0 그대로
 //   · 진입 계단실 · 비밀 자료실 · 문 목록 · 단서는 world.js buildB1, 방공호는 game.js. 좌표는 b1Plan.js 에만 있다. 상호작용은 b1Life.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './b1Plan.js?v=559';
-import { loadShell, signAtlas, kitItem } from './dormBuild.js?v=559';
-import { fitLights, rigDoor } from './unionBuild.js?v=559';
-import { cloneModel, placeModels } from './rebuild/models.js?v=559';
+import * as PLAN from './b1Plan.js?v=560';
+import { loadShell, signAtlas, kitItem } from './dormBuild.js?v=560';
+import { fitLights, rigDoor } from './unionBuild.js?v=560';
+import { cloneModel, placeModels } from './rebuild/models.js?v=560';
 const { D, G, ZN, ZS, IX, IZ, SITE, ROOMS, room, WALLS, COLS, BUND, KIT, META, HYDRANT, PANEL_AT, DOORS, WATER, LOCKERS } = PLAN, PI = Math.PI, HP = PI / 2;
 export const RIGGED = /SM_FAC_(HYDD|LPND|KWHL)$/;   // 여닫는 문짝 · 원 밸브 손바퀴
-const open = q => q.k !== 'iwin';   // 바닥까지 트인 개구부 (문짝은 world.js 문 목록이 막는다)
+const open = q => q.k !== 'iwin' && q.k !== 'stair';   // 바닥까지 트인 개구부 (문짝은 world.js 문 목록이 막는다 · 계단실 방화문은 늘 막힌 벽)
 
-// ── 충돌 (로컬 [x1, x2, z1, z2, 옵션]) — 시험에서도 쓴다. w: 계단실 · 비밀 자료실 벽은 world.js 가 이미 막는다 ──
+// ── 충돌 (로컬 [x1, x2, z1, z2, 옵션]) — 시험에서도 쓴다. w: 비밀 자료실 벽은 world.js 가 이미 막는다 ──
 export function b1Cols(all = false) {
   const out = [], C = (x1, x2, z1, z2, o = {}) => out.push([x1, x2, z1, z2, o]);
   for (const w of WALLS) { if (w.w && !all) continue; const g = w.g ?? G, lo = w.out ? (w.out < 0 ? -D.T : 0) : -g, hi = w.out ? (w.out < 0 ? 0 : D.T) : g;
     const f = (a, b) => { if (b - a > .01) w.ax === 'z' ? C(a, b, w.at + lo, w.at + hi, { wall: 1 }) : C(w.at + lo, w.at + hi, a, b, { wall: 1 }); };
     let a = w.a; for (const q of w.op.filter(open).slice().sort((p, r) => p.c - r.c)) { f(a, q.c - q.w / 2); a = q.c + q.w / 2; } f(a, w.b); }
+  { const q = PLAN.STAIR; C(q.x1 - 1, q.x2 + 1, q.z1, IZ, { wall: 1 }); }   // 계단실 칸 · 양옆 샤프트: 지하층 좌표에서는 속이 찬 자리
   for (const c of COLS) C(c.x - c.r, c.x + c.r, c.z - c.r, c.z + c.r);
   { const b = BUND, t = b.t, h = { h: b.h }; C(b.x1, b.x2, b.z1, b.z1 + t, h); C(b.x1, b.x2, b.z2 - t, b.z2, h); C(b.x1, b.x1 + t, b.z1, b.z2, h); C(b.x2 - t, b.x2, b.z1, b.z2, h); }
   for (const k of KIT) if (k.c) { const x = k.x + (k.cx || 0), z = k.z + (k.cz || 0); C(x - k.c[0], x + k.c[0], z - k.c[1], z + k.c[1], { h: k.c[2] + k.y }); }
@@ -45,7 +46,7 @@ export function b1Signs() {
   add('경유 저장 탱크', [`용량 ${WATER.oilL.toLocaleString('en-US')}L · 제4류 위험물`, '화기 엄금 · 금연'], .86, .26, -32.6, 2.74, sW, PI, ...red); add('소화용 모래', '', .34, .10, at('oil')[0], 1.40, 3.20, HP, ...red);
   add('공구는 쓰고 나면 제자리에', '', .74, .12, -25.8, 2.52, sW, PI, ...grn); add('보안경 착용', '', .30, .10, -23.30, 1.90, sW, PI, ...yel); add('반출 대장', '가져간 물건 · 이름 · 날짜', .44, .14, -12.75, 1.62, rS, 0, ...pap);
   add('10월 시설 점검', ['보일러 월 · 펌프 수 · 소방 금', '13일부터 펌프실 출입 통제', '저수조 청소 12월'], .54, .34, at('mgmt')[0], 1.66, 6.05, HP, ...pap); add('열쇠 대장', '빌려 간 열쇠는 그날 돌려주기', .40, .13, at('mgmt')[1], 1.96, 5.20, -HP, ...navy);
-  add('지하층 안내', ['북쪽  기계실 · 전기실 · 발전기실 | 청소 · 소방 · 저수조 · 펌프실', '남쪽  유류탱크실 · 유지보수실 · 시설창고 · 시설관리실', '         | 문서 보관실 · 통신실', '방공호는 소방시설실 옆 방폭문'], 1.16, .52, at('hall')[0], 1.62, 4.55, HP, ...navy); add('대피 요령', ['벽 쪽으로 앉아 선생님을 기다립니다', '정전이면 비상등이 켜집니다', '물 · 담요 · 방독면은 남쪽 벽'], .80, .40, 0, 1.70, sW, PI, ...grn); add('민방위 대피소', '수용 300명', .80, .22, at('hall')[1], 1.90, 7.60, -HP, ...yel);
+  add('지하층 안내', ['북쪽  기계실 · 전기실 · 발전기실 | 청소 · 소방 · 저수조 · 펌프실', '남쪽  유류탱크실 · 유지보수실 · 시설창고 · 시설관리실', '         | 문서 보관실 · 통신실', '방공호는 소방시설실 옆 방폭문'], 1.16, .52, at('hall')[0], 1.62, -4.70, HP, ...navy); add('대피 요령', ['벽 쪽으로 앉아 선생님을 기다립니다', '정전이면 비상등이 켜집니다', '물 · 담요 · 방독면은 북쪽 벽'], .80, .40, 0, 1.70, nW, 0, ...grn); add('민방위 대피소', '수용 300명', .80, .22, at('hall')[1], 1.90, -7.60, -HP, ...yel); add('중앙 계단실', '1층으로 올라가는 계단', .62, .18, PLAN.STAIR_DOOR.x - 1.32, 1.98, cS, PI, ...grn);
   add('문서 보존 기간', ['생활기록부 준영구 · 시험지 1년', '상담 기록 5년 · 방송 일지 3년', '폐기는 교무부장 결재 뒤에'], .62, .36, at('rec')[0], 1.68, 3.68, HP, ...pap); add('열람 전 대장에 이름을 적습니다', '', .74, .12, 10.0, 1.62, rS, 0, ...navy);
   add('주배선반 · 내선', ['1xx 교무 · 행정 · 경비', '2xx 방송 · 3xx 교실 · 4xx 시설'], .56, .24, at('comm')[0], 2.22, 4.96, HP, ...pap); add('통신 설비', '전원을 끄지 마세요', .46, .14, 22.4, 2.08, sW, PI, ...red);
   return S;

@@ -5,13 +5,13 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=559';
-import { pbr } from './tex.js?v=559';
-import { placeModels } from './rebuild/models.js?v=559'; import { buildB1Fac } from './b1Build.js?v=559'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=559';
-import * as PT from './rebuild/periodTex.js?v=559';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=559';
-import { buildDorm2 } from './dormBuild.js?v=559'; import { buildUnion2 } from './unionBuild.js?v=559'; import { buildLibrary2 } from './libraryBuild.js?v=559'; import { buildCafe2 } from './cafeBuild.js?v=559'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=559'; import { panelMesh } from './facExhibit.js?v=559';
-import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=559';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=560';
+import { pbr } from './tex.js?v=560';
+import { placeModels } from './rebuild/models.js?v=560'; import { buildB1Fac } from './b1Build.js?v=560'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=560';
+import * as PT from './rebuild/periodTex.js?v=560';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=560';
+import { buildDorm2 } from './dormBuild.js?v=560'; import { buildUnion2 } from './unionBuild.js?v=560'; import { buildLibrary2 } from './libraryBuild.js?v=560'; import { buildCafe2 } from './cafeBuild.js?v=560'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=560'; import { panelMesh } from './facExhibit.js?v=560';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=560';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};
@@ -967,7 +967,7 @@ export function installFacilityRebuild(ctx) {
   window.__facModels = Promise.all([window.__facModels, cafe.B.models.length ? placeModels(cafe.B.g, cafe.B.models, { shadows: false }) : null, cafe.B.ready]); built.cafe = cafe;
   buildShellOnly(ctx, ZONES.pool, 'pool', '실내 수영장', 'INDOOR POOL · 학교 수영 교육', 6.4, 'E');
   buildShellOnly(ctx, ZONES.gym, 'gym', '체 육 관', 'GYMNASIUM · 실내 체육관', 9.0, 'S');
-  const rt = retexture(floors[6], { F: 'F04', W: 'W05', C: 'C03' }) + retexture(floors[4], { F: 'F05', W: 'W04', C: 'C04' });   // 진입 계단실 · 비밀 자료실도 같은 마감 — 지하 B1: 새 건물 설비층 마감 (에폭시 콘크리트 바닥 · 도장 블록벽 · 노출 설비 천장)
+  const rt = retexture(floors[6], { F: 'F04', W: 'W05', C: 'C03' }) + retexture(floors[4], { F: 'F05', W: 'W04', C: 'C04' });   // 비밀 자료실도 같은 마감 — 지하 B1: 새 건물 설비층 마감 (에폭시 콘크리트 바닥 · 도장 블록벽 · 노출 설비 천장)
   built.b1 = buildB1Fac(new Fac(ctx, B1_SITE, { id: 'b1', name: '본관 지하', levels: 1, H: B1_D.H }), { LITE });   // 본관 지하 1층 재설계 (v559)
   try { installFacilityDetail2(ctx); } catch (e) { console.warn('[facility detail2]', e); }
   window.__facilityRebuild = { removed: res.removed, ext, retextured: rt, ms: Math.round(performance.now() - t0) };

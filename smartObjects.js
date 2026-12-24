@@ -6,7 +6,7 @@
 //   · 메시는 방 가까이 갔을 때 처음 만든다(lazy) · 멀어지면 숨긴다. 충돌 상자는 처음부터 (보행 · 도달성 감사가 같은 세계를 보도록)
 // 순수 함수(시드 · 단서 연결 추론 · 상태 직렬화)는 DOM/THREE 없이 node 테스트에서 바로 검증한다.
 
-import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=559';
+import { pickRoomEvent, shouldFire, ROOM_EVENTS } from './roomEvents.js?v=560';
 export { pickRoomEvent, shouldFire, ROOM_EVENTS };
 export const SMART_VERSION = 1;
 
@@ -70,7 +70,7 @@ const BROADCAST = [
 
 // 교내 인트라넷 게시판 (2008) — need: 그 단서를 알아야 보이는 글
 export const POSTS = [
-  { d: '2008.10.06', a: '교무부', t: ['[공지] 개교 기념일(10.12) 행사 안내', '[Notice] Founding day (10/12) events', '［お知らせ］開校記念日(10.12)行事', '［通知］校庆日(10.12)活动安排'], b: ['올해는 방송부 창립 40주년. 기념 방송은 하지 않습니다. 문의는 교무부로.', 'Broadcast club\'s 40th anniversary this year. No memorial broadcast. Ask the staff office.', '今年は放送部創立40周年。記念放送は行いません。教務部まで。', '今年是广播社成立40周年。不做纪念广播。详询教务部。'], tags: ['1012', 'bcast', 'staff'] },
+  { d: '2008.10.06', a: '교무부', t: ['[공지] 개교 기념일(10.12) 행사 안내', '[Notice] Founding day (10/12) events', '［お知らせ］開校記念日(10.12)行事', '［通知］校庆日(10.12)活动安排'], b: ['올해는 방송부 창립 30주년. 기념 방송은 하지 않습니다. 문의는 교무부로.', 'Broadcast club\'s 30th anniversary this year. No memorial broadcast. Ask the staff office.', '今年は放送部創立30周年。記念放送は行いません。教務部まで。', '今年是广播社成立30周年。不做纪念广播。详询教务部。'], tags: ['1012', 'bcast', 'staff'] },
   { d: '2008.10.17', a: '시설', t: ['[시설] 본관 분전반 교체 공사', '[Facilities] Main building breaker panel replacement', '［施設］本館分電盤の交換工事', '［设施］本馆配电盘更换工程'], b: ['10.11~12 본관 전원 수시 차단. 별관은 별도 계통이라 영향 없음. 지하 B1 전기실 출입 금지.', 'Main building power cut on and off 10/11–12. Annex is on a separate circuit. B1 electrical room off limits.', '10.11〜12 本館電源を随時遮断。別館は別系統で影響なし。地下B1電気室は立入禁止。', '10.11~12 本馆随时断电。别馆是独立线路不受影响。地下B1电气室禁止入内。'], tags: ['elec', 'annex', 'b1'] },
   { d: '2008.10.14', a: '익명', need: 'n21', t: ['[자유] 일요일 방송부 리허설 때 지하에서 소리 들었다는 사람?', '[Free] Anyone hear noises in the basement during Sunday\'s broadcast rehearsal?', '［自由］日曜の放送部リハーサルのとき、地下で音を聞いた人いる？', '［自由］周日广播部彩排时，有人听到地下室有声音吗？'], b: ['선배한테 들었는데 그날 밤 리허설 끝나고 한 명이 집에 못 갔대. 학교는 가출이라고 했고.', 'A senior told me someone never got home after that night\'s rehearsal. The school called it running away.', '先輩から聞いたけど、あの夜リハーサルの後、一人が家に帰れなかったって。学校は家出だと。', '听学长说那晚彩排后有一个人没回家。学校说她是离家出走。'], tags: ['bcast', 'haneul', '1012'] },
   { d: '2008.10.15', a: '도서실', need: 'n25', t: ['[도서] 연체 도서 일괄 정리', '[Library] Overdue books cleared', '［図書］延滞図書の一括整理', '［图书］逾期图书统一清理'], b: ['휴업 전 연체 기록은 전산 이관 때 “반납”으로 일괄 처리합니다. 『집으로 가는 길』 포함.', 'Overdue records from before the closure will be bulk-marked "returned" in the migration. Incl. "The Way Home".', '休業前の延滞記録は電算移行時に一括「返却」扱い。『家へ帰る道』含む。', '停课前的逾期记录在系统迁移时统一标为“已还”。包括《回家的路》。'], tags: ['library', 'haneul'] },
@@ -323,7 +323,7 @@ export function createSmart() {
       const sl = SL[(s.n - 1) % SL.length]; snd('click'); msg = pick4(sl, L); note(o, sl[0], sl[4] || []);
     } else if (k === 'book') { openBook(o); return ''; }
     else if (k === 'shelf') { snd('paper'); const BK = [['『수학의 정석』 열 권이 나란히. 한 권만 거꾸로 꽂혀 있다.', 'Ten math workbooks; one is upside down.', '数学の参考書が十冊。一冊だけ逆さま。', '十本数学参考书，只有一本倒着插。'], ['졸업 앨범 1995~2007. 2007년판만 없다.', 'Yearbooks 1995–2007. Only 2007 is missing.', '卒業アルバム1995〜2007。2007年版だけない。', '1995~2007届毕业相册，独缺2007届。']]; const e = BK[(s.n - 1) % 2]; msg = pick4(e, L); note(o, e[0]); }
-    else if (k === 'trophy') { snd('clank', .2); msg = ['“1997 교내 방송제 대상 — 방송부”. 트로피 받침에 이름 다섯 개, 하나는 긁혀 지워져 있다.', '"1997 school broadcast festival grand prize". Five names on the base, one scratched out.', '「1997 校内放送祭 大賞 — 放送部」。台座の五人の名前、一つは削られている。', '“1997校园广播节大奖——广播社”。底座刻着五个名字，一个被刮掉了。'][LI[L] ?? 0]; note(o, '1997 방송제 대상 트로피 — 방송부원 이름 다섯 중 하나(하늘?)가 긁혀 있다.', ['bcast', 'haneul']); }
+    else if (k === 'trophy') { snd('clank', .2); msg = ['“2007 전국 고교 방송제 대상 — 서린고 방송부”. 트로피 받침에 이름 다섯 개, 하나는 긁혀 지워져 있다.', '"2007 National High School Broadcast Festival, grand prize". Five names on the base, one scratched out.', '「2007 全国高校放送祭 大賞 — ソリン高 放送部」。台座の五人の名前、一つは削られている。', '“2007全国高中广播节大奖——瑞林高中广播社”。底座刻着五个名字，一个被刮掉了。'][LI[L] ?? 0]; note(o, '2007 전국 고교 방송제 대상 트로피 — 방송부원 이름 다섯 중 하나(하늘?)가 긁혀 있다.', ['bcast', 'haneul']); }
     else if (k === 'plant') { snd('paper'); msg = prog > 10 ? ['누군가 최근에 물을 준 것 같다. 흙이 젖어 있다.', 'Someone watered it recently. The soil is damp.', '最近誰かが水をやったようだ。土が湿っている。', '好像最近有人浇过水，土是湿的。'][LI[L] ?? 0] : ['말라 버린 고무나무. 화분 받침에 “3-2 환경미화”.', 'A dried-up rubber plant. The saucer says "3-2 classroom decor".', '枯れたゴムの木。受け皿に「3-2 環境美化」。', '干枯的橡皮树。花盆托上写着“3-2 环境美化”。'][LI[L] ?? 0]; }
     s.seen = true; syncLabel(o); applyVisual(o); mina(o); ctx.onChange && ctx.onChange();
     return msg;
@@ -372,10 +372,10 @@ export function createSmart() {
     // 화분 · 전화기 · PC: 상자 대신 모델 (불러올 때까지 · 실패하면 상자 그대로). [이름, x, y, z, 배율]
     const MD = { plant: ['potted_plant_04', 0, 0, 0, 2.6], phone: ['staff/SM_STF_PHONE', 0, .77, .02, 1], pc: ['staff/SM_STF_PC', .04, .742, -.08, .8] }[k];
     if (MD) { const top = k === 'plant' ? 0 : k === 'pc' ? .74 : .77, olds = g.children.filter(m => m !== o.scr && m.position.y > top); if (k === 'plant') olds.push(...g.children.filter(m => !olds.includes(m)));
-      import('./rebuild/models.js?v=559').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
+      import('./rebuild/models.js?v=560').then(R => R.cloneModel(MD[0])).then(m => { olds.forEach(q => g.remove(q)); m.position.set(MD[1], MD[2], MD[3]); m.scale.setScalar(MD[4]); g.add(m);
         if (o.scr) { o.scr.scale.set(.30 / .36, .23 / .3, 1); o.scr.position.set(.04, .742 + .2024, -.0695); o.scr.rotation.x = -.07; } }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     // 철제 캐비닛: 속이 보이는 몸통 + 경첩 문짝 (교무실 캐비닛과 같은 모델). 불러올 때까지 · 실패하면 상자 그대로
-    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=559').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
+    if (k === 'cabinet') { const olds = [...g.children]; import('./rebuild/models.js?v=560').then(R => Promise.all(['CABO', 'CABL', 'CABR'].map(n => R.cloneModel('staff/SM_STF_' + n)))).then(([body, L, R]) => { olds.forEach(q => g.remove(q)); o.doorL = o.doorR = null;
       L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(body, L, R); o.leafL = L; o.leafR = R; o.ang = O(o.id).open ? 1.85 : 0; swing(o); }).catch(e => console.warn('[조사 사물 모델]', k, e && e.message)); }
     g.position.set(o.wx, o.y0 + (wall ? 0 : 0), o.wz); g.rotation.y = o.yaw; g.name = 'SMART_' + o.kind; g.userData.rbKeep = true; g.userData.dynamic = true;
     g.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = true; } });

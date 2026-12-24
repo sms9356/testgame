@@ -158,7 +158,7 @@ export function createLateBatch(ctx) {
       const x0 = Math.min(c[0][0], c[1][0]), x1 = Math.max(c[0][0], c[1][0]), z0 = Math.min(c[0][1], c[1][1]), z1 = Math.max(c[0][1], c[1][1]);
       const stairs = (b.stairwells || []).map(s => { const p = [b.toWorld(s.x1, s.z1), b.toWorld(s.x2, s.z2)]; return { x0: Math.min(p[0][0], p[1][0]) - 1.5, x1: Math.max(p[0][0], p[1][0]) + 1.5, z0: Math.min(p[0][1], p[1][1]) - 1.5, z1: Math.max(p[0][1], p[1][1]) + 1.5 }; });
       // 외벽 바깥면 = 레이아웃 경계 → 0.45m 안쪽까지는 외벽 · 창 · 창틀(남긴다), 그 안쪽에 완전히 들어가는 것만 실내
-      B.push({ root: b.root, x0: x0 + .45, x1: x1 - .45, z0: z0 + .45, z1: z1 - .45, y0: -.5, y1: n * FH - .2, base: 0, fh: FH, n, near: NEAR_RB, stairs, gAll: { off: false }, gs: Array.from({ length: n }, () => ({ off: false })), name: b.root && b.root.name });
+      B.push({ root: b.root, x0: x0 + .45, x1: x1 - .45, z0: z0 + .45, z1: z1 - .45, y0: b === R.MAIN ? -4.5 : -.5, y1: n * FH - .2, base: 0, fh: FH, n, near: NEAR_RB, stairs, gAll: { off: false }, gs: Array.from({ length: n }, () => ({ off: false })), name: b.root && b.root.name });
     }
     for (const g of scene.children) {
       const fb = g.userData && g.userData.facBox; if (!fb || !/^FAC_/.test(g.name)) continue;

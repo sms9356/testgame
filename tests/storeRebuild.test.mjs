@@ -69,7 +69,7 @@ test('game.js: 예전 매점 가구 · 껍데기 · 파라솔을 지우고 store
   assert.doesNotMatch(game, /k: 'canteen_counter'/, '계산대 조사 지점은 storeRebuild 가 만든다');
   assert.match(game, /installStoreRebuild\(\{ O, F0, world/);
   assert.match(game, /STORE\.tick\(dt, P\)/);
-  assert.match(game, /if \(o\.l\.color != null\) p\.color\.setHex\(o\.l\.color\)/); assert.match(game, /if \(o\.l\.dist\) p\.distance = o\.l\.dist/); assert.match(game, /lp\?\.gain \?\? 1/);
+  assert.match(game, /if \(l\.color != null\) p\.color\.setHex\(l\.color\)/); assert.match(game, /if \(l\.dist\) p\.distance = l\.dist/); assert.match(game, /lp\?\.gain \?\? 1/);
 });
 
 test('조명 (E1): 새 PointLight 없음 · 그림자 없음 · 풀 후보 2개 (냉장고 · 깜빡이는 관 kind flick) · 15m', () => {

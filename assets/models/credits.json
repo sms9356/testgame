@@ -332,17 +332,6 @@
   ],
   "name": "VR-Ready Fuse Box"
  },
- "sf_exit_sign": {
-  "authors": [
-   "JeffK (Sketchfab CC-BY)"
-  ],
-  "dim_mm": [
-   500,
-   33,
-   208
-  ],
-  "name": "Low Poly Green Running Man Exit Sign"
- },
  "sf_bulkhead_lamp": {
   "authors": [
    "iwanPlays (Sketchfab CC-BY)"

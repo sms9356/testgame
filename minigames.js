@@ -1,7 +1,7 @@
 // 미니게임: 자물쇠 따기 · 다이얼 자물쇠 · 배선 퍼즐 · 피아노 · 슬라이딩 퍼즐 · 갈고리 낚기 · 녹음 순서 · 짝 맞추기 · 주파수 · 순서 따라 하기 · 타이밍 · 테이프 판독
 //          + 증기 배관(압력) · 어둠 속 미로(경비원 순찰) · 맞물린 고리 암호 · 틀린 그림 찾기 · 퓨즈판
 // run(kind, opts) → Promise<{ ok }>. 열려 있는 동안 MG.active 가 true 이고, 키 입력은 여기서 처리한다.
-import { sfx } from './audio.js?v=559';
+import { sfx } from './audio.js?v=560';
 import * as THREE from './vendor/three.module.js';
 
 export const MG = { active: false, win: () => { if (finish) close(true); } };   // win: 디버그용 즉시 성공
@@ -1375,7 +1375,7 @@ function stampApprove({ title = '학생회실 — 2008 해교제 야간 잔류 �
   const items = [
     { txt: '1. 행 사 명: 제41회 해교제 전야제 합동 리허설 및 방송 점검', bad: false },
     { txt: '2. 잔류시간: 22:00 이후 전교생 강제 심야 잔류 (귀가 금지)', bad: true, fix: '2. 잔류시간: 21:30 이전 전원 하교 완료 (심야 잔류 엄금)' },
-    { txt: '3. 사용구역: 본관 3층 방송실 · 별관 음악실 · 대강당 무대', bad: false },
+    { txt: '3. 사용구역: 본관 4층 방송실 · 별관 음악실 · 대강당 무대', bad: false },
     { txt: '4. 안전수칙: 구름다리 방화문 및 서문 출입구를 쇠사슬로 영구 봉쇄함', bad: true, fix: '4. 안전수칙: 비상시 구름다리 방화문 및 전 출입구 상시 개방 유지' },
     { txt: '5. 담당명단: 3-2 윤하늘 (※ 명부에서 영구 말소 처리할 것)', bad: true, fix: '5. 담당명단: 3-2 윤하늘 · 강민아 · 이수아 (방송반 정원 3명)' },
     { txt: '6. 첨    부: 참가자 명단 1부 · 안전계획서 1부.  끝.', bad: false },
@@ -1644,7 +1644,7 @@ function timetableRestore({ title = '교실 게시판 — 2008년 10월 12일 �
     { period: '1교시 (09:00)', hint: '시약 중화 적정 실험 (화학실 이동 수업)', want: '화 학 I', placed: '화 학 I', locked: true },
     { period: '2교시 (10:00)', hint: '2008 현대문학 시 강독 (교실 수업)', want: '국 어 II', placed: null, locked: false },
     { period: '3교시 (11:00)', hint: '합창부 해교제 지정곡 리허설 (별관 음악실)', want: '음 악', placed: null, locked: false },
-    { period: '4교시 (13:00)', hint: '방송부 30주년 기념방송 송출 점검 (3F 방송실)', want: '방송반 점검', placed: null, locked: false },
+    { period: '4교시 (13:00)', hint: '방송부 30주년 기념방송 송출 점검 (4F 방송실)', want: '방송반 점검', placed: null, locked: false },
     { period: '야간 (21:00)', hint: '심야 교실 소등 및 마지막 하교 방송 당번', want: '주번: 윤하늘', placed: null, locked: false },
   ];
   const magnets = ['국 어 II', '음 악', '방송반 점검', '주번: 윤하늘', '수 학 I (휴강)'];

@@ -77,6 +77,6 @@ def draw(J, PL, items, load, OUT, seats):
     f, a = sheet('소방 설비 평면도', 'F-101'); base(a, tint=False, furn=False); hy = J['HYDRANT'][0]; R = '#c02020'
     for l, x, z, k in J['DETECT']: a.add_patch(Circle((z, x), .24, fc='w', ec=R, lw=1.2, zorder=8)); a.text(z, x, dict(dif='차', fix='정', smk='연')[k], fontsize=7.5, ha='center', va='center', color=R, zorder=9)
     [a.plot(z, x, marker='^', ms=10, color=R, zorder=9) for l, x, z, r in J['EXTS']]; rect(a, hy[1] - .3, hy[1], hy[2] - .35, hy[2] + .35, fc=R, ec=INK, zorder=9); a.add_patch(Circle((hy[2], hy[1]), 25, fill=False, ec=R, lw=.6, ls=':', zorder=3))
-    for g, t in ((J['EXITS'], '비상구'), (J['GUIDES'], '유도')): [a.text(z, x, t, fontsize=6.5, color='w', ha='center', va='center', zorder=10, bbox=dict(fc='#1a9048', ec='none', pad=1.2)) for l, x, z, y_, r in g]
+    for g, t in ((J['EXITS'], '비상구'), (J['GUIDES'], '유도')): [a.text(z, x, t, fontsize=6.5, color='w', ha='center', va='center', zorder=10, bbox=dict(fc='#1a9048', ec='none', pad=1.2)) for l, x, z, *_ in g]
     [a.plot(z, x, marker='D', ms=7, color='#d09000', zorder=9) for l, x, z, r in J['EMLS']]; note(a, '차 = 차동식 · 정 = 정온식(주방) · 연 = 연기식 · ▲ 소화기 · ■ 옥내소화전 + 발신기 (반경 25m) · ◆ 비상조명등 · 수신기는 영양사실'); save(f, 'F101_fire')
     pdf.close(); print('drawings ok', sorted(os.listdir(OUT)))

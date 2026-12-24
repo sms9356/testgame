@@ -4,7 +4,7 @@
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC, SRC2 = (open(HERE + f, encoding='utf8').read() for f in ('/dorm_shell.py', '/cafe_shell.py')); cut = lambda a, b=None, s=SRC: s[s.index(a):s.index(b) if b else None]
 _J = json.load(open(os.environ['DORM_JSON'], encoding='utf8')); _J.update(ZW=0, GX=[], CORRS=[], HATCH=None, ST=None, WINS=[], EXTDOORS=[]); _J['KIT'] = [k for k in _J['KIT'] if k['z'] > -13.7]
-_J['CAMS'] = [((-35.2, 1.65, .9), (-10, 1.3, -.2), 18), ((35.2, 1.65, .9), (10, 1.3, -.2), 18), ((-27, 1.65, -2.1), (-29, 1.2, -9), 15), ((-16, 1.65, -2.1), (-15.6, 1.2, -9), 15), ((-9.3, 1.65, -2.1), (-7.6, 1.0, -8), 15), ((11, 1.65, -2.1), (12, 1.2, -9), 15), ((22, 1.65, -2.1), (24.5, 1.2, -8), 15), ((32, 1.65, -2.1), (32, 1.0, -9), 15), ((-31, 1.65, 2.1), (-32.5, 1.0, 8), 15), ((-24, 1.65, 2.1), (-24, 1.1, 9), 15), ((-15.5, 1.65, 2.1), (-15.5, 1.1, 9), 15), ((-6, 1.65, 2.1), (-8.5, 1.1, 8), 15), ((0, 1.65, 0), (0, 1.1, 8), 15), ((17, 1.65, 2.1), (11, 1.1, 7), 15), ((23, 1.65, 2.1), (23.5, 1.1, 9), 15), ((18, 1.65, -2.2), (18, 1.2, -13), 16)]
+_J['CAMS'] = [((-35.2, 1.65, .9), (-10, 1.3, -.2), 18), ((35.2, 1.65, .9), (10, 1.3, -.2), 18), ((-27, 1.65, -2.1), (-29, 1.2, -9), 15), ((-16, 1.65, -2.1), (-15.6, 1.2, -9), 15), ((-9.3, 1.65, -2.1), (-7.6, 1.0, -8), 15), ((11, 1.65, -2.1), (12, 1.2, -9), 15), ((22, 1.65, -2.1), (24.5, 1.2, -8), 15), ((32, 1.65, -2.1), (32, 1.0, -9), 15), ((-31, 1.65, 2.1), (-32.5, 1.0, 8), 15), ((-24, 1.65, 2.1), (-24, 1.1, 9), 15), ((-15.5, 1.65, 2.1), (-15.5, 1.1, 9), 15), ((-6, 1.65, 2.1), (-8.5, 1.1, 8), 15), ((0, 1.65, .9), (0, 1.1, -8), 15), ((-1.8, 1.65, -1.2), (1.6, 1.15, 1.6), 17), ((17, 1.65, 2.1), (11, 1.1, 7), 15), ((23, 1.65, 2.1), (23.5, 1.1, 9), 15), ((18, 1.65, -2.2), (18, 1.2, -13), 16)]
 _load = json.load; json.load = lambda f, **k: _J
 exec(compile(cut('import bpy', '# ── 1. CAD'), 'dorm_shell.py', 'exec')); json.load = _load
 FL, G, WALLS = .012, P / 2, J['WALLS']
@@ -18,17 +18,7 @@ box4 = lambda p: (p['c'] - p['w'] / 2, p['c'] + p['w'] / 2, p['y0'], p['y1'])
 # ── 1. 벽 · 바닥 · 천장 · 기둥 · 방유제 ──
 for w in WALLS:
     g = w.get('g', G); [cells(w['ax'], w['at'] + s * g, w['a'], w['b'], s, 0, CE, [box4(p) for p in w['op']], wmat(w['ax'], w['at'] + s * g, s), (D['DADO'],)) for s in w.get('sides', (-1, 1))]
-# 계단실 앞 벽(world.js 가 세운 콘크리트 벽)의 복도 쪽 면: 복도와 같은 두 색 칠 · 걸레받이 · 모서리 쇠
-cells('z', -1.444, -4.15, 4.15, 1, 0, CE, [(-1.05, 1.05, 0, 2.42)], wmat('z', -1.444, 1), (D['DADO'],))
-for s in (-1, 1):
-    for m, h1, h2, t in (('SKIRT', FL, .11, .012), ('TRIM', 1.09, 1.115, .008)): box('in:' + m, *sorted((s * 1.05, s * 4.15)), h1, h2, -1.444, -1.444 + t)
-    box('in:TRIM', *sorted((s * 4.148, s * 4.168)), FL, CE, -1.50, -1.436)
-# 진입 계단실 안쪽: 새까맣던 옛 벽 위에 복도와 같은 칠을 입히고(천장 3.6m 까지) 나무 문틀 자리에 쇠 문틀 · 문턱을 댄다. 계단 · 충돌은 world.js 그대로
-_st = lambda u, v: 'in:' + ('W01G' if v < D['DADO'] else 'W01')
-for ax, c, a, b, sg, op in (('x', -3.844, -9.6, -1.75, 1, []), ('x', 2.034, -9.6, -1.75, -1, []), ('z', -9.594, -3.85, 2.04, 1, []), ('z', -1.756, -3.85, 2.04, -1, [(-1.0, 1.0, 0, 2.42)])): cells(ax, c, a, b, sg, 0, 3.6, op, _st, (D['DADO'],))
-for m, h1, h2, t in (('SKIRT', FL, .11, .012), ('TRIM', 1.09, 1.115, .008)):
-    box('in:' + m, 2.034 - t, 2.034, h1, h2, -9.59, -1.76); box('in:' + m, -1.10, 2.03, h1, h2, -9.594, -9.594 + t); [box('in:' + m, *q, h1, h2, -1.756 - t, -1.756) for q in ((-3.84, -1.08), (1.08, 2.03))]
-[box('in:FRAME', *sorted((s * .93, s * 1.07)), 0, 2.46, -1.795, -1.425) for s in (-1, 1)]; box('in:FRAME', -1.07, 1.07, 2.36, 2.46, -1.795, -1.425); box('in:CHECKER', -.93, .93, -.01, .016, -1.79, -1.43, 'D')
+# 계단실(v560): 본관 쪽 본체(b1stair_shell.py)에 있다. 여기서는 복도 남벽의 방화문 문틀 · 문턱만 (개구부 종류 stair) — 문짝과 문 뒤의 어둠은 b1StairBuild.js 가 단다
 for r in RM:
     x1, x2, z1, z2 = (r[k] for k in ('x1', 'x2', 'z1', 'z2')); nx = max(1, round((x2 - x1) / 12)); xs = [x1 + (x2 - x1) * i / nx for i in range(nx + 1)]
     for a, b in zip(xs, xs[1:]): q = lambda y: [(a, y, z1), (b, y, z1), (b, y, z2), (a, y, z2)]; ori('in:' + FLOOR[r['fin']], q(FL), (0, 1, 0), True); ori('in:' + CEILM.get(r['fin'], 'C04'), q(CE), (0, -1, 0), True)
@@ -58,19 +48,16 @@ for w in WALLS:
             [ib(w, 'in:TRIM', a - .05, b + .05, y0 - .03, y0 + .004, *sorted((s * g, s * (g + .10)))) for s in (-1, 1)]
 # ── 3. 걸레받이 · 띠 ──
 def runs(r, s):
-    ax, at, a, b = ('z', r['z1'] if s == 'N' else r['z2'], r['x1'], r['x2']) if s in 'NS' else ('x', r['x1'] if s == 'W' else r['x2'], r['z1'], r['z2']); g = [box4(p) for w in WALLS if w['ax'] == ax and abs(abs(w['at'] - at) - w.get('g', G)) < .02 for p in w['op']]; out = []
-    if r['id'] == 'corr' and s == 'N': g.append((-4.2, 4.2, 0, 3))   # 계단실 앞은 world.js 벽
+    ax, at, a, b = ('z', r['z1'] if s == 'N' else r['z2'], r['x1'], r['x2']) if s in 'NS' else ('x', r['x1'] if s == 'W' else r['x2'], r['z1'], r['z2']); g = [(lambda q, m: (q[0] + m, q[1] - m, q[2], q[3]))(box4(p), .06 if p['k'] == 'pass' else 0) for w in WALLS if w['ax'] == ax and abs(abs(w['at'] - at) - w.get('g', G)) < .02 for p in w['op']]; out = []
     for p in sorted(q for q in g if q[2] < .05 and a < (q[0] + q[1]) / 2 < b) + [(b, b, 0, 0)]:
         if p[0] - .06 - a > .03: out.append((a, p[0] - (.06 if p[0] < b else 0)))
         a = p[1] + .06
     return ax, at, out
 for r in RM:
-    if r['id'] == 'hall': continue
     for s in 'NSWE':
         ax, at, seg = runs(r, s); n = 1 if s in 'NW' else -1
         for a, b in seg:
             for m, h1, h2, t in (('SKIRT', FL, .11, .012), *((('TRIM', 1.09, 1.115, .008),) if r['fin'] in ('corr', 'off') and not (r['id'] == 'mgmt' and s == 'N') else ())): q = sorted((at, at + n * t)); box('in:' + m, a, b, h1, h2, *q) if ax == 'z' else box('in:' + m, *q, h1, h2, a, b)
-r = rid['hall']; [box('in:SKIRT', *sorted((x, x + n * .012)), FL, .11, 1.7, r['z2']) for x, n in ((r['x1'], 1), (r['x2'], -1))]; box('in:SKIRT', r['x1'], r['x2'], FL, .11, r['z2'] - .012, r['z2'])
 # ── 4. 배관 · 트레이 · 덕트 ──
 PM_ = dict(fire=('RED_', None), cold=('PVC', 'HDPE_B'), hot=('PVC', 'RED'), heat=('TOWEL', 'RED'), oil=('HDPE_Y', None), drain=('HDPE_GR', None), exh=('ALU', 'FRAME'))
 for p in J['PIPES']: m, bd = PM_[p['k']]; pipe('in:' + m, p['pts'], p['r'], 10 if p['r'] < .1 else 14, bd and 'in:' + bd)

@@ -25,10 +25,9 @@ const ANX = { spec: MB.ANNEX_SPEC, plan: MB.ANNEX_PLAN, x: -3, z: -20, ry: Math.
 const build = (o, q = '') => { globalThis.location.search = q; const b = MB.buildMainBuilding({ ...o }); globalThis.location.search = ''; return b; };
 const on = build(MAIN), off = build(MAIN, '?noroom3d'), anx = build(ANX);
 
-for (const b of [on,anx]) console.log('W', b.toWorld(0,0), b.toWorld(1,0), b.toWorld(0,1), b.root.position);
 const aoff = build(ANX, '?noroom3d');
 const THREE = await import('../vendor/three.module.js'), LIFE = await import('../roomLife.js');
-const R = b => b.models.filter(m => m.name.startsWith('room/')), NAMES = [...new Set([...R(on), ...R(anx)].map(m => m.name))];
+const R = b => b.models.filter(m => m.name.startsWith('room/') && !m.bc), NAMES = [...new Set([...R(on), ...R(anx)].map(m => m.name))];
 const glb = async n => { const b = await readFile(new URL(`../assets/models/${n}.glb`, import.meta.url)); return { j: JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)).toString('utf8')), kb: b.length / 1024 }; };
 const EXTRA = ['LOCKD', 'BROOMO', 'BROOMD', 'LDRW'].map(n => 'room/SM_RM_' + n);   // 여닫을 때만 불러오는 모델
 const desk = s => { const v = s.split(','), h = v[5] - v[4]; if (Math.abs(h - .72) < 1e-6 && Math.abs(v[1] - v[0] - .5) < 1e-6 && Math.abs(v[3] - v[2] - 1.4) < 1e-6) v[5] = (+v[4] + .76).toFixed(3); return v.join(); };   // 음악실 책상 줄: 실제 모델(윗면 .76)과 옛 상자 가구(.72)는 높이만 다르다

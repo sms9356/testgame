@@ -58,6 +58,6 @@ test('decor: room → kind, once per kind; all new line ids in 4 languages', () 
   assert.equal(decorFor('교장실', told), 'trophy'); told['d:trophy'] = 1;
   assert.equal(decorFor('교장실', told), null);
   assert.equal(decorFor('2-3 교실', told), 'motto'); told['d:motto'] = 1; assert.equal(decorFor('2-3 교실', told), 'timetable');
-  assert.equal(decorFor('학교 역사관', told), 'photo'); assert.equal(decorFor('', told), null); assert.equal(decorFor('복도', told), null);
+  assert.equal(decorFor('동아리 전시실', told), 'photo'); assert.equal(decorFor('', told), null); assert.equal(decorFor('복도', told), null);
   for (const id of INTERACT_LINE_IDS) { assert.ok(MINA_LINES[id], id); assert.equal(MINA_LINES[id].length, 4, id); }
 });

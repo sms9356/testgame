@@ -5,7 +5,7 @@ import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=564';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=565';
 
 // 성능 5차: 보통(MSAA 끔)용 값싼 FXAA — 출력(톤매핑 · sRGB) 뒤 화면에 그리는 마지막 패스, 9탭
 export const FXAAShader = {
@@ -194,19 +194,27 @@ export function createFX(renderer, scene, camera) {
   });
   const rain = new THREE.LineSegments(rainG, rainM); rain.frustumCulled = false; scene.add(rain);
 
-  /* ----- 벚꽃잎 (정문 근처) ----- */
-  const PN = 500, ppos = new Float32Array(PN * 3), pseed = new Float32Array(PN);
+  const leafLight = c => Math.min(.9, .045 + .8 * Math.max(0, Math.min(1, c.day ?? .5)) + .1 * Math.max(0, Math.min(3, (c.lum ?? .6) - .6)));   // 해 + 가까운 등
+  /* ----- 낙엽 (정문 근처 · 10월): 은행잎과 마른 잎이 뒤집히며 떨어진다. 스스로 빛나지 않고 바깥 밝기(uL)를 따른다 ----- */
+  const PN = 200, ppos = new Float32Array(PN * 3), pseed = new Float32Array(PN);
   for (let i = 0; i < PN; i++) { ppos[i * 3] = Math.random() * 44 - 22; ppos[i * 3 + 1] = Math.random() * 9; ppos[i * 3 + 2] = Math.random() * 24 + 52; pseed[i] = Math.random(); }
   const petG = new THREE.BufferGeometry(); petG.setAttribute('position', new THREE.BufferAttribute(ppos, 3)); petG.setAttribute('seed', new THREE.BufferAttribute(pseed, 1));
   const petM = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uA: { value: 0 } },
-    vertexShader: `attribute float seed; uniform float uTime; varying float vS;
+    uniforms: { uTime: { value: 0 }, uA: { value: 0 }, uL: { value: .3 } },
+    vertexShader: `attribute float seed; uniform float uTime; varying float vS; varying vec2 vR;
       void main(){ vec3 p = position; float t = uTime * (.25 + seed * .2);
-        p.y = mod(p.y - t * 1.4, 9.0); p.x += sin(t * 2.0 + seed * 30.0) * 1.2 + t * .4; p.z += cos(t * 1.3 + seed * 20.0) * .8;
+        p.y = mod(p.y - t * 1.4, 9.0); vR = vec2(t * 3.1 + seed * 40.0, t * 5.3 + seed * 90.0); p.x += sin(t * 2.0 + seed * 30.0) * 1.2 + t * .4; p.z += cos(t * 1.3 + seed * 20.0) * .8;
         p.x = mod(p.x + 22.0, 44.0) - 22.0; vS = seed;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(60.0 / -mv.z, 1.0, 6.0); }`,
-    fragmentShader: `uniform float uA; varying float vS; void main(){ vec2 c = gl_PointCoord - .5; float d = length(c * vec2(1.0, 1.8)); gl_FragColor = vec4(vec3(1.0, .72, .82) * (.6 + vS * .4) * uA * smoothstep(.5, .2, d), 1.0); }`,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(95.0 / max(.3, -mv.z), 1.5, 26.0); }`,
+    // 은행잎 = 부채꼴 + 가운데 홈 + 잎자루, 마른 잎 = 뾰족한 타원. 뒤집힐수록(cos) 얇아 보인다
+    fragmentShader: `uniform float uA, uL; varying float vS; varying vec2 vR; void main(){ vec2 c = gl_PointCoord - .5; float s = sin(vR.x), k = cos(vR.x), f = cos(vR.y); c = mat2(k, -s, s, k) * c; c.x /= max(.18, abs(f));
+      float gk = step(vS, .68), r = length(c + vec2(0.0, .34)), a = abs(atan(c.x, c.y + .34)); float fan = step(r, .72) * step(a, .82) * step(.12, r) * (1.0 - step(a, .06) * step(.52, r)); float stem = step(abs(c.x), .022) * step(c.y, -.2) * step(-.48, c.y);
+      float dry = step(abs(c.x), .24 * (1.0 - pow(abs(c.y) * 2.05, 1.7))); float m = mix(dry, max(fan, stem), gk); if (m < .5) discard;
+      vec3 col = mix(mix(vec3(.20, .075, .025), vec3(.30, .15, .045), fract(vS * 17.0)), mix(vec3(.62, .40, .05), vec3(.50, .36, .09), fract(vS * 23.0)), gk) * (f < 0.0 ? .72 : 1.0) * (1.0 - .18 * step(.7, fract(a * 9.0)) * gk);
+      gl_FragColor = vec4(col * uL, uA);
+      #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false,
   });
   const petals = new THREE.Points(petG, petM); petals.frustumCulled = false; scene.add(petals);
 
@@ -327,7 +335,7 @@ export function createFX(renderer, scene, camera) {
     rainM.uniforms.uTime.value += dt; rainM.uniforms.uCam.value.copy(camera.position);
     const ra = c.rain ?? 1; rainM.uniforms.uA.value += ((c.outdoors ? .32 * ra : 0) - rainM.uniforms.uA.value) * Math.min(1, dt * 3);
     rain.visible = false;   // 비 효과 제거
-    petM.uniforms.uTime.value += dt; petM.uniforms.uA.value += (((c.outdoors && camera.position.z > 35 && camera.position.y < 20) ? .55 : 0) - petM.uniforms.uA.value) * Math.min(1, dt * 2); petals.visible = petM.uniforms.uA.value > .01;
+    petM.uniforms.uTime.value += dt; petM.uniforms.uA.value += (((c.outdoors && camera.position.z > 35 && camera.position.y < 20) ? 1 : 0) - petM.uniforms.uA.value) * Math.min(1, dt * 2); petM.uniforms.uL.value = leafLight(c); petals.visible = petM.uniforms.uA.value > .01;
     // 불꽃
     let any = false;
     for (let i = 0; i < SN; i++) if (slife[i] > 0) {

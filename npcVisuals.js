@@ -1,5 +1,5 @@
 // 서린고 : 잊혀진 시간 — 초실사 캐릭터 피부 모공·홍채·직물 탄젠트 노멀맵(NormalMap) + 생체역학 본 IK 엔진 (v144)
-import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=564';
+import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=565';
 export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
   const loader = new GLTFLoader();
   const mixers = new Map();
@@ -19,7 +19,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
   let preMaps = null;
   try {
     if (typeof Worker !== 'undefined') {
-      const w = new Worker(new URL('./normalMapWorker.js?v=564', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./normalMapWorker.js?v=565', import.meta.url), { type: 'module' });
       w.onmessage = e => { if (e.data && e.data.ok && !normalMaps) preMaps = e.data.maps; w.terminate(); };
       w.onerror = () => w.terminate();
       w.postMessage(0);
@@ -101,10 +101,12 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
         }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.32, clamp(fLip, 0.0, 1.0));')
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        reflectedLight.indirectDiffuse += diffuseColor.rgb * uWarm;
+        // v565: 온기는 받은 빛에 비례한다 — 예전엔 빛과 상관없이 더해서 불 꺼진 복도에서 얼굴이 스스로 빛났다
+        { vec3 lw = vec3(0.3, 0.59, 0.11); float got = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, lw) / max(dot(diffuseColor.rgb, lw), 0.05);
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * uWarm * min(1.0, got * 2.2); }
         reflectedLight.directDiffuse *= vec3(1.0, 0.96, 0.93) + vec3(0.06, 0.02, 0.0) * (1.0 - smoothstep(0.0, 0.6, length(reflectedLight.directDiffuse)));`);
     };
-    mat.customProgramCacheKey = () => 'skinScatterFace2';
+    mat.customProgramCacheKey = () => 'skinScatterFace3';
   }
   // 입 중심 (바인드 공간): 치아 메시 경계 상자의 앞쪽 중심. 볼 간격은 눈 메시 폭에서 얻는다
   function findFaceAnchor(model) {
@@ -124,17 +126,24 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     }
     return { mouth, cheekX, cheekDY, scale: 1 };
   }
+  const TINY = /teeth|tongue|lash|brow|_eyes?$|eyeball|button|buckle|badge|emblem|zip/i;
+  // 화면 밖 인물은 그리지 않는다. 뼈로 움직이는 메시라 경계는 몸 한가운데에서 반지름 2.1m (눕기 · 기대기 · 달리기를 모두 덮는다)
+  function cullSphere(model, obj) {
+    if (!obj.isSkinnedMesh || !obj.matrixWorld || !THREE.Sphere) { obj.frustumCulled = false; return; }
+    const c = new THREE.Vector3(0, .85, 0).applyMatrix4(model.matrixWorld), inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), k = model.matrixWorld.getMaxScaleOnAxis() / Math.max(1e-6, obj.matrixWorld.getMaxScaleOnAxis());
+    obj.boundingSphere = new THREE.Sphere(c.applyMatrix4(inv), 2.1 * k); obj.frustumCulled = true;
+  }
   function enhanceCharacterMaterials(model, id) {
     const nm = getNormalMaps();
     const faceA = id === 'guard' ? null : findFaceAnchor(model);
     const female = id === 'mina' || id === 'seoyeon';
     const face = faceA && { ...faceA, lip: female ? 0.85 : 0.35, blush: female ? 0.55 : 0.18 };
-    const swapped = new Map();
+    const swapped = new Map(); model.updateMatrixWorld(true);
     model.traverse(obj => {
       if (!obj.isMesh && !obj.isSkinnedMesh) return;
-      obj.castShadow = true;
+      obj.castShadow = !TINY.test(obj.name || '');   // 이 · 혀 · 눈 · 속눈썹 · 단추는 몸 그림자 안에 있다: 그림자 맵마다 다시 그리지 않는다
       obj.receiveShadow = true;
-      obj.frustumCulled = false;
+      cullSphere(model, obj);
       const arr = Array.isArray(obj.material);
       const mats = arr ? obj.material : [obj.material];
       const out = mats.map(mat => {
@@ -150,7 +159,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
           m.roughness = 0.35;           // 공막은 촉촉하되 거울은 아니다 — 반사는 각막(clearcoat)이 맡는다
           m.metalness = 0;
           m.clearcoat = 1; m.clearcoatRoughness = 0.03;
-          m.emissive = new THREE.Color(0xffffff); m.emissiveMap = eyeTex; m.emissiveIntensity = 0.05;
+          m.emissive = new THREE.Color(0x000000); m.emissiveMap = null; m.emissiveIntensity = 0;   // 어둠 속에서 눈이 스스로 빛나지 않게: 반짝임은 각막에 비친 빛뿐
         } else if (/skin|body|face|head/.test(mName)) {
           if (mat.map) remasterCharacterTexture(mat.map, 'skin', id);
           m = toPhysical(mat);
@@ -214,6 +223,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
         } else if (mat.roughness < 0.14) {
           mat.roughness = 0.14;
         }
+        m.userData.keepGloss = true;   // game.js antiGlare 가 눈 · 머리 · 구두 · 교표의 광택을 눌러 버리지 않게
         m.needsUpdate = true;
         swapped.set(mat, m);
         if (m !== mat) mat.dispose();
@@ -553,7 +563,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     if (!holder || !holder.isObject3D) throw new TypeError(id + ': 유효한 Three.js 그룹이 필요합니다');
     if (pending.has(holder)) return pending.get(holder);
 
-    const url = (options.url || ('assets/characters/' + id + '.glb')) + '?v=155';
+    const url = (options.url || ('assets/characters/' + id + '.glb')) + '?v=565';
     const targetHeight = Number(options.height) || (id === 'mina' ? .95 : 1.75);
     const yaw = ((Number(options.yawDegrees) || 0) * Math.PI) / 180;
     const originalChildren = [...holder.children];
@@ -621,13 +631,15 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
       holder.add(pivot);
       holder.userData.characterModel = pivot;
 
-      const bl = [];
+      const bl = [], tk = [];
       model.traverse(o => {
+        if (o.morphTargetDictionary && o.morphTargetDictionary.Talk != null) tk.push([o, o.morphTargetDictionary.Talk]);
         if (o.morphTargetDictionary && o.morphTargetDictionary.Blink != null) {
           bl.push([o, o.morphTargetDictionary.Blink]);
         }
       });
       if (bl.length) blinkers.push({ holder, meshes: bl, t: 1 + Math.random() * 2.5 });
+      if (tk.length) talkers.set(holder, { meshes: tk, on: false, t: 0, v: 0 });
       if (options.onLoad) { try { options.onLoad(pivot); } catch (e) { console.warn('[NPC] onLoad', e); } }
       return { ok: true, id, url, clips: clips.length };
     }).catch(err => {
@@ -664,7 +676,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     timeout = window.setTimeout(() => { p.classList.remove('open'); document.body.classList.remove('npc-portrait'); }, Math.max(800, durationMs));
   }
 
-  const blinkers = [];
+  const blinkers = [], talkers = new Map();   // talkers: 말할 때 움직이는 입 (Talk 모프)
   function applyHumanBiomechanics(holder, entry, dt, tNow) {
     const { id, rig } = entry;
     if (!rig || holder.userData.seated) return;
@@ -905,12 +917,17 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     for (const b of blinkers) {
       if (b.holder.userData.noBlink) continue;
       b.t -= stepDt;
-      if (b.t < -.15) b.t = 2.2 + Math.random() * 3.2;
-      const v = Math.max(.16, b.t < 0 ? Math.sin((-b.t / .15) * Math.PI) : 0);   // 눈꺼풀 쉼 위치를 살짝 내려 부릅뜬 인상 완화
+      if (b.t < -.23) b.t = Math.random() < .12 ? .09 : 2.2 + Math.random() * 3.2;   // 가끔 두 번 연달아
+      const q = -b.t, v = Math.max(.16, b.t >= 0 ? 0 : q < .07 ? q / .07 : 1 - (q - .07) / .16);   // 감기는 빠르고(.07초) 뜨기는 느리다(.16초) ·   // 눈꺼풀 쉼 위치를 살짝 내려 부릅뜬 인상 완화
       b.meshes.forEach(([o, i]) => { o.morphTargetInfluences[i] = v; });
     }
+    talkers.forEach((k, holder) => {   // 말할 때 입: 음절 떨림 × 낱말 사이 쉼. 말이 끝나면 닫힌다
+      if (!k.on && k.v === 0) return; k.t += stepDt; const t = k.t, gap = Math.sin(t * 2.1) + .5 * Math.sin(t * 5.3 + 1) > -.75 ? 1 : 0, want = k.on && holder.visible ? .55 * Math.abs(Math.sin(t * 9.3)) * (.65 + .35 * Math.sin(t * 3.7)) * gap : 0;
+      k.v += (want - k.v) * Math.min(1, stepDt * 22); if (!k.on && k.v < .004) k.v = 0; for (const [o, i] of k.meshes) o.morphTargetInfluences[i] = k.v;
+    });
   }
 
+  function setTalking(holder, on) { const k = talkers.get(holder); if (!k || k.on === !!on) return false; k.on = !!on; if (on) k.t = Math.random() * 3; return true; }
   function setExpression(holder, name, v = 1) {
     const m = holder && holder.userData.characterModel; if (!m) return false; let hit = false;
     m.traverse(o => { if (o.morphTargetDictionary && o.morphTargetDictionary[name] != null) { o.morphTargetInfluences[o.morphTargetDictionary[name]] = v; hit = true; } });
@@ -947,5 +964,5 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     });
   }
   const has = holder => !!(holder && holder.userData.characterModel);
-  return { load, portrait, update, setExpression, play, has, enhanceCharacterMaterials, _rigs: rigs };
+  return { load, portrait, update, setExpression, setTalking, play, has, enhanceCharacterMaterials, _rigs: rigs };
 }

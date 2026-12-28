@@ -23,7 +23,8 @@ const MB = await import('../rebuild/mainBuilding.js');
 const MAIN = { southEntry: true, roofStair: true, centerStair: 'east', bridge: true };
 const ANX = { spec: MB.ANNEX_SPEC, plan: MB.ANNEX_PLAN, x: -3, z: -20, ry: Math.PI, bridge: true, endExits: true, name: 'REBUILD_ANNEX', label: '별관', prefix: '', signText: '서린고 별관 · 예술 실습동', noLib: true, classLabel: (f, n) => `3학년 ${n + 5}반` };
 const build = (o, q = '') => { globalThis.location.search = q; const b = MB.buildMainBuilding({ ...o }); globalThis.location.search = ''; return b; };
-const on = build(MAIN), off = build(MAIN, '?noroom3d'), anx = build(ANX);
+// 배치표로 다시 꾸민 방(v564)은 roomSets.test.mjs 가 본다 — 여기서는 배치표를 끈 옛 특별실과 교실
+const on = build(MAIN, '?norooms'), off = build(MAIN, '?noroom3d'), anx = build(ANX, '?norooms');
 
 const aoff = build(ANX, '?noroom3d');
 const THREE = await import('../vendor/three.module.js'), LIFE = await import('../roomLife.js');

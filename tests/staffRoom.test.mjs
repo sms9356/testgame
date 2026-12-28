@@ -61,7 +61,8 @@ test('의자는 탁자를 본다: 본관 · 별관의 회전의자 · 스툴 가
   const bad = [];
   for (const [k, b] of [['본관', on], ['본관(상자)', off], ['별관', anx]]) { const FH = b.spec.FH, tops = b.col.filter(c => !c.door && c.y2 - c.y1 > .25);
     for (const s of b.seats) { if (!['officeChair', 'stool'].includes(s.kind)) continue; const f = Math.round((s.y - .5) / FH), fx = -Math.sin(s.yaw), fz = -Math.cos(s.yaw);
-      const T = tops.map(c => { const h = c.y2 - f * FH, qx = Math.max(c.x1, Math.min(c.x2, s.x)) - s.x, qz = Math.max(c.z1, Math.min(c.z2, s.z)) - s.z, d = Math.hypot(qx, qz); return h > .6 && h < 1.25 && d < .9 && d > .01 ? (qx * fx + qz * fz) / d : null; }).filter(v => v != null);   // 1.25: 독서실 칸막이 책상
+      const rm = b.props.find(p => p.kind === 'room' && p.floor === f && s.x > p.x1 && s.x < p.x2 && s.z > p.z1 && s.z < p.z2), far = c => rm && !((c.x1 + c.x2) / 2 > rm.x1 && (c.x1 + c.x2) / 2 < rm.x2 && (c.z1 + c.z2) / 2 > rm.z1 && (c.z1 + c.z2) / 2 < rm.z2);   // 벽 너머 옆방 책상은 세지 않는다
+      const T = tops.filter(c => !far(c)).map(c => { const h = c.y2 - f * FH, qx = Math.max(c.x1, Math.min(c.x2, s.x)) - s.x, qz = Math.max(c.z1, Math.min(c.z2, s.z)) - s.z, d = Math.hypot(qx, qz); return h > .6 && h < 1.28 && d < .9 && d > .01 ? (qx * fx + qz * fz) / d : null; }).filter(v => v != null);   // 1.28: 독서실 칸막이 책상 · 현관 안내대(1.25)
       if (T.length && !T.some(v => v > .7)) bad.push(`${k} ${f + 1}F ${s.kind} (${s.x.toFixed(1)}, ${s.z.toFixed(1)})`); } }
   assert.deepEqual(bad, []);
 });
@@ -96,14 +97,16 @@ function stage(b, { power = true, lang = 'ko', load } = {}) {
 
 test('상호작용 자리: 종류와 수 · 앞에 설 수 있는 곳 · 단서 쪽지와 겹치지 않는다 · 모델이 없으면(?nostaff3d · 별관) 0', () => {
   const s = stage(on), c = Object.fromEntries(['fridge', 'cab', 'copy', 'tap', 'drw', 'pc'].map(k => [k, s.of(k).length]));
-  assert.equal(c.fridge, 2); assert.equal(c.cab, 2); assert.equal(c.copy, 2); assert.equal(c.tap, 1); assert.ok(c.drw >= 5 && c.pc >= 5, JSON.stringify(c)); assert.equal(s.n, s.world.props.length);
+  assert.equal(c.fridge, 1);   // 4층 교사 휴게실 냉장고는 방 배치표(rooms/part1.js)가 맡는다
+  assert.equal(c.cab, 2); assert.equal(c.copy, 1);   // 2층 회의실 복사기는 rooms/office.js 가 맡는다
+  assert.equal(c.tap, 1); assert.ok(c.drw >= 5 && c.pc >= 5, JSON.stringify(c)); assert.equal(s.n, s.world.props.length);
   const plan = LIFE.planStaff(STF, on.props.filter(p => p.kind === 'note')), notes = on.props.filter(p => p.kind === 'note' && p.floor === 0);
   for (const q of plan) {
     assert.ok(q.lx > room.x1 && q.lx < room.x2 && q.lz > room.z1 && q.lz < room.z2, q.kind + ' 방 안');
     assert.ok(!on.col.some(k => q.lx > k.x1 && q.lx < k.x2 && q.lz > k.z1 && q.lz < k.z2 && k.y1 < 1.2 && k.y2 > .9), `${q.kind} 조사 지점이 가구 속 ${q.lx.toFixed(2)}/${q.lz.toFixed(2)}`);
     for (const n of notes) assert.ok(Math.hypot(n.x - q.lx, n.z - q.lz) > .45, `${q.kind} ↔ 쪽지 ${n.id}`);
   }
-  assert.equal(stage(off).n, 2, '교사 휴게실 냉장고 · 도서실 복합기'); assert.equal(stage(anx).n, 2, '가정실 냉장고 둘');
+  assert.equal(stage(off).n, 0, '교사 휴게실 냉장고 · 도서실 복합기는 방 배치표(rooms) 쪽 상호작용'); assert.equal(stage(anx).n, 2, '가정실 냉장고 둘');
 });
 
 test('냉장고 · 캐비닛 · 서랍: 열면 움직이고 닫으면 제자리로 · 라벨이 바뀐다 · 닫힌 모델은 감춘다', async () => {

@@ -7,7 +7,7 @@
 //      이미지(HTMLImageElement · ImageBitmap)는 textureBudget 의 한도(limit)로 — 원본은 그대로 남아 품질을 올리면 되돌아온다.
 //      정적 캔버스(만든 뒤 다시 그리지 않은 것)는 작은 캔버스로 바꾸고, 나중에 다시 그리면(needsUpdate) 원래 캔버스로 되돌린다.
 //   3) 안 쓰는 텍스처 정리: 예전에 씬에 있었지만 지금은 어떤 재질도 쥐지 않는, 이미 GPU 에 올라간 텍스처는 dispose.
-import { readPx } from './textMark.js?v=564';
+import { readPx } from './textMark.js?v=565';
 export const MIP = 4 / 3;
 export const texBytes = (w, h, mip = true) => w * h * 4 * (mip ? MIP : 1);
 const isImg = d => (typeof HTMLImageElement !== 'undefined' && d instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && d instanceof ImageBitmap);
@@ -41,8 +41,11 @@ function spreadOf(o) {   // 이 물체에서 UV 한 칸의 길이 (m) — 모르
   if (hi / Math.max(lo, 1e-6) < 1.03) { let k = _mpu.get(g); if (k === undefined) { k = metersPerUV(g); _mpu.set(g, k); } return k * hi; }
   return metersPerUV(g, sx, sy, sz);
 }
+// 원래 캔버스는 약하게만 쥔다 (v565): 다시 그릴 곳(만든 쪽)이 캔버스를 쥐고 있으면 살아 있고, 아무도 쥐지 않으면 브라우저가 메모리를 돌려받는다.
+//   예전엔 줄인 뒤에도 원본을 모두 쥐고 있어서 큰 그림과 작은 그림이 함께 메모리에 남았다. 놓아준 그림은 품질을 올려도 다시 켤 때까지 작은 그림을 쓴다
+const weak = d => (typeof WeakRef !== 'undefined' ? new WeakRef(d) : { deref: () => d }), alive = w => (w && w.deref ? w.deref() : w) || null;
 // 줄여 놓은 캔버스라면 원래 크기 (품질을 올리면 여기까지 되돌릴 수 있다)
-const canvasOrig = src => { const U = src.userData; return U && U.vramSmall && U.vramSmall === src.data ? U.vramOrig : src.data; };
+const canvasOrig = src => { const U = src.userData; return U && U.vramSmall && U.vramSmall === src.data ? alive(U.vramOrig) || src.data : src.data; };
 export const canvasDim = r => { const d = r.kind === 'canvas' ? canvasOrig(r.source) : null; return d ? Math.max(d.width, d.height) : Math.max(r.w, r.h); };
 
 // 씬이 쥔 텍스처 → 원본(Source)별 묶음
@@ -104,12 +107,12 @@ export function shrinkCanvasSource(r, dim, makeCanvas = () => document.createEle
   if (full) { unhook(); U.vramSmall = null; put(orig); return true; }
   const k = dim / m, c = makeCanvas(); c.width = Math.max(1, Math.round(orig.width * k)); c.height = Math.max(1, Math.round(orig.height * k));
   const g = c.getContext('2d'); if (!g) return false; g.imageSmoothingQuality = 'high'; g.drawImage(orig, 0, 0, c.width, c.height);
-  put(c); U.vramOrig = orig; U.vramSmall = c; const hooked = U.vramHook || (U.vramHook = []);
+  const ref = weak(orig); put(c); U.vramOrig = ref; U.vramSmall = c; const hooked = U.vramHook || (U.vramHook = []);
   for (const t of r.tex) {
     if (Object.prototype.hasOwnProperty.call(t, 'needsUpdate')) continue; hooked.push(t);
     Object.defineProperty(t, 'needsUpdate', { configurable: true, get() { return false; }, set(v) {
       if (v !== true) return; const small = U.vramSmall; unhook();   // 누군가 다시 그렸다 → 원래 캔버스로 (그린 내용이 그쪽에 있다)
-      if (small && src.data === small) { for (const u of r.tex) u.dispose(); U.vramSmall = null; src.data = orig; src.needsUpdate = true; }   // 크기가 바뀌므로 GPU 저장소를 새로 (texStorage 는 크기 고정)
+      const back = alive(ref); if (small && back && src.data === small) { for (const u of r.tex) u.dispose(); U.vramSmall = null; src.data = back; src.needsUpdate = true; }   // 크기가 바뀌므로 GPU 저장소를 새로 (texStorage 는 크기 고정)
       t.needsUpdate = true; } });
   }
   return true;
@@ -126,10 +129,10 @@ export function dedupeSources(list, { thumb, same, onMerge = () => {} } = {}) {
     let into = null; for (const c of g) { let eq = false; try { eq = same(c, r); } catch (e) { eq = false; } if (eq) { into = c; break; } }
     if (!into) { g.push(r); continue; }
     const moved = [...r.tex];
-    for (const t of moved) { const own = t.source; t.dispose(); t.source = into.source; t.needsUpdate = true; into.tex.add(t);
+    for (const t of moved) { const Src = t.source.constructor, own = weak(t.source.data), data = t.source.userData; t.dispose(); t.source = into.source; t.needsUpdate = true; into.tex.add(t);
       // 캔버스: 나중에 자기 캔버스를 다시 그리면(needsUpdate) 자기 원본으로 되돌린다 — 처음엔 같던(빈 화면 등) 캔버스가 달라지는 경우
       if (r.kind === 'canvas' && !Object.prototype.hasOwnProperty.call(t, 'needsUpdate')) Object.defineProperty(t, 'needsUpdate', { configurable: true, get() { return false; }, set(v) {
-        if (v !== true) return; delete t.needsUpdate; into.tex.delete(t); t.dispose(); t.source = own; t.needsUpdate = true; } }); }
+        if (v !== true) return; delete t.needsUpdate; const back = alive(own); if (!back) { t.needsUpdate = true; return; } into.tex.delete(t); t.dispose(); t.source = new Src(back); if (data) t.source.userData = data; t.needsUpdate = true; } }); }
     into.users += r.users; savedBytes += r.bytes; r.tex = new Set(); r.users = 0; r.merged = true; merged++; onMerge(r, into, moved);
   }
   return { merged, savedBytes };

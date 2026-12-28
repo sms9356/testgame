@@ -1,24 +1,24 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=564';
-import * as PT from './rebuild/periodTex.js?v=564';
-import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=564'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=564';
-import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v=564'; import { ANCHORS as POOL_AT, Y as POOL_Y, siteAt as poolAt } from './poolPlan.js?v=564';
-import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=564'; import { buildTunnel } from './tunnelBuild.js?v=564';
-import * as B1 from './b1Plan.js?v=564'; import { bakeStatic } from './bake.js?v=564';
-import { stairCols } from './b1StairGeom.js?v=564';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=564';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=564';
-import { placeGuardKit } from './guardKit.js?v=564';
-import { NOTES } from './story.js?v=564';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=564';
-import { elevatorBay } from './elevatorLayout.js?v=564';
-import { removeDuplicateModels } from './placement.js?v=564';
-import { setSeats } from './decorKit.js?v=564';
-import { buildSafe } from './safeModel.js?v=564';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=564';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=564'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=564';
-import { loadSurfaceTexture } from './materialTextures.js?v=564'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=564'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=564'; import { buildWindowFakes } from './windowInteriors.js?v=564';
+import * as T from './tex.js?v=565';
+import * as PT from './rebuild/periodTex.js?v=565';
+import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=565'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=565';
+import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v=565'; import { ANCHORS as POOL_AT, Y as POOL_Y, siteAt as poolAt } from './poolPlan.js?v=565';
+import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=565'; import { buildTunnel } from './tunnelBuild.js?v=565';
+import * as B1 from './b1Plan.js?v=565'; import { bakeStatic } from './bake.js?v=565';
+import { stairCols } from './b1StairGeom.js?v=565';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=565';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=565';
+import { placeGuardKit } from './guardKit.js?v=565';
+import { NOTES } from './story.js?v=565';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=565';
+import { elevatorBay } from './elevatorLayout.js?v=565';
+import { removeDuplicateModels } from './placement.js?v=565';
+import { setSeats } from './decorKit.js?v=565';
+import { buildSafe } from './safeModel.js?v=565';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=565';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=565'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=565';
+import { loadSurfaceTexture } from './materialTextures.js?v=565'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=565'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=565'; import { buildWindowFakes } from './windowInteriors.js?v=565';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -751,9 +751,9 @@ export function buildWorld(scene) {
     props.push({ kind: 'tape', id, floor: cur.f, x, z, y, label: '녹음기 재생', ...TAPES[id], anim: { type: 'tape', g, reelL, reelR, playBtn, led, playT: 0 } });
   }
   const PHOTOS = {
-    p1: { img: 'old_class', title: '사진 — 3학년 2반', text: '월요일 아침의 교실. 칠판에 “다시, 여기서.” 라고 적혀 있고, 창가 책상 하나가 줄에서 빠져 있다.<br>뒷면: <b>“10.13 — 조회 전”</b>' },
-    p2: { img: 'gym_stage', title: '사진 — 10월 12일 밤 체육관', text: '관람석 불이 꺼지는 사이에 찍힌 사진. 기구실 환기구 앞에 운동복 차림의 어른이 서 있다.<br>뒷면: “이 사진, 버려 줘.”' },
-    p3: { img: 'v_corridor', title: '사진 — 교무회의실 앞 복도', text: '불 꺼진 복도. 끝 방 문틈으로만 불빛이 샌다.<br>찍힌 날짜: <b>10월 13일 새벽</b>' },
+    p1: { img: 'photo_class', title: '사진 — 3학년 2반', text: '월요일 아침의 교실. 칠판에 “다시, 여기서.” 라고 적혀 있고, 창가 책상 하나가 줄에서 빠져 있다.<br>뒷면: <b>“10.13 — 조회 전”</b>' },
+    p2: { img: 'photo_gym', title: '사진 — 10월 12일 밤 체육관', text: '관람석 불이 꺼지는 사이에 찍힌 사진. 기구실 문 앞에 운동복 차림의 어른이 서 있다.<br>뒷면: “이 사진, 버려 줘.”' },
+    p3: { img: 'photo_meet', title: '사진 — 교무회의실 앞 복도', text: '불 꺼진 복도. 끝 방 문틈으로만 불빛이 샌다.<br>찍힌 날짜: <b>10월 13일 새벽</b>' },
   };
   const photoTex = {};
   function addPhoto(id, x, y, z, ry = 0) {
@@ -2166,7 +2166,6 @@ export function buildWorld(scene) {
   /* ---------- 방송실 · 지하층 방 가구 ---------- */
   const mScreen = new THREE.MeshBasicMaterial({ map: imgTex('v_corridor'), color: 0x8fb4c8 });   // CRT: 복도 CCTV 화면
   const mBigScreen = new THREE.MeshBasicMaterial({ map: imgTex('old_class'), color: 0xa8b0b8 });  // 전자칠판: 그 교실 사진
-  const mPlanMap = imgMat('map_old');
   // 벽 액자 (레퍼런스 이미지)
   function framed(k, w, h, x, y, z, ry = 0, mat) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry;
@@ -3368,7 +3367,6 @@ export function buildWorld(scene) {
     if (LS) SLOTS.forEach((cx, i) => southRoom(cx, () => { SOUTH_FN[LS.types[i]](cx, LS.names[i]); roomObj(LS.types[i], cx); }));
     if (f === 2) addMedkit(SLOTS[3] + 2.6, .77, -8.6);
     if (f === 1) addMedkit(SLOTS[1] + 2.6, .77, -8.6);
-    if (f === 0) { framed('map_aerial', 2.2, 1.2, -2.6, 1.75, -1.42); framed('map_floors', 1.6, 1.17, 2.6, 1.75, -1.42); }
     if (f === 2) plane(F.interior, mCork, 1.6, .9, SLOTS[1] - 2.6, 1.75, -1.42);
     if (f === 0) addNote('n1', SLOTS[5] + 2.6, .77, -8.6, 0.3);
 

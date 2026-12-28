@@ -2,8 +2,8 @@
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=564';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=564';
+import { ENGINE } from './engine.js?v=565';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=565';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -90,15 +90,16 @@ export async function createFXWebGPU(renderer, scene, camera) {
   // ── 비 (게임에서 꺼 둔 효과 — 같은 API 를 위해 자리만) ──
   const rainG = { setDrawRange() {} }, rainM = { uniforms: { uTime: { value: 0 }, uCam: { value: new THREE.Vector3() }, uA: { value: 0 } } }, rain = new THREE.Group(); rain.visible = false;
 
-  // ── 벚꽃잎 (정문 근처) ──
-  const PN = 500, ppos = new Float32Array(PN * 3), pseed = new Float32Array(PN);
+  const leafLight = c => Math.min(.9, .045 + .8 * Math.max(0, Math.min(1, c.day ?? .5)) + .1 * Math.max(0, Math.min(3, (c.lum ?? .6) - .6)));   // 해 + 가까운 등
+  // ── 낙엽 (정문 근처 · 10월) — fx.js 와 같은 뜻, 모양은 타원으로 간단히 ──
+  const PN = 200, ppos = new Float32Array(PN * 3), pseed = new Float32Array(PN);
   for (let i = 0; i < PN; i++) { ppos[i * 3] = Math.random() * 44 - 22; ppos[i * 3 + 1] = Math.random() * 9; ppos[i * 3 + 2] = Math.random() * 24 + 52; pseed[i] = Math.random(); }
-  const pU = { uTime: uniform(0), uA: uniform(0) };
-  const petM = new W.PointsNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }); petM.uniforms = pU;
+  const pU = { uTime: uniform(0), uA: uniform(0), uL: uniform(.3) };
+  const petM = new W.PointsNodeMaterial({ transparent: true, depthWrite: false, sizeAttenuation: true }); petM.uniforms = pU;
   { const p0 = instancedBufferAttribute(IA(ppos, 3)), sd = instancedBufferAttribute(IA(pseed, 1)), t = pU.uTime.mul(sd.mul(.2).add(.25));
     const x = mod(p0.x.add(sin(t.mul(2).add(sd.mul(30))).mul(1.2)).add(t.mul(.4)).add(22), 44).sub(22);
-    petM.positionNode = vec3(x, mod(p0.y.sub(t.mul(1.4)), 9), p0.z.add(cos(t.mul(1.3).add(sd.mul(20))).mul(.8))); petM.sizeNode = float(.13);
-    petM.colorNode = vec3(1, .72, .82).mul(sd.mul(.4).add(.6)).mul(pU.uA).mul(smoothstep(.5, .2, length(uv().sub(.5).mul(vec2(1, 1.8))))); }
+    petM.positionNode = vec3(x, mod(p0.y.sub(t.mul(1.4)), 9), p0.z.add(cos(t.mul(1.3).add(sd.mul(20))).mul(.8))); petM.sizeNode = float(.11);
+    petM.colorNode = vec3(.58, .36, .06).mul(sd.mul(.6).add(.4)).mul(pU.uL); petM.opacityNode = smoothstep(.5, .4, length(uv().sub(.5).mul(vec2(1, 1.8)))).mul(pU.uA); }
   const petals = sprites(PN, petM);
 
   // ── 범용 입자: 먼지 폭발 · 그것의 연기 · 입김 ──
@@ -158,7 +159,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
     camera.getWorldDirection(_dir);
     dU.uTime.value += dt; dU.uCam.value.copy(camera.position); dU.uDir.value.copy(_dir); dU.uI.value = c.flash * .9; dU.uFloor.value = c.floorY;
     dust.visible = mode !== 'low' && !c.outdoors;
-    pU.uTime.value += dt; pU.uA.value += (((c.outdoors && camera.position.z > 35 && camera.position.y < 20) ? .55 : 0) - pU.uA.value) * Math.min(1, dt * 2); petals.visible = pU.uA.value > .01;
+    pU.uTime.value += dt; pU.uA.value += (((c.outdoors && camera.position.z > 35 && camera.position.y < 20) ? 1 : 0) - pU.uA.value) * Math.min(1, dt * 2); pU.uL.value = leafLight(c); petals.visible = pU.uA.value > .01;
     let any = false;
     for (let i = 0; i < SN; i++) if (slife[i] > 0) {
       any = true; slife[i] = Math.max(0, slife[i] - dt * 1.4); svel[i * 3 + 1] -= 9.8 * dt;

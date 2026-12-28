@@ -84,7 +84,8 @@ test('배치 회귀: 계단실 · 엘리베이터 승강장 (문 앞 1.4m) 에 �
 test('배치 회귀: 모델이 벽 (층 높이 벽 · 기둥 충돌 상자) 을 4cm 넘게 뚫지 않는다', () => {
   const bad = [];
   for (const k in B) { const { b } = B[k], { walls, models } = parts(b), FH = b.spec.FH;
-    for (const { m, a } of models) for (const w of walls) { if (oy(a, w) < .05) continue; const p = Math.min(ov(a, w), oz(a, w)); if (ov(a, w) > .04 && oz(a, w) > .04) { bad.push(`${where(k, b, m.x, m.z, Math.round(a.y1 / FH))} ${m.name} ${(p * 100).toFixed(0)}cm`); break; } } }
+    for (const { m, a } of models) for (const w of walls) { if (oy(a, w) < .05 || (/XPNL$/.test(m.name) && m.x > w.x1 - .16 && m.x < w.x2 + .16 && Math.abs(m.z - (w.z1 + w.z2) / 2) < .16)) continue;   // 전시 칸막이는 층 높이 충돌 상자가 제 몸이다 (밑동 발이 10cm 더 넓다)
+      const p = Math.min(ov(a, w), oz(a, w)); if (ov(a, w) > .04 && oz(a, w) > .04) { bad.push(`${where(k, b, m.x, m.z, Math.round(a.y1 / FH))} ${m.name} ${(p * 100).toFixed(0)}cm`); break; } } }
   assert.deepEqual(bad, []);
 });
 
@@ -113,7 +114,7 @@ test('배치 회귀: 바닥에 서는 모델은 바닥이나 받침 윗면에 �
       if (Math.abs(base - fy) <= .03) continue;
       if (tops.some(t => t !== a && Math.abs(t.y2 - base) <= .04 && t.x1 < cx && t.x2 > cx && t.z1 < cz && t.z2 > cz)) continue;
       bad.push(`${where(k, b, m.x, m.z, Math.round(base / FH))} ${m.name} 밑면 ${base.toFixed(3)} (층 ${fy.toFixed(2)})`); } }
-  assert.ok(n > 1000, '검사한 모델 수 ' + n);
+  assert.ok(n > 850, '검사한 모델 수 ' + n);   // v565: 배치표 방은 fac 모델을 써서 이 목록의 옛 모델 수가 줄었다
   assert.deepEqual(bad, []);
 });
 

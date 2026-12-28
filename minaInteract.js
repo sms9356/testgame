@@ -83,7 +83,7 @@ export const radioItemLine = id => 'radio_item_' + itemCat(id);
 //   방 이름 → 장식 종류 (먼저 맞는 것) · 종류마다 한 번만 말한다
 export const DECOR_RULES = [
   ['trophy', /교장실|체육관|체육교사|행정실|트로피/],
-  ['photo', /역사관|기록|보존|사진/],
+  ['photo', /역사관|전시실|기록|보존|사진/],
   ['broken', /창고|보일러|기계실|B1|지하|폐/],
   ['poster', /음악실|미술실|과학|보건실|도서|상담|방송실/],
   ['motto', /\d+\s*-\s*\d+|\d+반|교실/],

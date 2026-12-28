@@ -3,18 +3,18 @@
 //   교실 9.0m × 7.5m, 복도 폭 2.7m, 양 끝 U자 계단실(6m × 9m), 중앙 화장실 · 세면대 코어
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
-import { planSet, buildSet } from '../roomSet.js?v=564'; import { ROOMSETS, ROOM_SZ } from '../rooms/index.js?v=564';
+import { planSet, buildSet } from '../roomSet.js?v=565'; import { ROOMSETS, ROOM_SZ } from '../rooms/index.js?v=565';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=564';
-import * as PT from './periodTex.js?v=564';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=564';
-import { splitStoreys } from '../interiorCull.js?v=564';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=564';
-import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=564';   // 생활 소품 시범 10종 (본관 1층)
-import { whenIdle } from '../idleTasks.js?v=564';
-import { buildBcast } from '../bcastBuild.js?v=564';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
-import * as B1ST from '../b1Stair.js?v=564';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
-import { wearMaterial, boxUV } from '../decorKit.js?v=564';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=565';
+import * as PT from './periodTex.js?v=565';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=565';
+import { splitStoreys } from '../interiorCull.js?v=565';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=565';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=565';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=565';
+import { buildBcast } from '../bcastBuild.js?v=565';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
+import * as B1ST from '../b1Stair.js?v=565';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
+import { wearMaterial, boxUV } from '../decorKit.js?v=565';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -172,7 +172,7 @@ export const ROOM_PLAN = [
 const OFFICE_EXT = 2.25;
 const NEWROOMS = new Set(['council', 'avroom', 'archive', 'teacher', 'club', 'tech', 'prep', 'english', 'math', 'dance', 'band', 'history', 'lounge']), ROOMLOG = [];
 const ENT_IN = 2.2, ENT_H = 2.85;   // 현관 유리문: 코어 양끝에서 들인 폭 · 높이 (넓힌 현관)   // 1층 중앙 현관에서 떼어 교무실에 붙이는 폭
-const ROOM_NAME = { council: '학생회실', avroom: '시청각실', archive: '기록보존실', teacher: '교사 휴게실', club: '사진부 암실', tech: '기술실', prep: '과학준비실', english: '영어전용실', math: '수학교과실', dance: '무용 · 다목적실', band: '밴드부실', history: '학교 역사관', lounge: '학생 휴게실', toiletM: '남자 화장실', toiletF: '여자 화장실', meeting: '회의실', career: '진로상담실', storage: '창고', empty: '빈 교실', bcast: '방송실', admin: '행정실', principal: '교장실', staff: '교무실 · 행정실', nurse: '보건실', counsel: '상담실', broadcast: '방송실', science: '과학실', library: '도서실', music: '음악실', art: '미술실', computer: '컴퓨터실', home: '가정실', study: '자율학습실' };
+const ROOM_NAME = { council: '학생회실', avroom: '시청각실', archive: '기록보존실', teacher: '교사 휴게실', club: '사진부 암실', tech: '기술실', prep: '과학준비실', english: '영어전용실', math: '수학교과실', dance: '무용 · 다목적실', band: '밴드부실', history: '동아리 전시실', lounge: '학생 휴게실', toiletM: '남자 화장실', toiletF: '여자 화장실', meeting: '회의실', career: '진로상담실', storage: '창고', empty: '빈 교실', bcast: '방송실', admin: '행정실', principal: '교장실', staff: '교무실 · 행정실', nurse: '보건실', counsel: '상담실', broadcast: '방송실', science: '과학실', library: '도서실', music: '음악실', art: '미술실', computer: '컴퓨터실', home: '가정실', study: '자율학습실' };
 // 별관 (3층 · 층당 4실): 1층 예체능 · 2층 실습 · 3층 3학년 교실
 export const ANNEX_SPEC = { floors: 3, classesPerSide: 2 };
 export const ANNEX_PLAN = [

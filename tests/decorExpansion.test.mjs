@@ -44,7 +44,7 @@ test('시범 10종이 모두 놓이고 건너뛴 자리가 없다 · instanceId 
 test('순수 장식: 상호작용 · 충돌 · 문 · 조명 · 걷는 바닥이 하나도 바뀌지 않는다 (추격 · 이동 경로가 쓰는 자료 그대로)', () => {
   for (const k of ['props', 'col', 'walk', 'lights', 'seats']) assert.equal(flat(on[k]), flat(off[k]), k);
   assert.equal(on.doors.length, off.doors.length); assert.equal(off.root.userData.decorSet, null);
-  assert.ok(!off.models.some(m => m.name.startsWith('decor/'))); assert.equal(on.models.length - off.models.length, S.models.length);
+  assert.ok(!off.models.some(m => m.name.startsWith('decor/') && !m.set)); assert.equal(on.models.length - off.models.length, S.models.length);
   for (const c of Object.values(DX.CATALOG)) { assert.equal(c.collisionMode, 'none'); assert.equal(c.interactMode, 'none'); }
 });
 

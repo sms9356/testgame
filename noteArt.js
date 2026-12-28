@@ -9,7 +9,7 @@ export const NOTE_ART = {
   n8: 'case/tape',           // 하교 방송 원고 — 송출되지 않은 테이프
   q1b: 'case/attend',        // 고쳐 쓴 출석부
   nx_paper08: 'case/clip',   // 『서현고 소식』 스크랩
-  n21: 'case/rehearsal',     // 학교 행사 안내문 — 그날 밤 체육관 무대 리허설
+  n21: 'case/rehearsal',     // 학교 행사 안내문 — 그날 저녁 대강당 무대 리허설
 };
 
 // 신문 스크랩 (월드에 놓는 읽을거리) — showNote 가 clip 이 있으면 신문 지면 모양으로 그린다

@@ -5,8 +5,8 @@
 //   그림은 한 장의 아틀라스로 묶고, 액자 · 유리 · 그림은 재질별로 하나의 메시로 합친다 (드로콜 ~6).
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { ZONES as FZ } from '../facilityRebuild.js?v=564';
-import { idleTimeout } from '../idleTasks.js?v=564';
+import { ZONES as FZ } from '../facilityRebuild.js?v=565';
+import { idleTimeout } from '../idleTasks.js?v=565';
 
 // 분류별 크기(긴 변 m) · 액자 (테 폭, 두께, 재질, 유리, 매트)
 const KIND = {
@@ -34,7 +34,7 @@ const ROOM_ART = {
   corridor: ['photo_grad_2001', 'photo_spring_1999', 'poster_water', 'photo_grad_2004', 'photo_sports_1997', 'poster_energy', 'photo_autumn_2006', 'poster_peace', 'photo_gym_2005', 'oil_mountain_autumn'],
   art: ['art_wc_school', 'art_still_life', 'art_wc_cosmos', 'art_plaster_sketch', 'poster_water', 'poster_energy', 'poster_book', 'poster_peace'],
   music: ['poster_choir', 'oil_sea_dusk2', 'cert_choir_2006'],
-  history: ['photo_opening_1968', 'photo_grad_1989', 'photo_grad_1993', 'photo_grad_1997', 'photo_gate_1994', 'photo_bcast_1998'],
+  history: ['photo_seorinje_2007', 'cert_bcast_2008', 'cert_choir_2006', 'cert_science_2007', 'art_wc_cosmos'],   // 별관 동아리 전시실
   fac_hist: ['photo_opening_1968', 'photo_aerial_campus', 'photo_bcast_1998', 'photo_grad_1989', 'photo_grad_1993', 'photo_grad_1997', 'photo_gate_1994', 'photo_gate_autumn_1996', 'photo_sports_1997', 'photo_grad_2001', 'emblem_seorin', 'portrait_p9'],
   fac_union: ['cert_bcast_2008', 'photo_seorinje_2007', 'photo_sports_1997', 'photo_grad_2004', 'poster_choir', 'poster_peace', 'oil_mountain_autumn'],
   fac_aud: ['photo_seorinje_2007', 'oil_sea_dusk', 'cert_choir_2006', 'photo_grad_2007', 'poster_choir', 'emblem_seorin'],

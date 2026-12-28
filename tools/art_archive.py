@@ -1,8 +1,7 @@
 # 일러스트: 기존 그림을 재구성해 1998/2008 「기록물」 그림을 만든다 (새 원화 없음 · 이미지 생성 API 없음)
 #   낡은 사진(바랜 색 · 필름 그레인 · 날짜 각인) · 폴라로이드 · 복사지 질감 · 보드 카드 썸네일
-#   python tools/art_archive.py  →  assets/img/case/{five,night98,slip,end_true,end_normal,end_cover}.webp · assets/ui/bd_*.webp
-#   원본 중 gym_bleach · v_pool 은 이 스크립트가 쓴 뒤 저장소에서 지웠다(게임에서 안 씀): five 를 다시 만들려면 git 이력의 원본을
-#   assets/ 구조 그대로 다른 폴더에 꺼내고 ART_SRC=<그 폴더> 로 실행한다.
+#   python tools/art_archive.py  →  assets/img/case/{five,slip,end_true,end_normal,end_cover}.webp · assets/ui/bd_*.webp
+#   교실 · 체육관 · 수영장 원본은 tools/place_photos.py 가 만든 새 건물 사진이다 (먼저 돌린다). 밤 본관(night98)과 리허설(rehearsal) 사진도 그쪽에서 만든다.
 import os, sys, random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageEnhance
@@ -92,8 +91,8 @@ def photo98(im, seed=0, k=.5, g=9):
 def five():
     W, H = 760, 500; base = paper(W, H, (196, 170, 130), 5).convert('RGBA')
     d = ImageDraw.Draw(base)
-    src = [(crop(load('img/old_office.webp'), .03, .13, .76, .97), '① 교무실 금고'), (crop(load('img/v_library.webp'), 0, .24, .95, 1), '② 도서실'),
-           (crop(load('img/old_lab.webp'), .06, .06, .94, .94), '③ 과학실'), (crop(load('img/gym_bleach.webp'), 0, .15, 1, 1), '④ 체육관'), (crop(load('img/v_pool.webp'), 0, .26, 1, 1), '⑤ 수영장')]
+    src = [(load('img/old_office.webp'), '① 교무실 금고'), (load('img/v_library.webp'), '② 도서실'),
+           (load('img/v_lab.webp'), '③ 과학실'), (load('img/gym_full.webp'), '④ 체육관'), (load('img/pool_main.webp'), '⑤ 수영장')]
     pos = [(28, 34, -4), (268, 22, 3), (510, 40, -2), (120, 262, 2.5), (392, 258, -3.5)]
     centers = []
     for i, ((im, cap), (x, y, r)) in enumerate(zip(src, pos)):
@@ -104,13 +103,6 @@ def five():
     for c in centers: ImageDraw.Draw(base).ellipse([c[0] - 6, c[1] - 6, c[0] + 6, c[1] + 6], fill=(190, 40, 36, 255), outline=(90, 10, 10, 255))
     f = font(15, 700); ImageDraw.Draw(base).text((W - 214, H - 30), '2008.10.12 — 다섯 몫의 기록', font=f, fill=(70, 30, 26))
     save(vignette(base.convert('RGB'), .35), 'img/case/five.webp', 74)
-
-# ── 2. 1998년 그날 밤: 본관 현관 — 바랜 필름 사진 + 날짜 각인 ──
-def night98():
-    im = crop(load('ui/title_main.webp'), .30, .22, .70, .86)
-    im = tone(im, (255, 226, 180), .35, .10, 1.05, .6); im = leak(im, .96, .08, (255, 110, 40), .5, .3)
-    im = fit(im, 720, 540); im = stamp(grain(vignette(im, .6), 5, 7), "'08 10 12", 340, 492, 22)   # 로딩 화면 오른쪽 그늘(ldVig)에 가리지 않게 가운데 쪽
-    save(im, 'img/case/night98.webp', 66)
 
 # ── 3. 문틈의 쪽지: 펌프실 철문 아래 · 손전등 원 안의 찢어진 쪽지 ──
 def slip():
@@ -149,16 +141,16 @@ def endings():
 def board():
     S = (160, 120)
     def b(name, im, q=70): save(im, 'ui/' + name + '.webp', q)
-    v = fit(crop(load('img/v_corridor.webp'), 0, .2, 1, 1), *S); v = scan(ImageEnhance.Color(v).enhance(.6), .22, 2); v = v.convert('RGBA')
+    v = fit(load('img/old_class.webp'), *S); v = scan(ImageEnhance.Color(v).enhance(.6), .22, 2); v = v.convert('RGBA')
     d = ImageDraw.Draw(v); d.ellipse([8, 8, 18, 18], fill=(230, 30, 30)); d.text((22, 5), 'REC', font=font(12, 700), fill=(240, 240, 240)); d.text((96, 102), '10.09 PM', font=font(11, 600), fill=(240, 240, 240))
     b('bd_cam', v.convert('RGB'))
-    c = mono(fit(crop(load('img/annex_ext.webp'), .2, .05, .8, 1), *S), (150, 255, 170), 1.2); c = scan(ImageEnhance.Brightness(c).enhance(.6), .3, 2)
+    c = mono(fit(load('img/annex_ext.webp'), *S), (150, 255, 170), 1.2); c = scan(ImageEnhance.Brightness(c).enhance(.6), .3, 2)
     d = ImageDraw.Draw(c); d.text((6, 4), 'CAM-02', font=font(11, 700), fill=(220, 255, 220)); d.text((84, 102), '23:34:07', font=font(12, 700), fill=(220, 255, 220))
     b('bd_cctv', c)
     b('bd_timer', photo98(fit(crop(load('img/case/tape.webp'), .0, .25, .62, .75), *S), 1, .3, 4))
     b('bd_pump', photo98(fit(crop(load('img/case/pump.webp'), .38, .2, 1, .9), *S), 2, .3, 4))
-    b('bd_office', photo98(fit(crop(load('img/old_office.webp'), .05, .2, .74, .95), *S), 3, .3, 4))
-    an = ImageEnhance.Brightness(tone(fit(crop(load('img/annex_ext.webp'), .25, .1, .85, 1), *S), (150, 170, 220), .6, .04, 1.1, .5)).enhance(.6)
+    b('bd_office', photo98(fit(load('img/old_office.webp'), *S), 3, .3, 4))
+    an = ImageEnhance.Brightness(tone(fit(load('img/annex_ext.webp'), *S), (150, 170, 220), .6, .04, 1.1, .5)).enhance(.6)
     b('bd_annex', grain(an, 6, 4))
     b('bd_bcast', photo98(fit(crop(load('img/bc_main.webp'), .2, .12, .8, .8), *S), 5, .3, 4))
     b('bd_guard', tone(fit(crop(load('ui/npc_guard.webp'), .1, .12, .9, .57), *S), (255, 236, 200), .3, .05, 1.05, .7))
@@ -192,9 +184,5 @@ def news():
             y = 252 + k * 17; ln = 132 - (rnd.random() * 30 if k % 6 == 5 else 0); d.rectangle([x0, y, x0 + ln, y + 6], fill=(70, 62, 52))
     for k in range(3): d.rectangle([40, 556 + k * 14, 40 + 420 - k * 60, 562 + k * 14], fill=(90, 80, 66))
     save(vignette(grain(pg, 6, 21), .35), 'img/case/intro_paper.webp', 70)
-def rehearsal():
-    im = fit(crop(load('img/gym_stage.webp'), .02, .14, 1, 1), 560, 360)
-    save(stamp(grain(vignette(tone(im), .5), 6, 31), "'08 10 12", 380, 322, 18), 'img/case/rehearsal.webp', 70)
-
-if __name__ == '__main__':   # python tools/art_archive.py [five night98 slip endings board news rehearsal]  (인자 없으면 전부)
-    for n in sys.argv[1:] or ['five', 'night98', 'slip', 'endings', 'board', 'news', 'rehearsal']: globals()[n]()
+if __name__ == '__main__':   # python tools/art_archive.py [five slip endings board news]  (인자 없으면 전부)
+    for n in sys.argv[1:] or ['five', 'slip', 'endings', 'board', 'news']: globals()[n]()

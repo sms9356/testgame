@@ -5,13 +5,13 @@
 //   재질: F-01 ~ F-05 바닥 · W-01 ~ W-05 벽 · C-01 ~ C-04 천장 (assets/tex/fac_* · 미터 단위 UV — v546: tools/tex/building_mats.py 가 Poly Haven CC0 스캔 + 규격 타일 · 텍스를 굽는다)
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=567';
-import { pbr } from './tex.js?v=567';
-import { placeModels } from './rebuild/models.js?v=567'; import { buildB1Fac } from './b1Build.js?v=567'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=567';
-import * as PT from './rebuild/periodTex.js?v=567';
-import { installFacilityDetail2 } from './facilityDetail2.js?v=567';
-import { buildDorm2 } from './dormBuild.js?v=567'; import { buildUnion2 } from './unionBuild.js?v=567'; import { buildLibrary2 } from './libraryBuild.js?v=567'; import { buildCafe2 } from './cafeBuild.js?v=567'; import { buildGym2 } from './gymBuild.js?v=567'; import { SITE as GYM_SITE, D as GYM_D, inGym } from './gymPlan.js?v=567'; import { buildPool2 } from './poolBuild.js?v=567'; import { buildAud2 } from './audBuild.js?v=567'; import { SITE as AUD_SITE, D as AUD_D, ANCHORS as AUD_AT, inAud } from './audPlan.js?v=567'; import { SITE as POOL_SITE, D as POOL_D } from './poolPlan.js?v=567'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=567'; import { panelMesh } from './facExhibit.js?v=567';
-import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=567';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=568';
+import { pbr } from './tex.js?v=568';
+import { placeModels } from './rebuild/models.js?v=568'; import { buildB1Fac } from './b1Build.js?v=568'; import { SITE as B1_SITE, D as B1_D } from './b1Plan.js?v=568';
+import * as PT from './rebuild/periodTex.js?v=568';
+import { installFacilityDetail2 } from './facilityDetail2.js?v=568';
+import { buildDorm2 } from './dormBuild.js?v=568'; import { buildUnion2 } from './unionBuild.js?v=568'; import { buildLibrary2 } from './libraryBuild.js?v=568'; import { buildCafe2 } from './cafeBuild.js?v=568'; import { buildGym2 } from './gymBuild.js?v=568'; import { SITE as GYM_SITE, D as GYM_D, inGym } from './gymPlan.js?v=568'; import { buildPool2 } from './poolBuild.js?v=568'; import { buildAud2 } from './audBuild.js?v=568'; import { SITE as AUD_SITE, D as AUD_D, ANCHORS as AUD_AT, inAud } from './audPlan.js?v=568'; import { SITE as POOL_SITE, D as POOL_D } from './poolPlan.js?v=568'; import { SITE as CAFE_SITE, D as CAFE_D } from './cafePlan.js?v=568'; import { panelMesh } from './facExhibit.js?v=568';
+import { clutterKit, hsh, setSeats, LITE } from './decorKit.js?v=568';   // 본관 · 별관과 같은 시대 재질 (데코타일 · 인조석 · 걸레받이 · 외벽 풍화) — 모듈 캐시로 한 벌만 만든다
 
 const FH = 3.6, CEIL = 2.9, WALL_T = .24, LIN = .06;
 const TL = new THREE.TextureLoader(), TEX = {};

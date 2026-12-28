@@ -1,9 +1,10 @@
 // 신규 엔진(WebGPU) 효과: TSL 노드 후처리(블룸 · 색보정 · 렌즈 왜곡 · 색수차 · 비네팅 · 글리치 · 번개 · 그레인) + 손전등 광선 + 입자
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
+import { photoAt } from './camFx.js?v=566';
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=565';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=565';
+import { ENGINE } from './engine.js?v=566';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=566';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -15,7 +16,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
   const opt = { bloom: true, grain: true, glitch: 1, flash: 1 }, GR = newGrade('out');
 
   // ── 후처리 파이프라인 ──
-  const U = { uTime: uniform(0), uFear: uniform(0), uGlitch: uniform(0), uGrain: uniform(.016), uFlash: uniform(0), uHurt: uniform(0), uRain: uniform(0), uRes: uniform(new THREE.Vector2(1, 1)), uBloom: uniform(1), uTint: uniform(new THREE.Vector3(1, 1, 1)), uSat: uniform(1), uCon: uniform(1) };
+  const U = { uTime: uniform(0), uFear: uniform(0), uGlitch: uniform(0), uGrain: uniform(.016), uFlash: uniform(0), uPhoto: uniform(0), uHurt: uniform(0), uRain: uniform(0), uRes: uniform(new THREE.Vector2(1, 1)), uBloom: uniform(1), uTint: uniform(new THREE.Vector3(1, 1, 1)), uSat: uniform(1), uCon: uniform(1) };
   const final = { uniforms: U };
   // 반구광 NaN 방지 (v474): 'low' 모드는 후처리 없이 renderer.render 로 바로 그려 아래 clean() 이 없다. 그래서 NaN 의 출처인 반구광 가중치를
   //   조명 노드에서 직접 고친다 (법선 NaN 이면 다른 조명은 saturate 로 0 이 되지만 반구광 mix 만 NaN 이 남았다). 셰이더 한 줄 — 추가 패스 없음.
@@ -52,6 +53,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
     col.mulAssign(mix(float(.35), float(1), v));
     col.assign(mix(col, col.mul(vec3(1.35, .45, .4)), v.oneMinus().mul(U.uFear.mul(.8).add(U.uHurt))));
     col.addAssign(vec3(.55, .62, .8).mul(U.uFlash).mul(v.mul(.5).add(.5)));   // 번개 섬광
+    { const pf = U.uPhoto.mul(v.mul(.7).add(.3)); col.assign(col.mul(pf.mul(3.2).add(1)).add(vec3(1, .98, .94).mul(pf.mul(.015)))); }   // 사진 플래시
     const fc = screenCoordinate.xy.add(vec2(5.588, 3.27).mul(floor(mod(U.uTime.mul(24), 64))));   // IGN 그레인
     const g = fract(fract(dot(fc, vec2(.06711056, .00583715))).mul(52.9829189)).sub(.5);
     col.addAssign(g.mul(U.uGrain).mul(smoothstep(0, .5, l).oneMinus()).mul(U.uFear.mul(.6).add(1).add(U.uGlitch.mul(3))));
@@ -142,9 +144,10 @@ export async function createFXWebGPU(renderer, scene, camera) {
   let sparkHead = 0;
   function spark(x, y, z, n = 26) { for (let k = 0; k < n; k++) { const i = sparkHead++ % SN; spos.set([x, y, z], i * 3); svel.set([(Math.random() - .5) * 3, Math.random() * 1.5 - .3, (Math.random() - .5) * 3], i * 3); slife[i] = .6 + Math.random() * .6; } }
 
-  let flashT = 0, glitchT = 0;
+  let flashT = 0, glitchT = 0, photoT = 9;
   function setOpts(o) { Object.assign(opt, o); U.uBloom.value = mode === 'high' && opt.bloom ? 1 : 0; U.uGrain.value = opt.grain ? .016 : 0; }
   function lightning() { flashT = 1; }
+  function photoFlash() { photoT = 0; }
   function glitch(s = .6) { glitchT = Math.max(glitchT, Math.min(.12, s) * opt.glitch); }
   function setQuality(q) { mode = q; U.uBloom.value = q === 'high' && opt.bloom ? 1 : 0; dust.visible = q !== 'low'; }
   function resize() {}
@@ -153,7 +156,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
     U.uTime.value += dt; U.uFear.value = c.fear; U.uHurt.value = c.hurt || 0;
     glitchT = Math.max(0, glitchT - dt); U.uGlitch.value = Math.min(1, glitchT + (c.fear > .9 ? (c.fear - .9) * 1.5 * opt.glitch : 0));
     flashT = Math.max(0, flashT - dt * 3.2);
-    U.uFlash.value = flashT > 0 ? (Math.sin(flashT * 40) > 0 ? flashT : flashT * .3) * (c.outdoors ? .9 : .25) * opt.flash : 0;
+    U.uFlash.value = flashT > 0 ? (Math.sin(flashT * 40) > 0 ? flashT : flashT * .3) * (c.outdoors ? .9 : .25) * opt.flash : 0; U.uPhoto.value = photoAt(photoT) * opt.flash; photoT += dt;
     renderer.getSize(size); U.uRes.value.set(size.x, size.y); blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor, x: camera.position.x, z: camera.position.z }), dt); U.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); U.uSat.value = GR.sat; U.uCon.value = GR.con;
     coneU.uTime.value += dt; coneU.uI.value = c.flash * (c.outdoors ? .05 : .11); cone.visible = c.flash > .01;
     camera.getWorldDirection(_dir);
@@ -179,5 +182,5 @@ export async function createFXWebGPU(renderer, scene, camera) {
     qP.visible = qAny;
     if (mode === 'low') renderer.render(scene, camera); else pipe.render();
   }
-  return { render, setQuality, setOpts, resize, dust: dustBurst, ghostSmoke, breath, emit, lightning, glitch, spark, composer: null, cone, pipeline: pipe, final, rain, rainG, rainM };
+  return { render, setQuality, setOpts, resize, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer: null, cone, pipeline: pipe, final, rain, rainG, rainM };
 }

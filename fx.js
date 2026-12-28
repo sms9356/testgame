@@ -1,11 +1,12 @@
 // 렌더링 효과: 후처리(블룸·색보정·그레인·비네팅·색수차·글리치), 손전등 광선, 먼지, 비, 번개, 전기 불꽃
+import { photoAt } from './camFx.js?v=566';
 import * as THREE from './vendor/three.module.js';
 import { EffectComposer } from './vendor/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=565';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=566';
 
 // 성능 5차: 보통(MSAA 끔)용 값싼 FXAA — 출력(톤매핑 · sRGB) 뒤 화면에 그리는 마지막 패스, 9탭
 export const FXAAShader = {
@@ -32,12 +33,12 @@ export const FXAAShader = {
 const FinalShader = {
   uniforms: {
     tDiffuse: { value: null }, uTime: { value: 0 }, uFear: { value: 0 }, uGlitch: { value: 0 },
-    uGrain: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uFlash: { value: 0 }, uHurt: { value: 0 }, uRain: { value: 0 }, uExp: { value: 1 }, uCA: { value: 1 }, uBlur: { value: new THREE.Vector2() }, uDof: { value: 0 }, uSta: { value: 1 },
+    uGrain: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uFlash: { value: 0 }, uPhoto: { value: 0 }, uHurt: { value: 0 }, uRain: { value: 0 }, uExp: { value: 1 }, uCA: { value: 1 }, uBlur: { value: new THREE.Vector2() }, uDof: { value: 0 }, uSta: { value: 1 },
     uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uCon: { value: 1 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform float uTime, uFear, uGlitch, uGrain, uFlash, uHurt, uRain, uExp, uCA, uDof, uSta, uSat, uCon; uniform vec3 uTint; uniform vec2 uRes, uBlur; varying vec2 vUv;
+    uniform sampler2D tDiffuse; uniform float uTime, uFear, uGlitch, uGrain, uFlash, uPhoto, uHurt, uRain, uExp, uCA, uDof, uSta, uSat, uCon; uniform vec3 uTint; uniform vec2 uRes, uBlur; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
       vec2 uv = vUv;
@@ -100,6 +101,8 @@ const FinalShader = {
       col = mix(col, col * vec3(1.35, .45, .4), (1.0 - v) * (uFear * .8 + uHurt));
       // 번개 섬광
       col += uFlash * vec3(.55, .62, .8) * (.5 + .5 * v);
+      // 휴대폰 사진 플래시: 앞을 밝히는 흰빛 (번개와 따로)
+      { float pf = uPhoto * (1.0 - .7 * smoothstep(.1, .8, d)); col = col * (1.0 + 3.2 * pf) + vec3(1.0, .98, .94) * .015 * pf; }
       // 필름 그레인 (어두운 곳에 더 강하게) + 약한 주사선
       // 화면 좌표 기반 IGN 노이즈 — sin 해시의 정밀도 문제(모바일 GPU 의 깍두기 · 줄무늬 노이즈)를 피한다
       vec2 fc = gl_FragCoord.xy + vec2(5.588, 3.27) * floor(mod(uTime * 24.0, 64.0));
@@ -273,7 +276,7 @@ export function createFX(renderer, scene, camera) {
     }
   }
 
-  let flashT = 0, glitchT = 0;
+  let flashT = 0, glitchT = 0, photoT = 9;
   const GR = newGrade('out');
   const opt = { bloom: true, grain: true, glitch: 1, flash: 1, adapt: true, mblur: false };   // 설정 · 접근성
   function setOpts(o) { Object.assign(opt, o); bloom.enabled = mode === 'high' && opt.bloom; final.uniforms.uGrain.value = opt.grain ? (opt.flash < 1 ? .009 : .016) : 0; final.uniforms.uCA.value = opt.flash < 1 ? .35 : 1; }   // 빛 번쩍임 줄이기: 그레인 · 색수차 · 렌즈 왜곡도 약하게
@@ -284,7 +287,8 @@ export function createFX(renderer, scene, camera) {
     const t = Math.min(1.35, Math.max(.8, 1.12 / Math.pow(.25 + lum, .22)));
     const k = t > expCur ? .35 : 1.6; expCur += (t - expCur) * Math.min(1, dt * k); return expCur;
   }
-  function lightning() { flashT = 1; }
+  function lightning() { flashT = 1; }   // 화면 전체 섬광: 여는 장면(바깥)에서만 — 게임 중 번개는 하늘 · 달빛 · 창빛으로 (game.js boltAt)
+  function photoFlash() { photoT = 0; }
   function glitch(s = .6) { glitchT = Math.max(glitchT, Math.min(.12,s) * opt.glitch); }
   // 후처리 경로에서도 계단 현상이 없도록 MSAA (높음: 4x, 중간: 2x)
   function setMSAA(n) { [composer.renderTarget1, composer.renderTarget2].forEach(rt => { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } }); }
@@ -321,6 +325,7 @@ export function createFX(renderer, scene, camera) {
     glitchT = Math.max(0, glitchT - dt); u.uGlitch.value = Math.min(1, glitchT + (c.fear > .9 ? (c.fear - .9) * 1.5 * opt.glitch : 0));
     flashT = Math.max(0, flashT - dt * 3.2);
     u.uFlash.value = flashT > 0 ? (Math.sin(flashT * 40) > 0 ? flashT : flashT * .3) * (c.outdoors ? .9 : .25) * opt.flash : 0;
+    u.uPhoto.value = photoAt(photoT) * opt.flash; photoT += dt;
     renderer.getSize(size); u.uRes.value.set(size.x, size.y);
     blendGrade(GR, opt.grade === false ? 'none' : areaOf({ outdoors: c.outdoors, floor: c.floor, x: camera.position.x, z: camera.position.z }), dt); u.uTint.value.set(GR.tint[0], GR.tint[1], GR.tint[2]); u.uSat.value = GR.sat; u.uCon.value = GR.con;
     // 손전등 광선 & 먼지
@@ -358,5 +363,5 @@ export function createFX(renderer, scene, camera) {
     sparks.visible = any;
     if (mode === 'low') renderer.render(scene, camera); else composer.render(dt);
   }
-  return { getMode: () => mode, getFXAA: () => fxaa.enabled, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, glitch, spark, composer, cone };
+  return { getMode: () => mode, getFXAA: () => fxaa.enabled, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer, cone };
 }

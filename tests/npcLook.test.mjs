@@ -27,4 +27,4 @@ test('말할 때만 입이 움직이고 끝나면 닫힌다', async () => {
   for (let i = 0; i < 60; i++) npc.update(1 / 60); assert.equal(inf(), 0); assert.ok(npc.setTalking(h, true)); let hi = 0; for (let i = 0; i < 120; i++) { npc.update(1 / 60); hi = Math.max(hi, inf()); } assert.ok(hi > .2 && hi <= .55, String(hi));
   npc.setTalking(h, false); for (let i = 0; i < 60; i++) npc.update(1 / 60); assert.equal(inf(), 0);
 });
-test('번개는 번쩍임 줄이기를 켜면 실내에서 깜박이지 않는다', () => assert.match(fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8'), /lightFlash \* \(SET\.flashReduce \|\| SET\.noFlicker \? \.4/));
+test('번개는 번쩍임 줄이기를 켜면 실내에서 깜박이지 않는다', () => assert.match(fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8'), /boltAt\(boltAge, SET\.flashReduce \|\| SET\.noFlicker\)/));

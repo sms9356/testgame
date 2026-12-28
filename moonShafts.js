@@ -78,13 +78,14 @@ export function installMoonShafts({ scene, blds, moonPos }) {
     if (ds.length) { const m = new THREE.Mesh(mergeGeometries(ds, false), mDark); m.name = 'CORRIDOR_END_DARK'; m.renderOrder = 3; b.root.add(m); dark.push(m); ds.forEach(g => g.dispose()); }
   }
 
-  let on = true, tt = 0; const wp = new THREE.Vector3();
+  let on = true, tt = 0, bolt = 0; const wp = new THREE.Vector3();
   const api = {
     count: () => ({ shafts: hi.length, motes: motes.reduce((s, m) => s + m.base.length / 3, 0), dark: dark.length }),
     setQuality(q) { on = q === 'high' || q === 'ultra'; hi.forEach(m => { m.visible = on; }); },
+    setBolt(v) { bolt = v; },   // 먼 번개: 창으로 드는 빛기둥 · 바닥 빛만 잠깐 밝아진다 (창 없는 방은 그대로)
     tick(dt, cam, dk = 0) {
       const night = Math.max(0, 1 - dk * 1.6);
-      mShaft.opacity = BASE.shaft * night; mPool.opacity = BASE.pool * night; mMote.opacity = BASE.mote * night; mDark.opacity = BASE.dark * (1 - dk * .9);
+      const bk = 1 + 2.5 * bolt; mShaft.opacity = Math.min(.5, BASE.shaft * night * bk); mPool.opacity = Math.min(.7, BASE.pool * night * bk); mMote.opacity = BASE.mote * night; mDark.opacity = BASE.dark * (1 - dk * .9);
       if (!on || night <= 0) return;
       tt += dt; T.shaft.offset.x = tt * .006;   // 먼지 띠가 천천히 흐른다
       for (const M of motes) { M.b.root.worldToLocal(wp.copy(cam.position)); const near = Math.abs(wp.y - M.y0 - 1.4) < 2.4; M.p.visible = near; if (!near) continue;

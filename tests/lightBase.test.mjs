@@ -5,12 +5,14 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from '../vendor/three.module.js';
 import * as FL from '../flashlight.js';
+import '../tools/rooms/plan.mjs';
 const G = (await readFile(new URL('../game.js', import.meta.url), 'utf8')).replace(/\r\n/g, '\n');
 const line = (a, s = G) => { const i = s.indexOf(a); assert.ok(i >= 0, a); return s.slice(s.lastIndexOf('\n', i) + 1, s.indexOf('\n', i)); };
-const doc = { createElement: () => ({ getContext: () => ({ createImageData: (w, h) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }), putImageData(id) { this.id = id; } }) }) };
+// 가짜 문서는 건물 도구(plan.mjs)의 것을 쓰고, 캔버스에 찍은 무늬(putImageData)만 남겨 둔다 — 여기서 따로 만들면 실행 순서에 따라(Node 22) 건물 시험이 모자란 문서를 물려받았다
+const mk = document.createElement; document.createElement = t => { const e = mk(t); if (t === 'canvas') { const g = e.getContext('2d'); g.putImageData = id => { g.id = id; }; } return e; };
 // game.js 가 손전등을 만드는 부분을 그대로 실행한다
 function gameFlash({ off = false, webgpu = false } = {}) {
-  const src = G.slice(G.indexOf('const flash = new THREE.SpotLight'), G.indexOf('const pool = []; let envLum')), camera = new THREE.PerspectiveCamera(); globalThis.document ??= doc;
+  const src = G.slice(G.indexOf('const flash = new THREE.SpotLight'), G.indexOf('const pool = []; let envLum')), camera = new THREE.PerspectiveCamera();
   const N = Object.keys(FL), { flash, flashCookie } = new Function('THREE', 'camera', 'ENGINE', ...N, src + '\nreturn { flash, flashCookie };')(THREE, camera, { webgpu }, ...N.map(k => FL[k]));
   camera.updateMatrixWorld(true); flash.distance = 32;
   const tick = new Function('flash', 'LIGHT7', 'qCur', 'indoors', 'dt', 'stepShadowFar', 'SHADOW_IN', 'SHADOW_OUT', line('stepShadowFar(flash.shadow')), step = (indoors, dt = 1 / 60, q = 'high') => { tick(flash, !off, q, indoors, dt, FL.stepShadowFar, FL.SHADOW_IN, FL.SHADOW_OUT); flash.shadow.updateMatrices(flash); return flash.shadow.camera.far; };

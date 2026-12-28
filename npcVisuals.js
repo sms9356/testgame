@@ -1,6 +1,170 @@
 // 서린고 : 잊혀진 시간 — 초실사 캐릭터 피부 모공·홍채·직물 탄젠트 노멀맵(NormalMap) + 생체역학 본 IK 엔진 (v144)
-import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=566';
-export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
+import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=567';
+// ── 인물 셰이더 V3 (v569): 피부 산란 · 두 겹 광택 / 눈 각막 반사 / 교복 능직 결 — WebGL 전용, ?nochar3 로 모두 끈다 ──
+//   규칙: ① 더하는 빛은 모두 directLight.color 에 비례한다(빛 0 → 정확히 0, 스스로 빛나지 않는다) ② 등급은 uCQ(0 낮음 · 1 보통 · 2 높음) 유니폼 하나
+//   ③ 끼운 이름은 npc 로 시작하고 main 안의 임시 변수는 { } 로 감싼다 ④ 끼울 자리(#include)가 하나라도 없으면 그 재질은 원래 셰이더 그대로 둔다
+const SKIN_V3 = {
+  '#include <common>': `
+uniform float uCQ; uniform vec4 uSss; uniform vec2 uLobe;
+vec3 npcSoftN = vec3( 0.0, 0.0, 1.0 ), npcAdd = vec3( 0.0 ); float npcFace = 0.0;`,
+  // 살결 속으로 번지는 빛은 요철을 덜 탄다 → 산란은 모공 노멀을 70% 편 법선으로 잰다. 얼굴(턱 아래 ~ 귀 앞)은 바인드 위치로 가려 목 · 손보다 조금 세게
+  '#include <normal_fragment_maps>': `
+if ( uCQ > 0.5 ) {
+  vec3 npcD = ( vBindP - uMouth ) / uFace.w;
+  npcFace = step( 0.001, uFace.x ) * smoothstep( -0.11, -0.06, npcD.y ) * smoothstep( -0.17, -0.11, npcD.z );
+  npcSoftN = normalize( mix( normal, nonPerturbedNormal, 0.7 ) );
+}`,
+  // 번짐 = 경계(N·L = 0)에서 색마다 다른 폭으로 0 까지 매끄럽게 이어지는 램버트. 폭 밖에서는 램버트와 같고, 늘어난 넓이(폭² / 3)로 나눠 받은 빛보다 밝아지지 않는다
+  //   원래 램버트와의 차이만 더한다(밝은 쪽은 조금 준다). 더한 양은 npcAdd 에 모아 아래 온기 계산에서 뺀다 — 두 번 붉어지지 않게
+  '#include <lights_physical_pars_fragment>': `
+void RE_Direct_NpcSkin( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  vec3 npcS0 = reflectedLight.directSpecular;
+  RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  if ( uCQ > 0.5 && max3( directLight.color ) > 0.0 ) {
+  float npcNL = saturate( dot( geometryNormal, directLight.direction ) );
+  vec3 npcW = uSss.rgb * mix( uSss.a, 1.0, npcFace ), npcX = vec3( dot( npcSoftN, directLight.direction ) );
+  vec3 npcT = clamp( npcX + npcW, vec3( 0.0 ), 2.0 * npcW );
+  vec3 npcWrap = ( npcT * npcT / ( 4.0 * npcW ) + max( npcX - npcW, vec3( 0.0 ) ) ) / ( 1.0 + npcW * npcW / 3.0 );
+  vec3 npcD0 = reflectedLight.directDiffuse;
+  reflectedLight.directDiffuse = max( npcD0 + ( npcWrap - npcNL ) * directLight.color * BRDF_Lambert( material.diffuseContribution ), vec3( 0.0 ) );
+  npcAdd += reflectedLight.directDiffuse - npcD0;
+  if ( uCQ > 1.5 && npcNL > 0.0 ) {
+    PhysicalMaterial npcM = material; npcM.roughness = max( material.roughness * uLobe.x, 0.0525 );
+    vec3 npcTight = npcNL * directLight.color * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, npcM ) * material.multiScatteringCompensation;
+    reflectedLight.directSpecular = npcS0 + mix( reflectedLight.directSpecular - npcS0, npcTight, uLobe.y * mix( 0.5, 1.0, npcFace ) );
+  }
+  }
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_NpcSkin`,
+  // v565 온기는 번짐을 뺀, 예전과 같은 '받은 빛'으로 잰다
+  'dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse': ' - npcAdd',
+};
+const EYE_V1 = {
+  '#include <common>': `
+uniform float uCQ; uniform vec4 uEye; float npcLid = 1.0; float npcScl = 0.0;`,
+  // 각막은 눈알보다 볼록하다: 홍채 안쪽에서만 광택층 법선을 바깥으로 더 기울인다 → 손전등 반사가 작고 또렷해지고 시선을 따라 움직인다
+  '#include <clearcoat_normal_fragment_maps>': `
+#if defined( USE_CLEARCOAT ) && defined( USE_MAP )
+if ( uCQ > 0.5 ) {
+  vec2 npcE = ( vMapUv - 0.5 ) * 2.0; float npcR = length( npcE );
+  vec3 npcPx = dFdx( - vViewPosition ), npcPy = dFdy( - vViewPosition ); vec2 npcUx = dFdx( vMapUv ), npcUy = dFdy( vMapUv );
+  vec3 npcA = cross( npcPy, clearcoatNormal ), npcB = cross( clearcoatNormal, npcPx );
+  vec3 npcT = npcA * npcUx.x + npcB * npcUy.x, npcQ = npcA * npcUx.y + npcB * npcUy.y;
+  float npcDet = max( dot( npcT, npcT ), dot( npcQ, npcQ ) ), npcK = ( npcDet == 0.0 ) ? 0.0 : inversesqrt( npcDet );
+  clearcoatNormal = normalize( clearcoatNormal + ( npcT * npcE.x + npcQ * npcE.y ) * npcK * uEye.x * ( 1.0 - smoothstep( 0.5, 0.74, npcR ) ) );
+  npcScl = smoothstep( 0.55, 0.75, npcR );
+  npcLid = mix( 0.25, 1.0, smoothstep( -0.95, -0.45, npcE.y ) );
+}
+#endif`,
+  // 흰자는 젖어 있지만 거울은 아니다
+  '#include <lights_physical_fragment>': `
+#ifdef USE_CLEARCOAT
+if ( uCQ > 0.5 ) material.clearcoatRoughness = min( material.clearcoatRoughness + uEye.y * npcScl, 1.0 );
+#endif`,
+  // 젖은 눈의 번진 빛무리: 광택을 하나 더 얹지 않고 원래 광택의 일부(uEye.w)를 더 거친 겹으로 바꾼다 → 받은 빛보다 밝아지지 않는다
+  '#include <lights_physical_pars_fragment>': `
+void RE_Direct_NpcEye( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in PhysicalMaterial material, inout ReflectedLight reflectedLight ) {
+  #ifdef USE_CLEARCOAT
+    vec3 npcC0 = clearcoatSpecularDirect;
+  #endif
+  RE_Direct_Physical( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+  #ifdef USE_CLEARCOAT
+    if ( uCQ > 0.5 && max3( directLight.color ) > 0.0 ) {
+    PhysicalMaterial npcM = material; npcM.clearcoatRoughness = min( material.clearcoatRoughness + uEye.z, 1.0 );
+    vec3 npcWet = saturate( dot( geometryClearcoatNormal, directLight.direction ) ) * directLight.color * BRDF_GGX_Clearcoat( directLight.direction, geometryViewDir, geometryClearcoatNormal, npcM );
+    clearcoatSpecularDirect = npcC0 + mix( clearcoatSpecularDirect - npcC0, npcWet, uEye.w ) * npcLid;
+    }
+  #endif
+}
+#undef RE_Direct
+#define RE_Direct RE_Direct_NpcEye`,
+  // 윗눈꺼풀이 가리는 만큼 환경 반사도 줄인다 (환경광 세기 자체는 게임이 방 밝기에 맞춘다)
+  '#include <lights_fragment_maps>': `
+#if defined( USE_ENVMAP ) && defined( USE_CLEARCOAT )
+if ( uCQ > 0.5 ) clearcoatRadiance *= npcLid;
+#endif`,
+};
+const CLOTH_V1 = {
+  '#include <common>': `
+uniform float uCQ; uniform vec4 uWeave;`,
+  // 능직 골: 식으로 만든 물결이라 밉맵이 없다 → 화소당 물결 수(fwidth)가 나이퀴스트에 닿기 전에 0 으로 지운다. 밝기 변화의 평균은 0 이라 멀어져도 옷 색이 그대로다
+  '#include <normal_fragment_maps>': `
+#ifdef USE_NORMALMAP_TANGENTSPACE
+if ( uCQ > 0.5 && uWeave.x > 0.0 ) {
+  vec2 npcP = vNormalMapUv * uWeave.x;
+  float npcF = max( length( dFdx( npcP ) ), length( dFdy( npcP ) ) ), npcOn = step( 1e-6, npcF );
+  float npcRib = npcOn * ( 1.0 - smoothstep( 0.2, 0.42, npcF ) ), npcYarn = npcOn * ( 1.0 - smoothstep( 0.12, 0.28, npcF ) ) * step( 1.5, uCQ );
+  if ( npcRib > 0.0 ) {
+    float npcLt = 1.0 - 0.85 * smoothstep( 0.12, 0.4, dot( diffuseColor.rgb, vec3( 0.3, 0.59, 0.11 ) ) );   // 흰 셔츠는 교복과 한 그림이라 밝기로 가려 결을 거의 지운다
+    float npcA = PI2 * ( npcP.x + 0.5 * npcP.y ), npcB = PI2 * ( 1.5 * npcP.y - 0.75 * npcP.x ), npcC = cos( npcB );
+    vec2 npcG = vec2( 0.894, 0.447 ) * sin( npcA ) * ( 1.0 + 0.4 * npcYarn * npcC ) + vec2( -0.447, 0.894 ) * sin( npcB ) * 0.3 * npcYarn;
+    normal = normalize( normal + ( tbn[ 0 ] * npcG.x + tbn[ 1 ] * npcG.y ) * uWeave.y * npcRib * npcLt );
+    diffuseColor.rgb *= 1.0 + uWeave.w * npcRib * npcLt * cos( npcA ) * ( 1.0 + 0.3 * npcYarn * npcC );
+  }
+  // 실 굵기 얼룩(약 2cm): 1~4m 에서 옷이 비닐처럼 고르게 보이지 않게 거칠기만 아주 조금 흔든다
+  float npcFar = npcOn * ( 1.0 - smoothstep( 0.6, 1.5, npcF ) );
+  if ( npcFar > 0.0 ) {
+  vec2 npcM = npcP * vec2( 0.17, 0.27 ), npcI = floor( npcM ), npcW = fract( npcM ); npcW = npcW * npcW * ( 3.0 - 2.0 * npcW );
+  float npcN = mix( mix( rand( npcI ), rand( npcI + vec2( 1.0, 0.0 ) ), npcW.x ), mix( rand( npcI + vec2( 0.0, 1.0 ) ), rand( npcI + vec2( 1.0, 1.0 ) ), npcW.x ), npcW.y ) - 0.5;
+  roughnessFactor = clamp( roughnessFactor + npcN * 0.14 * npcFar, 0.05, 1.0 );
+  }
+}
+#endif`,
+  // 가장자리 보풀 광은 낮게 눌러 어두운 복도에서 윤곽이 뜨지 않게 한다
+  '#include <lights_physical_fragment>': `
+#ifdef USE_SHEEN
+if ( uCQ > 0.5 ) material.sheenColor *= uWeave.z;
+#endif`,
+};
+// 조각 셰이더의 정해진 자리(거의 #include) 바로 뒤에 코드를 끼운다. 하나라도 자리가 없으면 아무것도 바꾸지 않는다
+function injectFrag(sh, parts) {
+  const miss = Object.keys(parts).filter(k => !sh.fragmentShader.includes(k));
+  if (miss.length) { console.warn('[npc] 셰이더 자리 없음', miss.join(' ')); return false; }
+  for (const k in parts) sh.fragmentShader = sh.fragmentShader.replace(k, () => k + parts[k]);
+  return true;
+}
+// 옷 UV 1 이 실제 몇 m 인지 (바인드 공간은 m 단위): 삼각형 넓이 비로 잰다 → 옷마다 UV 배율이 달라도 골 굵기가 같다. uv 가 없으면 0
+function uvPerMeter(geo) {
+  const p = geo && geo.attributes.position, u = geo && geo.attributes.uv; if (!p || !u) return 0;
+  const ix = geo.index, tri = Math.floor((ix ? ix.count : p.count) / 3), st = Math.max(1, Math.floor(tri / 1500)); let A = 0, B = 0;
+  for (let t = 0; t < tri; t += st) {
+    const [a, b, c] = [0, 1, 2].map(k => ix ? ix.getX(t * 3 + k) : t * 3 + k);
+    const x1 = p.getX(b) - p.getX(a), y1 = p.getY(b) - p.getY(a), z1 = p.getZ(b) - p.getZ(a), x2 = p.getX(c) - p.getX(a), y2 = p.getY(c) - p.getY(a), z2 = p.getZ(c) - p.getZ(a);
+    A += Math.hypot(y1 * z2 - z1 * y2, z1 * x2 - x1 * z2, x1 * y2 - y1 * x2);
+    B += Math.abs((u.getX(b) - u.getX(a)) * (u.getY(c) - u.getY(a)) - (u.getX(c) - u.getX(a)) * (u.getY(b) - u.getY(a)));
+  }
+  return A > 1e-9 ? Math.sqrt(B / A) : 0;
+}
+
+export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof location !== 'undefined' && /[?&]nochar3\b/.test(location.search)) }) {
+  // V3 등급: on 이 false 면(처음 · 낮음 · igpu · WebGPU · ?nochar3) 셰이더 글자도 눈 그림도 예전과 똑같다.
+  //   자동 품질이 낮음으로 내려갈 때: game.js 가 warmAs 로 예전 셰이더를 미리 만들어 두었으면(lowReady) 그대로 갈아끼운다.
+  //   미리 만들지 못했으면 V3 셰이더를 둔 채 uCQ 만 0 으로 — 플레이 중에 셰이더를 만들며 멈추지 않는다(끼운 계산은 모두 uCQ 로 건너뛴다)
+  const uCQ = { value: 0 }, shade = { on: false, lowReady: false, mats: [] };
+  const tierOf = (q, webgpu) => webgpu ? 0 : q === 'high' || q === 'ultra' ? 2 : q === 'mid' ? 1 : 0;
+  // uni 는 켜짐 · 꺼짐 모두 등록한다: 재질의 유니폼 표는 마지막에 컴파일한 것 하나뿐이라, 빠뜨리면 다시 켤 때 값이 올라가지 않는다
+  function hookShade(mat, key, uni, parts, base = null, baseKey = mat.customProgramCacheKey(), eye = false) {
+    mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, uni, { uCQ }); if (base) base(sh); if (shade.on) injectFrag(sh, parts); };
+    mat.customProgramCacheKey = () => (shade.on ? key : baseKey);
+    shade.mats.push({ ref: typeof WeakRef !== 'undefined' ? new WeakRef(mat) : { deref: () => mat }, eye });
+  }
+  // game.js applyQuality 가 부른다. q: 'igpu' | 'low' | 'mid' | 'high' | 'ultra' · fixed: 사용자가 직접 고른 등급(자동 아님) · webgpu: 셰이더 조각을 못 쓰는 엔진
+  function setQuality(q, { fixed = false, webgpu = false } = {}) {
+    if (!char3) return 0;
+    const k = tierOf(q, webgpu), on = k > 0 || (shade.on && !shade.lowReady && !fixed && !webgpu && q !== 'igpu'), flip = on !== shade.on;
+    uCQ.value = k; shade.on = on; shade.lowReady = false;
+    shade.mats = shade.mats.filter(({ ref, eye }) => { const m = ref.deref(); if (!m) return false;
+      if (eye) m.map = getPhotorealEyeTexture(k > 0);   // 그려 넣은 하이라이트는 각막 반사가 켜질 때만 뺀다 (그림만 바뀌므로 셰이더는 그대로)
+      if (flip) m.needsUpdate = true; return true; });
+    return k;
+  }
+  // 자동 품질이 바뀌기 전 셰이더 준비(game.js qRun)용: 돌려준 함수를 부를 때까지 q 등급의 셰이더 글자 · 키로 컴파일된다. 그 사이에 화면을 그리면 안 된다(같은 동기 구간에서 되돌린다)
+  function warmAs(q, { webgpu = false } = {}) {
+    if (!char3) return () => {};
+    const was = shade.on; shade.on = tierOf(q, webgpu) > 0; shade.lowReady = !shade.on;
+    return () => { shade.on = was; };
+  }
   const loader = new GLTFLoader();
   const mixers = new Map();
   const rigs = new Map();
@@ -19,7 +183,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
   let preMaps = null;
   try {
     if (typeof Worker !== 'undefined') {
-      const w = new Worker(new URL('./normalMapWorker.js?v=566', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./normalMapWorker.js?v=567', import.meta.url), { type: 'module' });
       w.onmessage = e => { if (e.data && e.data.ok && !normalMaps) preMaps = e.data.maps; w.terminate(); };
       w.onerror = () => w.terminate();
       w.postMessage(0);
@@ -83,8 +247,9 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     const uCheek = { value: new THREE.Vector2(face ? face.cheekDY : 0.03, 0) };
     const uWarm = { value: new THREE.Vector3(warm[0], warm[1], warm[2]) };   // 성능 3차: 인물마다 다른 피부 온기 값은 uniform (값마다 셰이더가 따로 생기던 것)
     mat.userData.faceUniforms = { uMouth, uFace, uCheek };
-    mat.onBeforeCompile = sh => {
-      sh.uniforms.uMouth = uMouth; sh.uniforms.uFace = uFace; sh.uniforms.uCheek = uCheek; sh.uniforms.uWarm = uWarm;
+    const uSss = { value: new THREE.Vector4(0.3, 0.23, 0.19, 0.6) };   // 빛이 경계를 넘어가는 폭(붉은빛이 가장 멀리 · 차이가 크면 경계에 빨간 띠가 선다) · 얼굴 밖(목 · 손) 배율
+    const uLobe = { value: new THREE.Vector2(0.72, 0.15) };           // 두 겹 광택: 좁은 겹의 거칠기 배율 · 섞는 양 (나머지 85% 는 원래의 넓은 겹)
+    hookShade(mat, 'skinV3', { uMouth, uFace, uCheek, uWarm, uSss, uLobe }, SKIN_V3, sh => {
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vBindP;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBindP = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
@@ -105,8 +270,16 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
         { vec3 lw = vec3(0.3, 0.59, 0.11); float got = dot(reflectedLight.directDiffuse + reflectedLight.indirectDiffuse, lw) / max(dot(diffuseColor.rgb, lw), 0.05);
           reflectedLight.indirectDiffuse += diffuseColor.rgb * uWarm * min(1.0, got * 2.2); }
         reflectedLight.directDiffuse *= vec3(1.0, 0.96, 0.93) + vec3(0.06, 0.02, 0.0) * (1.0 - smoothstep(0.0, 0.6, length(reflectedLight.directDiffuse)));`);
-    };
-    mat.customProgramCacheKey = () => 'skinScatterFace3';
+    }, 'skinScatterFace3');
+  }
+  // 눈: 각막 기울기 · 흰자 거칠기 더하기 · 번진 겹 거칠기 더하기 · 번진 겹으로 바꾸는 몫
+  function addEyeShade(mat) { if (char3) hookShade(mat, 'eyeV1', { uEye: { value: new THREE.Vector4(0.35, 0.14, 0.15, 0.35) } }, EYE_V1, null, undefined, true); }
+  // 교복: 골 간격(m) → UV 1 당 골 수, 요철 세기, 보풀 광 배율, 골 음영. uv 없는 부품(리본)은 결을 넣지 않는다(uWeave.x = 0)
+  function addClothShade(mat, geo, name) {
+    if (!char3) return;
+    const [gap, amp, sheen, shadeK] = /tie|ribbon/.test(name) ? [.0022, .06, .85, .04] : /shirt|capfabric/.test(name) ? [.002, .035, .7, .02] : /backpack/.test(name) ? [.0036, .1, 1, .05] : [.0032, .08, .7, .05];
+    const upm = uvPerMeter(geo), rp = mat.normalMap && mat.normalMap.repeat ? mat.normalMap.repeat.x || 1 : 1;
+    hookShade(mat, 'clothV1', { uWeave: { value: new THREE.Vector4(upm > 0 ? 1 / (upm * gap * rp) : 0, amp, sheen, shadeK) } }, CLOTH_V1);
   }
   // 입 중심 (바인드 공간): 치아 메시 경계 상자의 앞쪽 중심. 볼 간격은 눈 메시 폭에서 얻는다
   function findFaceAnchor(model) {
@@ -154,11 +327,12 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
         if (/eye/.test(mName) && !/brow|lash|bunny/.test(mName)) {
           reprojectEyeMeshUVs(obj);
           m = toPhysical(mat);
-          const eyeTex = getPhotorealEyeTexture();
+          const eyeTex = getPhotorealEyeTexture(char3 && uCQ.value > 0);
           m.map = eyeTex;
           m.roughness = 0.35;           // 공막은 촉촉하되 거울은 아니다 — 반사는 각막(clearcoat)이 맡는다
           m.metalness = 0;
           m.clearcoat = 1; m.clearcoatRoughness = 0.03;
+          addEyeShade(m);
           m.emissive = new THREE.Color(0x000000); m.emissiveMap = null; m.emissiveIntensity = 0;   // 어둠 속에서 눈이 스스로 빛나지 않게: 반짝임은 각막에 비친 빛뿐
         } else if (/skin|body|face|head/.test(mName)) {
           if (mat.map) remasterCharacterTexture(mat.map, 'skin', id);
@@ -210,6 +384,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
             m.normalScale = body ? new THREE.Vector2(0.45, 0.45) : new THREE.Vector2(0.35, 0.35);
           }
           else { m.normalScale = new THREE.Vector2(0.7, 0.7); }
+          addClothShade(m, obj.geometry, mName);
         } else if (/leather|belt|holster|pouch|boot|loafer|shoe|strap/.test(mName)) {
           m = toPhysical(mat);
           m.roughness = /strap|pouch|holster/.test(mName) ? 0.6 : 0.42;
@@ -325,9 +500,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     }
     uv.needsUpdate = true;
   }
-  let eyeTexCache = null;
-  function getPhotorealEyeTexture() {
-    if (eyeTexCache) return eyeTexCache;
+  function drawEyeCanvas() {
     const N = 512, cv = document.createElement('canvas'); cv.width = cv.height = N;
     const ctx = cv.getContext('2d');
     const cx = N * 0.5, cy = N * 0.50, irisR = N * 0.30, pupilR = N * 0.11;
@@ -368,16 +541,27 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
       }
     }
     ctx.putImageData(img, 0, 0);
-    // 은은하고 자연스러운 각막 하이라이트 (Catchlight)
-    ctx.fillStyle = 'rgba(255,252,245,0.82)';
-    ctx.beginPath(); ctx.arc(cx - irisR * 0.24, cy - irisR * 0.18, pupilR * 0.34, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,252,245,0.45)';
-    ctx.beginPath(); ctx.arc(cx + irisR * 0.22, cy + irisR * 0.20, pupilR * 0.18, 0, Math.PI * 2); ctx.fill();
+    return cv;
+  }
+  // 눈 그림 두 장(필요할 때 한 번만 만든다): clean = 하이라이트 없음(각막 셰이더가 켜진 등급 — 각막에 비친 진짜 빛만 남긴다) · 아니면 예전 그림 그대로
+  const eyeTexCache = {};
+  function getPhotorealEyeTexture(clean = false) {
+    const slot = clean ? 'clean' : 'lit'; if (eyeTexCache[slot]) return eyeTexCache[slot];
+    let cv;
+    if (!clean && eyeTexCache.clean) { cv = document.createElement('canvas'); cv.width = cv.height = eyeTexCache.clean.image.width; cv.getContext('2d').drawImage(eyeTexCache.clean.image, 0, 0); }   // 플레이 중에 내려갈 때: 화소를 다시 셈하지 않고 베낀다
+    else cv = drawEyeCanvas();
+    if (!clean) {   // 은은하고 자연스러운 각막 하이라이트 (Catchlight)
+      const ctx = cv.getContext('2d'), N = cv.width, cx = N * 0.5, cy = N * 0.50, irisR = N * 0.30, pupilR = N * 0.11;
+      ctx.fillStyle = 'rgba(255,252,245,0.82)';
+      ctx.beginPath(); ctx.arc(cx - irisR * 0.24, cy - irisR * 0.18, pupilR * 0.34, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,252,245,0.45)';
+      ctx.beginPath(); ctx.arc(cx + irisR * 0.22, cy + irisR * 0.20, pupilR * 0.18, 0, Math.PI * 2); ctx.fill();
+    }
     const tex = new THREE.CanvasTexture(cv);
     tex.flipY = false;
     tex.anisotropy = 16;
     if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
-    eyeTexCache = tex;
+    eyeTexCache[slot] = tex;
     return tex;
   }
   function sculptGuardRealisticHead(model) {
@@ -964,5 +1148,5 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare }) {
     });
   }
   const has = holder => !!(holder && holder.userData.characterModel);
-  return { load, portrait, update, setExpression, setTalking, play, has, enhanceCharacterMaterials, _rigs: rigs };
+  return { load, portrait, update, setExpression, setTalking, play, has, enhanceCharacterMaterials, setQuality, warmAs, _rigs: rigs };
 }

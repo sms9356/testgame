@@ -4,10 +4,10 @@
 // 2) 거리 컬링: 안개 너머(실내 ~24m)의 소품 · 가구는 그리지 않는다 (visible 은 건드리지 않고 레이어만 바꾼다 — 게임 로직과 충돌 없음).
 //    인스턴스 가구는 가까운 인스턴스만 앞으로 모아 count 를 줄인다.
 // 3) 적응형: 프레임이 무거우면 컬링 거리를 줄이고, 여유가 생기면 다시 늘린다.
-import { perfMark } from './perfProfiler.js?v=568';
-import { whenIdle } from './idleTasks.js?v=568';
-import { dropTransmission } from './rebuild/modelRetex.js?v=568';
-import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=568';
+import { perfMark } from './perfProfiler.js?v=569';
+import { whenIdle } from './idleTasks.js?v=569';
+import { dropTransmission } from './rebuild/modelRetex.js?v=569';
+import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=569';
 const POOL = 6, HIDE = 7;
 let C = null;
 
@@ -158,6 +158,22 @@ function lightsNear(mark) {
   return cand.sort((a, b) => a[0] - b[0]).map(c => c[1]);
 }
 const shine = (q, l, k) => { q.position.copy(l._wp); q.color.copy(l.color); q.intensity = l.intensity * (1 - (l.userData.dim || 0)) * k; q.distance = l.distance; q.decay = l.decay; };
+// 눈의 적응(노출)용: 재건축 본관 · 별관처럼 이 풀이 비추는 등의 조도. game.js 의 층 등 식 I/(1+d²) 과 같은 잣대다 (tools/lightLum.mjs 로 잰 값)
+//   LUM_K — 실제 셰이더 조도 ÷ 이 식의 비가 층 등(7 · 12m · 1.7)보다 본관 등(1.6 · 9m · 1.6)에서 1.06배. 세기가 7 대 1.6 인 것은 화면에서도 그만큼 어두운 것이라 보태지 않는다
+//   점조명은 벽을 뚫고 비추지만 눈이 적응하는 빛은 보이는 등이다: 다른 층 0 · 옆방 0 · 복도에서 본 방의 등 .41 · 방에서 본 복도 등 .35 (닫힌 문 + 상부 창, 건물 메시로 광선을 쏘아 잰 비율)
+export const LUM_K = 1.06, LUM_HALL = .41, LUM_ROOM = .35;
+const inBox = (r, x, z) => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2;
+export function lampSeen(l, x, y, z) {
+  const dy = l._wp.y - y, r = l.userData.room, h = dy < 0 ? (dy + 1.6) / .8 : (3.4 - dy) / .8;   // 눈 1.6m · 층고 3.6m: 같은 층 등은 +1.4, 위층 +5, 아래층 -2.2 — 계단에서는 서서히
+  const s = Math.max(0, Math.min(1, h)); if (!s || !r || inBox(r, x, z)) return s;
+  return r === r.hall ? s * LUM_ROOM : inBox(r.hall, x, z) ? s * (r.open ? 1 : LUM_HALL) : 0;
+}
+export function poolLum(x, y, z) {
+  let L = 0; if (C) for (const { src: l, k } of C.slots) { if (!l || !l._wp || l.userData.noLum || !(l.intensity > 0)) continue;
+    const dx = l._wp.x - x, dy = l._wp.y - y, dz = l._wp.z - z, d2 = dx * dx + dy * dy + dz * dz; if (l.distance > 0 && d2 > l.distance * l.distance) continue;
+    L += l.intensity * (1 - (l.userData.dim || 0)) * k / (1 + d2) * lampSeen(l, x, y, z); }
+  return L * LUM_K;
+}
 // 다른 카메라(CCTV) 한 장: 그 카메라에서 가까운 등으로 바로 비춘다 — 플레이어 쪽 칸은 건드리지 않는다
 function lightNow() { const near = lightsNear(false); C.pool.forEach((q, i) => { if (near[i]) shine(q, near[i], 1); else q.intensity = 0; }); }
 function lightStep() {

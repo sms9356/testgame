@@ -1,12 +1,18 @@
 // 렌더링 효과: 후처리(블룸·색보정·그레인·비네팅·색수차·글리치), 손전등 광선, 먼지, 비, 번개, 전기 불꽃
-import { photoAt } from './camFx.js?v=568';
+import { photoAt } from './camFx.js?v=569';
 import * as THREE from './vendor/three.module.js';
 import { EffectComposer } from './vendor/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=568';
+import { FullScreenQuad } from './vendor/addons/postprocessing/Pass.js';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=569';
+import { wantPass7, resolveMaterials, resolveKey, finalMaterial, aoSnap, createMotion, setHero, BLUR_TAPS } from './postChain.js?v=569';
+
+// 눈의 적응 목표 노출: .8 ~ 1.2 (v569 전 1.35, ?nopass7 이면 그대로 1.35) — 어두운 곳이 떠 보이지 않게. lum 은 game.js envLum
+export const expMax = search => /[?&](nopass7|perfbase)\b/.test(search || '') ? 1.35 : 1.2, EXP_MAX = expMax(globalThis.location?.search);
+export const expTarget = (lum, max = EXP_MAX) => Math.min(max, Math.max(.8, 1.12 / Math.pow(.25 + lum, .22)));
 
 // 성능 5차: 보통(MSAA 끔)용 값싼 FXAA — 출력(톤매핑 · sRGB) 뒤 화면에 그리는 마지막 패스, 9탭
 export const FXAAShader = {
@@ -37,7 +43,13 @@ const FinalShader = {
     uTint: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uCon: { value: 1 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+  // MERGED_OUT (postChain.js finalMaterial): 예전 OutputPass(ACES · sRGB)와 디더까지 이 셰이더 끝에서 한 번에. 안 켜면 예전과 같은 셰이더
   fragmentShader: `
+    #ifdef MERGED_OUT
+    precision highp float; precision highp int; precision highp sampler2D;   // Raw 는 표본기 정밀도를 안 붙여 준다 → 모바일 기본값(lowp)이면 HDR 이 깨질 수 있다
+    #include <tonemapping_pars_fragment>
+    #include <colorspace_pars_fragment>
+    #endif
     uniform sampler2D tDiffuse; uniform float uTime, uFear, uGlitch, uGrain, uFlash, uPhoto, uHurt, uRain, uExp, uCA, uDof, uSta, uSat, uCon; uniform vec3 uTint; uniform vec2 uRes, uBlur; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main(){
@@ -110,6 +122,10 @@ const FinalShader = {
       col += g * uGrain * (1.0 - smoothstep(0.0, .5, l)) * (1.0 + uFear * .6 + uGlitch * 3.0);
       col *= 1.0 - .04 * uGlitch * step(.5, fract(gl_FragCoord.y * .5));
       gl_FragColor = vec4(col, 1.0);
+      #ifdef MERGED_OUT
+      gl_FragColor = sRGBTransferOETF(vec4(ACESFilmicToneMapping(col), 1.0));
+      gl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.0;   // 8비트 띠 제거 디더 (예전 output 과 같은 값)
+      #endif
     }`,
 };
 
@@ -124,19 +140,25 @@ const SafeShader = {
       gl_FragColor = vec4(clamp(v, 0.0, 24.0), 1.0); }`,
 };
 
-export function createFX(renderer, scene, camera) {
+export function createFX(renderer, scene, camera, o7 = {}) {
   const size = new THREE.Vector2(); renderer.getSize(size);
-  const composer = new EffectComposer(renderer);
+  // 새 후처리 뼈대 (v569 · postChain.js). ?nopass7 · 소프트웨어 GL 은 예전 사슬 그대로, 낮음은 어느 쪽이든 합성기를 거치지 않는다
+  const P7 = o7.pass7 ?? wantPass7(typeof location !== 'undefined' ? location.search : '', typeof window !== 'undefined' && !!window.__gpuSoftware);
+  const composer = new EffectComposer(renderer), RT1 = composer.renderTarget1, RT2 = composer.renderTarget2;
+  if (P7) { RT1.depthTexture = new THREE.DepthTexture(RT1.width, RT1.height); RT2.depthBuffer = false; }   // 깊이는 처음부터 (AO 를 켤 때 버퍼를 다시 만들지 않게) · GPU 메모리는 처음 그릴 때 잡히므로 낮음에서는 0
   const renderPass = new RenderPass(scene, camera);
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), .5, .5, .86);   // 형광등 · 비상구 표지처럼 아주 밝은 곳만 번지게 (문턱 .86)
-  const final = new ShaderPass(FinalShader);
-  const output = new OutputPass();
+  const final = new ShaderPass(P7 ? finalMaterial(FinalShader) : FinalShader);
+  const output = P7 ? null : new OutputPass();
   // 8비트 띠 제거: 톤매핑 · sRGB 변환이 끝난 최종 값에 ±0.5/255 IGN 디더 — 안개 · 비네팅 · 어두운 하늘의 계단 줄무늬를 없앤다 (그레인을 꺼도 유지, 텍스처 샘플 없음)
-  { const fs = output.material.fragmentShader, e = fs.lastIndexOf('}');
+  if (output) { const fs = output.material.fragmentShader, e = fs.lastIndexOf('}');
     output.material.fragmentShader = fs.slice(0, e) + '\tgl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.0;\n' + fs.slice(e); }
-  const safe = new ShaderPass(SafeShader);
+  const safe = P7 ? null : new ShaderPass(SafeShader), resolveMs = P7 ? resolveMaterials() : null, resolve = P7 ? new ShaderPass(resolveMs[0]) : null, motion = P7 ? createMotion() : null;
   const fxaa = new ShaderPass(FXAAShader); fxaa.enabled = false;
-  composer.addPass(renderPass); composer.addPass(safe); composer.addPass(bloom); composer.addPass(final); composer.addPass(output); composer.addPass(fxaa);
+  // 블룸 크기는 예전과 같이 창 크기의 1/4 부터 — 합성기가 렌더 배율로 부르는 크기는 무시해서, 동적 해상도 한 단계마다 버퍼를 두 번씩 다시 만들던 일을 없앤다
+  let cssW = size.x, cssH = size.y;
+  if (P7) { const set0 = bloom.setSize.bind(bloom); bloom.setSize = () => set0(cssW / 2, cssH / 2); composer.addPass(renderPass); composer.addPass(resolve); composer.addPass(bloom); composer.addPass(final); composer.addPass(fxaa); }
+  else { composer.addPass(renderPass); composer.addPass(safe); composer.addPass(bloom); composer.addPass(final); composer.addPass(output); composer.addPass(fxaa); }
   let mode = 'high';
 
   /* ----- 손전등 광선 (볼류메트릭 느낌의 원뿔) ----- */
@@ -150,7 +172,7 @@ export function createFX(renderer, scene, camera) {
       float h(vec3 p){ return fract(sin(dot(p, vec3(12.9, 78.2, 37.7))) * 43758.5); }
       void main(){
         float edge = pow(abs(dot(vN, vV)), 2.5);
-        float fall = pow(1.0 - vA, 1.7) * smoothstep(0.0, .06, vA);
+        float fall = pow(max(0.0, 1.0 - vA), 1.7) * smoothstep(0.0, .06, vA);   // MSAA 는 테두리에서 vA 가 1 을 살짝 넘는다: 음수의 pow = NaN → 빛 가장자리에 검은 점선 동그라미
         float swirl = .75 + .25 * sin(vP.z * 1.7 + uTime * .8 + sin(vP.x * 3.0 + uTime * .5) * 1.5);
         gl_FragColor = vec4(vec3(1.0, .93, .78) * uI * edge * fall * swirl, 1.0);
       }`,
@@ -284,18 +306,30 @@ export function createFX(renderer, scene, camera) {
   let expCur = 1, prevYaw = null, prevPitch = 0;
   function adapt(dt, lum) {
     if (mode === 'low' || !opt.adapt || lum == null) { expCur = 1; return 1; }
-    const t = Math.min(1.35, Math.max(.8, 1.12 / Math.pow(.25 + lum, .22)));
+    const t = expTarget(lum);
     const k = t > expCur ? .35 : 1.6; expCur += (t - expCur) * Math.min(1, dt * k); return expCur;
   }
   function lightning() { flashT = 1; }   // 화면 전체 섬광: 여는 장면(바깥)에서만 — 게임 중 번개는 하늘 · 달빛 · 창빛으로 (game.js boltAt)
   function photoFlash() { photoT = 0; }
   function glitch(s = .6) { glitchT = Math.max(glitchT, Math.min(.12,s) * opt.glitch); }
   // 후처리 경로에서도 계단 현상이 없도록 MSAA (높음: 4x, 중간: 2x)
-  function setMSAA(n) { [composer.renderTarget1, composer.renderTarget2].forEach(rt => { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } }); }
-  function setQuality(q, o = {}) { mode = q; rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; const ms = o && o.msaa != null ? o.msaa : q === 'high' ? 4 : q === 'mid' ? 2 : 0; setMSAA(ms); fxaa.enabled = !!(o && o.fxaa) && q !== 'low' && ms === 0; }   // 성능 5차: MSAA 를 끈 보통은 FXAA   // 성능 4차: 보통 프리셋은 MSAA 끔 (o.msaa)
+  function setMSAA(n) { (P7 ? [RT1] : [composer.renderTarget1, composer.renderTarget2]).forEach(rt => { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } }); }
+  function setQuality(q, o = {}) { mode = q; rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; const ms = o && o.msaa != null ? o.msaa : q === 'high' ? 4 : q === 'mid' ? 2 : 0; setMSAA(ms); fxaa.enabled = !!(o && o.fxaa) && q !== 'low' && ms === 0; if (P7) resolve.uniforms.uTaps.value = BLUR_TAPS(q); }   // 성능 5차: MSAA 를 끈 보통은 FXAA   // 성능 4차: 보통 프리셋은 MSAA 끔 (o.msaa)
   // 주변광 차폐(GTAO): 그래픽 '최고'에서만 — 벽 모서리 · 책상 밑 · 걸레받이에 부드러운 접촉 그림자 (장면 깊이 · 법선을 한 번 더 그리므로 그래픽카드 전용)
   let ao = null, aoWant = false, aoLoading = false;
-  async function setAO(on) { aoWant = !!on; if (ao) { ao.enabled = aoWant; return; } if (!aoWant || aoLoading) return; aoLoading = true;
+  // 새 뼈대의 AO: 절반 크기(최고만 같은 크기) 버퍼에 따로 그리고 resolve 가 읽는다. 표본 수(define)는 크기와 상관없이 같게 두어 품질을 바꿔도 셰이더를 다시 만들지 않는다
+  let aoK = .5, aoP = null;
+  const loadAO = () => aoP ||= (async () => { const { GTAOPass } = await import('./vendor/addons/postprocessing/GTAOPass.js');
+    const a = new GTAOPass(scene, camera, 8, 8), set0 = a.setSize.bind(a); a.output = GTAOPass.OUTPUT.Off; a.needsSwap = false; a.enabled = false;
+    a.setSize = (w, h) => set0(Math.max(1, Math.round(w * aoK)), Math.max(1, Math.round(h * aoK)));
+    a.updateGtaoMaterial({ radius: .45, distanceExponent: 1.5, thickness: 1.2, scale: 1.1, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
+    a.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 3, rings: 2, samples: 12 });
+    for (const m of [a.gtaoMaterial, a.pdMaterial]) m.fragmentShader = aoSnap(m.fragmentShader);
+    a.setGBuffer(RT1.depthTexture); a.gtaoMaterial.needsUpdate = a.pdMaterial.needsUpdate = true; a.depthReuse = true;   // 깊이에서 법선 복원 — 장면을 다시 그리지 않는다
+    composer.insertPass(a, 1); resolve.uniforms.tAO.value = a.pdRenderTarget.texture; return ao = a; })().catch(e => { console.warn('[AO]', e); aoP = null; return null; });
+  async function setAO7(on, full) { aoWant = !!on; if (aoWant) aoK = full ? 1 : .5; if (!aoWant && !ao) return; const a = await loadAO(); if (!a) return;
+    a.enabled = aoWant; a.pdMaterial.uniforms.radius.value = aoK === 1 ? 6 : 3; a.setSize(composer._width * composer._pixelRatio, composer._height * composer._pixelRatio); }
+  async function setAO(on, full = false) { if (P7) return setAO7(on, full); aoWant = !!on; if (ao) { ao.enabled = aoWant; return; } if (!aoWant || aoLoading) return; aoLoading = true;
     try { const { GTAOPass } = await import('./vendor/addons/postprocessing/GTAOPass.js'); renderer.getSize(size); const pr = renderer.getPixelRatio();
       ao = new GTAOPass(scene, camera, size.x * pr, size.y * pr); ao.blendIntensity = 1.0;
       ao.updateGtaoMaterial({ radius: .45, distanceExponent: 1.5, thickness: 1.2, scale: 1.1, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
@@ -312,14 +346,28 @@ export function createFX(renderer, scene, camera) {
         ao.depthReuse = true;
       }
       composer.insertPass(ao, 1); ao.enabled = aoWant; } catch (e) { console.warn('[AO]', e); } finally { aoLoading = false; } }
-  function resize(w, h, pr) { composer.setPixelRatio(pr); composer.setSize(w, h); fxaa.uniforms.resolution.value.set(1 / Math.max(1, w * pr), 1 / Math.max(1, h * pr)); bloom.setSize(w / 2, h / 2); if (ao) ao.setSize(w * pr, h * pr); }
+  function resize(w, h, pr) { cssW = w; cssH = h; composer.setPixelRatio(pr); composer.setSize(w, h); fxaa.uniforms.resolution.value.set(1 / Math.max(1, w * pr), 1 / Math.max(1, h * pr)); if (P7) return; bloom.setSize(w / 2, h / 2); if (ao) ao.setSize(w * pr, h * pr); }
+  // 후처리 셰이더를 쓰기 전에 만들어 둔다 (로딩 끝 · 품질을 바꾸기 직전). 실제로 그릴 때와 같은 삼각형 · 빈 장면으로 컴파일해야 프로그램 키가 같다. q 는 setQuality 와 같은 이름, o = { ao, fxaa }
+  //   낮음 · 예전 사슬 · 병렬 컴파일이 없는 그래픽카드에서는 아무 일도 하지 않는다 (동기 컴파일로 멈추지 않게)
+  let warmRT = null; const warmQ = [];
+  async function warm(q, o = {}) {
+    if (!P7 || q === 'low' || q === 'igpu' || !renderer.compileAsync || !(renderer.extensions && renderer.extensions.has('KHR_parallel_shader_compile'))) return 0;
+    if (o.ao) await loadAO();
+    const hi = q === 'high' || q === 'ultra', rt = warmRT ||= new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }), list = [[resolveMs[0], rt], [resolveMs[1], rt], [final.material, o.fxaa ? rt : null]];
+    if (o.fxaa) list.push([fxaa.material, null]); if (hi && opt.bloom) for (const m of [bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial]) list.push([m, rt]);
+    if (o.ao && ao) list.push([ao.gtaoMaterial, rt], [ao.pdMaterial, rt], [resolveMs[2], rt], [resolveMs[3], rt]);
+    const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), empty = new THREE.Scene(), prev = renderer.getRenderTarget(), ps = [];
+    try { for (const [m, t] of list) { const quad = warmQ[ps.length] ||= new FullScreenQuad(null); quad.material = m; renderer.setRenderTarget(t); ps.push(renderer.compileAsync(quad._mesh, cam, empty)); } } finally { renderer.setRenderTarget(prev); }
+    await Promise.race([Promise.all(ps), new Promise(r => setTimeout(r, 8000))]); return ps.length;
+  }
+
 
   const _dir = new THREE.Vector3();
   function render(dt, c) {
     const u = final.uniforms;
     u.uTime.value += dt; u.uFear.value = c.fear; u.uHurt.value = c.hurt || 0; u.uExp.value = adapt(Math.min(dt, .1), c.lum); u.uSta.value = c.sta ?? 1;
     // 모션 블러: 프레임 사이 시점 회전량 → 화면 방향 번짐 (높음 이상 · 옵션) / 피사계 심도: 쪽지 읽기 등 (높음 이상)
-    { let bx = 0, by = 0; if (opt.mblur && mode === 'high' && c.yaw != null && prevYaw != null && dt > 0) { let dy = c.yaw - prevYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); bx = Math.max(-.04, Math.min(.04, dy * .35)); by = Math.max(-.04, Math.min(.04, -(c.pitch - prevPitch) * .35)); if (Math.hypot(bx, by) < .002) bx = by = 0; }
+    { let bx = 0, by = 0; if (!P7 && opt.mblur && mode === 'high' && c.yaw != null && prevYaw != null && dt > 0) { let dy = c.yaw - prevYaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); bx = Math.max(-.04, Math.min(.04, dy * .35)); by = Math.max(-.04, Math.min(.04, -(c.pitch - prevPitch) * .35)); if (Math.hypot(bx, by) < .002) bx = by = 0; }
       prevYaw = c.yaw; prevPitch = c.pitch; u.uBlur.value.set(bx, by);
       u.uDof.value += ((c.dof && mode === 'high' ? 1 : 0) - u.uDof.value) * Math.min(1, dt * 4); if (u.uDof.value < .02) u.uDof.value = 0; }
     glitchT = Math.max(0, glitchT - dt); u.uGlitch.value = Math.min(1, glitchT + (c.fear > .9 ? (c.fear - .9) * 1.5 * opt.glitch : 0));
@@ -361,7 +409,15 @@ export function createFX(renderer, scene, camera) {
     qP.visible = qAny;
     u.uRain.value += ((c.outdoors && c.rainLens !== false && mode === 'high' ? .9 * ra : 0) - u.uRain.value) * Math.min(1, dt * 1.5); if (u.uRain.value < .01) u.uRain.value = 0;
     sparks.visible = any;
-    if (mode === 'low') renderer.render(scene, camera); else composer.render(dt);
+    if (mode === 'low') { if (P7) motion.cut(); renderer.render(scene, camera); return; }
+    if (P7) {   // 장면은 늘 RT1 에: 패스를 켜고 끄느라 교환 횟수가 홀수가 되어도 어긋나지 않게 매 프레임 자리를 되돌린다
+      composer.readBuffer = RT1; composer.writeBuffer = RT2; const r = resolve.uniforms, aoOn = !!(ao && ao.enabled); camera.updateMatrixWorld();
+      const mb = motion.step(camera, c, dt, opt.mblur); r.uMb.value.z = mb ? 1 : 0; if (mb) { r.uReproj.value.copy(motion.reproj); setHero(r.uSelfA.value, r.uSelfB.value, c.self, camera); }
+      r.uAo.value = aoOn ? aoK === 1 ? 2 : 1 : 0; r.tDepth.value = RT1.depthTexture; r.uInvP.value.copy(camera.projectionMatrixInverse); r.uNF.value.set(camera.near, camera.far);
+      resolve.material = resolveMs[resolveKey(mb, aoOn)]; RT1.resolveDepthBuffer = mb || aoOn;   // MSAA 깊이 해상은 읽는 프레임에만
+      u.toneMappingExposure.value = renderer.toneMappingExposure;
+    }
+    composer.render(dt);
   }
-  return { getMode: () => mode, getFXAA: () => fxaa.enabled, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer, cone };
+  return { getMode: () => mode, getFXAA: () => fxaa.enabled, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer, cone, pass7: P7, warm, post: P7 ? { resolve, final, bloom, fxaa, motion, get ao() { return ao; } } : null };
 }

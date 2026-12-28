@@ -1,10 +1,10 @@
 // 신규 엔진(WebGPU) 효과: TSL 노드 후처리(블룸 · 색보정 · 렌즈 왜곡 · 색수차 · 비네팅 · 글리치 · 번개 · 그레인) + 손전등 광선 + 입자
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
-import { photoAt } from './camFx.js?v=568';
+import { photoAt } from './camFx.js?v=569';
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=568';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=568';
+import { ENGINE } from './engine.js?v=569';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=569';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -66,7 +66,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
   const coneG = new THREE.ConeGeometry(2.4, 9, 40, 1, true); coneG.translate(0, -4.5, 0); coneG.rotateX(Math.PI / 2);
   const coneU = { uI: uniform(0), uTime: uniform(0) };
   const coneM = new W.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false }); coneM.uniforms = coneU;
-  { const vA = clamp(positionLocal.z.negate().div(9), 0, 1), edge = pow(abs(dot(normalView, positionViewDirection)), 2.5), fall = pow(vA.oneMinus(), 1.7).mul(smoothstep(0, .06, vA));
+  { const vA = clamp(positionLocal.z.negate().div(9), 0, 1), edge = pow(abs(dot(normalView, positionViewDirection)), 2.5), fall = pow(vA.oneMinus().max(0), 1.7).mul(smoothstep(0, .06, vA));
     const swirl = sin(positionLocal.z.mul(1.7).add(coneU.uTime.mul(.8)).add(sin(positionLocal.x.mul(3).add(coneU.uTime.mul(.5))).mul(1.5))).mul(.25).add(.75);
     coneM.colorNode = vec3(1, .93, .78).mul(coneU.uI).mul(edge).mul(fall).mul(swirl); }
   const cone = new THREE.Mesh(coneG, coneM); cone.position.set(.12, -.08, -.15); cone.frustumCulled = false; cone.renderOrder = 5; camera.add(cone);

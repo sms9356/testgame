@@ -218,3 +218,16 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 ## 인도 · 가로등 (v558 · streetPlan.js)
 
 앞마당 판석 · 점자블록 무늬는 campusPaths.js 가 캔버스로 그린 자체 제작물이고, 보도블록 · 아스팔트 · 화강석 노멀은 위의 표(paver · asph · fac_granite)를 다시 쓴다. 가로등 두 모델(SM_FAC_COBR · SM_FAC_PLMP)은 `tools/tex/street_kit.py` 로 직접 만들었다. 상표 · 글씨 없음.
+
+## 구역별 환경맵 (v569 · assets/env · envZones.js · tools/build_env.py)
+
+모두 Poly Haven HDRI 1K, CC0 (https://polyhaven.com/license). `tools/build_env.py` 가 평균의 20배에서 밝은 곳을 자르고, 채도를 낮추고(×.6, dusk ×.8), 512×256 으로 줄여 평균 밝기 1 로 맞춘 뒤 RGBM webp 로 굽는다. `narrow_moonlit_road` 는 달이 게임의 달과 같은 방향(방위 · 높이 35°)에 오도록 하늘을 옮겼다. `school_hall` 의 발코니 글자와 `suburban_football_field` 담장의 낙서는 지웠다.
+
+| 파일 | 원본 | 출처 | 라이선스 | 쓰는 곳 |
+|---|---|---|---|---|
+| moon.webp | narrow_moonlit_road | https://polyhaven.com/a/narrow_moonlit_road | CC0 | 달밤 바깥 |
+| dusk.webp | suburban_football_field | https://polyhaven.com/a/suburban_football_field | CC0 | 늦은 오후 바깥 |
+| dark.webp | debris_basement_corridor | https://polyhaven.com/a/debris_basement_corridor | CC0 | 불 꺼진 복도 · 지하 |
+| class.webp | small_empty_room_2 | https://polyhaven.com/a/small_empty_room_2 | CC0 | 불 켠 실내 |
+| gym.webp | squash_court | https://polyhaven.com/a/squash_court | CC0 | 체육관 |
+| hall.webp | school_hall | https://polyhaven.com/a/school_hall | CC0 | 대강당 |

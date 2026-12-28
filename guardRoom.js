@@ -1,7 +1,7 @@
-import { cloneV6, batchV6, guardDoorSweepContains, localBounds } from './guardRoomV6.js?v=568';
-import { arrangeGuardRoomV6 } from './guardRoomV6Layout.js?v=568';
+import { cloneV6, batchV6, guardDoorSweepContains, localBounds } from './guardRoomV6.js?v=569';
+import { arrangeGuardRoomV6 } from './guardRoomV6Layout.js?v=569';
 import * as THREE from './vendor/three.module.js';
-import { cctvScreenMaterial } from './campusCctvLive.js?v=568';
+import { cctvScreenMaterial } from './campusCctvLive.js?v=569';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from './vendor/addons/utils/BufferGeometryUtils.js';
 

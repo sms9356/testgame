@@ -12,4 +12,4 @@ test('손전등 무늬 보정이 지금 three 의 셰이더에 실제로 들어�
   assert.ok(c.includes('abs( spotLightCoord.xy * 2. - 1. ), vec2( 1.0 )'), '거리(z)는 보지 않는다'); assert.ok(c.includes('directLight.color * spotColor.rgb : vec3( 0.0 )'), '틀 밖은 빛이 없다'); assert.ok(!c.includes('abs( spotLightCoord * 2. - 1. ), vec3( 1.0 )'));
   assert.ok(i < G.indexOf('const fx = ENGINE.webgpu ? await createFXWebGPU'), '셰이더를 만들기 전에 고친다');
 });
-test('무늬 가장자리는 검정 · 코앞 45cm 물건은 그림자를 드리우지 않는다', () => { assert.match(G, /v \*= r < \.98 \? 1 : 0;/); assert.match(G, /flash\.shadow\.camera\.near = \.45;/); });
+// 무늬 가장자리(검정) · 코앞 45cm 물건 · 그림자 거리는 tests/lightBase.test.mjs 가 실제 값으로 본다

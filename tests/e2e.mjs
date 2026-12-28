@@ -1,4 +1,4 @@
-// 브라우저 회귀 테스트 (Playwright) — 엔딩까지의 진행 · 저장/복원 · 캐릭터 · 테스트 세이브 분리
+// 브라우저 회귀 테스트 (Playwright) — 조사 지점 · 저장/복원 · 추리 보드 · 동행 · 테스트 세이브 분리 (결말까지의 진행은 playthrough.mjs)
 // 실행: python3 -m http.server 8765  (다른 터미널)
 //       PW_CORE=<playwright-core 경로> CHROME=<chromium 실행 파일> node tests/e2e.mjs
 // 미니게임 조작 자체는 MG.win() 으로 성공 처리하고, 그 결과(보상 · 진행 플래그 · 저장)를 검증한다.
@@ -33,14 +33,6 @@ async function reloadP(p) {
   catch (e) { out('   [reload 지연 → goto 재시도] ' + e.message.split('\n')[0]); await p.goto(p.url() && p.url() !== 'about:blank' ? p.url() : URL, { waitUntil: 'commit', timeout: 180000 }).catch(e => out('   [goto: 늦게 시작된 reload 와 겹침 — 그쪽을 기다림] ' + e.message.split('\n')[0])); }
   await p.waitForFunction(() => window.__loadTimes, null, { timeout: 180000 });
 }
-// 정문을 연 뒤 마지막 선택(EV-23): 선택지가 뜨면 고른다
-async function finalChoice(p, i) {
-  await p.waitForFunction(() => document.getElementById('choice').classList.contains('show'), null, { timeout: 90000 });
-  await p.evaluate(i => document.querySelectorAll('#choiceBtns button')[i].click(), i);
-  // 결말 자료(뉴스 · 경찰 · 학교) 세 장을 넘긴다
-  // 넘긴 카드 종류(news · police · sms · letter · shot · credits · stinger)와 제목을 __outroCards 에 남긴다 — 크레딧 · 쿠키 · 자료 문구 검사용
-  await p.waitForFunction(() => { const o = document.getElementById('outro'); const c = o.querySelector('.card.on'); if (o.classList.contains('show') && c) { (window.__outroCards ||= []).push({ t: [...c.classList].find(k => k !== 'card' && k !== 'on'), head: (c.querySelector('.head') || {}).textContent || '', text: c.textContent }); o.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); window.__outroN = (window.__outroN || 0) + 1; } return document.getElementById('win').classList.contains('show'); }, null, { timeout: 120000, polling: 900 });
-}
 const W = (p, t) => p.waitForTimeout(t);
 // 새 게임 · 이어하기: 로딩 화면(whenAssetsReady — 소품 모델은 상한 시간 뒤 플레이 중 계속 들어옴)과 타이틀이 닫힐 때까지 기다린다
 const started = p => p.waitForFunction(() => !document.getElementById('loading').classList.contains('show') && !document.getElementById('title').classList.contains('show'), null, { timeout: 180000 }).then(() => W(p, 700));
@@ -60,128 +52,6 @@ async function saveReload(p, label) {
   restores++; return label;
 }
 
-async function normalRun(char) {
-  sec(`${char} — 처음부터 NORMAL 엔딩 (+ 저장/복원)`);
-  const p = await page();
-  await E(p, c => { localStorage.clear(); localStorage.setItem('haegyo_char', c); }, char); await reloadP(p); await ready(p);
-  await E(p, () => __g.newGame()); await started(p); await skipIntro(p); await W(p, 500);
-  ok(await E(p, () => __g.CHAR) === char, `주인공 ${char}`);
-  await E(p, () => { __g.P.z = -1; });
-  ok(await take(p, 'camcorder') === 'ok', '캠코더 획득'); await W(p, 300);
-  await saveReload(p, '캠코더 후'); ok(await E(p, () => __g.FL.cam) && await E(p, () => __g.CHAR) === char, '복원: 캠코더 · 캐릭터 유지');
-  await take(p, 'note', 'n3'); await closeNote(p);
-  // 금고: 연 직후(열쇠 줍기 전) 저장 → 복원 → 줍기 (P0)
-  await use(p, 'safe'); await W(p, 300); for (const k of '1012') await p.keyboard.press('Digit' + k);
-  // 금고가 열리면 1.4초 뒤 열쇠를 저절로 집는다 → 열린 바로 그 프레임에 저장해야 '열쇠 줍기 전' 세이브가 된다 (W 300 뒤 저장은 느린 실행에서 이미 집은 뒤였다)
-  await p.waitForFunction(() => { const s = __g.world.props.find(q => q.kind === 'safe'); if (s.done && __g.state === 'playing' && !s.key.taken) { __g.save(); return true; } return false; }, null, { timeout: 20000, polling: 30 }).catch(() => {});
-  await reloadP(p); await ready(p); await E(p, () => __g.continueGame()); await started(p); await E(p, () => { __g.state = 'playing'; }); restores++;
-  ok(await E(p, () => { const k = __g.world.items.find(i => i.kind === 'key' && i.idx === 0); return k.taken ? __g.P.keys === 1 : !k.locked && k.mesh.visible; }), '복원: 금고 안 열쇠가 잠기지 않고 보임 (P0)');
-  await take(p, 'key', 0); await p.waitForFunction(() => __g.P.keys === 1, null, { timeout: 8000 }).catch(() => {});   // 복원 3초 뒤 저절로 집을 수도 있다
-  ok(await E(p, () => __g.P.keys === 1 && __g.world.items.find(i => i.kind === 'key' && i.idx === 0).taken), '첫 열쇠 조각 획득');
-  await E(p, () => { __g.ghost.active = false; });
-  await saveReload(p, '첫 조각 후'); ok(await E(p, () => __g.P.keys) === 1 && await E(p, () => __g.docs.some(d => d.id === 'n3')), '복원: 조각 1 · 문서');
-  // 도서실: 머리핀 → 자물쇠 따기
-  ok(await take(p, 'hairpin') === 'ok', '머리핀 획득');
-  await use(p, 'lock', 0); await winMini(p); ok(await take(p, 'key', 1) === 'ok', '도서실 조각 (자물쇠 따기)');
-  await saveReload(p, '도서실 후'); ok(await E(p, () => __g.world.props.filter(q => q.kind === 'lock')[0].done), '복원: 보관함 열린 상태');
-  // 과학실 · 체육관: 다이얼
-  await use(p, 'lock', 1); await winMini(p); ok(await take(p, 'key', 2) === 'ok', '과학실 조각 (다이얼)');
-  await use(p, 'lock', 2); await winMini(p); ok(await take(p, 'key', 3) === 'ok', '체육관 조각 (다이얼)');
-  // 수영장: 자루 + 철사 → 갈고리 → 낚기
-  await take(p, 'mop'); await take(p, 'wire');
-  await saveReload(p, '재료 수집 후'); ok(await E(p, () => __g.FL.mop && __g.FL.wire), '복원: 대걸레 자루 · 철사');
-  await E(p, () => { __g.openInv('keys'); }); await W(p, 200);
-  await E(p, () => { const cells = [...document.querySelectorAll('#invGrid .cell:not(.empty)')]; cells.find(c => c.innerHTML.includes('🦯')).click(); });
-  await p.keyboard.press('KeyC'); await E(p, () => { [...document.querySelectorAll('#invGrid .cell:not(.empty)')].find(c => c.innerHTML.includes('➰')).click(); }); await W(p, 300);
-  ok(await E(p, () => __g.FL.hook), '조합: 갈고리 장대'); await p.keyboard.press('Tab'); await W(p, 200);
-  // 수영장은 먼저 물을 빼야 한다 (수질관리실 밸브 → FL.poolDrained)
-  await E(p, () => { const s = __g.world.props.find(q => q.kind === 'mspot' && q.m && q.m.id === 'poolValve'); __g.FL.poolValveKey = true; /* 밸브 핸들(탈의실 사물함)이 있어야 제어반을 돌린다 */ __g.state = 'playing'; __g.P.floor = s.floor; __g.P.x = s.x; __g.P.z = s.z + .9; __g.P.sh = s.rbY ?? __g.P.sh; __g.useProp(s); });
-  await winMini(p); ok(await E(p, () => __g.FL.poolDrained), '수영장 배수 (수질관리실 밸브)');
-  await use(p, 'drain'); await winMini(p); ok(await E(p, () => __g.P.keys) === 5, '수영장 조각 (낚기) — 5/5');
-  await saveReload(p, '조각 5개'); ok(await E(p, () => __g.P.keys) === 5 && await E(p, () => __g.objective().ch) === 4, '복원: 조각 5 · 제4장');
-  // 제4장 · 열쇠의 머리: 머리 없이는 조합 불가 → 교장실 → 별관 머릿돌 → 분전반(배선) → 보안 PC(사진 맞추기) → 진열장(0302)
-  await E(p, () => __g.makeGateKey()); ok(!(await E(p, () => __g.FL.gatekey)), '열쇠 머리 없이는 정문 열쇠를 만들 수 없음');
-  const hd = async k => { await E(p, k => { const q = __g.world.props.find(o => o.uid === `sq:head:${k}`); __g.state = 'playing'; __g.ghost.active = false; __g.tp(q.x, q.z + (q.z > 0 ? -1 : 1), q.floor, 0, 0); __g.P.sh = q.rbY ?? __g.P.sh; __g.useHead(q); }, k); };
-  await hd(0); await W(p, 600); await closeNote(p); await hd(1); await W(p, 600); await closeNote(p);
-  await saveReload(p, '제4장 중간'); ok(await E(p, () => __g.sqStep('head')) === 2 && await E(p, () => __g.objective().ch) === 4, '복원: 제4장 진행 (교장 수첩 · 머릿돌)');
-  await hd(2); await winMini(p); await closeNote(p); ok(await E(p, () => __g.FL.anPow), '별관 분전반 → 별관 전원');
-  await hd(3); await winMini(p); await closeNote(p);
-  await hd(4); await p.waitForFunction(() => document.getElementById('keypad').classList.contains('show'), null, { timeout: 60000 }); await W(p, 300); for (const k of '0302') await p.keyboard.press('Digit' + k); await W(p, 1500); await E(p, () => { __g.ghost.active = false; }); await closeNote(p);
-  ok(await E(p, () => __g.FL.keyhead) && await E(p, () => __g.objective().ch) === 5 && await E(p, () => ['h1', 'h2', 'h3', 'h4', 'h5'].every(id => __g.docs.some(d => d.id === id))), '진열장(0302) → 열쇠 머리 · 제5장 · 문서 5종');
-  await saveReload(p, '열쇠 머리 후'); ok(await E(p, () => __g.FL.keyhead && __g.objective().ch === 5), '복원: 열쇠 머리');
-  await E(p, () => __g.makeGateKey()); await W(p, 2500); await E(p, () => { __g.ghost.active = false; __g.ghost.enraged = false; });
-  await saveReload(p, '정문 열쇠 후'); ok(await E(p, () => __g.FL.gatekey) && await E(p, () => __g.objective().ch) === 6, '복원: 정문 열쇠 · 제6장');
-  await E(p, () => { __g.ghost.active = false; __g.state = 'playing'; __g.P.floor = 0; __g.P.x = 0; __g.P.z = 67; __g.P.yaw = Math.PI; });
-  await p.evaluate(s => new Promise(r => { const t0 = __g.tNow; const f = () => { if (__g.tNow - t0 >= s) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), .4);
-  await p.keyboard.press('KeyE'); await finalChoice(p, 1);
-  ok(await E(p, () => __g.state) === 'won' && (await E(p, () => document.getElementById('endTag').textContent)) === 'NORMAL END', 'NORMAL 엔딩 도달');
-  ok(await E(p, () => __g.FL.final) === 'B0' && (await E(p, () => document.getElementById('winText').textContent)).includes('END B?'), '마지막 선택 B (혼자 떠남) 후일담');
-  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
-}
-
-async function trueRun() {
-  sec('TRUE 엔딩 경로 (명찰 → 퓨즈 · 차단기 → 마지막 방송 → 민아)');
-  const p = await page();
-  await E(p, () => { localStorage.clear(); localStorage.setItem('haegyo_char', 'seoyeon'); }); await reloadP(p); await ready(p);
-  await E(p, () => __g.newGame()); await started(p); await skipIntro(p); await W(p, 500);
-  await take(p, 'nametag'); ok(await E(p, () => __g.FL.tag), '명찰');
-  await saveReload(p, '명찰 후'); ok(await E(p, () => __g.FL.tag && __g.FL.opt), '복원: 명찰 · 특별 목표');
-  await use(p, 'breaker'); ok(!(await E(p, () => __g.power)), '퓨즈 없이 차단기 불가');
-  await take(p, 'fuse'); await use(p, 'breaker'); await winMini(p); ok(await E(p, () => __g.power), '퓨즈 + 배선 → 전력 복구');
-  await saveReload(p, '전력 후'); ok(await E(p, () => __g.power) && await E(p, () => __g.world.props.find(q => q.kind === 'breaker').on), '복원: 차단기 켜짐');
-  // 장비실 철문: 경비실 열쇠함 → 예비 열쇠 → 철문 → 민아 구출 → 앵커석 대본 낭독 (큐 대사 ~25초 뒤 방송 미니게임)
-  await p.waitForFunction(() => __g.world.props.some(q => q.kind === 'eqKeyBox'), null, { timeout: 30000 });
-  await use(p, 'mina'); ok(!(await E(p, () => __g.FL.eqOpen || __g.FL.mina)), '열쇠 없이 장비실 철문 불가');
-  await use(p, 'eqKeyBox'); await W(p, 300); await use(p, 'eqDoor'); ok(await E(p, () => __g.FL.eqOpen), '경비실 예비 열쇠 → 장비실 철문');
-  await use(p, 'mina'); await W(p, 4000); ok(await E(p, () => __g.FL.mina), '민아 깨우기');
-  await saveReload(p, '민아 후'); ok(await E(p, () => __g.FL.mina && __g.FL.eqOpen) && await E(p, () => __g.minaF.on && __g.mina.visible), '복원: 민아 구출 · 동행 유지');
-  await use(p, 'console'); await E(p, () => { __g.state = 'playing'; __g.bcAuto(); });
-  await p.waitForFunction(() => __g.MG.active, null, { timeout: 60000 }); await winMini(p); ok(await E(p, () => __g.FL.tapesDone), '마지막 방송: 녹음 순서 복원');
-  await W(p, 16000); ok(await E(p, () => __g.FL.calm && !__g.ghost.active), '하교 방송 → 그것이 사라짐');
-  await saveReload(p, '방송 후'); ok(await E(p, () => __g.FL.calm && !__g.ghost.active), '복원: 방송 완료 · 그것 비활성');
-  // 의뢰(서브 퀘스트): '집으로 가는 길'(조건 없음) · '민아가 여기 온 이유'(민아 구출 후) — 진행 · 아이템 주고받기 · 저장/복원
-  const sq = async (id, k) => { await E(p, ([id, k]) => { const q = __g.world.props.find(o => o.uid === `sq:${id}:${k}`); __g.state = 'playing'; __g.tp(q.x, q.z + .8, q.floor, 0, 0); __g.useSideQuest(q); }, [id, k]); await W(p, 2600); await E(p, () => { if (__g.state === 'note' || __g.state === 'ui') __g.state = 'playing'; }); };
-  ok(await E(p, () => __g.world.props.filter(o => o.kind === 'sq' && !o.main).length) === 20 && await E(p, () => __g.world.props.filter(o => o.kind === 'sq' && o.main).length) === 5, '의뢰 조사 지점 20곳 · 제4장 지점 5곳 배치');
-  await sq('book', 0); ok(await E(p, () => __g.sqStep('book') === 1 && __g.FL.qi.bookHome), '의뢰: 책을 집음 (퀘스트 아이템)');
-  await sq('book', 1); ok(await E(p, () => __g.sqStep('book') === 2 && !__g.FL.qi.bookHome && __g.docs.some(d => d.id === 'q8b')), '의뢰 완료: 반납 (아이템 소모 · 문서)');
-  for (const k of [0, 1, 2]) await sq('mina', k);
-  ok(await E(p, () => __g.sqStep('mina') === 3 && __g.sqDoneCount() === 2), '의뢰 완료: 민아가 여기 온 이유 (민아 조건)');
-  await saveReload(p, '의뢰 후'); ok(await E(p, () => __g.sqStep('book') === 2 && __g.sqStep('mina') === 3 && __g.world.props.filter(o => o.kind === 'sq' && !o.done).length === 6), '복원: 의뢰 진행 · 남은 의뢰 6건의 첫 지점');
-  await E(p, () => { __g.world.items.filter(i => i.kind === 'key').forEach(i => { if (!i.taken) { i.locked = false; __g.setTarget({ type: 'item', it: i }); __g.state = 'playing'; __g.interact(); } }); __g.FL.keyhead = true; __g.makeGateKey(); });
-  await W(p, 2500); ok(!(await E(p, () => __g.ghost.enraged)), '방송 후엔 최종 추격 없음');
-  await E(p, () => { __g.state = 'playing'; __g.P.floor = 0; __g.P.x = 0; __g.P.z = 67; __g.P.yaw = Math.PI; });
-  await p.evaluate(s => new Promise(r => { const t0 = __g.tNow; const f = () => { if (__g.tNow - t0 >= s) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), .4);
-  await p.keyboard.press('KeyE'); await finalChoice(p, 1);
-  ok((await E(p, () => document.getElementById('endTag').textContent)) === 'TRUE END', 'TRUE 엔딩 도달');
-  ok(await E(p, () => __g.FL.final) === 'B', '마지막 선택 B (민아와 함께) 후일담');
-  await endScreen(p, { end: 'true', title: '폭로 방송', has: ['민아를 부축해', '— END B · 함께 떠난다'], outro: '실종 신고 취소 — 박민아(17)' });
-  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
-}
-
-// 엔딩 화면 공통 검사: 태그 · 제목 · 본문 문구 · 결말 자료(+ 크레딧 카드) · 엔딩 기록 · 초자연/오타 문구 없음
-const BAD_TEXT = ['서민아', '아무것도 기억하지 못했다', '아무도 오지 않던', '유족', '영혼', 'undefined', 'null'];
-async function endScreen(p, { end, title, has = [], not = [], outro, stinger = false }) {
-  const r = await E(p, () => ({ tag: document.getElementById('endTag').textContent, title: document.getElementById('endTitle').textContent, text: document.getElementById('winText').textContent, stats: document.getElementById('endStats').textContent, cards: window.__outroCards || [], ends: JSON.parse(localStorage.getItem('haegyo_endings') || '[]'), won: __g.state === 'won', slot: !!localStorage.getItem('haegyo_save_v5') }));
-  const TAG = { true: 'TRUE END', normal: 'NORMAL END', cover: 'COVER-UP END' }[end];
-  ok(r.won && r.tag === TAG && r.title === title, `엔딩 화면: ${TAG} 「${title}」` + (r.tag === TAG && r.title === title ? '' : ` — 실제 ${r.tag} 「${r.title}」`));
-  const miss = has.filter(s => !r.text.includes(s)), bad = [...not, ...BAD_TEXT].filter(s => (r.text + r.cards.map(c => c.text).join(' ')).includes(s));
-  ok(!miss.length && !bad.length && /END [A-C]/.test(r.stats), '엔딩 본문 · 후일담 문구' + (miss.length ? ' — 빠짐: ' + miss.join(' / ') : '') + (bad.length ? ' — 있으면 안 되는 문구: ' + bad.join(' / ') : ''));
-  const ty = r.cards.map(c => c.t);
-  ok(ty.length >= 5 && ty.includes('credits') && ty.includes('shot') && (!outro || r.cards.some(c => c.head.includes(outro) || c.text.includes(outro))) && ty.includes('stinger') === stinger, `결말 자료 · 마지막 장면 · 크레딧${stinger ? ' · 쿠키' : ''} (${ty.join(' → ')})`);
-  ok(r.ends.includes(end) && !r.slot, `엔딩 기록에 ${end} 저장 · 이어하기 슬롯 비움`);
-}
-// 정문 열쇠를 갖춘 뒤(남은 증거 · 직인 코어는 바로 채움) 정문에서 E → 마지막 선택
-async function gateEnding(p, choice, cover) {
-  await E(p, () => { __g.world.items.filter(i => i.kind === 'key').forEach(i => { if (!i.taken) { i.locked = false; __g.setTarget({ type: 'item', it: i }); __g.state = 'playing'; __g.interact(); } }); __g.FL.keyhead = true; __g.makeGateKey(); });
-  await W(p, 2500); await E(p, () => { __g.ghost.active = false; __g.ghost.enraged = false; __g.state = 'playing'; __g.P.floor = 0; __g.P.x = 0; __g.P.z = 67; __g.P.yaw = Math.PI; });
-  ok(await E(p, () => __g.FL.gatekey), '정문 열쇠(진상 규명 기록부) 완성');
-  await p.evaluate(s => new Promise(r => { const t0 = __g.tNow; const f = () => { if (__g.tNow - t0 >= s) r(); else requestAnimationFrame(f); }; requestAnimationFrame(f); }), .4);
-  await p.keyboard.press('KeyE');
-  if (cover == null) return finalChoice(p, choice);
-  await p.waitForFunction(() => document.getElementById('choice').classList.contains('show'), null, { timeout: 90000 });
-  await E(p, () => document.querySelectorAll('#choiceBtns button')[2].click()); await W(p, 600); await finalChoice(p, cover);
-}
-const fzUseId = (p, id) => E(p, id => { const q = __g.world.props.find(o => o.kind === 'fz' && o.uid === 'fz:' + id); if (!q) return 'none'; __g.state = 'playing'; __g.ghost.active = false; __g.tp(q.x, q.z + .9, q.floor, 0, 0); __g.useProp(q); return 'ok'; }, id);
 async function newRun(char) {
   const p = await page();
   await E(p, c => { localStorage.clear(); localStorage.setItem('haegyo_char', c); }, char); await reloadP(p); await ready(p);
@@ -189,41 +59,6 @@ async function newRun(char) {
   await E(p, () => { __g.ghost.active = false; window.__outroCards = []; });
   ok(await E(p, () => __g.CHAR) === char, `주인공 ${char}`);
   return p;
-}
-
-// TRUE 조건 ②: 옥상 구조 문자 (과학실 부식액 → 옥상 철문 → 안테나) — 민아 · 방송 없이, 마지막 선택 B(혼자)
-async function trueSosRun(char = 'jihun') {
-  sec(`${char} — TRUE 엔딩: 옥상 구조 문자 (방송 · 민아 구출 없이)`);
-  const p = await newRun(char);
-  ok(await fzUseId(p, 'rooftop_rusted_door') === 'ok' && !(await E(p, () => __g.FL.fz.rooftopDoorMelted)), '부식액 없이는 옥상 철문 불가');
-  await fzUseId(p, 'science_acid_craft'); ok(await E(p, () => __g.FL.fz.scienceAcidCrafted), '과학실 실험대: 강산성 부식액');
-  await saveReload(p, '부식액 후'); ok(await E(p, () => __g.FL.fz.scienceAcidCrafted && !__g.FL.fz.rooftopDoorMelted), '복원: 부식액 보유 · 철문 그대로');
-  await fzUseId(p, 'rooftop_rusted_door'); ok(await E(p, () => __g.FL.fz.rooftopDoorMelted), '옥상 철문 녹이기');
-  await fzUseId(p, 'rooftop_antenna_signal'); await W(p, 2000); ok(await E(p, () => __g.FL.sos && __g.FL.fz.rooftopSignalSent), '옥상 안테나 → 구조 문자 (FL.sos)');
-  await saveReload(p, '구조 문자 후'); ok(await E(p, () => __g.FL.sos && __g.FL.fz.rooftopSignalSent && !__g.FL.mina && !__g.FL.calm), '복원: 구조 문자 유지 (민아 · 방송 없음)');
-  await E(p, () => { window.__outroCards = []; });
-  await gateEnding(p, 1);
-  ok(await E(p, () => __g.FL.final) === 'B0', '마지막 선택 B — 민아 없이 혼자 (END B0)');
-  await endScreen(p, { end: 'true', title: '옥상의 구조 신호', has: ['옥상에서 보낸 단 한 통의 문자', '탈진한 학생 한 명', '— END B? · '] /* 동행이 켜져 있으면 「혼자 떠난다」 → 「둘이서만 떠난다」(story.js COMP_TEXT) */, not: ['민아를 부축해', '찾습니다 —'], outro: '구조 기록 — 박민아(17)' });
-  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
-}
-
-// TRUE 조건 ③: 그 밤의 학생 명찰 12개 (사건 기록 수집품) — 마지막 선택 A
-async function trueTagsRun(char = 'seoyeon') {
-  sec(`${char} — TRUE 엔딩: 명찰 12개 (방송 · 민아 구출 없이)`);
-  const p = await newRun(char);
-  const ids = await E(p, () => __g.world.props.filter(o => o.kind === 'fz' && o.mega && /^mega_collect_tag_/.test(o.fz.id)).map(o => o.fz.id.replace('mega_collect_', '')));
-  ok(ids.length === 12 && new Set(ids).size === 12, `명찰 조사 지점 12곳 배치 (${ids.length})`);
-  for (const id of ids.slice(0, 6)) await fzUseId(p, 'mega_collect_' + id);
-  ok(await E(p, () => __g.FL.mega.tags.length) === 6, '명찰 6개 수집');
-  await saveReload(p, '명찰 6개'); ok(await E(p, ids => __g.FL.mega.tags.length === 6 && ids.every(id => __g.world.props.find(o => o.uid === 'fz:mega_collect_' + id).done), ids.slice(0, 6)), '복원: 명찰 6개 · 주운 지점 비활성');
-  for (const id of ids.slice(6)) await fzUseId(p, 'mega_collect_' + id);
-  ok(await E(p, () => __g.FL.mega.tags.length) === 12 && !(await E(p, () => __g.FL.mina || __g.FL.sos)), '명찰 12개 수집 (민아 · 구조 문자 없음)');
-  await E(p, () => { window.__outroCards = []; });
-  await gateEnding(p, 0);
-  ok(/^A/.test(await E(p, () => __g.FL.final)), '마지막 선택 A (폭로)');
-  await endScreen(p, { end: 'true', title: '열두 개의 이름', has: ['열두 개의 명찰', '명찰 열두 개를 받은 경찰'], not: ['민아를 부축해', '민아는 그날 밤의 녹화 파일'] });
-  ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
 }
 
 async function extrasRun() {
@@ -328,24 +163,6 @@ async function saveEdgeCases() {
   await E(t, () => { __g.state = 'playing'; __g.save(); });
   ok(await E(t, () => !!localStorage.getItem('haegyo_test_save_v5') && !localStorage.getItem('haegyo_save_v5')), '테스트 모드 세이브는 별도 키 (실제 세이브 오염 없음)');
   await t.close();
-}
-
-// 은폐 엔딩: 마지막 선택 C → 교장실 전화 → 거래 · 혼자 묻기
-// 지훈: 캠코더 · 회의록 → 저장/복원 → 정문 → C → 혼자 묻기 / 서연: 옥상 구조 문자(TRUE 조건) → 저장/복원 → 정문 → C → 거래
-// (구조 문자만으론 방송이 나가지 않았으므로 '폭로 방송은 이미 나갔다' 문구가 없어야 한다)
-async function coverRun() {
-  for (const [char, k, title, fin, sos] of [['jihun', 0, '침묵의 서약', 'C', false], ['seoyeon', 1, '교장실의 거래', 'C2', true]]) {
-    sec(`${char} — COVER-UP 엔딩 「${title}」 (마지막 선택 C → 교장실의 전화${sos ? ' · 구조 문자 보낸 뒤' : ''})`);
-    const p = await newRun(char);
-    if (sos) { for (const id of ['science_acid_craft', 'rooftop_rusted_door', 'rooftop_antenna_signal']) await fzUseId(p, id); await W(p, 1500); ok(await E(p, () => __g.FL.sos), '옥상 구조 문자 (TRUE 조건)'); }
-    else { await E(p, () => { __g.P.z = -1; }); ok(await take(p, 'camcorder') === 'ok', '캠코더 획득'); await take(p, 'note', 'n3'); await closeNote(p); }
-    await saveReload(p, '은폐 전'); ok(await E(p, s => s ? __g.FL.sos : __g.FL.cam && __g.docs.some(d => d.id === 'n3'), sos) && await E(p, () => __g.CHAR) === char, '복원: 진행 · 캐릭터 유지');
-    await E(p, () => { window.__outroCards = []; });
-    await gateEnding(p, 2, k);
-    ok(await E(p, () => __g.FL.final) === fin, `END ${fin}`);
-    await endScreen(p, { end: 'cover', title, has: ['아무것도 보지 못한 사람이 되기로 했다', fin === 'C2' ? '— END C · 거래' : '— END C · 은폐', '진실을 밝히는 다른 결말'], not: ['폭로 방송은 이미', '민아는 끝까지 아무 말도'], outro: fin === 'C2' ? '특별 장학생 선발 통지' : '본관 뒤 배수로 매립 공사' });
-    ok(p.errors === 0, '콘솔 오류 없음'); await p.close();
-  }
 }
 
 // 추리 보드 (E2E_ONLY=board): 단서 수집 → L 키로 열기(일시정지) → 틀린 실 · 맞는 실(탭-탭 · 끌기) → 추리 질문(틀림 · 맞음 → 보답) → 저장/복원
@@ -516,14 +333,8 @@ async function companionRun() {
 
 // E2E_ONLY=reach,extras … 처럼 일부만 돌릴 수 있다
 const ONLY = (process.env.E2E_ONLY || '').split(',').filter(Boolean);
-// 구역 이름은 여러 개일 수 있다: 'true' 는 TRUE 세 갈래(민아 · 구조 문자 · 명찰) 전부, 'truesos' · 'truetags' 는 하나만. 'coverup' 은 'cover' 와 같다
+// 처음부터 결말까지 이어 가는 시험은 tests/playthrough.mjs (이야기 v3 의 선택 · 고발 · 결말)
 const run = async (k, f) => { if (ONLY.length && ![].concat(k).some(x => ONLY.includes(x))) return; try { await f(); } catch (e) { ok(false, `구역 중단: ${e.message.split('\n')[0]}`); } secDone(); };   // 한 구역이 죽어도 나머지는 돈다
-await run('normal', () => normalRun('jihun'));
-await run('normal', () => normalRun('seoyeon'));
-await run(['true', 'truemina'], trueRun);
-await run(['true', 'truesos'], () => trueSosRun('jihun'));
-await run(['true', 'truetags'], () => trueTagsRun('seoyeon'));
-await run(['cover', 'coverup'], coverRun);
 await run('extras', extrasRun);
 await run('reach', reachAudit);
 await run('save', saveEdgeCases);

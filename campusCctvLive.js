@@ -1,12 +1,18 @@
 import * as THREE from './vendor/three.module.js';
-import { makeRenderTarget, ENGINE } from './engine.js?v=563';
+import { makeRenderTarget, ENGINE } from './engine.js?v=564';
 
-const WIDTH = 256, HEIGHT = 192, MAX_RENDER_HZ = 6, READBACK_MS = 500;
-export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots = [], monitorMeshes = [], onClose, onChannelsChanged, onPowerToggle, getPowered, initialChannels = [], visibilityForFeed, renderCapture } = {}) {
+const WIDTH = 256, HEIGHT = 192, MAX_RENDER_HZ = 6, NEAR_HZ = 2, READBACK_MS = 500;   // 화면을 크게 열었을 때 6장/초(채널당 2) · 책상 곁에 서 있기만 할 때 2장/초: 한 장이 학교 전체를 한 번 더 그리는 일이라, 곁에 서기만 해도 화면이 뚝뚝 끊겼다
+// 모니터 유리에 띄우는 재질: 화면과 같은 방식으로 찍은 장면(아래 screenLook)은 이미 밝기가 입혀져 있어 되돌려 읽는다 — 안 그러면 뿌옇게 뜬다
+export function cctvScreenMaterial(map, params = {}) {
+  const m = new THREE.MeshBasicMaterial({ map, toneMapped: false, ...params }), enc = (map.userData ||= {}).screenEnc ||= { value: 0 };
+  m.onBeforeCompile = sh => { sh.uniforms.uScreenEnc = enc; sh.fragmentShader = 'uniform float uScreenEnc;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  if (uScreenEnc > .5) diffuseColor.rgb = pow(diffuseColor.rgb, vec3(2.2));'); };
+  m.customProgramCacheKey = () => 'cctvScreen'; return m;
+}
+export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots = [], monitorMeshes = [], onClose, onChannelsChanged, onPowerToggle, getPowered, initialChannels = [], visibilityForFeed, renderCapture, screenLook } = {}) {
   if (!renderer || !scene) throw new TypeError('renderer and scene are required');
   const targets = Array.from({ length: 3 }, () => makeRenderTarget(WIDTH, HEIGHT, { depthBuffer: true, stencilBuffer: false }));
   const cameras = Array.from({ length: 3 }, () => new THREE.PerspectiveCamera(55, WIDTH / HEIGHT, 0.1, 1000));
-  let feedList = Array.isArray(feeds) ? feeds.slice() : [], monitors = Array.from(monitorMeshes || []), channelIds = [], cursor = 0, elapsed = 0, readbackElapsed = 0, opened = false, disposed = false, overlay = null, renderCount=0, poweredNow=Boolean(getPowered?.()), channelFeedIds=[null,null,null];
+  let feedList = Array.isArray(feeds) ? feeds.slice() : [], monitors = Array.from(monitorMeshes || []), channelIds = [], cursor = 0, elapsed = 0, readbackElapsed = 0, opened = false, disposed = false, overlay = null, renderCount=0, poweredNow=Boolean(getPowered?.()), costMs=0, channelFeedIds=[null,null,null];
   const textures = targets.map(t => { t.texture.colorSpace=THREE.SRGBColorSpace; return t.texture; });
   const idOf = f => f?.id;
   function validIds(ids) { const known=new Set(feedList.map(idOf)), out=[null,null,null]; Array.from(ids||[]).slice(0,3).forEach((id,i)=>{if(known.has(id))out[i]=id}); let n=0; for(let i=0;i<3;i++)if(out[i]==null){while(n<feedList.length&&out.includes(idOf(feedList[n])))n++;if(n<feedList.length)out[i]=idOf(feedList[n++]);else if(feedList.length)out[i]=idOf(feedList[i%feedList.length]);} return out; }
@@ -21,10 +27,13 @@ export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots =
     for (const r of floorRoots || []) { for(const [obj,on] of [[r.interior,!feed.outdoor&&r.floor===feed.floor],[r.shell,feed.outdoor?r.floor<=3:r.floor===feed.floor],[r.windowFake,feed.outdoor||r.floor!==feed.floor]]) if(obj){saved.push([obj,obj.visible]);obj.visible=on;} }
     return () => { for (const [obj, visible] of saved) obj.visible = visible; };
   }
+  // 후처리 없는 화질(낮음)에서는 본 화면을 캔버스에 바로 그린다. CCTV 만 렌더 타깃에 그리면 톤매핑 · 색공간이 달라 보이는 재질 전부의 셰이더를
+  //   그 자리에서 다시 만드느라 경비실 책상 앞에서 화면이 16초 멎었다(측정: 셰이더 +62) → 타깃을 '화면과 같은 출력'으로 표시해 이미 있는 셰이더를 쓴다
+  function matchLook(t) { const on = !!screenLook?.(); if ((t.isXRRenderTarget === true) === on) return; t.dispose(); t.isXRRenderTarget = on; ((t.texture.userData ||= {}).screenEnc ||= { value: 0 }).value = on ? 1 : 0; }
   function renderFeed(index) {
     if (!feedList.length) return;
     const feed = feedList.find(f=>f.id===channelIds[index]); channelFeedIds[index]=feed?.id??null; if (!feed?.position || !feed?.target) return;
-    const camera = cameras[index]; camera.position.set(...feed.position); camera.lookAt(...feed.target); camera.updateMatrixWorld();
+    matchLook(targets[index]); const camera = cameras[index]; camera.position.set(...feed.position); camera.lookAt(...feed.target); camera.updateMatrixWorld();
     const oldTarget = renderer.getRenderTarget?.() ?? null;
     const vp = renderer.getViewport?.(new THREE.Vector4()); const sc = renderer.getScissor?.(new THREE.Vector4());
     const st = renderer.getScissorTest?.() ?? false, ac = renderer.autoClear, xr = renderer.xr?.enabled, shadow = renderer.shadowMap?.autoUpdate;
@@ -56,7 +65,8 @@ export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots =
   function closeUI(){ opened=false;if(overlay)overlay.style.display='none'; }
   function tick(dt=0, { powered = Boolean(getPowered?.()), near = false, quality = 1 } = {}) {
     if(disposed)return; if(poweredNow&&!powered) blankAll(); poweredNow=powered; elapsed+=Math.max(0,Number(dt)||0); readbackElapsed+=Math.max(0,Number(dt)||0);
-    const cadence=1/MAX_RENDER_HZ; if(powered&&(near||opened)&&elapsed>=cadence){elapsed%=cadence; const ix=(cursor++%3); try{renderFeed(ix);}catch(e){throw e;} }
+    // 한 장에 걸린 시간의 12배(곁에 서 있을 때) · 4배(열었을 때)는 쉰다: 느린 PC 일수록 덜 자주 찍어 게임이 멎지 않게
+    const base=opened?1/MAX_RENDER_HZ:1/(quality==='low'||quality==='igpu'?NEAR_HZ/2:NEAR_HZ), cadence=Math.min(3,Math.max(base,costMs/1000*(opened?4:12))); if(powered&&(near||opened)&&elapsed>=cadence){elapsed%=cadence; const ix=(cursor++%3), t0=performance.now(); renderFeed(ix); costMs+=(Math.min(400,performance.now()-t0)-costMs)*.3; }
     if(opened && readbackElapsed>=READBACK_MS/1000){readbackElapsed%=READBACK_MS/1000; readCanvases();}
   }
   // 신규 엔진(WebGPU): 픽셀 읽기가 비동기 — 위아래가 이미 바른 순서로 온다

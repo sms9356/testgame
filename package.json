@@ -7,6 +7,7 @@
     "start": "python3 -m http.server 8000",
     "test": "node --experimental-vm-modules --test tests/*.test.mjs",
     "test:e2e": "node tests/e2e.mjs",
+    "test:play": "node tests/playthrough.mjs",
     "desktop:install": "npm --prefix desktop install --no-audit --no-fund",
     "desktop": "npm --prefix desktop start",
     "desktop:stage": "node tools/stage-desktop.mjs",

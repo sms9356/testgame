@@ -1,6 +1,7 @@
-import { cloneV6, batchV6, guardDoorSweepContains, localBounds } from './guardRoomV6.js?v=563';
-import { arrangeGuardRoomV6 } from './guardRoomV6Layout.js?v=563';
+import { cloneV6, batchV6, guardDoorSweepContains, localBounds } from './guardRoomV6.js?v=564';
+import { arrangeGuardRoomV6 } from './guardRoomV6Layout.js?v=564';
 import * as THREE from './vendor/three.module.js';
+import { cctvScreenMaterial } from './campusCctvLive.js?v=564';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { toCreasedNormals } from './vendor/addons/utils/BufferGeometryUtils.js';
 
@@ -86,7 +87,7 @@ export function installGuardRoom({ renderer, scene, camera, guardRoom, cctvTextu
     canClose(player) { return !guardDoorSweepContains(guardRoom.layout || {doorX:6.55,doorZ:68.01}, player); },
     setLiveTextures(textures = []) {
       liveScreenMaterials.forEach(m => m.dispose());
-      liveScreenMaterials = textures.slice(0,3).map(map => new THREE.MeshBasicMaterial({map,color:0xe2ffe8,toneMapped:false}));
+      liveScreenMaterials = textures.slice(0,3).map(map => cctvScreenMaterial(map, { color: 0xe2ffe8 }));
       controller.applyState(state);
     },
     applyState(values = {}) {
@@ -96,7 +97,7 @@ export function installGuardRoom({ renderer, scene, camera, guardRoom, cctvTextu
       if (refs.lamp) refs.lamp.material.emissiveIntensity = state.lightOn ? 1 : 0;
       return controller;
     },
-    tick(dt = 0) {
+    tick(dt = 0, player = null) {
       const target = state.doorOpen ? Math.PI / 2 : 0;
       // Bounded delta, smooth approach without overshoot; large dt reaches target.
       const previousAngle = doorAngle;
@@ -105,8 +106,13 @@ export function installGuardRoom({ renderer, scene, camera, guardRoom, cctvTextu
       if (guardRoom.fallbackDoorPivot && (v6 || status !== 'ready')) guardRoom.fallbackDoorPivot.rotation.y = -doorAngle;
       if (refs.doorPivot) refs.doorPivot.rotation.z = -doorAngle;
       if (doorColliderDirty || doorAngle !== previousAngle) { updateDoorCollider(); doorColliderDirty = false; }
+      // 여닫는 도중의 문짝 상자는 비스듬해서 실제 문보다 훨씬 크다 → 문 앞에 선 사람을 최대 1m 가까이 튕겨 냈다.
+      //   움직이는 동안은 부딪히지 않게 두고, 다 멈춘 뒤에도 사람이 겹쳐 서 있으면 비켜설 때까지 기다렸다가 막는다.
+      const c = guardRoom.doorCollider; if (c) c.off = Math.abs(target - doorAngle) > .02 || (!!c.off && touchesDoor(player));
     }
   };
+  // 사람(반지름 0.32m)이 멈춘 문짝 상자와 겹쳐 서 있는지
+  function touchesDoor(p) { const c = guardRoom.doorCollider; return !!p && p.floor === 0 && Math.hypot(p.x - Math.max(c.x1, Math.min(p.x, c.x2)), p.z - Math.max(c.z1, Math.min(p.z, c.z2))) < .33; }
   function updateDoorCollider() {
     const door = v6 || status !== 'ready' ? guardRoom.fallbackDoorPivot?.children[0] : refs.door;
     if (!door || !guardRoom.doorCollider) return;
@@ -116,7 +122,6 @@ export function installGuardRoom({ renderer, scene, camera, guardRoom, cctvTextu
     const c = guardRoom.doorCollider;
     c.x1 = doorBox.min.x; c.x2 = doorBox.max.x;
     c.z1 = doorBox.min.z; c.z2 = doorBox.max.z;
-    c.off = false;
     refs.doorWorldBox = doorBox;
   }
   controller.applyState(guardRoom.state || {});

@@ -308,7 +308,7 @@ export function installElectrical(ctx) {
   // 처음 설치
   scanGrp(); buildPlates(); placePanels(); facPanels(); applyAll();
   const api = {
-    grid, cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
+    grid, extLive: () => brkOn(extK) && !blackout(), cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
     circuitLive: (bid, zone) => { const B = BLD.get(bid), k = B && B.brks.get(`${bid}:${zone}`); return !k || (brkOn(k) && (!k.up || brkOn(k.up)) && B.live() && !blackout()); },   // 콘센트 · 전용 회로가 살아 있는가
     BLD, circuits, byId, toggle, setBreaker, openPanel, closePanel, tick, restore, applyAll, live, feed, swOn, brkOn, scanGrp,
     isOpen: () => !!(ov && ov.classList.contains('show')),

@@ -62,6 +62,35 @@ test('접은 의자에는 아무도 앉지 못하고, 뺀 의자는 앉을 자�
   const c = of('chair')[0], f = of('fchr').find(s => s.m); const seat = { x: c.wx0, z: c.wz0, wy: c.y0 + .45 }, sf = { x: f.wx0, z: f.wz0, wy: f.y0 + .45 }; (globalThis.window.__seats ||= []).unshift(seat, sf); c.seat = f.seat = null; L.press(c); L.press(f); await quiet(); step(80); assert.ok(Math.abs(Math.hypot(seat.x - c.wx0, seat.z - c.wz0) - .3) < .02); assert.ok(sf.x > 1000); L.press(c); L.press(f); await quiet(); step(80); assert.ok(Math.hypot(sf.x - f.wx0, sf.z - f.wz0) < .01);
 });
 
+test('자리를 옮기는 발판은 충돌 상자도 따라간다', async () => {
+  for (const k of ['step']) { const s = of(k).find(q => q.cols); assert.ok(s, k + ' 충돌 상자'); const [a, n] = s.cols; P.x = P.z = 999; if (!s.on) L.press(s); await quiet(); step(80); assert.deepEqual([a.off, n.off], [true, false], k); L.press(s); await quiet(); step(80); assert.deepEqual([!!a.off, n.off], [false, true], k);
+    const [x, z] = s.b.toWorld((n.x1 + n.x2) / 2, (n.z1 + n.z2) / 2); P.x = x; P.z = z; P.sh = s.y0; L.press(s); await quiet(); step(80); assert.equal(n.off, true, k + ' 사람이 서 있으면 기다린다'); P.x = 999; step(3); assert.equal(n.off, false, k); L.press(s); await quiet(); step(80); }
+});
+
+test('전기 없이 선풍기 줄을 당기면 돈다고 말하지 않는다', async () => {
+  const s = of('fan')[1]; if (s.on) { L.press(s); await quiet(); } S.env.power = false; const m = L.press(s); assert.equal(m, X.MMSG.fanNo[0]); S.env.power = true; await quiet(); L.press(s); await quiet(); step(200);
+});
+
+test('거리 컬링으로 앞에 몰린 인스턴스에서도 제 것만 움직인다', async () => {
+  const s = of('shrp').find(q => q.im[1].count > 1 && q.im[2] === 1), im = s.im[1], src = Float32Array.from(im.instanceMatrix.array), n = im.count, was = globalThis.window.__perfInst;   // perfStabilizer 가 하듯: 1번만 보여 0번 칸으로 옮겨 왔다
+  im.instanceMatrix.array.copyWithin(0, 16, 32); im.count = 1; globalThis.window.__perfInst = q => (q === im ? { src, n } : null); const at = () => [...im.instanceMatrix.array.slice(0, 16)], a = at(), o = [...src.slice(0, 16)];
+  P.x = s.wx; P.z = s.wz; P.sh = s.y0; L.press(s); await quiet(); step(4); assert.notDeepEqual(at(), a, '보이는 칸이 돈다'); assert.deepEqual([...src.slice(0, 16)], o, '다른 교실 것은 그대로'); step(80); at().forEach((v, i) => assert.ok(Math.abs(v - a[i]) < 1e-4)); im.instanceMatrix.array.set(src); im.count = n; globalThis.window.__perfInst = was;
+});
+
+test('줍는 물건(쪽지 · 건전지) 바로 옆에는 새 조사 지점이 없다', () => {
+  const near = []; for (const i of world.items) { if (!i.pos || i.floor !== 0) continue; for (const s of L.items) for (const p of s.props) if ((s.y0 == null || Math.abs(i.pos.y - s.y0 - 1) < 1.5) && Math.hypot(p.x - i.pos.x, p.z - i.pos.z) < 1.45) near.push(s.key + ' ' + (i.label || i.kind)); } assert.ok(world.items.length > 20); assert.deepEqual(near, []);
+});
+
+test('불러오기는 조용하고, 물이 나오던 비상 샤워는 잠긴다', async () => {
+  const pick = ['board', 'ac', 'amp'].map(k => of(k)[0]); pick.forEach(s => s.on || L.press(s)); await quiet(); step(120); const saved = JSON.parse(JSON.stringify(FL.more)); delete FL.more; L.sync(); await quiet(); step(60); const n = () => [...S.calls.values()].reduce((a, b) => a + b, 0), n0 = n(); FL.more = saved; L.sync(); await quiet(); assert.equal(n(), n0, '소리'); pick.forEach(s => assert.equal(s.on, true)); step(5);
+  const w = of('esh')[0]; P.x = w.wx; P.z = w.wz; P.sh = w.y0; L.press(w); await quiet(); step(20); assert.equal(w.on, true); delete FL.more; L.sync(); await quiet(); step(5); assert.equal(w.on, false); assert.equal(w.wt.visible, false);
+});
+
+test('바깥 물건은 재배치 정리에 걷히지 않고, 처음 만질 때 쓰는 재질은 로딩에서 미리 만든다', async () => {
+  const y = S.scene.getObjectByName('MORE_YARD'); for (const k of ['rbKeep', 'relaid', 'facNew']) assert.ok(y.userData[k], k); assert.equal(y.parent, world.OUT || S.scene);
+  const n = await L.warm(), g = S.scene.getObjectByName('MORE_warm'); assert.ok(n > 20); assert.equal(g.visible, false); assert.equal(g.userData.noBatch, true); const have = new Set(g.children.map(o => o.material)); for (const s of L.items) for (const p of s.p || []) p.traverse(o => { if (o.isMesh && s.sels && o.material.type === 'MeshStandardMaterial' && !o.material.transparent) assert.ok(have.has(o.material), s.kind); });
+});
+
 test('부품 나누기: 삼각형은 하나도 잃지 않고 정점은 함께 쓴다', () => {
   const g = new THREE.Group(), a = new THREE.Mesh(ML.mergeColored(THREE, [[new THREE.BoxGeometry(1, 1, 1), 0xffffff], [new THREE.BoxGeometry(.2, .2, .2).translate(2, 0, 0), 0xff0000]]), new THREE.MeshBasicMaterial()); g.add(a); const [r, p] = ML.splitGroup(THREE, g, [lo => lo[0] > 1]); assert.equal(r[0].g.index.count + p[0].g.index.count, 72); assert.equal(p[0].g.index.count, 36); assert.equal(p[0].g.attributes.position, a.geometry.attributes.position);
 });

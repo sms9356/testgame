@@ -6,7 +6,8 @@ const NOUN = /(?:녹음|소화|세탁|자판|전화|공중전화|무전|계산|�
 const DOES = /(?:기|재생|조사|복구|조작|작동|확인|열람|사용|인쇄|호출|입력|테스트|복원|동조|실험|바로잡음)$/;
 // 라벨의 뼈대: 상태 표시([꺼짐] · 🔒)와 괄호 설명 · ' — ' 뒤의 보탠 말을 뗀다
 const bare = s => String(s || '').replace(/[🔒✓★]/gu, '').replace(/\s*(?:\[[^\]]*\]|\([^()]*\))\s*$/g, '').trim();
-export function hasVerb(label) { const s = bare(label); if (!s) return true; return s.split(' — ').some(q => { const t = bare(q); return DOES.test(t) && !NOUN.test(t); }); }
+//   생활 상호작용의 라벨은 이미 그 나라 말로 옮겨져 온다(lifeKit 의 label) — 한글이 없는 라벨은 동사까지 다 든 문장이라 건드리지 않는다
+export function hasVerb(label) { const s = bare(label); if (!s || !/[가-힣]/.test(s)) return true; return s.split(' — ').some(q => { const t = bare(q); return DOES.test(t) && !NOUN.test(t); }); }
 // 종류 → 붙일 동사
 const VERB = { search: '뒤져 보기', switch: '누르기', light_switch: '누르기', bunker_light: '누르기', tape: '듣기', locker: '열기', bed: '눕기' };
 export function verbOf(target) { if (!target || target.raw || hasVerb(target.label)) return ''; if (target.type === 'item') return '줍기'; if (target.type === 'door') return '들어가기'; if (target.type === 'comp' || target.type === 'npc' || target.type === 'minaTalk') return '말 걸기'; const p = target.p || {}; return VERB[p.k] || VERB[p.kind] || '살펴보기'; }

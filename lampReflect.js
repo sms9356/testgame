@@ -5,8 +5,8 @@
 //   재질에 넣는 셰이더는 surfaceMacro.js 가 바닥 재질에만 붙인다(텍스처 두 장). 낮음(화면에 바로 그리는 재질)은 TONE_MAPPING 으로 통째로 빠져 예전 그대로다.
 //   ?nolampfx 면 이 파일이 만드는 것은 하나도 쓰이지 않는다.
 import * as THREE from './vendor/three.module.js';
-import { ROOMS as UNION } from './unionPlan.js?v=573'; import { ROOMS as LIBRARY } from './libraryPlan.js?v=573'; import { ROOMS as CAFE } from './cafePlan.js?v=573'; import { ROOMS as DORM } from './dormPlan.js?v=573';
-import { ROOMS as GYM } from './gymPlan.js?v=573'; import { ROOMS as POOL } from './poolPlan.js?v=573'; import { ROOMS as AUD } from './audPlan.js?v=573';
+import { ROOMS as UNION } from './unionPlan.js?v=574'; import { ROOMS as LIBRARY } from './libraryPlan.js?v=574'; import { ROOMS as CAFE } from './cafePlan.js?v=574'; import { ROOMS as DORM } from './dormPlan.js?v=574';
+import { ROOMS as GYM } from './gymPlan.js?v=574'; import { ROOMS as POOL } from './poolPlan.js?v=574'; import { ROOMS as AUD } from './audPlan.js?v=574';
 
 export const wantLampFx = search => !/[?&](nolampfx|perfbase)\b/.test(search || '');
 export const LAMPFX = { want: wantLampFx(globalThis.location?.search), on: true, floor: 12, beam: .125, halo: .026 };   // on: 점검용 — 실행 중 예전 그림과 견줄 때만 끈다. floor · beam · halo: 세기 (beam 은 화면 평균이 예전 원뿔과 같게 맞춘 값)

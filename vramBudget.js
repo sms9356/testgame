@@ -7,7 +7,7 @@
 //      이미지(HTMLImageElement · ImageBitmap)는 textureBudget 의 한도(limit)로 — 원본은 그대로 남아 품질을 올리면 되돌아온다.
 //      정적 캔버스(만든 뒤 다시 그리지 않은 것)는 작은 캔버스로 바꾸고, 나중에 다시 그리면(needsUpdate) 원래 캔버스로 되돌린다.
 //   3) 안 쓰는 텍스처 정리: 예전에 씬에 있었지만 지금은 어떤 재질도 쥐지 않는, 이미 GPU 에 올라간 텍스처는 dispose.
-import { readPx } from './textMark.js?v=573';
+import { readPx } from './textMark.js?v=574';
 export const MIP = 4 / 3;
 export const texBytes = (w, h, mip = true) => w * h * 4 * (mip ? MIP : 1);
 const isImg = d => (typeof HTMLImageElement !== 'undefined' && d instanceof HTMLImageElement) || (typeof ImageBitmap !== 'undefined' && d instanceof ImageBitmap);

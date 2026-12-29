@@ -63,7 +63,7 @@ export const TX = [-4.95, -2.40, 2.40, 4.95], TZ = [4.4, 6.7, 9.0, 11.3], STOOL 
   for (const x of [-2.55, -1.50]) put('sf_vending', x, IZ - .29, PI, { c: [.49, .27, 1.83], t: 'vend' + x });
   put(Fa('CHBD'), IX - .004, 4.16, -HP, { y: 1.62, t: 'menuB', v: [.57, .92, 1] });
   for (const [s, u] of [['W', 3.25], ['W', 6.55], ['W', 9.85], ['E', 4.55], ['E', 7.6], ['E', 10.65]]) { hang(Gd('WFAN'), 'hall', s, u, 2.42, s === 'W' && u < 4 ? 'wfanA' : s === 'E' && u > 10 ? 'wfanB' : ''); put(Gd('WFANB'), (s === 'W' ? -1 : 1) * (IX - .214), u, RY[s], { y: 2.42 }); }
-  hang(Rm('TV'), 'hall', 'N', -5.3, 2.82, 'tvK');
+  hang(Rm('TV'), 'hall', 'N', -5.3, 2.74, 'tvK', { v: [.88, .88, .88] });   // 메뉴판 위 · 천장 밑 틈에 맞춘 크기
   put('potted_plant_04', 6.35, 13.35, 0, { c: [.22, .22, .8], v: [2.6, 2.6, 2.6] }); put(Rm('BIN'), 1.05, IZ - .24, PI, { c: [.21, .19, .71], tint: 0x5c86b8 }); put(Rm('BIN'), 1.52, IZ - .24, PI, { c: [.21, .19, .71], tint: 0x6aa06a });
   hang(Fa('EMLT'), 'hall', 'E', -.55, 2.30, 'emltA'); hang(Fa('EMLT'), 'hall', 'S', .85, 2.30, 'emltB'); hang(Fa('KFLY'), 'hall', 'E', 2.55, 2.45, 'fly'); }
 { // 조리실: 가운데 화구 줄(국솥 2 · 레인지 · 취반기) + 큰 후드

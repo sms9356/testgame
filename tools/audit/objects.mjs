@@ -25,7 +25,7 @@ export function geomInfo(g) {   // 지오메트리마다 한 번: 삼각형 색�
     const by = new Map(); for (let t = 0; t < n; t++) { const a = find(vi[t * 3]); (by.get(a) || by.set(a, []).get(a)).push(from + t); }
     for (const L of by.values()) addComp(L, src, part); };
   if (parts && !g.userData.noParts) parts.forEach(([s, n, src], i) => { if (s / 3 < nT) split(s / 3 | 0, Math.min(n / 3 | 0, nT - (s / 3 | 0)), src, i); }); else split(0, nT, g.userData.src || '', -1);
-  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setIndex(new THREE.BufferAttribute(T, 1)); bg.computeBoundingBox();
+  const bg = new THREE.BufferGeometry(); bg.__seen = 1; /* 메모리 비우기(slim)에서 뺀다 */ bg.setAttribute('position', new THREE.BufferAttribute(P, 3)); bg.setIndex(new THREE.BufferAttribute(T, 1)); bg.computeBoundingBox();
   r = { P, T, nT, comp, comps, geo: bg, box: bg.boundingBox, bvh: null, get tree() { return this.bvh ||= new MeshBVH(bg, { indirect: true, maxLeafTris: 8 }); } };
   gcache.set(g, r); return r;
 }

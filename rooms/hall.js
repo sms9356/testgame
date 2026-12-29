@@ -120,7 +120,7 @@ Object.assign(M, { PAYP: [Fa('PAYP'), .4, 0, .26, .68], clock: ['wall_clock', .3
 const hall = {
   plan(k, R) { const F = faceH(R);
     // 서쪽: 신발장 둘 · 분실물장 · (평상 자리) · 알림판 · 우유 상자
-    on(k, F, 'SHOE', 'W', 2.50, 'hlShoeH1'); on(k, F, 'SHOE', 'W', 4.93, 'hlShoeH2'); on(k, F, 'LOSC', 'W', 6.85, 'hlLost'); on(k, F, 'SNGL', 'W', 8.95, 'hlB_hall', { y: .95 }); on(k, F, 'KMLK', 'W', 9.34, 'hlMilk');
+    on(k, F, 'SHOE', 'W', 2.50, 'hlShoeH1'); on(k, F, 'SHOE', 'W', 4.93, 'hlShoeH2'); on(k, F, 'LOSC', 'W', 6.85, 'hlLost'); on(k, F, 'SNGL', 'W', 8.56, 'hlB_hall', { y: .95 }); on(k, F, 'KMLK', 'W', 9.10, 'hlMilk');
     [[7.94, .30, .05], [8.24, .33, -.12], [6.72, .62, .5]].forEach(([u, d, r]) => { const [x, z] = at(F, 'W', u, d); k.put(M.SLPR[0], x, z, HP + r, { y: F.y }); });   // 손님용 슬리퍼 (평상 밑 둘 · 벗어 둔 하나)
     // 북쪽 · 동쪽: 휴지통 · 시계 · 자판기 · 신발장 · 트로피장 · 공중전화
     on(k, F, 'BIN', 'N', -.46, 'hlBin', { r: .05 }); on(k, F, 'clock', 'N', -3.0, null, { y: 2.85 }); on(k, F, 'vend', 'E', .80, 'hlVend'); on(k, F, 'SHOE', 'E', 3.10, 'hlShoeH3'); on(k, F, 'BOXES', 'E', 3.82, 'hlBox', { y: 1.222, g: .02, r: .06 }); on(k, F, 'TROP', 'E', 5.50, 'hlTrop');
@@ -133,8 +133,8 @@ const hall = {
     // 2008 설비 (옛 현관에서 옮김): 돔 CCTV 둘 · 무인경비 감지기 · CCTV 스티커
     C.dome08(-1.875, y0 + 3.1, 8.4); C.dome08(-1.875, y0 + 3.1, 1.2); C.pir08(E1, y0 + 2.98, 9.55, -1, 0); C.a08('cctv', .36, .18, W + .006, y0 + 1.75, 8.2, HP); avoid(C, W, 8.2, y0 + 1.75, .3);
     // 서쪽: 분실물 표지 · 갈아 신는 평상 · 신발주머니
-    C.a08('lost', .5, .25, W + .006, y0 + 1.53, 6.85, HP); avoid(C, W, 6.85, y0 + 1.5, .6); avoid(C, W, 8.95, y0 + 1.35, .5); bench(C, F, y0, 'W', 8.35, 1.5);
-    { const x = W + .21, z = 8.78, b = 0x2c4470; C.clBox(.13, .19, .27, b, x, y + .43, z, .12); C.clBox(.10, .03, .22, 0x1c2c4c, x, y + .62, z, .12); C.cl(new C.THREE.TorusGeometry(.055, .006, 5, 12, PI), 0x1c2c4c, x, y + .645, z, HP + .12); C.clBox(.002, .06, .12, 0xe8e4d4, x + .067, y + .50, z - .006, .12); }
+    C.a08('lost', .5, .25, W + .006, y0 + 1.53, 6.85, HP); avoid(C, W, 6.85, y0 + 1.5, .6); avoid(C, W, 8.56, y0 + 1.35, .5); bench(C, F, y0, 'W', 8.19, 1.3);
+    { const x = W + .21, z = 8.60, b = 0x2c4470; C.clBox(.13, .19, .27, b, x, y + .43, z, .12); C.clBox(.10, .03, .22, 0x1c2c4c, x, y + .62, z, .12); C.cl(new C.THREE.TorusGeometry(.055, .006, 5, 12, PI), 0x1c2c4c, x, y + .645, z, HP + .12); C.clBox(.002, .06, .12, 0xe8e4d4, x + .067, y + .50, z - .006, .12); }
     // 동쪽: 실내화 표어 · 공중전화 판 · 전화번호부 선반
     post(C, F, y0, 'E', 2.72, 'shoe', { y: 1.55, frame: 'alu' }); avoid(C, E1, .8, y0 + 1, .5); avoid(C, E1, 5.5, y0 + 1.2, 1.1);
     C.a08('phone', .6, .3, E1 - .007, y0 + 2.05, 7.35, -HP); avoid(C, E1, 7.35, y0 + 1.6, .75); C.box('ss08', E1 - .013, E1, y0 + .98, y0 + 1.80, 6.74, 7.96);

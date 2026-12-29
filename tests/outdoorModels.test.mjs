@@ -54,7 +54,7 @@ test('파고라 · 서편 광장 · 자판기 · 도서관 · 농구장 · 정�
   assert.match(game, /out08Instances\(O, 'recycle_station', \[placeMatrix\(rx, 0, rz, 0\)\]/);
   assert.match(game, /F0\.col\.push\(\{ x1: rx - 1\.6, x2: rx \+ 1\.6, z1: rz - \.6, z2: rz \+ \.3 \}\)/);
   assert.match(game, /if \(name === 'sf_basketball_hoop'\) parts\.forEach\(p => \{ if \(p\.material && p\.material\.name === 'aiStandardSurface1'\) p\.material = acrylicBoard\(p\.material\)/);
-  assert.match(mega, /out08Instances\(OUT, 'vending', \[\[58\.0, 0, 20\.8, 0\], \[-74\.2, 0, -36\.5, Math\.PI \/ 2\], \[-76\.2, 0, 36\.5, Math\.PI \/ 2\]\]/);
+  assert.match(mega, /out08Instances\(OUT, 'vending', \[\[57\.76, 0, 20\.8, 0\], \[-74\.53, 0, -36\.5, Math\.PI \/ 2\], \[-76\.53, 0, 36\.5, Math\.PI \/ 2\]\]/);   // 등이 벽에 붙는다
   assert.doesNotMatch(mega, /sf_anim_vending_arcade/);
   assert.doesNotMatch(mega, /g\.name = 'chunk_library'/);   // 옛 도서관은 v556 에서 철거 (책은 새 모델이 그린다)
   assert.match(world, /fenceM = chainlinkMaterial\(\{ color: 0x4f8a62/);

@@ -106,7 +106,7 @@ const principal = {
     [-2.02, -1.10, 1.10].forEach(u => k.put(Rm('BKL'), xm + u, z1 + .21, 0, onFloor({ c: [.45, .15, .85], top: .88 })));
     k.put(Rm('SHOW'), xm, z1 + .42, 0, onFloor({ c: [.605, .355, 1.3], t: 'showOF', tint: OAK }));
     k.put('sf_water_cooler', xm + 2.02, z1 + .33, .04, onFloor({ c: [.22, .26, 1.3], t: 'waterOFP' }));
-    k.hang('wall_clock', 'N', xm + 1.35, R.corr8 ? 2.72 : 2.64, undefined, { n: .012 });
+    k.hang('wall_clock', 'N', xm + 1.35, R.corr8 ? 2.76 : 2.64, undefined, { n: .012 });
     // 응접 자리: 마주 보는 1인용 소파 여섯 + 윗자리 하나 · 탁자 둘
     [2.22, 3.34, 4.42].forEach((u, i) => { k.put(Fa('EXAR'), xm - 1.30 + [0, .03, -.05][i], z1 + u, HP + [.05, -.04, .10][i], onFloor({ c: [.42, .43, .8] })); k.put(Fa('EXAR'), xm + 1.30 + [.06, 0, -.03][i], z1 + u, -HP + [-.12, .03, -.05][i], onFloor({ c: [.42, .43, .8] })); });
     k.put(Fa('EXAR'), xm + .04, z1 + 5.42, PI + .10, onFloor({ c: [.43, .42, .8] }));

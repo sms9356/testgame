@@ -85,7 +85,7 @@ test('(9) 새 파일(모형 · 텍스처)이 모두 있고 합쳐서 6MB 를 넘
 
 // ── 옮긴 물건 ── [건물, 층(0~), 방, 이름, u1, u2, y1, y2, 면]  면: 방 = 남쪽 방 안 벽 · 복 = 복도 쪽 남벽 · 북 = 복도 북벽
 const MOVED = [
-  ['main', 1, 'principal', /^RB_dkwood$/, 4.17, 4.83, 2.60, 3.06], ['main', 1, 'principal', /^wall_clock$/, 5.69, 6.01, 2.62, 2.94], ['main', 0, 'nurse+counsel', /^RB_lockerM$/, 5.51, 5.83, 1.12, 1.40],
+  ['main', 1, 'principal', /^RB_dkwood$/, 4.17, 4.83, 2.60, 3.06], ['main', 1, 'principal', /^wall_clock$/, 5.69, 6.01, 2.60, 2.92], ['main', 0, 'nurse+counsel', /^RB_lockerM$/, 5.51, 5.83, 1.12, 1.40],
   ['main', 2, 'career', /^rs_p1dday$/, 2.70, 3.16, 1.07, 1.41], ['main', 1, 'library', /^rs_l2_libN$/, 5.155, 6.325, 1.655, 2.275],
   ['main', 2, 'study', /^wall_clock$/, 6.02, 6.34, 2.12, 2.44], ['main', 2, 'study', /^SM_BC_SPKW/, 7.71, 7.89, 2.62, 2.90], ['main', 2, 'study', /^rs_l2_seatN$/, 2.68, 3.28, 1.436, 1.884], ['main', 2, 'study', /^rs_l2_dday$/, 5.74, 6.30, 1.38, 2.10],
   ['main', 2, 'council', /^rs_l1_cnor$/, 2.68, 4.42, .937, 1.513], ['main', 2, 'council', /^rs_l1_clost$/, 5.83, 6.27, 1.24, 1.54],

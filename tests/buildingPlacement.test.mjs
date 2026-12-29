@@ -30,7 +30,7 @@ const { MODEL_BOUNDS } = await import('../modelBounds.js');
 const MB = await import('../rebuild/mainBuilding.js');
 const RG = await readFile(new URL('../rebuildGame.js', import.meta.url), 'utf8');
 const OPT = {
-  MAIN: { southEntry: true, roofStair: true, centerStair: 'east', bridge: true },
+  MAIN: { southEntry: true, roofStair: true, centerStair: 'east', bridge: true, noClues: true },
   ANX: { spec: MB.ANNEX_SPEC, plan: MB.ANNEX_PLAN, x: -3, z: -20, ry: Math.PI, bridge: true, endExits: true, name: 'REBUILD_ANNEX', label: '별관', prefix: '', signText: '서린고 별관 · 예술 실습동', noLib: true, classLabel: (f, n) => `3학년 ${n + 5}반` },
 };
 const B = {}, si0 = globalThis.setInterval;
@@ -54,7 +54,7 @@ const parts = b => {
 const where = (k, b, x, z, f) => { const r = b.props.find(r => r.kind === 'room' && r.floor === f && x > r.x1 - .05 && x < r.x2 + .05 && z > r.z1 - .05 && z < r.z2 + .05); return `${k} ${f + 1}F ${r ? r.label : '복도'} (${x.toFixed(2)}, ${z.toFixed(2)})`; };
 
 test('배치 회귀: rebuildGame 과 같은 옵션으로 본관 · 별관을 짓는다', () => {
-  assert.match(RG, /buildMainBuilding\(\{ southEntry: true, roofStair: true, centerStair: 'east', bridge: true \}\)/);
+  assert.match(RG, /buildMainBuilding\(\{ southEntry: true, roofStair: true, centerStair: 'east', bridge: true, noClues: true \}\)/);
   assert.match(RG, /buildMainBuilding\(\{ spec: ANNEX_SPEC, plan: ANNEX_PLAN, x: -3, z: -20, ry: Math\.PI, bridge: true, endExits: true, name: 'REBUILD_ANNEX'/);
   for (const k in B) { assert.ok(B[k].b.doors.length > 40 && B[k].b.models.length > 80 && B[k].boxes.length > 1000, k + ' 빌드 데이터'); }
 });

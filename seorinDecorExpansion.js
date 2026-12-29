@@ -60,7 +60,7 @@ export function placeFloor1(S, ctx) {
   const cls = rooms.filter(r => r.kind === 'class');
   cls.forEach((r, i) => { const id = r.name;
     // C05: 뒷벽 게시판(z2 − 1 까지)과 창 쪽 모서리 사이 빈 벽 .87m
-    S.anchor(id, 'rear_wall_end', { x: r.x2 - .0125, /* 벽 마감(12mm) 앞 — 예전엔 액자가 반쯤 묻혔다 */ y: y0 + 1.9, z: r.z2 - .5, box: { x1: r.x2 - .01, x2: r.x2 + .01, y1: y0 + 1.6, y2: y0 + 2.1, z1: r.z2 - .56, z2: r.z2 - .44 } });
+    S.anchor(id, 'rear_wall_end', { x: r.x2 - .0125, /* 벽 마감(12mm) 앞 — 예전엔 액자가 반쯤 묻혔다 */ y: y0 + 1.9, z: r.z2 - .5, box: { x1: r.x2 - .02, x2: r.x2 + .01, y1: y0 + 1.6, y2: y0 + 2.1, z1: r.z2 - .56, z2: r.z2 - .44 } });
     S.place('C05', id, 'rear_wall_end', { yaw: -PI / 2, variant: i % 2, text: [{ cell: 'photo' + i % 2, x: 0, y: 0, z: .0135, w: .494, h: .364 }], keep: near });
     // B01: (v571 새 문) 뒷문 틀(x1 + 8.25)과 뒤 모서리 사이 빈 벽 / (?nocorr8) 앞문과 복도 쪽 고창(x1 + 2.4) 사이 빈 벽 — 스위치는 문 반대쪽(x1 + .42)이라 가리지 않는다 · z1 + .012 = 미장 면 (벽 속에 묻히면 종이가 안 보인다)
     S.anchor(id, 'front_door_side', { x: r.x1 + (corr8 ? 8.45 : 2.03), y: y0 + 1.5, z: r.z1 + .012, box: { x1: r.x1 + (corr8 ? 8.30 : 1.88), x2: r.x1 + (corr8 ? 8.60 : 2.2), y1: y0 + 1.3, y2: y0 + 1.6, z1: r.z1 + .01, z2: r.z1 + .02 } });

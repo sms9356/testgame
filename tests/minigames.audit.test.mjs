@@ -131,6 +131,33 @@ test('움직임 줄이기를 켜면 떨림 · 깜박임이 없고, 색만으로 
   const css = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'); assert.match(css, /#mgStatus\.ok:before\{content:'✓ '\}#mgStatus\.err:before\{content:'✕ '\}/); assert.match(css, /body\.reduce-motion #mg\.show > \.win[^{]*\{animation:none\}/);
   open(env, 'maze'); env.stats.text.length = 0; env.step(100); assert.ok(env.stats.text.includes('출구')); env.tap('Escape'); open(env, 'pipes'); env.stats.text.length = 0; env.step(100); assert.ok(env.stats.text.includes('배출')); env.tap('Escape');
 });
+test('성공 · 실패 테두리가 공통 창 스타일에 덮이지 않는다', () => {
+  // uiDesign.css 가 .overlay>.win 의 테두리 · 그림자를 !important 로 못박는다 → 놀이 창의 신호도 !important 여야 이긴다 (선택자는 #mg 가 더 세다)
+  const rd = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), base = rd('uiDesign.css').match(/\.overlay>\.win\{([^}]*)\}/)[1], html = rd('index.html'); assert.match(base, /border:[^;]*!important/); assert.match(base, /box-shadow:[^;]*!important/);
+  for (const c of ['mgOk', 'mgBad']) { const r = html.match(new RegExp(`#mg\\.${c} > \\.win\\{([^}]*)\\}`))[1]; assert.match(r, /border-color:[^;]*!important/, c); assert.match(r, /box-shadow:[^;]*!important/, c); }
+});
+test('낚시: 줄을 세 번 놓치면 진다', async () => {
+  const env = await createEnv({ seed: 17, gl: false }), base = env.leaks(), [st] = open(env, 'fishing'), H = env.MG.fh, down = new Set(), set = (c, on) => { if (on !== down.has(c)) { on ? down.add(c) : down.delete(c); on ? env.key(c) : env.keyUp(c); } };
+  for (let i = 0; i < 9000 && !st.done; i++) { if (H.hooked) { ['KeyA', 'KeyD', 'KeyW', 'KeyS'].forEach(c => set(c, false)); set('Space', true); } else { set('Space', false); const s = H.s, L = Math.hypot(s.rx - s.AX, s.ry - s.AY), u = (Math.atan2(s.rx - s.AX, s.ry - s.AY) - s.ang) * 6 - s.av * 3; set('KeyW', s.len > L + 3); set('KeyS', s.len < L - 3); set('KeyD', u > .25); set('KeyA', u < -.25); } env.step(1000 / 60); }
+  [...down].forEach(c => env.keyUp(c)); env.step(1500); await settle(); assert.equal(st.ok, false, status(env)); clean(env, base, 'fishing');
+});
+test('적정: pH 는 맞는데 뜨거우면 온도를 짚어 준다', async () => {
+  for (const seed of [1, 2, 3, 4]) { const env = await createEnv({ seed, gl: false }), [st] = open(env, 'chemMix'), H = env.MG.cx, ok = () => H.s.ph >= 7 && H.s.ph <= 7.4;
+    for (let i = 0; i < 60 && !(ok() && H.s.temp > 46); i++) env.tap(H.s.ph > 7.2 ? 'Digit1' : 'Digit2'); assert.ok(ok() && H.s.temp > 46); env.tap('Space'); assert.match(status(env), /뜨겁다/); env.step(2000); await settle(); assert.equal(st.ok, null); env.tap('Escape'); }
+});
+test('실로폰 · 드럼은 그 악기로 보이고, 보이는 음판을 눌러 이길 수 있다', async () => {
+  const env = await createEnv({ seed: 31 }), base = env.leaks(), shape = {};
+  for (const id of ['simon', 'simonDrum']) { const [st] = open(env, id); env.step(100); const d3 = env.doc.querySelector('canvas.mgCanvas[data-own3d]'), H = env.MG.sm;
+    const [sc, cam] = d3._last, part = {}; sc.traverse(o => { if (o.isGroup && o.userData.i !== undefined) part[o.userData.i] = o; }); assert.equal(Object.keys(part).length, 4, id); shape[id] = Object.values(part).map(g => g.children.map(m => m.geometry.type).join()).join('|');
+    for (let i = 0; i < 400 && !st.done; i++) { if (!H.busy) for (const v of H.seq) { const w = part[v].getWorldPosition(new THREE.Vector3()).project(cam); assert.ok(Math.abs(w.x) < .95 && Math.abs(w.y) < .95, `${id} ${v}: 화면 밖`); env.mouse('mousedown', d3, (w.x + 1) / 2 * d3.width, (1 - w.y) / 2 * d3.height); env.step(250); } env.step(100); }
+    await settle(); assert.equal(st.ok, true, id + ' ' + status(env)); clean(env, base, id); }
+  assert.notEqual(shape.simon, shape.simonDrum);
+});
+test('자물쇠: 고정된 핀은 색 말고도 표시가 바뀐다 · 책상 나뭇결은 판마다 새 텍스처', async () => {
+  const env = await createEnv({ seed: 13 }), [st] = open(env, 'lockpick'); env.step(100); const tags = () => { const t = []; env.doc.querySelector('canvas.mgCanvas[data-own3d]')._last[0].traverse(o => { if (o.isMesh && o.material.map && o.geometry.type === 'PlaneGeometry') t.push(o.material.map); }); return t; }, a = tags(); assert.equal(new Set(a).size, 5, '핀 번호 다섯 개가 서로 다르다');
+  const H = env.MG.lp, i = H.order[0]; for (let k = 0; k < i; k++) env.tap('KeyD'); env.step(200); env.key('Space'); for (let k = 0; k < 300 && !H.set[i]; k++) env.step(16); env.keyUp('Space'); env.step(400); const b = tags(); assert.ok(H.set[i]); b.forEach((m, k) => assert.equal(m !== a[k], k === i)); env.tap('Escape'); await settle(); assert.equal(st.ok, false);
+  const wood = () => { open(env, 'maze'); env.step(60); let w = null; env.doc.querySelector('canvas.mgCanvas[data-own3d]')._last[0].traverse(o => { if (o.isMesh && o.material.map && o.material.map.wrapS === THREE.RepeatWrapping) w = o.material.map; }); env.tap('Escape'); return w; }, w1 = wood(), w2 = wood(); assert.ok(w1 && w2 && w1 !== w2); assert.equal(w1.image, w2.image, '그림은 한 번만 그린다');
+});
 test('놀이 글자는 영어 · 일본어 · 중국어로 모두 나온다', async () => {
   const env = await createEnv({ seed: 21 }), dom = new Map(), cv = new Set(), HG = /[가-힣]/, trSpy = (env.win.__i18n = { tr: t => { cv.add(t); return 'x x'; } }), grab = id => { ['mgTitle', 'mgHint', 'mgStatus'].forEach(k => { const n = env.doc.getElementById(k); if (n.innerHTML && k === 'mgHint') dom.set('H' + n.innerHTML, id); else if (HG.test(n.textContent)) dom.set(n.textContent, id); }); env.doc.querySelectorAll('#mgBody button, #mgBody .mgInfo, #mgBody .btn, #mgAltBar button, #mgKeys button').forEach(n => { if (HG.test(n.textContent)) dom.set(n.children.length ? 'H' + n.innerHTML : n.textContent, id); }); env.stats.text.forEach(t => { if (HG.test(t)) cv.add(t); }); env.stats.text.length = 0; };
   for (const id of IDS) { const [st, o] = open(env, id); env.step(200); grab(id); const step = env.step; env.step = (...a) => { step(...a); if (env.MG.active) grab(id); }; SOLVE[kindOf(id)](env, st, 60, o); env.step = step; env.step(3000); await settle(); }

@@ -115,8 +115,11 @@ function open(title, hint) {
   { const body = $('mgBody'); ST.obs = new MutationObserver(() => { body.querySelectorAll('canvas.mgCanvas:not([data-st]):not([data-own3d])').forEach(c => { if (c.width >= 200 && c.height >= 120) stageWrap(c); }); fitSoon(); }); ST.obs.observe(body, { childList: true, subtree: true }); }
   // 캔버스 없는 미니게임(버튼 · 카드 격자 등): 첫 화면이 그려진 뒤 본문 첫 덩어리를 같은 무대에 얹는다
   later(() => { const body = $('mgBody'); if (!MG.active || body.querySelector('canvas.mgCanvas, .mgStage')) return; const el = [...body.children].find(e => !e.classList.contains('mgInfo') && e.offsetWidth >= 200 && e.offsetHeight >= 100); if (el) { el.style.background = el.style.background || 'transparent'; stageWrap(el); } }, 60);
-  injectAltBar(title); later(showDeduce, 60000);   // 단서 추리(즉시 해독)는 두 번 실패하거나 1분이 지나야 나온다
+  injectAltBar(title); ['mgTitle', 'mgHint', 'mgAltBar'].forEach(id => ST.obs.observe($(id), { childList: true, subtree: true, characterData: true }));   // 제목 · 설명은 조금 늦게 번역된다 → 글이 길어지면 창 크기를 다시 맞춘다
+  later(showDeduce, 60000);   // 단서 추리(즉시 해독)는 두 번 실패하거나 1분이 지나야 나온다
   inputBridge(); fitF = 0; fitSoon(); { const rs = () => fitSoon(); addEventListener('resize', rs); cleanups.push(() => removeEventListener('resize', rs)); }
+  // 글꼴 조각이 늦게 오거나 안내 줄이 길어져 창이 화면보다 커지면 다시 맞춘다 (맞춘 뒤 높이가 그대로면 멈춘다)
+  if (typeof ResizeObserver === 'function') { const w = $('mg').querySelector('.win'), ro = new ResizeObserver(() => { const h = w.getBoundingClientRect().height; if (h > innerHeight - 20 && Math.abs(h - fitH) > 1) { fitH = h; fitSoon(); } }); fitH = 0; ro.observe(w); cleanups.push(() => ro.disconnect()); }
   return new Promise(res => { finish = res; });
 }
 function showDeduce() { const b = document.getElementById('mgDeduce'); if (b && MG.active) { b.style.display = ''; b.parentNode.style.display = 'flex'; fitSoon(); } }
@@ -162,7 +165,7 @@ const PADKEYS = {
   stampApprove: [ARROWS[0], ARROWS[1], ['확인', 'Space']], cassetteSplice: [ARROWS[0], ARROWS[1], ['확인', 'Space']],
   microscopeSlide: [['초점 −', 'KeyQ'], ['초점 +', 'KeyE'], ['미동 −', 'KeyF'], ['미동 +', 'KeyR'], ['확인', 'Space']],
   hoopShot: [ARROWS[2], ARROWS[3], ['누르기', 'Space']], ouija: [['누르기', 'Space']], timing: [['누르기', 'Space']], gacha3D: [['↻', 'KeyD']], filmFocus: [...ARROWS, ['확인', 'Space']],
-  valveBalance: [['A −', 'KeyQ'], ['B −', 'KeyW'], ['C −', 'KeyE']],
+  valveBalance: [['1 −', 'KeyQ'], ['2 −', 'KeyW'], ['3 −', 'KeyE']],
 };
 const STICK_ARROWS = new Set(['fishing', 'maze', 'lockpick']);   // 스틱을 커서 대신 방향키로 쓰는 놀이
 let KIND = '', touchUser = false;
@@ -233,13 +236,13 @@ function inputBridge() {
 /* ---------- 창 크기 맞춤 ----------
    놀이 화면은 460~640px 로 그려진다. 낮은 창(640×360)이나 가로로 든 휴대폰에서는 아래쪽이 잘려 스크롤해야 했고, 큰 화면에서는 우표만 했다.
    낮은 화면: 왼쪽에 놀이 · 오른쪽에 설명을 나란히. 그 밖에는 남는 높이에 맞춰 놀이 부분만 줄이거나 조금 키운다 */
-let fitF = 0;
+let fitF = 0, fitH = 0;   // fitH: 넘친 창 높이 (같은 높이로 두 번 맞추지 않는다)
 function fitSoon() { if (fitF || !SES) return; const s = SES; fitF = 1; later(() => { fitF = 0; if (SES === s) fit(); }, 0); }
 function fit() {
   const m = $('mg'), win = m.querySelector('.win'), body = $('mgBody'); if (!win || !body.firstElementChild) return;
-  const iw = innerWidth, ih = innerHeight, side = ih < 560 && iw / ih > 1.45; m.classList.toggle('mgSide', side);
   body.style.zoom = ''; win.style.width = ''; m.style.removeProperty('--mgt');
   const ui = win.offsetWidth ? win.getBoundingClientRect().width / win.offsetWidth || 1 : 1;   // 설정의 글자 크기(--ui) 배율
+  const iw = innerWidth, ih = innerHeight, side = ih / ui < 560 && iw / ih > 1.45; m.classList.toggle('mgSide', side);   // UI 크기를 키운 720p 도 '낮은 화면'이다 (예전엔 놀이가 절반으로 줄었다)
   let bw = 0, top = 1e9, bot = 0; [...body.children].forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.right < 0 || getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') return; bw = Math.max(bw, r.width); top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); });
   const bh = bot - top; if (!(bw > 0) || !(bh > 0)) return;
   const all = win.getBoundingClientRect().height, room = side ? ih - 44 * ui : ih - 26 - (all - body.getBoundingClientRect().height), wide = side ? iw * .96 - 48 * ui - 200 * ui : iw * .94 - 52 * ui;
@@ -264,7 +267,7 @@ function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, p
   const pad = { valves: [.1, .1, .1, .62], breaker: [.1, .1, .1, .6], microscope: [.62, .08, .08, .12], projector: [.66, .08, .08, .12], antenna: [.12, .12, .26, .14], pipe: [.1, .1, .22, .1], stamp: [.1, .26, .1, .12], omr: [.1, .2, .1, .12], magnets: [.1, .24, .1, .12], cards: [.1, .3, .1, .12], tape: [.1, .1, .1, .12] }[prop] || (knobs ? [.12, .12, .1, .42] : [.1, .1, .1, .12]);
   const vw = 1.6 + pad[0] + pad[1], vh = 1.6 * c.height / c.width + pad[2] + pad[3], W = 580, H = Math.round(580 * vh / vw); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
   r.domElement.className = 'mgCanvas'; r.domElement.dataset.own3d = '1'; c.dataset.st = '1'; c.parentNode.insertBefore(r.domElement, c);
-  c.style.cssText += ';position:fixed;left:-10000px;top:0;opacity:0;pointer-events:none';
+  c.style.cssText += ';position:fixed;left:-10000px;top:-10000px;opacity:0;pointer-events:none';
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0a0908); const cam = new THREE.PerspectiveCamera(30, W / H, .05, 30);
   sc.add(new THREE.HemisphereLight(0xfff2e0, 0x120c08, .55)); const L = new THREE.SpotLight(0xfff0dc, 22, 8, .7, .5, 1.3); L.position.set(.6, 2.2, 2.4); sc.add(L, L.target);
   const asp = c.width / c.height, sw = 1.6, shh = sw / asp, tex = new THREE.CanvasTexture(c._hi || c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;   // 매 프레임 올리는 화면이라 밉맵은 만들지 않는다
@@ -365,7 +368,7 @@ function canvas(w, h) { const c = document.createElement('canvas'); c.width = w;
 // 3D 화면에 올릴 2D 그림은 두 배로 촘촘하게 그린다 (예전엔 460px 그림을 늘려 글씨가 뭉개졌다). 좌표 · 클릭 판정은 그대로 c(가로 w)를 쓴다
 function hiCanvas(w, h) {
   const c = canvas(w, h), hi = document.createElement('canvas'); hi.width = w * 2; hi.height = h * 2; hi.className = 'mgHi';
-  hi.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}px;opacity:0;pointer-events:none`; $('mgBody').appendChild(hi);   // 화면에 붙어 있어야 글자가 번역된다
+  hi.style.cssText = `position:fixed;left:-10000px;top:-10000px;width:${w}px;opacity:0;pointer-events:none`; $('mgBody').appendChild(hi);   // 화면에 붙어 있어야 글자가 번역된다
   const g = hi.getContext('2d'); g.scale(2, 2); c._hi = hi; c.getContext = () => g; return c;
 }
 $('mgCancel').onclick = () => { if (finish) cancel(); };
@@ -2691,7 +2694,7 @@ function hoopShot({ title = '체육관 코트 — 물리 궤적 자유투 (3골 
   //   조준 점선 · 파워 게이지 · 점수판도 3D. 마우스 입력은 숨긴 원래 캔버스의 같은 위치로 넘긴다.
   (() => { let r; try { r = makeGL({ antialias: true }); } catch (e) { return; }
     r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(480, 300); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.domElement.className = 'mgCanvas'; r.domElement.dataset.own3d = '1'; c.dataset.st = '1'; c.parentNode.insertBefore(r.domElement, c);
-    c.style.cssText += ';position:fixed;left:-10000px;top:0;opacity:0;pointer-events:none';
+    c.style.cssText += ';position:fixed;left:-10000px;top:-10000px;opacity:0;pointer-events:none';
     const X = x => (x - 240) / 100, Y = y => (255 - y) / 100;
     const sc = new THREE.Scene(); sc.background = new THREE.Color(0x101318); const cam = new THREE.PerspectiveCamera(34, 480 / 300, .05, 40); cam.position.set(0, 1.25, 4.6); cam.lookAt(0, .95, 0);
     sc.add(new THREE.HemisphereLight(0xfff4e0, 0x2a1a10, .7)); const L = new THREE.SpotLight(0xfff2dc, 40, 14, .7, .5, 1.2); L.position.set(.5, 4.5, 2.5); L.target.position.set(.5, .8, 0); sc.add(L, L.target);

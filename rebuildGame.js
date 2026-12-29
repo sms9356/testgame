@@ -691,8 +691,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
     const bx = (m, x1, x2, y1, y2, z1, z2) => { const o = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, y2 - y1, z2 - z1), m); o.position.set((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); o.receiveShadow = true; group.add(o); return o; };
     // 예전 입구 (서쪽 계단실 1층 북쪽): 철판으로 덮고 폐쇄 표시
     { const L = MAIN.layout, x0 = -L.L / 2 + .3, x1 = -L.L / 2 + 5.0, z0 = L.zN + .1, z1 = L.zN + 1.3;
-      bx(new THREE.MeshStandardMaterial({ color: 0x5a5e60, roughness: .5, metalness: .6 }), x0, x1, .02, .05, z0, z1);
-      for (let k = 0; k < 6; k++) bx(new THREE.MeshStandardMaterial({ color: k % 2 ? 0x1a1a1a : 0xd8b820, roughness: .6 }), x0 + k * (x1 - x0) / 6, x0 + (k + 1) * (x1 - x0) / 6, .05, .06, z1 - .12, z1);
+      bx(new THREE.MeshStandardMaterial({ color: 0x5a5e60, roughness: .5, metalness: .6 }), x0, x1, .016, .030, z0, z1);
+      for (let k = 0; k < 6; k++) bx(new THREE.MeshStandardMaterial({ color: k % 2 ? 0x1a1a1a : 0xd8b820, roughness: .6 }), x0 + k * (x1 - x0) / 6, x0 + (k + 1) * (x1 - x0) / 6, .030, .034, z1 - .12, z1);
       const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#d8b820'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#1a1a1a'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('폐 쇄', 128, 40); g.font = '18px sans-serif'; g.fillText('지하 출입은 중앙계단으로', 128, 78);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.8, .3), new THREE.MeshBasicMaterial({ map: t })); m.position.set((x0 + x1) / 2, .061, (z0 + z1) / 2); m.rotation.x = -Math.PI / 2; group.add(m); }
   }

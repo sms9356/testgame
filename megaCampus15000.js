@@ -517,8 +517,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
         [[-.44, -.44], [.44, -.44], [-.44, .44], [.44, .44]].forEach(([cx0, cz0]) => {
           pbox(.06, 2.15, .06, mintBoothM, px + cx0, 1.12, pz + cz0, g);
         });
-        pbox(.04, 2.1, .88, glassM, px, 1.12, pz - .44, g, { cast: false });
-        pbox(.04, 2.1, .88, glassM, px, 1.12, pz + .44, g, { cast: false });
+        pbox(.88, 2.1, .04, glassM, px, 1.12, pz - .44, g, { cast: false });
+        pbox(.88, 2.1, .04, glassM, px, 1.12, pz + .44, g, { cast: false });
         pbox(.04, 2.1, .88, glassM, px + .44, 1.12, pz, g, { cast: false });   // 뒷벽 유리 (예전엔 가로세로가 뒤바뀌어 부스 한가운데를 가르며 전화기를 관통했다)
         // 부스 내부 은색 카드/동전 겸용 공중전화기 & 천장 조명
         pbox(.22, .42, .28, chromeM, px + .26, 1.32, pz, g);
@@ -677,7 +677,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       // 스코어보드 (북동): TEAM 1~9 R · B · S · O
       { const bx = x1 - 4.0, bz = z0 + .6; [-1.6, 1.6].forEach(d => pcyl(.08, .08, 2.6, darkMetal, bx + d, 1.3, bz, g)); pbox(4.0, 2.0, .15, PM(0x1e4a32, .6), bx, 3.4, bz, g);
         pmesh(new THREE.PlaneGeometry(3.8, 1.8), new THREE.MeshBasicMaterial({ map: makeSign('TEAM  1 2 3 4 5 6 7 8 9  R  ·  B ●● S ●● O ●●', '#1e4a32', '#f0f0e0', 20) }), bx, 3.4, bz + .08, g, { cast: false }); addCol(bx - 1.7, bx + 1.7, bz - .1, bz + .1); }
-      shed(g, cx - 1.0, z0 + 1.6, 3.0, 2.0, '볼펜 · 장비 보관소');
+      shed(g, cx - 1.0, z0 + 1.0, 3.0, 2.0, '볼펜 · 장비 보관소');
       // 그라운드 정비 카트 (롤러) · 남측 현판 벽
       { const rx = cx + 2.4, rz = z0 + 2.0; pcyl(.4, .4, 1.0, PM(0x2a6a3a, .5, .4), rx, .4, rz, g, { rz: Math.PI / 2 }); pbox(.8, .5, .6, PM(0x2a6a3a, .5, .4), rx, .9, rz + .6, g); addCol(rx - .55, rx + .55, rz - .45, rz + .95); }
       pbox(3.2, 1.6, .4, stoneM, cx - 9.0, .8, z1 + .4, g); addCol(cx - 10.6, cx - 7.4, z1 + .2, z1 + .6);
@@ -874,7 +874,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       [84.0, 0, -34.0, 0, 1, 1, 1]
     ]);
     // (8차) 발광 자판기 → 2008 음료 자판기 모델 (out08 vending · 진열창 캔 3단 6열 발광 · 동전부 · 꺼내는 곳) — 같은 세 자리 · 같은 방향 (재질 3 InstancedMesh)
-    out08Instances(OUT, 'vending', [[58.0, 0, 20.8, 0], [-74.2, 0, -36.5, Math.PI / 2], [-76.2, 0, 36.5, Math.PI / 2]]
+    out08Instances(OUT, 'vending', [[57.76, 0, 20.8, 0], [-74.2, 0, -36.5, Math.PI / 2], [-76.2, 0, 36.5, Math.PI / 2]]
       .filter(([px, , pz]) => !REBUILT.some(([x1, x2, z1, z2]) => px > x1 && px < x2 && pz > z1 && pz < z2)).map(([x, y, z, ry]) => placeMatrix(x, y, z, ry)), { cast: true });
     placeGlb('assets/models/sf/sf_anim_trophy_clock.glb', [
       [75.2, 0, 31.2, 0, 1, 1, 1],
@@ -904,16 +904,15 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     ]);
     // ③ 깨진 콘크리트 블록 및 적벽돌 파편 더미 (보행로 및 별관 주변 침범 0건!)
     placeGlb('assets/models/sf/sf_rubble_concrete_blocks.glb', [
-      [-48.5, 0,  26.5, 0.8, 1, 1, 1],
       [-74.0, 0, -49.5, 1.7, 1, 1, 1],
       [ 73.5, 0,  48.5, 0.9, 1, 1, 1]
     ]);
     // ④ 노후 외벽 2단 에어컨 실외기 & 통풍 루버 (sf_weathered_ac_louver.glb)
     placeGlb('assets/models/sf/sf_weathered_ac_louver.glb', [
-      [ 68.3, 0,  16.8, Math.PI / 2, 1, 1, 1],
+      [ 68.57, .13,  15.6, Math.PI / 2, 1, 1, 1],   // 매점 동쪽 벽 (예전엔 벽 속 · 매점 실외기와 겹쳤다)
       // 본관: 예전엔 북쪽 복도 창 앞에 옆으로 서서 벽 · 창을 파고들었다 → 창 없는 동 · 서 끝벽(x = ±49.8) 1층에 등을 붙인다 (모델 뒷면 = 로컬 -z 0.19m)
-      [-49.99, 0,  4.0, -Math.PI / 2, 1, 1, 1],
-      [ 49.99, 0,  4.6, Math.PI / 2, 1, 1, 1],
+      [-50.02, 0,  4.0, -Math.PI / 2, 1, 1, 1],
+      [ 50.02, 0,  4.6, Math.PI / 2, 1, 1, 1],
       [-74.1, 0, -46.5, Math.PI / 2, 1, 1, 1],
       [ 72.8, 0,  44.5, -Math.PI / 2, 1, 1, 1]
     ]);

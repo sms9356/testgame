@@ -9096,7 +9096,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
       pmesh(new THREE.PlaneGeometry(2.4, .30), new THREE.MeshBasicMaterial({ map: makeSign('학생 자전거 보관소 — 잠금장치 확인', '#1c2e3a', '#e6f0f4', 22) }), kx, 2.12, kz + 1.22, O, { cast: false });
       for (let b = 0; b < 5; b++) {
         const bx0 = kx - 1.3 + b * .65, bCol = PM([0x982828, 0x244888, 0x286840, 0xd0a028, 0x383c42][b], .4, .6);
-        const bg = new THREE.Group(); bg.position.set(bx0, 0, kz); if (b === 4) { bg.rotation.z = 1.25; bg.position.y = .12; } bg.userData.dynamic = true; O.add(bg);
+        const bg = new THREE.Group(); bg.position.set(bx0, .08, kz); if (b === 4) { bg.rotation.z = 1.25; bg.position.y = .20; } bg.userData.dynamic = true; O.add(bg);
         [-.42, .42].forEach(wz2 => {
           const wh = new THREE.Mesh(new THREE.TorusGeometry(.28, .025, 8, 18), frameM);
           wh.rotation.y = Math.PI / 2; wh.position.set(0, .30, wz2); bg.add(wh);

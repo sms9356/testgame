@@ -16,7 +16,7 @@ const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); 
 // 옛 체육관(x 27.4~48.6, z 11.8~37.2) · 옛 야외농구장(z 37.6~54.2) 터: 건물 · 코트를 옮긴 뒤 인도 연석에 둘러싸인 빈 잔디만 남았다
 //   → 2008년 학교 숲 쉼터: 국화 화단 2 · 등나무 그늘막(퍼걸러) + 마주 보는 벤치 2 · 디딤돌 · 기증 표석 · 둘레 은행나무 · 향나무
 //   (메시 하나 · 정점 색 · 그림자 없음 — clutterKit, 나무는 기존 은행나무/향나무 인스턴스에 더한다)
-export const LAWN_GARDEN = { bedA: [40, 21.5], bedB: [40, 30.0], perg: [40, 41.5] };
+export const LAWN_GARDEN = { bedA: [40, 22.6], bedB: [40, 30.0], perg: [40, 41.5] };
 export const LAWN_TREES = [[34.0, 17.5], [46.5, 17.5], [34.0, 34.5], [46.5, 34.5], [34.5, 49.5], [43.5, 49.5]];
 export const LAWN_JUNIPER = [[35.6, 25.8], [44.4, 25.8]];
 let seed = 20081012; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -248,7 +248,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       bx('steel', x1 - x0 - .6, .04, .04, (x0 + x1) / 2, .34, (z0 + z1) / 2 + .3); info.bikeShed = 1; }
     // (b) 체육 창고 별동 3.2 × 2.4 (보관대 서쪽 끝 · 벽돌 + 철문 + 날짜판 '증축 2004'): 벽에 충돌
     { const cx = 51.1, cz = -5.1, w = 3.2, d = 2.4, h = 2.6; bx('brick', w, h, .2, cx, h / 2, cz - d / 2); bx('brick', .2, h, d, cx - w / 2, h / 2, cz); bx('brick', .2, h, d, cx + w / 2, h / 2, cz);
-      bx('brick', w - 1.4, h, .2, cx - .7 - .0, h / 2, cz + d / 2); bx('steel', 1.2, 2.1, .06, cx + .8, 1.05, cz + d / 2 + .02); bx('plate', w + .3, .12, d + .3, cx, h + .06, cz);
+      bx('brick', w - 1.4, h, .2, cx - .7 - .0, h / 2, cz + d / 2); bx('steel', 1.2, 2.1, .06, cx + .8, 1.05, cz + d / 2 + .02); bx('plate', w - .2, .12, d + .3, cx + .25, h + .06, cz);   /* 서쪽은 본관 벽에 붙는다 */
       col(cx - w / 2 - .1, cx + w / 2 + .1, cz - d / 2 - .1, cz + d / 2 + .1); info.storeAnnex = 1;
       const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText('증축 2004', 64, 22); g2.font = '11px sans-serif'; g2.fillText('체육 창고 · 서린고', 64, 40);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .22), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(cx - .9, 1.7, cz + d / 2 + .11); root.add(pl); }

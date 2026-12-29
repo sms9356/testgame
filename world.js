@@ -4587,6 +4587,9 @@ export function buildWorld(scene) {
     _o.position.set(x, 0, z); _o.rotation.set(0, rnd() * 6, 0); _o.scale.setScalar(rr(.6, 1.5)); _o.updateMatrix(); grM.push(_o.matrix.clone());
   }
   _o.scale.set(1, 1, 1);
+  // 담 · 화단 · 계단 · 테니스장 울타리에 박힌 포기는 심지 않는다 (난수 호출은 그대로)
+  const GRASS_OFF = [[-14.5, -7.5, 16.6, 20.6], [4.5, 22.5, 12.9, 17.1], [2.5, 15.5, 23.4, 25.9], [48.5, 65.5, 27.5, 48.5], [-114.5, 114.5, 69.2, 70.8], [-20.7, -12.3, -44.5, -37.5], [-11.3, -7.1, 67.2, 69.4], [6.2, 7.8, -36.5, -34.8], [-15.1, -13.9, 57.8, 59.1], [-30.8, -19, 59.7, 60.8]];
+  for (let i = grM.length - 1; i >= 0; i--) { const e = grM[i].elements; if (GRASS_OFF.some(q => e[12] > q[0] && e[12] < q[1] && e[14] > q[2] && e[14] < q[3])) grM.splice(i, 1); }
   inst(OUT, grassG, new THREE.MeshStandardMaterial({ map: T.makeGrass(), alphaTest: .45, side: THREE.DoubleSide, roughness: 1, color: 0xb8c8a0 }), grM);
 
   // 하늘: 별 + 달

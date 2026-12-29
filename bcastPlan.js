@@ -52,7 +52,7 @@ at('PARK', 7.37, 6.82, PI, 'pa'); at('AVRK', 7.99, 6.82, PI, 'av'); put(Bc('BATB
 [[2.58, 3.95, HP + .1], [2.55, 5.02, HP - .15], [4.80, 3.92, -HP - .1], [4.84, 5.08, -HP + .2]].forEach(([x, z, r], i) => chair(Bc('PLYC'), x, z, r, 'chM' + i));
 put(Fa('WBRD'), 3.34, SITE.Z1 + .004, 0, { y: 1.42, s: .60, t: 'wb' });   // 화이트보드 (부원 · 이번 주 당번)
 put(Bc('MIRN'), 2.26, SITE.Z1 + .004, 0, { y: .46, t: 'mirror' }); put(Bc('TRCH'), 1.90, SITE.Z1 + .004, 0, { y: 1.42, t: 'torch' });
-[4.80, 5.52, 6.24].forEach((x, i) => put(Rm('LOCK'), x, SITE.Z1 + .225, 0, { c: [.36, .21, 1.20], t: 'lock' + i })); at('TRPS', 5.16, SITE.Z1 + .20, 0, 'trophy', { y: 1.20, free: 1 });
+[4.80, 5.52, 6.24].forEach((x, i) => put(Rm('LOCK'), x, SITE.Z1 + .252, 0, { c: [.36, .21, 1.20], t: 'lock' + i })); at('TRPS', 5.16, SITE.Z1 + .225, 0, 'trophy', { y: 1.20, free: 1 });
 put('sf_sofa', .52, 4.46, HP, { c: [.46, .975, .80], t: 'sofa' });
 [1.95, 2.86].forEach((z, i) => put(Rm('LOWC'), .225, z, HP, { c: [.21, .45, .90], t: 'lowc' + i })); [1.88, 3.12].forEach((z, i) => put(Bc('TPSW'), .016, z, HP, { y: 1.34, t: 'tps' + 'AB'[i] }));
 put(St('CABS'), .255, 7.86, HP, { c: [.24, .405, 1.90], t: 'gear' }); put(Gd('TVST'), .30, 9.08, HP, { c: [.21, .25, 1.0], t: 'cctv' });   // 기자재함 · CCTV 수상기와 녹화기
@@ -65,13 +65,13 @@ at('BDRP', SITE.W - .10, 3.20, -HP, 'backdrop', { y: .42, free: 1 }); at('NDSK',
 [[12.75, 2.25, .10], [12.75, 4.20, -.10]].forEach(([x, z, r], i) => at('CAMT', x, z, HP + r, 'cam' + i)); put(Gd('TVST'), 13.55, 3.22, HP, { c: [.21, .25, 1.0], t: 'talent' });   // 카메라 둘 · 진행자가 보는 확인용 수상기
 at('LPIP', 13.75, 3.20, HP, 'lights', { y: 2.62, free: 1 });
 at('RDTB', 9.84, 4.42, HP, 'radio'); [4.08, 4.76].forEach((z, i) => chair(Bc('PLYC'), 10.60, z + (i ? .10 : -.10), -HP + (i ? .1 : -.1), 'chR' + i));   // 라디오 탁자: 진행자는 창 너머 조정실을 본다
-[11.65, 13.05].forEach((x, i) => put(Fa('ARC1'), x, SITE.Z1 + .235, 0, { c: [.45, .225, 1.8], t: 'master' + i })); put(Fa('ARC2'), 12.35, SITE.Z1 + .235, 0, { c: [.24, .225, 1.8], v: [.52, 1, 1], t: 'masterM' });
+[11.65, 13.05].forEach((x, i) => put(Fa('ARC1'), x, SITE.Z1 + .265, 0, { c: [.45, .225, 1.8], t: 'master' + i })); put(Fa('ARC2'), 12.35, SITE.Z1 + .265, 0, { c: [.24, .225, 1.8], v: [.52, 1, 1], t: 'masterM' });
 [16.22, 17.07].forEach((x, i) => put(St(i ? 'CABG' : 'CABS'), x, SITE.Z1 + .245, 0, { c: [i ? .44 : .40, .235, 1.9], t: 'prop' + i }));
 at('BLRS', SITE.W - .08, 7.55, -HP, 'chroma', { free: 1 }); put(Rm('RTBS'), 15.75, 7.55, 0, { c: [.40, .40, .75], t: 'talk' }); [[15.02, 6.95, 2.2], [15.02, 8.15, .95]].forEach(([x, z, r], i) => chair(St('CHAIR'), x, z, r, 'chT' + i));
 put(Rm('OTBL'), 10.10, 9.10, HP, { c: [.30, .60, .74], t: 'side' }); put(Rm('FCART'), 11.75, 9.36, 0, { c: [.57, .30, 1.19], t: 'fcart' }); put(Rm('MIC'), 14.25, 5.72, -.4, { c: [.12, .12, 1.5], t: 'mstand' }); put(Rm('MSTD'), 14.55, 6.10, -.7, { c: [.16, .16, 1.3], t: 'sstand' });
 for (const x of [9.75, 17.0]) at('CRPK', x, 9.80, PI, 'curS', { y: .80, free: 1 }); for (const x of [10.75, 12.05, 13.35, 14.65, 15.95]) at('CRPC', x, 9.80, PI, 'curS', { y: .80, free: 1 });
 // ── 장비실 ──
-at('ASHA', 6.68, SITE.Z2 - .24, PI, 'shelfA'); at('ASHB', 7.96, SITE.Z2 - .24, PI, 'shelfB'); at('TDEV', 6.68, SITE.Z2 - .25, PI, 'device', { y: .985, free: 1 });
+at('ASHA', 6.68, SITE.Z2 - .262, PI, 'shelfA'); at('ASHB', 7.96, SITE.Z2 - .262, PI, 'shelfB'); at('TDEV', 6.68, SITE.Z2 - .272, PI, 'device', { y: .985, free: 1 });
 put(Bc('CBLW'), EQ.x1 + EQ.t + .004, 8.78, HP, { y: 1.20, t: 'cables' });
 
 // ── 19인치 장비 앞판 (mm · 왼쪽 아래 원점 · 너비 482.6 · 1U = 44.45) ── 랙 모델 · 불빛 · 조작 화면이 같은 자리를 쓴다

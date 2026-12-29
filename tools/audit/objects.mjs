@@ -2,7 +2,7 @@
 //   덩어리(comp): 꼭짓점이 이어진 삼각형 묶음 (의자 다리 하나 · 상판 하나 …) — 깊이는 덩어리끼리 잰다
 import { THREE, MeshBVH } from './env.mjs';
 const V3 = THREE.Vector3, _v = new V3();
-export const EPS = .02;
+export const EPS = .0205;   // 2cm (소수점 어림까지)
 // 볼록 껍질 대신: 여러 방향의 끝점만 모은다 (깊이를 재는 데 충분하다)
 const DIRS = []; for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) if (x || y || z) { const l = Math.hypot(x, y, z); DIRS.push([x / l, y / l, z / l]); }
 const gcache = new Map();

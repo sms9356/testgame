@@ -1621,8 +1621,8 @@
  },
  "phone2": {
   "status": "applied",
-  "credits": 99.0,
-  "generation_id": "yoM3WxJYucVVLQghfkZY"
+  "credits": 49,
+  "generation_id": "1MgRUD8rZhvGeI2hRtnF"
  },
  "phone3": {
   "status": "applied",
@@ -1836,8 +1836,8 @@
  },
  "call_home_b1": {
   "status": "applied",
-  "credits": 67.0,
-  "generation_id": "GJ41xrzz8eOBLqOxGZgL"
+  "credits": 34,
+  "generation_id": "ZS8magvIDmWRXnNCNity"
  },
  "call_home_b2": {
   "status": "applied",
@@ -2171,8 +2171,8 @@
  },
  "nv_q1b": {
   "status": "applied",
-  "credits": 71.0,
-  "generation_id": "84Xc1plTfHy66zpHqqRO"
+  "credits": 34,
+  "generation_id": "SBDPztCCEkShPDu0lNFy"
  },
  "nv_q2b": {
   "status": "applied",
@@ -3166,8 +3166,8 @@
  },
  "vo_dorm_student": {
   "status": "applied",
-  "credits": 96.0,
-  "generation_id": "ddjkz2lz2vLycxhmMjGS"
+  "credits": 48,
+  "generation_id": "ff8noz5a0mybF17N19V7"
  },
  "vo_homeroom_tape": {
   "status": "applied",
@@ -3243,5 +3243,10 @@
   "status": "applied",
   "credits": 171.0,
   "generation_id": "ub00CiEzs5BDHWoA4RZs"
+ },
+ "v2_cf_vice": {
+  "status": "applied",
+  "credits": 31,
+  "generation_id": "BxMsqIRwbBva6YhnpCQL"
  }
 }

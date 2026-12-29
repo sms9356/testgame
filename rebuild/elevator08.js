@@ -220,7 +220,7 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   // 앞벽: 양옆 판 · 문 위 인방 · 문설주 안쪽
   for (const s of [-1, 1]) { bx(C, 'steel', s > 0 ? D.DW : -W - .012, s > 0 ? W + .012 : -D.DW, fl, H + .02, zf, zf + .032, .55, .4 + s * .1); bx(C, 'rail', s > 0 ? D.DW + .012 : -W, s > 0 ? W : -D.DW - .012, fl, y1 - .006, zf - .006, zf + .001); }
   bx(C, 'steel', -D.DW - .001, D.DW + .001, D.DH, H + .02, zf, zf + .032, .55, .8);
-  bx(C, 'rail', -D.DW - .03, D.DW + .03, -.02, fl + .003, zf, -.085); for (const z of [-.118, -.142, -.166]) bx(C, 'black', -D.DW - .03, D.DW + .03, fl + .0031, fl + .0036, z - .004, z + .004);   // 칸 쪽 문지방 · 홈
+  bx(C, 'rail', -D.DW - .03, D.DW + .03, -.02, fl + .003, zf, -.085); for (const z of [-.118, -.142, -.166]) bx(C, 'black', -D.DW - .03, D.DW + .03, fl + .0031, fl + .0045, z - .004, z + .004);   // 칸 쪽 문지방 · 홈
   // 천장: 도장 틀 + 우윳빛 등판 4칸 (12cm 턱) · 뒤쪽 환기 구멍 · 비상등 · 감시카메라 돔
   { const yt = H - .12 + .10, xi = .64, z1 = zb + .16, z2 = zf - .16, zm = (z1 + z2) / 2; bx(C, 'paint', -W, W, H, H + .05, zb, zf); const bar = (x1, x2, a, c, h = .045) => bx(C, 'paint', x1, x2, H - h, H + .001, a, c);
     bar(-W, W, zb, z1); bar(-W, W, z2, zf); bar(-W, -xi, z1, z2); bar(xi, W, z1, z2); bar(-.025, .025, z1, z2, .035); bar(-xi, xi, zm - .025, zm + .025, .035); void yt;
@@ -234,8 +234,8 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   plateG(C, 'plate', ATL.panel, PANEL.w, PANEL.h, PANEL.x, PANEL.y, zf - .0005, Math.PI, .012, .007); plateG(C, 'plate', ATL.side, SIDE.w, SIDE.h, W - .0005, SIDE.y, SIDE.u, -Math.PI / 2, .012, .007);
   const RG = new Map(); for (const q of CB) { const ry = q.face === 'front' ? Math.PI : -Math.PI / 2; btn(C, 'plate', key(q), q, ry); const id = key(q); if (!RG.has(id)) RG.set(id, bag()); ringG(RG.get(id), 'ring', q, ry); }
   const dispPlane = (B, w, h, x, y, z, ry) => { const g = new THREE.PlaneGeometry(w, h); g.rotateY(ry); g.translate(x, y, z); put(B, 'disp', g); };
-  dispPlane(C, .108, .060, PANEL.x, 1.451, zf - .0085, Math.PI);
-  bx(C, 'rubber', -.13, .13, 2.155, 2.245, zf - .012, zf + .001); dispPlane(C, .136, .076, 0, 2.2, zf - .0125, Math.PI);   // 문 위 층 표시
+  dispPlane(C, .108, .060, PANEL.x, 1.451, zf - .0094, Math.PI);
+  bx(C, 'rubber', -.13, .13, 2.155, 2.245, zf - .012, zf + .001); dispPlane(C, .136, .076, 0, 2.2, zf - .0136, Math.PI);   // 문 위 층 표시
   // 붙은 것들
   const dec = (B, k, w, h, x, y, z, ry, mk = 'dec') => plane(B, mk, DEC.S, DEC[k], w, h, x, y, z, ry), eps = .0016;
   { bx(C, 'rail', -W, -W + .006, 1.255, 1.505, -.985, -.795); dec(C, 'cert', .165, .233, -W + .0078, 1.38, -.89, Math.PI / 2); dec(C, 'help', .165, .233, -W + eps, 1.38, -.655, Math.PI / 2); dec(C, 'floors', .165, .233, W - eps, 1.40, -.50, -Math.PI / 2);
@@ -244,7 +244,7 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   // 거울
   const mir = mirror(THREE, car, { LITE, webgpu, n, M, annex: bname === '별관' });
   // 문짝: 스테인리스 판 + 맞닿는 고무 날 + 손때 · 스티커
-  const leaf = (par, s, z, k, th, H1, stickers, f = null) => { const B = bag(), a = s < 0 ? -.465 : .003, c = s < 0 ? -.003 : .465; bx(B, k, a, c, fl + .004, H1, z - th / 2, z + th / 2, .55, s < 0 ? .05 : .52); bx(B, 'rubber', s < 0 ? -.004 : 0, s < 0 ? 0 : .004, fl + .006, H1 - .002, z - th / 2 - .0008, z + th / 2 + .0008); stickers(B); const g = new THREE.Group(); g.name = 'elev_leaf'; g.userData.dynamic = true; par.add(g); flush(B, g, 'leaf', { f }); return g; };
+  const leaf = (par, s, z, k, th, H1, stickers, f = null) => { const B = bag(), a = s < 0 ? -.465 : .003, c = s < 0 ? -.003 : .465; bx(B, k, a, c, fl + .004, H1, z - th / 2, z + th / 2, .55, s < 0 ? .05 : .52); bx(B, 'rubber', s < 0 ? -.004 : 0, s < 0 ? 0 : .004, fl + .006, H1 - .002, z - th / 2 - .0013, z + th / 2 + .0013); stickers(B); const g = new THREE.Group(); g.name = 'elev_leaf'; g.userData.dynamic = true; par.add(g); flush(B, g, 'leaf', { f }); return g; };
   const inFace = s => B => { const z = D.CARD - .0165 - eps; dec(B, s < 0 ? 'lean' : 'finger', .1, .1, s * .22, 1.52, z, Math.PI); if (!LITE) { dec(B, 'hand', .36, .5, s * .2, 1.15, z, Math.PI); dec(B, 'scuff', .40, .12, s * .23, .28, z, Math.PI); } };
   const outFace = s => B => { const z = D.LAND + .0175 + eps; dec(B, s < 0 ? 'finger' : 'lean', .1, .1, s * .22, 1.52, z, 0, 'decH'); if (!LITE) { dec(B, 'hand', .36, .5, s * .2, 1.15, z, 0, 'decH'); dec(B, 'scuff', .40, .12, s * .23, .24, z, 0, 'decH'); } };
   const carL = leaf(car, -1, D.CARD, 'steel', .033, 2.115, inFace(-1)), carR = leaf(car, 1, D.CARD, 'steel', .033, 2.115, inFace(1));
@@ -254,12 +254,12 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   const landing = [], sill = D.WALL, face = D.FACE;
   for (let f = 0; f < n; f++) { const g = new THREE.Group(); g.name = 'elev_land' + f; g.position.y = f * FH; g.userData.dynamic = true; root.add(g); const B = bag();
     // 문틀: 얼굴 45mm · 안쪽 깊이 13cm, 마감면에서 20mm 나온다 (걸레받이가 문틀에 물린다)
-    for (const s of [-1, 1]) { bx(B, 'steelH', s > 0 ? D.DW : -D.OPEN - .012, s > 0 ? D.OPEN + .012 : -D.DW, 0, D.OPENH + .012, D.LAND + .0205, face + .020, .55, s * .2); bx(B, 'steelH', s > 0 ? D.DW + .021 : -D.OPEN, s > 0 ? D.OPEN : -D.DW - .021, 0, D.OPENH, -.055, D.LAND - .0195, .55, .3); bx(B, 'black', s > 0 ? D.DW + .021 : -D.SHW, s > 0 ? D.SHW : -D.DW - .021, -.3, 2.6, -.118, -.001); }
-    bx(B, 'steelH', -D.DW, D.DW, D.DH, D.OPENH + .012, D.LAND + .0205, face + .020, .55, .6); bx(B, 'black', -D.OPEN, D.OPEN, D.DH + .02, D.OPENH, -.05, D.LAND - .0195); bx(B, 'black', -D.SHW, D.SHW, D.DH + .02, 2.6, -.118, -.001);
+    for (const s of [-1, 1]) { bx(B, 'steelH', s > 0 ? D.DW : -D.OPEN - .012, s > 0 ? D.OPEN + .012 : -D.DW, 0, D.OPENH + .012, D.LAND + .0205, face + .020, .55, s * .2); bx(B, 'steelH', s > 0 ? D.DW + .021 : -D.OPEN, s > 0 ? D.OPEN : -D.DW - .021, 0, D.OPENH, -.055, D.LAND - .0195, .55, .3); bx(B, 'black', s > 0 ? D.DW + .026 : -D.SHW, s > 0 ? D.SHW : -D.DW - .026, -.296, 2.6, -.118, -.001); }
+    bx(B, 'steelH', -D.DW, D.DW, D.DH, D.OPENH + .012, D.LAND + .0205, face + .020, .55, .6); bx(B, 'black', -D.OPEN + .004, D.OPEN - .004, D.DH + .02, D.OPENH, -.05, D.LAND - .0195); bx(B, 'black', -D.SHW, D.SHW, D.DH + .02, 2.6, -.118, -.001);
     // 문지방 (홈 3줄) + 칸과의 3cm 틈: 틈 아래는 막음판
-    bx(B, 'steelH', -D.OPEN, D.OPEN, -.05, fl + .003, -.055, face + .020, .4, .1); for (const z of [D.LAND - .024, D.LAND, D.LAND + .024]) bx(B, 'black', -D.DW, D.DW, fl + .0031, fl + .0036, z - .004, z + .004); bx(B, 'black', -D.SHW, D.SHW, -.14, -.045, -.084, -.05);
+    bx(B, 'steelH', -D.OPEN, D.OPEN, -.05, fl + .003, -.055, face + .020, .4, .1); for (const z of [D.LAND - .024, D.LAND, D.LAND + .024]) bx(B, 'black', -D.DW, D.DW, fl + .0031, fl + .0045, z - .004, z + .004); bx(B, 'black', -D.SHW, D.SHW, -.14, -.045, -.084, -.05);
     // 층 표시기 (문틀 위 7cm) · 부름판 · 표지 · 점자블록
-    bx(B, 'rubber', -.245, .245, 2.24, 2.37, face, face + .028); bx(B, 'steelH', -.25, .25, 2.235, 2.24, face, face + .03); bx(B, 'steelH', -.25, .25, 2.37, 2.375, face, face + .03); dispPlane(B, .188, .105, 0, 2.305, face + .0286, 0);
+    bx(B, 'rubber', -.245, .245, 2.24, 2.37, face, face + .028); bx(B, 'steelH', -.25, .25, 2.235, 2.24, face, face + .03); bx(B, 'steelH', -.25, .25, 2.37, 2.375, face, face + .03); dispPlane(B, .188, .105, 0, 2.305, face + .0298, 0);
     const hb = HB[f], hk = hb.length > 1 ? 'call' : 'call1'; plateG(B, 'plateH', ATL[hk], .12, .26, D.CALLX, D.CALLY, face, 0, .010, .010); for (const q of hb) { btn(B, 'plateH', q.id, q, 0); }
     dec(B, 'sign', .15, .15, -.68, 1.62, face + .004, 0, 'decH'); bx(B, 'rubber', -.757, -.603, 1.543, 1.697, face, face + .003); dec(B, 'inter', .20, .073, D.CALLX, 1.255, face + eps, 0, 'decH');
     if (!LITE) dec(B, 'hand', .30, .34, D.CALLX + .02, 1.02, face + eps, 0, 'decH');

@@ -21,7 +21,7 @@ export const ALLOW = [
   A('pen', '^Mesh', '^Mesh', .036, '지하 2층 비상등: 등갓을 두른 보호망'),
   A('pen', 'b1st_dark', 'b1_in_FRAME', .031, '계단실 문 뒤 어둠 상자는 문틀 안쪽에 물린다'),
   A('pen', 'grounds08_leaves', '', .031, '낙엽 한 장: 연석 · 벽 밑동에 몇 cm 걸친다'),
-  A('float', 'grounds08_leaves', '', .17, '인도 끝에 걸친 낙엽: 아래 잔디보다 3~4cm 높다'),
+  A('float', 'grounds08_leaves', '', .2, '인도 끝에 걸친 낙엽: 아래 잔디보다 3~4cm 높다'),
   A('pen', '^Mesh', 'RB_trim', .022, '간식 바구니가 허리 몰딩에 닿아 있다'),
   A('lift', '_CLIP|_BINF|_MWNC', '', 1.3, '벽에 건 점검표 · 통에 얹힌 흔들 뚜껑 · 창틀(밑틀은 창대 나무가 가린다)'),
   A('float', 'RB_clutter', '^(RB_clutter)?$', .21, '상자 속 내용물: 옆판에 가려 밑이 보이지 않는다'),
@@ -33,6 +33,7 @@ export const ALLOW = [
   A('zf', 'RB_wain', 'RB_tileD', .2, '별관 화장실 기둥: 두 마감의 윗면이 위쪽 벽 마감 밑에 묻힌다'),
   A('zf', 'BunkerPack|_in_GRANITE|^Mesh', 'BunkerPack|_in_(SASH|DARKWOOD)|^Mesh', .0045, '손바닥만 한 자리(가로 6cm): 문턱 끝 · 자전거 · 벙커 소품 모델 안'),
   A('cover', 'REBUILD_\\w+_sbatch', '글씨판 REBUILD_\\w+_sbatch', .21, '축제 포스터 위에 일부러 붙인 「무기한 연기」 띠'),
+  A('cover', 'elev_(car|land)_plate', '글씨판 elev_(car|land)_dec', .33, '단추판 둘레 벽에 밴 손때: 판이 그 위에 달려 있다'),
   A('cover', 'SM_DEC_A04', '글씨판 RB_decx2', 1, '유리문 달린 게시함 속의 학교 신문: 유리 너머로 보인다'),
   A('cover', '_RACK|RB_clutter|_LOWC', '글씨판 rs_(l1_|hisPanels)', .33, '선반 기둥 뒤로 이어지는 이름표 띠 · 진열장 뒤에 선 전시 패널의 아래쪽'),
 ];

@@ -32,13 +32,13 @@ test('안내 글 · 문구는 네 언어, 쓰지 않는 말이 없고 소리는 
 test('누르면 정말 움직이고, 다시 누르면 처음 자리로 돌아온다', async () => {
   const still = [], back = []; for (const k of L.kinds) { const s = of(k)[0]; P.x = s.wx; P.z = s.wz; P.sh = s.y0 ?? 0; const was = s.on; L.press(s); await quiet(); await s.rig; await quiet(); assert.ok(!s.dead, k + ' 부품을 만들지 못했다'); const first = s.once ? null : s.on;
     if (s.p) s.p.forEach((q, i) => assert.ok(q.children.length, `${k} 부품 ${i} 가 비어 있다`)); if (s.p && !['chair', 'step', 'hyd'].includes(k)) assert.ok(s.rest.children.length, k + ' 몸통이 비어 있다');
-    const a = mats(s); step(3); const b = mats(s); if (a === b) still.push(k); if (s.once) { step(400); continue; } assert.notEqual(first, was, k); step(260); assert.equal(s.u, s.on ? 1 : 0, k); if (s.keep) { L.press(s); step(260); assert.equal(s.u, was ? 1 : 0, k + ' 되돌리기'); if (s.on !== was) back.push(k); } }
+    const a = mats(s); step(3); const b = mats(s); if (a === b) still.push(k); if (s.once) { step(400); continue; } assert.notEqual(first, was, k); step(260); assert.equal(s.u, s.on ? 1 : 0, k); if (s.keep) { L.press(s); await quiet(); step(260); assert.equal(s.u, was ? 1 : 0, k + ' 되돌리기'); if (s.on !== was) back.push(k); } }
   assert.deepEqual(still, []); assert.deepEqual(back, []);
 });
 
 test('전기가 끊기면 켜지지 않고, 켜 둔 것도 멎는다', async () => {
-  const E = S.env; for (const k of ['ac', 'hood', 'heat', 'amp']) { const s = of(k)[0]; if (s.on) { L.press(s); step(200); } E.power = false; const m = L.press(s); assert.equal(s.on, false, k); assert.ok(/전기/.test(m), k + ' ' + m); E.power = true; L.press(s); await quiet(); step(80); assert.equal(s.on, true, k); }
-  const fan = of('fan')[0]; if (!fan.on) L.press(fan); await quiet(); P.x = fan.wx; P.z = fan.wz; P.sh = fan.y0; step(120); assert.ok(fan.w > .9, '돈다'); E.power = false; step(300); assert.equal(fan.w, 0, '정전이면 멎는다'); assert.equal(fan.on, true, '줄은 당겨 둔 그대로'); E.power = true; step(120); assert.ok(fan.w > .9, '전기가 돌아오면 다시 돈다'); L.press(fan); step(300);
+  const E = S.env; for (const k of ['ac', 'hood', 'heat', 'amp']) { const s = of(k)[0]; if (s.on) { L.press(s); await quiet(); step(200); } E.power = false; const m = L.press(s); assert.equal(s.on, false, k); assert.ok(/전기/.test(m), k + ' ' + m); E.power = true; L.press(s); await quiet(); step(80); assert.equal(s.on, true, k); }
+  const fan = of('fan')[0]; if (!fan.on) L.press(fan); await quiet(); P.x = fan.wx; P.z = fan.wz; P.sh = fan.y0; step(120); assert.ok(fan.w > .9, '돈다'); E.power = false; step(300); assert.equal(fan.w, 0, '정전이면 멎는다'); assert.equal(fan.on, true, '줄은 당겨 둔 그대로'); E.power = true; step(120); assert.ok(fan.w > .9, '전기가 돌아오면 다시 돈다'); L.press(fan); await quiet(); step(300); assert.equal(fan.w, 0);
 });
 
 test('운동장 마이크는 앰프를 켜고 전기가 있을 때만 소리가 난다', () => {
@@ -46,7 +46,7 @@ test('운동장 마이크는 앰프를 켜고 전기가 있을 때만 소리가 
 });
 
 test('움직여 둔 것은 저장에 남고, 새 게임에서는 모두 처음 자리다', async () => {
-  for (const s of L.items) if (s.on && s.keep) L.press(s); step(300); assert.equal(FL.more, undefined);
+  for (const s of L.items) if (s.on && s.keep) L.press(s); await quiet(); step(300); assert.equal(FL.more, undefined);
   const pick = ['hyd', 'win', 'board', 'plid', 'chair', 'cal', 'ghd', 'psw'].map(k => of(k)[0]); pick.forEach(s => { P.x = s.wx + (s.kind === 'ghd' ? 1.1 : 0); L.press(s); }); await quiet(); step(200); const saved = JSON.parse(JSON.stringify(FL.more)); assert.equal(Object.keys(saved).length, pick.length);
   delete FL.more; L.sync(); await quiet(); step(5); for (const s of pick) { assert.equal(s.on, false, s.kind); assert.equal(s.u, 0, s.kind); }
   Object.assign(FL, { more: saved }); L.sync(); await quiet(); step(5); for (const s of pick) { assert.equal(s.on, true, s.kind); assert.equal(s.u, 1, s.kind); } assert.equal(world.POND ? world.POND.sw : false, false, '연못 등은 꺼 둔 그대로');
@@ -54,11 +54,11 @@ test('움직여 둔 것은 저장에 남고, 새 게임에서는 모두 처음 �
 });
 
 test('온실 문은 닫히면 막히고, 문간에 서 있으면 닫히지 않는다', async () => {
-  const s = of('ghd')[0]; P.x = -12.72; P.z = -41; assert.match(L.press(s), /문간/); assert.equal(s.on, false); P.x = -11.5; const hit = () => world.floors[0].col.some(c => !c.off && c.x1 < -12.7 && c.x2 > -12.7 && c.z1 < -41 && c.z2 > -41); assert.equal(hit(), false); L.press(s); await quiet(); step(80); assert.equal(hit(), true); L.press(s); step(80); assert.equal(hit(), false);
+  const s = of('ghd')[0]; P.x = -12.72; P.z = -41; assert.match(L.press(s), /문간/); assert.equal(s.on, false); P.x = -11.5; const hit = () => world.floors[0].col.some(c => !c.off && c.x1 < -12.7 && c.x2 > -12.7 && c.z1 < -41 && c.z2 > -41); assert.equal(hit(), false); L.press(s); await quiet(); step(80); assert.equal(hit(), true); L.press(s); await quiet(); step(80); assert.equal(hit(), false);
 });
 
 test('접은 의자에는 아무도 앉지 못하고, 뺀 의자는 앉을 자리도 따라간다', async () => {
-  const c = of('chair')[0], f = of('fchr').find(s => s.m); const seat = { x: c.wx0, z: c.wz0, wy: c.y0 + .45 }, sf = { x: f.wx0, z: f.wz0, wy: f.y0 + .45 }; (window.__seats ||= []).push(seat, sf); c.seat = f.seat = null; L.press(c); L.press(f); await quiet(); step(80); assert.ok(Math.abs(Math.hypot(seat.x - c.wx0, seat.z - c.wz0) - .3) < .02); assert.ok(sf.x > 1000); L.press(c); L.press(f); step(80); assert.ok(Math.hypot(sf.x - f.wx0, sf.z - f.wz0) < .01);
+  const c = of('chair')[0], f = of('fchr').find(s => s.m); const seat = { x: c.wx0, z: c.wz0, wy: c.y0 + .45 }, sf = { x: f.wx0, z: f.wz0, wy: f.y0 + .45 }; (globalThis.window.__seats ||= []).unshift(seat, sf); c.seat = f.seat = null; L.press(c); L.press(f); await quiet(); step(80); assert.ok(Math.abs(Math.hypot(seat.x - c.wx0, seat.z - c.wz0) - .3) < .02); assert.ok(sf.x > 1000); L.press(c); L.press(f); await quiet(); step(80); assert.ok(Math.hypot(sf.x - f.wx0, sf.z - f.wz0) < .01);
 });
 
 test('부품 나누기: 삼각형은 하나도 잃지 않고 정점은 함께 쓴다', () => {

@@ -2,22 +2,22 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=569';
-import { placeModels } from './rebuild/models.js?v=569';
-import { installArtFrames } from './rebuild/artFrames.js?v=569';
-import { carve, subdivide } from './rebuild/transplant.js?v=569';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=570';
+import { placeModels } from './rebuild/models.js?v=570';
+import { installArtFrames } from './rebuild/artFrames.js?v=570';
+import { carve, subdivide } from './rebuild/transplant.js?v=570';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=569';
-import { outTex, sharedOutMat } from './outdoorTex.js?v=569';
-import { ENGINE } from './engine.js?v=569';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=569';
-import { buildFireLife } from './rebuild/fireLife.js?v=569';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=569';
-import { buildB1Stair, doorStand } from './b1StairBuild.js?v=569'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=569';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=569';
-import { SET } from './settings.js?v=569';
-import { setSeats, allSeats } from './decorKit.js?v=569';
-import * as BCP from './bcastPlan.js?v=569';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=570';
+import { outTex, sharedOutMat } from './outdoorTex.js?v=570';
+import { ENGINE } from './engine.js?v=570';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=570';
+import { buildFireLife } from './rebuild/fireLife.js?v=570';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=570';
+import { buildB1Stair, doorStand } from './b1StairBuild.js?v=570'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=570';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=570';
+import { SET } from './settings.js?v=570';
+import { setSeats, allSeats } from './decorKit.js?v=570';
+import * as BCP from './bcastPlan.js?v=570';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -30,7 +30,7 @@ export function tagLampRooms(blds, lamps) {
   for (const b of blds) { const FH = b.spec.FH, box = (x1, x2, z1, z2) => { const [ax, az] = b.toWorld(x1, z1), [bx, bz] = b.toWorld(x2, z2); return { x1: Math.min(ax, bx), x2: Math.max(ax, bx), z1: Math.min(az, bz), z2: Math.max(az, bz) }; };
     for (let f = 0; f < b.spec.floors; f++) { const hall = box(-b.layout.L / 2, b.layout.L / 2, b.layout.zN, 0); hall.hall = hall; const R = [];
       for (const r of b.props) { if (r.kind !== 'room' || r.exit || r.floor !== f || !(r.x2 - r.x1 > 2) || r.z1 < -.2) continue; const p = R.find(q => q.label === r.label && Math.abs(q.r.x2 - r.x1) < .5); if (p) p.r.x2 = r.x2; else R.push({ label: r.label, r: { x1: r.x1, x2: r.x2, z1: r.z1, z2: r.z2 } }); }
-      const boxes = [hall, ...R.map(q => Object.assign(box(q.r.x1, q.r.x2, q.r.z1, q.r.z2), { hall, open: q.r.z1 < .05 }))];
+      const boxes = [hall, ...R.map(q => Object.assign(box(q.r.x1, q.r.x2, q.r.z1, q.r.z2), { hall, open: q.r.z1 < .05, wet: /화장실|샤워/.test(q.label) }))]; (b.lampRooms ||= [])[f] = boxes;   // 바닥 반사(lampReflect.js)도 같은 방 나눔을 쓴다
       for (const l of lamps) { const p = l.position; if (p.y > f * FH + 2.4 && p.y < f * FH + FH) { const r = boxes.find(q => p.x > q.x1 && p.x < q.x2 && p.z > q.z1 && p.z < q.z2); if (r) l.userData.room = r; } } } }
 }
 export function installRebuild({ THREE, scene, floors, world }) {
@@ -178,7 +178,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   }
   // 형광등: 자리마다 점조명 (perfStabilizer 조명 풀이 가까운 것만 골라 비춘다)
   const lamps = [];
-  BLD.forEach(b => b.lights.forEach(l => { const [x, z] = b.toWorld(l.x, l.z); const p = new THREE.PointLight(0xf2f4ff, 1.6, 9, 1.6); p.position.set(x, l.y, z); p.userData.on = true; group.add(p); lamps.push(p); }));
+  BLD.forEach(b => b.lights.forEach(l => { const [x, z] = b.toWorld(l.x, l.z); const p = new THREE.PointLight(0xf2f4ff, 1.6, 9, 1.6); p.position.set(x, l.y, z); p.userData.on = true; if (l.a) { const [x2, z2] = b.toWorld(l.x + l.a, l.z + l.b); p.userData.hx = Math.abs(x2 - x); p.userData.hz = Math.abs(z2 - z); } group.add(p); lamps.push(p); }));   // hx · hz: 등기구 반 크기 (바닥 반사 lampReflect.js)
   tagLampRooms([MAIN, ANX], lamps);
 
   // 형광등 스위치 + 노출 전선관: 방마다 복도 쪽 벽(출입문 옆) 안쪽 · 층마다 복도 스위치. 스위치는 그 방 형광등(점조명 · 등기구 덮개)을 끄고 켠다

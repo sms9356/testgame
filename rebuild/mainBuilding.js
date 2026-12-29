@@ -3,18 +3,18 @@
 //   교실 9.0m × 7.5m, 복도 폭 2.7m, 양 끝 U자 계단실(6m × 9m), 중앙 화장실 · 세면대 코어
 //   전기(분전반 · 2등용 형광등 · 콘센트 · 스위치) · 소방(소화전함 · 소화기 · 감지기 · 유도등 · 방화문) · 수도(세면대 · 배관)
 import * as THREE from '../vendor/three.module.js';
-import { planSet, buildSet } from '../roomSet.js?v=569'; import { ROOMSETS, ROOM_SZ } from '../rooms/index.js?v=569';
+import { planSet, buildSet } from '../roomSet.js?v=570'; import { ROOMSETS, ROOM_SZ } from '../rooms/index.js?v=570';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { makeFlag } from '../tex.js?v=569';
-import * as PT from './periodTex.js?v=569';
-import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=569';
-import { splitStoreys } from '../interiorCull.js?v=569';
-import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=569';
-import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=569';   // 생활 소품 시범 10종 (본관 1층)
-import { whenIdle } from '../idleTasks.js?v=569';
-import { buildBcast } from '../bcastBuild.js?v=569';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
-import * as B1ST from '../b1Stair.js?v=569';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
-import { wearMaterial, boxUV } from '../decorKit.js?v=569';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
+import { makeFlag } from '../tex.js?v=570';
+import * as PT from './periodTex.js?v=570';
+import { collectRefs, dedupeMaterials, batchStaticChildren } from './staticBatch.js?v=570';
+import { splitStoreys } from '../interiorCull.js?v=570';
+import { classInfo, weekDuty, cleaningRota, shortSubj, DAYS, PERIOD_TIME } from './classData.js?v=570';
+import { createDecorSet, placeFloor1, placeBag, textGeometry, textMaterials, decorEnabled } from '../seorinDecorExpansion.js?v=570';   // 생활 소품 시범 10종 (본관 1층)
+import { whenIdle } from '../idleTasks.js?v=570';
+import { buildBcast } from '../bcastBuild.js?v=570';   // 본관 4층 방송실 (v560 · 설계 bcastPlan.js)
+import * as B1ST from '../b1Stair.js?v=570';   // 본관 지하 계단실 (v560): 중앙 계단실 밑으로 이어지는 계단 — 여기서는 보행면 · 충돌만, 시공은 b1StairBuild.js
+import { wearMaterial, boxUV } from '../decorKit.js?v=570';   // 잡동사니 소품 닳음 텍스처 + 상자 투영 UV
 // 교실 앞면 꾸밈 공용 (반 이름 · 텍스처 캐시)
 let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
@@ -2375,7 +2375,7 @@ export function buildMainBuilding(opt = {}) {
     box('alu', dx + .33, dx + .47, y0 + .32, y0 + .34, dz + .1, dz + .104); }
   function fluor(x, y, z, alongX) {   // 2등용 매입 형광등 (1200 × 300)
     const [a, b] = alongX ? [.6, .15] : [.15, .6];
-    box('lamp', x - a, x + a, y - .02, y, z - b, z + b); box('alu', x - a - .02, x + a + .02, y, y + .05, z - b - .02, z + b + .02); lights.push({ x, y: y - .1, z });   // 몸체(알루미늄 갓)가 반자에 붙는다 — 예전엔 발광판만 반자 아래 5cm 에 떠 있었다
+    box('lamp', x - a, x + a, y - .02, y, z - b, z + b); box('alu', x - a - .02, x + a + .02, y, y + .05, z - b - .02, z + b + .02); lights.push({ x, y: y - .1, z, a, b });   // 몸체(알루미늄 갓)가 반자에 붙는다 — 예전엔 발광판만 반자 아래 5cm 에 떠 있었다
   }
   // 하향식 스프링클러 헤드: 황동 몸체 + 디플렉터 (같은 재질 키로 층 끝에서 한 메시로 합친다)
   function sprink(x, y, z) { cyl('brass', x, y - .07, z, .011, .07, .011, 6); cyl('alu', x, y - .085, z, .032, .008, .032, 8); cyl('alu', x, y - .012, z, .04, .012, .04, 8); }

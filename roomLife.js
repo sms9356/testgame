@@ -1,7 +1,7 @@
 // 교실 · 특별실 생활 상호작용 (2008): 사물함 · 청소함 · 교탁 서랍 · 분리수거함 · 커튼 · TV · PC / 개수대 · 가스레인지 · 골격 모형 · 전자레인지 · 드릴 · 드럼 · 기타 · 독서실 등 · 책 …
 //   · assets/models/room 모델(rebuild/mainBuilding.js 의 rm)이 놓인 방에만 생긴다 — 저사양 · ?noroom3d 는 예전 글 상호작용 그대로
 //   · 움직임 · 조사 지점은 lifeKit.js. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 전력 상태를 따른다 · 새 조명 0
-import { makeLife, ease, localAt } from './lifeKit.js?v=569';
+import { makeLife, ease, localAt } from './lifeKit.js?v=570';
 export const TXT = {
   lock: ['사물함 열기', 'Open the locker', 'ロッカーを開ける', '打开储物柜'], lockC: ['사물함 닫기', 'Close the locker', 'ロッカーを閉める', '关上储物柜'],
   broom: ['청소함 열기', 'Open the broom closet', '掃除用具入れを開ける', '打开清洁柜'], broomC: ['청소함 닫기', 'Close the broom closet', '掃除用具入れを閉める', '关上清洁柜'],
@@ -99,7 +99,7 @@ export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power =
   const take = (label, x, z, y0) => { const i = world.props.findIndex(p => p.plus && p.label === label && Math.abs(p.rbY - y0) < .1 && Math.hypot(p.x - x, p.z - z) < 1.6); return i < 0 ? null : world.props.splice(i, 1)[0]; };
   // 문 하나(왼쪽 경첩): 닫힌 모델 → 몸통 + 문짝
   const door = (s, b, parts, at, ang, sound = 'locker') => { const go = () => run(dt => { const to = s.open ? ang : 0; s.a = ease(s.a || 0, to, dt, s.open ? 5 : 8); if (s.d) s.d.rotation.y = -s.a; return s.a !== to; });
-    return () => { s.open = !s.open; snd(s.open ? sound : 'lockerShut', .6); if (!s.rig) { s.rig = true; Promise.all(parts.map(get)).then(([body, leaf]) => { const g = rig(b, s.m, s.kind); g.add(body); s.d = add3(leaf, g, ...at); (s.onRig || (() => {}))(g); hide(b, s.m); go(); }).catch(e => K.fail(s.kind, e)); } else go(); }; };
+    return () => { s.open = !s.open; if (s.open) { K.puff(b, s.m, [at[0] * .5, 1.72, .1], 'doorDust', { n: s.dust ? .2 : .5, a: .8, scale: .8, box: [.13, .02, .1] }); s.dust = 1; } snd(s.open ? sound : 'lockerShut', .6); if (!s.rig) { s.rig = true; Promise.all(parts.map(get)).then(([body, leaf]) => { const g = rig(b, s.m, s.kind); g.add(body); s.d = add3(leaf, g, ...at); (s.onRig || (() => {}))(g); hide(b, s.m); go(); }).catch(e => K.fail(s.kind, e)); } else go(); }; };
   const water = () => mat('water', () => new THREE.MeshStandardMaterial({ color: 0xc4d8de, roughness: .06, transparent: true, opacity: .46, depthWrite: false }));
   const soft = () => S1 ||= canvas(64, 64, (q, w, h) => { const g = q.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#777'); g.addColorStop(1, '#000'); q.fillStyle = g; q.fillRect(0, 0, w, h); }); let S1 = null;   // 가산 빛 번짐 (가장자리가 스러진다)
   const bars = () => mat('bars', () => new THREE.MeshBasicMaterial({ map: canvas(256, 144, (q, w, h) => { ['#c8c8c0', '#c0b820', '#20b0b8', '#28a838', '#b030a8', '#b02820', '#2030a8'].forEach((c, i) => { q.fillStyle = c; q.fillRect(i * w / 7, 0, w / 7 + 1, h * .72); }); q.fillStyle = '#101010'; q.fillRect(0, h * .72, w, h); for (let i = 0; i < 5; i++) { q.fillStyle = ['#081028', '#e8e8e0', '#200838', '#101010', '#282828'][i]; q.fillRect(i * w / 5, h * .74, w / 5, h * .26); } q.fillStyle = 'rgba(16,16,20,.85)'; q.fillRect(w * .19, h * .37, w * .62, h * .17); q.fillStyle = '#e8e8e0'; q.font = 'bold 15px sans-serif'; q.textAlign = 'center'; q.fillText('방송 시간이 아닙니다', w / 2, h * .485); }), color: 0xb8b8b8 }));
@@ -111,7 +111,8 @@ export function installRoomLife({ THREE, scene, world, RBG, sfx = {}, P, power =
       const f = door(s, b, ['BROOMO', 'BROOMD'], [-.275, 0, .233], 1.9); return () => { f(); return s.open ? t4(MSG.broomX) : ''; }; },
     ldrw(s, b) { s.label = () => s.open ? TXT.ldrwC : TXT.ldrw; take('교탁 서랍 열어 보기', ...b.toWorld(s.q.lx, s.q.lz), s.q.y0);
       const go = () => run(dt => { const to = s.open ? 1 : 0; s.a = ease(s.a || 0, to, dt, 7); if (s.d) { s.d.position.z = -.293 - s.a * .235; s.d.visible = s.a > 0; } return s.a !== to; });
-      return () => { s.open = !s.open; snd('slide'); if (!s.rig) { s.rig = true; get('LDRW').then(d => { const g = rig(b, s.m, 'ldrw'); d.rotation.y = Math.PI; s.d = add3(d, g, .219, .795, -.293); go(); }).catch(e => K.fail('ldrw', e)); } else go();
+      return () => { s.open = !s.open; if (s.open) { K.puff(b, s.m, [.219, .84, -.42], 'chalk', { n: s.dust ? .3 : .7, box: [.12, .01, .08] }); s.dust = 1; }   // 서랍 안 분필 가루
+        snd('slide'); if (!s.rig) { s.rig = true; get('LDRW').then(d => { const g = rig(b, s.m, 'ldrw'); d.rotation.y = Math.PI; s.d = add3(d, g, .219, .795, -.293); go(); }).catch(e => K.fail('ldrw', e)); } else go();
         return s.open ? t4(MSG.ldrw[(s.i + (s.k = (s.k ?? -1) + 1)) % 3]) : ''; }; },
     bin(s, b) { s.label = () => TXT.bin; take('분리수거함 들여다보기', ...b.toWorld(s.q.lx, s.q.lz), s.q.y0);
       return () => { const go = () => { s.t = 0; if (!s.on) { s.on = true; run(dt => { s.t += dt; const e = Math.exp(-2.4 * s.t); s.f.rotation.x = -.66 + .95 * e * Math.cos(s.t * 7); if (e < .01) { s.f.rotation.x = -.66; s.on = false; return false; } return true; }); } };

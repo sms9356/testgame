@@ -5,8 +5,10 @@
 //  - 법선 미세 요철(옅은 bump): level 2 (낮음 이상) 에서만. 이방성 스커프 · 세로 물줄기 등
 //  - level 0 (igpu 저사양 / WebGPU) 에서는 재질 패치를 하지 않거나 셰이더 분기에서 샘플링을 건너뛴다.
 import * as THREE from './vendor/three.module.js';
+import { LR, LAMPFX, glossOf, REFLECT_PARS, REFLECT } from './lampReflect.js?v=570';
 
 const LEVEL = { value: 2 };            // 0 끔 · 1 알베도/거칠기 · 2 + 법선 요철 (모든 재질이 같은 uniform 객체를 본다)
+const GLOSSY = [];                     // 형광등이 비치는 바닥 재질
 const GAIN = { value: 1 };            // 전체 세기 배율 (튜닝 · 접근성)
 let NOISE = null;
 const patched = new WeakSet();
@@ -112,10 +114,12 @@ function patch(m, kind) {
   const U = new THREE.Vector3(kind === 'out' ? .6 : 1, kind === 'out' ? .22 : 1, kind === 'out' ? 1 : 0);   // 세기 · 스케일 · 야외
   m.userData.macroU = U;
   const prev = Object.prototype.hasOwnProperty.call(m, 'onBeforeCompile') ? m.onBeforeCompile : null;
+  const gloss = LAMPFX.want ? glossOf(m) : 0; m.userData.macroGloss = gloss;   // 형광등이 비치는 바닥(니스 나무 · 인조석 · 타일 — 24m 넘는 체육관 마루도): 셰이더를 만들 때 한 번 정하므로 플레이 중 변형이 늘지 않는다
   m.userData.macroPrev = !!prev;   // 늦은 배칭(lateBatch paramSig): 앞선 패치가 없으면 설정이 같은 재질끼리 합쳐도 된다
   m.onBeforeCompile = function (shader, renderer) {
     if (prev) prev.call(this, shader, renderer);
     shader.uniforms.uMcTex = { value: NOISE }; shader.uniforms.uMc = { value: U }; shader.uniforms.uMcLevel = LEVEL; shader.uniforms.uMcGain = GAIN;
+    if (gloss) { Object.assign(shader.uniforms, LR); shader.uniforms.uLrG = { value: gloss }; }
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_PARS)
       .replace('#include <project_vertex>', `#include <project_vertex>
       { vec4 mcl = vec4( transformed, 1.0 );
@@ -127,9 +131,10 @@ function patch(m, kind) {
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FRAG_ROUGH)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_BUMP);
+    if (gloss && LEVEL.value > 1) shader.fragmentShader = shader.fragmentShader.replace('uniform sampler2D uMcTex;', 'uniform sampler2D uMcTex;' + REFLECT_PARS).replace('#include <opaque_fragment>', REFLECT + '#include <opaque_fragment>');
   };
   const key = m.customProgramCacheKey ? m.customProgramCacheKey.bind(m) : () => '';
-  m.customProgramCacheKey = () => key() + '|mc1';
+  m.customProgramCacheKey = () => key() + (gloss && LEVEL.value > 1 ? '|mc2' : '|mc1'); if (gloss) GLOSSY.push(m);   // 낮음(level 1 아래)은 예전 셰이더 · 예전 프로그램을 그대로 나눠 쓴다. uniform 은 늘 붙여 둔다 — 품질을 되돌려 먼저 만든 셰이더를 다시 쓸 때 three 가 uniform 목록을 새로 만들지 않는다
   m.needsUpdate = true;
   return true;
 }
@@ -167,7 +172,7 @@ export function applyMacroDetail(root, { renderer = null, level = 2 } = {}) {
   for (const m of seenOut.keys()) if (!seenIn.has(m) && patch(m, 'out')) n++;
   return { n, level };
 }
-export const setMacroLevel = v => { LEVEL.value = v; };
+export const setMacroLevel = v => { const ch = v > 1 !== LEVEL.value > 1; LEVEL.value = v; if (ch) for (const m of GLOSSY) m.needsUpdate = true; };   // 낮음을 드나들 때만 — 그때는 화면에 그리는 방식이 바뀌어 어차피 모든 재질이 셰이더를 다시 고른다
 export const setMacroGain = v => { GAIN.value = v; };
 if (typeof window !== 'undefined') window.__macro = { setMacroLevel, setMacroGain };
 export const macroStats = () => ({ level: LEVEL.value, noiseBytes: NOISE ? 256 * 256 * 4 * 4 / 3 | 0 : 0 });

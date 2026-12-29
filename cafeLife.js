@@ -2,11 +2,11 @@
 //   · 전기 · 소방(발신기 · 수신기 · 소화전함 · 분전반 문)은 unionLife.js installMepLife, 수도 · 사물함 · 세탁기는 dormLife.js 것을 그대로 쓴다. 자리는 cafePlan.js 이름표(t), 글은 cafeText.js
 //   · 물 = 급수 주밸브가 잠기면 이 건물의 모든 수도에서 나오지 않는다, 불 = 가스 중간 밸브가 잠기면 켜지지 않는다
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 (냉동실 레버 · 얼음 열쇠 · 화구 조사 지점은 game.js) · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=569';
-import { spotsOf } from './dormLife.js?v=569';
-import { kitItem } from './dormBuild.js?v=569';
-import { KIT, ROOMS, HYDRANT, roomAt } from './cafePlan.js?v=569';
-import { TXT as CT, MSG as CM } from './cafeText.js?v=569';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=570';
+import { spotsOf } from './dormLife.js?v=570';
+import { kitItem } from './dormBuild.js?v=570';
+import { KIT, ROOMS, HYDRANT, roomAt } from './cafePlan.js?v=570';
+import { TXT as CT, MSG as CM } from './cafeText.js?v=570';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...CT }, MSG = { ...UM, ...CM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]
@@ -28,12 +28,12 @@ const more = o => ({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, rigs,
   // 물: 주밸브가 잠겨 있으면 공기만 나온다
   const wet = (x, z, y0, y1, on) => s => { W.taps.push(s); const f = stream(s, x, z, y0, y1), l = s.label; s.label = () => s.on ? l() : T[s.kind]; return () => { if (!s.on && !W.on) { snd('drip'); setTimeout(() => snd('pipeKnock'), 250)?.unref?.(); return t4(M.noWater); } const r = f(); return s.on && on ? cyc(s, M[on]) : r; }; };
   // 불: 점화 → 파란 불꽃 고리 (자리 목록 [x, y, z, 반지름, 개수])
-  const fire = (on, off, rings, sec) => s => { G.fires.push(s); s.label = () => s.on ? T[s.kind + 'C'] : T[s.kind]; return () => { snd('click'); if (s.on) { s.on = false; return t4(M[off]); } snd('spark'); if (!G.on) return t4(M.noGas); s.on = true; calm(.03, 60000, 'fire');
+  const fire = (on, off, rings, sec, boil) => s => { G.fires.push(s); s.label = () => s.on ? T[s.kind + 'C'] : T[s.kind]; return () => { snd('click'); if (s.on) { s.on = false; return t4(M[off]); } snd('spark'); if (!G.on) return t4(M.noGas); s.on = true; calm(.03, 60000, 'fire');
     if (!s.l) { const g = rig(b, s.m, s.kind), ge = new THREE.ConeGeometry(.0075, .036, 5); s.l = new THREE.Group(); s.f = glow(0x3a78ff, .85); for (const [x, y, z, r, n] of rings) { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = new THREE.Mesh(ge, s.f); c.position.set(x + Math.cos(a) * r, y + .018, z + Math.sin(a) * r); s.l.add(c); } plane(s.l, glow(0x3060ff, .24, { map: soft() }), r * 5, r * 5, x, y + .004, z, -HP); } g.add(s.l); }
-    s.l.visible = true; let t = 0; run(dt => { t += dt; s.f.opacity = .75 + Math.sin(t * 31) * .1; if (!s.on || t > sec) { s.on = false; s.l.visible = false; return false; } return true; }); return t4(M[on]); }; };
+    s.l.visible = true; const fog = boil && K.flow(b, s.m, boil, 'bath', { rate: 15, sec, a: 1.35, box: [.24, .02, .2], k: q => Math.max(0, Math.min(1, (q - 6) / 10)) }); let t = 0; run(dt => { t += dt; s.f.opacity = .75 + Math.sin(t * 31) * .1; if (!s.on || t > sec) { if (fog) fog.stop(); s.on = false; s.l.visible = false; return false; } return true; }); return t4(M[on]); }; };   // boil: 6초쯤부터 솥에서 김이 오른다
   // 전기로 도는 것: 켜면 빛 · 소리, 정전이면 멈춘다
   const machine = (on, off, make, tick, sec = 45, start = () => {}) => s => { s.label = () => s.on ? T[s.kind + 'C'] : T[s.kind]; return () => { snd('click'); if (s.on) { s.on = false; return t4(M[off]); } if (!power(s)) return t4(M.noPow); const no = start(s); if (no) return no; s.on = true; lit(s, g => make(s, g), tick && ((t, dt) => tick(s, t, dt)), sec); return t4(M[on]); }; };
-  const steam = (s, g, x, z, y) => { s.st = [0, 1, 2, 3].map(i => { const m = plane(g, glow(0xc8d4d8, .0, { map: soft() }), .5, .5, x, y, z); m.userData.o = i / 4; return m; }); s.puff = t => s.st.forEach(m => { const u = (t * .35 + m.userData.o) % 1; m.position.y = y + u * .55; m.scale.setScalar(.5 + u); m.material.opacity = .13 * Math.sin(u * Math.PI); }); };
+  const steam = (s, g, x, z, y) => { s.st = [0, 1, 2, 3].map(i => { const m = plane(g, glow(0xc8d4d8, .0, { map: soft() }), .5, .5, x, y, z); m.userData.o = i / 4; return m; }); s.puff = t => { if (t < .1 && !(s.fog && !s.fog.dead)) { s.fog = K.flow(b, s.m, [x, y, z], 'bath', { rate: 14, sec: 17.5, a: 1.2, box: [.35, .05, .08], k: () => s.on ? 1 : 0 }); s.st.forEach(m => { m.visible = !s.fog; }); } if (!s.fog) s.st.forEach(m => { const u = (t * .35 + m.userData.o) % 1; m.position.y = y + u * .55; m.scale.setScalar(.5 + u); m.material.opacity = .13 * Math.sin(u * Math.PI); }); }; };
   const noise = (w, h) => { const tx = canvas(w, h, (q, a, c) => { for (let y = 0; y < c; y++) for (let x = 0; x < a; x += 2) { const v = Math.random() ** 1.6 * 200 | 0; q.fillStyle = `rgb(${v},${v + 4},${v + 12})`; q.fillRect(x, y, 2, 1); } }); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx; };
   return {
     // ── 수도 ──
@@ -44,7 +44,7 @@ const more = o => ({ THREE, K, b, T, M, cyc, calm, soft, lit, say1, power, rigs,
     blr(s) { s.label = () => T.blr; return () => { snd('pipeKnock'); return power(s) ? cyc(s, M.blr) : t4(M.blrNo); }; },
     // ── 가스 ──
     gas(s) { s.label = () => G.on ? T.gas : T.gasC; return () => { G.on = !G.on; snd('clank', .3); if (!G.on) G.fires.forEach(q => { q.on = false; }); return t4(G.on ? M.gasOn : M.gasOff); }; },
-    kett: fire('kettOn', 'kettOff', [[0, .22, 0, .17, 26]], 60), rng: fire('rngOn', 'rngOff', [[-.37, .905, -.21, .052, 14], [.37, .905, .19, .052, 14]], 40),
+    kett: fire('kettOn', 'kettOff', [[0, .22, 0, .17, 26]], 60, [0, .84, .06]), rng: fire('rngOn', 'rngOff', [[-.37, .905, -.21, .052, 14], [.37, .905, .19, .052, 14]], 40),
     // ── 주방 전기 기구 ──
     hood: machine('hoodOn', 'hoodOff', s => { s.n = 0; }, (s, t) => { if (t > s.n * 5) { s.n++; snd('wind'); } if (t < .1) s.n = Math.min(s.n, 1); }, 40),
     uv: machine('uvOn', 'uvOff', (s, g) => { for (const y of [1.46, .70]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.0125, .0125, .44, 10), mat('uvT', () => new THREE.MeshBasicMaterial({ color: 0xa890ff }))); c.rotation.z = HP; c.position.set(0, y, -.17); g.add(c); plane(g, glow(0x6a4cff, .34, { map: soft() }), .62, .62, 0, y - .22, -.10); } plane(g, glow(0x5a40ff, .16, { map: soft() }), 1.2, 1.5, 0, .80, .26); }, null, 45),

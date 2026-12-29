@@ -1,9 +1,9 @@
 // 큰 홀 건물(체육관 · 수영장 · 대강당) 공용 시공 (v562~) — 설계 *Plan.js → CAD(tools/cad/hall_cad.py) → 블렌더 본체(tools/tex/hall_shell.py) 를 게임에 세운다
 //   · 충돌 · 문 · 회로 · 표지 붙이기는 여기서, 건물마다 다른 표지와 장치는 gymBuild.js 처럼 따로 둔다. 좌표는 설계 파일에만 있다
 import * as THREE from './vendor/three.module.js';
-import { hallCols, innerDoors } from './hallKit.js?v=569';
-import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=569';
-import { elecPlan, rigDoor } from './unionBuild.js?v=569';
+import { hallCols, innerDoors } from './hallKit.js?v=570';
+import { loadShell, signAtlas, kitItem, swingDoor, glassDoor } from './dormBuild.js?v=570';
+import { elecPlan, rigDoor } from './unionBuild.js?v=570';
 const PI = Math.PI, HP = PI / 2, FH = 3.6, FL = .012;
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝: 인스턴스로 묶지 않는다
 export const NAVY = ['#24485a', '#f3efe0'], RED = ['#a83226', '#fff4e6'], YEL = ['#f0c818', '#1a1a1a'], GRN = ['#2f6a48', '#f4f2e4'], BLU = ['#1f5f9a', '#f2f6fa'], PAP = ['#f6f3e6', '#26323a'];
@@ -39,7 +39,7 @@ export function buildHall(B, P, { LITE = false, exitMat, doorNames = {}, leaf = 
   // 전기: 회로별 등기구 · 스위치 · 분전반
   const brk = br => { const p = PANELS.find(p => p.rows.some(r => r[0] === br)); return `${p.id} ${br}`; };
   for (const q of P.LIGHTS) {
-    for (const [x, z, rot] of q.lamps) if (q.hi) { B.models.push({ far, name: 'fac/SM_FAC_GMLP', x: Z.cx + x, y: q.y || HI_Y, z: Z.cz + z, ry: 0, s: 1 }); const g = new THREE.CylinderGeometry(.196, .196, .015, 20); g.translate(Z.cx + x, (q.y || HI_Y) + .03, Z.cz + z); (B.lamps['0|' + q.id] ||= []).push(g); (B.g.userData.lampPts ||= []).push({ x: Z.cx + x, y: q.py || 4.6, z: Z.cz + z, lvl: 0, circ: q.id }); } else B.lamp(x, z, 0, (q.y || (ROOMS.find(r => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2) || { ce: D.CEIL }).ce) - .036, rot, q.id);
+    for (const [x, z, rot] of q.lamps) if (q.hi) { B.models.push({ far, name: 'fac/SM_FAC_GMLP', x: Z.cx + x, y: q.y || HI_Y, z: Z.cz + z, ry: 0, s: 1 }); const g = new THREE.CylinderGeometry(.196, .196, .015, 20); g.translate(Z.cx + x, (q.y || HI_Y) + .03, Z.cz + z); (B.lamps['0|' + q.id] ||= []).push(g); (B.g.userData.lampPts ||= []).push({ x: Z.cx + x, y: q.py || 4.6, z: Z.cz + z, lvl: 0, circ: q.id, vy: (q.y || HI_Y) + .02, hx: .6, hz: .6, hi: true }); } else B.lamp(x, z, 0, (q.y || (ROOMS.find(r => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2) || { ce: D.CEIL }).ce) - .036, rot, q.id);   // hx · hz .6: 실제 갓은 반지름 .2 이지만 광속이 형광등의 네 배라 바닥 반사 지도에는 그만큼 넓게 적는다
     const [x, z, ry] = q.sw; B.addSwitch(x, z, ry, yOf(x, z) / FH, q.name + (q.hi ? '' : ' 형광등'), { circ: q.id, brk: brk(q.br), gang: q.lamps.length > 4 ? 3 : q.lamps.length > 2 ? 2 : 1 }); }
   (B.ctx.world.elecPlans ||= []).push(elecPlan(Z, P, 'fac:' + META.id));
   // 현관 간판 · 표지

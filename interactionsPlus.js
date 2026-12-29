@@ -4,7 +4,7 @@
 //   방송실 조정실: 카세트 데크에 꽂힌 테이프 틀기 (「학교종」 반주 — 늘어진 카세트 소리)
 //   새 건물 실사 모델: 정수기 물 마시기 · 벽시계 보기 · 소화기 · 화분
 // 메시는 처음 쓸 때만 만든다(커튼) — 평소 그리기 비용은 차임 스위치함 하나뿐. 전등 스위치는 전기팀 담당이라 손대지 않는다.
-import { SPOT as BC_SPOT } from './bcastPlan.js?v=569';
+import { SPOT as BC_SPOT } from './bcastPlan.js?v=570'; import { lifeFx } from './lifeKit.js?v=570';
 export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNote, P, FL, giveItem }) {
   const wallDeco = o => { o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o); if (!bb.isEmpty()) (RBG.wallDeco ||= []).push({ id: o.name, x1: bb.min.x, x2: bb.max.x, z1: bb.min.z, z2: bb.max.z, y1: bb.min.y, y2: bb.max.y }); };   // 벽 장식 등록 — 벽걸이 장치가 피한다
   if (!RBG || !RBG.BLD || installInteractionsPlus.done) return 0; installInteractionsPlus.done = true;
@@ -39,7 +39,7 @@ export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNot
         // 책상 낙서 (교실 가운데 분단) — 읽을 때마다 다른 줄이 보인다
         add(b, (x1 + x2) / 2, (z1 + z2) / 2, y0, 1.0, '책상 낙서 읽어 보기', p => { sfx.paper(); return DESK[p.n++ % DESK.length]; }, 1.6);
         // 교탁 서랍 (칠판 쪽 앞자리)
-        add(b, x1 + 1.9, (z1 + z2) / 2, y0, 1.0, '교탁 서랍 열어 보기', p => { sfx.locker(); return POD[p.n++ % POD.length]; }, 1.3);
+        add(b, x1 + 1.9, (z1 + z2) / 2, y0, 1.0, '교탁 서랍 열어 보기', p => { if (lifeFx.kit) lifeFx.kit.burst('chalk', p.x, y0 + .84, p.z, { n: p.n ? .3 : .7, box: [.12, .01, .08] }); sfx.locker(); return POD[p.n++ % POD.length]; }, 1.3);
       }
       if (r.type === 'office' || /^교무실/.test(r.label)) {
         // 수동 차임(수업 종) 스위치함: 교무실 앞문 서쪽 벽(x1~x1+.6)의 복도 쪽 면 · 복도를 본다 — 동쪽 벽은 열린 미닫이문이 밀려 들어가는 자리라 문짝에 가린다 (예전 x1+.9 는 앞문(x1+.6~1.6) 한가운데라 문 앞 허공에 떠 있었다) — 회색 철함 · 빨간 누름단추 · 「수업 종」 라벨
@@ -57,7 +57,7 @@ export function installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNot
           const t2 = new THREE.CanvasTexture(c2); t2.colorSpace = THREE.SRGBColorSpace; const bd = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshStandardMaterial({ map: t2, roughness: .9 })); bd.position.z = .03; sg.add(bd);
           const fm = new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: .6 }); [[0, bh / 2 + .02, bw + .08, .04], [0, -bh / 2 - .02, bw + .08, .04], [bw / 2 + .02, 0, .04, bh], [-bw / 2 - .02, 0, .04, bh]].forEach(([x, y, w, h]) => { const f2 = new THREE.Mesh(new THREE.BoxGeometry(w, h, .05), fm); f2.position.set(x, y, .025); sg.add(f2); });
           scene.add(sg); wallDeco(sg); }
-        add(b, x2 - 1.5, z1 + .9, y0, 1.5, '교무실 일정 칠판 읽기', () => { sfx.paper(); showNote({ title: '교무실 일정 칠판', text: '<b>10월 행사 일정</b><br>12(일) 방송부 30주년 기념방송 리허설 · 대강당 19:00~21:00<br>14(화) 전국연합 학력평가<br>15(수)~17(금) 제41회 서린제 (무기한 연기)<br><br>칠판 구석에 빨간 분필로 덧쓴 줄이 있다. “13(월) 09:00 이사장님 방문.”' }); return ''; }, 1.5);
+        add(b, x2 - 1.5, z1 + .9, y0, 1.5, '교무실 일정 칠판 읽기', p => { if (lifeFx.kit && !p.n++) { const [x, z] = b.toWorld(x2 - 1.5, z1 + .09); lifeFx.kit.burst('chalk', x, y0 + 1.02, z, { n: .8, box: [.6, .01, .02] }); } sfx.paper(); showNote({ title: '교무실 일정 칠판', text: '<b>10월 행사 일정</b><br>12(일) 방송부 30주년 기념방송 리허설 · 대강당 19:00~21:00<br>14(화) 전국연합 학력평가<br>15(수)~17(금) 제41회 서린제 (무기한 연기)<br><br>칠판 구석에 빨간 분필로 덧쓴 줄이 있다. “13(월) 09:00 이사장님 방문.”' }); return ''; }, 1.5);
         add(b, lx, lz - .7, y0, 1.45, '수업 종 울리기 (차임 스위치)', p => { if (p.cd && performance.now() - p.cd < 8000) return '스위치가 아직 뜨겁다. 조금 있다가.'; p.cd = performance.now(); sfx.classBell();
           return p.n++ ? '빈 학교에 종소리가 퍼진다.' : '빈 복도마다 종이 울린다. 스위치함 아래에 “10.13 07:40 긴급 조회”라고 적은 종이가 붙어 있다.'; }, 1.2);
       }

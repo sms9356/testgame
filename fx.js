@@ -1,5 +1,6 @@
 // 렌더링 효과: 후처리(블룸·색보정·그레인·비네팅·색수차·글리치), 손전등 광선, 먼지, 비, 번개, 전기 불꽃
-import { photoAt } from './camFx.js?v=569';
+import { photoAt } from './camFx.js?v=570';
+import { createKit, wantKit } from './fxKit.js?v=570';
 import * as THREE from './vendor/three.module.js';
 import { EffectComposer } from './vendor/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
@@ -7,8 +8,8 @@ import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
 import { FullScreenQuad } from './vendor/addons/postprocessing/Pass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=569';
-import { wantPass7, resolveMaterials, resolveKey, finalMaterial, aoSnap, createMotion, setHero, BLUR_TAPS } from './postChain.js?v=569';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=570';
+import { wantPass7, resolveMaterials, resolveKey, finalMaterial, aoSnap, createMotion, setHero, setLamps, BLUR_TAPS } from './postChain.js?v=570'; import { LAMPFX } from './lampReflect.js?v=570';
 
 // 눈의 적응 목표 노출: .8 ~ 1.2 (v569 전 1.35, ?nopass7 이면 그대로 1.35) — 어두운 곳이 떠 보이지 않게. lum 은 game.js envLum
 export const expMax = search => /[?&](nopass7|perfbase)\b/.test(search || '') ? 1.35 : 1.2, EXP_MAX = expMax(globalThis.location?.search);
@@ -153,7 +154,7 @@ export function createFX(renderer, scene, camera, o7 = {}) {
   // 8비트 띠 제거: 톤매핑 · sRGB 변환이 끝난 최종 값에 ±0.5/255 IGN 디더 — 안개 · 비네팅 · 어두운 하늘의 계단 줄무늬를 없앤다 (그레인을 꺼도 유지, 텍스처 샘플 없음)
   if (output) { const fs = output.material.fragmentShader, e = fs.lastIndexOf('}');
     output.material.fragmentShader = fs.slice(0, e) + '\tgl_FragColor.rgb += (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) - .5) / 255.0;\n' + fs.slice(e); }
-  const safe = P7 ? null : new ShaderPass(SafeShader), resolveMs = P7 ? resolveMaterials() : null, resolve = P7 ? new ShaderPass(resolveMs[0]) : null, motion = P7 ? createMotion() : null;
+  const safe = P7 ? null : new ShaderPass(SafeShader), LFX = P7 && (o7.lampfx ?? LAMPFX.want), resolveMs = P7 ? resolveMaterials(LFX) : null, resolve = P7 ? new ShaderPass(resolveMs[0]) : null, motion = P7 ? createMotion() : null;
   const fxaa = new ShaderPass(FXAAShader); fxaa.enabled = false;
   // 블룸 크기는 예전과 같이 창 크기의 1/4 부터 — 합성기가 렌더 배율로 부르는 크기는 무시해서, 동적 해상도 한 단계마다 버퍼를 두 번씩 다시 만들던 일을 없앤다
   let cssW = size.x, cssH = size.y;
@@ -263,22 +264,32 @@ export function createFX(renderer, scene, camera, o7 = {}) {
   });
   const qP = new THREE.Points(qG, qM); qP.frustumCulled = false; qP.renderOrder = 6; scene.add(qP);
   let qHead = 0;
-  function emit(x, y, z, vx, vy, vz, life, col, a, size, grav = 0, drag = 0, grow = 0) {
+  // 효과 키트 (v570 · fxKit.js): 보통 이상 + 새 뼈대에서만. 켜져 있으면 예전 emit · dust · breath · spark 호출도 키트로 간다. ?nofxkit · 낮음 = 아래 예전 입자 그대로
+  const KIT = P7 && (o7.kit ?? wantKit(typeof location !== 'undefined' ? location.search : '')) ? createKit(THREE, { FullScreenQuad, depth: () => RT1.depthTexture, fog: () => scene.fog }) : null, kitOn = () => !!KIT && KIT.on(), kitFloor = y => KIT.floorY != null && y >= KIT.floorY - .02 ? KIT.floorY : undefined;   // kitFloor: 튀는 알갱이가 멈출 바닥 (그 층 바닥보다 낮은 곳이면 모른다)
+  if (KIT) { KIT.pass.camera = camera; composer.insertPass(KIT.pass, composer.passes.indexOf(resolve) + 1); }
+  function emit(x, y, z, vx, vy, vz, life, col, a, size, grav = 0, drag = 0, grow = 0, emis) {
+    if (kitOn()) { KIT.emit(x, y, z, vx, vy, vz, life, col, a, size, grav, drag, grow, emis); return; }
     const i = qHead++ % QN; qpos.set([x, y, z], i * 3); qv.set([vx, vy, vz], i * 3); qcol.set(col, i * 3);
     ql[i] = qm[i] = life; qa0[i] = a; qs[i] = size; qg[i] = grav; qd[i] = drag; qgr[i] = grow; qa[i] = a;
   }
   const R = () => Math.random() - .5;
-  function dustBurst(x, y, z, n = 60) { for (let k = 0; k < n; k++) { const c = .45 + Math.random() * .2; emit(x + R() * .5, y + R() * .3, z + R() * .5, R() * 2.4, Math.random() * 1.2 - .2, R() * 2.4, 1.5 + Math.random() * 2, [c, c * .93, c * .82], .35, .05 + Math.random() * .08, -.6, 1.6, .06); } }
+  function dustBurst(x, y, z, n = 60) { if (kitOn()) { KIT.dust(x, y, z, n, kitFloor(y)); return; } for (let k = 0; k < n; k++) { const c = .45 + Math.random() * .2; emit(x + R() * .5, y + R() * .3, z + R() * .5, R() * 2.4, Math.random() * 1.2 - .2, R() * 2.4, 1.5 + Math.random() * 2, [c, c * .93, c * .82], .35, .05 + Math.random() * .08, -.6, 1.6, .06); } }
   let smokeAcc = 0, breathAcc = 0;
   function ghostSmoke(p, dt, k = 1) {
     if (!p) return; smokeAcc += dt * 30 * k;
     while (smokeAcc > 1) { smokeAcc--; const c = .03 + Math.random() * .05; emit(p.x + R() * .5, p.y + Math.random() * 1.8, p.z + R() * .5, R() * .2, .25 + Math.random() * .3, R() * .2, 1.6 + Math.random(), [c, c * .8, c * .8], .5, .12 + Math.random() * .1, 0, .5, .12); }
   }
   const _bd = new THREE.Vector3();
-  function breath(on, dt) {
+  function breath(on, dt, o) {   // o = { k 짙기, every 숨 간격, at 입 자리 } — 키트에서만 본다
+    if (kitOn()) { breathKit(on, dt, o || {}); return; }
     if (!on) return; breathAcc += dt; if (breathAcc < 3.6) return; breathAcc = 0;   // 사람 숨 간격 · 옅은 김이 턱 아래에서 앞으로 흩어진다 (겹쳐도 시야를 가리지 않게)
     camera.getWorldDirection(_bd);
     for (let k = 0; k < 8; k++) emit(camera.position.x + _bd.x * .2 + R() * .06, camera.position.y - .17 + R() * .04, camera.position.z + _bd.z * .2 + R() * .06, _bd.x * .34 + R() * .16, .02 + R() * .08, _bd.z * .34 + R() * .16, 1.1 + Math.random() * .6, [.62, .65, .7], .035, .05, -.03, 1.5, .14);
+  }
+
+  function breathKit(on, dt, { k = 1, every = 3.6, at }) {
+    if (!on || k < .05) return; breathAcc += dt; if (breathAcc < every) return; breathAcc = 0; camera.getWorldDirection(_bd); const p = at || camera.position, d = at ? at.dir : [_bd.x, _bd.y * .4, _bd.z], f = at ? .06 : .17;
+    KIT.burst('breath', p.x + d[0] * f, p.y - (at ? 0 : .13), p.z + d[2] * f, { dir: d, a: k * (KIT.lit ? .75 : 1) });   // 손전등을 켜면 빛줄기가 입김을 밝히므로 옅게
   }
 
   /* ----- 전기 불꽃 ----- */
@@ -291,7 +302,8 @@ export function createFX(renderer, scene, camera, o7 = {}) {
   });
   const sparks = new THREE.Points(sparkG, sparkM); sparks.frustumCulled = false; scene.add(sparks);
   let sparkHead = 0;
-  function spark(x, y, z, n = 26) {
+  function spark(x, y, z, n = 26, floorY) {
+    if (kitOn()) { KIT.spark(x, y, z, n, floorY ?? kitFloor(y)); return; }
     for (let k = 0; k < n; k++) {
       const i = sparkHead++ % SN; spos.set([x, y, z], i * 3);
       svel.set([(Math.random() - .5) * 3, Math.random() * 1.5 - .3, (Math.random() - .5) * 3], i * 3); slife[i] = .6 + Math.random() * .6;
@@ -301,7 +313,7 @@ export function createFX(renderer, scene, camera, o7 = {}) {
   let flashT = 0, glitchT = 0, photoT = 9;
   const GR = newGrade('out');
   const opt = { bloom: true, grain: true, glitch: 1, flash: 1, adapt: true, mblur: false };   // 설정 · 접근성
-  function setOpts(o) { Object.assign(opt, o); bloom.enabled = mode === 'high' && opt.bloom; final.uniforms.uGrain.value = opt.grain ? (opt.flash < 1 ? .009 : .016) : 0; final.uniforms.uCA.value = opt.flash < 1 ? .35 : 1; }   // 빛 번쩍임 줄이기: 그레인 · 색수차 · 렌즈 왜곡도 약하게
+  function setOpts(o) { Object.assign(opt, o); if (KIT) KIT.setOpts({ calm: opt.flash < 1, still: !!opt.still }); bloom.enabled = mode === 'high' && opt.bloom; final.uniforms.uGrain.value = opt.grain ? (opt.flash < 1 ? .009 : .016) : 0; final.uniforms.uCA.value = opt.flash < 1 ? .35 : 1; }   // 빛 번쩍임 줄이기: 그레인 · 색수차 · 렌즈 왜곡도 약하게
   // 자동 노출: 주변 조도(lum, 대략 lux 비슷한 상대값)에 따라 목표 노출을 정하고, 어두워질 때는 느리게(간상세포 적응) · 밝아질 때는 빠르게 따라간다
   let expCur = 1, prevYaw = null, prevPitch = 0;
   function adapt(dt, lum) {
@@ -314,7 +326,7 @@ export function createFX(renderer, scene, camera, o7 = {}) {
   function glitch(s = .6) { glitchT = Math.max(glitchT, Math.min(.12,s) * opt.glitch); }
   // 후처리 경로에서도 계단 현상이 없도록 MSAA (높음: 4x, 중간: 2x)
   function setMSAA(n) { (P7 ? [RT1] : [composer.renderTarget1, composer.renderTarget2]).forEach(rt => { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } }); }
-  function setQuality(q, o = {}) { mode = q; rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; const ms = o && o.msaa != null ? o.msaa : q === 'high' ? 4 : q === 'mid' ? 2 : 0; setMSAA(ms); fxaa.enabled = !!(o && o.fxaa) && q !== 'low' && ms === 0; if (P7) resolve.uniforms.uTaps.value = BLUR_TAPS(q); }   // 성능 5차: MSAA 를 끈 보통은 FXAA   // 성능 4차: 보통 프리셋은 MSAA 끔 (o.msaa)
+  function setQuality(q, o = {}) { mode = q; if (KIT) KIT.setTier(q); rainG.setDrawRange(0, (q === 'high' ? 1800 : q === 'mid' ? 1100 : 600) * 2); bloom.enabled = q === 'high' && opt.bloom; dust.visible = q !== 'low'; const ms = o && o.msaa != null ? o.msaa : q === 'high' ? 4 : q === 'mid' ? 2 : 0; setMSAA(ms); fxaa.enabled = !!(o && o.fxaa) && q !== 'low' && ms === 0; if (P7) resolve.uniforms.uTaps.value = BLUR_TAPS(q); }   // 성능 5차: MSAA 를 끈 보통은 FXAA   // 성능 4차: 보통 프리셋은 MSAA 끔 (o.msaa)
   // 주변광 차폐(GTAO): 그래픽 '최고'에서만 — 벽 모서리 · 책상 밑 · 걸레받이에 부드러운 접촉 그림자 (장면 깊이 · 법선을 한 번 더 그리므로 그래픽카드 전용)
   let ao = null, aoWant = false, aoLoading = false;
   // 새 뼈대의 AO: 절반 크기(최고만 같은 크기) 버퍼에 따로 그리고 resolve 가 읽는다. 표본 수(define)는 크기와 상관없이 같게 두어 품질을 바꿔도 셰이더를 다시 만들지 않는다
@@ -355,7 +367,9 @@ export function createFX(renderer, scene, camera, o7 = {}) {
     if (o.ao) await loadAO();
     const hi = q === 'high' || q === 'ultra', rt = warmRT ||= new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, depthBuffer: false }), list = [[resolveMs[0], rt], [resolveMs[1], rt], [final.material, o.fxaa ? rt : null]];
     if (o.fxaa) list.push([fxaa.material, null]); if (hi && opt.bloom) for (const m of [bloom.materialHighPassFilter, ...bloom.separableBlurMaterials, bloom.compositeMaterial, bloom.blendMaterial]) list.push([m, rt]);
+    if (KIT) for (const m of KIT.materials) list.push([m, rt]);   // 첫 불꽃 때 멈추지 않게
     if (o.ao && ao) list.push([ao.gtaoMaterial, rt], [ao.pdMaterial, rt], [resolveMs[2], rt], [resolveMs[3], rt]);
+    if (LFX) { list.push([resolveMs[4], rt], [resolveMs[5], rt]); if (o.ao && ao) list.push([resolveMs[6], rt], [resolveMs[7], rt]); }
     const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), empty = new THREE.Scene(), prev = renderer.getRenderTarget(), ps = [];
     try { for (const [m, t] of list) { const quad = warmQ[ps.length] ||= new FullScreenQuad(null); quad.material = m; renderer.setRenderTarget(t); ps.push(renderer.compileAsync(quad._mesh, cam, empty)); } } finally { renderer.setRenderTarget(prev); }
     await Promise.race([Promise.all(ps), new Promise(r => setTimeout(r, 8000))]); return ps.length;
@@ -379,7 +393,7 @@ export function createFX(renderer, scene, camera, o7 = {}) {
     // 손전등 광선 & 먼지
     coneM.uniforms.uTime.value += dt;
     coneM.uniforms.uI.value = c.flash * (c.outdoors ? .05 : .11);
-    cone.visible = c.flash > .01;
+    const beamOn = LFX && LAMPFX.on && mode !== 'low'; cone.visible = c.flash > .01 && !beamOn;   // 보통 이상은 resolve 가 빛줄기를 그린다 (벽에서 끊기지 않게). 낮음 · ?nopass7 · ?nolampfx 는 예전 원뿔
     camera.getWorldDirection(_dir);
     dustM.uniforms.uTime.value += dt; dustM.uniforms.uCam.value.copy(camera.position); dustM.uniforms.uDir.value.copy(_dir);
     dustM.uniforms.uI.value = c.flash * .9; dustM.uniforms.uFloor.value = c.floorY;
@@ -410,14 +424,17 @@ export function createFX(renderer, scene, camera, o7 = {}) {
     u.uRain.value += ((c.outdoors && c.rainLens !== false && mode === 'high' ? .9 * ra : 0) - u.uRain.value) * Math.min(1, dt * 1.5); if (u.uRain.value < .01) u.uRain.value = 0;
     sparks.visible = any;
     if (mode === 'low') { if (P7) motion.cut(); renderer.render(scene, camera); return; }
+    if (KIT) { KIT.floorY = c.footY ?? c.floorY; KIT.update(dt, c, camera); KIT.pass.enabled = KIT.live; }
     if (P7) {   // 장면은 늘 RT1 에: 패스를 켜고 끄느라 교환 횟수가 홀수가 되어도 어긋나지 않게 매 프레임 자리를 되돌린다
       composer.readBuffer = RT1; composer.writeBuffer = RT2; const r = resolve.uniforms, aoOn = !!(ao && ao.enabled); camera.updateMatrixWorld();
       const mb = motion.step(camera, c, dt, opt.mblur); r.uMb.value.z = mb ? 1 : 0; if (mb) { r.uReproj.value.copy(motion.reproj); setHero(r.uSelfA.value, r.uSelfB.value, c.self, camera); }
+      const lp = beamOn && setLamps(r, c.lamps, { cone, k: c.flash > .01 ? coneM.uniforms.uI.value * LAMPFX.beam : 0, t: coneM.uniforms.uTime.value, fog: scene.fog && scene.fog.density || 0 }, camera);
       r.uAo.value = aoOn ? aoK === 1 ? 2 : 1 : 0; r.tDepth.value = RT1.depthTexture; r.uInvP.value.copy(camera.projectionMatrixInverse); r.uNF.value.set(camera.near, camera.far);
-      resolve.material = resolveMs[resolveKey(mb, aoOn)]; RT1.resolveDepthBuffer = mb || aoOn;   // MSAA 깊이 해상은 읽는 프레임에만
+      resolve.material = resolveMs[resolveKey(mb, aoOn, lp)]; RT1.resolveDepthBuffer = mb || aoOn || lp;   // MSAA 깊이 해상은 읽는 프레임에만
       u.toneMappingExposure.value = renderer.toneMappingExposure;
     }
+    if (KIT && KIT.live) RT1.resolveDepthBuffer = true;   // 키트가 깊이를 읽는 프레임
     composer.render(dt);
   }
-  return { getMode: () => mode, getFXAA: () => fxaa.enabled, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer, cone, pass7: P7, warm, post: P7 ? { resolve, final, bloom, fxaa, motion, get ao() { return ao; } } : null };
+  return { kit: KIT, getMode: () => mode, getFXAA: () => fxaa.enabled, render, setQuality, setOpts, resize, setAO, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer, cone, pass7: P7, warm, post: P7 ? { resolve, final, bloom, fxaa, motion, get ao() { return ao; } } : null };
 }

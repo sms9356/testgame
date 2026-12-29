@@ -1,10 +1,10 @@
 // 신규 엔진(WebGPU) 효과: TSL 노드 후처리(블룸 · 색보정 · 렌즈 왜곡 · 색수차 · 비네팅 · 글리치 · 번개 · 그레인) + 손전등 광선 + 입자
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
-import { photoAt } from './camFx.js?v=569';
+import { photoAt } from './camFx.js?v=570'; import { legacyKit, wantKit } from './fxKit.js?v=570';
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=569';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=569';
+import { ENGINE } from './engine.js?v=570';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=570';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;
@@ -144,12 +144,14 @@ export async function createFXWebGPU(renderer, scene, camera) {
   let sparkHead = 0;
   function spark(x, y, z, n = 26) { for (let k = 0; k < n; k++) { const i = sparkHead++ % SN; spos.set([x, y, z], i * 3); svel.set([(Math.random() - .5) * 3, Math.random() * 1.5 - .3, (Math.random() - .5) * 3], i * 3); slife[i] = .6 + Math.random() * .6; } }
 
+  // 효과 키트 (v570): 신규 엔진은 GLSL 을 못 쓰므로 같은 프리셋을 위 스프라이트 입자로 흘린다 (물결 · 종이 · 빛얼룩 없음). ?nofxkit · 낮음 = 예전 그대로
+  const KIT = wantKit(location.search) ? legacyKit(emit, spark) : null;
   let flashT = 0, glitchT = 0, photoT = 9;
-  function setOpts(o) { Object.assign(opt, o); U.uBloom.value = mode === 'high' && opt.bloom ? 1 : 0; U.uGrain.value = opt.grain ? .016 : 0; }
+  function setOpts(o) { Object.assign(opt, o); if (KIT) KIT.setOpts({ calm: opt.flash < 1, still: !!opt.still }); U.uBloom.value = mode === 'high' && opt.bloom ? 1 : 0; U.uGrain.value = opt.grain ? .016 : 0; }
   function lightning() { flashT = 1; }
   function photoFlash() { photoT = 0; }
   function glitch(s = .6) { glitchT = Math.max(glitchT, Math.min(.12, s) * opt.glitch); }
-  function setQuality(q) { mode = q; U.uBloom.value = q === 'high' && opt.bloom ? 1 : 0; dust.visible = q !== 'low'; }
+  function setQuality(q) { mode = q; if (KIT) KIT.setTier(q); U.uBloom.value = q === 'high' && opt.bloom ? 1 : 0; dust.visible = q !== 'low'; }
   function resize() {}
   const _dir = new THREE.Vector3();
   function render(dt, c) {
@@ -163,6 +165,7 @@ export async function createFXWebGPU(renderer, scene, camera) {
     dU.uTime.value += dt; dU.uCam.value.copy(camera.position); dU.uDir.value.copy(_dir); dU.uI.value = c.flash * .9; dU.uFloor.value = c.floorY;
     dust.visible = mode !== 'low' && !c.outdoors;
     pU.uTime.value += dt; pU.uA.value += (((c.outdoors && camera.position.z > 35 && camera.position.y < 20) ? 1 : 0) - pU.uA.value) * Math.min(1, dt * 2); pU.uL.value = leafLight(c); petals.visible = pU.uA.value > .01;
+    if (KIT) KIT.update(dt, c, camera);
     let any = false;
     for (let i = 0; i < SN; i++) if (slife[i] > 0) {
       any = true; slife[i] = Math.max(0, slife[i] - dt * 1.4); svel[i * 3 + 1] -= 9.8 * dt;
@@ -182,5 +185,5 @@ export async function createFXWebGPU(renderer, scene, camera) {
     qP.visible = qAny;
     if (mode === 'low') renderer.render(scene, camera); else pipe.render();
   }
-  return { render, setQuality, setOpts, resize, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer: null, cone, pipeline: pipe, final, rain, rainG, rainM };
+  return { kit: KIT, render, setQuality, setOpts, resize, dust: dustBurst, ghostSmoke, breath, emit, lightning, photoFlash, glitch, spark, composer: null, cone, pipeline: pipe, final, rain, rainG, rainM };
 }

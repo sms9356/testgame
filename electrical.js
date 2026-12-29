@@ -6,8 +6,8 @@
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=569';
-import { createPowerGrid } from './powerGrid.js?v=569';
+import { SET } from './settings.js?v=570';
+import { createPowerGrid } from './powerGrid.js?v=570';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -107,7 +107,7 @@ export function installElectrical(ctx) {
     let pts = (sw.grp.userData.lampPts || []).filter(q => sw.circ ? q.circ === sw.circ : q.lvl === lvl && inR(q.x, q.y + .2, q.z));
     if (!pts.length && sw.lampY) { const cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2, W = r.x2 - r.x1, D = r.z2 - r.z1;
       pts = [[-W * .28, -D * .26], [0, -D * .26], [W * .28, -D * .26], [-W * .28, D * .26], [0, D * .26], [W * .28, D * .26]].map(([a, b]) => ({ x: cx + a, y: sw.lampY - .1, z: cz + b, mega: true })); }
-    const uf = sw.fl || 0, lamps = pts.map(q => ({ x: q.x, y: q.y, z: q.z, kind: 'on', fac: true, room: 'elec:' + bid + ':' + lvl, off: true }));
+    const uf = sw.fl || 0, lamps = pts.map(q => ({ x: q.x, y: q.y, z: q.z, kind: 'on', fac: true, room: 'elec:' + bid + ':' + lvl, off: true, vy: q.vy, hx: q.hx, hz: q.hz, hi: q.hi }));   // vy · hx · hz: 눈에 보이는 등기구의 높이 · 반 크기 (바닥 반사)
     if (extLights && !uf) extLights.push(...lamps); if (floors[uf] && floors[uf].lamps) floors[uf].lamps.push(...lamps);   // 지하층 건물: 그 층 등 목록에만
     // 발광 메시를 못 찾은 건물(병합된 메가 캠퍼스 등기구): 꺼질 때 어두운 덮개
     let cover = null; if (!meshes.length && pts.some(q => q.mega)) { const gs = pts.map(q => { const g = new THREE.BoxGeometry(1.24, .02, .22); g.translate(q.x, q.y + .07, q.z); return g; }); cover = new THREE.Mesh(mergeGeometries(gs, false), lampOffM); gs.forEach(g => g.dispose()); cover.name = 'ELEC_cover'; cover.userData.dynamic = true; scene.add(cover); }
@@ -123,7 +123,7 @@ export function installElectrical(ctx) {
   const scanGrp = () => { let n = 0; addPlans(); for (const p of world.props) if (p.k === 'light_switch' && p.sw && !p.sw.lamps && !p.sw._c) { addGrp(p); n++; } if (n) { buildPlates(); applyAll(); } return n; };
   function applyGrp(c) { const lv = live(c) && !blackout(), f = lv ? flick(c) : 0; c._lv = lv;
     c.meshes.forEach(o => { o.visible = f > .5; }); if (c.cover) c.cover.visible = !(f > .5);
-    c.lamps.forEach(l => { l.off = !lv; l.start = c.flickT || 0; }); }
+    c.lamps.forEach(l => { l.off = !lv; l.lit = f > .5; l.start = c.flickT || 0; }); }
 
   // ── 4) 외등 (캠퍼스 가로등): 경비실 분전반 · 광센서 ──
   const extK = brk('ext', 'street', '외등 (가로등)');

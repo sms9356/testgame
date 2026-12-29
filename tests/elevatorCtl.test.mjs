@@ -68,7 +68,8 @@ test('전기가 끝내 안 돌아와도 축전지로 가까운 층까지 가서 
   const r = mk(); run(r, 6, { live: false, rider: true }); assert.equal(r.s.door, 1, '문 닫힌 채 서 있던 칸도 연다'); const e = mk(); run(e, 6, { live: false }); assert.equal(e.s.door, 0, '빈 칸은 그대로');
 });
 test('짧은 깜빡임(0.3초)을 여러 번 겪어도 결국 도착한다', () => { const q = mk(); q.L.press(3); let n = 0; run(q, 200, t => ({ live: !((t % 7) < .3), rider: true }), () => { if (q.s.door >= 1) n++; return q.stops().includes(3); }); assert.ok(q.stops().includes(3)); });
-test('구출 운전 중 다시 정전이 되어도 끝난다', () => { const q = mk(); q.L.press(2); until(q, s => s.y > 1.6 && s.mode === 'run'); run(q, 1, { live: false }); until(q, s => s.mode === 'rescue', 20, { live: true }); run(q, .3, { live: true }); until(q, s => s.door >= 1, 60, { live: false, rider: true }); });
+test('아주 잠깐 깜빡인 정전이면 덜컹 섰다가 가던 길을 마저 간다', () => { const q = mk(); q.L.press(2); until(q, s => s.y > 1.0 && s.mode === 'run'); run(q, .4, { live: false }); run(q, .6, {}); assert.equal(q.s.mode, 'halt'); assert.equal(q.s.v, 0); run(q, 40); assert.deepEqual(q.stops(), [2]); });
+test('구출 운전 중 다시 정전이 되어도 끝난다', () => { const q = mk(); q.L.press(2); until(q, s => s.y > 1.6 && s.mode === 'run'); run(q, 2.5, { live: false }); until(q, s => s.mode === 'rescue', 20, { live: true }); run(q, .3, { live: true }); assert.ok(q.s.door === 0); until(q, s => s.door >= 1, 60, { live: false, rider: true }); });
 test('저장 · 불러오기: 층 사이 · 문 열림 · 눌러 둔 층', () => {
   const q = mk(); q.L.press(3); q.L.hall(2, -1); until(q, s => s.y > 2.2); const d = JSON.parse(JSON.stringify(q.L.serialize())); const r = mk(); assert.ok(r.L.restore(d)); assert.ok(Math.abs(r.s.y - q.s.y) < .002); assert.equal(r.s.door, 0); assert.ok(r.L.lit(3) && r.L.callAt(2, -1));
   run(r, 80); assert.deepEqual(r.stops(), [3, 2]);

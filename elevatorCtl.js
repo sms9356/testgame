@@ -79,6 +79,8 @@ export function createLift({ n, fh, f = 0, on = null, cfg = LIFT } = {}) {
     },
     openBtn() { if (L.mode !== 'stand') return 'moving'; if (!L.live && L.door < .02) L.preT = Math.min(L.preT || .8, .8); openDoor(C.HOLD_BTN, 'btn'); return 'open'; },   // 축전지로도 문은 열린다
     closeBtn() { if (L.mode !== 'stand') return 'moving'; if (!L.live) return 'dead'; if (L.doorWant && L.door > .98) { L.hold = Math.min(L.hold, .12); return 'close'; } if (L.doorWant) { L.hold = 0; L.quick = true; return 'close'; } return 'shut'; },
+    // 일행이 타는 동안 문을 잡아 준다 (열려 있을 때만). 한 번에 최대 12초
+    hold(sec) { if (L.mode !== 'stand' || !L.doorWant) return false; if (L.openT > 12) return false; L.hold = Math.max(L.hold, sec); return true; },
     alarm() { emit('alarm', {}); return L.mode === 'halt' || L.emg ? 'help' : 'ok'; },
     callAt: (i, dir) => (dir > 0 ? L.up : L.down)[i], lit: i => L.car[i], floor: nearest, level, any,
     moving: () => L.mode === 'run' || L.mode === 'rescue', between: () => L.mode !== 'stand',

@@ -243,3 +243,17 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | locker08_{map,normal} (1024 · 512) | fac_oak = oak_veneer_01, https://polyhaven.com/a/oak_veneer_01 | CC0 | 나뭇결을 주황 갈색으로 물들이고 문 틈 · 모서리 띠 · 자물쇠 · 이름표 · 손때 · 긁힘은 계산으로 그림 | 복도 나뭇결 2단 사물함 `lockerC` |
 
 실명판 글씨(`signC`)는 게임이 시작할 때 캔버스에 그린다 (파일 없음). 상자로 짓는 문틀 · 문짝 `timberM` · `filmA` 는 fac_oak(CC0)에 색만 입힌다.
+
+## 앞마당 · 화단 · 연못 재질 (v573 · yardStand.js · plantModels.js · pondWater.js · tools/yard)
+
+참고 그림은 이 게임을 위해 새로 만든 구상 그림이다 (상표 · 읽히는 글씨 · 실제 학교 없음). 도면은 docs/floorplans/yard (SVG · DXF).
+
+| 파일/세트 | 원본 | 라이선스 | 가공 | 쓰는 곳 |
+|---|---|---|---|---|
+| yard_conc_{map,normal} · yard_trim_{map,normal} · yard_kit_{map,normal,rough} | 직접 제작 (`tools/yard/mk_yard_tex.py`, 씨앗 고정) | 자체 제작 | 거푸집 자국 · 빗물 때 콘크리트 / 테라초 디딤 · 연석 · 페인트 띠 / 배관 · 골강판 · 널 · 스피커를 한 장에 (자리표 strips.json = yardStand.js STRIP) | 조회대 · 관중석 · 깃대 `MI_YARD_*` |
+| plant_leaf_map (1024 · 알파) | 자체 구상 그림에서 잎 · 꽃을 오려냄 (`tools/yard/mk_plant_tex.py`) | 자체 제작 | 칸 자리 cells.json = plantModels.js CELL · 투명한 자리는 가장자리 색으로 채움 | 잎 · 꽃 · 수련 · 창포 · 낙엽 `MI_PLANT_Leaf` |
+| plant_base_{map,normal} (1024 · 512) | 위와 같음 | 자체 제작 | 잎 속 무늬 3 · 흙 · 벽돌 · 껍질 · 줄기 · 돌 · 이끼 · 진흙 | 덤불 속 · 줄기 · 벽돌 테두리 · 호안 돌 `MI_PLANT_Base` |
+| pond_bed_map (512) | 직접 제작 (`tools/yard/mk_pond_tex.py`, 씨앗 고정) | 자체 제작 | 1.6 m 이음매 없는 진흙 · 자갈 · 가라앉은 잎 | 연못 바닥 (물 셰이더가 굴절해 읽는다) |
+| pond_bank_{map,normal} (512) | plant_base 의 흙 · 이끼 칸 | 자체 제작 | 1.6 m 이음매 없이 엮음 | 물가 둑 `MI_POND_Bank` |
+
+연못 물결은 수영장 `pool_water_n`, 데크 · 난간 · 정자는 `timber`, 정자 지붕은 `roofmetal`, 산책로는 `masato`, 둘레는 `lawn` 을 같이 쓴다.

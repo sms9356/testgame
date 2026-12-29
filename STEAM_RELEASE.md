@@ -59,7 +59,7 @@
    - For Korea, get a **GRAC (게임물관리위원회)** rating, or use self-rating through Steam's IARC flow where eligible. A Korean store listing needs a rating number.
    - Get PEGI, ESRB and USK ratings through IARC if needed.
 8. **Legal.**
-   - Third-party notices: `vendor/fonts/OFL.txt` and `vendor/THREE_LICENSE` are copied into `licenses/` by electron-builder.
+   - Third-party notices: `vendor/fonts/OFL.txt`, `vendor/THREE_LICENSE` and `vendor/rapier/LICENSE` (Rapier physics engine, Apache-2.0) are copied into `licenses/` by electron-builder.
    - Check the licenses of every audio, voice, model and texture asset (TTS and voice-cloning terms, purchased models) before commercial release.
    - Write a privacy note: the microphone is used only locally, if that feature is enabled.
 9. **Pricing, release date, Coming Soon page** (it must be live for at least 2 weeks before release), and the build review submission.

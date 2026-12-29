@@ -118,5 +118,6 @@ PW_CORE=<playwright-core> CHROME=<chromium> npm run test:play
 - 지금 저장소에는 GLB 가 **없다** — 캐릭터 시트(2D 그림)는 3D 모델이 아니므로 별도 모델링이 필요하다. 대사 장면의 초상화(`assets/ui/npc_*.webp`)는 시트에서 잘라 바로 쓴다
 
 ## 라이선스 주의
+- 물리 엔진 Rapier 3D 0.21 (`vendor/rapier`, Dimforge): Apache-2.0 — 받은 그대로이며 고치지 않았습니다. 전문은 `vendor/rapier/LICENSE`, 받은 곳과 지문은 `vendor/rapier/NOTICE.txt`.
 - three.js: MIT. 이미지 · 레퍼런스 시트: 프로젝트 소유자 제공.
 - **더빙**: 한국어 대사 전부(648줄)를 ElevenLabs(eleven_v4)로 녹음해 `voice/` 에 내장했습니다. 사용한 음성 목록은 `voice/CASTING.md`, 상업 출시 전 확인 사항은 [docs/VOICE_LICENSES.md](docs/VOICE_LICENSES.md) 에 있습니다. 설정 › 더빙에서 끌 수 있고(자막은 그대로), 영어 · 일본어 · 중국어는 내장 더빙이 없어 자막과 기기 브라우저 음성(Web Speech)만 씁니다.

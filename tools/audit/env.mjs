@@ -31,7 +31,7 @@ registerHooks({ load(url, ctx, next) {
 
 export const THREE = await import(ROOT + 'vendor/three.module.js');
 const { GLTFLoader } = await import(ROOT + 'vendor/addons/loaders/GLTFLoader.js'); await import(ROOT + 'gltfSetup.js' + V); THREE.Cache.enabled = false;
-export const { MeshBVH, ExtendedTriangle } = await import(ROOT + 'vendor/addons/bvh/three-mesh-bvh.module.js');
+export const { MeshBVH, ExtendedTriangle, acceleratedRaycast } = await import(ROOT + 'vendor/addons/bvh/three-mesh-bvh.module.js');
 // 파일은 디스크에서 바로, 그림은 읽지 않는다
 const toFile = u => { u = String(u).replace(/[?#].*/, ''); if (u.startsWith('file:')) return fileURLToPath(u); return PROJ + u.replace(/^http:\/\/localhost\//, '').replace(/^\.?\//, ''); };
 export const LOADS = { pending: 0, failed: [] };
@@ -43,5 +43,11 @@ globalThis.fetch = async u => { const p = toFile(typeof u === 'string' ? u : u.u
 // 만든 자리 기록 (AUDIT_SRC=1): 어긋난 상자를 어느 줄이 세웠는지
 if (process.env.AUDIT_SRC) { Error.stackTraceLimit = 7; const B = THREE.BufferGeometry.prototype, sa = B.setAttribute;
   B.setAttribute = function (k, a) { if (k === 'position' && !this.userData.src) { const st = new Error().stack.split('\n').slice(2).filter(l => /overlap|v57|seorin/.test(l) || l.includes(PROJ.slice(0, 3))).filter(l => !/three\.(core|module)|BufferGeometryUtils|audit/.test(l)).slice(0, 4).map(l => (/([\w.]+)(?:\?[^:]*)?:(\d+):(\d+)\)?$/.exec(l) || []).slice(1).join(':')); this.userData = { ...this.userData, src: st.join(' < ') }; } return sa.call(this, k, a); }; }
+// 다 지은 뒤 메모리 비우기: 장면에 없는 원본 지오메트리(합치기 전 조각 · 모델 저장소)와 법선 · 그림 좌표를 버린다
+const GEO = [], BGP = THREE.BufferGeometry.prototype, sa1 = BGP.setAttribute; BGP.setAttribute = function (k, a) { if (k === 'position' || k === 'uv') { if (!this.__seen) { Object.defineProperty(this, '__seen', { value: 1, enumerable: false }); GEO.push(new WeakRef(this)); } } return sa1.call(this, k, a); };
+export function slim(scene) { for (const w of trees) { const g = w.deref(); if (g) delete g.boundsTree; } trees = []; const keep = new Set(); scene.traverse(o => o.geometry && keep.add(o.geometry)); for (const w of GEO.splice(0)) { const g = w.deref(); if (!g) continue; const k = keep.has(g); for (const n of Object.keys(g.attributes)) if (n !== 'position' || !k) delete g.attributes[n]; g.morphAttributes = {}; if (!k) { g.index = null; delete g.userData.parts; } } globalThis.gc?.(); }
+// 짓는 동안 게임 코드가 쏘는 광선을 빠르게: 여러 번 맞는 큰 지오메트리에만 BVH 를 세운다 (결과는 같다)
+const ray0 = THREE.Mesh.prototype.raycast, hits = new WeakMap(); let trees = [];
+THREE.Mesh.prototype.raycast = function (r, out) { const g = this.geometry; if (g && !g.boundsTree) { const a = g.attributes.position, n = (hits.get(g) || 0) + 1; hits.set(g, n); if (n > 2 && a && !a.isInterleavedBufferAttribute && (g.index ? g.index.count : a.count) > 900 && !Array.isArray(this.material)) { try { g.boundsTree = new MeshBVH(g, { indirect: true }); trees.push(new WeakRef(g)); } catch { hits.set(g, -1e9); } } } return (g && g.boundsTree ? acceleratedRaycast : ray0).call(this, r, out); };
 export const imp = f => import(ROOT + f + V);
-export const mem = () => Math.round(process.memoryUsage().rss / 1048576);
+export const mem = () => { const m = process.memoryUsage(); peak = Math.max(peak, m.rss); return [m.rss, m.heapUsed, m.arrayBuffers, peak].map(v => Math.round(v / 1048576)).join(' · '); }; let peak = 0;   // 지금 · 힙 · 배열 · 꼭대기 (MB)

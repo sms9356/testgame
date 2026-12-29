@@ -132,7 +132,7 @@ const LX = { elec: [1, 2], stor: [1, 2], wm1: [1, 1], ww1: [1, 1], wm2: [1, 1], 
 const BR = { elec: 'L1', stor: 'L1', wm1: 'L4', ww1: 'L4', sc: 'L2', ph: 'L2', mag: 'L3', lob: 'L1', dine: 'L3', wm2: 'L4', ww2: 'L4', band: 'L2', lit: 'L2', vid: 'L2', hall: 'L3', lng: 'L1', conf: 'L3' };
 export const lampsOf = r => { const [nx, nz] = LX[r.id] || [1, 1], x1 = r.id === 'hall' ? STAGE.x2 + .3 : r.x1, o = []; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) o.push([x1 + (r.x2 - x1) * (i + .5) / nx, r.fin === 'wet' ? -3.9 : r.z1 + (r.z2 - r.z1) * (j + .5) / nz, r.x2 - x1 < 5 ? 1 : 0]); return o; };
 export const LIGHTS = [
-  ...ROOMS.filter(r => LX[r.id]).map(r => ({ id: r.id, lvl: r.lvl, name: r.name, br: BR[r.id], lamps: lampsOf(r), rect: [r.x1, r.x2, r.z1, r.z2], sw: r.open ? (r.lvl ? [r.x2 - .01 - INW, 1.62, -HP] : [r.x2 - INW, 6.10, -HP]) : [r.door[0] + .42 + (r.fin === 'wet' ? .22 : .26), r.n ? NC : SC, r.n ? PI : 0] })),
+  ...ROOMS.filter(r => LX[r.id]).map(r => ({ id: r.id, lvl: r.lvl, name: r.name, br: BR[r.id], lamps: lampsOf(r), rect: [r.x1, r.x2, r.z1, r.z2], sw: r.open ? (r.lvl ? [r.x2 - .01 - INW, 1.62, -HP] : [r.x2 - INW, 6.10, -HP]) : [r.door[0] + .42 + (r.fin === 'wet' ? .22 : .26), r.n ? NC : SC + (r.id === 'mag' ? .061 : 0) /* 편집부실은 벽에 판을 덧댔다 */, r.n ? PI : 0] })),
   ...[0, 1].map(l => ({ id: 'corr' + l, lvl: l, name: `${l + 1}층 복도 · 계단`, br: 'L1', lamps: [...[-8.8, -4.4, 0, 4.4, 8.8].map(x => [x, 0, 0]), ...(l ? [[0, -5.2, 0]] : [[.7, -2.0, 0]])], rect: [-IX, IX, -D.CORR, D.CORR], rect2: [room('st0').x1, room('st0').x2, -IZ, -D.CORR], sw: l ? [room('st1').x2 - INW, -1.75, -HP] : [room('st0').x1 + INW, -1.75, HP] })),
 ];
 // 콘센트 (2구 접지형 · 바닥에서 .30m): [층, x, z, ry, 회로]

@@ -43,7 +43,7 @@ export function buildHall(B, P, { LITE = false, exitMat, doorNames = {}, leaf = 
     const [x, z, ry] = q.sw; B.addSwitch(x, z, ry, yOf(x, z) / FH, q.name + (q.hi ? '' : ' 형광등'), { circ: q.id, brk: brk(q.br), gang: q.lamps.length > 4 ? 3 : q.lamps.length > 2 ? 2 : 1 }); }
   (B.ctx.world.elecPlans ||= []).push(elecPlan(Z, P, 'fac:' + META.id));
   // 현관 간판 · 표지
-  { const e = EXTDOORS.find(e => e.k === 'main'), { U, q } = SIDE(P, e.s, e.c), y = (D.CANOPY || 2.75) + .47, w = META.signW || 4.1, sh = META.signH || .36, [a, b] = U(0, 2.36), [c, d] = U(0, 2.395), ns = Math.abs(Math.cos(q)) > .5; B.box(ns ? w + .3 : .05, sh + .06, ns ? .05 : w + .3, 'ALU', a, y, b); B.box(ns ? w + .34 : .08, .03, ns ? .08 : w + .34, 'FRAME', a, y + sh / 2 + .045, b); B.sign(META.sign, META.signSub, w, sh, c, y, d, q, META.signCol || ['#f4f2ea', '#1f5f78']); }
+  { const e = EXTDOORS.find(e => e.k === 'main'), { U, q } = SIDE(P, e.s, e.c), y = (D.CANOPY || 2.75) + .47, w = META.signW || 4.1, sh = META.signH || .36, [a, b] = U(0, 2.36), [c, d] = U(0, 2.395), ns = Math.abs(Math.cos(q)) > .5; B.box(ns ? w + .29 : .05, sh + .06, ns ? .05 : w + .29, 'ALU', a, y, b); B.box(ns ? w + .34 : .08, .03, ns ? .08 : w + .34, 'FRAME', a, y + sh / 2 + .045, b); B.sign(META.sign, META.signSub, w, sh, c, y, d, q, META.signCol || ['#f4f2ea', '#1f5f78']); }
   const S = [], add = (t, s, w, h, x, y, z, ry, col = []) => S.push({ t, s, w, h, x, y, z, ry, bg: col[0], fg: col[1] });
   if (signs) signs(add); if (S.length) signAtlas(B, S);
   B.ready = loadShell(B, { ...META, own: hallMats, aok: HALLAO });

@@ -20,5 +20,17 @@ export const ALLOW = [
   A('pen', '^Mesh', 'out08-paint', .15, '교문 문짝의 경첩은 문기둥에 박혀 있다'),
   A('pen', '^Mesh', '^Mesh', .036, '지하 2층 비상등: 등갓을 두른 보호망'),
   A('pen', 'b1st_dark', 'b1_in_FRAME', .031, '계단실 문 뒤 어둠 상자는 문틀 안쪽에 물린다'),
+  A('pen', 'grounds08_leaves', '', .031, '낙엽 한 장: 연석 · 벽 밑동에 몇 cm 걸친다'),
+  A('float', 'grounds08_leaves', '', .17, '인도 끝에 걸친 낙엽: 아래 잔디보다 3~4cm 높다'),
+  A('pen', '^Mesh', 'RB_trim', .022, '간식 바구니가 허리 몰딩에 닿아 있다'),
+  A('lift', '_CLIP|_BINF|_MWNC', '', 1.3, '벽에 건 점검표 · 통에 얹힌 흔들 뚜껑 · 창틀(밑틀은 창대 나무가 가린다)'),
+  A('float', 'RB_clutter', '^(RB_clutter)?$', .21, '상자 속 내용물: 옆판에 가려 밑이 보이지 않는다'),
+  A('float', 'WeatheredAc|BunkerPack|BrokenDesk', '', .75, '받은 모델의 속 부품(실외기 날개 · 벙커 소품) · 부서진 책상 조각'),
+  A('float', 'BDBL|B1_tunnel_shell', '', 73, '지하 껍데기: 바닥 · 벽 그 자체다'),
+  A('float', '^rs_l2_cmpB|^rs_l1_aT3|RB_facadeSign|RB_lamp', '', 6.9, '벽에서 띄워 다는 칠판 · 선반 앞 이름표 띠 · 외벽 글자판 · 투광등 앞면'),
+  A('float', '^Mesh', '^$', 14.1, '달(하늘) · 경첩에 달린 경비실 문짝'),
+  A('zf', 'b1_in_FRAME|_KTRG', '^Mesh|_KFDR', .017, '바닥에 닿은 밑면끼리: 보이지 않는다'),
+  A('zf', 'RB_wain', 'RB_tileD', .2, '별관 화장실 기둥: 두 마감의 윗면이 위쪽 벽 마감 밑에 묻힌다'),
+  A('zf', 'BunkerPack|_in_GRANITE|^Mesh', 'BunkerPack|_in_(SASH|DARKWOOD)|^Mesh', .0045, '손바닥만 한 자리(가로 6cm): 문턱 끝 · 자전거 · 벙커 소품 모델 안'),
 ];
 export const allowed = r => ALLOW.find(q => q.k === r.kind && r.d <= q.d && ((q.a.test(r.a) && q.b.test(r.b)) || (q.a.test(r.b) && q.b.test(r.a))));

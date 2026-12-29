@@ -112,7 +112,7 @@ export function buildDorm2(B, { LITE = false, exitMat } = {}) {
   for (const l of [0, 1]) for (const x of [-8.6, -4.4, 0, 4.4, 8.6]) lamp(l, x, 0);
   for (const r of ROOMS) { if (r.lock || r.open) continue; const c = (r.z1 + r.z2) / 2, w = r.x2 - r.x1; if (r.id === 'dine') for (const x of [-7.78, -5.72]) for (const z of [2.6, 5.1]) lamp(r.lvl, x, z, 1); else if (w > 4) for (const x of [6.1, 9.3]) for (const z of [2.7, 5.3]) lamp(r.lvl, x, z, 1); else for (const z of [c - 1.35, c + 1.35]) lamp(r.lvl, r.cx + (/^wc/.test(r.id) ? .62 : 0), z, 1); }   // 화장실: 칸막이 앞면이 어둡지 않게 세면대 쪽으로
   for (const l of [0, 1]) { for (const [x, z] of [[-3.1, 3.4], [.1, 3.4], [-3.1, 5.6], [.1, 5.6]]) lamp(l, x, z, 1); } lamp(1, 0, -4.8, 1); lamp(0, .35, -1.95);
-  B.addSwitch(-1.32, IZ - D.LIN - .01, PI, 0, '1층 형광등 스위치'); B.addSwitch(ST.x2 - D.LIN - .01, -1.62, -HP, 1, '2층 형광등 스위치');
+  B.addSwitch(-1.17, IZ - D.LIN - .01, PI, 0, '1층 형광등 스위치'); B.addSwitch(ST.x2 - D.LIN - .01, -1.62, -HP, 1, '2층 형광등 스위치');
   // 현관 간판 · 비상구 유도등
   B.box(4.4, .42, .06, 'ALU', 0, 3.36, D2 + 2.54); B.box(4.44, .03, .08, 'FRAME', 0, 3.585, D2 + 2.54); B.sign('청 운 학 사', 'CHEONGUN DORMITORY · 서린고등학교 기숙사', 4.1, .36, 0, 3.36, D2 + 2.575, 0, ['#f4f2ea', '#1f5f78']);
   if (exitMat) for (const [x, z, ry, l] of [[W2 + .012, 0, HP, 0], [-W2 - .012, 0, -HP, 1]]) B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, x, l * FH + 2.28, z, { ry });

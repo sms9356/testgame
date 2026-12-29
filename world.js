@@ -429,7 +429,7 @@ export function buildWorld(scene) {
   function papers(cx, z1, z2, n, spread = 3.4) {
     for (let i = 0; i < n; i++) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(.28, .2), mDirtPaper);
-      m.rotation.set(-Math.PI / 2, 0, rnd() * 6.28); m.position.set(cx + rr(-spread, spread), .015 + rnd() * .01, rr(z1, z2)); cur.interior.add(m);
+      m.rotation.set(-Math.PI / 2, 0, rnd() * 6.28); m.position.set(cx + rr(-spread, spread), .010 + rnd() * .008, rr(z1, z2)); cur.interior.add(m);
     }
   }
 
@@ -2911,11 +2911,11 @@ export function buildWorld(scene) {
     cabinetRow(c2.x, z1 - .3, c2.w, Math.PI, 1.8, .45, mPanelG); col(c2.x - c2.w / 2, c2.x + c2.w / 2, z1 - .55, z1);
     meshAt(new THREE.TorusGeometry(.12, .02, 6, 14), mRust, c2.x, 1.0, z1 - .55); add(S(null, { color: 0x6a5a30, metalness: .8, roughness: .4 }), .1, .12, .05, c2.x, .82, z1 - .56);
     const b3 = A(6.7, 1.1, 1.5, 3.4); // 3 사진 게시판 (사진 · 빨간 실 · 메모)
-    plane(cur.interior, mCork, b3.d, 1.2, x1 - .02, 1.6, b3.z, -Math.PI / 2);
+    plane(cur.interior, mCork, b3.d, 1.2, x1 - .012, 1.6, b3.z, -Math.PI / 2);
     { const pins = []; for (let k = 0; k < 9; k++) { const pz = b3.z - b3.d / 2 + .3 + (k % 5) * (b3.d - .6) / 4, py = 1.25 + ((k / 5) | 0) * .45 + rr(-.08, .08); pins.push([pz, py]);
-        const ph = new THREE.Mesh(new THREE.PlaneGeometry(.22, .17), k % 3 === 0 ? mPaints[2] : mDirtPaper); ph.position.set(x1 - .03, py, pz); ph.rotation.set(0, -Math.PI / 2, rr(-.12, .12)); cur.interior.add(ph); }
+        const ph = new THREE.Mesh(new THREE.PlaneGeometry(.22, .17), k % 3 === 0 ? mPaints[2] : mDirtPaper); ph.position.set(x1 - .017, py, pz); ph.rotation.set(0, -Math.PI / 2, rr(-.12, .12)); cur.interior.add(ph); }
       const red = new THREE.LineBasicMaterial({ color: 0xc01818 }); const pts = [];
-      for (let k = 0; k < pins.length - 1; k += 1) pts.push(new THREE.Vector3(x1 - .035, pins[k][1], pins[k][0]), new THREE.Vector3(x1 - .035, pins[(k + 3) % pins.length][1], pins[(k + 3) % pins.length][0]));
+      for (let k = 0; k < pins.length - 1; k += 1) pts.push(new THREE.Vector3(x1 - .022, pins[k][1], pins[k][0]), new THREE.Vector3(x1 - .022, pins[(k + 3) % pins.length][1], pins[(k + 3) % pins.length][0]));
       cur.interior.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), red)); }
     graffiti('반출 금지 — 교무부', cx, 2.5, z1 - .02, Math.PI, 2.2);
     const t4 = A(4.3, 7.3, 1.4, 1.1); // 4 녹음 테이프 (교무부장의 마지막 녹음)
@@ -2930,7 +2930,7 @@ export function buildWorld(scene) {
     rackShelf(x0 + .25, z0 + .9, 1.2, Math.PI / 2, .45, 1.8, .8); col(x0, x0 + .5, z0 + .25, z0 + 1.55);
     cabinetRow(x0 + .25, z0 + 2.6, 1.8, Math.PI / 2, 1.8, .45, b1m('locker', 0x8a8e90, .55, .4)); col(x0, x0 + .5, z0 + 1.7, z0 + 3.5);
     rackShelf(x1 - .25, z0 + 1.4, 2.4, Math.PI / 2, .45, 1.8, .8); col(x1 - .5, x1, z0 + .2, z0 + 2.6);
-    { const x = cx + 1.6, z = z0 + .6; add(S(null, { color: 0xf4f4f0, roughness: .4 }), 1.8, .9, .03, x, .9, z); add(mChrome, 1.84, .04, .05, x, .88, z); [-.9, .9].forEach(d => add(mChrome, .03, 1.8, .03, x + d, 0, z)); col(x - 1.0, x + 1.0, z - .2, z + .2); }
+    { const x = cx + 1.6, z = z0 + .6; add(S(null, { color: 0xf4f4f0, roughness: .4 }), 1.8, .9, .03, x, .9, z); add(mChrome, 1.84, .04, .05, x, .88, z); [-.9, .9].forEach(d => add(mChrome, .03, 1.8, .036, x + d, 0, z)); col(x - 1.0, x + 1.0, z - .2, z + .2); }
     { const x = x1 - .5, z = z1 - .5; add(b1m('binB', 0x2a4a8a, .6, 0), .5, .45, .4, x, 0, z); for (let k = 0; k < 3; k++) meshAt(merge([tube(.013, 0, 0, 0, .05, 1.5, .05), bx(.28, .05, .08, 0, .03, 0)]), S(null, { color: 0x8a6a40 }), x - .4 + k * .15, 0, z + .1); col(x - .6, x + .3, z - .3, z + .3); }
     { const L = [tube(.02, -.25, 0, 0, -.25, 1.2, -.2), tube(.02, .25, 0, 0, .25, 1.2, -.2)]; for (let s = 1; s < 4; s++) L.push(tube(.014, -.25, s * .3, -s * .3 * .17, .25, s * .3, -s * .3 * .17)); meshAt(merge(L), mChrome, x0 + .25, 0, z1 - 1.6, Math.PI / 2); }
     [[x0 + .4, z1 - .4], [x0 + .4, z1 - .85]].forEach(([x, z]) => add(b1m('box2', 0x6a6e72, .6, .2), .6, .32, .4, x, 0, z, { col: true }));
@@ -4103,7 +4103,7 @@ export function buildWorld(scene) {
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
   [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [5, 62]].forEach(([x, z]) => {
     const geo = new THREE.CircleGeometry(1, 28), pp = geo.attributes.position; for (let i = 1; i < pp.count; i++) { const k = .7 + rnd() * .5; pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k * rr(.6, 1)); }
-    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, .022, z); OUT.add(p); });
+    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, z > 15 && z < 59 && Math.abs(x) < 27 ? .008 : .022, z); OUT.add(p); });   // 운동장 흙(0) 위 물웅덩이는 흙에 붙인다
   // 담쟁이덩굴 (본관 정면 · 담장 · 별관)
   { const ivyM = new THREE.MeshStandardMaterial({ map: T.makeIvy(), alphaTest: .45, side: THREE.DoubleSide, roughness: .75 });
     const ivy = (x, z, w, h, ry, y0 = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ivyM); m.position.set(x, y0 + h / 2, z); m.rotation.y = ry; OUT.add(m); };

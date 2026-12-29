@@ -17,7 +17,7 @@ export function carParts(kind = 'sedan', lod = 'hi') {
   const C = CAR_MESH[kind] || CAR_MESH.sedan, out = {};
   for (const [k, q] of Object.entries(C[lod])) out[k] = unpack(q);
   // 번호판 520 × 110 (2006년 신형 긴 번호판) — 앞 · 뒤, 바깥을 본다
-  const at = ([x, y], s) => new THREE.PlaneGeometry(.52, .11).rotateY(s * Math.PI / 2).translate(x + s * (lod === 'lo' ? .012 : 0), y, 0);
+  const at = ([x, y], s) => new THREE.PlaneGeometry(.52, .11).rotateY(s * Math.PI / 2).translate(x + s * (lod === 'lo' ? .012 : kind === 'suv' && s > 0 ? -.016 : 0), y, 0);
   out.plate = mergeGeometries([at(C.pf, 1), at(C.pb, -1)]); out.plate.computeBoundingSphere();
   return out;
 }

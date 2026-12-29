@@ -312,7 +312,7 @@ const drawRug = (g, w, h) => { fill(g, w, h, '#6a2a30'); const f = (a, c, l) => 
 const band = { plus: false,
   plan(k, R) { const { Fa, Rm, St } = k, X = u => R.x1 + u, Z = v => R.z1 + v;
     // 연주 자리: 드럼 · 앰프 넷(기타 · 베이스 · 기타 · 건반) · 확성 스피커 둘 · 바닥 모니터 둘 · 마이크 셋 · 보면대 셋
-    k.put(Rm('DSET'), X(4.55), Z(8.02), PI + .05, { cs: [[-.80, .80, -.40, .80, 1.0]], t: 'drmP3' }); k.put(Rm('AMP'), X(.90), Z(8.95), 2.4, { c: [.33, .32, .64], top: .64, t: 'ampP3a' }); k.put(Fa('CDPL'), X(.90), Z(8.95), 2.4, { y: .639, so: 'radio' });
+    k.put(Rm('DSET'), X(4.55), Z(8.02), PI + .05, { cs: [[-.80, .80, -.40, .80, 1.0]], t: 'drmP3' }); k.put(Rm('AMP'), X(.90), Z(8.95), 2.4, { c: [.33, .32, .64], top: .64, t: 'ampP3a' }); k.put(Fa('CDPL'), X(.90), Z(8.95), 2.4, { y: .603, so: 'radio' });
     k.put(Rm('AMP'), X(2.35), Z(8.98), PI - .05, { v: [1.15, 1.35, 1.1], c: [.34, .27, .86], tint: 0xb8bcc4 }); k.put(Rm('AMP'), X(6.62), Z(8.98), PI + .06, { c: [.30, .25, .64], t: 'ampP3b' }); k.put(Rm('AMP'), X(7.86), Z(8.72), -2.5, { c: [.33, .32, .64], tint: 0xa8acb4 });
     k.put(Fa('PASP'), X(.50), Z(5.42), 1.22, { c: [.36, .38, 1.6] }); k.put(Fa('PASP'), X(8.30), Z(5.62), -1.22, { c: [.36, .38, 1.6] }); k.put(Fa('WEDG'), X(4.36), Z(4.98), .03, { c: [.30, .20, .34] }); k.put(Fa('WEDG'), X(2.46), Z(5.44), .30, { c: [.33, .25, .34] });
     k.put(Rm('MIC'), X(4.42), Z(5.98), .08, { t: 'micP3a' }); k.put(Rm('MIC'), X(2.42), Z(6.62), .34); k.put(Rm('MIC'), X(6.56), Z(6.50), -.30, { t: 'micP3b' }); k.put(Rm('MSTD'), X(5.02), Z(5.94), -.34, { t: 'stdP3' }); k.put(Rm('MSTD'), X(1.82), Z(6.48), .42); k.put(Rm('MSTD'), X(3.12), Z(7.42), PI - 1.0);

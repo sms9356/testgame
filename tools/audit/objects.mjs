@@ -9,8 +9,8 @@ const gcache = new Map();
 export function geomInfo(g) {   // 지오메트리마다 한 번: 삼각형 색인 · 덩어리 · BVH
   let r = gcache.get(g); if (r) return r;
   const pos = g.attributes.position, idx = g.index, start = g.drawRange.start || 0, nI = Math.min(idx ? idx.count : pos.count, start + g.drawRange.count) - start, nT = Math.floor(nI / 3), at = i => (idx ? idx.getX(start + i) : start + i);
-  const P = new Float32Array(pos.count * 3); for (let i = 0; i < pos.count; i++) { P[i * 3] = pos.getX(i); P[i * 3 + 1] = pos.getY(i); P[i * 3 + 2] = pos.getZ(i); }
-  const T = new Uint32Array(nT * 3); for (let i = 0; i < nT * 3; i++) T[i] = at(i);
+  const own = pos.isBufferAttribute && pos.array instanceof Float32Array && pos.itemSize === 3 && !pos.isInterleavedBufferAttribute, P = own ? pos.array : new Float32Array(pos.count * 3); if (!own) for (let i = 0; i < pos.count; i++) { P[i * 3] = pos.getX(i); P[i * 3 + 1] = pos.getY(i); P[i * 3 + 2] = pos.getZ(i); }
+  const same = idx && idx.array instanceof Uint32Array && !start, T = same ? idx.array.subarray(0, nT * 3) : new Uint32Array(nT * 3); if (!same) for (let i = 0; i < nT * 3; i++) T[i] = at(i);
   const parts = g.userData.parts, comp = new Int32Array(nT).fill(-1), comps = [];
   const addComp = (tris, src, part) => { const id = comps.length; for (const t of tris) comp[t] = id; const best = new Float64Array(DIRS.length).fill(-Infinity), bi = new Int32Array(DIRS.length); let x1 = 1e9, y1 = 1e9, z1 = 1e9, x2 = -1e9, y2 = -1e9, z2 = -1e9;
     for (const t of tris) for (let k = 0; k < 3; k++) { const i = T[t * 3 + k] * 3, x = P[i], y = P[i + 1], z = P[i + 2]; if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y; if (z < z1) z1 = z; if (z > z2) z2 = z;

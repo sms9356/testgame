@@ -1,5 +1,5 @@
 // 학교 전체를 게임과 같은 순서로 짓는다 (game.js 부팅 순서: buildWorld → 야외 · 방공호 → 재배치 → 시설 → 새 본관 · 별관 → 인도 · 가로 시설 · 마당 → 매점 · 전기 → 늦은 정리)
-import fs from 'node:fs'; import { THREE, imp, pause, LATE, LOADS, PROJ, ROOT, mem } from './env.mjs';
+import './lost.mjs'; import fs from 'node:fs'; import { THREE, imp, pause, LATE, LOADS, PROJ, ROOT, mem } from './env.mjs';
 const GAME = fs.readFileSync(PROJ + 'game.js', 'utf8').replace(/\r/g, '');
 const cut = (a, b, from = 0) => { const i = GAME.indexOf(a, from); if (i < 0) throw Error('audit: game.js 에서 못 찾음 ' + a); const j = GAME.indexOf(b, i); if (j < 0) throw Error('audit: game.js 에서 못 찾음 ' + b); return GAME.slice(i, j); };
 // 게임 안의 짓는 토막을 그대로 돌린다: 모르는 이름은 아무 일도 하지 않는 것으로 채운다 (소리 · 화면 · 저장)

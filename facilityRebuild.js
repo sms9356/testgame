@@ -646,7 +646,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   { const r = byName(R0, '사무실'); F.desk(B, r.x1 + 1.3, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.desk(B, r.x1 + 2.7, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.chair(B, r.x1 + 1.3, r.z1 + 2.0, Math.PI, 0); F.chair(B, r.x1 + 2.7, r.z1 + 2.0, Math.PI, 0);
     F.shelf(B, r.x2 - .35, r.z1 + 1.3, -Math.PI / 2, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'PANEL']); F.shelf(B, r.x2 - .35, r.z1 + 2.3, -Math.PI / 2, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['CORK', 'WHITE']); }
   // 자료 보관실: 자료 서가 5
-  { const r = byName(R0, '자료 보관실'); for (let k = 0; k < 5; k++) F.shelf(B, r.x1 + .7 + k * 1.05, r.z2 - .35, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK', 'WHITE']); }
+  { const r = byName(R0, '자료 보관실'); for (let k = 1; k < 5; k++) F.shelf(B, r.x1 + .7 + k * 1.05, r.z2 - .35, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK', 'WHITE']); }
   // 2층 기획전시실: 진열장 2 + 패널 3 + 레일 조명
   { const r = byName(R1, '기획전시실'), cx = (r.x1 + r.x2) / 2; [-1.1, 1.1].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 1, k ? 'VITA' : 'VITC')); B.put('fac/SM_FAC_BNCH', 1, cx, r.z2 - 1.0, 0, { c: [.75, .17, .45] });
     [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .165, 0, 1, 'PANEL', ['기획전 · 잊힌 이름들', '2008.10.12', '방송실 마지막 큐시트'][k])); F.railLamps(B, r.x1 + .3, r.x2 - .3, r.z1 + 1.2, FH + CEIL - .06); }
@@ -665,7 +665,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; B.mesh(new THREE.PlaneGeometry(3.6, .45), new THREE.MeshStandardMaterial({ map: t, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 }), -5.3, 1.55, .845, { ry: Math.PI }); B.box(3.68, .53, .025, 'DARKWOOD', -5.3, 1.55, .865); B.box(3.72, .03, .05, 'BRASS', -5.3, 1.29, .85);
     (B.g.userData.artAvoid ||= []).push(...[-6.6, -5.3, -4.0].map(x => ({ x: B.wx(x), z: B.wz(.85), y: 1, r: .8 }))); }   // 액자(artFrames)가 연표 위에 걸리지 않게
   // 벽면 패널 (나머지 3): 복도 · 계단홀
-  F.panel(B, 2.5, -1.0 + .185, 0, 1, 'PANEL', '연혁 1968 ~ 2008'); F.panel(B, 4.0, -1.0 + .185, 0, 1, 'PANEL', '교가 · 교훈'); F.panel(B, -2.0, 1.0 - .185, Math.PI, 0, 'PANEL', '관람 안내');
+  F.panel(B, 2.5, -1.0 + .185, 0, 1, 'PANEL', '연혁 1968 ~ 2008'); F.panel(B, 4.0, -1.0 + .185, 0, 1, 'PANEL', '교가 · 교훈'); { const r = byName(R0, '현관'); F.panel(B, r.x1 + .165, (r.z1 + r.z2) / 2, Math.PI / 2, 0, 'PANEL', '관람 안내'); }   // 현관에 들어서면 왼쪽 벽 (예전엔 사무실 문을 반쯤 가렸다)
   B.addSwitch(1.6, B.Z.D / 2 - WALL_T - LIN - .01, Math.PI, 0, '1층 형광등 스위치'); B.addSwitch(byName(R1, '계단홀').x2 - .3, byName(R1, '계단홀').z1 + LIN + .01, 0, 1, '2층 형광등 스위치');
   decor08(B, [...R0, ...R1]);   // 2008 소품 보강: 벽시계 · 달력 · 화분 · 정수기 · 상자 더미
   B.finish();
@@ -701,7 +701,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
   // 전시실: 전시 진열장 4 (1200×600×2100) + 패널 4 + 태양계 모형 (astro_orrery)
   { const r = byName(R0, '전시실'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2;
     ['VTLA', 'VTLB'].forEach((m, k) => F.vitrine(B, r.x1 + .9 + k * 1.4, r.z1 + .45, 0, 0, m)); B.put('fac/SM_FAC_CELG', 0, r.x1 + 4.4, r.z1 + .9, .4, { c: [.33, .33], t: 'celg' });
-    [-2.0, -.7, .7, 2.0].forEach((dx, k) => F.panel(B, cx + dx, r.z2 - .165, Math.PI, 0, 'PANEL', ['태양계', '은하수와 성운', '혜성 · 운석', '별자리 지도'][k]));
+    [-.75, .75].forEach((dz, k) => F.panel(B, r.x1 + .165, cz + dz, Math.PI / 2, 0, 'PANEL', ['은하수와 성운', '태양계'][k])); [-1.25, 1.25].forEach((dx, k) => F.panel(B, cx + dx, r.z2 - .165, Math.PI, 0, 'PANEL', ['별자리 지도', '혜성 · 운석'][k]));   // 문은 이 벽 한가운데 — 예전엔 패널 두 장이 문을 가로막고 서 있었다
     B.put('fac/SM_FAC_ORRB', 0, cx, cz + .4, 0); B.col(cx - .5, cx + .5, cz - .1, cz + .9, { lvl: 0, h: .9 });
     const op = new THREE.Group(); op.position.set(B.wx(cx), 1.0, B.wz(cz + .4)); op.userData.dynamic = true; B.g.add(op);
     const sun = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xff9020, emissiveIntensity: .9 })); sun.position.y = .12; op.add(sun);

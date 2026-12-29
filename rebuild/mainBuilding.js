@@ -2145,7 +2145,7 @@ export function buildMainBuilding(opt = {}) {
         const pl = canvasPlane(.78, .62, 390, 310, (g, W, H) => { g.fillStyle = '#f4f2ea'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f4f8a'; g.fillRect(0, 0, W, 48); g.fillStyle = '#fff'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(`${bl} ${f + 1}층 안내도`, W / 2, 33);
           const n2 = names.length, w = (W - 24) / n2; g.font = '12px sans-serif';
           names.forEach((t, j) => { const px = 12 + j * w; g.fillStyle = j === i ? '#f3d9a0' : '#dfe6ee'; g.fillRect(px + 1, 70, w - 2, 110); g.strokeStyle = '#557'; g.strokeRect(px + 1, 70, w - 2, 110); g.fillStyle = '#222';
-            t.split(' · ').forEach((u, k) => u.split(' ').forEach((v, m) => g.fillText(v, px + w / 2, 104 + k * 34 + m * 15))); });
+            t.split(' · ').forEach((u, k) => u.replace(/([가-힣]{2})([가-힣]{3})(?=$| )/g, '$1 $2').split(' ').forEach((v, m) => g.fillText(v, px + w / 2, 104 + k * 34 + m * 15, w - 5))); });   // 다섯 글자 방 이름(진로상담실)은 두 줄로 — 옆 칸 이름과 겹쳐 읽을 수 없었다
           g.fillStyle = '#c8c4b8'; g.fillRect(12, 182, W - 24, 34); g.fillStyle = '#333'; g.font = 'bold 15px sans-serif'; g.fillText('복  도', W / 2, 204);
           g.fillStyle = '#c82020'; g.beginPath(); g.arc(12 + (i + 1) * w, 199, 7, 0, 7); g.fill(); g.font = 'bold 14px sans-serif'; g.fillText('● 현재 위치', W / 2, 246);
           g.fillStyle = '#1a8a3a'; g.font = '13px sans-serif'; g.fillText('비상시 양 끝 계단 · 녹색 유도등을 따라 대피', W / 2, 276); g.fillStyle = '#666'; g.font = '11px sans-serif'; g.fillText('서린고등학교 행정실 · 2008. 3.', W / 2, 298); }, 'floorGuide:' + bl + f);

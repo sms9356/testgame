@@ -55,15 +55,21 @@ function injectAltBar(title) {
    게임 캔버스는 CSS 3D 로 같은 각도만큼 눕혀 기기 앞면에 얹는다 (브라우저가 기울어진 화면 위 클릭 좌표를 그대로 맞춰 준다) */
 const ST = { r: null, sc: null, cam: null, slab: null, spot: null, desk: null, dust: null, raf: 0, mx: .5, my: .5, theme: '' };
 function stageTheme(t) { return /배선|퓨즈|배관|단말기|밸브|오실로|회로|금고|다이얼|전력|수압|차단기|증기|고리|주파수|라디오|수신기|콘솔/.test(t) ? 'metal' : /OMR|시간표|도서|카드|승인|서류|사진|그림|쪽지|명찰|신문|필름|테이프|판독|순서|맞추기/.test(t) ? 'paper' : 'device'; }
+let WOOD = null;
+function woodMap() {   // 책상 나뭇결 (무대와 내려다본 책상이 함께 쓴다)
+  if (WOOD) return WOOD;
+  const wc = document.createElement('canvas'); wc.width = wc.height = 512; const g = wc.getContext('2d'); g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y++) { const v = 60 + 30 * Math.sin(y * .09 + Math.sin(y * .013) * 4) + Math.random() * 14; g.fillStyle = `rgba(${v + 40},${v * .6 + 10},${v * .3},.35)`; g.fillRect(0, y, 512, 1); }
+  for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(20,10,4,.25)'; g.beginPath(); const x = Math.random() * 512, y = Math.random() * 512; g.moveTo(x, y); g.lineTo(x + Math.random() * 90 - 45, y + Math.random() * 6); g.stroke(); }
+  const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(2, 2);
+  return WOOD = wt;
+}
 function stageInit() {
   if (ST.r) return ST.r; try { ST.r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { ST.r = false; return false; }
   const r = ST.r; r.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
   r.domElement.className = 'mgStageBg'; const sc = ST.sc = new THREE.Scene(); sc.fog = new THREE.Fog(0x050404, 6, 14);
   ST.cam = new THREE.PerspectiveCamera(30, 1.5, .1, 40); ST.cam.position.set(0, 5.6, 2.6); ST.cam.lookAt(0, 0, .2);
-  const wc = document.createElement('canvas'); wc.width = wc.height = 512; const g = wc.getContext('2d'); g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 512; y++) { const v = 60 + 30 * Math.sin(y * .09 + Math.sin(y * .013) * 4) + Math.random() * 14; g.fillStyle = `rgba(${v + 40},${v * .6 + 10},${v * .3},.35)`; g.fillRect(0, y, 512, 1); }
-  for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(20,10,4,.25)'; g.beginPath(); const x = Math.random() * 512, y = Math.random() * 512; g.moveTo(x, y); g.lineTo(x + Math.random() * 90 - 45, y + Math.random() * 6); g.stroke(); }
-  const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(2, 2);
+  const wt = woodMap();
   ST.desk = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshStandardMaterial({ map: wt, roughness: .62, bumpMap: wt, bumpScale: .6 })); ST.desk.rotation.x = -Math.PI / 2; ST.desk.receiveShadow = true; sc.add(ST.desk);
   ST.slab = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0x222, roughness: .5, metalness: .3 })); ST.slab.castShadow = true; sc.add(ST.slab);
   // 소품: 머그컵 · 볼펜 · 흩어진 종이 (어둑한 책상 위 현실감)
@@ -231,24 +237,30 @@ function fit() {
   const ui = win.offsetWidth ? win.getBoundingClientRect().width / win.offsetWidth || 1 : 1;   // 설정의 글자 크기(--ui) 배율
   let bw = 0, top = 1e9, bot = 0; [...body.children].forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.right < 0 || getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') return; bw = Math.max(bw, r.width); top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); });
   const bh = bot - top; if (!(bw > 0) || !(bh > 0)) return;
-  const all = win.getBoundingClientRect().height, room = side ? ih - 44 * ui : ih - 20 - (all - body.getBoundingClientRect().height), wide = side ? iw * .96 - 48 * ui - 200 * ui : iw * .94 - 52 * ui;
+  const all = win.getBoundingClientRect().height, room = side ? ih - 44 * ui : ih - 26 - (all - body.getBoundingClientRect().height), wide = side ? iw * .96 - 48 * ui - 200 * ui : iw * .94 - 52 * ui;
   const k = Math.round(clamp(Math.min(room / bh, wide / bw), .4, side ? 1 : 1.35) * 100) / 100;
   if (Math.abs(k - 1) > .02) body.style.zoom = k;
-  win.style.width = side ? Math.min(iw * .96, bw * k + 48 * ui + 260 * ui) / ui + 'px' : k > 1 ? Math.min(iw * .94, Math.max(560 * ui, bw * k + 52 * ui)) / ui + 'px' : '';
+  win.style.width = side ? Math.min(iw * .96, bw * k + 48 * ui + 260 * ui) / ui + 'px' : k > 1 ? Math.min(iw * .94, Math.max(win.offsetWidth * ui, bw * k + 52 * ui)) / ui + 'px' : '';
 }
 // 3D 기기 화면: 2D 캔버스를 실제 장비(브라운관 오실로스코프·금속 단말기·나무 게임판)의 화면 텍스처로 띄운다.
 //   원래 캔버스는 화면 밖에 숨기고(크기는 유지 — 기존 좌표 계산 그대로), 화면을 클릭/드래그/휠하면 같은 위치로 이벤트를 넘긴다.
 //   knobs(): [0..1] 배열을 돌려주면 하단 회전 노브가 그 값대로 돈다.
-function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, pick = null } = {}) {
-  let r; try { r = makeGL({ antialias: true }); } catch (e) { return; }
-  const W = 480, H = Math.round(480 * (c.height / c.width) + 70); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
+//   flat: 책상 위에 눕혀 놓은 것(서류 · 나무판)을 내려다본다. 예전엔 종이까지 나무 텔레비전에 넣고 멀리서 비춰 글씨를 읽을 수 없었다 → 카메라가 화면을 꽉 채우고 소품은 가장자리에 걸친다
+function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, pick = null, flat = kind === 'paper' } = {}) {
+  let r; try { r = makeGL({ antialias: true }); } catch (e) {   // 3D 를 못 쓰는 PC: 그린 그림을 그대로 보여 주고 클릭은 위에 겹친 c 가 받는다
+    if (c._hi) { const w = document.createElement('div'); w.style.cssText = `position:relative;width:${c.width}px;max-width:100%`; c.parentNode.insertBefore(w, c); w.append(c._hi, c); c._hi.style.cssText = 'display:block;width:100%'; c.dataset.st = '1'; c.style.cssText += ';position:absolute;inset:0;width:100%;height:100%;opacity:0'; }
+    return;
+  }
+  // 화면 둘레 여백 [왼쪽, 오른쪽, 위, 아래] (화면 폭 1.6 기준)
+  const pad = { valves: [.1, .1, .1, .62], breaker: [.1, .1, .1, .6], microscope: [.62, .08, .08, .12], projector: [.66, .08, .08, .12], antenna: [.12, .12, .26, .14], pipe: [.1, .1, .22, .1], stamp: [.1, .26, .1, .12], omr: [.1, .2, .1, .12], magnets: [.1, .24, .1, .12], cards: [.1, .3, .1, .12], tape: [.1, .1, .1, .12] }[prop] || (knobs ? [.12, .12, .1, .42] : [.1, .1, .1, .12]);
+  const vw = 1.6 + pad[0] + pad[1], vh = 1.6 * c.height / c.width + pad[2] + pad[3], W = 580, H = Math.round(580 * vh / vw); r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(W, H); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
   r.domElement.className = 'mgCanvas'; r.domElement.dataset.own3d = '1'; c.dataset.st = '1'; c.parentNode.insertBefore(r.domElement, c);
   c.style.cssText += ';position:fixed;left:-10000px;top:0;opacity:0;pointer-events:none';
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0a0908); const cam = new THREE.PerspectiveCamera(30, W / H, .05, 30);
   sc.add(new THREE.HemisphereLight(0xfff2e0, 0x120c08, .55)); const L = new THREE.SpotLight(0xfff0dc, 22, 8, .7, .5, 1.3); L.position.set(.6, 2.2, 2.4); sc.add(L, L.target);
-  const asp = c.width / c.height, sw = 1.6, shh = sw / asp, tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const asp = c.width / c.height, sw = 1.6, shh = sw / asp, tex = new THREE.CanvasTexture(c._hi || c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;   // 매 프레임 올리는 화면이라 밉맵은 만들지 않는다
   const bodyC = kind === 'scope' ? 0x8a8c84 : kind === 'wood' ? 0x5c3a1e : kind === 'paper' ? 0x6e4a2a : 0x3c424a;
-  const body = new THREE.Mesh(new THREE.BoxGeometry(sw + .34, shh + .62, .7), new THREE.MeshStandardMaterial({ color: bodyC, roughness: kind === 'wood' || kind === 'paper' ? .7 : .45, metalness: kind === 'metal' ? .6 : .15 })); body.position.set(0, -.14, -.36); sc.add(body);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(sw + .34, shh + .62, .7), new THREE.MeshStandardMaterial({ color: bodyC, roughness: kind === 'wood' || kind === 'paper' ? .7 : .45, metalness: kind === 'metal' ? .6 : .15 })); body.position.set(0, -.14, -.36); if (!flat) sc.add(body);
   const bez = new THREE.Mesh(new THREE.BoxGeometry(sw + .1, shh + .1, .04), new THREE.MeshStandardMaterial({ color: kind === 'paper' ? 0xd8ccb0 : 0x141414, roughness: .6 })); bez.position.z = .0; sc.add(bez);
   const scr = new THREE.Mesh(new THREE.PlaneGeometry(sw, shh), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); scr.position.z = .025; sc.add(scr);
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(sw, shh), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .08, roughness: .05, clearcoat: 1 })); glass.position.z = .03; sc.add(glass);
@@ -256,7 +268,12 @@ function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, p
   if (kind === 'scope') { const led = new THREE.Mesh(new THREE.SphereGeometry(.018, 10, 8), new THREE.MeshBasicMaterial({ color: 0x40ff80 })); led.position.set(sw / 2 + .07, -shh / 2 - .26, .02); sc.add(led); }
   // 기기 옆/위 소품 (실제 장비 느낌): 책상 상판 + 주제별 3D 소품
   const yTop = -.14 + (shh + .62) / 2, yBot = -.14 - (shh + .62) / 2, spin = [], M = (c3, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c3, roughness: .5 }, o));
-  const desk = new THREE.Mesh(new THREE.BoxGeometry(sw + 3, .06, 1.6), M(0x4a3420, { roughness: .75 })); desk.position.set(0, yBot - .03, -.3); sc.add(desk);
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(sw + 3, .06, 1.6), M(0x4a3420, { roughness: .75 })); desk.position.set(0, yBot - .03, -.3); if (!flat) sc.add(desk);
+  if (flat) {   // 내려다본 책상: 나뭇결 상판 + 판 그림자 + 받침판
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(sw + 3, shh + 3), M(0xb08a62, { map: woodMap(), roughness: .72 })); top.position.z = -.09; sc.add(top);
+    [[.05, .22], [.09, .16], [.14, .1]].forEach(([k, o], i) => { const sh = new THREE.Mesh(new THREE.PlaneGeometry(sw + .1 + k * 2, shh + .1 + k * 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: o, depthWrite: false })); sh.position.set(.03, -.04, -.085 + i * .001); sc.add(sh); });
+    const bd = new THREE.Mesh(new THREE.BoxGeometry(sw + .12, shh + .12, .06), M(kind === 'paper' ? 0x3a2a1c : 0x4a2c14, { roughness: .55 })); bd.position.z = -.045; sc.add(bd);
+  }
   const P = new THREE.Group(); sc.add(P); let side = 0;
   if (prop === 'antenna') { const a2 = new THREE.Mesh(new THREE.CylinderGeometry(.006, .01, .6, 6), M(0xc8c8c8, { metalness: .9, roughness: .2 })); a2.position.set(sw / 2 - .05, yTop + .28, -.3); a2.rotation.z = -.35; P.add(a2); }
   if (prop === 'reels') [-.38, .38].forEach(x => { const g = new THREE.Group(); const d = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .03, 32), M(0x9aa0a8, { metalness: .8, roughness: .3 })); d.rotation.x = Math.PI / 2; g.add(d); for (let k = 0; k < 3; k++) { const h2 = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .04, 14), M(0x111111)); h2.rotation.x = Math.PI / 2; h2.position.set(Math.cos(k * 2.1) * .16, Math.sin(k * 2.1) * .16, 0); g.add(h2); } g.position.set(x, yTop + .3, -.3); P.add(g); spin.push(g); });
@@ -283,7 +300,7 @@ function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, p
     const lens = new THREE.Group(); lens.position.set(.28, .27, 0); g.add(lens); const barrel = new THREE.Mesh(new THREE.CylinderGeometry(.045, .05, .14, 20), blk); barrel.rotation.z = Math.PI / 2; barrel.position.x = .07; lens.add(barrel);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(.052, .052, .03, 20), crm); ring.rotation.z = Math.PI / 2; ring.position.x = .06; lens.add(ring); const mark = new THREE.Mesh(new THREE.BoxGeometry(.032, .008, .006), M(0xffd040)); mark.position.set(.06, .053, 0); lens.add(mark);
     const glassL = new THREE.Mesh(new THREE.CircleGeometry(.04, 20), new THREE.MeshBasicMaterial({ color: 0xfff4d0 })); glassL.rotation.y = Math.PI / 2; glassL.position.x = .141; lens.add(glassL);
-    g.scale.setScalar(1.6); g.position.set(-(sw / 2 + .75), yBot, .25); g.rotation.y = -.35; P.add(g);
+    g.scale.setScalar(1.25); g.position.set(-(sw / 2 + .42), -shh / 2 - .12, .2); g.rotation.y = -.35; P.add(g);
     const beamM = new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: .07, depthWrite: false, side: THREE.DoubleSide }); const beamLen = 1.6; const beam = new THREE.Mesh(new THREE.ConeGeometry(.55, beamLen, 24, 1, true), beamM); sc.add(beam);
     const lp0 = new THREE.Vector3(); PJ = { reels, lens, ring, beam, beamM, g, glassL, update(a, fk) { const err = Math.abs(a.ut - a.tt), fe = Math.abs(a.uf - a.tf); reels.forEach((r2, i) => { r2.rotation.z -= ((.05 + (i ? .07 : .05)) + (!calm() && Math.random() < err * .6 ? .25 : 0)) * fk; }); ring.rotation.x = a.uf * 8; lens.position.x = .28 + a.uf * .03; glassL.material.color.setRGB(1, .95, .8 - fe * .4);
       glassL.getWorldPosition(lp0); const to = new THREE.Vector3(0, 0, .03).sub(lp0), L2 = to.length(); beam.scale.set(1, L2 / beamLen, 1); beam.position.copy(lp0).addScaledVector(to, .5); beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), to.clone().normalize()); beamM.opacity = .05 + (1 - fe) * .05; } }; }
@@ -303,11 +320,11 @@ function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, p
     const fine = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, .02, 18), crm); fine.rotation.z = Math.PI / 2; fine.position.set(.085, .2, -.12); g.add(fine);
     const lampM = new THREE.MeshBasicMaterial({ color: 0xfff2c0 }); const lamp = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .01, 18), lampM); lamp.position.set(0, .056, .02); g.add(lamp);
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(.01, .03, .24, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: .12, depthWrite: false })); beam.position.set(0, .18, .02); g.add(beam);
-    g.scale.setScalar(1.9); g.position.set(-(sw / 2 + .6), yBot + .0, -.1); g.rotation.y = .55; P.add(g); MS = { rev, stage, knob, fine, lampM, beam }; }
+    g.scale.setScalar(1.5); g.position.set(-(sw / 2 + .36), -shh / 2 - .1, -.05); g.rotation.y = .55; P.add(g); MS = { rev, stage, knob, fine, lampM, beam }; }
   if (prop === 'beakers') { side = 1; [[0, .14, 0x70b0ff], [.24, .1, 0xff8060], [-.05, .08, 0x80e090]].forEach(([dx, r2, col], k) => { const gl = new THREE.Mesh(new THREE.CylinderGeometry(r2 * .5, r2 * .5, r2 * 2.2, 20, 1, true), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .25, roughness: .05, side: THREE.DoubleSide })); const lq = new THREE.Mesh(new THREE.CylinderGeometry(r2 * .47, r2 * .47, r2 * 1.2, 20), M(col, { transparent: true, opacity: .75, emissive: col, emissiveIntensity: .15 })); const x = sw / 2 + .3 + dx, z = -.1 - k * .18; gl.position.set(x, yBot + r2 * 1.1, z); lq.position.set(x, yBot + r2 * .6, z); P.add(gl, lq); }); }
   if (prop === 'ball') { side = 1; const b2 = new THREE.Mesh(new THREE.SphereGeometry(.17, 28, 20), M(0xd0682a, { roughness: .8 })); b2.position.set(sw / 2 + .4, yBot + .17, -.1); P.add(b2); spin.push(b2); }
   if (prop === 'tape') { side = 1; const t2 = new THREE.Mesh(new THREE.BoxGeometry(.4, .02, .25), M(0x1a1a1a)); t2.position.set(sw / 2 + .4, yBot + .01, -.05); t2.rotation.y = .3; P.add(t2); const lb = new THREE.Mesh(new THREE.BoxGeometry(.3, .022, .12), M(0xe8dcc0)); lb.position.copy(t2.position); lb.position.y += .002; lb.rotation.y = .3; P.add(lb); }
-  if (prop === 'pipe') { const p2 = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, sw + 3, 18), M(0x6a5a48, { metalness: .7, roughness: .45 })); p2.rotation.z = Math.PI / 2; p2.position.set(0, yTop + .25, -.75); P.add(p2); const v2 = new THREE.Mesh(new THREE.TorusGeometry(.13, .025, 8, 24), M(0xb02020, { metalness: .4 })); v2.position.set(sw / 2 + .2, yTop + .25, -.62); P.add(v2); spin.push(v2); }
+  if (prop === 'pipe') { const p2 = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, sw + 3, 18), M(0x6a5a48, { metalness: .7, roughness: .45 })); p2.rotation.z = Math.PI / 2; p2.position.set(0, yTop + .02, -.6); P.add(p2); const v2 = new THREE.Mesh(new THREE.TorusGeometry(.13, .025, 8, 24), M(0xb02020, { metalness: .4 })); v2.position.set(sw / 2 - .12, yTop + .02, -.5); P.add(v2); spin.push(v2); }
   const DESKTOOLS = ['stamp', 'omr', 'magnets', 'cards'];
   if (DESKTOOLS.includes(prop)) {   // 서류 책상 도구 (오른쪽): 직인과 인주 · 컴퓨터용 사인펜과 수정테이프 · 자석 · 도서 카드함 — 왼쪽엔 스탠드
     const tx = sw / 2 + .5, ty = yBot, TG = new THREE.Group();
@@ -319,10 +336,10 @@ function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, p
     if (prop === 'cards') { const bx2 = new THREE.Mesh(new THREE.BoxGeometry(.24, .14, .34), M(0x6a4424, { roughness: .6 })); bx2.position.set(tx, ty + .07, -.05); TG.add(bx2); for (let k = 0; k < 9; k++) { const cd = new THREE.Mesh(new THREE.BoxGeometry(.2, .16, .004), M(k % 3 ? 0xf0e8d0 : 0xe8d8a8, { roughness: .9 })); cd.position.set(tx, ty + .1 + (k % 2) * .01, -.18 + k * .03); cd.rotation.x = -.2; TG.add(cd); } const tab = new THREE.Mesh(new THREE.BoxGeometry(.06, .03, .005), M(0xc03030)); tab.position.set(tx + .05, ty + .2, -.03); TG.add(tab); }
     [...TG.children].forEach(o => { o.position.set(tx + (o.position.x - tx) * 1.8, ty + (o.position.y - ty) * 1.8, o.position.z * 1.8); o.scale.multiplyScalar(1.8); P.add(o); });   // 종이 크기에 맞게 키운다
     side = 1.3; }
-  if (prop === 'lamp' || DESKTOOLS.includes(prop)) { side = 1; const base = new THREE.Mesh(new THREE.CylinderGeometry(.1, .12, .03, 20), M(0x2a3a2a)); base.position.set(-(sw / 2 + .4), yBot + .015, -.2); P.add(base); const pole = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .7, 8), M(0x2a3a2a)); pole.position.set(-(sw / 2 + .4), yBot + .35, -.2); P.add(pole); const shade = new THREE.Mesh(new THREE.ConeGeometry(.14, .16, 20, 1, true), M(0x2f5a3a, { side: THREE.DoubleSide })); shade.position.set(-(sw / 2 + .28), yBot + .7, -.1); shade.rotation.z = -.6; P.add(shade); const wl = new THREE.PointLight(0xffd8a0, 1.2, 3); wl.position.set(-(sw / 2 + .2), yBot + .6, 0); P.add(wl); }
-  const wAll = prop === 'microscope' || prop === 'projector' ? sw + 1.9 : sw + .6 + side * 1.2;
-  const extra = prop === 'reels' ? .7 : prop === 'antenna' ? .45 : prop === 'pipe' ? .4 : 0, low = prop === 'valves' || prop === 'breaker' ? .5 : 0, hAll = shh + .9 + extra + low, cy = -.14 + extra / 2 - low / 2;
-  const xo = prop === 'microscope' || prop === 'projector' ? -.65 : 0; cam.position.set(xo, cy + .19, Math.max(hAll / 2 / Math.tan(15 * Math.PI / 180), wAll / 2 / Math.tan(15 * Math.PI / 180) / (W / H))); cam.lookAt(xo, cy, 0);
+  if (prop === 'lamp' || (DESKTOOLS.includes(prop) && !flat)) { side = 1; const base = new THREE.Mesh(new THREE.CylinderGeometry(.1, .12, .03, 20), M(0x2a3a2a)); base.position.set(-(sw / 2 + .4), yBot + .015, -.2); P.add(base); const pole = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .7, 8), M(0x2a3a2a)); pole.position.set(-(sw / 2 + .4), yBot + .35, -.2); P.add(pole); const shade = new THREE.Mesh(new THREE.ConeGeometry(.14, .16, 20, 1, true), M(0x2f5a3a, { side: THREE.DoubleSide })); shade.position.set(-(sw / 2 + .28), yBot + .7, -.1); shade.rotation.z = -.6; P.add(shade); const wl = new THREE.PointLight(0xffd8a0, 1.2, 3); wl.position.set(-(sw / 2 + .2), yBot + .6, 0); P.add(wl); }
+  if (flat) { P.rotation.x = Math.PI / 2; P.position.set(-.2, -shh / 2 + .42, -yBot - .09); const wl = new THREE.PointLight(0xffd8a0, 1.6, 4); wl.position.set(-(sw / 2 + .3), shh / 2 + .3, .9); sc.add(wl); }   // 소품도 책상에 세운다 (y → 화면 앞쪽) · 왼쪽 위 스탠드 불빛
+  const bx = (pad[1] - pad[0]) / 2, by = (pad[2] - pad[3]) / 2, dist = vh / 2 / Math.tan(15 * Math.PI / 180) * (flat ? 1.03 : 1.01) + .03;
+  cam.position.set(bx, by + (flat ? -.55 : .1), dist); cam.lookAt(bx, by, 0);
   const rc = new THREE.Raycaster(), mv = new THREE.Vector2();
   const fwd = (type, e) => { const b = r.domElement.getBoundingClientRect(); mv.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); rc.setFromCamera(mv, cam); const hit = rc.intersectObject(scr)[0]; if (!hit && !/move|up/.test(type)) return;
     const uv = hit ? hit.uv : { x: .5, y: .5 }, cb = c.getBoundingClientRect(), x = cb.left + Math.min(1, Math.max(0, uv.x)) * cb.width, y = cb.top + (1 - Math.min(1, Math.max(0, uv.y))) * cb.height;
@@ -335,6 +352,12 @@ function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, p
   loop3(fk => { tex.needsUpdate = true; if (knobs) { const v = knobs(); kn.forEach((g, i) => g.rotation.z = Math.PI * .75 - v[i] * Math.PI * 1.5); } spin.forEach(o => o.rotation.z += .01 * fk); if (PJ && anim) PJ.update(anim(), fk); if (VL && anim) { const a = anim(); VL.forEach((o, i) => { o.wh.rotation.z += ((-a.angs[i]) - o.wh.rotation.z) * ez(.15, fk); o.nd.rotation.z = (1 - a.psi[i] / 100) * Math.PI * 1.4 - Math.PI * .7; }); } if (VS && anim) { const a = anim(); VS.dials.forEach((d, i) => { d.rotation.z = -(a.volts[i] - 215) / 45 * 2.2; }); VS.lever.rotation.z = a.on ? -.5 : .5; } if (MS && anim) { const a = anim(); const tgt = a.mag === 40 ? 0 : a.mag === 100 ? Math.PI * 2 / 3 : Math.PI * 4 / 3; MS.rev.rotation.y += (-tgt - MS.rev.rotation.y) * ez(.15, fk); MS.stage.position.x = a.sx * .0008; MS.stage.position.z = .02 + a.sy * .0008; MS.knob.rotation.x = a.focus * 9; MS.fine.rotation.x = a.focus * 18; MS.lampM.color.setScalar(.3 + a.iris * .9); MS.beam.material.opacity = .04 + a.iris * .2; } r.render(sc, cam); });
 }
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.className = 'mgCanvas'; $('mgBody').appendChild(c); return c; }
+// 3D 화면에 올릴 2D 그림은 두 배로 촘촘하게 그린다 (예전엔 460px 그림을 늘려 글씨가 뭉개졌다). 좌표 · 클릭 판정은 그대로 c(가로 w)를 쓴다
+function hiCanvas(w, h) {
+  const c = canvas(w, h), hi = document.createElement('canvas'); hi.width = w * 2; hi.height = h * 2; hi.className = 'mgHi';
+  hi.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}px;opacity:0;pointer-events:none`; $('mgBody').appendChild(hi);   // 화면에 붙어 있어야 글자가 번역된다
+  const g = hi.getContext('2d'); g.scale(2, 2); c._hi = hi; c.getContext = () => g; return c;
+}
 $('mgCancel').onclick = () => { if (finish) cancel(); };
 
 /* ---------- 1. 자물쇠 따기 (머리핀) — 핀 텀블러 5개 ---------- */
@@ -977,7 +1000,7 @@ function memory({ title = '짝 맞추기', icons = ['📻', '🎹', '📼', '�
 // A · D / 마우스로 다이얼을 돌려 잡음이 사라지는 주파수를 찾고, 그 자리에서 1.5초 버티면 성공
 function tune({ title = '라디오 주파수 맞추기', label = '…이 방송을 듣는 사람에게…' }) {
   const p = open(title, '<b>1) 주 동조 다이얼(A·D / 상단 스케일 드래그)</b>로 목표 주파수 대역을 찾고,<br><b>2) 미세 동조·안테나 게인 노브(W·S / 하단 노브 드래그)</b>를 맞춰 신호 감도 90% 이상에서 <b>[Space / 주파수 잠금]</b>을 눌러라');
-  const c = canvas(480, 250), g = c.getContext('2d');
+  const c = hiCanvas(480, 250), g = c.getContext('2d');
   screen3D(c, { kind: 'wood', prop: 'antenna' });
   const targetF = .22 + Math.random() * .58, targetG = .25 + Math.random() * .55;
   MG.tn = { get s() { return { f, gain, targetF, targetG }; } };   // 테스트 훅
@@ -1043,7 +1066,7 @@ function tune({ title = '라디오 주파수 맞추기', label = '…이 방송�
       for (let y = 0; y < 250; y++) { const v = Math.sin(y * .17 + Math.sin(y * .031) * 5) * .5 + .5; q.fillStyle = `rgba(${120 + v * 50},${70 + v * 25},${30},${.18 + Math.random() * .08})`; q.fillRect(0, y, 480, 1); }
       q.fillStyle = '#2a2018'; q.fillRect(18, 12, 310, 88); const wv = q.createPattern((() => { const o = document.createElement('canvas'); o.width = o.height = 4; const w = o.getContext('2d'); w.fillStyle = '#5a4a36'; w.fillRect(0, 0, 4, 4); w.fillStyle = '#3a2e22'; w.fillRect(0, 0, 2, 2); w.fillRect(2, 2, 2, 2); return o; })(), 'repeat'); q.fillStyle = wv; q.fillRect(22, 16, 302, 80);   // 스피커 그릴 천
       q.strokeStyle = '#c8a860'; q.lineWidth = 2; q.strokeRect(20, 14, 306, 84); q.fillStyle = 'rgba(0,0,0,.25)'; for (let x = 40; x < 320; x += 24) q.fillRect(x, 16, 3, 80);   // 금색 테 · 그릴 살
-      q.fillStyle = '#c8a860'; q.font = 'bold 10px Georgia, serif'; q.fillText('AM / FM  2 BAND RECEIVER', 196, 92); }
+      q.fillStyle = '#c8a860'; q.font = 'bold 10px Georgia, serif'; q.textAlign = 'right'; q.fillText('AM / FM  2 BAND RECEIVER', 316, 92, 150); }
     g.drawImage(tuneBg, 0, 0);
     g.fillStyle = 'rgba(16,12,8,.78)'; g.fillRect(30, 20, 286, 22); g.fillStyle = clear > .72 ? '#ffe088' : '#9a8a70'; g.font = 'bold 12.5px sans-serif'; g.textAlign = 'center';
     g.fillText(clear > .72 ? label : '지지직… (주파수 및 안테나 게인 동조 필요)', 173, 36); g.textAlign = 'left';
@@ -1059,9 +1082,9 @@ function tune({ title = '라디오 주파수 맞추기', label = '…이 방송�
     const dgl = g.createLinearGradient(0, 108, 0, 148); dgl.addColorStop(0, '#f8e6b0'); dgl.addColorStop(1, '#e0b868'); g.fillStyle = '#1a1410'; g.fillRect(20, 105, 440, 46); g.fillStyle = dgl; g.fillRect(24, 110, 432, 36);
     g.fillStyle = 'rgba(255,230,160,.35)'; g.beginPath(); g.ellipse(240, 128, 180, 14, 0, 0, 7); g.fill();
     g.fillStyle = '#2a1a0a'; g.font = '10.5px Georgia, serif';
-    for (let k = 0; k <= 20; k++) { const kx = 24 + k * 21.6; g.fillRect(kx, 110, 1, k % 2 === 0 ? 10 : 5); if (k % 4 === 0) g.fillText((88 + k).toFixed(0), kx - 7, 131); }
-    g.font = '8px Georgia, serif'; for (let k = 0; k <= 10; k++) { const kx = 24 + k * 43.2; g.fillRect(kx, 140, 1, 6); if (k % 2 === 0) g.fillText(String(530 + k * 107), kx - 7, 139); }
-    g.font = 'bold 9px Georgia, serif'; g.fillText('FM MHz', 418, 122); g.fillText('AM kHz', 418, 144);
+    for (let k = 0; k <= 20; k++) { const kx = 24 + k * 21.6; g.fillRect(kx, 110, 1, k % 2 === 0 ? 10 : 5); if (k % 4 === 0 && k < 20) g.fillText((88 + k).toFixed(0), kx - 7 + (k ? 0 : 8), 131); }
+    g.font = '8px Georgia, serif'; for (let k = 0; k <= 10; k++) { const kx = 24 + k * 43.2; g.fillRect(kx, 140, 1, 6); if (k % 2 === 0 && k < 9) g.fillText(String(530 + k * 107), kx - 7 + (k ? 0 : 8), 139); }
+    g.font = 'bold 9px Georgia, serif'; g.textAlign = 'right'; g.fillText('FM MHz', 453, 122); g.fillText('AM kHz', 453, 139); g.textAlign = 'left';
     g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(24 + f * 432 + 1, 108, 3, 40); g.fillStyle = '#c81818'; g.fillRect(24 + f * 432 - 1.5, 106, 3, 44);
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(24, 110, 432, 5);
     // 베이클라이트 노브 (가장자리 널링 · 흰 지시선)
@@ -1070,8 +1093,8 @@ function tune({ title = '라디오 주파수 맞추기', label = '…이 방송�
       const kg = g.createRadialGradient(cx - 8, cy - 9, 3, cx, cy, 26); kg.addColorStop(0, '#5a4a3a'); kg.addColorStop(1, '#1a120c'); g.fillStyle = kg; g.beginPath(); g.arc(cx, cy, 25, 0, 7); g.fill();
       for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2 + val * 4; g.strokeStyle = k % 2 ? 'rgba(0,0,0,.6)' : 'rgba(255,230,200,.18)'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx + Math.cos(a) * 21, cy + Math.sin(a) * 21); g.lineTo(cx + Math.cos(a) * 25, cy + Math.sin(a) * 25); g.stroke(); }
       const a = -Math.PI * .75 + val * Math.PI * 1.5; g.strokeStyle = '#f0e8d8'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(cx + Math.cos(a) * 6, cy + Math.sin(a) * 6); g.lineTo(cx + Math.cos(a) * 19, cy + Math.sin(a) * 19); g.stroke();
-      g.fillStyle = ok ? '#ffd890' : '#e8d8b8'; g.font = 'bold 11.5px sans-serif'; g.fillText(lbl, cx + 32, cy - 4);
-      g.fillStyle = ok ? '#ffe0a0' : '#c8b898'; g.font = '11px monospace'; g.fillText(sub, cx + 32, cy + 14);
+      g.fillStyle = ok ? '#ffd890' : '#e8d8b8'; g.font = 'bold 11.5px sans-serif'; g.fillText(lbl, cx + 32, cy - 4, cx < 100 ? 88 : 104);
+      g.fillStyle = ok ? '#ffe0a0' : '#c8b898'; g.font = '11px monospace'; g.fillText(sub, cx + 32, cy + 14, cx < 100 ? 88 : 104);
     };
     drawKnob(48, 204, f, fLock > .82, '1. 주 동조 [A/D]', `${(88 + f * 20).toFixed(1)} MHz`);
     drawKnob(198, 204, gain, gLock > .82, '2. 안테나 게인 [W/S]', `동조 ${Math.round(gLock * 100)}%`);
@@ -1079,8 +1102,8 @@ function tune({ title = '라디오 주파수 맞추기', label = '…이 방송�
     const bg2 = g.createLinearGradient(0, 176, 0, 230); bg2.addColorStop(0, canLock ? '#e8e0c8' : '#b8b0a0'); bg2.addColorStop(1, canLock ? '#a89870' : '#6a6458'); g.fillStyle = bg2; g.fillRect(340, 176, 122, 54);
     g.strokeStyle = '#1a1410'; g.lineWidth = 2; g.strokeRect(340, 176, 122, 54); g.fillStyle = canLock ? '#ff5030' : '#4a2018'; g.beginPath(); g.arc(452, 186, 4, 0, 7); g.fill();   // 잠금 가능 램프
     g.fillStyle = '#1a1208'; g.font = 'bold 12.5px sans-serif';
-    g.fillText(canLock ? '✦ [Space / 클릭]' : '감도 85% 이상 시', 352, 199);
-    g.fillText(canLock ? '주파수 고정 완료!' : '주파수 잠금 가능', 352, 218);
+    g.fillText(canLock ? '✦ [Space / 클릭]' : '감도 85% 이상 시', 350, 200, 98);
+    g.fillText(canLock ? '주파수 고정 완료!' : '주파수 잠금 가능', 350, 219, 104);
 
     raf = frame(loop);
   };
@@ -1208,8 +1231,8 @@ function timing({ title = '타이밍', hint = '바늘이 <b style="color:#60e0a0
 // 질문을 고르면 판독 커서가 손상된 녹음에서 자모를 하나씩 짚는다. 플레이어는 손을 떼지 않게 Space 를 계속 누르고 있어야 한다 (떼면 실패)
 function ouija({ title = '테이프 판독', qs = [] }) {
   const p = open(title, '질문을 고른 뒤, 판독이 끝날 때까지 <b>Space / 마우스 버튼</b>으로 재생 버튼을 계속 누르고 있어라 — 떼면 테이프가 씹힌다');
-  const c = canvas(440, 220), g = c.getContext('2d');
-  screen3D(c, { kind: 'wood', prop: 'tape' });
+  const c = hiCanvas(440, 220), g = c.getContext('2d');
+  screen3D(c, { kind: 'wood', prop: 'tape', flat: true });
   const L = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ'.split('').concat(['예', '아니오']);
   const pos = L.map((ch, i) => i < 14 ? { ch, x: 40 + (i % 7) * 60, y: 70 + ((i / 7) | 0) * 56 } : { ch, x: i === 14 ? 70 : 370, y: 26 });
   const qbox = document.createElement('div'); qbox.className = 'ouQ'; $('mgBody').appendChild(qbox);
@@ -1254,10 +1277,10 @@ function ouija({ title = '테이프 판독', qs = [] }) {
 
 /* ---------- 13. 증기 배관 (압력 제한) ---------- */
 // 배관 타일을 돌려 밸브(왼쪽)에서 배출구(오른쪽 위 · 아래 두 곳)까지 증기를 보낸다. 압력계가 계속 오르고, 틀린 방향으로 새는 증기가 많을수록 더 빨리 오른다
-function pipes({ title = '증기 배관 — 압력을 빼라', time = 90 } = {}) {
+function pipes({ title = '증기 배관 — 압력을 빼라', time = 120 } = {}) {
   const R = 5, C = 6, S = 62, ox = 46, oy = 34;
   const p = open(title, `타일을 클릭해 돌려 <b style="color:#ffb070">밸브</b>의 증기를 <b style="color:#70d8ff">배출구 두 곳</b>으로 모두 보내라 (우클릭: 반대로 · 키보드: <b>방향키</b> 이동 · <b>Space</b> 돌리기 · <b>Q</b> 반대로)<br>열린 관 끝으로 증기가 새면 <b>압력이 더 빨리</b> 오른다 — 계기판이 빨간 칸에 닿으면 터진다`);
-  const c = canvas(C * S + ox * 2, R * S + oy + 30), g = c.getContext('2d');
+  const c = hiCanvas(C * S + ox * 2, R * S + oy + 30), g = c.getContext('2d');
   screen3D(c, { kind: 'metal', prop: 'pipe' });
   const rot = m => ((m << 1) | (m >> 3)) & 15, conn = (a, b) => (b[0] < a[0] ? 1 : b[1] > a[1] ? 2 : b[0] > a[0] ? 4 : 8);
   const grid = Array.from({ length: R }, () => Array(C).fill(0));
@@ -1292,7 +1315,7 @@ function pipes({ title = '증기 배관 — 압력을 빼라', time = 90 } = {})
     if (d) { cur.y = clamp(cur.y + d[0], 0, R - 1); cur.x = clamp(cur.x + d[1], 0, C - 1); } else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE') turnAt(cur.y, cur.x, 1); else if (e.code === 'KeyQ') turnAt(cur.y, cur.x, -1); });
   const loop = now => {
     const dt = Math.min(.1, (now - lastT) / 1000); lastT = now; const F = flow(); leak = F.lk;
-    if (!won && !burst) press += dt * (1 / time) * (1 + leak * .22);
+    if (!won && !burst) press += dt * (1 / time) * (1 + leak * .12)   /* 새는 곳 8군데면 약 60초 — 예전엔 25초 만에 터져 처음 보는 사람은 손쓸 틈이 없었다 */;
     if (F.ok && !won && !burst) { won = true; sfx.fuse ? sfx.fuse() : sfx.click(); status('쉬이이— 증기가 빠져나간다', 'ok'); end(true, 700); }
     if (press >= 1 && !won && !burst) { burst = true; sfx.buzz(); status('펑— 배관이 터졌다!', 'err'); end(false, 700); press = 1; }
     g.fillStyle = '#0b0e10'; g.fillRect(0, 0, c.width, c.height);
@@ -1301,7 +1324,7 @@ function pipes({ title = '증기 배관 — 압력을 빼라', time = 90 } = {})
     g.fillStyle = press > .7 ? '#ff6a4a' : '#e8c070'; g.fillRect(ox, 8, C * S * Math.min(1, press), 14);
     g.fillStyle = '#c8c0a8'; g.font = '11px sans-serif'; g.fillText(`압력 ${Math.round(press * 100)}%  · 새는 곳 ${leak}`, ox, 32 - 2);
     g.fillStyle = '#ffb070'; g.fillRect(6, oy + src * S + S / 2 - 14, 34, 28); g.fillStyle = '#000'; g.font = 'bold 11px sans-serif'; g.fillText('밸브', 10, oy + src * S + S / 2 + 4);
-    outs.forEach(y => { g.fillStyle = F.on[y][C - 1] && (grid[y][C - 1] & 2) ? '#80ffb0' : '#70d8ff'; g.fillRect(ox + C * S + 6, oy + y * S + S / 2 - 14, 34, 28); });
+    outs.forEach(y => { g.fillStyle = F.on[y][C - 1] && (grid[y][C - 1] & 2) ? '#80ffb0' : '#70d8ff'; g.fillRect(ox + C * S + 6, oy + y * S + S / 2 - 14, 34, 28); g.fillStyle = '#04141c'; g.font = 'bold 11px sans-serif'; g.fillText(F.on[y][C - 1] && (grid[y][C - 1] & 2) ? '✓' : '배출', ox + C * S + 11, oy + y * S + S / 2 + 4, 26); });
     for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
       const px = ox + x * S, py = oy + y * S, m = grid[y][x], cx = px + S / 2, cy = py + S / 2;
       // 실제 주철 증기관: 콘크리트 벽 위 관(원통 음영) · 끝마다 볼트 플랜지 · 가운데 엘보/티 이음쇠 — 증기가 차면 달궈진 구릿빛, 다 빠지면 초록 페인트 표식
@@ -1328,8 +1351,8 @@ function pipes({ title = '증기 배관 — 압력을 빼라', time = 90 } = {})
 function maze({ title = '어둠 속 — 선반 사이를 더듬어라', item = '물건', W = [11, 13, 15][(Math.random() * 3) | 0], H = [9, 11][(Math.random() * 2) | 0] } = {}) {
   const S = 34;
   const p = open(title, `<b>WASD / 방향키</b>로 이동 · <b>Shift</b> 손전등 끄기 — 불을 끄면 눈에 띄지 않는다<br><b style="color:#ffd070">${item}</b>을 주워 <b style="color:#80ffb0">출구</b>로. 선반 사이에 <b>다른 손전등</b>이 하나 있다. 그 불빛에 잡히면 실패`);
-  const c = canvas(W * S, H * S), g = c.getContext('2d');
-  screen3D(c, { kind: 'wood' });
+  const c = hiCanvas(W * S, H * S), g = c.getContext('2d');
+  screen3D(c, { kind: 'wood', flat: true });
   // 미로 생성 (DFS) + 고리 몇 개
   const wall = Array.from({ length: H }, () => Array(W).fill(1)), carve = (x, y) => { wall[y][x] = 0; [[2, 0], [-2, 0], [0, 2], [0, -2]].sort(() => Math.random() - .5).forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy; if (nx > 0 && ny > 0 && nx < W - 1 && ny < H - 1 && wall[ny][nx]) { wall[y + dy / 2][x + dx / 2] = 0; carve(nx, ny); } }); };
   carve(1, 1); for (let k = 0; k < 7; k++) { const x = 1 + ((Math.random() * (W - 2)) | 0), y = 1 + ((Math.random() * (H - 2)) | 0); if ((x + y) % 2) wall[y][x] = 0; }
@@ -1497,7 +1520,7 @@ function mgDrawSeal(g, sc, x, y, ang = 0, spread = 0, alpha = .92) {
 
 function stampApprove({ title = '야간 상황 보고서 — 고쳐 쓴 세 줄 되돌리기' } = {}) {
   const p = open(title, '<b>1단계:</b> 수정액 밑으로 연필 글씨가 비친다. <b style="color:#ff8a70">나중에 고쳐 쓴 세 줄(2·4·5번)</b>을 클릭(또는 <b>W·S로 고르고 F</b>)해 처음 글씨로 되돌려라<br><b>2단계:</b> 원본대조필 도장 각도<b>(A·D / 휠)</b>를 0°에 맞추고 <b>인주</b>(클릭 / E)를 묻힌 뒤, <b>빈 확인란을 꾹 눌러(마우스 · Space 홀드)</b> 압력 70~95%에서 떼라');
-  const c = canvas(540, 350), g = c.getContext('2d');
+  const c = hiCanvas(540, 350), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'stamp' });
   const items = [
     { txt: '1. 행 사 명: 방송부 30주년 기념방송 리허설 (대강당 19~21시)', bad: false },
@@ -1655,7 +1678,7 @@ function stampApprove({ title = '야간 상황 보고서 — 고쳐 쓴 세 줄 
 
 function omrGrade({ title = '교무실 — 2008학년도 1학기 기말고사 OMR 답안지 판독 및 복원' } = {}) {
   const p = open(title, '<b>1) 적색 채점 필름(상단 슬라이더 또는 A·D)</b>을 움직여 좌우 기준점(⊕)에 정렬한 뒤,<br><b>2) [1번 수정테이프]</b>로 오답 마킹을 지우고 <b>[2번 컴퓨터용 사인펜]</b>으로 붉은 정답 구멍에 마킹하여 <b>[Space / 광학 판독]</b>을 실행하라!<br>키보드: <b>방향키</b>로 칸 이동 · <b>F</b>로 선택한 도구 사용');
-  const c = canvas(520, 350), g = c.getContext('2d');
+  const c = hiCanvas(520, 350), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'omr' });
   const ans = [3, 1, 5, 2, 4];
   const marks = [[2], [1], [4], [5], [4]];   // 복수 마킹이나 오답이 있으면 수정테이프로 먼저 지워야 함
@@ -1765,7 +1788,7 @@ function omrGrade({ title = '교무실 — 2008학년도 1학기 기말고사 OM
 
 function timetableRestore({ title = '교실 게시판 — 떨어진 자석 시간표 맞추기' } = {}) {
   const p = open(title, '<b>1) 하단 자석 명패(1~5번 클릭 또는 숫자키)</b> 중 단서에 맞는 과목/당번 자석을 먼저 선택한 뒤,<br><b>2) 위쪽 시간표의 알맞은 교시 칸</b>을 클릭(또는 <b>W·S로 칸을 고르고 F</b>)해 부착하고, 4칸을 모두 올바르게 채운 뒤 <b>[Space / 황동 압정 잠금]</b>을 눌러라!');
-  const c = canvas(520, 350), g = c.getContext('2d');
+  const c = hiCanvas(520, 350), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'magnets' });
   const slots = [
     { period: '1교시 (09:00)', hint: '시약 중화 적정 실험 (화학실 이동 수업)', want: '화 학 I', placed: '화 학 I', locked: true },
@@ -1785,7 +1808,7 @@ function timetableRestore({ title = '교실 게시판 — 떨어진 자석 시�
     const gl = g.createLinearGradient(0, -h / 2, 0, h / 2); gl.addColorStop(0, 'rgba(255,255,255,.38)'); gl.addColorStop(.45, 'rgba(255,255,255,.06)'); gl.addColorStop(1, 'rgba(0,0,0,.22)');
     g.fillStyle = gl; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 4); g.fill();
     g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.stroke();
-    g.fillStyle = tc; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.fillText(name, 0, 4); g.restore();
+    g.fillStyle = tc; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.fillText(name, 0, 4, w - 8); g.restore();
   };
   function draw() {
     mgWood(g, 0, 0, c.width, c.height, '#6a6250');
@@ -1802,10 +1825,10 @@ function timetableRestore({ title = '교실 게시판 — 떨어진 자석 시�
       const y = 72 + i * 35, ok = s.placed === s.want;
       if (i) { g.strokeStyle = 'rgba(42,58,88,.55)'; g.lineWidth = .8; g.beginPath(); g.moveTo(28, y - 17); g.lineTo(492, y - 17); g.stroke(); }
       if (i === curSlot) { g.fillStyle = 'rgba(255,210,80,.25)'; g.fillRect(29, y - 16, 462, 34); }
-      g.fillStyle = '#1c2a40'; g.font = 'bold 11px sans-serif'; g.fillText(s.period, 34, y + 5);
-      g.fillStyle = '#1d3f8a'; g.font = '15px "East Sea Dokdo", cursive, sans-serif'; g.fillText(s.hint, 130, y + 6);   // 보드마커 손글씨 단서
+      g.fillStyle = '#1c2a40'; g.font = 'bold 11px sans-serif'; g.fillText(s.period, 34, y + 5, 86);
+      g.fillStyle = '#1d3f8a'; g.font = '15px "East Sea Dokdo", cursive, sans-serif'; g.fillText(s.hint, 130, y + 6, 220);   // 보드마커 손글씨 단서
       if (s.placed) strip(362, y - 11, 116, 23, s.placed, 0, ok ? (i % 2 ? .01 : -.012) : .08);
-      else { g.strokeStyle = 'rgba(42,58,88,.4)'; g.setLineDash([4, 3]); g.strokeRect(362, y - 11, 116, 23); g.setLineDash([]); g.fillStyle = 'rgba(40,50,70,.55)'; g.font = '10px sans-serif'; g.fillText(`[클릭: ${magnets[selMag]}]`, 366, y + 4); }
+      else { g.strokeStyle = 'rgba(42,58,88,.4)'; g.setLineDash([4, 3]); g.strokeRect(362, y - 11, 116, 23); g.setLineDash([]); g.fillStyle = 'rgba(40,50,70,.55)'; g.font = '10px sans-serif'; g.fillText(`[클릭: ${magnets[selMag]}]`, 366, y + 4, 108); }
       if (s.placed && !ok) { g.strokeStyle = '#d02020'; g.lineWidth = 2; g.beginPath(); g.moveTo(482, y - 8); g.lineTo(490, y + 6); g.moveTo(490, y - 8); g.lineTo(482, y + 6); g.stroke(); }
       if (snap === i && snapT > 0) { g.strokeStyle = `rgba(255,255,255,${snapT})`; g.lineWidth = 2; g.strokeRect(360 - (1 - snapT) * 6, y - 13 - (1 - snapT) * 6, 120 + (1 - snapT) * 12, 27 + (1 - snapT) * 12); }
     });
@@ -1823,7 +1846,7 @@ function timetableRestore({ title = '교실 게시판 — 떨어진 자석 시�
     const allOk = slots.every(s => s.placed === s.want);
     g.fillStyle = allOk ? '#2a7a48' : 'rgba(30,36,42,.85)'; g.fillRect(406, 270, 92, 40); g.strokeStyle = allOk ? '#90ffc0' : '#3a444c'; g.lineWidth = 2; g.strokeRect(406, 270, 92, 40);
     const br = g.createRadialGradient(420, 286, 1, 422, 290, 9); br.addColorStop(0, '#fff2b0'); br.addColorStop(.5, '#d0a030'); br.addColorStop(1, '#6a4a10'); g.fillStyle = br; g.beginPath(); g.arc(422, 290, 8, 0, 7); g.fill();
-    g.fillStyle = '#ffffff'; g.font = 'bold 10.5px sans-serif'; g.fillText(allOk ? '확정[Space]' : '압정 잠금', 434, 294);
+    g.fillStyle = '#ffffff'; g.font = 'bold 10.5px sans-serif'; g.fillText(allOk ? '확정[Space]' : '압정 잠금', 434, 294, 60);
   }
   const tryConfirm = () => {
     if (slots.every(s => s.placed === s.want)) { sfx.unlock(); status('찰칵— 10월 10일 시간표가 다시 채워졌다', 'ok'); end(true, 450); }
@@ -1863,7 +1886,7 @@ function timetableRestore({ title = '교실 게시판 — 떨어진 자석 시�
 
 function libraryCatalog({ title = '도서실 — 청구기호 순서대로 대출 카드 꽂기' } = {}) {
   const p = open(title, '<b>1단계:</b> 목록 카드 윗부분을 클릭해 두 장씩 자리를 바꿔 <b>KDC 청구기호 오름차순(100→300→400→800→900)</b>으로 배열하라<br><b>2단계:</b> 각 카드 아래 <b>[▲ / ▼]</b>로 카드 높이를 바꿔 <b>아래 구멍을 황동 고정봉</b>에 맞춘 뒤 <b>[Space / 서랍 열기]</b>를 눌러라<br>키보드: <b>A·D</b> 카드 고르기 · <b>F</b> 집기/바꾸기 · <b>W·S</b> 높이');
-  const c = canvas(520, 340), g = c.getContext('2d');
+  const c = hiCanvas(520, 340), g = c.getContext('2d');
   screen3D(c, { kind: 'paper', prop: 'cards' });
   const books = [
     { code: 400, label: '400 자연과학', sub: '화학실험 편람', col: '#244a38', tagLv: 1, au: '이상훈', yr: '1994' },
@@ -1946,7 +1969,7 @@ function libraryCatalog({ title = '도서실 — 청구기호 순서대로 대�
 
 function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트테이프 마그네틱 필름 접합' } = {}) {
   const p = open(title, '<b>1단계:</b> 끊어진 <b>마그네틱 테이프 파단부 3곳</b>을 클릭(또는 <b>F</b>)해 가위로 다듬고 스플라이싱 테이프로 접합하라<br><b>2단계:</b> 우측 <b>[헤드 방위각(Azimuth) 드라이버 나사(A·D / 노브)]</b>를 돌려 L/R 위상 동조율을 88% 이상 맞춘 뒤 <b>[Space / 재생 검증]</b>을 눌러라!');
-  const c = canvas(520, 340), g = c.getContext('2d');
+  const c = hiCanvas(520, 340), g = c.getContext('2d');
   screen3D(c, { kind: 'metal', prop: 'tape' });
   const breaks = [{ x: 118, y: 228, fixed: false, t: 0 }, { x: 205, y: 240, fixed: false, t: 0 }, { x: 292, y: 228, fixed: false, t: 0 }];
   const targetAz = .25 + Math.random() * .55;
@@ -2063,7 +2086,7 @@ function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트
 
 function microscopeSlide({ title = '과학준비실 — 광학 현미경 프레파라트 표본 초점·배율 판독' } = {}) {
   const p = open(title, '<b>1) 대물렌즈[400x / 1·2·3]</b> 전환 → <b>2) 프레파라트 스테이지[WASD / 시야 드래그]</b>로 표본을 십자선 중앙에 이동 →<br><b>3) 조동 나사[Q·E] · 미동 나사[R·F / 휠]</b>로 초점을, <b>4) 조리개 광량[Z·C]</b>을 맞춘 뒤 <b>[Space / 표본 판독 확정]</b>을 눌러라!');
-  const c = canvas(520, 340), g = c.getContext('2d');
+  const c = hiCanvas(520, 340), g = c.getContext('2d');
   let mag = 100, focus = 0.18, targetFocus = 0.68, iris = 0.25, targetIris = 0.62;
   let sx = 46, sy = -38, dragStage = false, lastMouse = [0, 0], knobA = [0, 0];
   screen3D(c, { kind: 'metal', prop: 'microscope', anim: () => ({ mag, sx, sy, focus, iris }) });
@@ -2238,8 +2261,10 @@ function fuse({ title = '퓨즈판 — 모든 회로를 켜라', N = Math.random
 /* ---------- 18. 오실로스코프 파형 동조 (주파수 · 진폭 · 위상 3축 동조) ---------- */
 function oscilloscope({ title = '오실로스코프 — 주파수·진폭·위상 파형 동조' } = {}) {
   const p = open(title, '하단 <b>3개의 로터리 다이얼(FREQ 주파수[A·D] · AMP 진폭[W·S] · PHASE 위상[Q·E])</b>을 마우스 드래그/휠 또는 키보드로 조절해<br>초록 점선 파형에 내 파형을 겹쳐 <b>동조율 86% 이상</b>을 유지하거나 <b>[Space]</b>를 눌러라');
-  const c = canvas(480, 310), g = c.getContext('2d');
-  const tf = 1.6 + Math.random() * 2.2, ta = 42 + Math.random() * 44, tp = Math.random() * 5.2;
+  const c = hiCanvas(480, 310), g = c.getContext('2d');
+  // 목표는 시작 자리(주파수 2.5 · 진폭 60 · 위상 0)에서 떨어진 곳에 둔다 — 예전엔 우연히 겹쳐 있으면 손도 대기 전에 저절로 끝났다
+  const away = (lo, hi, from, gap) => { let v; do v = lo + Math.random() * (hi - lo); while (Math.abs(v - from) < gap); return v; };
+  const tf = away(1.4, 4.0, 2.5, .6), ta = away(30, 88, 60, 14), tp = 1.4 + Math.random() * 3.4;
   let uf = 2.5, ua = 60, up = 0, hold = 0, lastT = performance.now(), dn = {}, dragDial = -1;
   MG.os = { get s() { return { uf, ua, up, tf, ta, tp }; } };   // 테스트 훅
   screen3D(c, { kind: 'scope', knobs: () => [(uf - .8) / 4, (ua - 18) / 80, up / (Math.PI * 2)] });
@@ -2326,7 +2351,7 @@ function oscilloscope({ title = '오실로스코프 — 주파수·진폭·위�
     });
     g.fillStyle = '#2a2c28'; g.fillRect(14, 284, 310, 18); g.fillStyle = sync >= .86 ? '#30d070' : '#d09028'; g.fillRect(14, 284, 310 * clamp(sync, 0, 1), 18);
     g.fillStyle = '#1a1a18'; g.font = '12px sans-serif';
-    g.fillText(`파형 동조율 ${(sync * 100).toFixed(0)}% · 잠금 ${Math.min(100, (hold * 100)) | 0}%`, 334, 297);
+    g.fillText(`파형 동조율 ${(sync * 100).toFixed(0)}% · 잠금 ${Math.min(100, (hold * 100)) | 0}%`, 332, 297, 142);
     status(sync >= .86 ? '공명 주파수 포착! 그대로 유지하세요…' : '노브를 드래그(또는 A/D, W/S, Q/E)해 두 파형을 겹치세요');
     raf = frame(loop);
   };
@@ -2635,7 +2660,7 @@ function hoopShot({ title = '체육관 코트 — 물리 궤적 자유투 (3골 
 /* ---------- 21. 아날로그 영사기 렌즈 초점 & 필름 트래킹 동기화 (시청각실) ---------- */
 function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래킹 복원' } = {}) {
   const p = open(title, '<b>A · D(또는 마우스 좌우)</b>로 대물렌즈 초점 링 조절 · <b>W · S(또는 마우스 상하)</b>로 필름 수직 트래킹 동기화<br>화면 떨림과 초점 흐림이 사라졌을 때 <b>Space / 클릭</b>으로 프레임 고정!');
-  const c = canvas(460, 290), g = c.getContext('2d');
+  const c = hiCanvas(460, 290), g = c.getContext('2d');
   const tf = .22 + Math.random() * .56, tt = .22 + Math.random() * .56;
   let uf = .88, ut = .12, dn = {}, lastT = performance.now();
   screen3D(c, { kind: 'wood', prop: 'projector', anim: () => ({ uf, ut, tf, tt }) });
@@ -2706,7 +2731,7 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
 /* ---------- 22. 3연동 수압 밸브 평형 퍼즐 (수영장 수질관리실 / 기계실) ---------- */
 function valveBalance({ title = '기계실 — 3연동 배수 수압 밸브 동조' } = {}) {
   const p = open(title, '밸브 1 · 2 · 3을 클릭(또는 <b>1 · 2 · 3 키</b>)해 회전시켜 세 배관의 수압을 모두 <b style="color:#60ffa0">안전 구역(42 ~ 58 PSI)</b>에 맞춘 뒤 <b>배수 레버(Space)</b>를 당겨라<br>반대로 잠그기: <b>우클릭</b> 또는 <b>Q · W · E</b>');
-  const c = canvas(460, 290), g = c.getContext('2d');
+  const c = hiCanvas(460, 290), g = c.getContext('2d');
   let psi = [24, 72, 30], angs = [0, 0, 0], shown = [24, 72, 30], lastT = performance.now(), lever = 0;
   screen3D(c, { kind: 'metal', prop: 'valves', anim: () => ({ psi: shown, angs }), pick: (i, d) => turnValve(i, d) });
   const turnValve = (i, dir = 1) => {
@@ -2787,7 +2812,7 @@ function valveBalance({ title = '기계실 — 3연동 배수 수압 밸브 동�
 
 /* ---------- 미술실 목탄 데생 선긋기 (sketchLine) & 범용 선긋기 대안 미니게임 ---------- */
 function mountSketchLineCanvas() {
-  const c = canvas(460, 290), g = c.getContext('2d');
+  const c = hiCanvas(460, 290), g = c.getContext('2d');
   screen3D(c, { kind: 'paper' });
   c.style.cursor = 'crosshair';
   // 6개의 데생 윤곽 포인트 (2008 과학실/방송실 창가와 실험대·마이크 실루엣)
@@ -2921,7 +2946,7 @@ function sketchLine(opts = {}) {
 /* ---------- 23. 3상(R·S·T) 배전반 전압 트림 & 위상 동기화 차단기 (voltageSync) ---------- */
 function voltageSync({ title = '분전반 — 세 상 전압 맞추고 차단기 올리기' } = {}) {
   const p = open(title, '<b>1단계:</b> R상 · S상 · T상 <b>전압 트림 다이얼(클릭 또는 1·2·3 키)</b>을 조절해 세 변압기 전압을 모두 <b style="color:#60ffa0">215 ~ 225V 정격 구간</b>에 맞춰라<br><b>2단계:</b> 우측 <b>위상 동기경(Synchroscope) 바늘</b>이 상단 12시 초록 구간에 들어왔을 때 <b>[Space / 차단기 투입]</b>을 눌러라!');
-  const c = canvas(500, 310), g = c.getContext('2d');
+  const c = hiCanvas(500, 310), g = c.getContext('2d');
   let volts = [190, 240, 200], syncAng = Math.PI, lastT = performance.now();
   screen3D(c, { kind: 'metal', prop: 'breaker', anim: () => ({ volts, on: !finish }), pick: (i, d) => adjustPhase(i, d * 5) });
 

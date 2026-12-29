@@ -590,9 +590,11 @@
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8;transition:opacity .35s}
   #bye{z-index:50;background:#000}
   /* ===== 미니게임 ===== */
-  #mg{z-index:27;background:rgba(0,0,0,.78)}
-  #mg .win{width:min(560px,94vw);text-align:center}
-  #mgHint{font-size:12.5px;color:#a8a294;line-height:1.7;margin-bottom:12px}
+  #mg{z-index:27;background:rgba(0,0,0,.78);padding:8px}
+  #mg.show > .win{animation:mgIn .3s ease-out both}@keyframes mgIn{from{opacity:0}to{opacity:1}}
+  #mg .win{width:min(640px,94vw);text-align:center}
+  .mgCanvas[data-own3d]{height:auto!important;border-radius:4px}
+  #mgHint{font-size:13px;color:#b8b2a2;line-height:1.7;margin-bottom:12px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
   #mgBody{display:flex;flex-direction:column;align-items:center;gap:8px}
   .mgCanvas{max-width:100%;border:1px solid #2c3640;background:#0a0d10;cursor:crosshair}
   .mgInfo{font-size:13px;color:#cfc9b8}
@@ -602,8 +604,8 @@
   #mgBody canvas{touch-action:none}
   #mg .win{transition:border-color .2s,box-shadow .2s}
   #mg.mgOk .win{border-color:#6fe09c;box-shadow:0 0 0 2px rgba(111,224,156,.55),0 0 60px rgba(80,200,130,.28)}
-  #mg.mgBad .win{border-color:#ff7a6a;box-shadow:0 0 0 2px rgba(255,110,90,.6),0 0 40px rgba(200,60,40,.25);animation:shk .28s}
-  body.reduce-motion #mg.mgBad .win,body.flash-reduce #mg.mgBad .win{animation:none}
+  #mg.mgBad > .win{border-color:#ff7a6a;box-shadow:0 0 0 2px rgba(255,110,90,.6),0 0 40px rgba(200,60,40,.25);animation:shk .28s}
+  body.reduce-motion #mg.show > .win,body.flash-reduce #mg.mgBad > .win{animation:none}
   #mg.mgOk #mgStatus{font-size:17px;font-weight:700;letter-spacing:.08em}
   #mgKeys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
   #mgKeys button{min-width:52px;min-height:46px;padding:6px 12px;font:600 15px inherit;font-family:inherit;color:#efe6cf;background:linear-gradient(#2c343d,#171c22);border:1px solid #6a7480;border-radius:8px;touch-action:none}

@@ -395,6 +395,11 @@ const npcVisuals = createNPCVisuals({ THREE, GLTFLoader, prepare: async obj => {
   for (const t of tex) { renderer.initTexture(t); await new Promise(r => requestAnimationFrame(r)); }   // 한 프레임에 하나씩
   if(renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(obj,camera,scene); else renderer.compile(obj,camera,scene);
 } });   // assets/characters/{guard,mina}.glb 가 있으면 절차적 모델 대신 쓴다
+// 인물이 발을 디딜 바닥 높이 (npcMotion.js): 본관 · 별관 · 구름다리는 계단 한 단까지 진짜 높이, 강당 · 체육관 · 수영장은 무대 · 관중석 단. 모르면 null (선 높이 그대로)
+npcVisuals.motion?.setGround((x, z, y, h) => {
+  if (h.parent !== scene || P.floor !== 0 || !RBG || !RBG.groundAt) return null; const y0 = floors[0].y0 || 0, f = y - y0, g = RBG.groundAt(x, z, f); if (g != null) return g + y0;
+  if (!inAud(x, z, .4) && !inGym(x, z, .4) && !inPool(x, z, .4)) return null; const s = supportAt(floors[0], x, z, f); return Math.abs(s - f) < .26 ? s + y0 : null;
+});
 // 캐릭터 GLB 는 assets/characters/manifest.json 에 true 로 적힌 것만 요청한다 (없는 파일을 매번 요청해 404 가 나던 문제)
 const NPC_AVAIL = fetch('assets/characters/manifest.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
 function npcLoad(id, holder, opts) { NPC_AVAIL.then(m => { if (m && m[id]) npcVisuals.load(id, holder, opts).catch(e => console.warn('[npc]', id, e && e.message)); }); }
@@ -2015,6 +2020,7 @@ function seatSafeKey(sp) { const it = sp && sp.key; if (!it || it.taken || !it.m
 function takeSafeKey(sp, n = 0) { const it = sp && sp.key; if (!it || it.taken || got[it.idx]) return; if (state !== 'playing') { if (n < 40) setTimeout(() => takeSafeKey(sp, n + 1), 800); return; } const prev = target; target = { type: 'item', it }; try { interact(); } finally { target = prev; } }
 function interact() {
   if (!target) return;
+  { const T = target, q = T.it ? T.it.pos : T.p || T.d || T.s || T.b; if (q && T.type !== 'npc') reachTo(q, T.d ? (T.d.py ?? 0) + (floors[P.floor]?.y0 || 0) + 1 : q.y, T.d || (T.it && T.it.kind !== 'note') ? 'hold' : 'open'); }
   if (target.type === 'rbdoor') { RBG.toggleDoor(target.d); target.d.look && target.d.kind === 'slide' ? sfx.doorSlide() : sfx.door && sfx.door(); return; }
   if (target.type === 'npc') { NPCAI.talk(target.n); return; }
   if (target.type === 'minaTalk') { minaTalk().catch(e => console.warn('[mina talk]', e)); return; }
@@ -4348,7 +4354,7 @@ function frameBody(now) {
   perfTick(dt); perfMark('quality');
   if (RBG) RBG.cull(dt, P); perfMark('rbg.cull');
   minaFollowTick(dt); perfMark('mina'); if (COMP) { COMP.tick(dt); perfMark('companion'); }   // 새 건물 실내 소품: 지금 층만 (인트로 · 메뉴 중에도)
-  if (mina) npcVisuals.setTalking(mina, speakingWho().startsWith('민아')); npcVisuals.update(dt); perfMark('pre');   // 민아: 자기 대사 동안 입이 움직인다
+  if (mina) npcVisuals.setTalking(mina, speakingWho().startsWith('민아')); npcVisuals.update(dt, camera.position); perfMark('pre');   // 민아: 자기 대사 동안 입이 움직인다
   if (state !== 'playing' && state !== 'trans' && state !== 'dead') liftHum(0);   // 메뉴 · 쪽지 · 결말 화면에서는 승강기 소리도 멎는다
   if (state === 'ui') { updateSound(dt); return; }
   { const ch = state === 'playing' && !document.pointerLockElement && !DEBUG && !TEST_NOLOCK && !padActive(); if (ch !== clickHintOn) { clickHintOn = ch; $('clickHint').classList.toggle('show', ch); } }   // 소지품 · 지도 · 미니게임 중에는 3D를 다시 그리지 않는다 (마지막 화면 유지)
@@ -4823,12 +4829,12 @@ function minaEnvTick(dt) {
   const n = NPCAI.mina, sh = P.sh || 0, now = playTime;
   if (ELEC && RBG && RBG._pk > 0) for (const p of world.props) { if (p.k !== 'light_switch' || p.floor !== P.floor || !p.sw || !p.sw._c || !/켜기$/.test(p.label || '') || Math.abs((p.y ?? 1.2) - 1.2 - sh) > 1.4) continue;
     if (Math.hypot(p.x - n.x, p.z - n.z) > 6 || Math.hypot(p.x - P.x, p.z - P.z) > 8 || now - (MINA_ENV.sw.get(p) ?? -1e9) < 300) continue;
-    MINA_ENV.sw.set(p, now); if (NPCAI.errand(p.x, p.z, { done: () => { if (/켜기$/.test(p.label || '')) { ELEC.use(p); at(p.x, (p.y ?? 1.2), p.z).click(); } }, maxD: 7 })) return; }
+    MINA_ENV.sw.set(p, now); if (NPCAI.errand(p.x, p.z, { done: () => { if (/켜기$/.test(p.label || '')) { ELEC.use(p); at(p.x, (p.y ?? 1.2), p.z).click(); } }, maxD: 7, y: p.y ?? 1.2 })) return; }
   if (!ghost.active) for (const o of MINA_ENV.cans) { if (!o.parent || o.userData.taken || Math.abs(o.position.y - sh) > 1.2 || Math.hypot(o.position.x - n.x, o.position.z - n.z) > 8) continue;
-    o.userData.taken = true; if (NPCAI.errand(o.position.x, o.position.z, { done: () => { o.parent?.remove(o); inv.can = (inv.can || 0) + 1; refreshHud(); sfx.click(); }, maxD: 9 })) return; o.userData.taken = false; }
+    o.userData.taken = true; if (NPCAI.errand(o.position.x, o.position.z, { done: () => { o.parent?.remove(o); inv.can = (inv.can || 0) + 1; refreshHud(); sfx.click(); }, maxD: 9, y: o.position.y })) return; o.userData.taken = false; }
 }
 // 민아 시선: 평소엔 주인공의 머리(눈높이), 가끔 소리 난 쪽(주인공 주변)이나 같은 층 귀신 쪽을 잠깐 본다
-const _minaLT = new THREE.Vector3();
+const _minaLT = new THREE.Vector3(), _minaPT = new THREE.Vector3(), _minaRT = new THREE.Vector3();
 function minaLookTick(dt, fy) {
   const L = MINA_F.look ||= { t: 0, cd: 4, x: 0, z: 0 }; L.t -= dt; L.cd -= dt;
   if (L.t <= 0 && L.cd <= 0) {
@@ -4851,6 +4857,7 @@ const _ML = { x: 0, y: 0, z: 0, yaw: 0, y0: 0, obj: null };
 function minaLiftTick(dt) {
   if (!RBG || !RBG.liftRider || MINA_F.naive) return false; const L = (MINA_F.lift ||= RBG.liftRider('mina')); if (state === 'ui') return L.N.st !== 'off';   /* 창을 연 동안에는 그 자리에 선다 (길찾기에 넘기면 칸 밖으로 옮겨진다) */ _ML.y0 = floors[0]?.y0 || 0; _ML.x = mina.position.x; _ML.y = mina.position.y - _ML.y0; _ML.z = mina.position.z; _ML.yaw = mina.rotation.y; _ML.obj = mina;
   const r = mina.visible || L.N.st !== 'off' ? L.tick(dt, P, _ML) : null; if (!r) return false;
+  { const u = mina.userData; u.carry = L.N.st !== 'off' && Math.abs(_ML.y - r.y) > 1e-5 && r.v < .15; u.torchOn = r.v > .15; u.pointAt = u.reachAt = null; }   // 칸이 오르내리면 디딘 발도 같이 간다 (npcMotion.js)
   if (NPCAI) NPCAI.mina.active = false;   // 내리면 선 자리에서 길찾기가 이어받는다
   mina.position.set(r.x, _ML.y0 + r.y, r.z); mina.rotation.y = r.yaw; mina.visible = true; MINA_TR.f = 0; MINA_TR.y = r.y; MINA_TR.on = false; MINA_TR.stair = true; MINA_TR.mode = 'lift'; MINA_F.v = r.v; MINA_F.turning = false; MINA_F.lastFloor = 0; MINA_F.stuck = 0; mina.userData.idlePose = 'none';
   minaLookTick(dt, mina.position.y); if (r.v > .15) { minaPlay('Walk'); minaStepTick(false); } else minaPlay(E0dark() ? 'ScaredIdle' : 'Idle'); return true;
@@ -4859,8 +4866,10 @@ const E0dark = () => { const E = RBG.inLift(P); return !!(E && !E.ctl.s.live); }
 function minaFollowTick(dt) {
   if (!MINA_F.on || !mina) return;
   if (!(RBG && RBG.inLift && RBG.inLift(P))) trailPush(MINA_TR.T, P.floor, P.x, P.z, standY());   // 플레이어 발자취 (격자 밖 따라가기용 · companion.js 와 같은 방식)
-  if (MINA_F.hold) { mina.userData.workPose = true; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
-  mina.userData.workPose = false;
+  if (MINA_F.hold) { mina.userData.workPose = true; mina.userData.torchOn = false; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
+  mina.userData.workPose = false; mina.userData.carry = false;
+  // 누워 있던 자리에 맞춰 밀어 둔 몸을, 걷는 동안 제자리(그림자 · 충돌 원)로 되돌린다
+  { const cm = mina.userData.characterModel; if (cm && cm.position.z && (MINA_F.v || 0) > .3) { const k = Math.min(Math.abs(cm.position.z), dt * .12); cm.position.z -= Math.sign(cm.position.z) * k; } }
   if (!NPCAI || !NPCAI.mina.active) mina.userData.idlePose = 'none';
   // 새 길찾기(npcAI.js): 본관 · 별관 · 구름다리 · 현관 밖에서 격자 A* 로 따라오고 계단을 실제로 오르내린다 — 그 밖(예전 층 등)은 아래 예전 방식
   perfMark('mina.pre'); const lifted = minaLiftTick(dt), ai = !lifted && NPCAI ? NPCAI.follow(dt, mina) : null; perfMark('npcAI');
@@ -4869,6 +4878,8 @@ function minaFollowTick(dt) {
     minaLookTick(dt, mina.position.y);
     if (ai.look) { _minaLT.set(ai.lx, mina.position.y + 1.1, ai.lz); mina.userData.lookTarget = _minaLT; }   // 단서를 알아채면 그쪽을 본다
     minaPointTick(dt, ai); minaEnvTick(dt);
+    // 몸짓: 걷는 동안 손전등을 들어 비추고, 알아챈 단서는 손으로 가리키고, 스위치 · 문은 진짜 그 높이에 손이 닿는다
+    { const u = mina.userData, run = ai.v > 2.6; u.torchOn = ai.v > .15 && !run; u.pointAt = ai.point ? _minaPT.set(ai.lx, mina.position.y + 1, ai.lz) : null; u.reachAt = ai.pose === 'touch' && ai.reach ? _minaRT.set(ai.rx, clamp(ai.ry, mina.position.y + .3, mina.position.y + 1.75), ai.rz) : null; u.reachK = 1; u.reachGrip = 'open'; }
     if (ai.v > .15) { minaPlay(ai.v > 2.6 ? 'Run' : 'Walk'); minaStepTick(ai.v > 2.6); } else minaPlay(ai.emotion === 'uneasy' || (ghost.active && ghost.floor === P.floor) ? 'ScaredIdle' : 'Idle');   // 불안: 움츠린 자세
     mina.userData.idlePose = ai.v > .15 && ai.pose !== 'chair' ? 'none' : ai.pose; mina.userData.seatH = ai.seatH; mina.userData.seatK = ai.seatK;   // chair: 진짜 의자(window.__seats) — 앉는 높이에 맞춰   // 대기 행동(npcVisuals 절차적 자세): 팔짱 · 휴대폰 · 벽 기대기 · 쪼그려 쉬기
     if (ai.pose === 'phone' && ai.v <= .15 && !ai.look) { const h = mina.userData.phoneTip; if (h) { h.getWorldPosition(_minaLT); mina.userData.lookTarget = _minaLT; } }   // 휴대폰을 내려다본다
@@ -5904,12 +5915,18 @@ function toggleView() {
 // 모션 블러에서 뺄 3인칭 주인공의 몸 (카메라와 같이 움직이므로 또렷해야 한다) — 1인칭이면 null
 const HERO = { p: null, h: 1.75, r: .42 }; const heroCapsule = () => { if (!pm || !pm.g.visible) return null; HERO.p = pm.g.position; HERO.h = 1.75 - .5 * (P.crouchK || 0); return HERO; };
 const _hand = new THREE.Vector3();
+// 3인칭 주인공이 물건 · 문손잡이 · 단추로 손을 뻗는다 (0.4초 뻗고 거둔다 · 1인칭에는 영향 없음)
+const REACH3 = { t: 0, to: new THREE.Vector3(), grip: 'open' };
+function reachTo(q, y, grip = 'open') {
+  if (view !== 3 || !pm || !q || !Number.isFinite(q.x ?? q.mx) || !Number.isFinite(q.z ?? q.mz)) return;
+  const y0 = pm.g.position.y; REACH3.to.set(q.x ?? q.mx, y0 + clamp((y ?? y0 + 1.1) - y0, .25, 1.85), q.z ?? q.mz); REACH3.grip = grip; REACH3.t = .85;
+}
 // 카메라 배치 후 호출: 3인칭이면 모델을 움직이고 카메라를 어깨 뒤로 뺀다
 function applyThirdPerson(dt, yaw, pitch) {
   ensureModel();
   if(P.inElev)camDistNow=0;
   const inCar = RBG && RBG.inLift && RBG.inLift(P); if (inCar) camDistNow = 0;   // 엘리베이터 칸은 좁다: 문 앞에서부터 카메라를 접어 1인칭으로 탄다
-  const third = view === 3 && !P.inElev && !inCar && !(RBG && RBG.liftNear && RBG.liftNear(P)) && !P.hiding && state !== 'dead' && state !== 'intro' && state !== 'menu';
+  const third = view === 3 && !P.inElev && !inCar && !P.lying && !(RBG && RBG.liftNear && RBG.liftNear(P)) && !P.hiding && state !== 'dead' && state !== 'intro' && state !== 'menu';
   camDistNow = lerp(camDistNow, third ? SET.camDist : 0, Math.min(1, dt * 7));
   const F = floors[P.floor];
   if (camDistNow < .05) { pm.g.visible = false; const rk = INT_ANIM.reachK || 0; flash.position.set(.12 - rk * .03, -.08 + rk * .025, -rk * .08); fx.cone.position.set(.12 - rk * .03, -.08 + rk * .025, -.15 - rk * .08);
@@ -5941,17 +5958,17 @@ function applyThirdPerson(dt, yaw, pitch) {
   pm.head.rotation.x = -pitch * .45 - pm.chest.rotation.x * .6;
   pm.torch.visible = !g.userData.characterModel;
   if (g.userData.characterModel) {
-    const wantClip = P.moving ? (run ? 'Run' : 'Walk') : 'Idle';
-    const wantSpd = P.moving ? (run ? 1.15 : (cr > .3 ? .75 : 1.0)) : 1.0;
-    if (g.userData.curPlayerClip !== wantClip) {
-      g.userData.curPlayerClip = wantClip;
-      npcVisuals.play(g, wantClip, { fade: .2, speed: wantSpd });
-    }
-    g.userData.characterModel.position.y = -cr * .34;
-    g.userData.characterModel.rotation.x = -cr * .22;
+    // 몸 움직임은 npcMotion.js 가 실제로 간 거리에서 만든다. 여기서는 무엇을 하고 있는지만 알려 준다
+    const U = g.userData, wantClip = P.moving ? (run ? 'Run' : 'Walk') : 'Idle', sat = !!P.sitting && !P.lying;
+    if (U.curPlayerClip !== wantClip) { U.curPlayerClip = wantClip; npcVisuals.play(g, wantClip, { fade: .2 }); }
+    U.crouch = sat ? 0 : cr; U.aimPitch = pitch; U.showProp = U.torchOn = !!P.light && !CAM.on; U.idlePose = sat ? 'chair' : CAM.on ? 'phone' : 'none'; U.seatH = .45; U.seatK = 1; U.scared = P.fear > .75 && !P.moving && !sat ? 1 : 0;
+    if (U.air && !air) U.landing = Math.min(1.1, .35 + (U.airV || 0) * .12); U.air = air ? 1 : 0; if (air) U.airV = Math.max(0, -P.vy);
+    REACH3.t = Math.max(0, REACH3.t - dt); if (REACH3.t > .45) { U.reachAt = REACH3.to; U.reachK = 1; U.reachGrip = REACH3.grip; } else { U.reachK = 0; if (!REACH3.t) U.reachAt = null; }
   }
   camera.updateMatrixWorld(); g.updateMatrixWorld(true);
-  pm.hand.getWorldPosition(_hand); camera.worldToLocal(_hand);
+  // 손전등 빛은 손에 쥔 전등 머리에서 나간다
+  const body = npcVisuals.bodyOf?.(g); if (body && body.init && P.light) { npcVisuals.motion.handPoint(body, 1, _hand, true); _hand.x += P.x - body.wx; _hand.z += P.z - body.wz; } else pm.hand.getWorldPosition(_hand);
+  camera.worldToLocal(_hand);
   _hand.z -= .45; flash.position.copy(_hand); _hand.z -= .25; fx.cone.position.copy(_hand);
   flash.target.position.set(0, 0, -6); fx.cone.rotation.set(0, 0, 0);
 }

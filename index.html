@@ -590,14 +590,41 @@
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8;transition:opacity .35s}
   #bye{z-index:50;background:#000}
   /* ===== 미니게임 ===== */
-  #mg{z-index:27;background:rgba(0,0,0,.78)}
-  #mg .win{width:min(560px,94vw);text-align:center}
-  #mgHint{font-size:12.5px;color:#a8a294;line-height:1.7;margin-bottom:12px}
+  #mg{z-index:27;background:rgba(0,0,0,.78);padding:8px}
+  #mg.show > .win{animation:mgIn .3s ease-out both}@keyframes mgIn{from{opacity:0}to{opacity:1}}
+  #mg .win{width:min(640px,94vw);text-align:center}
+  .mgCanvas[data-own3d]{height:auto!important;border-radius:4px}
+  #mgHint{font-size:13px;color:#b8b2a2;line-height:1.7;margin-bottom:12px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
   #mgBody{display:flex;flex-direction:column;align-items:center;gap:8px}
   .mgCanvas{max-width:100%;border:1px solid #2c3640;background:#0a0d10;cursor:crosshair}
   .mgInfo{font-size:13px;color:#cfc9b8}
   #mgStatus{min-height:22px;margin-top:8px;font-size:14px;color:#cfc9b8}
   #mgStatus.ok{color:#6fe09c}#mgStatus.err{color:#ff7a6a}
+  #mgStatus.ok:before{content:'✓ '}#mgStatus.err:before{content:'✕ '}   /* 색을 못 가려도 맞고 틀림을 안다 */
+  #mgBody canvas{touch-action:none}
+  #mg .win{transition:border-color .2s,box-shadow .2s}
+  /* 테두리 신호는 uiDesign.css 의 공통 창 테두리(!important)보다 위에 있어야 보인다 */
+  #mg.mgOk > .win{border-color:#6fe09c!important;box-shadow:0 0 0 2px rgba(111,224,156,.55),0 0 60px rgba(80,200,130,.28)!important}
+  #mg.mgBad > .win{border-color:#ff7a6a!important;box-shadow:0 0 0 2px rgba(255,110,90,.6),0 0 40px rgba(200,60,40,.25)!important;animation:shk .28s}
+  body.reduce-motion #mg.show > .win,body.flash-reduce #mg.mgBad > .win{animation:none}
+  #mg .head .x{white-space:nowrap;flex:none}#mg .win .head b{text-align:left;letter-spacing:.1em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.35}
+  #mg.mgOk #mgStatus{font-size:17px;font-weight:700;letter-spacing:.08em}
+  #mgKeys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+  #mgKeys button{min-width:52px;min-height:46px;padding:6px 12px;font:600 15px inherit;font-family:inherit;color:#efe6cf;background:linear-gradient(#2c343d,#171c22);border:1px solid #6a7480;border-radius:8px;touch-action:none}
+  #mgKeys button.on{background:linear-gradient(#5a4a24,#3a2f16);border-color:#e0b84a;transform:translateY(1px)}
+  #mgPad{font-size:12px;color:#e0c080;margin:-6px 0 8px}
+  #mgCur{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #ffe6a8;border-radius:50%;box-shadow:0 0 0 1px #000,0 0 10px rgba(255,220,140,.6);pointer-events:none;z-index:5;animation:none!important}
+  #mgCur:after{content:'';position:absolute;left:9px;top:9px;width:4px;height:4px;border-radius:50%;background:#fff}
+  #mgCur.on{background:rgba(255,220,140,.35)}
+  /* 낮은 화면(640×360 창 · 가로로 든 휴대폰): 왼쪽 놀이, 오른쪽 설명 */
+  #mg.mgSide .win{display:grid;grid-template-columns:auto minmax(180px,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:14px;padding:10px 14px;text-align:left;max-width:96vw}
+  #mg.mgSide #mgBody{grid-column:1;grid-row:1/-1;align-self:center}
+  #mg.mgSide .win>*:not(#mgBody){grid-column:2}
+  #mg.mgSide .win>*:not(#mgBody):not(#mgKeys){zoom:var(--mgt,1)}   /* 설명이 길면 fit() 이 글자를 조금 줄인다 */
+  #mg.mgSide #mgAltBar{margin-top:2px!important;padding-top:6px!important}#mg.mgSide #mgAltBar button{padding:4px 9px!important;font-size:12px!important;word-break:keep-all}#mg.mgSide .head .x kbd{display:none}
+  #mg.mgSide .head{margin:0 0 6px;padding-bottom:6px;gap:8px}#mg.mgSide .head b{font-size:14px;letter-spacing:.02em}#mg.mgSide .head .x{padding:3px 8px;white-space:nowrap}
+  #mg.mgSide #mgHint{line-height:1.45;margin-bottom:4px;text-wrap:wrap}#mg.mgSide #mgStatus{margin-top:2px;min-height:36px;font-size:13px;line-height:1.4}
+  #mg.mgSide #mgKeys{justify-content:flex-start;gap:6px;margin-top:6px}#mg.mgSide #mgKeys button{min-width:46px;min-height:42px}
   .memGrid{display:grid;gap:8px;justify-content:center}
   .memCard{width:64px;height:78px;font-size:30px;background:linear-gradient(160deg,#2a3440,#151b22);border:1px solid #4a5662;color:#8a96a0;cursor:pointer;transition:transform .18s,background .18s}
   .memCard.open{background:#e8e0cc;color:#222;transform:rotateY(180deg) scaleX(-1)}

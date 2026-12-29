@@ -28,7 +28,18 @@ function partialFog(m, cap) {
   m.customProgramCacheKey = () => 'hood08fogu'; return m;
 }
 // 둥근 빛 웅덩이 · 후광
-function radialTex() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+// 빛 동그라미 두 장: glow(등 둘레 빛무리 — 가장자리가 안 보이게 가파르게 진다) · road(차도에 떨어진 빛 — 아스팔트 알갱이 · 기름때 · 땜질 자국에서 덜 번쩍인다. 빛만 더하면 길이 민무늬 판처럼 보인다)
+function radialTex(road) {
+  const n = road ? 512 : 64, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), h = n / 2, gr = g.createRadialGradient(h, h, 0, h, h, h);
+  for (let i = 0; i <= 10; i++) { const r = i / 10, f = (1 - r * r) ** 2; gr.addColorStop(r, `rgba(255,255,255,${(road ? f * (.55 + .45 * (1 - r)) : f / (1 + 16 * r * r)).toFixed(3)})`); }
+  g.fillStyle = gr; g.fillRect(0, 0, n, n);
+  if (road) { let sd = 77; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, cut = (a) => { g.globalCompositeOperation = 'destination-out'; g.fillStyle = g.strokeStyle = `rgba(0,0,0,${a})`; };
+    for (let i = 0; i < 46; i++) { const x = rnd() * n, y = rnd() * n, r = 8 + rnd() * 44, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(0,0,0,${(.16 + rnd() * .3).toFixed(2)})`); q.addColorStop(.6, 'rgba(0,0,0,.12)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalCompositeOperation = 'destination-out'; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 5; i++) { cut(.2); g.fillRect(rnd() * n, rnd() * n, 40 + rnd() * 70, 26 + rnd() * 40); }
+    for (let i = 0; i < 9; i++) { cut(.32); g.lineWidth = 1; let x = rnd() * n, y = rnd() * n, w = rnd() * 6.28; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 14; k++) { w += (rnd() - .5) * 1.1; x += Math.cos(w) * 11; y += Math.sin(w) * 11; g.lineTo(x, y); } g.stroke(); }
+    for (let k = 0; k < 3; k++) { cut([.07, .11, .17][k]); for (let i = 0; i < 7000; i++) g.fillRect(rnd() * n | 0, rnd() * n | 0, 1, 1); } }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = road ? 4 : 1; t.name = road ? 'T_town_wet' : 'T_town_glow'; return t;
+}
 
 // 가로수 몸통 충돌 상자(반폭 .22 — 은행나무 campusGrounds2008 과 같은 크기). 학교 담 안쪽(걸어 다니는 구역)은 만들지 않는다.
 export const TREE_HALF = .22, CAMPUS_BOX = VIEW_BOX;
@@ -101,10 +112,10 @@ export function installNeighborhood({ scene, camera, colliders }) {
   const T = buildTown(), atlas = townTexture(isLow());
   const M = {
     near: townMaterial(atlas.tex, { cap: .78 }), back: townMaterial(atlas.tex, { dim: .5, cap: .74, amb: 1.1 }), far: townMaterial(atlas.tex, { dim: .36, cap: .6, amb: .7, gain: 1.25, taper: 0 }),
-    pool: new THREE.MeshBasicMaterial({ map: radialTex(), vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+    pool: new THREE.MeshBasicMaterial({ map: radialTex(true), vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     wire: new THREE.LineBasicMaterial({ color: 0x0c0c0e }),
   };
-  M.halo = new THREE.PointsMaterial({ map: M.pool.map, vertexColors: true, size: 3.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55 });
+  M.halo = new THREE.PointsMaterial({ map: radialTex(false), vertexColors: true, size: 3.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55 });
   const root = new THREE.Group(); root.name = 'NEIGHBORHOOD_2008'; Object.assign(root.userData, { rbKeep: true, facKeep: true, facNew: true, hood08: true, noBatch: true });   // 이미 한 벌로 묶었다 — 늦은 배칭이 구역 켜고 끄기를 풀지 않게
   const groups = [], add = (p, o, nm) => { o.name = nm; o.matrixAutoUpdate = false; o.updateMatrix(); p.add(o); return o; }; let tris = 0;
   const group = (k, g, m, kind) => { if (!g || g.empty) return; const q = new THREE.Group(); q.name = 'hood_' + k + (kind === 'detail' ? '_det' : ''); const o = add(q, new THREE.Mesh(g.build(), m), 'hood_' + k + (kind === 'detail' ? '_detail' : '_props')); tris += o.geometry.index.count / 3; q.userData = { kind, geo: o.geometry, detail: kind !== 'base', box: o.geometry.boundingBox.clone() }; root.add(q); groups.push(q); };   // 발소리: 이름이 hood_*_props 인 메시는 아스팔트
@@ -117,7 +128,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
   const ROADS = [[-126, 120, 73.05, 81.85], [116.6, 126.9, -121, 73], [-126, 127, -120.9, -110.6], [-125.9, -115.6, -121, 82]];
   const wet = (() => {
     const P = [], U = [], K = [], I = [], quad = (x1, x2, z1, z2, y, u, c) => { const b = P.length / 3; P.push(x1, y, z2, x2, y, z2, x2, y, z1, x1, y, z1); U.push(u[0], u[3], u[2], u[3], u[2], u[1], u[0], u[1]); for (let k = 0; k < 4; k++) K.push(...c); I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
-    for (const [x, , z] of T.roadLamps) { const R = 8, road = z > 70 && x > -126 && x < 120 ? ROADS[0] : x < -120 && z > -92 ? ROADS[3] : null; if (!road) continue; const a = Math.max(road[0], x - R), b = Math.min(road[1], x + R), c = Math.max(road[2], z - R), d = Math.min(road[3], z + R); if (b > a && d > c) quad(a, b, c, d, .028, [(a - x + R) / 2 / R, (c - z + R) / 2 / R, (b - x + R) / 2 / R, (d - z + R) / 2 / R], [.34, .13, .022]); }
+    for (const [x, , z] of T.roadLamps) { const R = 8, road = z > 70 && x > -126 && x < 120 ? ROADS[0] : x < -120 && z > -92 ? ROADS[3] : null; if (!road) continue; const a = Math.max(road[0], x - R), b = Math.min(road[1], x + R), c = Math.max(road[2], z - R), d = Math.min(road[3], z + R); if (b > a && d > c) quad(a, b, c, d, .028, [(a - x + R) / 2 / R, (c - z + R) / 2 / R, (b - x + R) / 2 / R, (d - z + R) / 2 / R].map((v, i) => i % 2 === 0 && Math.round(x / 7) % 2 ? 1 - v : v), [.4, .155, .026]); }
     const n0 = P.length / 3, L = T.roadLamps.map(([x, y, z]) => ({ x, y, z, r: ROADS.find(r => x > r[0] - 3 && x < r[1] + 3 && z > r[2] - 3 && z < r[3] + 3) })).filter(l => l.r); for (const l of L) quad(l.x, l.x, l.z, l.z, .034, [0, 0, 1, 1], [0, 0, 0]);
     const g = new THREE.BufferGeometry(), pa = new THREE.Float32BufferAttribute(P, 3), ca = new THREE.Float32BufferAttribute(K, 3), ua = new THREE.Float32BufferAttribute(U, 2); g.setAttribute('position', pa); g.setAttribute('color', ca); g.setAttribute('uv', ua); g.setIndex(I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 260); const m = add(root, new THREE.Mesh(g, M.pool), 'hood_pools'); m.renderOrder = 2; m.frustumCulled = false; pa.setUsage(THREE.DynamicDrawUsage); ca.setUsage(THREE.DynamicDrawUsage);
     let lx = 1e9, ly = 0, lz = 0;
@@ -163,6 +174,6 @@ export function installNeighborhood({ scene, camera, colliders }) {
     for (const g of groups) g.visible = !(low && g.userData.detail) && g.userData.box.distanceToPoint(cp) < (g.userData.kind === 'detail' ? DETAIL_FAR : lim);
   };
 
-  const info = { chunks: groups.length, meshes: groups.length + 6, buildings: T.foot.length, lamps: T.lamps.length, tris: tris | 0, treesHidden, treeCols, texBytes: atlas.bytes, ms: Math.round(performance.now() - t0), ready: atlas.ready };
+  const info = { chunks: groups.length, meshes: groups.length + 6, buildings: T.foot.length, lamps: T.lamps.length, tris: tris | 0, treesHidden, treeCols, texBytes: atlas.bytes + 512 * 512 * 4 * 4 / 3, ms: Math.round(performance.now() - t0), ready: atlas.ready };
   window.__hood08 = info; return info;
 }

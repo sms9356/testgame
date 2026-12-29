@@ -7,7 +7,7 @@ D, IX, IZ, ZW, GX, RM, CO, WINS, EXT, ST, KIT, MT = (J[k] for k in ('D', 'IX', '
 LAY = dict(WALL=(7, '#1c2733', 1.4), PART=(8, '#44525e', 1.1), WIN=(4, '#2d7fa6', .9), DOOR=(30, '#8a5a2a', .9), STAIR=(9, '#6b7780', .7), ITEM=(252, '#5b7486', .7), CASE=(40, '#a9772c', 1.0), ROUTE=(3, '#2e9a57', 1.6), DIM=(1, '#a33c2b', .6), TEXT=(7, '#1c2733', .6), AXIS=(11, '#c58b78', .5), LIGHT=(2, '#c79a12', .9), CIRC=(6, '#8a3fa8', .8), SWITCH=(5, '#1f5fb0', 1.0), POWER=(150, '#1f5fb0', .9), PANEL=(5, '#12306a', 1.6), FIRE=(1, '#c02a1c', 1.0), EXIT=(3, '#1a7a40', 1.0), VENT=(140, '#2a8a9a', .9), SLAB=(8, '#7b868d', 1.0), EARTH=(33, '#9b8a6a', .6))
 class Sheet:
     def __init__(s, no, name, title, box, sc):   # box = 도면 범위 (m) x1 y1 x2 y2, sc = 1m 의 화면 크기
-        s.no, s.name, s.title, s.b, s.k = no, name, title, box, sc; s.svg, s.ent, s.used = [], [], set()
+        s.no, s.name, s.title, s.b, s.k = no, name, title, box, sc; s.svg, s.top, s.ent, s.used = [], [], [], set()   # top: 글씨는 맨 위에 (가구에 가리지 않게)
     def X(s, x): return round((x - s.b[0]) * s.k + 24, 2)
     def Y(s, y): return round((s.b[3] - y) * s.k + 24, 2)
     def st(s, l, fill='none', w=None, dash=None): s.used.add(l); c = LAY[l]; return 'fill="%s" stroke="%s" stroke-width="%.2f"%s' % (fill, c[1], w or c[2], ' stroke-dasharray="%s"' % dash if dash else '')
@@ -21,7 +21,7 @@ class Sheet:
     def circ(s, l, x, y, r, fill='none', w=None, dash=None): s.svg.append('<circle cx="%s" cy="%s" r="%.2f" %s/>' % (s.X(x), s.Y(y), r * s.k, s.st(l, fill, w, dash))); s.ent += ['0', 'CIRCLE', '8', l, '10', '%.1f' % (x * 1000), '20', '%.1f' % (y * 1000), '30', '0', '40', '%.1f' % (r * 1000)]
     def arc(s, l, x, y, r, a0, a1): n = 12; s.poly(l, [(x + r * math.cos(a0 + (a1 - a0) * i / n), y + r * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)], False)
     def text(s, x, y, t, h=.16, l='TEXT', a='middle', rot=0, b=False):
-        s.used.add(l); s.svg.append('<text x="%s" y="%s" font-size="%.1f" fill="%s" text-anchor="%s"%s%s>%s</text>' % (s.X(x), round(s.Y(y) + h * s.k * .35, 2), h * s.k, LAY[l][1], a, ' font-weight="700"' if b else '', ' transform="rotate(%d %s %s)"' % (-rot, s.X(x), s.Y(y)) if rot else '', t.replace('&', '&amp;').replace('<', '&lt;')))
+        s.used.add(l); s.top.append('<text x="%s" y="%s" font-size="%.1f" fill="%s" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="%s"%s%s>%s</text>' % (s.X(x), round(s.Y(y) + h * s.k * .35, 2), h * s.k, LAY[l][1], a, ' font-weight="700"' if b else '', ' transform="rotate(%d %s %s)"' % (-rot, s.X(x), s.Y(y)) if rot else '', t.replace('&', '&amp;').replace('<', '&lt;')))
         j = dict(start=0, middle=1, end=2)[a]; s.ent += ['0', 'TEXT', '8', l, '10', '%.1f' % (x * 1000), '20', '%.1f' % (y * 1000), '30', '0', '40', '%.0f' % (h * 1000), '1', t, '50', str(rot), '7', 'KR', '72', str(j), '11', '%.1f' % (x * 1000), '21', '%.1f' % (y * 1000), '31', '0', '73', '2']
     def dim(s, a, b, off=0, t=None):   # 가로 또는 세로 치수선
         v = abs(a[0] - b[0]) < 1e-6; p, q = ((a[0] + off, a[1]), (b[0] + off, b[1])) if v else ((a[0], a[1] + off), (b[0], b[1] + off)); s.line('DIM', p, q); m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2); d = math.hypot(b[0] - a[0], b[1] - a[1])
@@ -29,7 +29,7 @@ class Sheet:
         s.text(m[0] - (.12 if v else 0), m[1] + (0 if v else .12), t or '{:,}'.format(round(d * 1000)), .13, 'DIM', rot=90 if v else 0)
     def save(s):
         w, h = s.X(s.b[2]) + 24, s.Y(s.b[1]) + 74; f = '%s/%s_%s' % (OUT, s.no, s.name); foot = '<path d="M12 %.0f H%.0f" stroke="#1c2733"/><text x="24" y="%.0f" font-size="19" font-weight="700" fill="#1c2733">%s</text><text x="%.0f" y="%.0f" font-size="13" text-anchor="end" fill="#1c2733">%s · 치수 mm · 도면 번호 %s</text>' % (h - 44, w - 12, h - 18, s.title, w - 24, h - 18, MT['title'], s.no)
-        open(f + '.svg', 'w', encoding='utf8', newline='\n').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" font-family="Malgun Gothic, Noto Sans KR, sans-serif"><rect width="100%%" height="100%%" fill="#fbfaf6"/>\n%s\n%s</svg>\n' % (w, h, '\n'.join(s.svg), foot))
+        open(f + '.svg', 'w', encoding='utf8', newline='\n').write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %.0f %.0f" font-family="Malgun Gothic, Noto Sans KR, sans-serif"><rect width="100%%" height="100%%" fill="#fbfaf6"/>\n%s\n%s</svg>\n' % (w, h, '\n'.join(s.svg + s.top), foot))
         L = sorted(s.used); tb = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$DWGCODEPAGE', '3', 'ANSI_949', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LTYPE', '70', '1', '0', 'LTYPE', '2', 'CONTINUOUS', '70', '0', '3', 'Solid', '72', '65', '73', '0', '40', '0', '0', 'ENDTAB', '0', 'TABLE', '2', 'LAYER', '70', str(len(L))]
         for l in L: tb += ['0', 'LAYER', '2', l, '70', '0', '62', str(LAY[l][0]), '6', 'CONTINUOUS']
         tb += ['0', 'ENDTAB', '0', 'TABLE', '2', 'STYLE', '70', '1', '0', 'STYLE', '2', 'KR', '70', '0', '40', '0', '41', '1', '50', '0', '71', '0', '42', '200', '3', 'malgun.ttf', '4', '', '0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']
@@ -69,13 +69,21 @@ def plan(l):
     seen = set()
     for k in KIT:
         n = k['m'].split('_')[-1]
-        if k['f'] == l and n in LBL and (n, round(k['x'] / 1.6), round(k['z'] / 1.2)) not in seen: seen.add((n, round(k['x'] / 1.6), round(k['z'] / 1.2))); s.text(k['x'], -k['z'], LBL[n], .125)
+        if k['f'] == l and n in LBL and (n, round(k['x'] / 1.6), round(k['z'] / 1.2)) not in seen: seen.add((n, round(k['x'] / 1.6), round(k['z'] / 1.2))); thin = min(k.get('c', [.05, .05])[:2]) < .15; q = .36 if thin else 0; s.text(k['x'] + math.sin(k['ry']) * q, -k['z'] - math.cos(k['ry']) * q, LBL[n], .125)
     for f, pts in J.get('ROUTE', []):
         if f != l: continue
         s.poly('ROUTE', [(x, -z) for x, z in pts], False, dash='9 5')
         for a, b in list(zip(pts, pts[1:]))[::2]: x, y = (a[0] + b[0]) / 2, -(a[1] + b[1]) / 2; t = math.atan2(-(b[1] - a[1]), b[0] - a[0]); s.poly('ROUTE', [(x + .16 * math.cos(t), y + .16 * math.sin(t)), (x + .12 * math.cos(t + 2.5), y + .12 * math.sin(t + 2.5)), (x + .12 * math.cos(t - 2.5), y + .12 * math.sin(t - 2.5))], True, '#2e9a57')
     for n, a in J['ANCHORS'].items(): a[3] == l and (s.circ('FIRE', a[0], -a[1], .11, '#fff'), s.text(a[0], -a[1], '!', .15, 'FIRE', b=True))
-    for r in RM: r['lvl'] == l and s.text(r['cx'], (-r['z1'] - .30) if r['n'] else (-r['z2'] + .30), '%s  %.1f㎡' % (r['name'], (r['x2'] - r['x1']) * (r['z2'] - r['z1'])), .19, b=True)
+    bx = [box(k) for k in KIT if k['f'] == l and 'c' in k and not k.get('deck') and k['m'] != 'COL']
+    for r in RM:   # 방 이름은 가구와 겹치지 않는 자리에
+        if r['lvl'] != l: continue
+        t = '%s  %.1f㎡' % (r['name'], (r['x2'] - r['x1']) * (r['z2'] - r['z1'])); w = len(t) * .062; best = None
+        for i in range(24):
+            for x in (r['cx'], r['x1'] + w + .15, r['x2'] - w - .15):
+                y = -r['z2'] + .25 + i * (r['z2'] - r['z1'] - .5) / 23; c = sum(1 for a, b, e, f in bx if a - .05 < x + w and b + .05 > x - w and e - .14 < y and f + .14 > y) * 10 + abs(y + (r['z1'] + r['z2']) / 2) * .3 + (r.get('stair') or r.get('stairTop') or 0) * (3 if -ST['zs'] < y < -ST['zl'] else 0)
+                if best is None or c < best[0]: best = (c, x, y)
+        s.text(best[1], best[2], t, .19, b=True)
     s.text(W2 - T - .7, .0, '복도 %.1fm' % (2 * D['CORR']), .16)
     for i, x in enumerate(GX): s.line('AXIS', (x, -D2 - .3), (x, D2 + 1.05), dash='12 4 2 4'); s.circ('AXIS', x, D2 + 1.25, .18, '#fff'); s.text(x, D2 + 1.25, str(i + 1), .15)
     [s.dim((a, D2 + .1), (b, D2 + .1), .55) for a, b in zip(GX, GX[1:])]; s.dim((-W2, -D2), (W2, -D2), -.75)
@@ -99,7 +107,7 @@ def mep(l):
     for q in J['LIGHTS']:
         if q['lvl'] != l: continue
         c = CC.get(q['br'], '#444'); [fl(x, -z, r) for x, z, r in q['lamps']]; p = (q['sw'][0], -q['sw'][1]); sw(*p, q['sw'][2]); rest = [(x, -z) for x, z, _ in q['lamps']]; prev = (p[0] + math.sin(q['sw'][2]) * .12, p[1] - math.cos(q['sw'][2]) * .12)
-        while rest: n = min(rest, key=lambda t: math.hypot(t[0] - prev[0], t[1] - prev[1])); rest.remove(n); s.used.add('CIRC'); s.poly('CIRC', [prev, ((prev[0] + n[0]) / 2 - (n[1] - prev[1]) * .10, (prev[1] + n[1]) / 2 + (n[0] - prev[0]) * .10), n], False); prev = n
+        while rest: n = min(rest, key=lambda t: math.hypot(t[0] - prev[0], t[1] - prev[1])); rest.remove(n); s.used.add('CIRC'); s.poly('CIRC', [prev, n], False); prev = n
         s.text(q['lamps'][0][0] + .28, -q['lamps'][0][1] + .30, 'LP-%d %s' % (l + 1, q['br']), .12, 'CIRC', b=True)
     for f, x, z, L, r, n in J.get('RAILS', []): f == l and (track(x, -z, L, r, n), s.text(x + .22, -z, 'P1 레일', .11, 'CIRC', rot=90))
     for q in J['OUTLETS']: q[0] == l and (out(q[1], -q[2], q[3]), s.text(q[1] + math.sin(q[3]) * .38, -q[2] - math.cos(q[3]) * .38, q[4], .11, 'POWER'))
@@ -134,7 +142,7 @@ def sect(no, name, title, ax, at, look):   # ax 'x': x = at 에서 잘라 look �
     for l in (0, 1):
         y0 = l * FH; rs = [r for r in RM + CO if r['lvl'] == l and (r['x1'] - .07 < at < r['x2'] + .07 if ax == 'x' else r['z1'] - .07 < at < r['z2'] + .07)]
         for r in rs:
-            a, b = (r['z1'], r['z2']) if ax == 'x' else (r['x1'], r['x2']); c = r.get('ceil') or CE; r.get('stairTop') or r.get('stair') or r.get('ceil') or s.line('PART', (a, y0 + c), (b, y0 + c), w=1.2); hid = r['id'].startswith('corr'); s.text((a + b) / 2, y0 + (.42 if not hid else 1.75), r['name'], .17, b=True)
+            a, b = (r['z1'], r['z2']) if ax == 'x' else (r['x1'], r['x2']); c = r.get('ceil') or CE; r.get('stairTop') or r.get('stair') or r.get('ceil') or s.line('PART', (a, y0 + c), (b, y0 + c), w=1.2); hid = r['id'].startswith('corr'); s.text((a + b) / 2, y0 + (CE - .42 if not hid else 1.75), r['name'], .17, b=True)
             if ax == 'z' and r['b'][1] < len(GX) - 2: x = GX[r['b'][1] + 1]; s.rect('PART', x - P / 2, x + P / 2, y0, y0 + FH - .3, fill='#6d7a84')
             if ax == 'x' and not hid:
                 g = [gap(r)] if r.get('open') else [[q - .45, q + .45] for q in r['door']]; op = next((q for q in g if q[0] < at < q[1]), None); z = -ZW if r['n'] else ZW; h = (CE - .22 if r.get('open') else 2.1) if op else 0; s.rect('PART', z - P / 2, z + P / 2, y0 + h, y0 + FH - .3, fill='#6d7a84')

@@ -94,7 +94,7 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
   put(F('TPIR'), 1, DK.cx, DK.cz, 0, { y: H, c: [.31, .31, 1.2], t: 'pier' });
   put(F('ODSK2'), 1, e - .33, -5.55, -HP, { y: H, c: [.30, .70, .74], t: 'odesk' }); put(S('PC'), 1, e - .33, -5.80, -HP, { y: H + .74, t: 'opc', v: [.92, .92, .92] }); put(F('RLMP'), 1, e - .30, -5.05, -HP, { y: H + .74, t: 'rlamp' });
   chair(F('FCHR'), 1, e - .98, -5.80, HP, 1, { y: H }); chair(F('FCHR'), 1, e - 1.02, -5.12, HP, 4, { y: H }); put(F('CABN'), 1, e - .24, -3.95, -HP, { y: H, c: [.23, .31, .9], t: 'cabn' }); put(F('STPL'), 1, DK.cx - .30, DK.cz + 1.25, .5, { y: H, c: [.20, .23, .45], t: 'stpl' });
-  put(F('DCBX'), 1, 7.55, NC, PI, { y: H + 1.25, t: 'dcbx' }); put(F('DCHN'), 1, 4.05, -6.55, .75, { y: H + 2.62, t: 'dchn' });   // 슬릿 전동 단추함 · 돔 돌리는 손사슬
+  put(F('DCBX'), 1, 7.55, NC, PI, { y: H + 1.25, t: 'dcbx' }); put(F('DCHN'), 1, 4.33, -6.31, .885, { y: H + 2.50, t: 'dchn' });   // 슬릿 전동 단추함 · 돔 돌리는 손사슬
 }
 { // 관측 준비실
   const r = room('prep'), w = W_(r), e = E_(r);

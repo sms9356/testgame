@@ -43,23 +43,17 @@
 <path d="M815.12 470.4 L830.0 470.4 L830.0 340.2 L815.12 340.2Z" fill="#2b3947" stroke="#1c2733" stroke-width="1.40"/>
 <path d="M820.08 340.2 L825.04 340.2 L825.04 244.1 L820.08 244.1Z" fill="#dbeef6" stroke="#2d7fa6" stroke-width="0.90"/>
 <path d="M815.12 244.1 L830.0 244.1 L830.0 172.8 L815.12 172.8Z" fill="#2b3947" stroke="#1c2733" stroke-width="1.40"/>
-<text x="309.82" y="596.85" font-size="10.5" fill="#1c2733" text-anchor="middle" font-weight="700">계단실</text>
 <path d="M431.96 465.44 L439.4 465.44 L439.4 414.6 L431.96 414.6Z" fill="#6d7a84" stroke="#44525e" stroke-width="1.10"/>
 <path d="M570.84 451.8 L815.12 451.8" fill="none" stroke="#44525e" stroke-width="1.20"/>
-<text x="692.98" y="596.85" font-size="10.5" fill="#1c2733" text-anchor="middle" font-weight="700">현관 · 로비</text>
 <path d="M563.4 465.44 L570.84 465.44 L570.84 414.6 L563.4 414.6Z" fill="#6d7a84" stroke="#44525e" stroke-width="1.10"/>
 <path d="M439.4 451.8 L563.4 451.8" fill="none" stroke="#44525e" stroke-width="1.20"/>
-<text x="501.4" y="514.39" font-size="10.5" fill="#1c2733" text-anchor="middle" font-weight="700">복도</text>
 <path d="M621.99 456.76 L641.83 456.76 L641.83 451.8 L621.99 451.8Z" fill="#fff1b0" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M744.13 456.76 L763.97 456.76 L763.97 451.8 L744.13 451.8Z" fill="#fff1b0" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M491.48 456.76 L511.32 456.76 L511.32 451.8 L491.48 451.8Z" fill="#fff1b0" stroke="#c79a12" stroke-width="0.90"/>
-<text x="309.82" y="373.65" font-size="10.5" fill="#1c2733" text-anchor="middle" font-weight="700">계단홀</text>
 <path d="M431.96 242.24 L439.4 242.24 L439.4 191.4 L431.96 191.4Z" fill="#6d7a84" stroke="#44525e" stroke-width="1.10"/>
 <path d="M570.84 228.6 L815.12 228.6" fill="none" stroke="#44525e" stroke-width="1.20"/>
-<text x="692.98" y="373.65" font-size="10.5" fill="#1c2733" text-anchor="middle" font-weight="700">옛 교실</text>
 <path d="M563.4 242.24 L570.84 242.24 L570.84 191.4 L563.4 191.4Z" fill="#6d7a84" stroke="#44525e" stroke-width="1.10"/>
 <path d="M439.4 228.6 L563.4 228.6" fill="none" stroke="#44525e" stroke-width="1.20"/>
-<text x="501.4" y="291.19" font-size="10.5" fill="#1c2733" text-anchor="middle" font-weight="700">복도</text>
 <path d="M621.99 233.56 L641.83 233.56 L641.83 228.6 L621.99 228.6Z" fill="#fff1b0" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M744.13 233.56 L763.97 233.56 L763.97 228.6 L744.13 228.6Z" fill="#fff1b0" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M491.48 233.56 L511.32 233.56 L511.32 228.6 L491.48 228.6Z" fill="#fff1b0" stroke="#c79a12" stroke-width="0.90"/>
@@ -71,46 +65,52 @@
 <path d="M187.68 507.6 L187.68 471.64" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M258.98 480.32 L266.42 472.88" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M262.7 507.6 L262.7 471.64" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="225.19" y="471.98" font-size="8.1" fill="#a33c2b" text-anchor="middle">1,210</text>
-<text x="353.22" y="606.52" font-size="8.1" fill="#1c2733" text-anchor="middle">20단 × 180 · 디딤 280</text>
 <path d="M788.77 619.2 L809.85 619.2 L809.85 591.3 L788.77 591.3Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
 <path d="M189.85 619.2 L236.97 619.2 L236.97 560.3 L189.85 560.3Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
-<text x="213.41" y="592.14" font-size="6.8" fill="#1c2733" text-anchor="middle">진열장</text>
 <path d="M196.98 396.0 L272.62 396.0 L272.62 337.1 L196.98 337.1Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
 <path d="M839.3 619.2 L876.5 619.2" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
-<text x="882.7" y="617.06" font-size="8.1" fill="#a33c2b" text-anchor="start">1층 바닥 ±0</text>
 <path d="M839.3 451.8 L876.5 451.8" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
-<text x="882.7" y="449.66" font-size="8.1" fill="#a33c2b" text-anchor="start">1층 반자 +2,700</text>
 <path d="M839.3 396.0 L876.5 396.0" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
-<text x="882.7" y="393.86" font-size="8.1" fill="#a33c2b" text-anchor="start">2층 바닥 +3,600</text>
 <path d="M839.3 228.6 L876.5 228.6" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
-<text x="882.7" y="226.46" font-size="8.1" fill="#a33c2b" text-anchor="start">2층 반자 +6,300</text>
 <path d="M839.3 172.8 L876.5 172.8" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
-<text x="882.7" y="170.66" font-size="8.1" fill="#a33c2b" text-anchor="start">슬래브 밑 +7,200</text>
 <path d="M839.3 110.8 L876.5 110.8" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
-<text x="882.7" y="108.66" font-size="8.1" fill="#a33c2b" text-anchor="start">난간벽 +8,200</text>
 <path d="M123.2 619.2 L123.2 396.0" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M119.48 622.92 L126.92 615.48" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M172.8 619.2 L118.24 619.2" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M119.48 399.72 L126.92 392.28" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M172.8 396.0 L118.24 396.0" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="115.76" y="510.42" font-size="8.1" fill="#a33c2b" text-anchor="middle" transform="rotate(-90 115.76 507.6)">3,600</text>
 <path d="M123.2 396.0 L123.2 172.8" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M119.48 399.72 L126.92 392.28" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M172.8 396.0 L118.24 396.0" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M119.48 176.52 L126.92 169.08" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M172.8 172.8 L118.24 172.8" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="115.76" y="287.22" font-size="8.1" fill="#a33c2b" text-anchor="middle" transform="rotate(-90 115.76 284.4)">3,600</text>
 <path d="M123.2 172.8 L123.2 110.8" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M119.48 176.52 L126.92 169.08" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M172.8 172.8 L118.24 172.8" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M119.48 114.52 L126.92 107.08" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M172.8 110.8 L118.24 110.8" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="115.76" y="144.62" font-size="8.1" fill="#a33c2b" text-anchor="middle" transform="rotate(-90 115.76 141.8)">1,000</text>
 <path d="M172.8 659.5 L830.0 659.5" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M169.08 663.22 L176.52 655.78" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M172.8 619.2 L172.8 664.46" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M826.28 663.22 L833.72 655.78" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M830.0 619.2 L830.0 664.46" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="501.4" y="654.88" font-size="8.1" fill="#a33c2b" text-anchor="middle">10,600</text>
+<text x="309.82" y="481.53" font-size="10.5" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">계단실</text>
+<text x="692.98" y="481.53" font-size="10.5" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">현관 · 로비</text>
+<text x="501.4" y="514.39" font-size="10.5" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">복도</text>
+<text x="309.82" y="258.33" font-size="10.5" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">계단홀</text>
+<text x="692.98" y="258.33" font-size="10.5" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">옛 교실</text>
+<text x="501.4" y="291.19" font-size="10.5" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">복도</text>
+<text x="225.19" y="471.98" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">1,210</text>
+<text x="353.22" y="606.52" font-size="8.1" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">20단 × 180 · 디딤 280</text>
+<text x="213.41" y="592.14" font-size="6.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">진열장</text>
+<text x="882.7" y="617.06" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">1층 바닥 ±0</text>
+<text x="882.7" y="449.66" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">1층 반자 +2,700</text>
+<text x="882.7" y="393.86" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">2층 바닥 +3,600</text>
+<text x="882.7" y="226.46" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">2층 반자 +6,300</text>
+<text x="882.7" y="170.66" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">슬래브 밑 +7,200</text>
+<text x="882.7" y="108.66" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">난간벽 +8,200</text>
+<text x="115.76" y="510.42" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" transform="rotate(-90 115.76 507.6)">3,600</text>
+<text x="115.76" y="287.22" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" transform="rotate(-90 115.76 284.4)">3,600</text>
+<text x="115.76" y="144.62" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" transform="rotate(-90 115.76 141.8)">1,000</text>
+<text x="501.4" y="654.88" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">10,600</text>
 <path d="M12 724 H1003" stroke="#1c2733"/><text x="24" y="750" font-size="19" font-weight="700" fill="#1c2733">A-A 단면도 (계단실 · 현관, 동쪽을 본다)</text><text x="991" y="750" font-size="13" text-anchor="end" fill="#1c2733">서린고등학교 역사관(개교기념관) 재건축 · 치수 mm · 도면 번호 05</text></svg>

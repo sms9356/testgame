@@ -73,7 +73,6 @@
 <path d="M751.88 334.0 L838.68 334.0" fill="none" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M734.52 334.0 L751.88 334.0 L751.88 177.76 L734.52 177.76Z" fill="#c9ced0" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M795.28 340.2 L795.28 171.56" fill="none" stroke="#6b7780" stroke-width="1.20"/>
-<text x="795.28" y="350.89" font-size="9.3" fill="#1c2733" text-anchor="middle">DN</text>
 <path d="M846.12 293.7 L947.8 293.7" fill="none" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M846.12 276.96 L947.8 276.96" fill="none" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M846.12 260.22 L947.8 260.22" fill="none" stroke="#6b7780" stroke-width="0.70"/>
@@ -105,16 +104,15 @@
 <path d="M517.52 437.33 L595.64 437.33 L595.64 417.49 L517.52 417.49Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="556.58" cy="427.41" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="619.82" cy="485.59" r="4.34" fill="#1f5fb0" stroke="#1f5fb0" stroke-width="1.00"/>
-<path d="M619.82 485.59 L582.38 462.83 L556.58 427.41" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M556.58 427.41 L543.27 360.87 L556.58 294.32" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M556.58 294.32 L543.27 227.77 L556.58 161.23" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M556.58 161.23 L472.88 177.97 L389.18 161.23" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M389.18 161.23 L402.49 227.77 L389.18 294.32" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M389.18 294.32 L402.49 360.87 L389.18 427.41" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M389.18 427.41 L305.48 444.15 L221.78 427.41" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M221.78 427.41 L208.47 360.87 L221.78 294.32" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M221.78 294.32 L208.47 227.77 L221.78 161.23" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<text x="239.14" y="145.23" font-size="7.4" fill="#8a3fa8" text-anchor="middle" font-weight="700">LP-2 L2</text>
+<path d="M619.82 485.59 L556.58 427.41" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M556.58 427.41 L556.58 294.32" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M556.58 294.32 L556.58 161.23" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M556.58 161.23 L389.18 161.23" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M389.18 161.23 L389.18 294.32" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M389.18 294.32 L389.18 427.41" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M389.18 427.41 L221.78 427.41" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M221.78 427.41 L221.78 294.32" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M221.78 294.32 L221.78 161.23" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
 <path d="M885.18 444.36 L905.02 444.36 L905.02 366.24 L885.18 366.24Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="895.1" cy="405.3" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M885.18 286.26 L905.02 286.26 L905.02 208.14 L885.18 208.14Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
@@ -128,13 +126,12 @@
 <path d="M952.14 130.02 L1030.26 130.02 L1030.26 110.18 L952.14 110.18Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="991.2" cy="120.1" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="930.44" cy="485.59" r="4.34" fill="#1f5fb0" stroke="#1f5fb0" stroke-width="1.00"/>
-<path d="M930.44 485.59 L957.44 470.68 L988.1 467.3" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M988.1 467.3 L935.4 445.6 L895.1 405.3" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M895.1 405.3 L879.29 326.25 L895.1 247.2" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M895.1 247.2 L930.44 174.04 L991.2 120.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M991.2 120.1 L1149.3 88.48 L1307.4 120.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M1307.4 120.1 L1340.57 294.01 L1304.3 467.3" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<text x="912.46" y="389.3" font-size="7.4" fill="#8a3fa8" text-anchor="middle" font-weight="700">LP-2 L3</text>
+<path d="M930.44 485.59 L988.1 467.3" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M988.1 467.3 L895.1 405.3" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M895.1 405.3 L895.1 247.2" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M895.1 247.2 L991.2 120.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M991.2 120.1 L1307.4 120.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M1307.4 120.1 L1304.3 467.3" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
 <path d="M193.57 734.11 L271.69 734.11 L271.69 714.27 L193.57 714.27Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="232.63" cy="724.19" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M193.57 867.2 L271.69 867.2 L271.69 847.36 L193.57 847.36Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
@@ -148,13 +145,12 @@
 <path d="M382.67 1000.29 L460.79 1000.29 L460.79 980.45 L382.67 980.45Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="421.73" cy="990.37" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="502.02" cy="666.01" r="4.34" fill="#1f5fb0" stroke="#1f5fb0" stroke-width="1.00"/>
-<path d="M502.02 666.01 L467.69 703.13 L421.73 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M421.73 724.19 L435.04 790.73 L421.73 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M421.73 857.28 L435.04 923.83 L421.73 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M421.73 990.37 L327.18 1009.28 L232.63 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M232.63 990.37 L219.32 923.83 L232.63 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M232.63 857.28 L219.32 790.73 L232.63 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<text x="249.99" y="708.19" font-size="7.4" fill="#8a3fa8" text-anchor="middle" font-weight="700">LP-2 L3</text>
+<path d="M502.02 666.01 L421.73 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M421.73 724.19 L421.73 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M421.73 857.28 L421.73 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M421.73 990.37 L232.63 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M232.63 990.37 L232.63 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M232.63 857.28 L232.63 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
 <path d="M594.4 734.11 L672.52 734.11 L672.52 714.27 L594.4 714.27Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="633.46" cy="724.19" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M594.4 867.2 L672.52 867.2 L672.52 847.36 L594.4 847.36Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
@@ -168,13 +164,12 @@
 <path d="M813.88 1000.29 L892.0 1000.29 L892.0 980.45 L813.88 980.45Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="852.94" cy="990.37" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="532.09" cy="673.76" r="4.34" fill="#1f5fb0" stroke="#1f5fb0" stroke-width="1.00"/>
-<path d="M532.09 673.76 L587.82 688.84 L633.46 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M633.46 724.19 L646.77 790.73 L633.46 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M633.46 857.28 L646.77 923.83 L633.46 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M633.46 990.37 L743.2 968.43 L852.94 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M852.94 990.37 L839.63 923.83 L852.94 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M852.94 857.28 L839.63 790.73 L852.94 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<text x="650.82" y="708.19" font-size="7.4" fill="#8a3fa8" text-anchor="middle" font-weight="700">LP-2 L1</text>
+<path d="M532.09 673.76 L633.46 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M633.46 724.19 L633.46 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M633.46 857.28 L633.46 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M633.46 990.37 L852.94 990.37" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M852.94 990.37 L852.94 857.28" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M852.94 857.28 L852.94 724.19" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
 <path d="M1025.61 767.38 L1103.73 767.38 L1103.73 747.54 L1025.61 747.54Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="1064.67" cy="757.46" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M1025.61 967.02 L1103.73 967.02 L1103.73 947.18 L1025.61 947.18Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
@@ -184,11 +179,10 @@
 <path d="M1214.71 967.02 L1292.83 967.02 L1292.83 947.18 L1214.71 947.18Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="1253.77" cy="957.1" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="1072.42" cy="666.01" r="4.34" fill="#1f5fb0" stroke="#1f5fb0" stroke-width="1.00"/>
-<path d="M1072.42 666.01 L1077.69 712.51 L1064.67 757.46" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M1064.67 757.46 L1159.22 738.55 L1253.77 757.46" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M1253.77 757.46 L1273.73 857.28 L1253.77 957.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M1253.77 957.1 L1159.22 976.01 L1064.67 957.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<text x="1082.03" y="741.46" font-size="7.4" fill="#8a3fa8" text-anchor="middle" font-weight="700">LP-2 L3</text>
+<path d="M1072.42 666.01 L1064.67 757.46" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M1064.67 757.46 L1253.77 757.46" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M1253.77 757.46 L1253.77 957.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M1253.77 957.1 L1064.67 957.1" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
 <path d="M245.34 585.72 L323.46 585.72 L323.46 565.88 L245.34 565.88Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="284.4" cy="575.8" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <path d="M474.74 585.72 L552.86 585.72 L552.86 565.88 L474.74 565.88Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
@@ -202,47 +196,37 @@
 <path d="M704.14 238.52 L782.26 238.52 L782.26 218.68 L704.14 218.68Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="743.2" cy="228.6" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="857.28" cy="509.77" r="4.34" fill="#1f5fb0" stroke="#1f5fb0" stroke-width="1.00"/>
-<path d="M857.28 509.77 L806.84 554.19 L743.2 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M743.2 575.8 L628.5 598.74 L513.8 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M513.8 575.8 L399.1 598.74 L284.4 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M284.4 575.8 L479.08 356.32 L743.2 228.6" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M743.2 228.6 L892.62 379.26 L972.6 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<path d="M972.6 575.8 L1087.3 552.86 L1202.0 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
-<text x="301.76" y="559.8" font-size="7.4" fill="#8a3fa8" text-anchor="middle" font-weight="700">LP-2 L1</text>
+<path d="M857.28 509.77 L743.2 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M743.2 575.8 L513.8 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M513.8 575.8 L284.4 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M284.4 575.8 L743.2 228.6" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M743.2 228.6 L972.6 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
+<path d="M972.6 575.8 L1202.0 575.8" fill="none" stroke="#8a3fa8" stroke-width="0.80"/>
 <circle cx="147.69" cy="389.8" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M144.59 391.97 L150.79 391.97" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M144.59 387.63 L150.79 387.63" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="162.57" y="392.19" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R1</text>
 <circle cx="630.67" cy="414.6" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M627.57 416.77 L633.77 416.77" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M627.57 412.43 L633.77 412.43" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="615.79" y="416.99" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R1</text>
 <circle cx="147.69" cy="972.6" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M144.59 974.77 L150.79 974.77" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M144.59 970.43 L150.79 970.43" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="162.57" y="974.99" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R1</text>
 <circle cx="365.0" cy="667.25" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M361.9 669.42 L368.1 669.42" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M361.9 665.08 L368.1 665.08" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="365.0" y="684.52" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R1</text>
 <circle cx="1288.8" cy="1047.31" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1285.7 1049.48 L1291.9 1049.48" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1285.7 1045.14 L1291.9 1045.14" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="1288.8" y="1034.82" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R1</text>
 <circle cx="1090.4" cy="667.25" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1087.3 669.42 L1093.5 669.42" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1087.3 665.08 L1093.5 665.08" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="1090.4" y="684.52" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R1</text>
 <circle cx="1338.71" cy="169.7" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1335.61 171.87 L1341.81 171.87" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1335.61 167.53 L1341.81 167.53" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="1323.83" y="172.09" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R2</text>
 <circle cx="1338.71" cy="296.8" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1335.61 298.97 L1341.81 298.97" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M1335.61 294.63 L1341.81 294.63" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="1323.83" y="299.19" font-size="6.8" fill="#1f5fb0" text-anchor="middle">R2</text>
 <path d="M1259.66 513.8 L1293.14 513.8 L1293.14 501.4 L1259.66 501.4Z" fill="#12306a" stroke="#12306a" stroke-width="1.60"/>
-<text x="1276.4" y="524.5" font-size="9.3" fill="#12306a" text-anchor="middle" font-weight="700">LP-2</text>
 <path d="M479.7 299.28 L479.36 296.71 L478.37 294.32 L476.79 292.27 L474.74 290.69 L472.35 289.7 L469.78 289.36 L467.21 289.7 L464.82 290.69 L462.77 292.27 L461.19 294.32 L460.2 296.71 L459.86 299.28" fill="none" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M459.86 299.28 L479.7 299.28" fill="none" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M337.1 923.0 L336.76 920.43 L335.77 918.04 L334.19 915.99 L332.14 914.41 L329.75 913.42 L327.18 913.08 L324.61 913.42 L322.22 914.41 L320.17 915.99 L318.59 918.04 L317.6 920.43 L317.26 923.0" fill="none" stroke="#c02a1c" stroke-width="1.00"/>
@@ -252,19 +236,12 @@
 <path d="M1169.14 923.0 L1168.8 920.43 L1167.81 918.04 L1166.23 915.99 L1164.18 914.41 L1161.79 913.42 L1159.22 913.08 L1156.65 913.42 L1154.26 914.41 L1152.21 915.99 L1150.63 918.04 L1149.64 920.43 L1149.3 923.0" fill="none" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M1149.3 923.0 L1169.14 923.0" fill="none" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M886.42 336.48 L903.78 336.48 L903.78 319.12 L886.42 319.12Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="895.1" y="331.06" font-size="9.3" fill="#c02a1c" text-anchor="middle">S</text>
 <path d="M1304.92 423.28 L1322.28 423.28 L1322.28 405.92 L1304.92 405.92Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="1313.6" y="417.86" font-size="9.3" fill="#c02a1c" text-anchor="middle">S</text>
 <path d="M387.32 584.48 L404.68 584.48 L404.68 567.12 L387.32 567.12Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="396.0" y="579.05" font-size="9.3" fill="#c02a1c" text-anchor="middle">S</text>
 <path d="M1081.72 584.48 L1099.08 584.48 L1099.08 567.12 L1081.72 567.12Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="1090.4" y="579.05" font-size="9.3" fill="#c02a1c" text-anchor="middle">S</text>
 <path d="M774.82 286.88 L792.18 286.88 L792.18 269.52 L774.82 269.52Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="783.5" y="281.45" font-size="9.3" fill="#c02a1c" text-anchor="middle">S</text>
 <path d="M1087.3 522.48 L1105.9 522.48 L1096.6 505.12Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="1096.6" y="519.47" font-size="5.6" fill="#c02a1c" text-anchor="middle">소</text>
 <path d="M386.7 522.48 L405.3 522.48 L396.0 505.12Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="396.0" y="519.47" font-size="5.6" fill="#c02a1c" text-anchor="middle">소</text>
 <path d="M1118.92 517.21 L1161.08 517.21 L1161.08 502.33 L1118.92 502.33Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M1118.92 517.21 L1161.08 517.21 L1161.08 502.33Z" fill="#c02a1c" stroke="#c02a1c" stroke-width="1.00"/>
 <circle cx="743.2" cy="516.28" r="8.06" fill="#1a7a40" stroke="#1a7a40" stroke-width="1.00"/>
@@ -281,45 +258,68 @@
 <path d="M1312.98 118.24 L1332.82 118.24 L1332.82 98.4 L1312.98 98.4Z" fill="#fff" stroke="#2a8a9a" stroke-width="0.90"/>
 <path d="M1312.98 118.24 L1332.82 98.4" fill="none" stroke="#2a8a9a" stroke-width="0.90"/>
 <path d="M1312.98 98.4 L1332.82 118.24" fill="none" stroke="#2a8a9a" stroke-width="0.90"/>
-<text x="147.38" y="109.9" font-size="8.1" fill="#1c2733" text-anchor="start">천문 교육실</text>
-<text x="657.02" y="109.9" font-size="8.1" fill="#1c2733" text-anchor="start">계단홀</text>
-<text x="855.42" y="109.9" font-size="8.1" fill="#1c2733" text-anchor="start">관측 돔실</text>
-<text x="147.38" y="672.86" font-size="8.1" fill="#1c2733" text-anchor="start">관측 준비실</text>
-<text x="533.02" y="672.86" font-size="8.1" fill="#1c2733" text-anchor="start">전시 복도</text>
-<text x="979.42" y="672.86" font-size="8.1" fill="#1c2733" text-anchor="start">장비 점검실</text>
 <path d="M127.54 1193.32 L205.66 1193.32 L205.66 1173.48 L127.54 1173.48Z" fill="#fff7d6" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="166.6" cy="1183.4" r="5.58" fill="#c79a12" stroke="#c79a12" stroke-width="0.90"/>
-<text x="213.1" y="1186.44" font-size="8.7" fill="#1c2733" text-anchor="start">형광등 32W × 2</text>
 <circle cx="476.6" cy="1190.84" r="4.34" fill="#1f5fb0" stroke="#1f5fb0" stroke-width="1.00"/>
-<text x="523.1" y="1186.44" font-size="8.7" fill="#1c2733" text-anchor="start">스위치 (바닥에서 1.2m)</text>
 <circle cx="786.6" cy="1192.08" r="6.82" fill="#fff" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M783.5 1194.25 L789.7 1194.25" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
 <path d="M783.5 1189.91 L789.7 1189.91" fill="none" stroke="#1f5fb0" stroke-width="0.90"/>
-<text x="833.1" y="1186.44" font-size="8.7" fill="#1c2733" text-anchor="start">2구 접지 콘센트 (0.3m)</text>
 <path d="M1081.1 1189.6 L1112.1 1189.6 L1112.1 1177.2 L1081.1 1177.2Z" fill="#12306a" stroke="#12306a" stroke-width="1.60"/>
-<text x="1143.1" y="1186.44" font-size="8.7" fill="#1c2733" text-anchor="start">분전반 (MP · LP)</text>
 <path d="M157.92 1224.32 L175.28 1224.32 L175.28 1206.96 L157.92 1206.96Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="166.6" y="1218.9" font-size="9.3" fill="#c02a1c" text-anchor="middle">S</text>
-<text x="213.1" y="1218.68" font-size="8.7" fill="#1c2733" text-anchor="start">연기 감지기</text>
 <path d="M486.52 1219.36 L486.18 1216.79 L485.19 1214.4 L483.61 1212.35 L481.56 1210.77 L479.17 1209.78 L476.6 1209.44 L474.03 1209.78 L471.64 1210.77 L469.59 1212.35 L468.01 1214.4 L467.02 1216.79 L466.68 1219.36" fill="none" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M466.68 1219.36 L486.52 1219.36" fill="none" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="523.1" y="1218.68" font-size="8.7" fill="#1c2733" text-anchor="start">차동식 열감지기</text>
 <path d="M765.52 1223.08 L807.68 1223.08 L807.68 1208.2 L765.52 1208.2Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M765.52 1223.08 L807.68 1223.08 L807.68 1208.2Z" fill="#c02a1c" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="833.1" y="1218.68" font-size="8.7" fill="#1c2733" text-anchor="start">옥내소화전함 · 발신기</text>
 <path d="M1087.3 1223.08 L1105.9 1223.08 L1096.6 1205.72Z" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="1096.6" y="1220.07" font-size="5.6" fill="#c02a1c" text-anchor="middle">소</text>
-<text x="1143.1" y="1218.68" font-size="8.7" fill="#1c2733" text-anchor="start">분말 소화기 3.3kg</text>
 <circle cx="166.6" cy="1247.88" r="8.06" fill="#1a7a40" stroke="#1a7a40" stroke-width="1.00"/>
 <path d="M161.02 1247.88 L172.18 1247.88" fill="none" stroke="#1a7a40" stroke-width="1.00"/>
-<text x="213.1" y="1250.92" font-size="8.7" fill="#1c2733" text-anchor="start">피난구유도등</text>
 <path d="M465.44 1252.84 L487.76 1252.84 L487.76 1242.92 L465.44 1242.92Z" fill="#e8f6ec" stroke="#1a7a40" stroke-width="1.00"/>
-<text x="523.1" y="1250.92" font-size="8.7" fill="#1c2733" text-anchor="start">통로유도등 (바닥에서 0.62m)</text>
 <circle cx="781.02" cy="1247.88" r="4.96" fill="#f2c230" stroke="#c79a12" stroke-width="0.90"/>
 <circle cx="792.18" cy="1247.88" r="4.96" fill="#f2c230" stroke="#c79a12" stroke-width="0.90"/>
-<text x="833.1" y="1250.92" font-size="8.7" fill="#1c2733" text-anchor="start">비상조명등</text>
 <path d="M1086.68 1257.8 L1106.52 1257.8 L1106.52 1237.96 L1086.68 1237.96Z" fill="#fff" stroke="#2a8a9a" stroke-width="0.90"/>
 <path d="M1086.68 1257.8 L1106.52 1237.96" fill="none" stroke="#2a8a9a" stroke-width="0.90"/>
 <path d="M1086.68 1237.96 L1106.52 1257.8" fill="none" stroke="#2a8a9a" stroke-width="0.90"/>
-<text x="1143.1" y="1250.92" font-size="8.7" fill="#1c2733" text-anchor="start">벽 환풍기 Ø250</text>
+<text x="795.28" y="350.89" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">DN</text>
+<text x="239.14" y="145.23" font-size="7.4" fill="#8a3fa8" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">LP-2 L2</text>
+<text x="912.46" y="389.3" font-size="7.4" fill="#8a3fa8" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">LP-2 L3</text>
+<text x="249.99" y="708.19" font-size="7.4" fill="#8a3fa8" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">LP-2 L3</text>
+<text x="650.82" y="708.19" font-size="7.4" fill="#8a3fa8" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">LP-2 L1</text>
+<text x="1082.03" y="741.46" font-size="7.4" fill="#8a3fa8" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">LP-2 L3</text>
+<text x="301.76" y="559.8" font-size="7.4" fill="#8a3fa8" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">LP-2 L1</text>
+<text x="162.57" y="392.19" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R1</text>
+<text x="615.79" y="416.99" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R1</text>
+<text x="162.57" y="974.99" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R1</text>
+<text x="365.0" y="684.52" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R1</text>
+<text x="1288.8" y="1034.82" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R1</text>
+<text x="1090.4" y="684.52" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R1</text>
+<text x="1323.83" y="172.09" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R2</text>
+<text x="1323.83" y="299.19" font-size="6.8" fill="#1f5fb0" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">R2</text>
+<text x="1276.4" y="524.5" font-size="9.3" fill="#12306a" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">LP-2</text>
+<text x="895.1" y="331.06" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">S</text>
+<text x="1313.6" y="417.86" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">S</text>
+<text x="396.0" y="579.05" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">S</text>
+<text x="1090.4" y="579.05" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">S</text>
+<text x="783.5" y="281.45" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">S</text>
+<text x="1096.6" y="519.47" font-size="5.6" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">소</text>
+<text x="396.0" y="519.47" font-size="5.6" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">소</text>
+<text x="147.38" y="109.9" font-size="8.1" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">천문 교육실</text>
+<text x="657.02" y="109.9" font-size="8.1" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">계단홀</text>
+<text x="855.42" y="109.9" font-size="8.1" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">관측 돔실</text>
+<text x="147.38" y="672.86" font-size="8.1" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">관측 준비실</text>
+<text x="533.02" y="672.86" font-size="8.1" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">전시 복도</text>
+<text x="979.42" y="672.86" font-size="8.1" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">장비 점검실</text>
+<text x="213.1" y="1186.44" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">형광등 32W × 2</text>
+<text x="523.1" y="1186.44" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">스위치 (바닥에서 1.2m)</text>
+<text x="833.1" y="1186.44" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">2구 접지 콘센트 (0.3m)</text>
+<text x="1143.1" y="1186.44" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">분전반 (MP · LP)</text>
+<text x="166.6" y="1218.9" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">S</text>
+<text x="213.1" y="1218.68" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">연기 감지기</text>
+<text x="523.1" y="1218.68" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">차동식 열감지기</text>
+<text x="833.1" y="1218.68" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">옥내소화전함 · 발신기</text>
+<text x="1096.6" y="1220.07" font-size="5.6" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">소</text>
+<text x="1143.1" y="1218.68" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">분말 소화기 3.3kg</text>
+<text x="213.1" y="1250.92" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">피난구유도등</text>
+<text x="523.1" y="1250.92" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">통로유도등 (바닥에서 0.62m)</text>
+<text x="833.1" y="1250.92" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">비상조명등</text>
+<text x="1143.1" y="1250.92" font-size="8.7" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">벽 환풍기 Ø250</text>
 <path d="M12 1356 H1474" stroke="#1c2733"/><text x="24" y="1382" font-size="19" font-weight="700" fill="#1c2733">2층 설비 평면도 — 전등 회로 · 스위치 · 분전반 · 콘센트 · 소방 · 환기</text><text x="1462" y="1382" font-size="13" text-anchor="end" fill="#1c2733">서린고등학교 과학천문관 재건축 · 치수 mm · 도면 번호 04</text></svg>

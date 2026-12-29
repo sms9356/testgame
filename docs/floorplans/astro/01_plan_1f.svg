@@ -59,7 +59,6 @@
 <path d="M681.2 1183.4 L689.29 1182.87 L697.25 1181.29 L704.93 1178.68 L712.2 1175.09 L718.94 1170.59 L725.04 1165.24 L730.39 1159.14 L734.89 1152.4 L738.48 1145.13 L741.09 1137.45 L742.67 1129.49 L743.2 1121.4" fill="none" stroke="#8a5a2a" stroke-width="0.90"/>
 <path d="M805.2 1121.4 L805.2 1183.4" fill="none" stroke="#8a5a2a" stroke-width="1.60"/>
 <path d="M805.2 1183.4 L797.11 1182.87 L789.15 1181.29 L781.47 1178.68 L774.2 1175.09 L767.46 1170.59 L761.36 1165.24 L756.01 1159.14 L751.51 1152.4 L747.92 1145.13 L745.31 1137.45 L743.73 1129.49 L743.2 1121.4" fill="none" stroke="#8a5a2a" stroke-width="0.90"/>
-<text x="743.2" y="1209.01" font-size="11.2" fill="#1c2733" text-anchor="middle">▲ 주출입구</text>
 <path d="M647.72 383.6 L734.52 383.6" fill="none" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M751.88 227.36 L838.68 227.36" fill="none" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M647.72 366.24 L734.52 366.24" fill="none" stroke="#6b7780" stroke-width="0.70"/>
@@ -82,7 +81,6 @@
 <path d="M751.88 383.6 L838.68 383.6" fill="none" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M734.52 383.6 L751.88 383.6 L751.88 227.36 L734.52 227.36Z" fill="#c9ced0" stroke="#6b7780" stroke-width="0.70"/>
 <path d="M691.12 389.8 L691.12 221.16" fill="none" stroke="#6b7780" stroke-width="1.20"/>
-<text x="691.12" y="400.5" font-size="9.3" fill="#1c2733" text-anchor="middle">UP</text>
 <path d="M913.39 911.84 L958.03 911.84 L958.03 797.76 L913.39 797.76Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
 <path d="M528.99 981.9 L550.07 981.9 L550.07 888.9 L528.99 888.9Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
 <path d="M533.33 1078.0 L558.13 1078.0 L558.13 1053.2 L533.33 1053.2Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
@@ -137,29 +135,6 @@
 <path d="M1249.74 794.35 L1280.74 794.35 L1280.74 763.35 L1249.74 763.35Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
 <path d="M1124.5 727.39 L1180.3 727.39 L1180.3 708.79 L1124.5 708.79Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
 <path d="M1180.3 564.95 L1223.7 564.95 L1223.7 551.31 L1180.3 551.31Z" fill="#ffffff" stroke="#5b7486" stroke-width="0.70"/>
-<text x="935.71" y="857.51" font-size="7.8" fill="#1c2733" text-anchor="middle">안내대</text>
-<text x="958.03" y="755.21" font-size="7.8" fill="#1c2733" text-anchor="middle">자료 판</text>
-<text x="997.4" y="367.71" font-size="7.8" fill="#1c2733" text-anchor="middle">태양계 모형</text>
-<text x="1146.2" y="346.63" font-size="7.8" fill="#1c2733" text-anchor="middle">망원경 기둥</text>
-<text x="967.64" y="167.76" font-size="7.8" fill="#1c2733" text-anchor="middle">운석 진열장</text>
-<text x="1154.88" y="167.76" font-size="7.8" fill="#1c2733" text-anchor="middle">기구 진열장</text>
-<text x="1060.64" y="181.71" font-size="7.8" fill="#1c2733" text-anchor="middle">천구의</text>
-<text x="1347.39" y="346.01" font-size="7.8" fill="#1c2733" text-anchor="middle">성도판</text>
-<text x="1343.67" y="501.01" font-size="7.8" fill="#1c2733" text-anchor="middle">자료 판</text>
-<text x="886.42" y="151.64" font-size="7.8" fill="#1c2733" text-anchor="middle">자료 판</text>
-<text x="1343.67" y="200.31" font-size="7.8" fill="#1c2733" text-anchor="middle">자료 판</text>
-<text x="1189.6" y="541.62" font-size="7.8" fill="#1c2733" text-anchor="middle">자료 판</text>
-<text x="389.18" y="346.63" font-size="7.8" fill="#1c2733" text-anchor="middle">투영기</text>
-<text x="182.1" y="519.61" font-size="7.8" fill="#1c2733" text-anchor="middle">책상</text>
-<text x="150.79" y="975.31" font-size="7.8" fill="#1c2733" text-anchor="middle">MP</text>
-<text x="139.01" y="789.31" font-size="7.8" fill="#1c2733" text-anchor="middle">수신기</text>
-<text x="296.8" y="725.76" font-size="7.8" fill="#1c2733" text-anchor="middle">망원경 상자</text>
-<text x="481.25" y="873.01" font-size="7.8" fill="#1c2733" text-anchor="middle">소형 망원경</text>
-<text x="1121.4" y="1082.26" font-size="7.8" fill="#1c2733" text-anchor="middle">관측 조작대</text>
-<text x="1254.7" y="1082.26" font-size="7.8" fill="#1c2733" text-anchor="middle">관측 조작대</text>
-<text x="1326.62" y="1021.81" font-size="7.8" fill="#1c2733" text-anchor="middle">장비 랙</text>
-<text x="1264.0" y="733.82" font-size="7.8" fill="#1c2733" text-anchor="middle">책상</text>
-<text x="1202.0" y="554.64" font-size="7.8" fill="#1c2733" text-anchor="middle">소화전</text>
 <path d="M743.2 1121.4 L743.2 848.6 L668.8 836.2 L668.8 644.0 L923.0 644.0 L923.0 278.2 L1115.2 222.4 L1233.0 290.6 L1233.0 420.8 L1078.0 445.6 L1065.6 606.8 L575.8 606.8 L575.8 476.6 L532.4 439.4" fill="none" stroke="#2e9a57" stroke-width="1.60" stroke-dasharray="9 5"/>
 <path d="M743.2 975.08 L738.75 990.96 L747.65 990.96Z" fill="#2e9a57" stroke="#2e9a57" stroke-width="1.60"/>
 <path d="M668.8 730.18 L664.35 746.06 L673.25 746.06Z" fill="#2e9a57" stroke="#2e9a57" stroke-width="1.60"/>
@@ -169,119 +144,144 @@
 <path d="M810.78 606.8 L826.66 611.25 L826.66 602.35Z" fill="#2e9a57" stroke="#2e9a57" stroke-width="1.60"/>
 <path d="M546.57 451.54 L555.73 465.26 L561.52 458.5Z" fill="#2e9a57" stroke="#2e9a57" stroke-width="1.60"/>
 <circle cx="1121.4" cy="1009.49" r="6.82" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="1121.4" y="1012.75" font-size="9.3" fill="#c02a1c" text-anchor="middle" font-weight="700">!</text>
 <circle cx="997.4" cy="430.1" r="6.82" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="997.4" y="433.36" font-size="9.3" fill="#c02a1c" text-anchor="middle" font-weight="700">!</text>
 <circle cx="967.64" cy="219.3" r="6.82" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="967.64" y="222.56" font-size="9.3" fill="#c02a1c" text-anchor="middle" font-weight="700">!</text>
-<text x="389.18" y="167.0" font-size="11.8" fill="#1c2733" text-anchor="middle" font-weight="700">천체투영실  52.2㎡</text>
-<text x="743.2" y="167.0" font-size="11.8" fill="#1c2733" text-anchor="middle" font-weight="700">계단실  19.8㎡</text>
-<text x="1097.22" y="167.0" font-size="11.8" fill="#1c2733" text-anchor="middle" font-weight="700">우주 전시실  52.2㎡</text>
-<text x="327.18" y="1092.04" font-size="11.8" fill="#1c2733" text-anchor="middle" font-weight="700">전기 · 장비 보관실  39.3㎡</text>
-<text x="743.2" y="1092.04" font-size="11.8" fill="#1c2733" text-anchor="middle" font-weight="700">현관 · 로비  45.6㎡</text>
-<text x="1159.22" y="1092.04" font-size="11.8" fill="#1c2733" text-anchor="middle" font-weight="700">관측 제어실  39.3㎡</text>
-<text x="1304.92" y="628.87" font-size="9.9" fill="#1c2733" text-anchor="middle">복도 2.4m</text>
 <path d="M138.08 1140.0 L138.08 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="138.08" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="138.08" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">1</text>
 <path d="M334.0 1140.0 L334.0 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="334.0" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="334.0" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">2</text>
 <path d="M520.0 1140.0 L520.0 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="520.0" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="520.0" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">3</text>
 <path d="M644.0 1140.0 L644.0 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="644.0" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="644.0" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">4</text>
 <path d="M842.4 1140.0 L842.4 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="842.4" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="842.4" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">5</text>
 <path d="M966.4 1140.0 L966.4 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="966.4" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="966.4" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">6</text>
 <path d="M1152.4 1140.0 L1152.4 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="1152.4" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="1152.4" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">7</text>
 <path d="M1348.32 1140.0 L1348.32 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="1348.32" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
-<text x="1348.32" y="55.16" font-size="9.3" fill="#1c2733" text-anchor="middle">8</text>
 <path d="M138.08 89.1 L334.0 89.1" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M134.36 92.82 L141.8 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M138.08 123.2 L138.08 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M330.28 92.82 L337.72 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M334.0 123.2 L334.0 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="236.04" y="84.48" font-size="8.1" fill="#a33c2b" text-anchor="middle">3,160</text>
 <path d="M334.0 89.1 L520.0 89.1" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M330.28 92.82 L337.72 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M334.0 123.2 L334.0 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M516.28 92.82 L523.72 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M520.0 123.2 L520.0 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="427.0" y="84.48" font-size="8.1" fill="#a33c2b" text-anchor="middle">3,000</text>
 <path d="M520.0 89.1 L644.0 89.1" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M516.28 92.82 L523.72 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M520.0 123.2 L520.0 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M640.28 92.82 L647.72 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M644.0 123.2 L644.0 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="582.0" y="84.48" font-size="8.1" fill="#a33c2b" text-anchor="middle">2,000</text>
 <path d="M644.0 89.1 L842.4 89.1" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M640.28 92.82 L647.72 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M644.0 123.2 L644.0 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M838.68 92.82 L846.12 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M842.4 123.2 L842.4 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="743.2" y="84.48" font-size="8.1" fill="#a33c2b" text-anchor="middle">3,200</text>
 <path d="M842.4 89.1 L966.4 89.1" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M838.68 92.82 L846.12 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M842.4 123.2 L842.4 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M962.68 92.82 L970.12 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M966.4 123.2 L966.4 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="904.4" y="84.48" font-size="8.1" fill="#a33c2b" text-anchor="middle">2,000</text>
 <path d="M966.4 89.1 L1152.4 89.1" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M962.68 92.82 L970.12 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M966.4 123.2 L966.4 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M1148.68 92.82 L1156.12 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M1152.4 123.2 L1152.4 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="1059.4" y="84.48" font-size="8.1" fill="#a33c2b" text-anchor="middle">3,000</text>
 <path d="M1152.4 89.1 L1348.32 89.1" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M1148.68 92.82 L1156.12 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M1152.4 123.2 L1152.4 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M1344.6 92.82 L1352.04 85.38" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M1348.32 123.2 L1348.32 84.14" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="1250.36" y="84.48" font-size="8.1" fill="#a33c2b" text-anchor="middle">3,160</text>
 <path d="M123.2 1167.9 L1363.2 1167.9" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M119.48 1171.62 L126.92 1164.18" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M123.2 1121.4 L123.2 1172.86" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M1359.48 1171.62 L1366.92 1164.18" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M1363.2 1121.4 L1363.2 1172.86" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="743.2" y="1163.28" font-size="8.1" fill="#a33c2b" text-anchor="middle">20,000</text>
 <path d="M89.1 547.28 L89.1 129.4" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M85.38 551.0 L92.82 543.56" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M123.2 547.28 L84.14 547.28" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M85.38 133.12 L92.82 125.68" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M123.2 129.4 L84.14 129.4" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="81.66" y="341.16" font-size="8.1" fill="#a33c2b" text-anchor="middle" transform="rotate(-90 81.66 338.34)">6,740</text>
 <path d="M89.1 703.52 L89.1 547.28" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M85.38 707.24 L92.82 699.8" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M123.2 703.52 L84.14 703.52" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M85.38 551.0 L92.82 543.56" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M123.2 547.28 L84.14 547.28" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="81.66" y="628.22" font-size="8.1" fill="#a33c2b" text-anchor="middle" transform="rotate(-90 81.66 625.4)">2,520</text>
 <path d="M89.1 1121.4 L89.1 703.52" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M85.38 1125.12 L92.82 1117.68" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M123.2 1121.4 L84.14 1121.4" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M85.38 707.24 L92.82 699.8" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M123.2 703.52 L84.14 703.52" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="81.66" y="915.28" font-size="8.1" fill="#a33c2b" text-anchor="middle" transform="rotate(-90 81.66 912.46)">6,740</text>
 <path d="M1412.8 1121.4 L1412.8 129.4" fill="none" stroke="#a33c2b" stroke-width="0.60"/>
 <path d="M1409.08 1125.12 L1416.52 1117.68" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M1363.2 1121.4 L1417.76 1121.4" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
 <path d="M1409.08 133.12 L1416.52 125.68" fill="none" stroke="#a33c2b" stroke-width="1.20"/>
 <path d="M1363.2 129.4 L1417.76 129.4" fill="none" stroke="#a33c2b" stroke-width="0.35"/>
-<text x="1405.36" y="628.22" font-size="8.1" fill="#a33c2b" text-anchor="middle" transform="rotate(-90 1405.36 625.4)">16,000</text>
 <path d="M123.2 1239.2 L172.8 1239.2" fill="none" stroke="#2e9a57" stroke-width="1.60" stroke-dasharray="9 5"/>
-<text x="182.1" y="1242.46" font-size="9.3" fill="#1c2733" text-anchor="start">관람 동선</text>
 <circle cx="284.4" cy="1239.2" r="6.82" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
-<text x="284.4" y="1242.46" font-size="9.3" fill="#c02a1c" text-anchor="middle">!</text>
-<text x="299.9" y="1242.46" font-size="9.3" fill="#1c2733" text-anchor="start">조사 지점</text>
 <path d="M396.0 1245.4 L420.8 1245.4 L420.8 1233.0 L396.0 1233.0Z" fill="#fbf0d6" stroke="#a9772c" stroke-width="1.00"/>
-<text x="430.1" y="1242.46" font-size="9.3" fill="#1c2733" text-anchor="start">전시물</text>
+<text x="743.2" y="1209.01" font-size="11.2" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">▲ 주출입구</text>
+<text x="691.12" y="400.5" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">UP</text>
+<text x="935.71" y="857.51" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">안내대</text>
+<text x="935.71" y="755.21" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">자료 판</text>
+<text x="997.4" y="367.71" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">태양계 모형</text>
+<text x="1146.2" y="368.95" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">망원경 기둥</text>
+<text x="967.64" y="167.76" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">운석 진열장</text>
+<text x="1154.88" y="167.76" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">기구 진열장</text>
+<text x="1060.64" y="181.71" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">천구의</text>
+<text x="1325.07" y="346.01" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">성도판</text>
+<text x="1321.35" y="501.01" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">자료 판</text>
+<text x="886.42" y="173.96" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">자료 판</text>
+<text x="1321.35" y="200.31" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">자료 판</text>
+<text x="1189.6" y="519.3" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">자료 판</text>
+<text x="389.18" y="346.63" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">투영기</text>
+<text x="182.1" y="519.61" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">책상</text>
+<text x="150.79" y="975.31" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">MP</text>
+<text x="161.33" y="789.31" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">수신기</text>
+<text x="296.8" y="725.76" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">망원경 상자</text>
+<text x="481.25" y="873.01" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">소형 망원경</text>
+<text x="1121.4" y="1082.26" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">관측 조작대</text>
+<text x="1254.7" y="1082.26" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">관측 조작대</text>
+<text x="1326.62" y="1021.81" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">장비 랙</text>
+<text x="1264.0" y="733.82" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">책상</text>
+<text x="1202.0" y="576.96" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">소화전</text>
+<text x="1121.4" y="1012.75" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">!</text>
+<text x="997.4" y="433.36" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">!</text>
+<text x="967.64" y="222.56" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">!</text>
+<text x="193.51" y="356.05" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">천체투영실  52.2㎡</text>
+<text x="743.2" y="388.07" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">계단실  19.8㎡</text>
+<text x="1097.22" y="356.05" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">우주 전시실  52.2㎡</text>
+<text x="327.18" y="919.01" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">전기 · 장비 보관실  39.3㎡</text>
+<text x="743.2" y="919.01" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">현관 · 로비  45.6㎡</text>
+<text x="1159.22" y="919.01" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">관측 제어실  39.3㎡</text>
+<text x="1304.92" y="628.87" font-size="9.9" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">복도 2.4m</text>
+<text x="138.08" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">1</text>
+<text x="334.0" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">2</text>
+<text x="520.0" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">3</text>
+<text x="644.0" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">4</text>
+<text x="842.4" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">5</text>
+<text x="966.4" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">6</text>
+<text x="1152.4" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">7</text>
+<text x="1348.32" y="55.16" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">8</text>
+<text x="236.04" y="84.48" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">3,160</text>
+<text x="427.0" y="84.48" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">3,000</text>
+<text x="582.0" y="84.48" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">2,000</text>
+<text x="743.2" y="84.48" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">3,200</text>
+<text x="904.4" y="84.48" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">2,000</text>
+<text x="1059.4" y="84.48" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">3,000</text>
+<text x="1250.36" y="84.48" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">3,160</text>
+<text x="743.2" y="1163.28" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">20,000</text>
+<text x="81.66" y="341.16" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" transform="rotate(-90 81.66 338.34)">6,740</text>
+<text x="81.66" y="628.22" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" transform="rotate(-90 81.66 625.4)">2,520</text>
+<text x="81.66" y="915.28" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" transform="rotate(-90 81.66 912.46)">6,740</text>
+<text x="1405.36" y="628.22" font-size="8.1" fill="#a33c2b" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" transform="rotate(-90 1405.36 625.4)">16,000</text>
+<text x="182.1" y="1242.46" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">관람 동선</text>
+<text x="284.4" y="1242.46" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">!</text>
+<text x="299.9" y="1242.46" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">조사 지점</text>
+<text x="430.1" y="1242.46" font-size="9.3" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="start">전시물</text>
 <path d="M12 1294 H1474" stroke="#1c2733"/><text x="24" y="1320" font-size="19" font-weight="700" fill="#1c2733">1층 평면도 — 전시 · 가구 배치와 관람 동선</text><text x="1462" y="1320" font-size="13" text-anchor="end" fill="#1c2733">서린고등학교 과학천문관 재건축 · 치수 mm · 도면 번호 01</text></svg>

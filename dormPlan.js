@@ -43,7 +43,7 @@ for (const id of DORM_ROOMS) {   // 4인실: 창 쪽 2층 침대 2 → 책상 4 
   const r = room(id), q = r.n ? 1 : -1, zz = d => (r.n ? r.z1 : r.z2) + q * d, w = a => a < 0 ? r.x1 + INW : r.x2 - INW, fl = r.lvl;
   for (const a of [-1, 1]) { const X = d => w(a) - a * d, back = a < 0 ? HP : -HP, t = id + (a < 0 ? 'W' : 'E');
     put(F(fl && a > 0 ? 'BUNG' : 'BUNK'), fl, X(.52), zz(1.175), a < 0 ? (r.n ? 0 : PI) : (r.n ? PI : 0), { c: [.50, 1.04, 1.7], t: 'bunk:' + t });
-    if (r.n === (a > 0) || true) for (const k of [0, 1]) { put(F('DDSK'), fl, X(.31), zz(2.735 + k * 1.06), back, { v: [.875, 1, 1], c: [.30, .525, 1.14], t: 'desk:' + t + k }); put(F('PCHR'), fl, X(.80 + (k ? .03 : 0)), zz(2.735 + k * 1.06), -back + (k ? .12 : -.05) * a, { c: [.18, .2, .46], t: 'chair:' + t + k }); }
+    if (r.n === (a > 0) || true) for (const k of [0, 1]) { put(F('DDSK'), fl, X(.31), zz(2.735 + k * 1.06), back, { v: [.875, 1, 1], c: [.30, .525, 1.14], t: 'desk:' + t + k }); put(F('PCHR'), fl, X(.83 + (k ? .02 : 0)), zz(2.735 + k * 1.06), -back + (k ? .12 : -.05) * a, { c: [.18, .2, .46], t: 'chair:' + t + k }); }
     for (const k of [0, 1]) { const ev = id === 'r204' && a < 0 && k === 1; put(F(ev ? 'DLKO' : 'DLK'), fl, X(.26), zz(4.555 + k * .405), back, { c: [.25, .20, 1.8], t: 'lock:' + t + k }); } }
   for (const s of [-1, 1]) put(RM('CURT'), fl, r.cx + s * .66, r.n ? r.z1 + .10 : r.z2 - .10, r.n ? 0 : PI, { y: .84, v: [1, 1.03, .8], ...(s === (r.n ? -1 : 1) ? { t: 'curt:' + id } : {}) });
   put(G('WFANB'), fl, 0, 0, 0, { skip: true }); K.pop();

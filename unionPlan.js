@@ -85,7 +85,7 @@ for (const [f, m, w_] of [[0, 'wm1', 'ww1'], [1, 'wm2', 'ww2']]) { // 화장실:
   const r = room('lob'), w = r.x1 + INW, e = r.x2 - INW;
   put(F('INFO'), 0, -2.75, 5.55, HP, { c: [.35, .90, 1.02], t: 'info' }); put(S('CHAIR'), 0, -3.55, 5.60, HP + .3, { c: [.25, .25, .5] }); put(RM('TROP'), 0, w + .21, 5.30, HP, { c: [.20, 1.10, 2.0], t: 'trop' });
   put('sf_sofa', 0, w + .50, 2.75, HP, { c: [.46, .97, .45], t: 'sofaU0' }); put(F('CFTB'), 0, w + 1.42, 2.75, HP, { c: [.30, .60, .45] }); put('sf_bulletin_board', 0, e - .012, 2.15, -HP, { y: .93, v: [.9, .85, .4], t: 'noticeU' }); put('sf_water_cooler', 0, e - .28, 5.05, -HP, { c: [.26, .22, 1.3], t: 'waterU0' });
-  put('potted_plant_04', 0, e - .34, 5.95, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put(G('NEWS'), 0, w + 1.42, 2.55, HP, { y: .45, t: 'news' });
+  put('potted_plant_04', 0, e - .34, 5.95, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put(G('NEWS'), 0, w + 1.42, 2.62, HP, { y: .45, t: 'news' });
 }
 { // 학생식당: 식탁 6 · 배식대 · 가스대 · 설거지대 · 퇴식대
   const r = room('dine'), w = r.x1 + INW, e = r.x2 - INW;
@@ -112,7 +112,7 @@ for (const [f, m, w_] of [[0, 'wm1', 'ww1'], [1, 'wm2', 'ww2']]) { // 화장실:
   solid(1, STAGE.x1, STAGE.x2, STAGE.z1, STAGE.z2, STAGE.h); solid(1, STAGE.x2, STAGE.x2 + .30, 3.35, 4.75, .20);
   for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { const z = 2.02 + j * .56 + (j > 2 ? 1.16 : 0); put(F('FCHR'), 1, -6.75 + i * .92, z, -HP + ((i * 5 + j * 3) % 5 - 2) * .04, { c: [.2, .2, .45] }); }
   put(F('CTAB'), 1, -2.78, 5.55, HP, { c: [.375, .90, .74], t: 'mixtab' }); put(F('MIXR'), 1, -2.78, 5.65, HP, { y: .742, t: 'mixr' }); put(RM('MSTT'), 1, -2.78, 4.85, -HP, { y: .742 });
-  for (const z of [1.80, 6.30]) put(F('PASP'), 1, -7.86, z, HP - (z < 3 ? .2 : -.2), {   /* 무대 앞바닥: 막에 묻히지 않게 */ c: [.25, .30, 1.6], t: 'pasp' }); put(F('PODM'), 1, -9.10, 5.20, HP, { y: .40, c: [.29, .45, 1.2], t: 'podm' }); put(F('WEDG'), 1, -8.50, 3.30, -HP, { y: .40 }); put(RM('MIC'), 1, -9.00, 3.70, HP, { y: .40, c: [.13, .13, 1.5], t: 'mic' });
+  for (const z of [1.80, 6.30]) put(F('PASP'), 1, -7.83, z, HP - (z < 3 ? .2 : -.2), {   /* 무대 앞바닥: 막에 묻히지 않게 */ c: [.25, .30, 1.6], t: 'pasp' }); put(F('PODM'), 1, -9.10, 5.20, HP, { y: .40, c: [.29, .45, 1.2], t: 'podm' }); put(F('WEDG'), 1, -8.50, 3.30, -HP, { y: .40 }); put(RM('MIC'), 1, -9.00, 3.70, HP, { y: .40, c: [.13, .13, 1.5], t: 'mic' });
   for (const z of [2.4, 3.4, 4.7, 5.7]) put(F('PARL'), 1, -7.55, z, -HP, { y: 2.62, t: 'par' });
 }
 { // 2층 휴게공간 · 회의실

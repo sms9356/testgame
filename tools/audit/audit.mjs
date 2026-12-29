@@ -1,5 +1,5 @@
 // 학교 전체 겹침 감사: 모든 검사를 돌려 { kind, a, b, d, at, bld } 목록으로 모은다
-import { THREE } from './env.mjs'; import { collect } from './objects.mjs'; import { pairDepth, broad, dropW, boxesOf } from './penetrate.mjs'; import { zFights } from './zfight.mjs'; import { floatClusters, gaps, nodesOf } from './floating.mjs';
+import { THREE } from './env.mjs'; import { allowed } from './allow.mjs'; import { collect } from './objects.mjs'; import { pairDepth, broad, dropW, boxesOf } from './penetrate.mjs'; import { zFights } from './zfight.mjs'; import { floatClusters, gaps, nodesOf } from './floating.mjs';
 const r2 = v => v.map(x => +x.toFixed(2)), mid = b => [(b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2];
 export function building(o, at) { const p = o.path.join('/'); let m; if ((m = /(?:^|\/)FAC_(\w+?)(\/|$)/.exec(p))) return m[1]; if (/REBUILD_MAIN/.test(p)) return 'main'; if (/REBUILD_ANNEX/.test(p)) return 'annex'; if (/WALKWAY|BRIDGE/.test(p)) return 'bridge'; if (/GUARD/.test(p)) return 'guard'; if (/STORE/.test(p)) return 'store'; if (at && at[1] < -3) return 'b1'; if (/CAFE_items|cafe/i.test(p)) return 'cafe'; if (/GYM_items/.test(p)) return 'gym'; if (/POOL_items/.test(p)) return 'pool'; if (/AUD_items/.test(p)) return 'aud';
   if (at) { const [x, , z] = at; if (z > -4.2 && z < 10.6 && Math.abs(x) < 50) return 'main'; if (z > -30.6 && z < -15.8 && x > -32 && x < 26) return 'annex'; for (const [k, q] of Object.entries(ZN)) if (x > q.x1 && x < q.x2 && z > q.z1 && z < q.z2) return k; } return 'ground'; }
@@ -17,4 +17,5 @@ export function audit(S, { log = () => {}, only = null, proc = true } = {}) {
     const F = floatClusters(objs, broad); for (const c of F.list) { const s = c.box.getSize(new THREE.Vector3()); add('float', objs[c.objs[0]], objs[c.objs[0]].parts[0], c.objs[1] != null ? objs[c.objs[1]] : null, objs[c.objs[1]]?.parts[0], Math.max(s.x, s.y, s.z), mid(c.box), { size: r2(s.toArray()) }); } lap('뜬 것'); }
   if (on('zf')) { const r = zFights(objs, find); for (const x of r.list) add('zf', objs[x.a], x.pa, objs[x.b], x.pb, x.area, x.at, { n: r2(x.n), src: x.pa.info.comps[x.ca].src + ' | ' + x.pb.info.comps[x.cb].src }); lap('떨림'); }
   return { objs, find, out }; }
+export const open = out => out.filter(r => !allowed(r));   // 까닭 있는 겹침(allow.mjs)을 뺀 나머지
 export const table = out => { const T = {}; for (const r of out) { const b = T[r.bld] ||= { pen: 0, lift: 0, float: 0, zf: 0 }; b[r.kind]++; } return T; };

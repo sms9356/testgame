@@ -61,7 +61,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     // 철망: 담 위 0.9m · 2.5m 마다 ㄱ자 지주 (한 벌) + 마름모 철망 (알파 텍스처 한 장)
     const mWire = new THREE.MeshStandardMaterial({ color: 0xb0b4b4, map: outTex('chainlink', 'map', [.12 / OUT_TILE.chainlink, .12 / OUT_TILE.chainlink]), transparent: true, opacity: 2.2, alphaTest: .02, side: THREE.DoubleSide, roughness: .55, metalness: .45, depthWrite: false });   // 실사 철망 (ambientCG Fence006 CC0, UV 0.12m → 0.6m 한 칸) · opacity > 1: 멀리서도 회색 막으로
     const mPostW = S(0x3c4244, .5, .6); const wires = [], posts = [], Z = 70, Y0 = 2.8, H = .9;
-    for (const [x1, x2] of [[-114.5, -5.3], [5.3, 114.5]]) {
+    for (const [x1, x2] of [[-114.5, -5.3], [5.34, 114.5]]) {
       const g = new THREE.PlaneGeometry(x2 - x1, H); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x2 - x1) / .12, uv.getY(i) * H / .12);
       g.translate((x1 + x2) / 2, Y0 + H / 2, Z); wires.push(g);
       for (let x = x1; x <= x2 + .01; x += 2.5) posts.push(new THREE.BoxGeometry(.05, H + .12, .05).translate(x, Y0 + H / 2, Z));
@@ -248,7 +248,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       bx('steel', x1 - x0 - .6, .04, .04, (x0 + x1) / 2, .34, (z0 + z1) / 2 + .3); info.bikeShed = 1; }
     // (b) 체육 창고 별동 3.2 × 2.4 (보관대 서쪽 끝 · 벽돌 + 철문 + 날짜판 '증축 2004'): 벽에 충돌
     { const cx = 51.1, cz = -5.1, w = 3.2, d = 2.4, h = 2.6; bx('brick', w, h, .2, cx, h / 2, cz - d / 2); bx('brick', .2, h, d, cx - w / 2, h / 2, cz); bx('brick', .2, h, d, cx + w / 2, h / 2, cz);
-      bx('brick', w - 1.4, h, .2, cx - .7 - .0, h / 2, cz + d / 2); bx('steel', 1.2, 2.1, .06, cx + .8, 1.05, cz + d / 2 + .02); bx('plate', w - .2, .12, d + .3, cx + .25, h + .06, cz);   /* 서쪽은 본관 벽에 붙는다 */
+      bx('brick', w - 1.4, h, .2, cx - .7 - .0, h / 2, cz + d / 2); bx('steel', 1.2, 2.1, .06, cx + .8, 1.05, cz + d / 2 + .02); bx('plate', w - .2, .12, d + .3, cx + .28, h + .06, cz);   /* 서쪽은 본관 벽에 붙는다 */
       col(cx - w / 2 - .1, cx + w / 2 + .1, cz - d / 2 - .1, cz + d / 2 + .1); info.storeAnnex = 1;
       const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText('증축 2004', 64, 22); g2.font = '11px sans-serif'; g2.fillText('체육 창고 · 서린고', 64, 40);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .22), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(cx - .9, 1.7, cz + d / 2 + .11); root.add(pl); }

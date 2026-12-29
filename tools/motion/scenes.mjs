@@ -45,3 +45,6 @@ SC.gaze = { path: t => ({ x: 0, z: 0, yaw: 0, clip: 'Idle', look: GAZE[Math.floo
 const REACH = [[.15, 1.35, .5], [-.2, 1.2, .5], [.1, .95, .55], [-.3, 1.5, .45], [0, .75, .45], [-.45, 1.1, .3]];
 SC.seats = { ...SC.poses, path: t => { const k = Math.min(5, Math.floor(t / 1.6)); return { x: 0, z: 0, yaw: 0, clip: 'Idle', data: { idlePose: ['sit', 'chair', 'none', 'cover', 'radio', 'phone'][k], seatH: .45, seatK: 1, scared: k === 3 ? 1 : 0, workPose: k === 2 } }; }, ts: .8 };
 SC.reach = { path: t => { const k = Math.floor(t / 1.6) % 12, r = REACH[k % 6]; return { x: 0, z: 0, yaw: 0, clip: 'Idle', data: { reachAt: { x: r[0], y: r[1], z: r[2] }, reachK: 1, reachHand: k > 5 ? 'l' : 'r', reachGrip: k % 2 ? 'hold' : 'open' } }; }, stage: (T, g) => { for (const r of REACH) { const b = new T.Mesh(new T.SphereGeometry(.018), new T.MeshStandardMaterial({ color: 0xff5030 })); b.position.set(...r); g.add(b); } }, t0: 1.5, ts: 1.6 };
+// GLB 클립 그대로 재생하는 구간(기대어 잠 → 깨어남 → 일어서기 → 걷기): 치마 · 이음새 확인
+SC.wake = { path: t => { const n = t < 2 ? 'SittingAgainstWall' : t < 4.4 ? 'Recovery' : t < 7.4 ? 'StandUp' : t < 8.4 ? 'Idle' : 'Walk'; return { x: 0, z: Math.max(0, t - 8.4) * 1.2, yaw: 0, clip: n }; }, t0: 1.2, ts: .75, view: { y: .7 } };
+SC.end = { path: t => ({ x: 0, z: 0, yaw: 0, clip: 'Idle', data: { pointAt: t < 3 ? { x: .8, y: 1, z: 3 } : null } }), t0: 2.8, ts: .06 };

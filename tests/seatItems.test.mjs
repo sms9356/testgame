@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 // 물건 자리 보정 회귀 (v559): game.js 의 settleFloating 을 그대로 꺼내 작은 방에서 돌려 본다
 //   예전: 거리 컬링이 먼 메시를 레이어 7 로 옮기는데 광선은 레이어 0 만 봐서, 멀리 있는 책상 위 쪽지 · 녹음기가 바닥까지 떨어졌다
 const THREE = await import('../vendor/three.module.js');
-const read = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
+const read = f => readFile(new URL('../' + f, import.meta.url), 'utf8').then(s => s.replace(/\r\n/g, '\n'));   // 윈도우 체크아웃(CRLF)에서도 같은 결과
 const G = (await read('game.js')).replace(/\r\n/g, '\n'), cut = (a, b) => { const i = G.indexOf(a); assert.ok(i >= 0, a); return G.slice(i, G.indexOf(b, i) + b.length); };
 const SRC = cut('function placeRay()', '\n') + cut('const partsOf = ', '\n') + cut('function nearSolids(', '\n}\n') + cut('async function instTops(', '\n}\n') + cut('const SETTLED = ', '\n') + cut('const _sbT = ', '\n') + cut('function solidBox(', '\n') + cut('async function settleFloating()', '\n}\n');
 const HIDE = 7, mat = () => new THREE.MeshStandardMaterial();

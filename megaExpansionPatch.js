@@ -268,8 +268,8 @@ class MegaSchoolExpansionAndOptimizer {
     g.add(floor);
 
     // 지하 보존서고 철제 금고 캐비닛 & 수집품 배치
-    this.spawnCollectibleItem(g, new THREE.Vector3(0, 0.2, -6.0), "tape", "tape_06");
-    this.spawnCollectibleItem(g, new THREE.Vector3(-3.5, 0.2, 2.0), "nametag", "tag_02");
+    this.spawnCollectibleItem(g, new THREE.Vector3(0, 0.032, -6.0), "tape", "tape_06");
+    this.spawnCollectibleItem(g, new THREE.Vector3(-3.3, 0.357, 1.95), "nametag", "tag_02");
 
     this.scene.add(g);
     return g;

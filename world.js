@@ -430,7 +430,7 @@ export function buildWorld(scene) {
   function papers(cx, z1, z2, n, spread = 3.4) {
     for (let i = 0; i < n; i++) {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(.28, .2), mDirtPaper);
-      m.rotation.set(-Math.PI / 2, 0, rnd() * 6.28); m.position.set(cx + rr(-spread, spread), .015 + rnd() * .01, rr(z1, z2)); cur.interior.add(m);
+      m.rotation.set(-Math.PI / 2, 0, rnd() * 6.28); m.position.set(cx + rr(-spread, spread), .010 + rnd() * .008, rr(z1, z2)); cur.interior.add(m);
     }
   }
 
@@ -2106,8 +2106,8 @@ export function buildWorld(scene) {
         plane(cur.interior, new THREE.MeshBasicMaterial({ map: T.makeSign(sgTxt, '#1e2a2e', '#d9e4d0', 24), color: 0x9aa59a }), 1.25, .32, cx - 3.83, dy + 2.35, -2.35, Math.PI / 2);
       }
       const dxOff = dy > 0 ? .015 : -.015;
-      model('korean_fire_extinguisher_01', cx + 1.65 + dxOff, dy, -3.0, -Math.PI / 2);
-      model('korean_fire_extinguisher_01', cx + 1.65 + dxOff, dy, -3.4, -Math.PI / 2 + .3);
+      if (dy >= 0) { model('korean_fire_extinguisher_01', cx + 1.65 + dxOff, dy, -3.0, -Math.PI / 2);   // 아래층(옛 지하) 것은 새 본관 땅속에 떠 있게 되어 뺀다
+        model('korean_fire_extinguisher_01', cx + 1.65 + dxOff, dy, -3.4, -Math.PI / 2 + .3); }
       {
         const lt = new THREE.Mesh(new THREE.BoxGeometry(1.3, .035, .12), matLampOn); lt.position.set(cx + .9, dy + CH - .07, -5.6); lt.rotation.y = Math.PI / 2; cur.interior.add(lt);
         const lhs = new THREE.Mesh(new THREE.BoxGeometry(1.4, .04, .22), lampHousing); lhs.position.set(cx + .9, dy + CH - .02, -5.6); lhs.rotation.y = Math.PI / 2; cur.interior.add(lhs);
@@ -2887,10 +2887,11 @@ export function buildWorld(scene) {
   function rackShelf(x, z, len, ry, dep = .7, h = 2.1, fill = .7) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; cur.interior.add(g);
     const parts = []; [-len / 2, len / 2].forEach(px => [-dep / 2, dep / 2].forEach(pz => parts.push(bx(.05, h, .05, px, h / 2, pz))));
-    for (let r = 0; r < 4; r++) parts.push(bx(len, .03, dep, 0, .15 + r * .62, 0));
+    const st = Math.min(.62, (h - .17) / 3);   // 낮은 선반(1.8m)은 칸을 좁힌다 — 예전엔 맨 윗단이 기둥 위 20cm 허공에 떠 있었다
+    for (let r = 0; r < 4; r++) parts.push(bx(len, .03, dep, 0, .15 + r * st, 0));
     g.add(new THREE.Mesh(merge(parts), mMetal));
     for (let r = 0; r < 4; r++) for (let px = -len / 2 + .3; px < len / 2 - .2; px += rr(.4, .6)) { if (rnd() > fill) continue;
-      const bw = rr(.3, .5), bh = rr(.2, .42), m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, dep * rr(.6, .9)), pick([mCardboard, mCardboard, mDrumB, mDarkMetal])); m.position.set(px, .165 + r * .62 + bh / 2, 0); m.rotation.y = rr(-.1, .1); g.add(m); }
+      const bw = rr(.3, .5), bh = rr(.2, .42), m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, dep * rr(.6, .9)), pick([mCardboard, mCardboard, mDrumB, mDarkMetal])); m.position.set(px, .165 + r * st + bh / 2, 0); m.rotation.y = rr(-.1, .1); g.add(m); }
     return g;
   }
   // B1 공용 (참고 리모델링 시트): 색 배관 다발 · 바닥 배수로 그레이팅 · 노란 안전선 · 콘크리트 받침
@@ -2911,11 +2912,11 @@ export function buildWorld(scene) {
     cabinetRow(c2.x, z1 - .3, c2.w, Math.PI, 1.8, .45, mPanelG); col(c2.x - c2.w / 2, c2.x + c2.w / 2, z1 - .55, z1);
     meshAt(new THREE.TorusGeometry(.12, .02, 6, 14), mRust, c2.x, 1.0, z1 - .55); add(S(null, { color: 0x6a5a30, metalness: .8, roughness: .4 }), .1, .12, .05, c2.x, .82, z1 - .56);
     const b3 = A(6.7, 1.1, 1.5, 3.4); // 3 사진 게시판 (사진 · 빨간 실 · 메모)
-    plane(cur.interior, mCork, b3.d, 1.2, x1 - .02, 1.6, b3.z, -Math.PI / 2);
+    plane(cur.interior, mCork, b3.d, 1.2, x1 - .012, 1.6, b3.z, -Math.PI / 2);
     { const pins = []; for (let k = 0; k < 9; k++) { const pz = b3.z - b3.d / 2 + .3 + (k % 5) * (b3.d - .6) / 4, py = 1.25 + ((k / 5) | 0) * .45 + rr(-.08, .08); pins.push([pz, py]);
-        const ph = new THREE.Mesh(new THREE.PlaneGeometry(.22, .17), k % 3 === 0 ? mPaints[2] : mDirtPaper); ph.position.set(x1 - .03, py, pz); ph.rotation.set(0, -Math.PI / 2, rr(-.12, .12)); cur.interior.add(ph); }
+        const ph = new THREE.Mesh(new THREE.PlaneGeometry(.22, .17), k % 3 === 0 ? mPaints[2] : mDirtPaper); ph.position.set(x1 - .017, py, pz); ph.rotation.set(0, -Math.PI / 2, rr(-.12, .12)); cur.interior.add(ph); }
       const red = new THREE.LineBasicMaterial({ color: 0xc01818 }); const pts = [];
-      for (let k = 0; k < pins.length - 1; k += 1) pts.push(new THREE.Vector3(x1 - .035, pins[k][1], pins[k][0]), new THREE.Vector3(x1 - .035, pins[(k + 3) % pins.length][1], pins[(k + 3) % pins.length][0]));
+      for (let k = 0; k < pins.length - 1; k += 1) pts.push(new THREE.Vector3(x1 - .022, pins[k][1], pins[k][0]), new THREE.Vector3(x1 - .022, pins[(k + 3) % pins.length][1], pins[(k + 3) % pins.length][0]));
       cur.interior.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), red)); }
     graffiti('반출 금지 — 교무부', cx, 2.5, z1 - .02, Math.PI, 2.2);
     const t4 = A(4.3, 7.3, 1.4, 1.1); // 4 녹음 테이프 (교무부장의 마지막 녹음)
@@ -2930,7 +2931,7 @@ export function buildWorld(scene) {
     rackShelf(x0 + .25, z0 + .9, 1.2, Math.PI / 2, .45, 1.8, .8); col(x0, x0 + .5, z0 + .25, z0 + 1.55);
     cabinetRow(x0 + .25, z0 + 2.6, 1.8, Math.PI / 2, 1.8, .45, b1m('locker', 0x8a8e90, .55, .4)); col(x0, x0 + .5, z0 + 1.7, z0 + 3.5);
     rackShelf(x1 - .25, z0 + 1.4, 2.4, Math.PI / 2, .45, 1.8, .8); col(x1 - .5, x1, z0 + .2, z0 + 2.6);
-    { const x = cx + 1.6, z = z0 + .6; add(S(null, { color: 0xf4f4f0, roughness: .4 }), 1.8, .9, .03, x, .9, z); add(mChrome, 1.84, .04, .05, x, .88, z); [-.9, .9].forEach(d => add(mChrome, .03, 1.8, .03, x + d, 0, z)); col(x - 1.0, x + 1.0, z - .2, z + .2); }
+    { const x = cx + 1.6, z = z0 + .6; add(S(null, { color: 0xf4f4f0, roughness: .4 }), 1.8, .9, .03, x, .9, z); add(mChrome, 1.84, .04, .05, x, .88, z); [-.9, .9].forEach(d => add(mChrome, .03, 1.8, .036, x + d, 0, z)); col(x - 1.0, x + 1.0, z - .2, z + .2); }
     { const x = x1 - .5, z = z1 - .5; add(b1m('binB', 0x2a4a8a, .6, 0), .5, .45, .4, x, 0, z); for (let k = 0; k < 3; k++) meshAt(merge([tube(.013, 0, 0, 0, .05, 1.5, .05), bx(.28, .05, .08, 0, .03, 0)]), S(null, { color: 0x8a6a40 }), x - .4 + k * .15, 0, z + .1); col(x - .6, x + .3, z - .3, z + .3); }
     { const L = [tube(.02, -.25, 0, 0, -.25, 1.2, -.2), tube(.02, .25, 0, 0, .25, 1.2, -.2)]; for (let s = 1; s < 4; s++) L.push(tube(.014, -.25, s * .3, -s * .3 * .17, .25, s * .3, -s * .3 * .17)); meshAt(merge(L), mChrome, x0 + .25, 0, z1 - 1.6, Math.PI / 2); }
     [[x0 + .4, z1 - .4], [x0 + .4, z1 - .85]].forEach(([x, z]) => add(b1m('box2', 0x6a6e72, .6, .2), .6, .32, .4, x, 0, z, { col: true }));
@@ -3991,7 +3992,7 @@ export function buildWorld(scene) {
   // 운동장 리모델링 (참고 평면도 · 54.0 × 44.0m): 우레탄 트랙 4레인 · 인조잔디 축구장 (기존) + 조명탑 4 (H12m · 메탈할라이드 투광등) · 동 · 서 철망 펜스 (H4.0, 남 · 북은 정문 · 본관 동선으로 개방) · 선수 대기석 2 (5000 × 1500 × 2200 · 차양)
   { const postM = S(null, { color: 0x8a9094, roughness: .45, metalness: .6 }), fenceM = new THREE.MeshStandardMaterial({ color: 0x2a5a3a, roughness: .6, metalness: .3, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false });
     [[-26, 16.5], [23.6, 16.5], [-26, 54], [23.6, 54]].forEach(([x, z]) => { meshAt(merge([tube(.18, 0, 0, 0, 0, 12, 0), bx(2.4, .12, .4, 0, 12, 0), bx(.1, 1.0, .1, -1.0, 12.5, 0), bx(.1, 1.0, .1, 1.0, 12.5, 0), bx(2.4, .1, .3, 0, 13.0, 0)]), postM, x, 0, z, 0, OUT);
-      [-.8, 0, .8].forEach(d => [12.5, 13.3].forEach(y => meshAt(bx(.5, .4, .25, 0, 0, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: .9 }), x + d, y, z, 0, OUT))); col(x - .25, x + .25, z - .25, z + .25); });
+      [-.8, 0, .8].forEach(d => [12.25, 13.24].forEach(y => meshAt(bx(.48, .4, .25, 0, 0, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: .9 }), x + d, y, z, 0, OUT))); col(x - .25, x + .25, z - .25, z + .25); });
     [[-26.9, 15, 55], [24.7, 15, 57]].forEach(([x, za, zb]) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(zb - za, 4.0), fenceM); p.rotation.y = Math.PI / 2; p.position.set(x, 2.0, (za + zb) / 2); OUT.add(p);
       const P = []; for (let z = za; z <= zb + .01; z += 2.5) P.push(tube(.045, x, 0, z, x, 4.0, z)); P.push(tube(.035, x, 4.0, za, x, 4.0, zb), tube(.03, x, 1.3, za, x, 1.3, zb)); meshAt(merge(P), postM, 0, 0, 0, 0, OUT); col(x - .06, x + .06, za, zb, true); });
     [-7, 7].forEach(x => { const z = 54.8, d = new THREE.Group(); d.position.set(x, 0, z); OUT.add(d);
@@ -4040,7 +4041,7 @@ export function buildWorld(scene) {
     // 관람 벤치 4 (동 · 서 적색 띠 위) · 공 보관함 · 쓰레기통 · 조명 폴 4
     [[x0 + .5, cz - 3.2, Math.PI / 2], [x0 + .5, cz + 3.2, Math.PI / 2], [x1 - .5, cz - 3.2, -Math.PI / 2], [x1 - .5, cz + 3.2, -Math.PI / 2]].forEach(([x, z, ry]) => model('sf_park_bench', x, 0, z, ry, { out: true, col: [1.85, .64] }));
     { const bx2 = x1 - .7, bz2 = z0 + .6; meshAt(merge([bx(1.0, .06, .6, 0, .03, 0), bx(1.0, .06, .6, 0, 1.0, 0), ...[[-.48, -.28], [.48, -.28], [-.48, .28], [.48, .28]].map(([a, b]) => bx(.04, 1.0, .04, a, .5, b))]), postM, bx2, 0, bz2, 0, OUT);
-      for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), S(null, { color: 0xd86a20, roughness: .7 })); b.position.set(bx2 - .3 + (k % 3) * .3, .2 + ((k / 3) | 0) * .25, bz2 + (k % 2 ? .1 : -.1)); OUT.add(b); } col(bx2 - .5, bx2 + .5, bz2 - .3, bz2 + .3); }
+      for (let k = 0; k < 6; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 10), S(null, { color: 0xd86a20, roughness: .7 })); b.position.set(bx2 - .3 + (k % 3) * .3, .18 + ((k / 3) | 0) * .133, bz2 + (k % 2 ? .1 : -.1)); OUT.add(b); } col(bx2 - .5, bx2 + .5, bz2 - .3, bz2 + .3); }
     meshAt(bx(.4, .8, .4, 0, .4, 0), mWoodDark, x0 + .5, 0, z1 - .5, 0, OUT); col(x0 + .3, x0 + .7, z1 - .7, z1 - .3);
     [[x0 + .25, z0 + .25], [x1 - .25, z0 + .25], [x0 + .25, z1 - .25], [x1 - .25, z1 - .25]].forEach(([x, z]) => { meshAt(tube(.07, x, 0, z, x, 6.0, z), postM, 0, 0, 0, 0, OUT); meshAt(bx(.7, .3, .3, 0, 0, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: .9 }), x, 6.1, z, 0, OUT); });
   }
@@ -4053,12 +4054,12 @@ export function buildWorld(scene) {
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
   [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [5, 62]].forEach(([x, z]) => {
     const geo = new THREE.CircleGeometry(1, 28), pp = geo.attributes.position; for (let i = 1; i < pp.count; i++) { const k = .7 + rnd() * .5; pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k * rr(.6, 1)); }
-    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, .022, z); if (!inYardFoot(x, z)) OUT.add(p); });   // 관중석 자리의 웅덩이는 난수만 쓰고 놓지 않는다
+    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, z > 15 && z < 59 && Math.abs(x) < 27 ? .008 : .022, z); if (!inYardFoot(x, z)) OUT.add(p); });   // 운동장 흙(0) 위 물웅덩이는 흙에 붙인다
   // 담쟁이덩굴 (본관 정면 · 담장 · 별관)
   { const ivyM = new THREE.MeshStandardMaterial({ map: T.makeIvy(), alphaTest: .45, side: THREE.DoubleSide, roughness: .75 });
     const ivy = (x, z, w, h, ry, y0 = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ivyM); m.position.set(x, y0 + h / 2, z); m.rotation.y = ry; OUT.add(m); };
     /* 본관 남쪽 정면 외벽 창문을 가리던 2D 평면 담쟁이덩굴 제거 */
-    [[-40, 3], [-28, 2.6], [-16, 2.8], [12, 2.7], [24, 2.6], [38, 2.9]].forEach(([x, h]) => ivy(x, GATE_Z - .3, rr(2.5, 3.5), h, Math.PI));
+    [[-40, 3], [-28, 2.6], [-16, 2.8], [12, 2.7], [24, 2.6], [38, 2.9]].forEach(([x, h]) => { const w = rr(2.5, 3.5); if (x !== 12) ivy(x, GATE_Z - .3, w, h, Math.PI); });   // x 12 는 합격 현수막 자리 — 덩굴이 글씨를 덮어 뺐다 (난수 순서는 그대로)
     // 예전 수영장 · 식당 서쪽 벽에 붙어 있던 담쟁이: 새 건물 벽(x −48)과 1.7m 떨어져 허공에 떠 있어 제거
   }
 
@@ -4082,7 +4083,7 @@ export function buildWorld(scene) {
     b.position.set(-114.0, 1.35, 52.8 + k * .4);
     OUT.add(b);
   }
-  plane(OUT, new THREE.MeshBasicMaterial({ map: T.makeSign('서 린 고 등 학 교  서 문 (西 門)', '#1c1812', '#e8dfc0', 26), color: 0xb0aa98 }), 4.2, .58, -113.25, 3.92, 55.6, Math.PI / 2);
+  plane(OUT, new THREE.MeshBasicMaterial({ map: T.makeSign('서 린 고 등 학 교  서 문 (西 門)', '#1c1812', '#e8dfc0', 26), color: 0xb0aa98 }), 4.2, .58, -113.287, 3.92, 55.6, Math.PI / 2);
   doors.push({ floor: 0, x: -112.4, z: 55.6, r: 2.8, label: '서문 (쇠사슬)', win: true, locked: '새 쇠사슬이 감겨 있다. 자물쇠 꼬리표에 「교무부」. 지금은 열 수 없다.' });
 
   // 서문 바깥쪽 서쪽 외곽 대로(x: -126 ~ -114.8) / 횡단보도 / 가로등 & 제2주차장 내 통학버스 배치
@@ -4430,8 +4431,8 @@ export function buildWorld(scene) {
     const bm = new THREE.MeshStandardMaterial({ map: T.makeSign('서린고등학교', '#d6cfba', '#6a1c1c', 46), roughness: 1, side: THREE.DoubleSide });
     const ban = new THREE.Mesh(bg, bm); ban.position.set(11.5, 1.75, GATE_Z + .3); ban.rotation.z = .03; OUT.add(ban); }
   const warn = new THREE.MeshStandardMaterial({ map: T.makeWarning(), roughness: .8 });
-  plane(OUT, warn, 1.1, .7, -7.5, 1.7, GATE_Z + .27); plane(OUT, warn, 1.1, .7, 12, 1.7, GATE_Z - .27, Math.PI);
-  plane(OUT, warn, 1.1, .7, 9.5, 1.7, GATE_Z + .27);
+  plane(OUT, warn, 1.1, .7, -7.5, 1.7, GATE_Z + .27); plane(OUT, warn, 1.1, .7, 8.9, 1.7, GATE_Z - .27, Math.PI);   // 합격 현수막(x 10 ~ 18) 옆
+  plane(OUT, warn, 1.1, .7, 8.2, 1.7, GATE_Z + .27);   // 현수막(x 9.8 ~) 옆
   // 철문
   const gate = { open: 0, target: 0, leaves: [], wall: null };
   const gateBars = new THREE.Group(); OUT.add(gateBars);
@@ -4538,6 +4539,9 @@ export function buildWorld(scene) {
     _o.position.set(x, 0, z); _o.rotation.set(0, rnd() * 6, 0); _o.scale.setScalar(rr(.6, 1.5) * (inYardFoot(x, z, .4) ? 0 : 1)); _o.updateMatrix(); grM.push(_o.matrix.clone());
   }
   _o.scale.set(1, 1, 1);
+  // 담 · 화단 · 계단 · 테니스장 울타리에 박힌 포기는 심지 않는다 (난수 호출은 그대로)
+  const GRASS_OFF = [[-14.5, -7.5, 16.6, 20.6], [4.5, 22.5, 12.9, 17.1], [2.5, 15.5, 23.4, 25.9], [48.5, 65.5, 27.5, 48.5], [-114.5, 114.5, 69.2, 70.8], [-20.7, -12.3, -44.5, -37.5], [-11.3, -7.1, 67.2, 69.4], [6.2, 7.8, -36.5, -34.8], [-15.1, -13.9, 57.8, 59.1], [-30.8, -19, 59.7, 60.8]];
+  for (let i = grM.length - 1; i >= 0; i--) { const e = grM[i].elements; if (GRASS_OFF.some(q => e[12] > q[0] && e[12] < q[1] && e[14] > q[2] && e[14] < q[3])) grM.splice(i, 1); }
   OUT.userData.grass = grM; OUT.userData.grassMesh = inst(OUT, grassG, new THREE.MeshStandardMaterial({ map: T.makeGrass(), alphaTest: .45, side: THREE.DoubleSide, roughness: 1, color: 0xb8c8a0 }), grM);
 
   // 하늘: 별 + 달

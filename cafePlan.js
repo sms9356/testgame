@@ -63,7 +63,7 @@ export const TX = [-4.95, -2.40, 2.40, 4.95], TZ = [4.4, 6.7, 9.0, 11.3], STOOL 
   for (const x of [-2.55, -1.50]) put('sf_vending', x, IZ - .29, PI, { c: [.49, .27, 1.83], t: 'vend' + x });
   put(Fa('CHBD'), IX - .004, 4.16, -HP, { y: 1.62, t: 'menuB', v: [.57, .92, 1] });
   for (const [s, u] of [['W', 3.25], ['W', 6.55], ['W', 9.85], ['E', 4.55], ['E', 7.6], ['E', 10.65]]) { hang(Gd('WFAN'), 'hall', s, u, 2.42, s === 'W' && u < 4 ? 'wfanA' : s === 'E' && u > 10 ? 'wfanB' : ''); put(Gd('WFANB'), (s === 'W' ? -1 : 1) * (IX - .214), u, RY[s], { y: 2.42 }); }
-  hang(Rm('TV'), 'hall', 'N', -5.3, 2.62, 'tvK');
+  hang(Rm('TV'), 'hall', 'N', -5.3, 2.74, 'tvK', { v: [.88, .88, .88] });   // 메뉴판 위 · 천장 밑 틈에 맞춘 크기
   put('potted_plant_04', 6.35, 13.35, 0, { c: [.22, .22, .8], v: [2.6, 2.6, 2.6] }); put(Rm('BIN'), 1.05, IZ - .24, PI, { c: [.21, .19, .71], tint: 0x5c86b8 }); put(Rm('BIN'), 1.52, IZ - .24, PI, { c: [.21, .19, .71], tint: 0x6aa06a });
   hang(Fa('EMLT'), 'hall', 'E', -.55, 2.30, 'emltA'); hang(Fa('EMLT'), 'hall', 'S', .85, 2.30, 'emltB'); hang(Fa('KFLY'), 'hall', 'E', 2.55, 2.45, 'fly'); }
 { // 조리실: 가운데 화구 줄(국솥 2 · 레인지 · 취반기) + 큰 후드
@@ -77,17 +77,17 @@ export const TX = [-4.95, -2.40, 2.40, 4.95], TZ = [4.4, 6.7, 9.0, 11.3], STOOL 
   side('KDWS', 'wash', 'W', -4.92, 'dish'); side('KSHT', 'wash', 'E', -3.62, 'racks'); at('KCRT', -4.72, -5.98, 0, 'cart2'); at('KBIN', -6.42, -2.62, HP, 'waste'); }
 { // 영양사실: 조리실 창 앞 책상 · 보존식 기록 · 수신기
   const r = room('nut'); put(St('DESK'), r.x1 + .37, -3.12, HP, { c: [.35, .60, .74], t: 'ndesk' }); put(St('PC'), r.x1 + .34, -3.26, HP, { y: .744, t: 'pcN', v: [.86, .86, .86] }); put(St('PHONE'), r.x1 + .40, -2.66, HP - .3, { y: .744, t: 'phoneN' }); put(St('CHAIR'), r.x1 + 1.05, -3.10, -HP + .25, { c: [.24, .24, .9] });
-  put(St('CABG'), 6.28, r.z1 + .245, 0, { c: [.45, .225, 1.9], t: 'files' }); put(Rm('LOWC'), r.x2 - .24, -3.30, -HP, { c: [.22, .45, .9], t: 'model' }); put(Fa('FRCV'), 5.38, r.z1 + .004, 0, { y: 1.02, c: [.30, .10, .8], cz: .09, t: 'recvN' }); put(Rm('AC'), r.x2 - .004, -3.35, -HP, { y: 2.55 }); put(St('CLIP'), r.x2 - .24, -3.05, -HP + .2, { y: .905, t: 'keepLog' }); }
+  put(St('CABG'), 6.28, r.z1 + .245, 0, { c: [.45, .225, 1.9], t: 'files' }); put(Rm('LOWC'), r.x2 - .24, -3.30, -HP, { c: [.22, .45, .9], t: 'model' }); put(Fa('FRCV'), 5.38, r.z1 + .004, 0, { y: 1.02, c: [.30, .10, .8], cz: .09, t: 'recvN' }); put(Rm('AC'), r.x2 - .004, -3.35, -HP, { y: 2.55 }); put(St('CLIP'), r.x2 - .24, -3.05, -HP + .2, { y: .912, t: 'keepLog' }); }
 { // 검수 · 전처리실
-  side('KSNK', 'prep', 'W', -12.22, 'sinkA'); side('KSNK', 'prep', 'W', -10.70, 'sinkB'); side('KSCL', 'prep', 'E', -13.15, 'scale'); side('KPRP', 'prep', 'E', -11.35, 'check'); put(Fa('KFBT'), -4.75, -13.05, 0, { t: 'bath2' }); side('KSTR', 'prep', 'W', -9.60, 'steril2'); put(St('CLIP'), -3.22, -11.9, -HP, { y: .855, t: 'inLog' });
+  side('KSNK', 'prep', 'W', -12.22, 'sinkA'); side('KSNK', 'prep', 'W', -10.70, 'sinkB'); side('KSCL', 'prep', 'E', -13.15, 'scale', { gap: .03 }); side('KPRP', 'prep', 'E', -11.35, 'check'); put(Fa('KFBT'), -4.75, -13.05, 0, { t: 'bath2' }); side('KSTR', 'prep', 'W', -9.60, 'steril2'); put(St('CLIP'), -3.22, -11.9, -HP, { y: .855, t: 'inLog' });
   side('KPRP', 'prep', 'E', -9.45, 'peel'); }
 { // 식품창고
   [-12.95, -11.70, -10.45].forEach((z, i) => { side(i % 2 ? 'KSH2' : 'KSH1', 'dry', 'W', z, 'dryW' + i); side(i % 2 ? 'KSH1' : 'KSH2', 'dry', 'E', z, 'dryE' + i); }); side('KRSK', 'dry', 'N', -1.15, 'rice20'); put(Fa('STEP'), -.42, -9.30, .4, { c: [.2, .2, .36] }); }
 { // 냉장실 · 냉동실
-  side('KSHC', 'cold', 'W', -9.70, 'coldW'); side('KSHC', 'cold', 'E', -9.70, 'coldE'); hang(Fa('KUNT'), 'cold', 'W', -9.70, 2.12, ''); side('KSHC', 'frz', 'W', -12.42, 'frzW'); side('KSHC', 'frz', 'N', 2.30, 'frzN'); hang(Fa('KUNT'), 'frz', 'N', 2.0, 2.12, ''); }
+  side('KSHC', 'cold', 'W', -9.70, 'coldW'); side('KSHC', 'cold', 'E', -9.70, 'coldE'); hang(Fa('KUNT'), 'cold', 'W', -9.70, 2.37, ''); side('KSHC', 'frz', 'W', -12.42, 'frzW'); side('KSHC', 'frz', 'N', 2.30, 'frzN'); hang(Fa('KUNT'), 'frz', 'N', 2.0, 2.37, ''); }
 { // 조리원 휴게실
   const r = room('rest'); [-12.9, -12.49, -12.08, -11.67].forEach((z, i) => put(Fa('DLK'), r.x1 + .26, z, HP, { c: [.25, .20, 1.8], t: i === 2 ? '' : 'lockK' + i })); put(Fa('BNCH'), r.x1 + .22, -10.55, HP, { c: [.17, .75, .5], t: 'bench' }); put(Fa('RMAT'), 5.8, -11.9, 0, { v: [.95, 1, 2.6] }); put(Rm('RTBS'), 5.85, -11.9, 0, { v: [.8, .55, .8], c: [.36, .36, .42], t: 'tea' });
-  put(Fa('WASH'), r.x2 - .33, r.z1 + .34, -HP, { c: [.31, .30, 1.1], t: 'washK' }); put(Gd('HEAT'), 6.45, -10.35, -HP, { c: [.1, .2, .58] }); hang(Gd('UNIF'), 'rest', 'W', -10.10, 1.72, 'unif'); put(Fa('SHOE'), 6.22, K - G - .195, PI, { v: [.40, .6, 1], c: [.48, .175, .72], t: 'shoeK' }); put(Fa('MIRR'), r.x1 + .004, -9.35, HP, { y: 1.05, v: [.45, .9, 1], t: 'mirrK' }); }
+  put(Fa('WASH'), r.x2 - .36, r.z1 + .34, -HP, { c: [.31, .30, 1.1], t: 'washK' }); put(Gd('HEAT'), 6.45, -10.35, -HP, { c: [.1, .2, .58] }); hang(Gd('UNIF'), 'rest', 'W', -10.10, 1.72, 'unif'); put(Fa('SHOE'), 6.22, K - G - .195, PI, { v: [.40, .6, 1], c: [.48, .175, .72], t: 'shoeK' }); put(Fa('MIRR'), r.x1 + .004, -9.35, HP, { y: 1.05, v: [.45, .9, 1], t: 'mirrK' }); }
 // 소화기 (층마다 보행거리 20m 안 · 조리실은 화구 옆에 하나 더)
 export const EXTS = [[6.60, 2.42, -HP], [.62, IZ - .16, PI], [-2.78, -4.55, HP], [-6.60, -8.03, HP], [3.32, -5.32, -HP]].map(([x, z, ry]) => [0, x, z, ry]);
 for (const [, x, z, ry] of EXTS) put('korean_fire_extinguisher_01', x, z, ry, { t: 'ext' });

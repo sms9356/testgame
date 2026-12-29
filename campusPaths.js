@@ -80,12 +80,14 @@ export function relayCampusPaths({ world, footprints = [] }) {
   const dot = [], line = []; for (const [x1, x2, z1, z2, k] of TACTILE) { const g = flatG(x1, x2, z1, z2, .0172, .3), uv = g.attributes.uv, pos = g.attributes.position; for (let n = 0; n < uv.count; n++) { const a = (pos.getX(n) - x1) / .3, b = (pos.getZ(n) - z1) / .3; k === 'z' ? uv.setXY(n, b, a) : uv.setXY(n, a, b); } (k === 'dot' ? dot : line).push(g); }
   lay(dot, M.dot, 'path_dot'); lay(line, M.line, 'path_line');
   // 5) 연석: 인도 칸과 잔디 칸이 맞닿는 경계를 따라 (가로 · 세로로 이어 붙여 상자 수를 줄인다)
+  const METER = [[-69.45, 1.16, 1.64]];   // 급식실 수도 계량기함: 연석을 끊어 자리를 비운다 [x, z1, z2]
   const curb = [], cw = .14, ch = .08, on = (i, k) => i >= 0 && k >= 0 && i < nx && k < nz && G[k * nx + i] > 0;
   const blocked = (i, k) => inBlock(X0 + (i + .5) * CELL, Z0 + (k + .5) * CELL);   // 건물 벽에 닿는 쪽은 연석 없음
   for (const dk of [-1, 1]) for (let k = 0; k < nz; k++) for (let i = 0; i < nx;) { if (!(on(i, k) && !on(i, k + dk) && !blocked(i, k + dk))) { i++; continue; } let j = i; while (j < nx && on(j, k) && !on(j, k + dk) && !blocked(j, k + dk)) j++;
-    const z = Z0 + (dk > 0 ? k + 1 : k) * CELL; const g = new THREE.BoxGeometry((j - i) * CELL, ch, cw); g.translate(X0 + (i + j) / 2 * CELL, ch / 2, z); curb.push(g); i = j; }
+    const z = Z0 + (dk > 0 ? k + 1 : k) * CELL; const g = new THREE.BoxGeometry((j - i) * CELL - .008, ch, cw); g.translate(X0 + (i + j) / 2 * CELL, ch / 2, z); curb.push(g); i = j; }
   for (const di of [-1, 1]) for (let i = 0; i < nx; i++) for (let k = 0; k < nz;) { if (!(on(i, k) && !on(i + di, k) && !blocked(i + di, k))) { k++; continue; } let j = k; while (j < nz && on(i, j) && !on(i + di, j) && !blocked(i + di, j)) j++;
-    const x = X0 + (di > 0 ? i + 1 : i) * CELL; const g = new THREE.BoxGeometry(cw, ch, (j - k) * CELL); g.translate(x, ch / 2, Z0 + (k + j) / 2 * CELL); curb.push(g); k = j; }
+    const x = X0 + (di > 0 ? i + 1 : i) * CELL; let a = Z0 + k * CELL; const e = Z0 + j * CELL;
+    for (const [mx, m1, m2] of [...METER.filter(m => Math.abs(m[0] - x) < .4 && m[2] > a && m[1] < e), [0, e, e]]) { if (m1 > a) { const g = new THREE.BoxGeometry(cw, ch, m1 - a - .008); g.translate(x, ch / 2, (a + m1) / 2); curb.push(g); } a = m2; } k = j; }
   if (curb.length) { const cm = new THREE.Mesh(mergeGeometries(curb), OUT.userData.curbMat || pave); cm.receiveShadow = true; root.add(cm); }
   OUT.add(root);
   return { quads: quads.length, curbs: curb.length, rects: rects.length };
@@ -133,7 +135,7 @@ export function cleanupCampus({ scene, floors }) {
   return { hid, inst };
 }
 // 건물 이동 뒤 남은 굳힌(bake) 잔재 삼각형: 운동장 서쪽 6.5m 높이 녹슨 막대 · 받침 없이 떠 있는 옛 차양 판 · 마당의 옛 경계석 띠
-const FLOAT_BOXES = [[-48.8, -29.6, .05, .62, 24.5, 25.7],   // 옛 급식실 터 남쪽 기초 띠 (높이 0.4m 회색 줄)
+const FLOAT_BOXES = [[-48.8, -29.6, -.01, .62, 24.5, 25.7], [-30.3, -29.6, -.01, .62, 12.3, 25.4], [-48.4, -29.6, -.01, .62, 12.3, 12.8], [-48.4, -47.9, -.01, .62, 12.3, 25.4],   // 옛 급식실 터 기초 띠 네 변 (높이 0.4m 회색 줄: 예전엔 남쪽 윗면만 지워 옆면이 남았다)
   [-49.5, -47, 5.5, 8.5, 15, 62], [-62, -30, 4.5, 9, 27, 62], [-34.6, -32.2, -.1, 3.6, 38.8, 43.3],
   [-37, 37, -.3, .6, -32.2, -4.2]];   // 본관 ↔ 별관 사이 마당: 예전 건물 경계석 · 바닥 띠(흰 줄 · 붉은 줄)가 잔디 위로 비쳤다
 const CARVED = new WeakSet();

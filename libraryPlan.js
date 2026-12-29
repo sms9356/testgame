@@ -66,9 +66,9 @@ for (const [f, m, w_] of [[0, 'wm1', 'ww1'], [1, 'wm2', 'ww2']]) { // 화장실:
 { // 신문 · 정기간행물실: 신문철 · 잡지 서가 · 합본 받침 · 마이크로필름 판독기 2 · 필름 보관장
   const r = room('mf'), w = W_(r), e = E_(r);
   put(F('NWSP'), 0, 3.05, N0 + 1.35, HP, { c: [.28, .57, 1.15], t: 'news' }); put(F('NWSP'), 0, 3.05, N0 + 2.75, HP, { c: [.28, .57, 1.15], t: 'news' });
-  for (let k = 0; k < 4; k++) put(F('MGZR'), 0, w + .22, -7.95 + k * .97, HP, { c: [.21, .48, 1.8], t: 'mags' }); for (const x of [5.05, 7.35]) put(F('BNDV'), 0, x, N0 + .30, 0, { c: [.61, .29, .95], t: 'bound' });
+  for (let k = 0; k < 4; k++) put(F('MGZR'), 0, w + .22, -7.95 + k * .97, HP, { c: [.21, .48, 1.8], t: 'mags' }); for (const x of [5.05, 7.35]) put(F('BNDV'), 0, x, N0 + .435, 0, { c: [.61, .29, .95], t: 'bound' });
   for (const [k, x] of [4.95, 7.35].entries()) { put(RM('RTBL'), 0, x, -5.35, 0, { c: [.62, .62, .74], t: 'ltab' }); for (const [i, a] of [.5, 2.1, 3.7, 5.3].entries()) chair(RM('LCHR'), 0, x + Math.sin(a + k) * .90, -5.35 + Math.cos(a + k) * .90, a + k + PI, i); }
-  for (const [k, x] of [6.55, 8.05].entries()) { put(RM('OTBL'), 0, x, NC - .32, PI, { c: [.60, .30, .74], t: 'filmdesk' }); put(F('MFLM'), 0, x + .10, NC - .33, PI, { y: .74, ...(k ? {} : { t: 'film0' }) }); chair(F('PCHR'), 0, x + .10, NC - 1.02, .12 - k * .3, k); }
+  for (const [k, x] of [6.55, 8.05].entries()) { put(RM('OTBL'), 0, x, NC - .32, PI, { c: [.60, .30, .74], t: 'filmdesk' }); put(F('MFLM'), 0, x + .10, NC - .36, PI, { y: .74, ...(k ? {} : { t: 'film0' }) }); chair(F('PCHR'), 0, x + .10, NC - 1.02, .12 - k * .3, k); }
   for (const z of [-2.35, -2.90, -3.45]) put(F('MFLC'), 0, e - .31, z, -HP, { c: [.30, .25, 1.32], t: 'reel' }); put(RM('BKS2'), 0, e - .16, -4.60, -HP, { c: [.15, .45, 2.0], t: 'books' }); put(RM('BKS1'), 0, e - .16, -5.51, -HP, { c: [.15, .45, 2.0], t: 'books' }); put(S('COPIER'), 0, e - .46, -7.00, -HP, { c: [.42, .42, 1.0], t: 'copier' });
 }
 { // 종합자료실: 사서 데스크(반납 창구 옆) · 양면 서가 5열 · 창가 열람 탁자 4 · 벽 서가
@@ -131,7 +131,7 @@ export const DETECT = [
 ].map(([l, x, z, k]) => [l, +x.toFixed(3), +z.toFixed(3), k]);
 export const HYDRANT = [[0, 4.35, -D.CORR + D.LIN, 0], [1, 4.35, -D.CORR + D.LIN, 0]];
 export const EXTS = [[0, -8.60, -.98, 0], [0, 6.10, .98, PI], [1, -5.90, -.98, 0], [1, 6.10, .98, PI]];
-export const EXITS = [[0, -IX + .03, 0, HP, 2.48], [1, IX - .03, 0, -HP, 2.22], [1, 0, -D.CORR + .02, 0, 2.52]];
+export const EXITS = [[0, -IX + .03, 0, HP, 2.48], [1, IX - .03, 0, -HP, 2.22], [1, 0, -D.CORR + .02, 0, 2.46]];
 export const GUIDES = [[0, -5.70, -D.CORR, 0], [0, 7.60, -D.CORR, 0], [0, 3.60, D.CORR, PI], [1, -8.60, D.CORR, PI], [1, 5.00, D.CORR, PI], [1, 9.60, -D.CORR, 0]];
 export const EMLS = [[0, -2.25, -D.CORR, 0], [0, 9.6, -D.CORR, 0], [1, -2.25, -D.CORR, 0], [1, 9.0, D.CORR, PI]];
 for (const [f, x, z, ry] of HYDRANT) { put(F('HYDB'), f, x, z, ry, { c: [.35, .11, 1.5], cz: .10, t: 'hyd' + f }); put(F('HYDD'), f, x - .33, z + .19, ry, { t: 'hydd' + f }); }

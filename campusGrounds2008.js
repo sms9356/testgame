@@ -16,7 +16,7 @@ const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); 
 // 옛 체육관(x 27.4~48.6, z 11.8~37.2) · 옛 야외농구장(z 37.6~54.2) 터: 건물 · 코트를 옮긴 뒤 인도 연석에 둘러싸인 빈 잔디만 남았다
 //   → 2008년 학교 숲 쉼터: 국화 화단 2 · 등나무 그늘막(퍼걸러) + 마주 보는 벤치 2 · 디딤돌 · 기증 표석 · 둘레 은행나무 · 향나무
 //   (메시 하나 · 정점 색 · 그림자 없음 — clutterKit, 나무는 기존 은행나무/향나무 인스턴스에 더한다)
-export const LAWN_GARDEN = { bedA: [40, 21.5], bedB: [40, 30.0], perg: [40, 41.5] };
+export const LAWN_GARDEN = { bedA: [40, 22.6], bedB: [40, 30.0], perg: [40, 41.5] };
 export const LAWN_TREES = [[34.0, 17.5], [46.5, 17.5], [34.0, 34.5], [46.5, 34.5], [34.5, 49.5], [43.5, 49.5]];
 export const LAWN_JUNIPER = [[35.6, 25.8], [44.4, 25.8]];
 let seed = 20081012; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
@@ -61,7 +61,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     // 철망: 담 위 0.9m · 2.5m 마다 ㄱ자 지주 (한 벌) + 마름모 철망 (알파 텍스처 한 장)
     const mWire = new THREE.MeshStandardMaterial({ color: 0xb0b4b4, map: outTex('chainlink', 'map', [.12 / OUT_TILE.chainlink, .12 / OUT_TILE.chainlink]), transparent: true, opacity: 2.2, alphaTest: .02, side: THREE.DoubleSide, roughness: .55, metalness: .45, depthWrite: false });   // 실사 철망 (ambientCG Fence006 CC0, UV 0.12m → 0.6m 한 칸) · opacity > 1: 멀리서도 회색 막으로
     const mPostW = S(0x3c4244, .5, .6); const wires = [], posts = [], Z = 70, Y0 = 2.8, H = .9;
-    for (const [x1, x2] of [[-114.5, -5.3], [5.3, 114.5]]) {
+    for (const [x1, x2] of [[-114.5, -5.3], [5.34, 114.5]]) {
       const g = new THREE.PlaneGeometry(x2 - x1, H); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x2 - x1) / .12, uv.getY(i) * H / .12);
       g.translate((x1 + x2) / 2, Y0 + H / 2, Z); wires.push(g);
       for (let x = x1; x <= x2 + .01; x += 2.5) posts.push(new THREE.BoxGeometry(.05, H + .12, .05).translate(x, Y0 + H / 2, Z));
@@ -82,7 +82,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       add(mergeGeometries([base.toNonIndexed(), rock.index ? rock.toNonIndexed() : rock]), mStone, true);   // 정십이면체(Polyhedron)는 이미 non-indexed — toNonIndexed() 경고 방지
       const t = signTex((g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#1a1612'; g.font = 'bold 96px "Noto Serif KR", serif'; g.textAlign = 'center'; g.fillText('서린고등학교', w / 2, 120); g.font = '40px "Noto Serif KR", serif'; g.fillText('誠實 · 勤勉 · 創意', w / 2, 190); }, 1024, 224);
       const p = add(new THREE.PlaneGeometry(2.2, .48), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }));
-      p.position.set(x, 1.12, z - .37); p.rotation.y = Math.PI;
+      p.position.set(x, 1.12, z - .395); p.rotation.y = Math.PI;
       col(x - 1.6, x + 1.6, z - .6, z + .6); used.push([x, z, 1.8]); info.nameStone = true; } }
   // 등하교 안전 표지 (정문 바깥 · 인도 쪽): 원형 '30' 서행 + 등하교 안전 지도 판
   { const x = 6.4, z = 71.4; const pole = new THREE.CylinderGeometry(.04, .04, 2.6, 8).translate(x, 1.3, z);
@@ -147,7 +147,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
           const hnd = new THREE.BoxGeometry(.3, .03, .04); for (let f = 0; f < 6; f++) uvR(hnd, f, u0, .03, u1, .07); bG.push(hnd.translate(bx0, 1.05, z0 + .015)); });
         add(mergeGeometries(bG), new THREE.MeshStandardMaterial({ map: binT, roughness: .6 }), true);
         const st = signTex((g, w, h) => { g.fillStyle = '#2a5a3a'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 60px sans-serif'; g.fillText('분리수거장', w / 2, 70); g.font = '34px sans-serif'; g.fillText('캔·병   플라스틱   종이   일반', w / 2, 128); }, 512, 160);
-        const sm = add(new THREE.PlaneGeometry(1.8, .56), new THREE.MeshStandardMaterial({ map: st, roughness: .7 })); sm.position.set(x0, 1.9, z0 - 1.06); sm.rotation.y = Math.PI;
+        const sm = add(new THREE.PlaneGeometry(1.8, .56), new THREE.MeshStandardMaterial({ map: st, roughness: .7 })); sm.position.set(x0, 1.9, z0 - 1.06); sm.rotation.y = Math.PI; add(mergeGeometries([-.7, .7].map(d => new THREE.BoxGeometry(.03, .7, .02).translate(x0 + d, 2.05, z0 - 1.045))), mDark);   // 지붕에 매단 쇠띠
         // 수거함 앞 (슬래브 안쪽): 노끈으로 묶은 폐신문 더미 · 흰 종량제 봉투 · 페트병 그물 자루 — 수거 전날 밤 모습 (상표 없음)
         const pp = [0, 1, 2].map(k => new THREE.BoxGeometry(.42, .22, .32).rotateY((k - 1) * .12).translate(x0 + 1.5 + (k % 2) * .05, .21 + k * .22, z0 - .62));
         add(mergeGeometries(pp), S(0xc8c0a8, .95)); add(new THREE.BoxGeometry(.43, .012, .025).translate(x0 + 1.5, .32, z0 - .62), S(0x8a6a3a, .9));
@@ -177,7 +177,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
           for (let x = -W / 2; x <= W / 2 + .01; x += .42) WB.push([.07, .09, D + .5, cx + x, H + .185, cz]);
           for (let k = 0; k < 26; k++) { const r = .22 + rnd() * .16, x = cx + (rnd() - .5) * W, z = cz + (rnd() - .5) * D; VN.push(placeMatrix(x, H + .23, z, k * 1.7, [.62 + r, .42 + r, .62 + r])); }   // 덩굴 묶음 (늘어짐 .65 ~ .8m)
           for (const s of [-1, 1]) { const bz = cz + s * .85;   // 벤치: 좌판 · 등받이(바깥쪽) · 다리
-            WB.push([3.2, .05, .42, cx, .445, bz], [3.2, .32, .05, cx, .66, bz + s * .2]);
+            WB.push([3.2, .05, .42, cx, .445, bz], [3.2, .32, .05, cx, .628, bz + s * .19]);
             for (const lx of [-1.4, 0, 1.4]) ST.push([.06, .42, .38, cx + lx, .21, bz]);
             col(cx - 1.6, cx + 1.6, bz - .25, bz + .25, .8); }
           root.add(texBoxes(WB, out08Mat('wood'), { grain: true, name: 'pergola-wood' }), texBoxes(ST, out08Mat('paint'), { name: 'pergola-steel' }));
@@ -218,8 +218,9 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     const leafG = new THREE.PlaneGeometry(.11, .09).rotateX(-Math.PI / 2); const leaves = [];
     for (const [x, z] of ginkgo) for (let k = 0; k < 90; k++) { const a = rnd() * 6.28, r = Math.pow(rnd(), .7) * 3.4; leaves.push([x + Math.cos(a) * r, z + Math.sin(a) * r, 1]); }
     for (let k = 0; k < 900; k++) { const r = NET[(rnd() * NET.length) | 0]; if (!r) break; leaves.push([r[0] + rnd() * (r[1] - r[0]), r[2] + rnd() * (r[3] - r[2]), 0]); }
-    if (leaves.length) { const im = new THREE.InstancedMesh(leafG, S(0xffffff, .9, 0, { side: THREE.DoubleSide }), leaves.length); im.receiveShadow = true; im.name = 'grounds08_leaves';
-      leaves.forEach(([x, z, g], i) => { Q.setFromAxisAngle(Yv, rnd() * 6.28); P.set(x, (onPath(x, z, .1) ? .02 : -.012) + rnd() * .006, z);   // 잔디(-0.02) 위 낙엽은 잔디에 붙인다 — 예전엔 인도 높이(.02)로 깔려 잔디 위 4cm 에 떠 있었다 const s = .7 + rnd() * .7; Sc.set(s, 1, s); M.compose(P, Q, Sc); im.setMatrixAt(i, M);
+    if (leaves.length) { const im = new THREE.InstancedMesh(leafG, S(0xffffff, .9, 0, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), leaves.length); im.receiveShadow = true; im.name = 'grounds08_leaves';
+      leaves.forEach(([x, z, g], i) => { Q.setFromAxisAngle(Yv, rnd() * 6.28); P.set(x, (onPath(x, z, .1) ? .02 : -.012) + rnd() * .006, z);   // 잔디(-0.02) 위 낙엽은 잔디에 붙인다 — 예전엔 인도 높이(.02)로 깔려 잔디 위 4cm 에 떠 있었다
+        const s = .7 + (i * .618 % 1) * .7; Sc.set(s, 1, s); M.compose(P, Q, Sc); im.setMatrixAt(i, M);   // 이 줄이 위 주석에 먹혀 낙엽이 한 장도 안 깔렸다 (크기는 난수열을 건드리지 않게 순번으로)
         im.setColorAt(i, g && rnd() < .8 ? cc.setHSL(.12 + rnd() * .03, .78, .45 + rnd() * .1) : cc.setHSL(.07 + rnd() * .04, .5, .22 + rnd() * .1)); });
       im.computeBoundingSphere(); root.add(im); }
     // 원래 캠퍼스 나무(world: 120그루 한 벌)의 수관 색 — 정문 옆 벚나무가 10월에 분홍 꽃빛(H .9~.95)이라 안개 속에서 보랏빛 회색으로 보였다
@@ -240,15 +241,15 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   { const B = { steel: [], roof: [], brick: [], plate: [] }; const bx = (k, w, h, d, x, y, z, ry = 0, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, y, z); B[k].push(g); };
     // (a) 자전거 보관대 9.0 × 3.0 (x 53~62, z -6.6~-3.6): 외팔 각관 기둥 + 파란 FRP 골판 경사지붕 + 바닥 거치대 레일
     { const x0 = 53, x1 = 62, z0 = -6.6, z1 = -3.6; for (let x = x0 + .2; x <= x1 - .1; x += 2.2) { bx('steel', .1, 2.35, .1, x, 1.175, z0 + .25); col(x - .08, x + .08, z0 + .17, z0 + .33); bx('steel', .08, .08, 3.0, x, 2.3, (z0 + z1) / 2, 0, -.08); }
-      bx('roof', x1 - x0 + .4, .04, 3.3, (x0 + x1) / 2, 2.42, (z0 + z1) / 2, 0, -.08); bx('steel', x1 - x0, .06, .06, (x0 + x1) / 2, 2.35, z0 + .25);
-      for (let x = x0 + .5; x < x1 - .3; x += .6) bx('steel', .03, .35, .5, x, .18, (z0 + z1) / 2 + .3);
+      bx('roof', x1 - x0 + .38, .04, 3.3, (x0 + x1) / 2, 2.42, (z0 + z1) / 2, 0, -.08); bx('steel', x1 - x0, .06, .06, (x0 + x1) / 2, 2.35, z0 + .25);
+      for (let x = x0 + .5; x < x1 - .3; x += .6) bx('steel', .03, .37, .5, x, .17, (z0 + z1) / 2 + .3);
       bx('steel', x1 - x0 - .6, .04, .04, (x0 + x1) / 2, .34, (z0 + z1) / 2 + .3); info.bikeShed = 1; }
     // (b) 체육 창고 별동 3.2 × 2.4 (보관대 서쪽 끝 · 벽돌 + 철문 + 날짜판 '증축 2004'): 벽에 충돌
     { const cx = 51.1, cz = -5.1, w = 3.2, d = 2.4, h = 2.6; bx('brick', w, h, .2, cx, h / 2, cz - d / 2); bx('brick', .2, h, d, cx - w / 2, h / 2, cz); bx('brick', .2, h, d, cx + w / 2, h / 2, cz);
-      bx('brick', w - 1.4, h, .2, cx - .7 - .0, h / 2, cz + d / 2); bx('steel', 1.2, 2.1, .06, cx + .8, 1.05, cz + d / 2 + .02); bx('plate', w + .3, .12, d + .3, cx, h + .06, cz);
+      bx('brick', w - 1.4, h, .2, cx - .7 - .0, h / 2, cz + d / 2); bx('steel', 1.2, 2.1, .06, cx + .8, 1.05, cz + d / 2 + .02); bx('plate', w - .2, .12, d + .3, cx + .28, h + .06, cz);   /* 서쪽은 본관 벽에 붙는다 */
       col(cx - w / 2 - .1, cx + w / 2 + .1, cz - d / 2 - .1, cz + d / 2 + .1); info.storeAnnex = 1;
       const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText('증축 2004', 64, 22); g2.font = '11px sans-serif'; g2.fillText('체육 창고 · 서린고', 64, 40);
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .22), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(cx - .9, 1.7, cz + d / 2 + .11); root.add(pl); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .22), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(cx - .9, 1.7, cz + d / 2 + .108); root.add(pl); }
     B.conc = []; B.alu = []; B.brick2 = [];
     // 표지판 (캔버스 한 장 · 여러 판이 같은 재질)
     const plate = (txt, sub, x, y, z, ry = 0) => { const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText(txt, 64, 22); g2.font = '11px sans-serif'; g2.fillText(sub, 64, 40);
@@ -279,7 +280,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     { const xj = 34.14; let ok = 0;
       for (const [from, dir] of [[20, -1], [-14, 1]]) { const z = faceZ(xj + 1.5, .5, from, dir);   /* 창턱 아래 벽돌 면 (창 높이에서 쏘면 유리에 맞는다) */ if (z == null) continue; const o = -dir * .025;   // 벽 바깥으로 2.5cm
         bx('alu', .18, 14.3, .05, xj, 7.15, z + o); bx('brick2', 49.6 - xj - .3, .78, .04, (xj + .15 + 49.6) / 2, .47, z + o * .8);
-        plate('증축 2004', '본관 동관 · 서린고', xj + 1.45, .6, z + o * 2.4, dir > 0 ? Math.PI : 0); ok++; }
+        plate('증축 2004', '본관 동관 · 서린고', xj + 1.45, .6, z + o * 1.72, dir > 0 ? Math.PI : 0); ok++; }
       info.wingJoint = ok; }
     const M = { steel: new THREE.MeshStandardMaterial({ color: 0x6a7076, roughness: .5, metalness: .6 }), roof: new THREE.MeshStandardMaterial({ color: 0x3a6a9a, roughness: .45, transparent: true, opacity: .85, side: THREE.DoubleSide }),
       brick: new THREE.MeshStandardMaterial({ color: 0x9a5a44, roughness: .9 }), plate: new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: .8 }),

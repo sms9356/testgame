@@ -93,7 +93,7 @@ export function buildPlan(B, P, { LITE = false, rigged = null } = {}) {   // rig
   B.models.push(...items.filter(i => !(rigged && rigged.test(i.name)) && (!LITE || i.k.c || i.k.t || i.k.y)).map(({ k, ...i }) => i));
   for (const i of items) { const n = i.name; if (/_(PCHR|LCHR|WCHR|FCHR|CHAIR)$/.test(n)) B.seat(i.k.x, i.y + .46, i.k.z, i.ry + PI, 'chair'); else if (n === 'sf_sofa') { const c = Math.cos(i.ry), s = Math.sin(i.ry); for (const a of [-.6, 0, .6]) B.seat(i.k.x + a * c, i.y + .45, i.k.z - a * s, i.ry + PI, 'sofa'); } }
   const M = (name, x, y, z, ry = 0, s = 1) => B.models.push({ name, x: Z.cx + x, y, z: Z.cz + z, ry, s }), RT = HT + .254;
-  M('fac/SM_FAC_EXST', (east ? 1 : -1) * (W2 + .62), 0, 0, east ? PI : 0); for (const x of [-9.68, 9.68]) { M('sf_roof_ac', x, .02, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
+  M('fac/SM_FAC_EXST', (east ? 1 : -1) * (W2 + .62), 0, 0, east ? PI : 0); for (const x of [-9.68, 9.68]) { M('sf_roof_ac', x, -.017, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
   for (const u of [2.2, 3.6]) M('sf_roof_ac', -W2 + u, RT, -D2 + 1.6, PI); M('sf_roof_pipe', -W2 + 3, RT, -D2 + .9); [[0, -D2 + 2], [W2 - 2, D2 - 2.4], [-2.5, D2 - 2.4]].forEach(([x, z], i) => M('sf_roof_vent', x, RT, z, i * 1.3)); for (const x of [-W2 + .6, W2 - .6]) M('sf_roof_drain', x, RT, D2 - .6);
   B.box(D.W, .25, D.D, 'SLAB', 0, HT + .125, 0);   // 지붕 슬래브 (campusGrounds2008 의 옥탑 계단실이 이 메시 높이를 읽는다)
   // 문: 침실 · 화장실 · 철문 (방 안쪽으로 90°), 잠긴 방은 닫힌 문짝
@@ -112,15 +112,15 @@ export function buildDorm2(B, { LITE = false, exitMat } = {}) {
   for (const l of [0, 1]) for (const x of [-8.6, -4.4, 0, 4.4, 8.6]) lamp(l, x, 0);
   for (const r of ROOMS) { if (r.lock || r.open) continue; const c = (r.z1 + r.z2) / 2, w = r.x2 - r.x1; if (r.id === 'dine') for (const x of [-7.78, -5.72]) for (const z of [2.6, 5.1]) lamp(r.lvl, x, z, 1); else if (w > 4) for (const x of [6.1, 9.3]) for (const z of [2.7, 5.3]) lamp(r.lvl, x, z, 1); else for (const z of [c - 1.35, c + 1.35]) lamp(r.lvl, r.cx + (/^wc/.test(r.id) ? .62 : 0), z, 1); }   // 화장실: 칸막이 앞면이 어둡지 않게 세면대 쪽으로
   for (const l of [0, 1]) { for (const [x, z] of [[-3.1, 3.4], [.1, 3.4], [-3.1, 5.6], [.1, 5.6]]) lamp(l, x, z, 1); } lamp(1, 0, -4.8, 1); lamp(0, .35, -1.95);
-  B.addSwitch(-1.32, IZ - D.LIN - .01, PI, 0, '1층 형광등 스위치'); B.addSwitch(ST.x2 - D.LIN - .01, -1.62, -HP, 1, '2층 형광등 스위치');
+  B.addSwitch(-1.17, IZ - D.LIN - .01, PI, 0, '1층 형광등 스위치'); B.addSwitch(ST.x2 - D.LIN - .01, -1.62, -HP, 1, '2층 형광등 스위치');
   // 현관 간판 · 비상구 유도등
   B.box(4.4, .42, .06, 'ALU', 0, 3.36, D2 + 2.54); B.box(4.44, .03, .08, 'FRAME', 0, 3.585, D2 + 2.54); B.sign('청 운 학 사', 'CHEONGUN DORMITORY · 서린고등학교 기숙사', 4.1, .36, 0, 3.36, D2 + 2.575, 0, ['#f4f2ea', '#1f5f78']);
-  if (exitMat) for (const [x, z, ry, l] of [[W2 + .012, 0, HP, 0], [-W2 - .012, 0, -HP, 1]]) B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, x, l * FH + 2.28, z, { ry });
+  if (exitMat) for (const [x, z, ry, l] of [[W2 + .012, .31, HP, 0], [-W2 - .012, .31, -HP, 1]]) B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, x, l * FH + 2.24, z, { ry });   // 문등 옆
   // 표지 · 이름표 · 생활 안내
   const S = []; for (const r of ROOMS) for (const x of r.door || []) { const z = r.n ? -ZW + D.P / 2 + D.LIN + .006 : ZW - D.P / 2 - D.LIN - .006, dm = r.fin === 'dorm'; S.push({ t: r.name, s: dm ? NAMES[r.id].split(' ').reduce((a, n, i) => { (a[i >> 1] ||= []).push(n); return a; }, []).map(a => a.join(' · ')) : '', w: dm ? .30 : .36, h: dm ? .24 : .12, x: x + .68, y: r.lvl * FH + 1.62, z, ry: r.n ? 0 : PI, bg: dm ? '#f3efe0' : '#24485a', fg: dm ? '#2a2a26' : '#f3efe0' }); }
   const lo = room('lob'), wa = room('ward'), di = room('dine'), la = room('laun'), sh = room('sh1'), s2 = room('sh2'), st = room('std'), ln = room('lng'), w = r => r.x1 + D.LIN + .008, e = r => r.x2 - D.LIN - .008, add = (r, t, s, ww, hh, x, y, z, ry, bg, fg) => S.push({ t, s, w: ww, h: hh, x, y: r.lvl * FH + y, z, ry, bg, fg });
   add(lo, '사 감 실', '외출 · 외박 신고는 안내 창에서', .62, .16, e(lo), 2.10, 3.75, -HP, '#24485a', '#f3efe0'); add(lo, '생활 안내', ['점호 22:30 · 소등 23:00', '실내에서는 실내화를 신습니다', '외부인 출입 금지'], .50, .36, e(lo), 1.62, 5.55, -HP); add(lo, '공중전화', '통화는 3분 이내로', .34, .12, e(lo), 2.02, 2.35, -HP);
-  add(di, '식당 이용', ['아침 07:00 ~ 07:50', '저녁 18:00 ~ 19:00', '먹은 그릇은 각자 씻습니다'], .50, .36, e(di), 1.60, 3.2, -HP); add(di, '가스 밸브 확인', '쓰고 나면 반드시 잠급니다', .36, .13, w(di), 1.42, 3.45, HP, '#a83226', '#fff4e6');
+  add(di, '식당 이용', ['아침 07:00 ~ 07:50', '저녁 18:00 ~ 19:00', '먹은 그릇은 각자 씻습니다'], .50, .36, e(di), 1.60, 3.2, -HP); add(di, '가스 밸브 확인', '쓰고 나면 반드시 잠급니다', .36, .13, w(di) + .005, 1.42, 3.45, HP, '#a83226', '#fff4e6');
   add(la, '세탁실', ['07:00 ~ 22:00', '끝난 빨래는 바로 꺼내 주세요'], .42, .24, e(la), 1.62, -3.6, -HP); for (const r of [sh, s2]) add(r, '온수 시간', ['06:00 ~ 08:00', '20:00 ~ 22:30'], .36, .24, e(r), 1.70, -2.0, -HP);
   add(st, '정 숙', '심야 정독실 23:00 ~ 01:00', .52, .18, e(st), 1.95, 3.9, -HP, '#24485a', '#f3efe0'); add(ln, 'TV 시청', '평일 22:00 까지', .36, .14, e(ln), 1.75, 5.1, -HP); add(ln, '완강기', '화재 때 창으로 대피', .30, .11, e(ln) - .55, 1.02 - .30, IZ - D.LIN - .008, PI, '#a83226', '#fff4e6');
   // 게시판에 붙은 종이 (로비 · 휴게실)

@@ -55,7 +55,7 @@ function winFrame(key, w, y0, lite) { const A = w.a - .05, B = w.b + .05, i = w.
   for (let k = 1; k < 4; k++) { const x = w.a + k * (w.b - w.a) / 4; q(x - .02, x + .02, ...TOP_G, -.04, .04); }
   for (const [x1, x2, z] of sashes(w)) { const z1 = z - .014, z2 = z + .014; q(x1, x1 + .045, ys, RAIL[0], z1, z2); q(x2 - .045, x2, ys, RAIL[0], z1, z2); if (!lite) { q(x1 + .045, x2 - .045, ys, ys + .055, z1, z2); q(x1 + .045, x2 - .045, RAIL[0] - .045, RAIL[0], z1, z2); } }
   return L; }
-function winGlass(key, w, y0) { const L = [[key, w.a + .012, w.b - .012, y0 + TOP_G[0], y0 + TOP_G[1], -.003, .003]];
+function winGlass(key, w, y0) { const L = [[key, w.a + .009, w.b - .009, y0 + TOP_G[0] - .003, y0 + TOP_G[1] + .003, -.003, .003]];   // 유리 끝은 틀 속으로 3mm (끝면이 겹쳐 깜박이지 않게)
   if (w.kind !== 'toilet') for (const [x1, x2, z] of sashes(w)) L.push([key, x1 + .03, x2 - .03, y0 + sashY(w) + .035, y0 + RAIL[0] - .025, z - .003, z + .003]);
   return L; }
 
@@ -79,7 +79,7 @@ function leafParts(look) {
   else { H(1.06, 1.16, .99, 1.012, .06); H(1.10, 1.16, .92, 1.08, .0265); }
   const geo = list => { const gs = list.map(([a, b, c, d, e, f]) => { const g = new THREE.BoxGeometry(b - a, d - c, f - e), uv = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal; g.translate((a + b) / 2, (c + d) / 2, (e + f) / 2);
       for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); uv.setXY(i, (ax > .5 ? p.getZ(i) : p.getX(i)) / 1.2, (ay > .5 ? p.getZ(i) : p.getY(i)) / 1.2); } return g; }), m = mergeGeometries(gs, false); gs.forEach(g => g.dispose()); return m; };
-  return (LEAF[look] = { body: geo(body), hand: geo(hand), glass: geo([[ga, gb, g1, g2, -.003, .003]]), bodyBoxes: body, handBoxes: hand });
+  return (LEAF[look] = { body: geo(body), hand: geo(hand), glass: geo([[ga - .003, gb + .003, g1 - .003, g2 + .003, -.003, .003]]), bodyBoxes: body, handBoxes: hand });
 }
 // 여닫는 짝을 doors[] 기록의 자리에 맞추는 회전 · 밀기 (d.group 기준)
 //   미서기: 앞문(dir 1)은 그대로, 뒷문(dir −1)은 180° → 손잡이가 늘 닫히는 문설주 쪽 / 여닫이: +x 로 뻗은 짝을 ox · oz 쪽으로 돌린다
@@ -110,18 +110,18 @@ export function dressBay(C, { r, f, y0, type }) {
   const H = holes(type, r), J = C.MAINB ? 'timberM' : 'pvcA', look = C.MAINB ? 'm' : 'a', gk = isFrost(type) ? 'frost' : 'glass', P = leafParts(look), zw = -C.S.wall / 2;
   for (const o of H.doors) { const cx = (o.a + o.b) / 2;
     part(C, C.MAINB ? 'fac/SM_FAC_MFRM' : 'fac/SM_FAC_AFRM', [cx, y0, 0, 0], doorFrame(J, o.a, o.b, y0));
-    for (const [a, b] of [[o.a + .012, cx - .02], [cx + .02, o.b - .012]]) C.box(gk, a, b, y0 + TOP_G[0], y0 + TOP_G[1], -.003, .003);   // 고창 유리 두 칸
+    for (const [a, b] of [[o.a + .012, cx - .02], [cx + .02, o.b - .012]]) C.box(gk, a - .003, b + .003, y0 + TOP_G[0] - .003, y0 + TOP_G[1] + .003, -.003, .003);   // 고창 유리 두 칸
     // 고정 짝: 앞문은 구멍 동쪽 끝 · 180°, 뒷문은 서쪽 끝 · 그대로 → 손잡이가 문설주 쪽
     const s = o.k ? 1 : -1, fx = o.k ? o.a + FIX_W / 2 : o.b - FIX_W / 2, k = FIX_W, mv = (key, L) => L.map(([x1, x2, y1, y2, z1, z2]) => [key, fx + k * Math.min(s * x1, s * x2), fx + k * Math.max(s * x1, s * x2), y0 + y1, y0 + y2, Z_FIX + z1, Z_FIX + z2]);
     part(C, GLB[look], [fx, y0, Z_FIX, o.k ? 0 : Math.PI, { v: [k, 1, 1] }], [...mv(bodyKey(look), P.bodyBoxes), ...mv('alu', P.handBoxes)]);
-    const [gx, gw, g1, g2] = PANE[look]; for (const [key, ...b] of mv(gk, [[gx - gw / 2, gx + gw / 2, g1, g2, -.003, .003]])) C.box(key, ...b);
+    const [gx, gw, g1, g2] = PANE[look]; for (const [key, ...b] of mv(gk, [[gx - gw / 2 - .003, gx + gw / 2 + .003, g1 - .003, g2 + .003, -.003, .003]])) C.box(key, ...b);
     const c1 = o.k ? o.a : o.mb, c2 = o.k ? o.ma : o.b; C.col.push({ x1: c1, x2: c2, z1: zw, z2: -zw, y1: y0, y2: y0 + 2.1, noSurf: true });   // 붙박이 짝은 언제나 막는다
     C.artAvoid.push({ x: r.x1 + (o.k ? 6.85 : 2.15), z: zw, y: y0 + 1.5, r: .5 }); }
   for (const w of H.wins) { const n = type.includes('+') && w.kind === 'high', name = w.kind === 'class' ? 'fac/SM_FAC_MWNC' : w.kind === 'high' ? (C.MAINB ? 'fac/SM_FAC_MWNH' : 'fac/SM_FAC_AWNH') : '';
     part(C, name, [(w.a + w.b) / 2, y0 + w.y1 - .05, 0, 0], winFrame(J, w, y0, C.LITE));
     const post = n ? [r.x1 + 4.38, r.x1 + 4.62] : null, wk = w.kind === 'toilet' ? 'frost' : 'glass';
     if (post) { C.box(J, ...post, y0 + w.y1 + .001, y0 + w.y2 - .001, -.119, .119);   // 나눈 방: 칸막이 끝이 유리 너머로 보이지 않게 세로 기둥으로 막는다
-      winGlass(wk, w, y0).forEach(([k, x1, x2, ...z]) => { C.box(k, x1, Math.min(x2, post[0]), ...z); C.box(k, Math.max(x1, post[1]), x2, ...z); }); }
+      winGlass(wk, w, y0).forEach(([k, x1, x2, ...z]) => { C.box(k, x1, Math.min(x2, post[0] + .003), ...z); C.box(k, Math.max(x1, post[1] - .003), x2, ...z); }); }
     else winGlass(wk, w, y0).forEach(([k, ...b]) => C.box(k, ...b));
     if (w.kind === 'class') { C.box(J, w.a - .05, w.b + .05, y0 + 1.26, y0 + 1.30, -.135, -.118); for (const u of [3.4, 4.5, 5.6]) C.artAvoid.push({ x: r.x1 + u, z: zw, y: y0 + 1.9, r: .6 }); }   // 창턱 앞코 · 유리 위에 액자를 걸지 않게
     C.col.push({ x1: w.a, x2: w.b, z1: zw, z2: -zw, y1: y0 + w.y1, y2: y0 + w.y2, noSurf: true }); }   // 유리: 보이지 않는 충돌 (창 너머 물건이 손에 닿지 않게)

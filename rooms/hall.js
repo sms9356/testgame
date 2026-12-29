@@ -120,7 +120,7 @@ Object.assign(M, { PAYP: [Fa('PAYP'), .4, 0, .26, .68], clock: ['wall_clock', .3
 const hall = {
   plan(k, R) { const F = faceH(R);
     // 서쪽: 신발장 둘 · 분실물장 · (평상 자리) · 알림판 · 우유 상자
-    on(k, F, 'SHOE', 'W', 2.50, 'hlShoeH1'); on(k, F, 'SHOE', 'W', 4.93, 'hlShoeH2'); on(k, F, 'LOSC', 'W', 6.85, 'hlLost'); on(k, F, 'SNGL', 'W', 8.95, 'hlB_hall', { y: .95 }); on(k, F, 'KMLK', 'W', 9.10, 'hlMilk');
+    on(k, F, 'SHOE', 'W', 2.50, 'hlShoeH1'); on(k, F, 'SHOE', 'W', 4.93, 'hlShoeH2'); on(k, F, 'LOSC', 'W', 6.85, 'hlLost'); on(k, F, 'SNGL', 'W', 8.56, 'hlB_hall', { y: .95 }); on(k, F, 'KMLK', 'W', 9.10, 'hlMilk');
     [[7.94, .30, .05], [8.24, .33, -.12], [6.72, .62, .5]].forEach(([u, d, r]) => { const [x, z] = at(F, 'W', u, d); k.put(M.SLPR[0], x, z, HP + r, { y: F.y }); });   // 손님용 슬리퍼 (평상 밑 둘 · 벗어 둔 하나)
     // 북쪽 · 동쪽: 휴지통 · 시계 · 자판기 · 신발장 · 트로피장 · 공중전화
     on(k, F, 'BIN', 'N', -.46, 'hlBin', { r: .05 }); on(k, F, 'clock', 'N', -3.0, null, { y: 2.85 }); on(k, F, 'vend', 'E', .80, 'hlVend'); on(k, F, 'SHOE', 'E', 3.10, 'hlShoeH3'); on(k, F, 'BOXES', 'E', 3.82, 'hlBox', { y: 1.222, g: .02, r: .06 }); on(k, F, 'TROP', 'E', 5.50, 'hlTrop');
@@ -128,13 +128,13 @@ const hall = {
     // 안내대: 손님을 보고(서쪽) 선다 · 앞면에 이용 안내 · 위에 출입 대장
     const x = -.35, z = 8.75; k.put(Fa('INFO'), x, z, -HP, { y: F.y, c: [.36, .93, 1.23], t: 'hlBell' }); k.put(Fa('HWHB'), x - .347, z, -HP, { y: F.y + .50, t: 'hlVis' }); k.put(St('CLIP'), x - .19, z + .70, -HP + .06, { y: F.y + 1.021, t: 'hlLog' });
     k.put(St('PHONE'), x + .16, z - .56, HP + .15, { y: F.y + .742, t: 'hlPhon' }); k.put(St('CUP'), x + .20, z + .42, .8, { y: F.y + .742 }); k.put(St('CHAIR'), x + .80, z + .02, -HP + .28, { y: F.y });
-    on(k, F, 'LOWC', 'S', .92, null); on(k, F, 'NEWS', 'S', .70, null, { y: F.y + .902, g: .06, r: .12 }); on(k, F, 'plant', 'S', 1.18, 'hlPlantH3', { y: F.y + .902, s: 1.2, g: .08 }); on(k, F, 'UMBR', 'S', -.52, 'hlUmbr'); },
+    on(k, F, 'LOWC', 'S', .74, null); on(k, F, 'NEWS', 'S', .52, null, { y: F.y + .902, g: .06, r: .12 }); on(k, F, 'plant', 'S', 1.00, 'hlPlantH3', { y: F.y + .902, s: 1.2, g: .08 }); on(k, F, 'UMBR', 'S', -.52, 'hlUmbr'); },
   decor(C, R) { ready(C); const F = faceH(R), y0 = R.y0, y = y0 + F.y, W = F.W, E1 = F.E;
     // 2008 설비 (옛 현관에서 옮김): 돔 CCTV 둘 · 무인경비 감지기 · CCTV 스티커
-    C.dome08(-1.875, y0 + 3.1, 8.4); C.dome08(-1.875, y0 + 3.1, 1.2); C.pir08(E1, y0 + 2.98, 9.55, -1, 0); C.a08('cctv', .36, .18, W + .006, y0 + 1.75, 8.2, HP); avoid(C, W, 8.2, y0 + 1.75, .3);
+    C.dome08(-1.875, y0 + 3.1, 8.4); C.dome08(-1.875, y0 + 3.1, 1.2); C.pir08(E1, y0 + 2.98, 9.55, -1, 0); C.a08('cctv', .36, .18, W + .006, y0 + 1.75, 7.75, HP); avoid(C, W, 7.75, y0 + 1.75, .3);
     // 서쪽: 분실물 표지 · 갈아 신는 평상 · 신발주머니
-    C.a08('lost', .5, .25, W + .006, y0 + 1.53, 6.85, HP); avoid(C, W, 6.85, y0 + 1.5, .6); avoid(C, W, 8.95, y0 + 1.35, .5); bench(C, F, y0, 'W', 8.35, 1.5);
-    { const x = W + .21, z = 8.78, b = 0x2c4470; C.clBox(.13, .19, .27, b, x, y + .43, z, .12); C.clBox(.10, .03, .22, 0x1c2c4c, x, y + .62, z, .12); C.cl(new C.THREE.TorusGeometry(.055, .006, 5, 12, PI), 0x1c2c4c, x, y + .645, z, HP + .12); C.clBox(.002, .06, .12, 0xe8e4d4, x + .067, y + .50, z - .006, .12); }
+    C.a08('lost', .5, .25, W + .006, y0 + 1.53, 6.85, HP); avoid(C, W, 6.85, y0 + 1.5, .6); avoid(C, W, 8.56, y0 + 1.35, .5); bench(C, F, y0, 'W', 8.19, 1.3);
+    { const x = W + .21, z = 8.60, b = 0x2c4470; C.clBox(.13, .19, .27, b, x, y + .43, z, .12); C.clBox(.10, .03, .22, 0x1c2c4c, x, y + .62, z, .12); C.cl(new C.THREE.TorusGeometry(.055, .006, 5, 12, PI), 0x1c2c4c, x, y + .645, z, HP + .12); C.clBox(.002, .06, .12, 0xe8e4d4, x + .067, y + .50, z - .006, .12); }
     // 동쪽: 실내화 표어 · 공중전화 판 · 전화번호부 선반
     post(C, F, y0, 'E', 2.72, 'shoe', { y: 1.55, frame: 'alu' }); avoid(C, E1, .8, y0 + 1, .5); avoid(C, E1, 5.5, y0 + 1.2, 1.1);
     C.a08('phone', .6, .3, E1 - .007, y0 + 2.05, 7.35, -HP); avoid(C, E1, 7.35, y0 + 1.6, .75); C.box('ss08', E1 - .013, E1, y0 + .98, y0 + 1.80, 6.74, 7.96);
@@ -208,7 +208,7 @@ const corridor = {
 
 // ── 2층 구름다리 ── 가운데 통로 1.8m 넘게. 게임에서는 옛 구름다리 껍데기 안(동쪽으로 .5m 좁다)에 놓이므로 안쪽 면을 맞춘다
 const bridge = {
-  plan(k, R) { const real = Math.abs(R.x1 + 4.9) < .05, F = { W: R.x1 + (real ? .10 : 0), E: R.x2 - (real ? .50 : 0), y: .006 }, c = (R.z1 + R.z2) / 2, floor = { y: F.y, c: 1 };
+  plan(k, R) { const real = Math.abs(R.x1 + 4.9) < .05, F = { W: R.x1 + (real ? .10 : 0), E: R.x2 - (real ? .325 : 0), y: .006 }, c = (R.z1 + R.z2) / 2, floor = { y: F.y, c: 1 };
     on(k, F, 'RADW', 'W', c - 2.05, 'hlRad1', { ...floor, v: [1, .94, 1] }); on(k, F, 'RADW', 'W', c + 2.10, 'hlRad2', { ...floor, v: [1, .94, 1] }); on(k, F, 'plant', 'W', c - 3.25, 'hlPlantB1', { s: 2.0, g: .04 }); on(k, F, 'plant', 'W', c + .82, 'hlPlantB2', { s: 1.8, g: .04 });
     on(k, F, 'BNCH', 'E', c - 2.0, 'hlBas_br'); on(k, F, 'plant', 'E', c - 3.15, null, { s: 2.2 }); on(k, F, 'EXRK', 'E', c + 4.07, 'hlExt1'); on(k, F, 'SNGL', 'E', c + 3.0, 'hlB_br', { y: .80 }); on(k, F, 'UMBR', 'E', c + 5.05, 'hlUmbrB'); },
   plus: false,

@@ -195,9 +195,9 @@ export function installElectrical(ctx) {
   const pTex = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 160; const g = cv.getContext('2d'); g.fillStyle = '#b9bdb6'; g.fillRect(0, 0, 128, 160); g.fillStyle = '#ffd400'; g.beginPath(); g.moveTo(64, 26); g.lineTo(92, 74); g.lineTo(36, 74); g.closePath(); g.fill(); g.fillStyle = '#111'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('⚡', 64, 68); g.font = 'bold 22px sans-serif'; g.fillText('분 전 반', 64, 108); g.font = '13px sans-serif'; g.fillText('관계자 외 조작 금지', 64, 132); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const boxM = new THREE.MeshStandardMaterial({ color: 0x9da29b, roughness: .55, metalness: .35 }), faceM = new THREE.MeshStandardMaterial({ map: pTex, roughness: .6 });
   function panelVisual(x, y, z, nx, nz) {   // 벽면 노출형 강판 분전반 (420 × 560 × 110)
-    const g = new THREE.Group(); g.position.set(x + nx * .055, y, z + nz * .055); g.rotation.y = Math.atan2(nx, nz); g.name = 'ELEC_panel'; g.userData.dynamic = true;
+    const g = new THREE.Group(); g.position.set(x + nx * .055, y, z + nz * .055); g.rotation.y = Math.atan2(nx, nz); g.name = 'ELEC_panel'; Object.assign(g.userData, { dynamic: true, rbKeep: true, facKeep: true, facNew: true, relaid: true });   // 옛 터 정리 · 재배치가 분전반만 떼어 가지 않게
     const b = new THREE.Mesh(new THREE.BoxGeometry(.42, .56, .11), boxM); g.add(b);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(.2, .25), faceM); f.position.set(0, .08, .0555); g.add(f);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(.2, .25), faceM); f.position.set(0, .08, .0568); g.add(f);
     const h = new THREE.Mesh(new THREE.BoxGeometry(.02, .07, .02), boxM); h.position.set(.17, -.04, .06); g.add(h);
     scene.add(g); return g;
   }
@@ -216,7 +216,9 @@ export function installElectrical(ctx) {
     // 시설 여닫이문: 활짝 열린 문짝이 벽에 붙는 자리(옆 벽)도 피한다 — 예전엔 열린 문짝 위에 분전반이 걸려 보였다
     const leaves = (world.facDoors || []).map(D => { const t0 = D.t; D.t = 1; D.sync(); const c = { x1: D.col.x1, x2: D.col.x2, z1: D.col.z1, z2: D.col.z2 }; D.t = t0; D.sync(); return c; });
     const onLeaf = (x, z) => leaves.some(c => x > c.x1 - .3 && x < c.x2 + .3 && z > c.z1 - .3 && z < c.z2 + .3);
-    const pick = cand.find(([ss, oo]) => { const x = P.x + tx * ss * oo, z = P.z + tz * ss * oo; return !glassAt(x, y + .35, z) && !onLeaf(x, z); }) || cand[0];
+    const furn = (x, z) => (o.y0 || 0) < 1 && (floors[0].col || []).some(c => (c.h == null || c.h > 1.2) && c.h < 3 && x + P.nx * .2 > c.x1 - .22 && x + P.nx * .2 < c.x2 + .22 && z + P.nz * .2 > c.z1 - .22 && z + P.nz * .2 < c.z2 + .22);   // 키 큰 진열장 뒤에 묻히지 않게 (역사관)
+    const at = ([ss, oo]) => [P.x + tx * ss * oo, P.z + tz * ss * oo], ok = q => { const [x, z] = at(q); return !glassAt(x, y + .35, z) && !onLeaf(x, z); };
+    const pick = cand.find(q => ok(q) && !furn(...at(q))) || cand.find(ok) || cand[0];
     const pp = addPanel(bid, P.x + tx * pick[0] * pick[1], y, P.z + tz * pick[0] * pick[1], P.nx, P.nz, o); if (pp && pp._vis) besideQ.push({ pp, P, tx, tz, y, cand, onLeaf }); return pp; }
   // 늦게 불러오는 문 모델(유리창 달린 목재문 GLB 등)은 분전반을 놓을 때 아직 장면에 없다 → 처음 1분 동안 5초마다 다시 보고, 유리 · 문짝과 겹치면 옆 후보로 옮긴다
   const besideQ = [];

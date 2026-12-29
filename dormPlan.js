@@ -42,8 +42,8 @@ export const DORM_ROOMS = ['r102', 'r104', 'r202', 'r203', 'r204', 'r206'];
 for (const id of DORM_ROOMS) {   // 4인실: 창 쪽 2층 침대 2 → 책상 4 → 관물함 4 (양쪽 벽 대칭 · 가운데 통로)
   const r = room(id), q = r.n ? 1 : -1, zz = d => (r.n ? r.z1 : r.z2) + q * d, w = a => a < 0 ? r.x1 + INW : r.x2 - INW, fl = r.lvl;
   for (const a of [-1, 1]) { const X = d => w(a) - a * d, back = a < 0 ? HP : -HP, t = id + (a < 0 ? 'W' : 'E');
-    put(F(fl && a > 0 ? 'BUNG' : 'BUNK'), fl, X(.52), zz(1.10), a < 0 ? (r.n ? 0 : PI) : (r.n ? PI : 0), { c: [.50, 1.04, 1.7], t: 'bunk:' + t });
-    if (r.n === (a > 0) || true) for (const k of [0, 1]) { put(F('DDSK'), fl, X(.31), zz(2.735 + k * 1.06), back, { v: [.875, 1, 1], c: [.30, .525, 1.14], t: 'desk:' + t + k }); put(F('PCHR'), fl, X(.66 + (k ? .05 : 0)), zz(2.735 + k * 1.06), -back + (k ? .12 : -.05) * a, { c: [.18, .2, .46], t: 'chair:' + t + k }); }
+    put(F(fl && a > 0 ? 'BUNG' : 'BUNK'), fl, X(.52), zz(1.175), a < 0 ? (r.n ? 0 : PI) : (r.n ? PI : 0), { c: [.50, 1.04, 1.7], t: 'bunk:' + t });
+    if (r.n === (a > 0) || true) for (const k of [0, 1]) { put(F('DDSK'), fl, X(.31), zz(2.735 + k * 1.06), back, { v: [.875, 1, 1], c: [.30, .525, 1.14], t: 'desk:' + t + k }); put(F('PCHR'), fl, X(.83 + (k ? .02 : 0)), zz(2.735 + k * 1.06), -back + (k ? .12 : -.05) * a, { c: [.18, .2, .46], t: 'chair:' + t + k }); }
     for (const k of [0, 1]) { const ev = id === 'r204' && a < 0 && k === 1; put(F(ev ? 'DLKO' : 'DLK'), fl, X(.26), zz(4.555 + k * .405), back, { c: [.25, .20, 1.8], t: 'lock:' + t + k }); } }
   for (const s of [-1, 1]) put(RM('CURT'), fl, r.cx + s * .66, r.n ? r.z1 + .10 : r.z2 - .10, r.n ? 0 : PI, { y: .84, v: [1, 1.03, .8], ...(s === (r.n ? -1 : 1) ? { t: 'curt:' + id } : {}) });
   put(G('WFANB'), fl, 0, 0, 0, { skip: true }); K.pop();
@@ -51,7 +51,7 @@ for (const id of DORM_ROOMS) {   // 4인실: 창 쪽 2층 침대 2 → 책상 4 
 }
 { // 현관 · 로비 (1층 가운데): 신발장 2 · 소파 · TV · 공중전화 · 게시판
   const r = room('lob'), w = r.x1 + INW, e = r.x2 - INW;
-  put(F('SHOE'), 0, e - .18, 5.66, -HP, { v: [.86, 1, 1], c: [.18, 1.03, 1.2], t: 'shoeE' }); put(F('SHOE'), 0, GX[3] + .10, 5.62, HP, { v: [.86, 1, 1], c: [.18, 1.03, 1.2], t: 'shoeW' });
+  put(F('SHOE'), 0, e - .18, 5.66, -HP, { v: [.86, 1, 1], c: [.18, 1.03, 1.2], t: 'shoeE' }); put(F('SHOE'), 0, GX[3] + .10, 5.45, HP, { v: [.72, 1, 1], c: [.18, .865, 1.2], t: 'shoeW' });   /* 현관 전등 스위치를 가리지 않게 짧게 */
   put('sf_sofa', 0, w + .50, 3.55, HP, { c: [.46, .97, .45], t: 'sofa0' }); put(F('CFTB'), 0, w + 1.42, 3.55, HP, { c: [.30, .60, .45] }); put(G('TVST'), 0, w + .30, 5.95, HP + .62, { c: [.26, .27, 1.2], t: 'tv0' });
   put('sf_water_cooler', 0, w + .28, 1.62, HP, { c: [.26, .22, 1.3], t: 'water0' }); put(F('PAYP'), 0, e, 2.35, -HP, { y: 1.22, t: 'payp' }); put('sf_bulletin_board', 0, w + .012, 3.55, HP, { y: .93, v: [1, .85, .4], t: 'notice0' });
   put('potted_plant_04', 0, e - .32, 1.52, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put(F('UMBR'), 0, GX[3] + .55, 6.45, 0, { c: [.16, .16, .6] });
@@ -68,7 +68,7 @@ for (const id of DORM_ROOMS) {   // 4인실: 창 쪽 2층 침대 2 → 책상 4 
   const r = room('ward'), w = r.x1 + INW, e = r.x2 - INW;
   put(G('GDSK'), 0, w + .54, 3.75, HP, { c: [.52, .75, .79], t: 'wdesk' }); put('sf_crt_tv', 0, w + .30, 3.32, HP - .12, { y: .79, t: 'wcrt' }); put('sf_crt_tv', 0, w + .30, 3.98, HP + .10, { y: .79, t: 'wcrt' }); put(S('PHONE'), 0, w + .80, 4.32, HP + .3, { y: .79, t: 'wphone' }); put(G('LAMP'), 0, w + .34, 4.40, HP - .5, { y: .79 }); put(S('CUP'), 0, w + .86, 3.18, 1.1, { y: .79 }); put(S('CLIP'), 0, w + .84, 3.72, HP + .15, { y: .79, t: 'wclip' });
   put(S('CHAIR'), 0, w + 1.42, 4.30, -HP - .5, { c: [.25, .25, .5] }); put(G('KPNL'), 0, e - .015, 3.55, -HP, { y: 1.55, t: 'wkeys' }); put(S('CABS'), 0, e - .24, 4.95, -HP, { c: [.24, .41, 1.9] }); put(S('BOXES'), 0, e - .24, 4.95, -HP, { y: 1.9 });
-  put(G('COT'), 0, r.cx - .42, 6.28, 0, { c: [.94, .34, .46], t: 'wcot' }); put(G('MFB'), 0, w + .27, 1.46, HP, { c: [.26, .28, .8] }); put(G('MFD'), 0, w + .27 + .225, 1.46 + .275, HP, { y: .03 }); put(G('KETL'), 0, w + .25, 1.46, HP, { y: .80, t: 'wketl' }); put(G('HEAT'), 0, e - .30, 6.05, -HP - .4, { c: [.14, .2, .58], t: 'wheat' }); put(G('INTP'), 0, w, 2.72, HP, { y: 1.45, t: 'wpa' });
+  put(G('COT'), 0, r.cx - .42, 6.28, 0, { c: [.94, .34, .46], t: 'wcot' }); put(G('MFB'), 0, w + .30, 1.46, HP, { c: [.26, .28, .8] }); put(G('MFD'), 0, w + .30 + .225, 1.46 + .275, HP, { y: .03 }); put(G('KETL'), 0, w + .25, 1.46, HP, { y: .80, t: 'wketl' }); put(G('HEAT'), 0, e - .30, 6.05, -HP - .4, { c: [.14, .2, .58], t: 'wheat' }); put(G('INTP'), 0, w, 2.72, HP, { y: 1.45, t: 'wpa' });
 }
 { // 보일러실 · 세탁실
   const b = room('boil'), l = room('laun'), w = b.x1 + INW, e = b.x2 - INW, lw = l.x1 + INW, le = l.x2 - INW;

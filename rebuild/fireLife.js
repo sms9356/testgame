@@ -39,7 +39,7 @@ export function buildFireLife({ THREE, group, MAIN, ANX, guard = null }) {
   const frameM = new THREE.MeshStandardMaterial({ color: 0xb8bcc0, roughness: .35, metalness: .8 });
   const guideOn = 0x2bd96a, guideM = new THREE.MeshStandardMaterial({ color: 0x0f4a26, emissive: guideOn, emissiveIntensity: 1.3, roughness: .4 });
   const guideFrame = IM('FIRE_guideFrame', new THREE.BoxGeometry(.36, .003, .12), frameM, list.guide, it => at(it.p, it.ry));
-  const guide = IM('FIRE_guide', new THREE.BoxGeometry(.3, .0005, .08), guideM, list.guide, it => at(it.p, it.ry, .0015));
+  const guide = IM('FIRE_guide', new THREE.BoxGeometry(.3, .001, .08), guideM, list.guide, it => at(it.p, it.ry, .0024));
   // 경종: Ø150 빨간 종 (벽에서 0.05m) · 위치표시등: Ø60 빨간 등 (벽에서 0.04m) — 원기둥 축을 벽 법선(로컬 +z)으로
   const bellM = new THREE.MeshStandardMaterial({ color: 0xc8161c, roughness: .35, metalness: .55 });
   const lampM = new THREE.MeshStandardMaterial({ color: 0x8a0c0c, emissive: 0xff2a1a, emissiveIntensity: 1.1, roughness: .4 });

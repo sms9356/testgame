@@ -45,7 +45,7 @@ export function buildBcast(K) {
   const w0 = WIN[0], w1 = WIN[1], xe = EQ.x1 - EQ.t;
   clad(CTRL, 'S', .168, w0.a); clad(CTRL, 'S', w0.a, xe, 0, w0.y0); clad(CTRL, 'S', w0.a, xe, w0.y1);
   clad(STOR, 'S', EQ.x1 + EQ.t, 8.632, 0, .88); clad(STOR, 'S', EQ.x1 + EQ.t, 8.632, 2.46); clad(STOR, 'S', w0.b, 8.632, .88, 2.46);
-  B('white', EQ.x1 + EQ.t, w0.b, .88, 2.46, 9.955, 9.988); [6.6, 7.45].forEach(x => B('white', x - .03, x + .03, .88, 2.46, 9.940, 9.955));   // 잠그는 방이라 창을 합판으로 막고 칠했다
+  B('white', EQ.x1 + EQ.t, w0.b, .88, 2.46, 9.955, 9.988); [6.6, 7.45].forEach(x => B('white', x - .03, x + .03, 1.02, 2.46, 9.940, 9.955));   // 잠그는 방이라 창을 합판으로 막고 칠했다
   // 창 안쪽: 흰 옆면 · 나무 창턱
   [[w0.a, xe], [w1.a, w1.b]].forEach(([a, b], i) => { B('bcW', a, b, w0.y1 - .012, w0.y1, 9.992, 10.08); B('bcW', a, a + .012, w0.y0, w0.y1, 9.992, 10.08); if (i) B('bcW', b - .012, b, w0.y0, w0.y1, 9.992, 10.08); B(i ? 'bcCher' : 'bcCap', a - .03, b + (i ? .03 : 0), w0.y0 - .018, w0.y0 + .010, 9.952, 10.08); });
   // ── 녹음실 칸막이: 벽심 + 양쪽 마감 + 체리색 두꺼운 틀 + 이중 고정창 (스튜디오 쪽 유리는 소리가 되울리지 않게 조금 기울였다) ──
@@ -72,7 +72,7 @@ export function buildBcast(K) {
   { const a = xe + T, b = EQ.x1 + EQ.t, z = EQ.z1 - EQ.t + T, z9 = EQ.z1 + EQ.t, d1 = EQ.d1, d2 = EQ.d2;
     B('bcW', a, b, 0, hi, z, 10); C(xe, b, EQ.z1 - EQ.t, 10); B('bcW', b, d1, 0, hi, z, z9); C(b, d1, EQ.z1 - EQ.t, z9); B('bcW', d2, ca, 0, hi, z, z9); C(d2, XP - PT, EQ.z1 - EQ.t, z9); B('bcW', d1, d2, 2.10, hi, z, z9);
     clad(CTRL, 'X', EQ.z1 - EQ.t, 9.988); clad(CTRL, 'Y', a, d1 - .05); clad(CTRL, 'Y', d2 + .05, XP - PT); clad(CTRL, 'Y', d1 - .05, d2 + .05, 2.14);
-    B('steelG', d1 - .05, d1, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d2, d2 + .05, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d1 - .05, d2 + .05, 2.08, 2.14, EQ.z1 - .08, EQ.z1 + .08); }
+    B('steelG', d1 - .05, d1 + .002, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d2 - .002, d2 + .05, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d1 - .05, d2 + .05, 2.08, 2.14, EQ.z1 - .08, EQ.z1 + .08); }
   // 게시판 (소파 위): 코르크 + 알루미늄 테
   { const { z1, z2, y1, y2 } = BOARD; B('cork', T, T + .018, y1, y2, z1, z2); [[y1 - .02, y1, z1 - .02, z2 + .02], [y2, y2 + .02, z1 - .02, z2 + .02], [y1, y2, z1 - .02, z1], [y1, y2, z2, z2 + .02]].forEach(([a, b, d, e]) => B('alu', T, T + .024, a, b, d, e)); }
   FRAMES.forEach(q => { const w = q.w / 2 + .024, h = q.h / 2 + .024; plate(q.s, q.u - w, q.u + w, q.y - h, q.y + h, 'bcCher', .016); });   // 상장 · 사진 액자
@@ -84,7 +84,8 @@ export function buildBcast(K) {
     for (const { p: pts, t } of CABLES) { const cv = new THREE.CatmullRomCurve3(pts.map(([x, z, y = .0045]) => new THREE.Vector3(X1 + x, y0 + FLOOR + y, z)), false, 'catmullrom', .35); G('bcGap', new THREE.TubeGeometry(cv, pts.length * 7, .0045, 5)); for (const u of t) { const o = cv.getPointAt(u), d = cv.getTangentAt(u); strip(o.x - X1, o.z, .055, .17, Math.atan2(d.x, d.z) + HP); } }
     for (const [x, z, r] of MARKS) { const q = (w, d) => { const g = new THREE.BoxGeometry(w, .0012, d); g.rotateY(r); g.translate(X1 + x, y0 + FLOOR + .0012, z); G('bcTape', g); }; q(.20, .022); q(.022, .20); } }
   // ── 가구 · 장비 (블렌더 모델) ── 저사양은 부딪히는 것과 방의 쓰임을 알리는 것만
-  for (const k of KIT) { if (k.c) { const [hx, hz, h] = k.c, y = k.y > .5 ? k.y : 0; C(k.x - hx, k.x + hx, k.z - hz, k.z + hz, y, (k.y || 0) + h + lift(k)); } if (LITE && !PLAN.inLite(k)) continue; mdl(k.m, X1 + k.x, y0 + k.y + lift(k), k.z, k.ry, { bc: 1, s: k.s, v: k.v, tint: k.tint }); }
+  for (const k of KIT) { if (k.c) { const [hx, hz, h] = k.c, y = k.y > .5 ? k.y : 0; C(k.x - hx, k.x + hx, k.z - hz, k.z + hz, y, (k.y || 0) + h + lift(k)); } if (LITE && !PLAN.inLite(k)) continue; mdl(k.m, X1 + k.x, y0 + k.y + lift(k), k.z, k.ry, { bc: 1, s: k.s, v: k.v, tint: k.tint });
+    if (/CRP[KC]$/.test(k.m)) B('bcCap', k.x - .012, k.x + .012, k.y + lift(k) + 1.69, k.y + lift(k) + 1.715, k.z + .03, k.z + .195); }   // 커튼 봉을 벽에 잡아 주는 받침
   for (const [t, h] of SEATS) { const k = KIT.find(q => q.t === t); seat(X1 + k.x, y0 + h + lift(k), k.z, k.ry + PI, 'chair'); }
   // 단서 · 조사 지점 (게임은 noClues 로 부른다 — 예전 방의 단서가 옮겨 온다)
   if (!opt.noClues) { const [nx, nz, ny] = PLAN.ITEMS.n8, [tx2, tz, ty] = SPOT.tape[1]; clueNote('n8', X1 + nx, y0 + ny + FLOOR, nz, f, .1); clueTape('ts_mina', X1 + tx2, y0 + ty + FLOOR, tz, f); }
@@ -148,10 +149,10 @@ function papers() {
   add(.42, .594, 640, ['Q', 6.98, 1.72, .004, -.3], (g, W, H) => { bg(g, W, H, '#fbfaf4'); tx(g, '손 신호', W / 2, 26, 22, '#23262a', 'center', 'bold'); const P = [['준비', -2.6, -2.6], ['시작', 0, .9], ['빨리', -.9, -.9, 1], ['천천히', .15, Math.PI - .15], ['크게', -1.3, 1.0], ['끝', 2.6, .6]];
     P.forEach(([q, a, b, sp], i) => { const x = W * (i % 2 ? .74 : .26), y = 108 + ((i / 2) | 0) * 108; g.strokeStyle = '#2a3a4a'; g.fillStyle = '#2a3a4a'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.arc(x, y - 34, 11, 0, 7); g.fill(); g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x, y + 16); g.stroke(); for (const [e, A] of [[-1, a], [1, b]]) { g.beginPath(); g.moveTo(x, y - 14); const mx = x + e * 15, my = y - 4; g.lineTo(mx, my); g.lineTo(mx + Math.cos(A) * 20 * (e < 0 ? 1 : 1), my + Math.sin(A) * 20); g.stroke(); } if (sp) { g.lineWidth = 2; g.beginPath(); g.arc(x + 26, y - 24, 9, .5, 5.6); g.stroke(); } tx(g, q, x, y + 38, 15, '#a02018', 'center', 'bold'); }); g.lineCap = 'butt'; });
   [[11.65, '마스터 1978 – 1992'], [13.05, '마스터 1993 – 2003']].forEach(([x, q]) => add(.34, .05, 900, { x, y: 1.735 + FLOOR, z: SITE.Z1 + .235 + .2285, ry: 0 }, (g, W, H) => { bg(g, W, H, '#f6f2dc'); tx(g, q, W / 2, H / 2 + 1, 24, '#23262a', 'center', 'bold'); }));
-  add(.90, .20, 560, { x: 15.72 - .352, y: STAGE.h + .43, z: 3.20, ry: -HP }, (g, W, H) => { bg(g, W, H, '#24485a', null); tx(g, 'SRBS', W * .27, H / 2 + 2, 62, '#f3efe0', 'center', 'bold'); tx(g, '서린방송', W * .69, H / 2 + 2, 50, '#f3efe0', 'center', 'bold'); });
-  add(1.50, .20, 520, { x: W - .172, y: 2.415, z: 3.20, ry: -HP }, (g, W, H) => { tx(g, 'SRBS 서린방송  1978 – 2008', W / 2, H / 2 + 2, 62, '#f6f8fa', 'center', 'bold', FN, W - 10); });
+  add(.90, .20, 560, { x: 15.72 - .309, y: STAGE.h + .43, z: 3.20, ry: -HP }, (g, W, H) => { bg(g, W, H, '#24485a', null); tx(g, 'SRBS', W * .27, H / 2 + 2, 62, '#f3efe0', 'center', 'bold'); tx(g, '서린방송', W * .69, H / 2 + 2, 50, '#f3efe0', 'center', 'bold'); });
+  add(1.50, .20, 520, { x: W - .056, y: 2.415, z: 3.20, ry: -HP }, (g, W, H) => { tx(g, 'SRBS 서린방송  1978 – 2008', W / 2, H / 2 + 2, 62, '#f6f8fa', 'center', 'bold', FN, W - 10); });
   // 전관 방송 랙 옆면: 종 예약표 (주간 프로그램 타이머)
-  add(.21, .297, 860, { x: 7.37 - .3030, y: 1.17 + FLOOR, z: 6.815, ry: -HP }, (g, W, H) => { bg(g, W, H, '#fbfaf2'); tx(g, '종 예약표 (주간 타이머)', W / 2, 20, 13.5, '#1c2a3a', 'center', 'bold'); const e = q => { const [a, b] = q.split(':').map(Number), m = a * 60 + b + 50; return String((m / 60) | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }; table(g, 8, 34, [44, 58, 58], 19, [['', '시작 종', '끝 종'], ...PERIOD_TIME.map((q, i) => [`${i + 1}교시`, q, e(q)])], 11); tx(g, '월 – 금 자동 · 토요일은 4교시까지', W / 2, H - 58, 10.5, '#2a2e32'); tx(g, '시험 날은 예약 끔', W / 2, H - 42, 10.5, '#a02018', 'center', 'bold'); tx(g, '담당 이준호', W - 12, H - 18, 13, '#1f3f9a', 'right', '500', PEN); tape(g, W); });
+  add(.21, .297, 860, { x: 7.37 - .3055, y: 1.17 + FLOOR, z: 6.815, ry: -HP }, (g, W, H) => { bg(g, W, H, '#fbfaf2'); tx(g, '종 예약표 (주간 타이머)', W / 2, 20, 13.5, '#1c2a3a', 'center', 'bold'); const e = q => { const [a, b] = q.split(':').map(Number), m = a * 60 + b + 50; return String((m / 60) | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }; table(g, 8, 34, [44, 58, 58], 19, [['', '시작 종', '끝 종'], ...PERIOD_TIME.map((q, i) => [`${i + 1}교시`, q, e(q)])], 11); tx(g, '월 – 금 자동 · 토요일은 4교시까지', W / 2, H - 58, 10.5, '#2a2e32'); tx(g, '시험 날은 예약 끔', W / 2, H - 42, 10.5, '#a02018', 'center', 'bold'); tx(g, '담당 이준호', W - 12, H - 18, 13, '#1f3f9a', 'right', '500', PEN); tape(g, W); });
   // 랙 이름표
   [[7.37, '전관 방송'], [7.99, '영상 · 교내 방송망']].forEach(([x, q]) => add(.20, .026, 1100, { x, y: 1.925 + FLOOR, z: 6.82 - .3015, ry: PI }, (g, W, H) => { bg(g, W, H, '#1c1e22', null); tx(g, q, W / 2, H / 2 + 1, 20, '#f4f2ea', 'center', 'bold', FN, W - 8); }));
   return L;

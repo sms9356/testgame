@@ -152,8 +152,8 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   // 출입문 (바깥으로 열린 철문 짝) · 간판
   G.add(boxMesh(A.x1 - .95, A.x1, 0, 2.1, A.doorZ1 - .02, A.doorZ1 + .04, mats.metal, 1));
   plane(G, signMat(makeSign('경비동 관제실 · 열쇠보관실', '#1e2a2e', '#d9e4d0', 22), 0x9aa59a), 2.2, .32, A.x1 - .01, 2.42, (A.doorZ1 + A.doorZ2) / 2, -Math.PI / 2);
-  plane(G, signMat(makeSign('관제실', '#20302a', '#cfe8d4', 30), 0xaab5aa), .7, .2, A.xp - .07, 2.3, (A.innerZ1 + A.innerZ2) / 2, -Math.PI / 2);
-  plane(G, signMat(makeSign('열쇠보관실', '#302820', '#e8dcc8', 30), 0xaab5aa), .7, .2, A.xp + .07, 2.3, (A.innerZ1 + A.innerZ2) / 2, Math.PI / 2);
+  plane(G, signMat(makeSign('관제실', '#20302a', '#cfe8d4', 30), 0xaab5aa), .7, .2, A.xp - .085, 2.3, (A.innerZ1 + A.innerZ2) / 2, -Math.PI / 2);
+  plane(G, signMat(makeSign('열쇠보관실', '#302820', '#e8dcc8', 30), 0xaab5aa), .7, .2, A.xp + .085, 2.3, (A.innerZ1 + A.innerZ2) / 2, Math.PI / 2);
 
   // 실내 벽 마감 (관제실 · 보관실 각 면)
   { const T = A.t, H = A.h;
@@ -181,7 +181,7 @@ export function buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, make
   
   if (!K3) officeChair(G, boxMesh, S, 6.45, 63.4, 0); col(6.2, 6.7, 63.1, 63.65, false, .48);
   if (K3) { /* 철제 캐비닛: guardKit.js */ } else if (model) model('drawer_cabinet', 5.2, 0, 60.35, Math.PI / 2); else G.add(boxMesh(4.97, 5.45, 0, 1.32, 59.78, 60.6, mats.metal, 1)); col(4.95, 5.45, 59.75, 60.95, false, 1.9);   // 서류 캐비닛 (실사)
-  paperPlane(G, plane, 'patrol', K3 ? 6.18 : 6.6, 1.6, A.z1 + .178, 0);   // 벽 마감(finishWall, A.z1+.162)보다 앞 — 예전엔 2mm 뒤에 묻혀 안 보였다
+  { const pm = paperPlane(G, plane, 'patrol', K3 ? 6.18 : 6.6, 1.6, A.z1 + .178, 0); if (K3) pm.scale.set(.86, .86, 1); }   /* 액자(폭 1.46m) 안에 들어가게 */   // 벽 마감(finishWall, A.z1+.162)보다 앞 — 예전엔 2mm 뒤에 묻혀 안 보였다
 
   // ── 열쇠보관실 (x 8.0 ~ 11.4) ──
   // 벽걸이 열쇠보관함 (H400 × W350 × D71 · 아이보리 철제 양문형 · 상단 손잡이 · 전자식 자동 잠금) — 문은 [E] 로 비밀번호를 넣으면 열리고, 창을 닫으면 저절로 닫혀 잠긴다
@@ -286,7 +286,7 @@ export function buildDutyRoom({ G, props, boxMesh, plane, flat, col, S, makeSign
   if (K3) plane(G, signMat(makeSign('관계자 외 출입금지', '#e8e2cf', '#b3201a', 28), 0xb8b8b0), .92, .20, 8.668, .73, 67.35, Math.PI / 2);   // 바깥 차단대 글씨판
   // 조명
   const panelM = new THREE.MeshBasicMaterial({ color: 0x9a9890 });
-  if (K3) { fluoTubes(G, panelM, 6.5, 66.4); plane(G, rulesMat(), .572, .392, 8.072, 2.02, 66.36, -Math.PI / 2); }
+  if (K3) { fluoTubes(G, panelM, 6.5, 66.4); plane(G, rulesMat(), .572, .392, 8.072, 2.02, 66.92, -Math.PI / 2); }
   else { const panel = new THREE.Mesh(new THREE.PlaneGeometry(.9, .3), panelM); panel.rotation.x = Math.PI / 2; panel.position.set(6.5, D.h - .02, 66.4); G.add(panel); }
   const light = new THREE.PointLight(0xffe7ba, 0, 6, 1.8); light.position.set(6.5, 2.45, 66.4); G.add(light);
   props.push({ kind: 'ganx', k: 'roster', floor: 0, x: 7.85, z: 66.3, y: 1.5, r: 1.5, label: '근무 교대표 읽기 (2008.10)' });

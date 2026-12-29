@@ -47,7 +47,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
     man: new THREE.CylinderGeometry(.34, .34, .012, 20).translate(0, .016, 0), grate: new THREE.BoxGeometry(.5, .012, .9).translate(0, .016, 0),
     post: new THREE.CylinderGeometry(.045, .08, 3.3, 10).translate(0, 1.65, 0), lens: new THREE.SphereGeometry(.148, 18, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(1, .62, 1.98).translate(0, 4.80, 1.15), globe: new THREE.SphereGeometry(.17, 20, 14).translate(0, 3.46, 0), gcap: new THREE.CylinderGeometry(.03, .10, .07, 14).translate(0, 3.65, 0), pool: new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     boll: new THREE.CylinderGeometry(.09, .1, .8, 10).translate(0, .4, 0), bollBand: new THREE.CylinderGeometry(.102, .102, .08, 10).translate(0, .66, 0),
-    rack: new THREE.TorusGeometry(.38, .03, 6, 14, Math.PI).rotateY(Math.PI / 2).translate(0, .02, 0), sign: new THREE.BoxGeometry(.1, 2.3, .1).translate(0, 1.15, 0),
+    rack: new THREE.TorusGeometry(.38, .03, 6, 14, Math.PI).rotateY(Math.PI / 2).translate(0, -.012, 0), sign: new THREE.BoxGeometry(.1, 2.3, .1).translate(0, 1.15, 0),
   };
   const sets = {}; const put = (key, g, m, x, y, z, ry = 0) => { (sets[key] ||= { g, m, L: [] }).L.push([x, y, z, ry]); };
   const flush = () => { const root = new THREE.Group(); root.name = 'STREETSCAPE_V2'; root.userData.rbKeep = true; root.userData.facKeep = true; root.userData.facNew = true;
@@ -70,7 +70,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   NET.forEach((r, ri) => {
     const [x1, x2, z1, z2] = r, w = x2 - x1, d = z2 - z1, alongX = w >= d, L = alongX ? w : d; if (L < 9) return;
     const sides = alongX ? [[z1 - .55, Math.PI, 0, -1], [z2 + .55, 0, 0, 1]] : [[x1 - .55, Math.PI / 2, -1, 0], [x2 + .55, -Math.PI / 2, 1, 0]];
-    if (r[4] === 'road') { for (let s = 9; s < L - 2; s += 30) { put('man', geo.man, mIron, alongX ? x1 + s : (x1 + x2) / 2, 0, alongX ? (z1 + z2) / 2 : z1 + s); mans++; } for (let s = 4; s < L - 2; s += 18) put('grate', geo.grate, mGrate, alongX ? x1 + s : x2 - .3, 0, alongX ? z2 - .3 : z1 + s, alongX ? Math.PI / 2 : 0); return; }   // 차로: 맨홀 · 배수구만 (벤치는 보행로에)
+    if (r[4] === 'road') { for (let s = 9; s < L - 2; s += 30) { put('man', geo.man, mIron, alongX ? x1 + s : (x1 + x2) / 2, 0, alongX ? (z1 + z2) / 2 : z1 + s); mans++; } for (let s = 4; s < L - 2; s += 18) put('grate', geo.grate, mGrate, alongX ? x1 + s : x2 - .4, 0, alongX ? z2 - .3 : z1 + s, alongX ? Math.PI / 2 : 0); return; }   // 차로: 맨홀 · 배수구만 (벤치는 보행로에)
     // 벤치 + 휴지통: 22m 마다 (보도를 바라보게)
     for (let s = 13; s < L - 5; s += 22) {
       for (const [edge, , ] of sides) { const off = edge + (alongX ? (edge < z1 ? -.25 : .25) : (edge < x1 ? -.25 : .25)); const x = alongX ? x1 + s : off, z = alongX ? off : z1 + s;
@@ -78,7 +78,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
         put('seat', geo.seat, mWood, x, 0, z, ry); put('back', geo.back, mWood, x, 0, z, ry);
         [-.72, .72].forEach(o => { const lx = x + Math.cos(ry) * o, lz = z - Math.sin(ry) * o; put('legs', geo.legs, mSteel, lx, .22, lz, ry); });
         const bw = alongX ? [.9, .25] : [.25, .9]; col(x - bw[0], x + bw[0], z - bw[1], z + bw[1], .8); take(x, z, 1.1); benches++;
-        const bx = x + Math.cos(ry) * 1.55, bz = z - Math.sin(ry) * 1.55; if (free(bx, bz, .3)) { put('bin', geo.bin, mBin, bx, 0, bz); put('lid', geo.lid, mBinLid, bx, 0, bz); col(bx - .25, bx + .25, bz - .25, bz + .25, .9); take(bx, bz, .4); bins++; }
+        const bx = x + Math.cos(ry) * 1.55, bz = z - Math.sin(ry) * 1.55; if (free(bx, bz, .3)) { put('bin', geo.bin, mBin, bx, -.034, bz); put('lid', geo.lid, mBinLid, bx, -.034, bz);   /* 모형 다리 밑이 원점 3.5cm 위 */  col(bx - .25, bx + .25, bz - .25, bz + .25, .9); take(bx, bz, .4); bins++; }
         break; } }
   });
   // 자전거 거치대: 본관 앞마당 동쪽 · 별관 동쪽 끝 · 급식실 남쪽
@@ -100,14 +100,14 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   const board = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
     [-.75, .75].forEach(o => { const p = new THREE.Mesh(geo.sign, mPost); p.position.x = o; g.add(p); });
     const fr = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, .08), mPost); fr.position.y = 1.65; g.add(fr);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshBasicMaterial({ map: boardTex, color: 0xd8d8d0 })); pl.position.set(0, 1.65, .045); g.add(pl);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshBasicMaterial({ map: boardTex, color: 0xd8d8d0 })); pl.position.set(0, 1.65, .054); g.add(pl);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(1.9, .06, .35), mPole); roof.position.set(0, 2.25, .05); g.add(roof); root.add(g); col(x - .9, x + .9, z - .2, z + .2); };
   const tryBoard = (x, z, ry) => { if (!inBlock(x, z, .1) && !onPath(x, z) && !hitCol(x, z, .9) && !nearDoor(x, z)) { board(x, z, ry); take(x, z, 1.2); return 1; } return 0; };
   let boards = 0; boards += tryBoard(-6.6, 64.5, Math.PI / 2) || tryBoard(-6.6, 67.5, Math.PI / 2); boards += tryBoard(-10, -12.6, Math.PI); boards += tryBoard(-68.0, 50.5, -Math.PI / 2);
   const dirs = [[-29.6 - .6, 13.9, '↑ 본관 · 급식실', '↓ 운동장 · 정문'], [-49.5, -11.6, '← 서편 대로 · 급식실', '→ 별관 · 중앙 횡단로'], [67.9, -12.7, '→ 체육관 · 야구장', '← 별관 · 본관'], [66.9, -30.9, '↑ 실내 수영장', '↓ 체육관 · 본관'], [-68.7, -31.8, '↑ 청운학사 · 호수 정원', '↓ 역사관 · 학생회관'], [31.0, 53.4, '→ 테니스장 · 도서관', '← 정문 · 운동장']];
   let signs = 0; dirs.forEach(([x, z, a, b]) => { if (inBlock(x, z, .1) || hitCol(x, z, .3) || onPath(x, z)) return;
     const g = new THREE.Group(); g.position.set(x, 0, z); const p = new THREE.Mesh(geo.sign, mPost); g.add(p);
-    [[a, 2.05], [b, 1.7]].forEach(([t, y], i) => { const tx = signTex([t], i ? '#2a3e5a' : '#1e4a34', '#f4f2ea', 512, 96); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.25, .24), new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide })); m.position.set(.62, y, 0); m.rotation.y = i ? .35 : -.35; g.add(m); });
+    [[a, 2.05], [b, 1.7]].forEach(([t, y], i) => { const tx = signTex([t], i ? '#2a3e5a' : '#1e4a34', '#f4f2ea', 512, 96); const m = new THREE.Mesh(new THREE.PlaneGeometry(1.25, .24), new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide })); const r = i ? .35 : -.35; m.position.set(.655 * Math.cos(r), y, -.655 * Math.sin(r)); m.rotation.y = r;   /* 안쪽 끝이 기둥에 닿게 (예전엔 판을 가운데서 비틀어 끝이 기둥 옆 21cm 허공) */ g.add(m); });
     root.add(g); col(x - .08, x + .08, z - .08, z + .08); signs++; });
   (world.OUT || scene).add(root);
   const info = { lamps, skipped, benches, bins, manholes: mans, racks, boards, signs };

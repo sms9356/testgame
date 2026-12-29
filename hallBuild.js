@@ -34,7 +34,7 @@ export function buildHall(B, P, { LITE = false, exitMat, doorNames = {}, leaf = 
     const two = e.w > 1.3, ns = e.s === 'N' || e.s === 'S', at = (ns ? D2 : W2) - .12, sg = e.s === 'N' || e.s === 'W' ? -1 : 1, lw = two ? e.w / 2 - .005 : .9;
     for (const s of two ? [-1, 1] : [e.s === 'E' ? 1 : -1]) { const u = e.c + s * (two ? e.w / 2 : .45), p = e.c + (two ? s * .43 : 0);
       swingDoor(B, { hx: ns ? u : sg * at, hz: ns ? sg * at : u, lvl, base: ns ? 0 : HP, da: (ns ? sg * s : -sg * s) * a, w: .84, sx: (ns ? -s : s) * lw / .84, model: mdl('S'), label: e.name || '비상구', px: ns ? p : sg * at, pz: ns ? sg * at : p }); }
-    if (exitMat && e.k !== 'load') { const [x, z] = U(0, .012); B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, x, (e.y || 0) + 2.30, z, { ry: q }); } }
+    if (exitMat && e.k !== 'load') { const [x, z] = U(.31, .012); B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, x, (e.y || 0) + 2.24, z, { ry: q }); }   /* 문등(가운데 20cm) 옆 */ }
   B.g.userData.doors = doors;
   // 전기: 회로별 등기구 · 스위치 · 분전반
   const brk = br => { const p = PANELS.find(p => p.rows.some(r => r[0] === br)); return `${p.id} ${br}`; };
@@ -43,7 +43,7 @@ export function buildHall(B, P, { LITE = false, exitMat, doorNames = {}, leaf = 
     const [x, z, ry] = q.sw; B.addSwitch(x, z, ry, yOf(x, z) / FH, q.name + (q.hi ? '' : ' 형광등'), { circ: q.id, brk: brk(q.br), gang: q.lamps.length > 4 ? 3 : q.lamps.length > 2 ? 2 : 1 }); }
   (B.ctx.world.elecPlans ||= []).push(elecPlan(Z, P, 'fac:' + META.id));
   // 현관 간판 · 표지
-  { const e = EXTDOORS.find(e => e.k === 'main'), { U, q } = SIDE(P, e.s, e.c), y = (D.CANOPY || 2.75) + .47, w = META.signW || 4.1, sh = META.signH || .36, [a, b] = U(0, 2.36), [c, d] = U(0, 2.395), ns = Math.abs(Math.cos(q)) > .5; B.box(ns ? w + .3 : .06, sh + .06, ns ? .06 : w + .3, 'ALU', a, y, b); B.box(ns ? w + .34 : .08, .03, ns ? .08 : w + .34, 'FRAME', a, y + sh / 2 + .045, b); B.sign(META.sign, META.signSub, w, sh, c, y, d, q, META.signCol || ['#f4f2ea', '#1f5f78']); }
+  { const e = EXTDOORS.find(e => e.k === 'main'), { U, q } = SIDE(P, e.s, e.c), w = META.signW || 4.1, sh = META.signH || .36, y = (D.CANOPY || 2.75) + .29 + sh / 2, [a, b] = U(0, 2.36), [c, d] = U(0, 2.395), ns = Math.abs(Math.cos(q)) > .5; B.box(ns ? w + .29 : .05, sh + .06, ns ? .05 : w + .29, 'ALU', a, y, b); B.box(ns ? w + .34 : .08, .03, ns ? .08 : w + .34, 'FRAME', a, y + sh / 2 + .045, b); B.sign(META.sign, META.signSub, w, sh, c, y, d, q, META.signCol || ['#f4f2ea', '#1f5f78']); }
   const S = [], add = (t, s, w, h, x, y, z, ry, col = []) => S.push({ t, s, w, h, x, y, z, ry, bg: col[0], fg: col[1] });
   if (signs) signs(add); if (S.length) signAtlas(B, S);
   B.ready = loadShell(B, { ...META, own: hallMats, aok: HALLAO });

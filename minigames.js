@@ -18,12 +18,13 @@ const loop3 = fn => { let last = 0; const tick = now => { const fk = last ? clam
 const ez = (k, fk) => 1 - Math.pow(1 - k, fk);   // 프레임마다 k 만큼 따라가던 움직임을 지난 시간에 맞춘다
 const makeGL = o => { const r = new THREE.WebGLRenderer(o); if (SES) SES.gl.push(r); return r; };
 const calm = () => { const c = document.body && document.body.classList; return !!c && (c.contains('reduce-motion') || c.contains('flash-reduce')); };   // 설정: 움직임 줄이기 · 빛 번쩍임 줄이기
-function drop() {   // 한 판의 흔적을 모두 지운다
+function drop(fade) {   // 한 판의 흔적을 모두 지운다
   const s = SES; SES = null; cancelAnimationFrame(raf); raf = 0;
   if (keyH) { removeEventListener('keydown', keyH, true); removeEventListener('keyup', keyH, true); keyH = null; }
   cleanups.forEach(f => f()); cleanups = []; if (ST.obs) { ST.obs.disconnect(); ST.obs = null; }
   if (!s) return; s.timers.forEach(clearTimeout); s.frames.forEach(cancelAnimationFrame);
-  s.gl.forEach(r => { r.dispose(); r.forceContextLoss && r.forceContextLoss(); });
+  const kill = () => s.gl.forEach(r => { r.dispose(); r.forceContextLoss && r.forceContextLoss(); });
+  if (fade && s.gl.length) setTimeout(kill, 220); else kill();   // 닫을 때는 창이 스르르 사라진 뒤에 끊는다 — 먼저 끊으면 놀이 화면만 까맣게 비었다가 닫힌다
 }
 
 function injectAltBar(title) {
@@ -56,14 +57,14 @@ function injectAltBar(title) {
 const ST = { r: null, sc: null, cam: null, slab: null, spot: null, desk: null, dust: null, raf: 0, mx: .5, my: .5, theme: '' };
 function stageTheme(t) { return /배선|퓨즈|배관|단말기|밸브|오실로|회로|금고|다이얼|전력|수압|차단기|증기|고리|주파수|라디오|수신기|콘솔/.test(t) ? 'metal' : /OMR|시간표|도서|카드|승인|서류|사진|그림|쪽지|명찰|신문|필름|테이프|판독|순서|맞추기/.test(t) ? 'paper' : 'device'; }
 let WOOD = null;
-function woodMap() {   // 책상 나뭇결 (무대와 내려다본 책상이 함께 쓴다)
-  if (WOOD) return WOOD;
+function woodMap() {   // 책상 나뭇결 (무대와 내려다본 책상이 함께 쓴다). 그림은 한 번만 그리고 텍스처는 화면마다 새로 만든다 — 텍스처 하나를 돌려 쓰면 닫은 렌더러들이 거기 매달려 메모리에 남는다
+  if (WOOD) return woodTex(WOOD);
   const wc = document.createElement('canvas'); wc.width = wc.height = 512; const g = wc.getContext('2d'); g.fillStyle = '#5a3a1e'; g.fillRect(0, 0, 512, 512);
   for (let y = 0; y < 512; y++) { const v = 60 + 30 * Math.sin(y * .09 + Math.sin(y * .013) * 4) + Math.random() * 14; g.fillStyle = `rgba(${v + 40},${v * .6 + 10},${v * .3},.35)`; g.fillRect(0, y, 512, 1); }
   for (let i = 0; i < 40; i++) { g.strokeStyle = 'rgba(20,10,4,.25)'; g.beginPath(); const x = Math.random() * 512, y = Math.random() * 512; g.moveTo(x, y); g.lineTo(x + Math.random() * 90 - 45, y + Math.random() * 6); g.stroke(); }
-  const wt = new THREE.CanvasTexture(wc); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(2, 2);
-  return WOOD = wt;
+  return woodTex(WOOD = wc);
 }
+function woodTex(cv) { const wt = new THREE.CanvasTexture(cv); wt.colorSpace = THREE.SRGBColorSpace; wt.wrapS = wt.wrapT = THREE.RepeatWrapping; wt.repeat.set(2, 2); return wt; }
 function stageInit() {
   if (ST.r) return ST.r; try { ST.r = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { ST.r = false; return false; }
   const r = ST.r; r.setPixelRatio(Math.min(1.5, devicePixelRatio || 1)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
@@ -122,7 +123,7 @@ function showDeduce() { const b = document.getElementById('mgDeduce'); if (b && 
 function close(ok) {
   if (!finish) return;   // 이미 닫는 중이거나 닫힌 판
   const f = finish; finish = null;
-  const done = () => { drop(); $('mg').classList.remove('show', 'mgOk'); MG.active = false; f({ ok }); };
+  const done = () => { drop(true); $('mg').classList.remove('show', 'mgOk'); MG.active = false; f({ ok }); };
   if (ok) { if (!SES.keep) $('mgStatus').textContent = '됐다!'; $('mgStatus').className = 'ok'; $('mg').classList.remove('mgBad'); $('mg').classList.add('mgOk'); later(done, 650); } else done();
 }
 // 결과가 정해졌다: 잠깐 보여 준 뒤 닫는다. 그 사이의 클릭 · 키는 받지 않고(두 번 이기거나 이긴 뒤 지던 문제), Esc 는 정해진 결과 그대로 바로 닫는다
@@ -279,7 +280,8 @@ function screen3D(c, { kind = 'metal', knobs = null, prop = null, anim = null, p
   const desk = new THREE.Mesh(new THREE.BoxGeometry(sw + 3, .06, 1.6), M(0x4a3420, { roughness: .75 })); desk.position.set(0, yBot - .03, -.3); if (!flat) sc.add(desk);
   if (flat) {   // 내려다본 책상: 나뭇결 상판 + 판 그림자 + 받침판
     const top = new THREE.Mesh(new THREE.PlaneGeometry(sw + 3, shh + 3), M(0xb08a62, { map: woodMap(), roughness: .72 })); top.position.z = -.09; sc.add(top);
-    [[.05, .22], [.09, .16], [.14, .1]].forEach(([k, o], i) => { const sh = new THREE.Mesh(new THREE.PlaneGeometry(sw + .1 + k * 2, shh + .1 + k * 2), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: o, depthWrite: false })); sh.position.set(.03, -.04, -.085 + i * .001); sc.add(sh); });
+    { const o = document.createElement('canvas'), m = 40; o.width = 256; o.height = Math.round((shh + .5) / (sw + .5) * 256); const q = o.getContext('2d'); for (let k = 0; k < m; k++) { q.fillStyle = 'rgba(0,0,0,.045)'; q.fillRect(k, k, 256 - k * 2, o.height - k * 2); }   // 가장자리가 부드러운 그림자 한 장 (예전엔 네모 세 겹이라 계단처럼 보였다)
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(sw + .5, shh + .5), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(o), transparent: true, depthWrite: false })); sh.position.set(.03, -.05, -.085); sc.add(sh); }
     const bd = new THREE.Mesh(new THREE.BoxGeometry(sw + .12, shh + .12, .06), M(kind === 'paper' ? 0x3a2a1c : 0x4a2c14, { roughness: .55 })); bd.position.z = -.045; sc.add(bd);
   }
   const P = new THREE.Group(); sc.add(P); let side = 0;
@@ -379,15 +381,18 @@ function lock3D(host, N, PX) {
   r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(460, 300); r.domElement.className = 'mgCanvas'; r.domElement.dataset.own3d = '1'; host.appendChild(r.domElement);
   r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping;
   const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0b0a08);
-  const cam = new THREE.PerspectiveCamera(32, 460 / 300, .1, 50); cam.position.set(.9, 1.1, 5.4); cam.lookAt(0, .55, 0);
-  sc.add(new THREE.HemisphereLight(0xfff2dc, 0x201810, .7)); const key = new THREE.DirectionalLight(0xfff0d0, 2.2); key.position.set(2, 4, 5); sc.add(key);
+  const cam = new THREE.PerspectiveCamera(32, 460 / 300, .1, 50); cam.position.set(.45, 1.25, 4.5); cam.lookAt(-.16, .76, 0);   // 자물쇠가 화면을 채우게 다가간다
+  sc.add(new THREE.HemisphereLight(0xfff2dc, 0x4a3a28, 1.5)); const key = new THREE.DirectionalLight(0xfff0d0, 3); key.position.set(2, 4, 5); sc.add(key);
   const rim = new THREE.PointLight(0xffc880, 6, 8); rim.position.set(-2.5, 1.2, 2); sc.add(rim);
-  const brass = new THREE.MeshStandardMaterial({ color: 0xb08a40, metalness: .85, roughness: .35 }), brassD = new THREE.MeshStandardMaterial({ color: 0x7a5e2a, metalness: .8, roughness: .5 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: .9, roughness: .25 }), dark = new THREE.MeshStandardMaterial({ color: 0x14100a, roughness: .9 });
-  const kp = new THREE.MeshStandardMaterial({ color: 0xd0a850, metalness: .9, roughness: .3, emissive: 0x000000 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb08a40, metalness: .45, roughness: .35 }), brassD = new THREE.MeshStandardMaterial({ color: 0x7a5e2a, metalness: .4, roughness: .5 });   // 환경 그림이 없어 금속값을 높이면 까맣게 보인다
+  const steel = new THREE.MeshStandardMaterial({ color: 0xb8bcc4, metalness: .4, roughness: .3 }), dark = new THREE.MeshStandardMaterial({ color: 0x14100a, roughness: .9 });
+  const kp = new THREE.MeshStandardMaterial({ color: 0xd0a850, metalness: .4, roughness: .3, emissive: 0x000000 });
   const X = x => (x - 260) / 100, Y = y => (178 - y) / 100;
   // 하우징 (뒤판 + 윗덩어리 단면) · 플러그 (돌아가는 실린더) · 열쇠 구멍
-  const back = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.0, .2), brassD); back.position.set(0, .7, -.45); sc.add(back);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.3, .2), brassD); back.position.set(0, .85, -.45); sc.add(back);
+  // 핀마다 번호 명판: 고정되면 ✓ · 끼면 ✕ · 걸린 핀을 밀고 있으면 ! (색을 못 가리거나 떨림을 꺼도 안다)
+  const mark = (t, bg, fg) => { const o = document.createElement('canvas'); o.width = o.height = 64; const q = o.getContext('2d'); q.fillStyle = bg; q.beginPath(); q.arc(32, 32, 30, 0, 7); q.fill(); q.strokeStyle = 'rgba(20,12,4,.8)'; q.lineWidth = 3; q.stroke(); q.fillStyle = fg; q.font = 'bold 40px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(t, 32, 35); const x = new THREE.CanvasTexture(o); x.colorSpace = THREE.SRGBColorSpace; return x; };
+  const NUM = PX.map((_, k) => mark(String(k + 1), '#e8dcb8', '#2a1c0c')), OKM = mark('✓', '#2f8a55', '#ffffff'), BADM = mark('✕', '#a83a2a', '#ffffff'), NOWM = mark('!', '#f0c040', '#2a1c0c');
   const top = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.0, .22), brass); top.position.set(0, Y(70), -.26); sc.add(top);   // 단면: 앞쪽 절반은 잘라 내 핀이 보인다
   const plug = new THREE.Group(); plug.position.set(0, Y(157), 0); sc.add(plug);
   const pc = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, 3.0, 40, 1, false, Math.PI / 2, Math.PI), brass); pc.material = brass.clone(); pc.material.side = THREE.DoubleSide; pc.rotation.z = Math.PI / 2; plug.add(pc);
@@ -401,9 +406,10 @@ function lock3D(host, N, PX) {
     const d = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .34, 20), steel.clone()); d.geometry.translate(0, .17, 0); g.add(d);
     const pts = []; for (let j = 0; j <= 80; j++) { const a = j / 80 * Math.PI * 2 * 9; pts.push(new THREE.Vector3(Math.cos(a) * .075, j / 80, Math.sin(a) * .075)); }
     const sp = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, .009, 5), steel); g.add(sp);
-    return { k, tipC, d, sp }; });
+    const tag = new THREE.Mesh(new THREE.PlaneGeometry(.27, .27), new THREE.MeshBasicMaterial({ map: NUM[0], transparent: true, toneMapped: false })); tag.position.set(0, 1.78, -.3); g.add(tag);
+    return { k, tipC, d, sp, tag }; });
   // 머리핀 (굽은 철사) · 텐션 렌치
-  const pinM = new THREE.MeshStandardMaterial({ color: 0x4a4a52, metalness: .9, roughness: .35 });
+  const pinM = new THREE.MeshStandardMaterial({ color: 0x8a8a96, metalness: .4, roughness: .35 });
   const hp = new THREE.Group(); sc.add(hp); const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.022, .022, 1, 10), pinM); shaft.geometry.rotateZ(Math.PI / 2); shaft.geometry.translate(-.5, 0, 0); hp.add(shaft);
   const hook = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .14, 10), pinM); hook.position.set(0, .06, 0); hp.add(hook);
   const wr = new THREE.Mesh(new THREE.BoxGeometry(.06, .4, .05), steel); wr.position.set(X(112), Y(195), .15); sc.add(wr);
@@ -423,7 +429,7 @@ function lock3D(host, N, PX) {
         P.k.scale.y = Math.max(.02, kpLen); P.k.position.y = base; P.tipC.position.y = base - .02;
         const top = base + kpLen; P.d.position.y = top; const sTop = 1.5; P.sp.position.y = top + .34; P.sp.scale.y = Math.max(.05, sTop - top - .34);
         P.k.material.color.setHex(st.set[k] ? 0x70d090 : st.binding === k && st.feel > 0 ? 0xf0d070 : 0xd0a850); P.k.material.emissive.setHex(st.set[k] ? 0x0a3018 : Math.abs(PX[k] - st.px) < 22 ? 0x2a1c06 : 0);   // 머리핀이 닿은 핀은 은은하게 밝다
-        P.d.material.color.setHex(st.jam[k] ? 0xc05040 : 0xb8bcc4);
+        P.d.material.color.setHex(st.jam[k] ? 0xc05040 : 0xb8bcc4); P.tag.material.map = st.jam[k] ? BADM : st.set[k] ? OKM : st.binding === k && st.feel > 0 ? NOWM : NUM[k]; P.tag.scale.setScalar(Math.abs(PX[k] - st.px) < 22 ? 1.2 : 1);
         if (st.turn > 0 && st.set[k]) { P.k.position.y = base; } });
       hp.position.set(X(st.px), Y(178) + .02 + Math.min(st.tip, 8) / 100 + sh, .12); hp.rotation.z = -.08 - Math.min(st.tip, 8) / 120;
       rim.intensity = 5 + Math.sin(performance.now() / 300) * .6;
@@ -711,12 +717,14 @@ function circuit({ title = '배선 퍼즐', hint = '' } = {}) {
     sc.add(new THREE.HemisphereLight(0xdde6ff, 0x101010, .5)); const L = new THREE.SpotLight(0xfff0dc, 14, 6, .7, .5, 1.4); L.position.set(.6, .8, 1.8); sc.add(L, L.target);
     const bt = (() => { const o = document.createElement('canvas'); o.width = 512; o.height = 320; const q = o.getContext('2d'); q.fillStyle = '#d8ccae'; q.fillRect(0, 0, 512, 320); for (let i = 0; i < 4000; i++) { q.fillStyle = `rgba(120,90,40,${Math.random() * .06})`; q.fillRect(Math.random() * 512, Math.random() * 320, 2, 2); }
       q.fillStyle = '#5a4a32'; for (let y = 8; y < 320; y += 11) for (let x = 8; x < 512; x += 11) { q.beginPath(); q.arc(x, y, 2, 0, 7); q.fill(); }   // 브레드보드 구멍 격자
-      q.fillStyle = 'rgba(200,40,40,.7)'; q.fillRect(0, 3, 512, 2); q.fillStyle = 'rgba(40,70,200,.7)'; q.fillRect(0, 314, 512, 2); q.fillStyle = 'rgba(90,60,30,.55)'; q.font = 'bold 13px monospace'; q.fillText('PB-104  2008.03  과학실', 330, 300);
+      q.fillStyle = 'rgba(200,40,40,.7)'; q.fillRect(0, 3, 512, 2); q.fillStyle = 'rgba(40,70,200,.7)'; q.fillRect(0, 314, 512, 2); q.fillStyle = 'rgba(90,60,30,.55)'; q.font = 'bold 13px monospace'; q.fillText('PB-104  2008.03', 380, 306);
       const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; })();
     const T = .3, bx0 = -(C - 1) * T / 2, by0 = (R - 1) * T / 2, board = new THREE.Mesh(new THREE.BoxGeometry(C * T + .7, R * T + .2, .05), new THREE.MeshStandardMaterial({ map: bt, roughness: .75 })); board.position.z = -.04; sc.add(board);
     const brassM = new THREE.MeshStandardMaterial({ color: 0xc8a050, metalness: .9, roughness: .3 }), slotM = new THREE.MeshBasicMaterial({ color: 0x2a1c08 });
     const src = new THREE.Mesh(new THREE.BoxGeometry(.16, .18, .1), new THREE.MeshStandardMaterial({ color: 0xd8a820, roughness: .4 })); src.position.set(bx0 - .3, by0 - r0 * T, .02); sc.add(src);
     const brk = new THREE.Mesh(new THREE.BoxGeometry(.16, .2, .1), new THREE.MeshStandardMaterial({ color: 0x3a8ab8, roughness: .4, emissive: 0x000000 })); brk.position.set(bx0 + (C - 1) * T + .3, by0 - r1 * T, .02); sc.add(brk);
+    [['전원', src], ['차단기', brk]].forEach(([t, m]) => { const o = document.createElement('canvas'); o.width = 192; o.height = 72; const q = o.getContext('2d'); q.fillStyle = '#1c1812'; q.fillRect(0, 0, 192, 72); q.fillStyle = '#fff2d0'; q.font = 'bold 46px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(window.__i18n ? window.__i18n.tr(t) : t, 96, 39, 180);   // 색만 보고 찾지 않게 이름표를 붙인다
+      const tx = new THREE.CanvasTexture(o); tx.colorSpace = THREE.SRGBColorSpace; const lb = new THREE.Mesh(new THREE.PlaneGeometry(.27, .101), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false })); lb.position.set(m.position.x, m.position.y - .17, .02); sc.add(lb); });
     const tiles = []; const cu = c3 => new THREE.MeshStandardMaterial({ color: c3, metalness: .05, roughness: .45, emissive: 0x000000 });   // PVC 피복
     const copper = new THREE.MeshStandardMaterial({ color: 0xd08850, metalness: .9, roughness: .3 }), wireG = new THREE.CylinderGeometry(.018, .018, T / 2 - .05, 10), tipG = new THREE.CylinderGeometry(.009, .009, .05, 8);
     const build = (y, x) => { const t = tiles[y * C + x]; while (t.arms.children.length) t.arms.remove(t.arms.children[0]); const m = grid[y][x];
@@ -1170,7 +1178,8 @@ function simon({ title = '순서 따라 하기', pads = ['도', '레', '미', '�
   keys(e => { if (e.type === 'keydown' && /^(Digit|Numpad)[1-4]$/.test(e.code)) press(+e.code.slice(-1) - 1); });
   MG.sm = { get seq() { return seq.slice(); }, get busy() { return busy; } };   // 테스트 훅
   play();
-  // 3D 방송실 차임 조작반: 철판 위 조명 누름 버튼 4개 — 소리가 나면 버튼이 켜지며 들어가고 위 램프가 깜박인다 (클릭 또는 1~4 키)
+  // 3D 무대: 이름에 맞는 악기를 놓는다 — 실로폰(음판 넷 · 채) · 드럼(킥 · 스네어 · 하이햇 · 심벌 · 스틱) · 그 밖에는 방송실 차임 조작반 (예전엔 실로폰도 드럼도 조작반이었다)
+  const look = /실로폰/.test(title) ? 'xylo' : /드럼/.test(title) ? 'drum' : 'panel';
   (() => { let rr; try { rr = makeGL({ antialias: true }); } catch (e) { return; }
     rr.setPixelRatio(Math.min(2, devicePixelRatio || 1)); rr.setSize(440, 280); rr.outputColorSpace = THREE.SRGBColorSpace; rr.toneMapping = THREE.ACESFilmicToneMapping; rr.domElement.className = 'mgCanvas'; rr.domElement.dataset.own3d = '1'; $('mgBody').insertBefore(rr.domElement, box); box.style.display = 'none';
     const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0c0a08); const cam = new THREE.PerspectiveCamera(34, 440 / 280, .05, 20); cam.position.set(0, 1.5, 1.4); cam.lookAt(0, 0, 0);
@@ -1182,18 +1191,52 @@ function simon({ title = '순서 따라 하기', pads = ['도', '레', '미', '�
       q.font = 'bold 15px sans-serif'; pads.forEach((n, i) => q.fillText(`${i + 1}  ${n}`, 64 + i * 128, 344)); q.font = '11px monospace'; q.fillText('사용 후 반드시 전원을 끌 것 — 방송부', 256, 372);
       [[16, 16], [496, 16], [16, 368], [496, 368]].forEach(([x, y]) => { q.fillStyle = '#7a7c76'; q.beginPath(); q.arc(x, y, 7, 0, 7); q.fill(); q.strokeStyle = '#333'; q.beginPath(); q.moveTo(x - 5, y); q.lineTo(x + 5, y); q.stroke(); });
       const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-    const pnl = new THREE.Mesh(new THREE.BoxGeometry(1.3, .04, .98), [M(0x9a9c96), M(0x9a9c96), M(0xb4b6ae, { map: plate, roughness: .6, metalness: .3 }), M(0x9a9c96), M(0x9a9c96), M(0x9a9c96)]); pnl.position.y = -.03; sc.add(pnl);
-    const bars = cols.map((c3, i) => { const m = new THREE.MeshStandardMaterial({ color: c3, roughness: .25, emissive: c3, emissiveIntensity: 0, transparent: true, opacity: .92 });
+    if (look === 'panel') { const pnl = new THREE.Mesh(new THREE.BoxGeometry(1.3, .04, .98), [M(0x9a9c96), M(0x9a9c96), M(0xb4b6ae, { map: plate, roughness: .6, metalness: .3 }), M(0x9a9c96), M(0x9a9c96), M(0x9a9c96)]); pnl.position.y = -.03; sc.add(pnl); }
+    const bars = look !== 'panel' ? instrument(sc, M, look) : cols.map((c3, i) => { const m = new THREE.MeshStandardMaterial({ color: c3, roughness: .25, emissive: c3, emissiveIntensity: 0, transparent: true, opacity: .92 });
       const x = -.4875 + i * .325, bez = new THREE.Mesh(new THREE.BoxGeometry(.24, .03, .24), M(0x2a2a2a, { metalness: .5 })); bez.position.set(x, -.005, .06); sc.add(bez);
       const b = new THREE.Mesh(new THREE.BoxGeometry(.19, .06, .19), m); b.position.set(x, .02, .06); b.userData.i = i; sc.add(b);
       const lab = document.createElement('canvas'); lab.width = 64; lab.height = 64; const g2 = lab.getContext('2d'); g2.fillStyle = 'rgba(255,255,255,.85)'; g2.font = 'bold 34px sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText(String(i + 1), 32, 34); const t = new THREE.CanvasTexture(lab);
       const lp = new THREE.Mesh(new THREE.PlaneGeometry(.1, .1), new THREE.MeshBasicMaterial({ map: t, transparent: true })); lp.rotation.x = -Math.PI / 2; lp.position.set(0, .031, 0); b.add(lp);
-      const vu = new THREE.Mesh(new THREE.SphereGeometry(.025, 12, 8), M(0x301010, { emissive: 0xff3020, emissiveIntensity: 0 })); vu.position.set(x, .0, -.24); sc.add(vu); return { b, m, sh: 0, vu }; });
-    let hitT = 0, hitI = 0; const rc = new THREE.Raycaster(), mv = new THREE.Vector2();
-    rr.domElement.addEventListener('mousedown', e => { const bb = rr.domElement.getBoundingClientRect(); mv.set((e.clientX - bb.left) / bb.width * 2 - 1, -((e.clientY - bb.top) / bb.height) * 2 + 1); rc.setFromCamera(mv, cam); const h = rc.intersectObjects(bars.map(o => o.b))[0]; if (h) { hitI = h.object.userData.i; hitT = 1; press(hitI); } });
-    loop3(fk => { bars.forEach((o, i) => { const on = el[i].classList.contains('on'); if (on) o.sh = 1; o.m.emissiveIntensity = on ? 1.1 : .05; o.sh *= Math.pow(.85, fk); o.b.position.y = .02 - o.sh * .022; o.vu.material.emissiveIntensity = on ? 2 : 0; });
-      hitT = Math.max(0, hitT - .08 * fk); rr.render(sc, cam); }); })();
+      const vu = new THREE.Mesh(new THREE.SphereGeometry(.025, 12, 8), M(0x301010, { emissive: 0xff3020, emissiveIntensity: 0 })); vu.position.set(x, .0, -.24); sc.add(vu); return { hit: [b], sh: 0, move(sh, on) { m.emissiveIntensity = on ? 1.1 : .05; b.position.y = .02 - sh * .022; vu.material.emissiveIntensity = on ? 2 : 0; } }; });
+    const rc = new THREE.Raycaster(), mv = new THREE.Vector2();
+    rr.domElement.addEventListener('mousedown', e => { const bb = rr.domElement.getBoundingClientRect(); mv.set((e.clientX - bb.left) / bb.width * 2 - 1, -((e.clientY - bb.top) / bb.height) * 2 + 1); rc.setFromCamera(mv, cam); const h = rc.intersectObjects(bars.flatMap(o => o.hit), true)[0]; if (h) { let q = h.object; while (q && q.userData.i === undefined) q = q.parent; if (q) press(q.userData.i); } });
+    loop3(fk => { bars.forEach((o, i) => { const on = el[i].classList.contains('on'); if (on) o.sh = 1; o.sh *= Math.pow(.85, fk); o.move(o.sh, on, fk); }); if (bars.stick) bars.stick(el.findIndex(b => b.classList.contains('on')), fk);
+      rr.render(sc, cam); }); })();
   return p;
+}
+
+// 순서 따라 하기의 악기 모형. 칸마다 { hit 누르는 곳, move(눌림 0~1, 켜짐) } 을 돌려주고, stick(i) 은 채 · 스틱을 i 번째 위로 옮긴다
+function instrument(sc, M, look) {
+  const T = v => window.__i18n ? window.__i18n.tr(v) : v, COL = [0xc84a3a, 0xd8b040, 0x4aa86a, 0x4a7ad0], xy = look === 'xylo', NAME = xy ? ['도', '레', '미', '솔'] : ['킥', '스네어', '하이햇', '심벌'];
+  const add = (g, geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
+  add(sc, new THREE.PlaneGeometry(4, 3), M(xy ? 0xa8805a : 0x5a5048, { map: woodMap(), roughness: .7 }), 0, -.06, 0).rotation.x = -Math.PI / 2;
+  sc.add(new THREE.HemisphereLight(0xfff4e4, 0x3a3028, .7));
+  // 이름표: 숫자 키와 이름
+  const label = i => { const o = document.createElement('canvas'); o.width = 192; o.height = 96; const q = o.getContext('2d'); q.fillStyle = '#f4ecd4'; q.fillRect(0, 0, 192, 96); q.fillStyle = '#' + COL[i].toString(16).padStart(6, '0'); q.fillRect(0, 0, 70, 96); q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillStyle = '#fff'; q.font = 'bold 62px sans-serif'; q.fillText(String(i + 1), 35, 52); q.fillStyle = '#2a2018'; q.font = 'bold 40px sans-serif'; q.fillText(T(NAME[i]), 131, 52, 112);
+    const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.Mesh(new THREE.PlaneGeometry(.24, .12), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); };
+  const glow = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .35, emissive: c, emissiveIntensity: 0 }, o)), chrome = M(0xc8ccd0, { metalness: .35, roughness: .25 }), wood = M(0x7a4a24, { roughness: .6 }), out = [], top = [];
+  if (xy) {
+    // 나무 틀: 긴 쪽(낮은 음)에서 짧은 쪽으로 좁아지는 두 막대 위에 음판 넷
+    [-1, 1].forEach(s => { const b = add(sc, new THREE.BoxGeometry(1.36, .07, .07), wood, 0, -.02, s * .235); b.rotation.y = s * .09; });
+    [-.66, .66].forEach((x, k) => add(sc, new THREE.BoxGeometry(.07, .07, k ? .4 : .62), wood, x, -.02, 0));
+    COL.forEach((c, i) => { const L = .86 - i * .1, x = -.465 + i * .31, g = new THREE.Group(), m = glow(c, { metalness: .25, roughness: .25 }); g.position.set(x, .045, 0); g.userData.i = i; sc.add(g); add(g, new THREE.BoxGeometry(.24, .03, L), m, 0, 0, 0);
+      [-1, 1].forEach(s => add(g, new THREE.CylinderGeometry(.018, .018, .014, 14), chrome, 0, .02, s * (L / 2 - .09)));
+      const lb = label(i); lb.rotation.x = -Math.PI / 2 + .25; lb.position.set(x, .0, .56); sc.add(lb); top.push([x, .075, .02]);
+      out.push({ hit: [g], sh: 0, move(sh, on) { m.emissiveIntensity = on ? .95 : .03; g.position.y = .045 - sh * .014; } }); });
+  } else {
+    // 드럼 세트를 앞에서 내려다본다: 킥(앞을 본 큰북) · 스네어 · 하이햇 · 심벌
+    const skin = c => glow(0xece6d6, { emissive: c, roughness: .8 }), at = [[-.52, .2, -.12], [-.12, .1, .12], [.24, .2, .1], [.6, .34, -.08]];
+    COL.forEach((c, i) => { const g = new THREE.Group(), [x, y, z] = at[i]; g.position.set(x, y, z); g.userData.i = i; sc.add(g); let m;
+      if (i < 2) { const r = i ? .165 : .25, h = i ? .13 : .26, shell = add(g, new THREE.CylinderGeometry(r, r, h, 36), M(i ? 0xb8bcc0 : 0x7a1c1c, { roughness: .3 }), 0, 0, 0); m = skin(c); add(g, new THREE.CylinderGeometry(r * .95, r * .95, h + .012, 36), m, 0, 0, 0); [-1, 1].forEach(s => { const t = add(g, new THREE.TorusGeometry(r, .011, 8, 36), chrome, 0, s * h / 2, 0); t.rotation.x = Math.PI / 2; }); for (let k = 0; k < 8; k++) add(g, new THREE.BoxGeometry(.016, h * .7, .016), chrome, Math.cos(k * Math.PI / 4) * r, 0, Math.sin(k * Math.PI / 4) * r); if (!i) g.rotation.x = 1.05; }   // 킥은 눕혀서 앞면을 보인다
+      else { const r = i === 2 ? .165 : .215; m = glow(0xd8a840, { emissive: c, metalness: .4, roughness: .28 }); const cone = (y0, f) => { const k = add(g, new THREE.CylinderGeometry(.03, r, .035, 40, 1), m, 0, y0, 0); k.scale.y = f; }; cone(0, 1); if (i === 2) cone(-.035, -1); add(g, new THREE.SphereGeometry(.035, 16, 10), m, 0, .02, 0); const st = add(sc, new THREE.CylinderGeometry(.01, .01, y + .1, 8), chrome, x, (y - .06) / 2, z); st.position.y = y / 2 - .03; for (let k = 0; k < 3; k++) { const leg = add(sc, new THREE.CylinderGeometry(.007, .007, .2, 6), chrome, x + Math.sin(k * 2.09) * .07, -.01, z + Math.cos(k * 2.09) * .07); leg.rotation.set(Math.cos(k * 2.09) * .9, 0, -Math.sin(k * 2.09) * .9); } if (i === 3) g.rotation.x = .2; }
+      const lb = label(i); lb.rotation.x = -Math.PI / 2 + .35; lb.position.set([-.52, -.16, .2, .56][i], .0, .47); sc.add(lb); top.push([x, y + (i === 0 ? .2 : i === 1 ? .08 : .04), z + (i ? .03 : .16)]); const rx = g.rotation.x;
+      out.push({ hit: [g], sh: 0, move(sh, on) { m.emissiveIntensity = on ? .8 : .02; if (i < 2) g.scale.setScalar(1 + sh * .035); else g.rotation.x = rx + (calm() ? 0 : sh * .16); } }); });
+  }
+  // 채 · 스틱: 켜진 칸을 두드린다
+  const st = new THREE.Group(), shaft = add(st, new THREE.CylinderGeometry(.009, .011, .52, 10), M(0xd8b078), 0, .095, .25); shaft.rotation.x = 1.25; st.rotation.y = .55;   // 앞 오른쪽에서 뻗어 온 채
+  add(st, new THREE.SphereGeometry(xy ? .034 : .017, 16, 12), M(xy ? 0xf0e8d0 : 0xd8b078, { roughness: .5 }), 0, .012, .008); st.position.set(.1, .26, .3); sc.add(st); let last = 1;
+  out.stick = (i, fk) => { if (i >= 0) last = i; const [x, y, z] = top[last], k = ez(.4, fk); st.position.x += (x - st.position.x) * k; st.position.y += (y + (i >= 0 ? .02 : .2) - st.position.y) * k; st.position.z += (z - st.position.z) * k; };
+  return out;
 }
 
 /* ---------- 11. 타이밍 (게이지) ---------- */
@@ -2414,7 +2457,7 @@ function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' 
     stir = 1.0;
     if (ph >= 6.95 && ph <= 7.45 && temp <= 42) {
       sfx.unlock(); endWith('중화됐다 — 하얀 결정이 맺힌다');
-    } else if (temp > 75) {
+    } else if (temp > 75 || (ph >= 6.95 && ph <= 7.45)) {   // pH 는 맞는데 뜨거울 때도 온도를 짚어 준다 (예전엔 맞는 pH 를 다시 맞추라고 했다)
       sfx.buzz(); status('너무 뜨겁다 — 완충 냉각액(3번)으로 온도부터 낮춰야 한다', 'err');
     } else {
       status(`현재 pH ${ph.toFixed(2)} — 목표 중성 범위(7.0~7.4)에 맞춘 뒤 교반하세요`, 'err');
@@ -2485,19 +2528,19 @@ function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' 
   //   뷰렛/버튼을 클릭하면 같은 시약 투입·교반. 방울은 실제로 떨어진다.
   (() => { let r; try { r = makeGL({ antialias: true }); } catch (e) { return; }
     r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(460, 300); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.domElement.className = 'mgCanvas'; r.domElement.dataset.own3d = '1'; c.dataset.st = '1'; c.parentNode.insertBefore(r.domElement, c); c.style.display = 'none';
-    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0d1014); const cam = new THREE.PerspectiveCamera(34, 460 / 300, .05, 20); cam.position.set(0, .75, 2.3); cam.lookAt(0, .42, 0);
-    sc.add(new THREE.HemisphereLight(0xeef4ff, 0x14100c, .65)); const L = new THREE.SpotLight(0xffffff, 18, 7, .7, .5, 1.3); L.position.set(.6, 2.2, 1.6); sc.add(L, L.target);
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0d1014); const cam = new THREE.PerspectiveCamera(34, 460 / 300, .05, 20); cam.position.set(0, .8, 2.3); cam.lookAt(0, .47, 0);
+    sc.add(new THREE.HemisphereLight(0xeef4ff, 0x14100c, .9)); const L = new THREE.SpotLight(0xffffff, 18, 7, .7, .5, 1.3); L.position.set(.6, 2.2, 1.6); sc.add(L, L.target);
     const M = (c3, o = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c3, roughness: .5 }, o)), glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .22, roughness: .05, side: THREE.DoubleSide, depthWrite: false });
     const top = new THREE.Mesh(new THREE.BoxGeometry(2.4, .06, 1.1), M(0x1c2a24, { roughness: .35 })); top.position.y = -.03; sc.add(top);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.3, 10), M(0xb0b4b8, { metalness: .9, roughness: .25 })); rod.position.set(0, .65, -.32); sc.add(rod);
     const bar = new THREE.Mesh(new THREE.CylinderGeometry(.01, .01, 1.0, 8), rod.material); bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.12, -.32); sc.add(bar);
     const gradTex = (w, h, draw) => { const cv2 = document.createElement('canvas'); cv2.width = w; cv2.height = h; const q = cv2.getContext('2d'); draw(q); const t = new THREE.CanvasTexture(cv2); t.colorSpace = THREE.SRGBColorSpace; return t; };
     const buretteTex = gradTex(64, 512, q => { q.strokeStyle = '#1a1a1a'; q.fillStyle = '#1a1a1a'; q.font = 'bold 22px sans-serif'; for (let k = 0; k <= 50; k++) { const y = 20 + k * 9.4; q.lineWidth = k % 5 ? 1.5 : 3; q.beginPath(); q.moveTo(0, y); q.lineTo(k % 5 ? 18 : 34, y); q.stroke(); if (k % 10 === 0) q.fillText(String(k), 36, y + 8); } });
-    const LBL = ['HCl 0.1M', 'NaOH 0.1M', 'Buffer'], labTex = k => gradTex(128, 64, q => { q.fillStyle = '#f4efe0'; q.fillRect(0, 0, 128, 64); q.strokeStyle = '#a02020'; q.lineWidth = 4; q.strokeRect(3, 3, 122, 58); q.fillStyle = '#1a1a1a'; q.font = 'bold 22px sans-serif'; q.textAlign = 'center'; q.fillText(LBL[k], 64, 40); });
+    const LBL = ['HCl', 'NaOH', 'Buffer'], labTex = k => gradTex(128, 112, q => { q.fillStyle = '#f4efe0'; q.fillRect(0, 0, 128, 112); q.strokeStyle = '#a02020'; q.lineWidth = 4; q.strokeRect(3, 3, 122, 106); q.fillStyle = '#1a1a1a'; q.font = 'bold 66px sans-serif'; q.textAlign = 'center'; q.fillText(String(k + 1), 64, 64); q.font = 'bold 26px sans-serif'; q.fillText(LBL[k], 64, 98, 116); });   // 큰 번호 = 누를 키
     const cols = [0xff5a5a, 0x5a9eff, 0x60ffb0], XS = [-.34, 0, .34], burs = XS.map((x, k) => { const g2 = new THREE.Group(); g2.position.set(x, .62, -.12);
       const tube = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .62, 16, 1, true), glass); tube.position.y = .2; g2.add(tube);
       const scale = new THREE.Mesh(new THREE.CylinderGeometry(.0305, .0305, .56, 16, 1, true, -.6, 1.2), new THREE.MeshBasicMaterial({ map: buretteTex, transparent: true, alphaTest: .1, depthWrite: false })); scale.position.y = .2; g2.add(scale);
-      const tag = new THREE.Mesh(new THREE.PlaneGeometry(.11, .055), new THREE.MeshStandardMaterial({ map: labTex(k), roughness: .8 })); tag.position.set(0, .44, .04); g2.add(tag);
+      const tag = new THREE.Mesh(new THREE.PlaneGeometry(.18, .158), new THREE.MeshStandardMaterial({ map: labTex(k), roughness: .8, emissive: 0x3a362c })); tag.position.set(0, .36, .05); g2.add(tag);
       const liq = new THREE.Mesh(new THREE.CylinderGeometry(.026, .026, .5, 16), new THREE.MeshPhysicalMaterial({ color: 0xe4eef4, transparent: true, opacity: .42, roughness: .05 })); liq.position.y = .16; g2.add(liq);   // 무색 투명 용액 (메니스커스 위까지)
       const tip = new THREE.Mesh(new THREE.ConeGeometry(.018, .09, 12), glass); tip.rotation.x = Math.PI; tip.position.y = -.15; g2.add(tip);
       const cock = new THREE.Group(); cock.position.y = -.09; g2.add(cock); const ck = new THREE.Mesh(new THREE.BoxGeometry(.09, .014, .018), M(0xf2f2ee, { roughness: .3 })); cock.add(ck); const ckb = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, .03, 12), glass); ckb.rotation.x = Math.PI / 2; cock.add(ckb);   // 테플론 콕
@@ -2508,8 +2551,8 @@ function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' 
     const bkTex = gradTex(512, 256, q => { q.fillStyle = '#ffffff'; q.strokeStyle = '#ffffff'; q.font = 'bold 26px sans-serif'; for (let k = 1; k <= 5; k++) { const y = 236 - k * 40; q.lineWidth = 4; q.beginPath(); q.moveTo(196, y); q.lineTo(250, y); q.stroke(); q.fillText(k * 100 + '', 256, y + 9); q.lineWidth = 2; q.beginPath(); q.moveTo(196, y + 20); q.lineTo(224, y + 20); q.stroke(); } q.font = 'bold 30px serif'; q.fillText('600 mL', 330, 60); q.font = '22px sans-serif'; q.fillText('600 mL', 334, 92); });
     const bkScale = new THREE.Mesh(new THREE.CylinderGeometry(.242, .222, .36, 32, 1, true, -1.2, 2.4), new THREE.MeshBasicMaterial({ map: bkTex, transparent: true, alphaTest: .05, depthWrite: false, opacity: .85 })); bkScale.position.copy(bk.position); sc.add(bkScale);
     const lip = new THREE.Mesh(new THREE.TorusGeometry(.24, .006, 6, 40), glass); lip.rotation.x = Math.PI / 2; lip.position.set(0, .36, 0); sc.add(lip);
-    const btbB = new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, .16, 18), new THREE.MeshStandardMaterial({ color: 0x5a3010, transparent: true, opacity: .85, roughness: .15 })); btbB.position.set(.55, .08, .28); sc.add(btbB); const btbC = new THREE.Mesh(new THREE.CylinderGeometry(.018, .03, .07, 12), M(0x1a1a1a)); btbC.position.set(.55, .2, .28); sc.add(btbC);
-    const btbL = new THREE.Mesh(new THREE.PlaneGeometry(.08, .05), new THREE.MeshStandardMaterial({ map: gradTex(96, 64, q => { q.fillStyle = '#f2ecd8'; q.fillRect(0, 0, 96, 64); q.fillStyle = '#123'; q.font = 'bold 30px sans-serif'; q.fillText('BTB', 12, 44); }) })); btbL.position.set(.55, .09, .332); sc.add(btbL);
+    const btbB = new THREE.Mesh(new THREE.CylinderGeometry(.05, .055, .16, 18), new THREE.MeshStandardMaterial({ color: 0x5a3010, transparent: true, opacity: .85, roughness: .15 })); btbB.position.set(-.46, .08, .1); sc.add(btbB); const btbC = new THREE.Mesh(new THREE.CylinderGeometry(.018, .03, .07, 12), M(0x1a1a1a)); btbC.position.set(-.46, .2, .1); sc.add(btbC);
+    const btbL = new THREE.Mesh(new THREE.PlaneGeometry(.08, .05), new THREE.MeshStandardMaterial({ map: gradTex(96, 64, q => { q.fillStyle = '#f2ecd8'; q.fillRect(0, 0, 96, 64); q.fillStyle = '#123'; q.font = 'bold 30px sans-serif'; q.fillText('BTB', 12, 44); }) })); btbL.position.set(-.46, .09, .158); sc.add(btbL);
     let cloud = null;   // 방울이 떨어진 자리에서 퍼지는 시약 색 구름
     const bkBot = new THREE.Mesh(new THREE.CircleGeometry(.22, 32), glass); bkBot.rotation.x = -Math.PI / 2; bkBot.position.set(0, .005, 0); sc.add(bkBot);
     const liqM = new THREE.MeshStandardMaterial({ color: 0xff7060, transparent: true, opacity: .8, roughness: .1 }); const liq = new THREE.Mesh(new THREE.CylinderGeometry(.225, .215, .22, 32), liqM); liq.position.set(0, .115, 0); sc.add(liq);
@@ -2534,7 +2577,7 @@ function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' 
       for (let i = dropsG.length - 1; i >= 0; i--) { const m = dropsG[i]; m.userData.v += .004 * fk; m.position.y -= m.userData.v * fk; m.position.z += (0 - m.position.z) * ez(.08, fk); m.position.x += (m.userData.tx - m.position.x) * ez(.08, fk); if (m.position.y < .23) { sc.remove(m); dropsG.splice(i, 1); if (cloud) cloud.userData.go = true; } }
       if (cloud && cloud.userData.go) { const u = cloud.userData; u.t += .016 * fk; cloud.scale.setScalar(1 + u.t * 6 * (1 + stir * 3)); cloud.material.opacity = Math.max(0, .75 * (1 - u.t / 1.4)); cloud.rotation.z += (.02 + stir * .2) * fk; if (u.t > 1.4) { sc.remove(cloud); cloud = null; } }
       burs.forEach(o => { o.cock.rotation.y *= Math.pow(.9, fk); });
-      const okPh = ph >= 6.95 && ph <= 7.45, bc3 = btb(ph); liqM.color.setRGB(bc3[0] / 255, bc3[1] / 255, bc3[2] / 255, THREE.SRGBColorSpace); liqM.emissive = liqM.color.clone().multiplyScalar(.12);
+      const okPh = ph >= 6.95 && ph <= 7.45, bc3 = btb(ph); liqM.color.setRGB(bc3[0] / 255, bc3[1] / 255, bc3[2] / 255, THREE.SRGBColorSpace); liqM.emissive.copy(liqM.color).multiplyScalar(.12);
       sp += (.05 + stir * .6) * fk; stirB.rotation.y = sp; surf.position.y = .226 + Math.sin(performance.now() / 120) * .004 * (1 + stir * 4);
       const txt = ph.toFixed(2) + '|' + temp.toFixed(0); if (txt !== lastTxt) { lastTxt = txt; mg2.fillStyle = '#0a140e'; mg2.fillRect(0, 0, 256, 160); mg2.font = 'bold 50px monospace'; mg2.fillStyle = okPh ? '#60ffa8' : '#ffd060'; mg2.fillText('pH ' + ph.toFixed(2), 14, 64); mg2.font = 'bold 40px monospace'; mg2.fillStyle = temp <= 42 ? '#80d8ff' : '#ff6060'; mg2.fillText(temp.toFixed(0) + ' °C', 14, 130); mg2.font = '18px sans-serif'; mg2.fillStyle = '#8aa'; mg2.fillText('7.0~7.4 · ≤42°C', 120, 150); mt.needsUpdate = true; }
       btn.material.emissive.setHex(okPh && temp <= 42 ? 0x40ff60 : 0x300000); btn.position.y = .03 - stir * .015; r.render(sc, cam); }); })();
@@ -2906,7 +2949,7 @@ function mountSketchLineCanvas() {
       draw();
     }
   };
-  c.onpointerup = () => { dragging = false; draw(); };
+  const lift = () => { if (dragging) { dragging = false; draw(); } }; addEventListener('pointerup', lift); addEventListener('pointercancel', lift); cleanups.push(() => { removeEventListener('pointerup', lift); removeEventListener('pointercancel', lift); });   // 종이 밖에서 떼어도 놓은 것이다
 
   keys(e => {
     if (e.type !== 'keydown' || e.repeat) return;
@@ -3206,7 +3249,7 @@ function gachaCrank({ title = '급식실 캡슐 뽑기 기계 — 동전 투입 
     g.restore(); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(76, 70, 40, 76);
     // 동전 투입구 (크롬 판)
     const cp = g.createLinearGradient(66, 156, 176, 236); cp.addColorStop(0, '#f4f6f8'); cp.addColorStop(1, '#8a9096'); g.fillStyle = cp; g.fillRect(66, 156, 108, 80); g.strokeStyle = coinIn ? '#58ff9a' : '#ffd068'; g.lineWidth = 2.5; g.strokeRect(66, 156, 108, 80);
-    g.fillStyle = '#1a1a1a'; g.fillRect(114, 166, 6, 30); g.fillStyle = '#3a3a3a'; g.font = 'bold 9px sans-serif'; g.fillText('100', 108, 210);
+    g.fillStyle = '#1a1a1a'; g.fillRect(114, 166, 6, 30); g.fillStyle = '#3a3a3a'; g.font = 'bold 9px sans-serif'; g.fillText('100', 126, 184);
     g.fillStyle = '#1a1a1a'; g.font = 'bold 11px sans-serif'; g.fillText(coinIn ? '✓ 100원 투입됨' : '1. 100원 동전', 74, 218, 84); g.font = '10px sans-serif'; g.fillText(coinIn ? '손잡이를 돌리자' : '투입구 [클릭]', 74, 232, 84);
     // 크롬 손잡이 (T자 그립)
     const cx = 295, cy = 195;

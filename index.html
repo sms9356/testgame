@@ -603,10 +603,11 @@
   #mgStatus.ok:before{content:'✓ '}#mgStatus.err:before{content:'✕ '}   /* 색을 못 가려도 맞고 틀림을 안다 */
   #mgBody canvas{touch-action:none}
   #mg .win{transition:border-color .2s,box-shadow .2s}
-  #mg.mgOk .win{border-color:#6fe09c;box-shadow:0 0 0 2px rgba(111,224,156,.55),0 0 60px rgba(80,200,130,.28)}
-  #mg.mgBad > .win{border-color:#ff7a6a;box-shadow:0 0 0 2px rgba(255,110,90,.6),0 0 40px rgba(200,60,40,.25);animation:shk .28s}
+  /* 테두리 신호는 uiDesign.css 의 공통 창 테두리(!important)보다 위에 있어야 보인다 */
+  #mg.mgOk > .win{border-color:#6fe09c!important;box-shadow:0 0 0 2px rgba(111,224,156,.55),0 0 60px rgba(80,200,130,.28)!important}
+  #mg.mgBad > .win{border-color:#ff7a6a!important;box-shadow:0 0 0 2px rgba(255,110,90,.6),0 0 40px rgba(200,60,40,.25)!important;animation:shk .28s}
   body.reduce-motion #mg.show > .win,body.flash-reduce #mg.mgBad > .win{animation:none}
-  #mg .head .x{white-space:nowrap;flex:none}
+  #mg .head .x{white-space:nowrap;flex:none}#mg .win .head b{text-align:left;letter-spacing:.1em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.35}
   #mg.mgOk #mgStatus{font-size:17px;font-weight:700;letter-spacing:.08em}
   #mgKeys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
   #mgKeys button{min-width:52px;min-height:46px;padding:6px 12px;font:600 15px inherit;font-family:inherit;color:#efe6cf;background:linear-gradient(#2c343d,#171c22);border:1px solid #6a7480;border-radius:8px;touch-action:none}

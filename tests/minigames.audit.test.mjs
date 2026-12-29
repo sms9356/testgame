@@ -4,7 +4,7 @@ import { createEnv } from '../tools/minigames/fakeDom.mjs'; import { KINDS } fro
 import { SOLVE, slideTable, ringPath, fusePress, valvePath, mazePath } from '../tools/minigames/solvers.mjs';
 const IDS = Object.keys(KINDS), kindOf = id => KINDS[id].kind || id, settle = async () => { for (let i = 0; i < 4; i++) await null; };
 const open = (env, id, extra) => { const o = { ...KINDS[id].opts(), ...extra }, st = env.run(kindOf(id), o); return [st, o]; };
-const clean = (env, base, msg) => { const lk = env.leaks(); lk.gl = Math.min(lk.gl, 1); assert.deepEqual(lk, { ...base, gl: lk.gl }, msg + ' — 닫은 뒤 남은 타이머 · 루프 · 이벤트 · WebGL'); };
+const clean = (env, base, msg) => { env.step(240); const lk = env.leaks(); lk.gl = Math.min(lk.gl, 1); assert.deepEqual(lk, { ...base, gl: lk.gl }, msg + ' — 닫은 뒤 남은 타이머 · 루프 · 이벤트 · WebGL'); };
 const status = env => env.doc.getElementById('mgStatus').textContent;
 
 for (const [fps, gl] of [[60, true], [30, true], [144, true], [60, false]]) test(`모든 놀이를 실제 입력으로 이긴다 · ${fps}프레임${gl ? '' : ' · WebGL 없는 PC'}`, async () => {

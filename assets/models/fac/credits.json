@@ -346,6 +346,27 @@
   "SM_FAC_WKGB",
   "SM_FAC_WOUT",
   "SM_FAC_WTNK",
-  "SM_FAC_XPNL"
+  "SM_FAC_XPNL",
+  "SM_FAC_UPLT",
+  "SM_FAC_TRKA",
+  "SM_FAC_TRKB",
+  "SM_FAC_VFAN",
+  "SM_FAC_HIST",
+  "SM_FAC_ASTRO",
+  "SM_FAC_GBKS",
+  "SM_FAC_TLIN",
+  "SM_FAC_HCSA",
+  "SM_FAC_TROF",
+  "SM_FAC_TCPD",
+  "SM_FAC_PFRM",
+  "SM_FAC_MODL",
+  "SM_FAC_LEDG",
+  "SM_FAC_FCHS",
+  "SM_FAC_OBRD",
+  "SM_FAC_ORGN",
+  "SM_FAC_STOL",
+  "SM_FAC_ODSK",
+  "SM_FAC_STOV",
+  "SM_FAC_UNIF"
  ]
 }

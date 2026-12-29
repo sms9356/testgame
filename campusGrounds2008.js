@@ -160,14 +160,11 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   { const K = clutterKit('grounds08_garden'); let parts = 0;
     if (!K.lite) {
       const brick = 0x8a4a38, cap = 0xa8a294, soil = 0x2e2218, wood = 0x7a5232, steel = 0x4a5056, stone = 0x8c887e, leaf = 0x2f4a26;
-      const MUMS = [0xd8a818, 0xe8e2cc, 0x8a1e28, 0x7a3a8a, 0xc86a18];   // 10월 국화: 노랑 · 흰 · 자주 · 보라 · 주황
-      // (1) 국화 화단 2: 붉은 벽돌 테두리(높이 .38) + 갓돌 + 흙 + 국화 포기
+      // (1) 국화 화단 2: 붉은 벽돌 테두리(높이 .38) + 갓돌 + 흙 — 꽃은 plantBeds.js 가 심는다 (v573: 공 모양 국화를 실물 모형으로)
       const bed = (cx, cz, W, D) => { if (!free(cx, cz, 1.2)) return;
         K.box(W, .38, .2, brick, cx, 0, cz - D / 2 + .1); K.box(W, .38, .2, brick, cx, 0, cz + D / 2 - .1); K.box(.2, .38, D - .4, brick, cx - W / 2 + .1, 0, cz); K.box(.2, .38, D - .4, brick, cx + W / 2 - .1, 0, cz);
         K.box(W + .06, .05, .26, cap, cx, .38, cz - D / 2 + .1); K.box(W + .06, .05, .26, cap, cx, .38, cz + D / 2 - .1); K.box(.26, .05, D - .46, cap, cx - W / 2 + .1, .38, cz); K.box(.26, .05, D - .46, cap, cx + W / 2 - .1, .38, cz);
         K.box(W - .4, .3, D - .4, soil, cx, 0, cz);
-        for (let i = 0; i < Math.floor((W - .6) / .42); i++) for (let j = 0; j < Math.floor((D - .6) / .42); j++) { const x = cx - W / 2 + .5 + i * .42 + (rnd() - .5) * .1, z = cz - D / 2 + .5 + j * .42 + (rnd() - .5) * .1, c = MUMS[(i + j * 2 + (rnd() * 2 | 0)) % MUMS.length];
-          K.sph(.13, leaf, x, .38, z, 6, 4); K.sph(.1, c, x + .03, .47, z - .02, 6, 4); K.sph(.08, c, x - .06, .45, z + .05, 6, 4); }
         col(cx - W / 2, cx + W / 2, cz - D / 2, cz + D / 2, .45); used.push([cx, cz, Math.max(W, D) / 2 + .6]); parts++; };
       bed(LAWN_GARDEN.bedA[0], LAWN_GARDEN.bedA[1], 7.0, 2.2); bed(LAWN_GARDEN.bedB[0], LAWN_GARDEN.bedB[1], 5.0, 2.0);
       // (2) 등나무 그늘막 5 × 3m: 각관 기둥 6 · 보 · 나무 살대 · 살대 위 마른 등나무 덩굴 · 아래 마주 보는 벤치 2 (가운데 통로 1.3m)

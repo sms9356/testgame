@@ -1,0 +1,12 @@
+// 선언도 수입도 안 된 이름을 찾는다 (node --check 는 문법만 본다 — 긴 import 줄 가운데에 // 주석이 끼어 뒤쪽 수입이 통째로 사라진 적이 있다)
+//   node --expose-internals tools/undef.cjs <파일 …>   → { 파일: [이름, …] } · 파일 안 어디서든 선언됐으면 통과시키는 거친 검사
+const acorn = require('internal/deps/acorn/acorn/dist/acorn'), fs = require('node:fs');
+const SKIP = { MemberExpression: n => (n.computed ? [] : ['property']), Property: n => (n.computed || n.shorthand ? [] : ['key']), PropertyDefinition: n => (n.computed ? [] : ['key']), MethodDefinition: n => (n.computed ? [] : ['key']), LabeledStatement: () => ['label'], BreakStatement: () => ['label'], ContinueStatement: () => ['label'], ImportSpecifier: () => ['imported'], ExportSpecifier: () => ['exported'], ExportAllDeclaration: () => ['exported'], MetaProperty: () => ['meta', 'property'] };
+const names = (p, out) => { if (!p) return; if (p.type === 'Identifier') out.add(p.name); else if (p.type === 'ObjectPattern') p.properties.forEach(q => names(q.value || q.argument, out)); else if (p.type === 'ArrayPattern') p.elements.forEach(q => names(q, out)); else if (p.type === 'AssignmentPattern') names(p.left, out); else if (p.type === 'RestElement') names(p.argument, out); };
+const res = {}; for (const f of process.argv.slice(2)) {
+  const decl = new Set(['arguments', 'undefined', 'NaN', 'Infinity']), use = new Map(), src = fs.readFileSync(f, 'utf8'), ast = acorn.parse(src, { ecmaVersion: 'latest', sourceType: 'module', locations: true });
+  const go = (n, skip) => { if (!n || typeof n.type !== 'string') return; if (n.type === 'Identifier') { if (!use.has(n.name)) use.set(n.name, n.loc.start.line); return; }
+    if (n.type === 'VariableDeclarator') names(n.id, decl); if (/Function/.test(n.type)) { if (n.id) decl.add(n.id.name); n.params.forEach(p => names(p, decl)); } if (/^Class/.test(n.type) && n.id) decl.add(n.id.name); if (n.type === 'CatchClause') names(n.param, decl); if (/^Import.*Specifier$/.test(n.type)) decl.add(n.local.name);
+    const no = SKIP[n.type] ? SKIP[n.type](n) : []; if (n.type === 'ExportNamedDeclaration' && n.source) return; for (const k in n) { if (k === 'loc' || no.includes(k)) continue; const v = n[k]; if (Array.isArray(v)) v.forEach(q => go(q)); else if (v && typeof v === 'object') go(v); } };
+  go(ast); res[f] = [...use].filter(([k]) => !decl.has(k) && !(k in globalThis) && !new RegExp(`typeof ${k.replace(/\$/g, '\\$')}\\b`).test(src)).map(([k, l]) => k + ':' + l);
+} console.log(JSON.stringify(res));

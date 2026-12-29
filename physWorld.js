@@ -32,7 +32,7 @@ export function createRapier(E, { max = 256, world, awakeMax = 40 } = {}) {
 
   // ── 엔진 몸체 만들기 ──
   const body = (t, x, y, z, a, b, c, d, { gs = 1, ld = 0, ad = 0, sleep = true, ccd = false, spin = true, extra = 0 } = {}) => { const r = new Q.RawRotation(a, b, c, d), o = RB.createRigidBody(true, put3(V1, x, y, z), r, gs, 0, false, V0, V0, V0, V0, Q0, true, true, true, spin, spin, spin, ld, ad, t, true, sleep, 0, ccd, 0, extra, 0); r.free(); return o; };
-  const collider = (sh, parent, g, m, f, e, x = 0, y = 0, z = 0, rot = null) => { const c = CO.createCollider(true, sh, put3(V1, x, y, z), rot || Q0, 1, m, V0, V0, Q0, 1, f, e, 0, 3, false, g, g, 15, 0, 0, 0, 0, parent != null, parent ?? 0, RB); sh.free(); return c; };
+  const collider = (sh, parent, g, m, f, e, x = 0, y = 0, z = 0, rot = null, fc = 0) => { const c = CO.createCollider(true, sh, put3(V1, x, y, z), rot || Q0, 1, m, V0, V0, Q0, 1, f, e, fc, 3, false, g, g, 15, 0, 0, 0, 0, parent != null, parent ?? 0, RB); sh.free(); return c; };
   const prim = (t, a) => (t === SPHERE ? Q.RawShape.ball(a.hx) : t === CYL ? (a.hx > .03 && a.hy > .03 ? Q.RawShape.roundCylinder(a.hy - .006, a.hx - .006, .006) : Q.RawShape.cylinder(a.hy, a.hx)) : Q.RawShape.cuboid(a.hx, a.hy, a.hz));
   const corners = (t, a, L) => { const X = a.x || 0, Y = a.y || 0, Z = a.z || 0; if (t === BOX) for (let k = 0; k < 8; k++) L.push(X + (k & 1 ? a.hx : -a.hx), Y + (k & 2 ? a.hy : -a.hy), Z + (k & 4 ? a.hz : -a.hz)); else for (let k = 0; k < 8; k++) for (const s of [-1, 1]) L.push(X + a.hx * Math.cos(k * Math.PI / 4), Y + s * (t === SPHERE ? a.hx : a.hy), Z + a.hx * Math.sin(k * Math.PI / 4)); };
 
@@ -89,7 +89,8 @@ export function createRapier(E, { max = 256, world, awakeMax = 40 } = {}) {
     const e = g + .45; ck[k] = p[a] - e; ck[k + 1] = p[a] + e; ck[k + 2] = p[a + 1] - e; ck[k + 3] = p[a + 1] + e; ck[k + 4] = p[a + 2] - e; ck[k + 5] = p[a + 2] + e; out.n = 0; world.gather(ck[k], ck[k + 1], ck[k + 2], ck[k + 3], ck[k + 4], ck[k + 5], out, i); L.length = 0; for (let j = 0; j < out.n; j++) { const t = entry(out.rec[j], out.kind[j]); out.rec[j] = null; if (t) { t.last = S.steps; L.push(t); } } cn[i] = 1; }
 
   // ── 사람 대리: 힘에 한도가 있는 원기둥. 물건만 밀고, 막히면 뒤처졌다가 따라 붙는다 ──
-  const MAN = []; function man(k) { while (MAN.length <= k) { const b = body(T_DYN, 0, -300 - MAN.length * 5, 0, 0, 0, 0, 1, { gs: 0, spin: false, sleep: false }), c = collider(Q.RawShape.roundCylinder(.75, .24, .03), b, GM, 9, .25, 0); MAN.push({ b, c, x: 0, y: -300, z: 0, on: false, hh: .78 }); } return MAN[k]; }
+  // 사람은 옷처럼 미끄럽게(작은 쪽 마찰): 밀린 상자가 몸에 붙어 떠 있지 않게
+  const MAN = []; function man(k) { while (MAN.length <= k) { const b = body(T_DYN, 0, -300 - MAN.length * 5, 0, 0, 0, 0, 1, { gs: 0, spin: false, sleep: false }), c = collider(Q.RawShape.roundCylinder(.75, .24, .03), b, GM, 9, .04, 0, 0, 0, 0, null, 1); MAN.push({ b, c, x: 0, y: -300, z: 0, on: false, hh: .78 }); } return MAN[k]; }
   function drive() { for (let k = 0; k < Math.max(np, MAN.length); k++) { const m = man(k), o = k * 8, on = k < np && ps[o + 7] > 0; if (!on) { if (m.on) { m.on = false; RB.rbSetTranslation(m.b, 0, -300 - k * 5, 0, true); RB.rbSetLinvel(m.b, put3(V1, 0, 0, 0), true); } continue; }
       const hh = Math.max(.2, ps[o + 4] / 2 - .01), x = ps[o], y = ps[o + 1] + .02 + hh, z = ps[o + 2]; if (Math.abs(hh - m.hh) > .04) { m.hh = hh; CO.coSetHalfHeight(m.c, hh - .03); } RB.rbTranslation(m.b, b4); const dx = x - b4[0], dy = y - b4[1], dz = z - b4[2], d = Math.sqrt(dx * dx + dz * dz);
       if (!m.on || d > .42 || Math.abs(dy) > .5) { m.on = true; RB.rbSetTranslation(m.b, x, y, z, true); RB.rbSetLinvel(m.b, put3(V1, ps[o + 5], 0, ps[o + 6]), true); continue; }

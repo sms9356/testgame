@@ -1,24 +1,24 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=571';
-import * as PT from './rebuild/periodTex.js?v=571';
-import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=571'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=571';
-import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v=571'; import { ANCHORS as POOL_AT, Y as POOL_Y, siteAt as poolAt } from './poolPlan.js?v=571';
-import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=571'; import { buildTunnel } from './tunnelBuild.js?v=571';
-import * as B1 from './b1Plan.js?v=571'; import { bakeStatic } from './bake.js?v=571';
-import { stairCols } from './b1StairGeom.js?v=571';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=571';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=571';
-import { placeGuardKit } from './guardKit.js?v=571';
-import { NOTES } from './story.js?v=571';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=571';
-import { elevatorBay } from './elevatorLayout.js?v=571';
-import { removeDuplicateModels } from './placement.js?v=571';
-import { setSeats } from './decorKit.js?v=571';
-import { buildSafe } from './safeModel.js?v=571';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=571';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=571'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=571';
-import { loadSurfaceTexture } from './materialTextures.js?v=571'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=571'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=571'; import { buildWindowFakes } from './windowInteriors.js?v=571';
+import * as T from './tex.js?v=572';
+import * as PT from './rebuild/periodTex.js?v=572';
+import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=572'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=572';
+import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v=572'; import { ANCHORS as POOL_AT, Y as POOL_Y, siteAt as poolAt } from './poolPlan.js?v=572';
+import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=572'; import { buildTunnel } from './tunnelBuild.js?v=572';
+import * as B1 from './b1Plan.js?v=572'; import { bakeStatic } from './bake.js?v=572';
+import { stairCols } from './b1StairGeom.js?v=572';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=572';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=572';
+import { placeGuardKit } from './guardKit.js?v=572';
+import { NOTES } from './story.js?v=572';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=572';
+import { elevatorBay } from './elevatorLayout.js?v=572';
+import { removeDuplicateModels } from './placement.js?v=572';
+import { setSeats } from './decorKit.js?v=572';
+import { buildSafe } from './safeModel.js?v=572';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=572';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=572'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=572';
+import { loadSurfaceTexture } from './materialTextures.js?v=572'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=572'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=572'; import { buildWindowFakes } from './windowInteriors.js?v=572';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -298,7 +298,7 @@ export function buildWorld(scene) {
   const mBase = P(T.pbr('base', () => T.pbrConcrete(1024, [104, 110, 102])));
   let curWall = mWall;
   const matLampOn = new THREE.MeshBasicMaterial({ color: 0xdfeaff });
-  const matLampDead = new THREE.MeshBasicMaterial({ color: 0x2b2b28 });
+  const matLampDead = new THREE.MeshStandardMaterial({ color: 0xcfd2cc, roughness: .5 });   // 꺼진 · 고장 난 등: 유백색 관 (예전 검은 기본 재질은 천장에 검은 덩어리로 보였다)
   for (let i = 0; i < 4; i++) flickerMats.push(new THREE.MeshBasicMaterial({ color: 0xdfeaff }));
   const lampHousing = S(null, { color: 0x555550, roughness: .7 });
   const lampHousingDS = S(null, { color: 0x6a6e66, roughness: .45, metalness: .5, side: THREE.DoubleSide });   // 수은등 법랑 갓 (안쪽도 보인다)

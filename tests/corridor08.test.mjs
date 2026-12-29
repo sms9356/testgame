@@ -63,7 +63,7 @@ test('(5) 문 자리를 가로지르는 걸레받이가 없다', () => {
   eachBay(({ w, r, y0, type, first, at }) => { for (const o of D8.holes(type, r, first).doors) { const m = (o.a + o.b) / 2; assert.ok(!SEE[w].skirts.some(s => s[0] < m && s[1] > m && s[2] < y0 + .15 && s[2] > y0 - .1 && s[3] > y0 + .01), at + ' 문 가운데 걸레받이'); } });
 });
 
-test('(6) 형광등 자리가 옛 복도와 같다 (정전 · 어둠 덮개가 이 목록을 쓴다. a · b 는 등기구 크기라 다를 수 있다)', () => { const L = B => B.lights.map(l => Object.fromEntries(Object.entries(l).filter(([k]) => k !== 'a' && k !== 'b').map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 1e5) / 1e5 : v]))); for (const w of W) assert.deepEqual(L(ON[w]), L(OFF[w]), w); });
+test('(6) 형광등 자리가 옛 복도와 같다 (정전 · 어둠 덮개가 이 목록을 쓴다. a · b · tube · louver · cb 는 등기구 모양이라 다를 수 있다)', () => { const L = B => B.lights.map(l => Object.fromEntries(Object.entries(l).filter(([k]) => !['a', 'b', 'tube', 'louver', 'cb'].includes(k)).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 1e5) / 1e5 : v]))); for (const w of W) assert.deepEqual(L(ON[w]), L(OFF[w]), w); });
 
 test('(7) 창 없는 방 · 두 화장실 칸막이 위는 벽이고, 창 자리는 실제로 뚫려 있다', () => {
   let n = 0; eachBay(({ w, r, f, y0, type, first, at }) => { const H = D8.holes(type, r, first);

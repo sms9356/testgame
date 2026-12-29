@@ -6,8 +6,9 @@
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=571';
-import { createPowerGrid } from './powerGrid.js?v=571';
+import { SET } from './settings.js?v=572';
+import { createPowerGrid } from './powerGrid.js?v=572';
+import { lampCoverGeos, lampOffMat } from './lampCover.js?v=572';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -43,20 +44,20 @@ export function installElectrical(ctx) {
     const FH = RBG.MAIN.spec.FH;
     RBG.switches.forEach((sw, i) => {
       const bid = sw.bld || 'main', f = sw.floor ?? 0, k = brk(bid, f + 'F', `${f + 1}층 전등`);
-      const c = addC({ id: `rb:${bid}:${f}:${sw.base}`, type: 'rb', bld: bid, brk: k, label: sw.base, def: false, sw, lamps: sw.lamps.slice(), pose: sw.pose, floor: 0, rbY: f * FH });
-      sw._c = c; rbBy[bid].push(c); c.prop = world.props.find(q => q.sw === sw);
+      const c = addC({ id: `rb:${bid}:${f}:${sw.base}`, type: 'rb', bld: bid, brk: k, label: sw.base, def: false, sw, lamps: sw.lamps.slice(), pose: sw.pose, poses: sw.poses || [sw.pose], floor: 0, rbY: f * FH });
+      sw._c = c; rbBy[bid].push(c); c.props = world.props.filter(q => q.sw === sw); c.prop = c.props[0];
     });
     // 스위치가 없던 등기구(계단홀 · 현관 · 승강장): 같은 건물 · 같은 층 가장 가까운 스위치(대개 복도 스위치) 회로에 묶는다
     const owned = new Set(circuits.flatMap(c => c.lamps));
     let orphan = 0;
     for (const l of RBG.lamps) { if (owned.has(l)) continue; const f = Math.floor(l.position.y / FH);
-      let best = null, bd = 1e9; for (const c of circuits) { if (c.type !== 'rb' || c.sw.floor !== f) continue; const d = Math.hypot(c.pose.x - l.position.x, c.pose.z - l.position.z) - (/복도/.test(c.label) ? 12 : 0); if (d < bd) { bd = d; best = c; } }
+      let best = null, bd = 1e9; for (const c of circuits) { if (c.type !== 'rb' || c.sw.floor !== f) continue; const d = Math.min(...c.poses.map(q => Math.hypot(q.x - l.position.x, q.z - l.position.z))) - (/복도/.test(c.label) ? 12 : 0); if (d < bd) { bd = d; best = c; } }
       if (best) { best.lamps.push(l); orphan++; } }
     ctx.audit.rbOrphanLamps = orphan;
-    // 등기구 발광면 덮개: 건물 발광 재질 하나를 모든 방이 같이 써서, 한 방만 켜도 건물 전체 등기구가 빛났다 → 꺼진 회로 등기구는 어두운 덮개로 가린다 (회로마다 병합 메시 1개)
-    const coverM = new THREE.MeshStandardMaterial({ color: 0x55575b, roughness: .65 });
+    // 등기구 발광면 덮개: 건물 발광 재질 하나를 모든 방이 같이 써서, 한 방만 켜도 건물 전체 등기구가 빛났다 → 꺼진 회로 등기구는 불 꺼진 관 · 확산판 모양 덮개로 가린다 (lampCover.js · 회로마다 병합 메시 1개)
+    const coverM = lampOffMat(THREE);
     for (const c of circuits) { if (c.type !== 'rb' || !c.lamps.length) continue;
-      const gs = c.lamps.map(l => { const g = new THREE.PlaneGeometry(1.3, 1.3); g.rotateX(Math.PI / 2); g.translate(l.position.x, l.position.y + .075, l.position.z); return g; });
+      const gs = c.lamps.flatMap(l => lampCoverGeos(THREE, l)); if (!gs.length) continue;
       const m = new THREE.Mesh(mergeGeometries(gs, false), coverM); gs.forEach(g => g.dispose()); m.name = 'ELEC_cover'; m.visible = false; m.userData.dynamic = true; RBG.group.add(m); c.cover = m; }
   }
   let rbDirty = true;
@@ -96,7 +97,7 @@ export function installElectrical(ctx) {
   // ── 3) 캠퍼스 시설 · 메가 캠퍼스 건물: 층 스위치 → 등기구 발광 메시 + 조명 풀 점조명 ──
   const extLights = world.campusDesign && world.campusDesign.lights;
   const MEGA_NAMES = { chunk_library: '중앙학술정보관', chunk_dorm: '기숙사', chunk_astro: '천문관', chunk_union: '학생회관' };
-  const lampOffM = new THREE.MeshStandardMaterial({ color: 0x4a4c50, roughness: .7 });
+  const lampOffM = lampOffMat(THREE);
   function addGrp(p) {
     const sw = p.sw, r = sw.rect, bid = 'fac:' + (sw.bid || sw.bName || 'x'); bld(bid, MEGA_NAMES[sw.bName] || (/^chunk_/.test(sw.bName || '') ? '캠퍼스 건물' : sw.bName) || '캠퍼스 건물');
     const lvl = sw.lvl || 0, k = sw.brk ? brk(bid, sw.brk, sw.brk) : brk(bid, lvl + 'F', `${lvl + 1}층 전등`);
@@ -109,7 +110,7 @@ export function installElectrical(ctx) {
       pts = [[-W * .28, -D * .26], [0, -D * .26], [W * .28, -D * .26], [-W * .28, D * .26], [0, D * .26], [W * .28, D * .26]].map(([a, b]) => ({ x: cx + a, y: sw.lampY - .1, z: cz + b, mega: true })); }
     const uf = sw.fl || 0, lamps = pts.map(q => ({ x: q.x, y: q.y, z: q.z, kind: 'on', fac: true, room: 'elec:' + bid + ':' + lvl, off: true, vy: q.vy, hx: q.hx, hz: q.hz, hi: q.hi }));   // vy · hx · hz: 눈에 보이는 등기구의 높이 · 반 크기 (바닥 반사)
     if (extLights && !uf) extLights.push(...lamps); if (floors[uf] && floors[uf].lamps) floors[uf].lamps.push(...lamps);   // 지하층 건물: 그 층 등 목록에만
-    // 발광 메시를 못 찾은 건물(병합된 메가 캠퍼스 등기구): 꺼질 때 어두운 덮개
+    // 발광 메시를 못 찾은 건물(병합된 메가 캠퍼스 등기구): 꺼질 때 불 꺼진 확산판 덮개
     let cover = null; if (!meshes.length && pts.some(q => q.mega)) { const gs = pts.map(q => { const g = new THREE.BoxGeometry(1.24, .02, .22); g.translate(q.x, q.y + .07, q.z); return g; }); cover = new THREE.Mesh(mergeGeometries(gs, false), lampOffM); gs.forEach(g => g.dispose()); cover.name = 'ELEC_cover'; cover.userData.dynamic = true; scene.add(cover); }
     const c = addC({ id: `fx:${bid}:${lvl}:${Math.round(sw.pose ? sw.pose.x : p.x)}:${Math.round(sw.pose ? sw.pose.z : p.z)}`, type: 'grp', bld: bid, brk: k, label: sw.base, def: true, sw, prop: p, meshes, lamps, cover, pose: sw.pose, floor: uf, ...(uf ? { rbY: r.y1 } : {}) });
     sw._c = c; p.elec = c; return c;
@@ -162,25 +163,26 @@ export function installElectrical(ctx) {
   const gangOf = c => c.gang || (c.gang = c.sw && c.sw.gang ? c.sw.gang : c.type === 'grp' ? 3 : /복도/.test(c.label) ? 3 : c.lamps.length > 12 ? 3 : c.lamps.length > 3 ? 2 : 1);
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _c = new THREE.Color();
   function buildPlates() {
-    const list = circuits.filter(c => (c.type === 'rb' || c.type === 'grp') && c.pose);
+    const list = circuits.filter(c => (c.type === 'rb' || c.type === 'grp') && c.pose).flatMap(c => (c.poses || [c.pose]).map(P => ({ c, P })));   // 한 회로에 스위치가 여럿이면(복도 양 끝 · 가운데) 판도 그만큼
     [plateIM, keyIM, ledIM].forEach(m => { if (m) { m.parent && m.parent.remove(m); m.dispose(); } });
     keySlots.length = 0;
-    const nK = list.reduce((a, c) => a + gangOf(c), 0);
+    const nK = list.reduce((a, q) => a + gangOf(q.c), 0);
     plateIM = new THREE.InstancedMesh(new THREE.BoxGeometry(.072, .118, .009), plateM, list.length);
     keyIM = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .056, .011), keyM, nK);
     ledIM = new THREE.InstancedMesh(new THREE.BoxGeometry(.006, .004, .003), ledM, nK);
     let j = 0;
-    list.forEach((c, i) => { const P = c.pose, ry = Math.atan2(P.nx, P.nz); _q.setFromEuler(_e.set(0, ry, 0));
+    list.forEach(({ c, P }, i) => { const ry = Math.atan2(P.nx, P.nz); _q.setFromEuler(_e.set(0, ry, 0));
       _m.compose(_v.set(P.x + P.nx * .0045, P.y, P.z + P.nz * .0045), _q, _s); plateIM.setMatrixAt(i, _m);
-      const g = gangOf(c), w = .058 / g; for (let n = 0; n < g; n++) keySlots.push({ c, j: j++, ry, lx: (n - (g - 1) / 2) * w, w: w - .004 }); });
+      const g = gangOf(c), w = .058 / g; for (let n = 0; n < g; n++) keySlots.push({ c, P, j: j++, ry, lx: (n - (g - 1) / 2) * w, w: w - .004 }); });
     plateIM.instanceMatrix.needsUpdate = true;
-    [plateIM, keyIM, ledIM].forEach(m => { m.name = 'ELEC_switchplates'; m.frustumCulled = false; m.userData.dynamic = true; m.castShadow = false; scene.add(m); });
+    [plateIM, keyIM, ledIM].forEach(m => { m.name = 'ELEC_switchplates'; m.frustumCulled = false; Object.assign(m.userData, { dynamic: true, rbKeep: true, facKeep: true, relaid: true, noCull: true });   // v572: 옛 건물 · 시설 정리가 본관 안 판을 지우고 개수를 줄여, 스위치 대부분이 안 보였다
+      m.castShadow = false; scene.add(m); });
     syncKeys();
   }
   // 키: 켜짐 = 위쪽을 누른 상태(아래로 기울어짐), 표시등: 꺼진 스위치 · 전원 있음일 때 주황 (어두운 방에서 스위치 찾기용 — 2008년 국산 스위치)
   function syncKeys() {
     if (!keyIM) return;
-    for (const s of keySlots) { const c = s.c, on = swOn(c), P = c.pose, tx = Math.cos(s.ry), tz = -Math.sin(s.ry);
+    for (const s of keySlots) { const c = s.c, on = swOn(c), P = s.P, tx = Math.cos(s.ry), tz = -Math.sin(s.ry);
       _q.setFromEuler(_e.set(on ? .16 : -.16, s.ry, 0, 'YXZ'));
       _v.set(P.x + P.nx * .012 + tx * s.lx, P.y, P.z + P.nz * .012 + tz * s.lx); _s.set(s.w, 1, 1); _m.compose(_v, _q, _s); keyIM.setMatrixAt(s.j, _m);
       _v.set(P.x + P.nx * .0185 + tx * s.lx, P.y - .018, P.z + P.nz * .0185 + tz * s.lx); _s.set(1, 1, 1); _m.compose(_v, _q, _s); ledIM.setMatrixAt(s.j, _m);
@@ -243,14 +245,14 @@ export function installElectrical(ctx) {
     c.lamps.forEach(l => { const was = l.off; l.off = !lv; if (l.mesh) l.mesh.material = (!lv || l.kind === 'dead') ? world.mats.matLampDead : l.mat; if (was && lv && c.type === 'lg') l.start = l.start || ctx.tNow(); });
     if (c.prop) { if (c.prop.key) c.prop.key.rotation.x = on ? -0.32 : 0.32; if (c.prop.led && c.prop.led.material) c.prop.led.material.color.setHex(on || !feed(c) ? 0x163822 : 0x40ff80); }
   }
-  function syncLabels() { for (const c of circuits) if (c.prop && c.prop.k === 'light_switch') c.prop.label = `${c.label} ${swOn(c) ? '끄기' : '켜기'}`; }
-  function toggle(c, byPlayer = false) {
+  function syncLabels() { for (const c of circuits) for (const p of c.props || [c.prop]) if (p && p.k === 'light_switch') p.label = `${c.label} ${swOn(c) ? '끄기' : '켜기'}`; }
+  function toggle(c, byPlayer = false, at = null) {   // at: 누른 스위치 (소리 나는 자리)
     if (!c) return;
     const on = !swOn(c); ST().sw[c.id] = on ? 1 : 0; if (c.sw) c.sw.on = on;
     if (on && feed(c)) { c.flickT = ctx.tNow(); flickering.add(c); }
     rbDirty = true; if (c.type === 'grp') applyGrp(c); if (RBG && c.type === 'rb') RBG.setPower(blackout(), ctx.genGain(), ctx.power());
     syncKeys(); syncLabels();
-    if (byPlayer) { const P = c.pose || c.prop; try { ctx.at(P.x, (c.rbY || 0) + 1.2, P.z).click(); } catch (e) { ctx.sfx.click(); }
+    if (byPlayer) { const P = (at && at.pose) || c.pose || c.prop; try { ctx.at(P.x, (c.rbY || 0) + 1.2, P.z).click(); } catch (e) { ctx.sfx.click(); }
       if (on && !feed(c)) ctx.say(!BLD.get(c.bld).live() ? '딸깍 — 전원이 들어오지 않는다' : '딸깍 — 불이 들어오지 않는다. 분전반 차단기가 내려가 있다', 2400);
       else ctx.say(on ? '딸깍 — 형광등이 몇 번 깜빡이다 켜졌다' : '딸깍 — 형광등이 꺼졌다', 1600);
       ctx.noise && ctx.noise(.4); }
@@ -308,7 +310,7 @@ export function installElectrical(ctx) {
     circuitLive: (bid, zone) => { const B = BLD.get(bid), k = B && B.brks.get(`${bid}:${zone}`); return !k || (brkOn(k) && (!k.up || brkOn(k.up)) && B.live() && !blackout()); },   // 콘센트 · 전용 회로가 살아 있는가
     BLD, circuits, byId, toggle, setBreaker, openPanel, closePanel, tick, restore, applyAll, live, feed, swOn, brkOn, scanGrp,
     isOpen: () => !!(ov && ov.classList.contains('show')),
-    use(p) { if (p.k === 'elec_panel') { openPanel(p.bld, p); return true; } if (p.k === 'light_switch' && p.sw && p.sw._c) { toggle(p.sw._c, true); return true; } return false; },
+    use(p) { if (p.k === 'elec_panel') { openPanel(p.bld, p); return true; } if (p.k === 'light_switch' && p.sw && p.sw._c) { toggle(p.sw._c, true, p); return true; } return false; },
     legacyLive: (p, on) => on && (!p.elec || feed(p.elec)),
     legacyApply: p => { if (p.elec) { applyLg(p.elec); for (const c of circuits) if (c.type === 'lgc' && c.floor === p.floor) applyLg(c); } },
     // 점검용: 회로마다 등기구 상태 (켜진 개수 · 세기 합)

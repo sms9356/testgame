@@ -29,9 +29,9 @@ export function addMats({ THREE, M, mat, tx, UVM, MAINB, canvasTex }) {
 export const lockerMat = ({ THREE, tx, PT }) => new THREE.MeshStandardMaterial({ map: PT.lockerDoors(), normalMap: tx('d2_tex_paint_normal.webp'), normalScale: new THREE.Vector2(.4, .4), roughness: .5, metalness: .35 });
 
 // ── 형광등 ───────────────────────────────────────────────────
-// 불 꺼짐 덮개(electrical.js)가 yc − .075 에 걸리므로 모든 면이 그보다 위에 있어야 한다
+// 불 꺼짐 덮개는 lampCover.js 가 여기 적은 모양(tube · louver) 그대로 만든다
 export function lamp(C, x, yc, z, MAINB) {
-  const { THREE, box, G, LITE } = C, a = .6; C.lights.push({ x, y: yc - .15, z, a, b: MAINB ? .06 : .15 });   // a · b: 등 반 크기 (v570 바닥 반사가 읽는다)
+  const { THREE, box, G, LITE } = C, a = .6; C.lights.push({ x, y: yc - .15, z, a, b: MAINB ? .06 : .15, ...(MAINB ? { tube: LITE ? .0235 : .0185 } : { louver: .1425 }) });   // a · b: 등 반 크기 (v570 바닥 반사가 읽는다)
   if (MAINB) {   // 노출 2등용: 산 모양 흰 갓 + FL40 관 2개 + 양 끝 소켓
     if (LITE) { box('white', x - .62, x + .62, yc - .035, yc, z - .06, z + .06); [-1, 1].forEach(s => box('lamp', x - a, x + a, yc - .068, yc - .036, z + s * .042 - .015, z + s * .042 + .015)); return; }
     G('white', prism(THREE, .606, .06, .022, .040).translate(x, yc, z));
@@ -40,11 +40,11 @@ export function lamp(C, x, yc, z, MAINB) {
     return;
   }
   // 별관: 매입 루버 2등 — 천장에 얕게 물린 테 + 발광면 + 가로 살 5 · 세로 살 1
-  const b = .15, yb = yc - .045; box('alu', x - .62, x + .62, yb, yc, z - b - .02, z - b); box('alu', x - .62, x + .62, yb, yc, z + b, z + b + .02); box('alu', x - .62, x - a, yb, yc, z - b, z + b); box('alu', x + a, x + .62, yb, yc, z - b, z + b);
+  const b = .15, yb = yc - .045; box('white', x - .62, x + .62, yb, yc, z - b - .02, z - b); box('white', x - .62, x + .62, yb, yc, z + b, z + b + .02); box('white', x - .62, x - a, yb, yc, z - b, z + b); box('white', x + a, x + .62, yb, yc, z - b, z + b);
   G('lamp', new THREE.PlaneGeometry(a * 2, b * 2).rotateX(HP).translate(x, yc - .006, z));
   if (LITE) return;
-  for (let k = 1; k < 6; k++) { const q = x - a + k * a / 3; box('alu', q - .004, q + .004, yb + .004, yc - .008, z - b, z + b); }
-  box('alu', x - a, x + a, yb + .006, yc - .008, z - .005, z + .005);
+  for (let k = 1; k < 6; k++) { const q = x - a + k * a / 3; box('white', q - .004, q + .004, yb + .004, yc - .008, z - b, z + b); }
+  box('white', x - a, x + a, yb + .006, yc - .008, z - .005, z + .005);
 }
 // 사다리꼴 기둥 (윗면은 천장에 붙어 안 보인다): 길이 2L, 윗폭 2w, 아랫폭 2v, 높이 h — 원점 = 천장면
 function prism(THREE, L, w, v, h) {
@@ -113,4 +113,15 @@ export function lockers(C, xa, xb, y0, h, zf, zw) {
   for (let t = 0; t < 2; t++) for (let k = 0; k < n; k++) {   // 그림 속 자물쇠 자리 (칸 256 × 384 px 의 x 219, 윗단 y 332 · 아랫단 y 52) 와 맞춘다
     const x = xb - (k + 219.5 / 256) * cw, y = y0 + h / 2 * (t ? 1 - 52.5 / 384 : 2 - 332.5 / 384);
     G('alu', new THREE.CylinderGeometry(.0105, .0105, .012, 8, 1, true).rotateX(-HP).translate(x, y, zf - .008)); G('alu', new THREE.CircleGeometry(.0105, 8).rotateY(Math.PI).translate(x, y, zf - .014)); }
+}
+
+// ── 복도 형광등 스위치 자리 (v572) ───────────────────────────────
+// 예전엔 층마다 하나, 그것도 방화문 안쪽 서쪽 계단실 벽에만 있어 복도에서는 불을 켤 수 없었다 → 한 회로를 여러 곳에서 켜고 끈다 (3로 스위치)
+//   양 끝 방화문 옆 벽의 복도 쪽 · 계단실 쪽, 가운데 현관 · 계단실 양옆 기둥. 돌려주는 값: 벽면 위 점(x, z)과 벽이 보는 쪽(nx, nz) — 건물 안쪽 좌표
+export function switchSpots(B) {
+  const R = B.layout.rooms, w = (B.spec.wall || .2) / 2 + .012, out = [], mid = R.filter(r => r.kind === 'core' || r.kind === 'cstair');
+  for (const r of R) if (r.kind === 'stair') { const west = r.x1 < 0, xi = west ? r.x2 : r.x1, s = west ? 1 : -1, z = -.6;
+    out.push({ x: xi + s * w, z, nx: s, nz: 0, at: west ? '서쪽 복도' : '동쪽 복도' }, { x: xi - s * w, z, nx: -s, nz: 0, at: west ? '서쪽 계단실' : '동쪽 계단실' }); }
+  if (mid.length) for (const x of [Math.min(...mid.map(r => r.x1)), Math.max(...mid.map(r => r.x2))]) out.push({ x, z: -.262, nx: 0, nz: -1, at: x < 0 ? '가운데 서쪽' : '가운데 동쪽' });
+  return out;
 }

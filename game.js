@@ -87,7 +87,7 @@ let PLANTS = null;   // 화단 · 산울타리 (v573)
 import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=573'; import { auditTextures, summarize as texSummary, planBudget, canvasDim, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=573'; import { dropTransmission } from './rebuild/modelRetex.js?v=573'; import { addExitPanel } from './rebuild/exitPanel.js?v=573'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=573'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=573'; import { installStreetscape } from './streetV2.js?v=573'; import { installCampusGrounds } from './campusGrounds2008.js?v=573'; import { installHudV2, tickHudV2 } from './hudV2.js?v=573'; import { installPartnerRadio, tickPartnerRadio, callPartner, askPartnerItem, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=573';
 import { cookieMaps, fadeShadowEnd, limitShadow, stepShadowFar, SHADOW_IN, SHADOW_OUT } from './flashlight.js?v=573'; import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=573';   // 가까운 등 몇 칸을 서서히 바꿔 켜기
 import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=573'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
-import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=573';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
+import { installGamepad, promptGlyphs as glyphs0, padActive } from './gamepad.js?v=573'; import { promptHtml, stairsLabel } from './promptText.js?v=573';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
 import { installRoomUI } from './roomUI.js?v=573';   // 방별 현장 조사 카드 · 상호작용 아이콘 · 획득/목표 애니메이션
 import { furnishRooms } from './furnishV2.js?v=573';
 import { installMinaChat } from './minaChat.js?v=573';   // 선택: 민아와 자유 대화 (AI · 서버 프록시 · 기본 꺼짐)
@@ -2000,8 +2000,7 @@ function findInteract() {
     const dr = world.doors.find(d => !d.seamless && d.floor === P.floor && (d.rbY == null || Math.abs(d.rbY - (P.sh || 0)) < 1.6) && Math.hypot(d.x - P.x, d.z - P.z) < d.r);
     if (inStair && floors[P.floor].stairCx == null && P.floor !== 3 && !(dr && Math.hypot(dr.x - P.x, dr.z - P.z) < 1.5)) {   // 걸어 다니는 계단이 있는 층은 순간이동 없음
       const up = si.up != null, down = si.down != null;
-      const ul = si.up === 3 ? '옥상으로' : si.up === 0 ? '1층으로' : '위층', dl = '아래층';
-      best = { type: 'stairs', label: [up ? `E 길게 · ${ul}` : '', down ? `Q · ${dl}` : ''].filter(Boolean).join('  /  '), raw: true };
+      best = { type: 'stairs', label: stairsLabel(up ? (si.up === 3 ? 3 : si.up === 0 ? 1 : 2) : 0, down), raw: true };
     } else if (dr) best = { type: 'door', d: dr, label: dr.label + (dr.need && !FL.gatekey ? ' 🔒' : '') };
     else if (P.floor === 0 && P.z > GATE_Z - 4.2 && P.z < GATE_Z + 2.8 && Math.abs(P.x) < 2.8 && (gateClosed || FL.gatekey) && !escaped) best = { type: 'gate', label: gateClosed ? '정문 열고 기록을 밖에 알리기' : '정문으로 나가 기록을 밖에 알리기' };
   }
@@ -2045,7 +2044,7 @@ function interact() {
       FL.tag = true; FL.opt = true; newItems.add('nametag'); sfx.key(); setFace('calm', 3);
       toast('이름 단서 발견', '방송 기록 속 윤하늘의 명찰을 찾았다', 'opt'); talk('tagFound', 3600); addClue('tag'); refreshHud(); save(true);
     } else if (it.kind === 'hairpin' || it.kind === 'can') {
-      inv[it.kind]++; newItems.add(it.kind); sfx.pickup(); toast('챙겼다', `${ITEMS[it.kind].name} (보유 ${inv[it.kind]})` + (it.kind === 'can' ? ' — G 키로 던지기' : ''));
+      inv[it.kind]++; newItems.add(it.kind); sfx.pickup(); toast('챙겼다', `${ITEMS[it.kind].name} (보유 ${inv[it.kind]})` + (it.kind === 'can' ? (padActive() ? ' — RB 버튼으로 던지기' : ` — ${keyLabel(K().throwCan)} 키로 던지기`) : ''));
       refreshHud();
     } else if (it.kind === 'fuse' || it.kind === 'mop' || it.kind === 'wire') {
       FL[it.kind] = true; newItems.add(it.kind); sfx.pickup(); toast('챙겼다', ITEMS[it.kind].name + (it.kind === 'fuse' ? ' — 지하 전기실 차단기' : ' — 소지품에서 조합'));
@@ -4333,13 +4332,14 @@ function updatePerks(dt) {
   glints.forEach((g, i) => { if (!g.visible) return; const k = .5 + .5 * Math.sin(tNow * 3 + i * 1.7); g.scale.setScalar(.28 + k * .22); g.material.opacity = (.35 + k * .5) * clamp((11 - g.userData.d) / 4, 0, 1); });
 }
 
+const promptGlyphs = html => glyphs0(html, SET.keys, keyLabel);   // 안내 글의 기본 키 글자 → 지금 쓰는 키 · 패드 버튼
 function updatePrompt() {
   const pr = $('prompt');
   if (state !== 'playing') { pr.style.display = 'none'; return; }
   if (P.hiding) { pr.style.display = 'block'; setTxt(pr, promptGlyphs('<kbd>E</kbd>사물함에서 나가기'), true); return; }
   const now = performance.now(), UP = updatePrompt, same = UP.f === P.floor && Math.abs(UP.x - P.x) < .005 && Math.abs(UP.z - P.z) < .005 && Math.abs(UP.yaw - P.yaw) < .005 && Math.abs(UP.pitch - P.pitch) < .005; if (now - (UP.t || 0) < 90 && same) { if (!target) pr.style.display = 'none'; return; } UP.t = now; UP.f = P.floor; UP.x = P.x; UP.z = P.z; UP.yaw = P.yaw; UP.pitch = P.pitch;   // (문자열 키를 매 프레임 만들던 것 → 숫자 비교)   // 제자리에서 같은 곳을 보면 다시 찾지 않는다 (움직이면 바로 갱신)   // 조사 대상 찾기는 0.09초마다 (매 프레임 전체 소품 검사)
   target = findInteract();
-  if (target) { pr.style.display = 'block'; setTxt(pr, promptGlyphs(target.type === 'rbelev' ? trI18n(target.label).replace(/\b([EQ])\s*[·・]\s*/g, '<kbd>$1</kbd>') : target.raw ? target.label.replace(/\b([EQ]) /g, '<kbd>$1</kbd>') : `<kbd>E</kbd>${target.label}`), true); } else pr.style.display = 'none';
+  if (target) { pr.style.display = 'block'; setTxt(pr, promptGlyphs(promptHtml(target, trI18n)), true); } else pr.style.display = 'none';
 }
 
 let last = performance.now(), clickHintOn = null;
@@ -6039,15 +6039,15 @@ let boltAge = 9, lightFlash = 0, hemiBolt = 0, moonBolt = 0;
 
 /* ---------- 첫 10분 튜토리얼 팁 (장면 안에서 한 번씩) ---------- */
 const TIPS = [
-  { id: 'move', when: () => playTime > 2, text: '<kbd>W A S D</kbd> 이동 · 마우스 시선 · <kbd>Shift</kbd> 달리기' },
+  { id: 'move', when: () => playTime > 2, text: '<kbd>W A S D</kbd> 이동 · 마우스 시선 · <kbd>Shift</kbd> 달리기', pad: '왼쪽 스틱 이동 · 오른쪽 스틱 시선 · <kbd>Shift</kbd> 달리기' },
   { id: 'flash', when: () => playTime > 9, text: '<kbd>F</kbd> 손전등 — 배터리는 켜 둔 만큼 닳습니다' },
   { id: 'interact', when: () => !!target && target.type !== 'stairs', text: '<kbd>E</kbd> 조사 — 쪽지 · 문 · 사물함 · 장치' },
   { id: 'map', when: () => gateClosed && playTime > 20, text: '<kbd>M</kbd> 지도(★ 현재 목표) · <kbd>Tab</kbd> 소지품 · <kbd>P</kbd> 휴대폰' },
   { id: 'hide', when: () => world.lockers.some(l => l.floor === P.floor && Math.hypot(l.x - P.x, l.z - P.z) < 2.6), text: '복도와 교실의 사물함은 <kbd>E</kbd> 로 열어 볼 수 있다' },
   { id: 'safe', when: () => ZN.inside('safe'), text: '<b>쉼터</b> — 들어오면 자동 저장된다' },
-  { id: 'lift', when: () => !!(RBG && RBG.inLift && RBG.inLift(P)), text: '갈 층 버튼을 바라보고 <kbd>E</kbd> · 숫자 키로도 누를 수 있다' },
+  { id: 'lift', when: () => !!(RBG && RBG.inLift && RBG.inLift(P)), text: '갈 층 버튼을 바라보고 <kbd>E</kbd> · 숫자 키로도 누를 수 있다', pad: '갈 층 버튼을 바라보고 <kbd>E</kbd>' },
   { id: 'can', when: () => inv.can > 0, text: '<kbd>G</kbd> 빈 캔 던지기' },
-  { id: 'combine', when: () => P.keys >= NEED_PIECES || (FL.mop && FL.wire), text: '<kbd>Tab</kbd> 소지품 › 아이템 선택 › <kbd>C</kbd> 조합 › 상대 아이템 선택' },
+  { id: 'combine', when: () => P.keys >= NEED_PIECES || (FL.mop && FL.wire), text: '<kbd>Tab</kbd> 소지품 › 아이템 선택 › <kbd data-fix>C</kbd> 조합 › 상대 아이템 선택' },
   { id: 'crouch', when: () => playTime > 30, text: '<kbd>C</kbd> 앉기 · <kbd>Space</kbd> 점프' },
   { id: 'view', when: () => playTime > 240, text: '<kbd>V</kbd> 1인칭 / 3인칭 시점 전환' },
 ];
@@ -6057,7 +6057,7 @@ function updateTips(dt) {
   if (!SET.tips || state !== 'playing' || performance.now() < startQuietT || (tipT -= dt) > 0) return; tipT = .5;
   if (tipShowT > 0) return;
   const t = TIPS.find(x => !tipsDone.has(x.id) && x.when()); if (!t) return;
-  tipsDone.add(t.id); $('tipText').innerHTML = t.text; $('tip').classList.add('show'); tipShowT = 6.5; sfx.ui();
+  tipsDone.add(t.id); $('tipText').innerHTML = promptGlyphs(padActive() && t.pad || t.text); $('tip').classList.add('show'); tipShowT = 6.5; sfx.ui();
 }
 /* ---------- 효과음 자막 ([발소리] 등) ---------- */
 let capTimer = 0;
@@ -9797,7 +9797,7 @@ await bootYield(); bootMark('installRebuild 시작');
      ctx: () => { const o = objective() || {}; return { ch: o.ch ? hintCh(o) : 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', where: whereText(), clues: docs.map(d => d.title).filter(Boolean), cam: !!FL.cam, minaFound: !!FL.mina, keys: P.keys | 0,
        inside: P.floor !== 0 || !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), light: !!P.light, battery: P.battery ?? 100, late: !!FL.night && playTime > 900 }; },
      poi: (x, z) => { let b = null, bd = 5; for (const it of world.items) { if (it.taken || it.locked || it.floor !== P.floor || !it.pos) continue; const d = Math.hypot(it.pos.x - x, it.pos.z - z); if (d < bd) { bd = d; b = { x: it.pos.x, z: it.pos.z }; } } return b; } }) }); } catch (e) { console.warn('[companion]', e); COMP = null; }
-   PHYS = createPhysHook({ off: !CIX, P, rbg: () => RBG, world, scene, floors, index: CIX, floorAt: facFloor, comp: () => COMP && COMP.state, mina: () => (mina && mina.visible ? mina.position : null), sfx, at, lure: lureGhost, idle: () => state === 'playing' && new Promise(r => whenIdle(r, 20000)), low: () => IGPU || qCur === 'low', calm: () => !!SET.reduceMotion || REDUCED.on, key: () => keyLabel(K().throwCan) });   // 구르고 넘어지는 작은 물건 (physHook.js · ?nophys 면 없음)
+   PHYS = createPhysHook({ off: !CIX, P, rbg: () => RBG, world, scene, floors, index: CIX, floorAt: facFloor, comp: () => COMP && COMP.state, mina: () => (mina && mina.visible ? mina.position : null), sfx, at, lure: lureGhost, idle: () => state === 'playing' && new Promise(r => whenIdle(r, 20000)), low: () => IGPU || qCur === 'low', calm: () => !!SET.reduceMotion || REDUCED.on, key: () => 'G' });   // 구르고 넘어지는 작은 물건 (physHook.js · ?nophys 면 없음)
   lateTimer(() => { PHYS.install().then(n => n && console.info('[구르는 물건]', n)).catch(e => console.warn('[phys]', e)); }, 6300); window.__phys = PHYS;
   (RBG.wallDeco ||= []).push(...FAC_WALL_DECO);   // 시설(청운학사 · 학생회관 …) 벽시계 · 달력도 벽 장식으로
  try { MOONFX = installMoonShafts({ scene, blds: [RBG.MAIN, RBG.ANX], moonPos: MOON_POS }); MOONFX.setQuality(qCur); window.__moon = MOONFX; } catch (e) { console.warn('[moon shafts]', e); } lateTimer(() => { for (const [nm, fn] of [['수영장 디테일', installPoolDetail], ['장비실 철문', installEqDoor]]) { try { const n = fn(); if (n) console.info('[' + nm + ']', n); } catch (e) { console.warn('[' + nm + ']', e); } } try { } catch (e) { console.warn('[pool detail]', e); } }, 13000); lateTimer(() => { try { (RBG.beds ? RBG.beds() : []).forEach((b, i) => world.props.push({ kind: 'bed', floor: 0, rbY: b.y, x: b.x, z: b.z, y: b.y + .7, r: 1.4, label: '침대에 눕기 — 잠시 숨 고르기', bed: b, _rb: true })); nurseChairFix(); } catch (e) { console.warn('[bed]', e); } }, 3500); try { RBG.allOff(); } catch (e) { console.warn('[all off]', e); } try { ELEC = installElectrical({ THREE, scene, world, floors, mergeGeometries, RBG, FL, audit: {}, blackout: () => blackout, tNow: () => tNow, genGain: () => GEN.gain, power: () => power, dayK: () => DAY.k, sfx, at, say: (t, ms) => say(t, ms), noise: v => { P.noiseT = Math.max(P.noiseT || 0, v); },

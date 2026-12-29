@@ -8,7 +8,7 @@ import { FRONT, BACK, POLES, CARS, TREES } from '../townPlan.js?v=573';
 import { ATLAS, STRIP, CELL } from '../townAtlas.js?v=573';
 import { TU } from '../townKit.js?v=573';
 const T = buildTown(), all = ['base', 'det', 'back'].flatMap(k => Object.entries(T[k]).map(([n, g]) => [k + ':' + n, g])).concat([['far', T.far]]), [A, B, C, D] = CAMPUS_BOX;
-const install = q => { SET.quality = q; globalThis.window ||= globalThis; window.__g = { DAY: { k: 0 }, P: { floor: 0 } }; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 16 / 9, .05, q === 'igpu' ? 170 : 320), colliders = [], info = installNeighborhood({ scene, camera, colliders }), root = scene.children.find(o => o.name === 'NEIGHBORHOOD_2008'); return { scene, camera, colliders, info, root, tick(n = 13) { for (let i = 0; i < n; i++) scene.onBeforeRender(null, scene, camera); } }; };
+const install = q => { SET.quality = q; globalThis.window ||= globalThis; delete window.__g; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 16 / 9, .05, q === 'igpu' ? 170 : 320), colliders = [], st = { day: 0, floor: 0, inside: false, q: '' }, info = installNeighborhood({ scene, camera, colliders, view: o => Object.assign(o, st) }), root = scene.children.find(o => o.name === 'NEIGHBORHOOD_2008'); return { scene, camera, colliders, info, root, st, tick(n = 13) { for (let i = 0; i < n; i++) scene.onBeforeRender(null, scene, camera); } }; };
 
 test('자리는 v573 그대로: 가로수 충돌 88개 · 건물 · 전봇대 · 차 자리', () => {
   const { colliders } = install('mid'), h = o => createHash('sha1').update(JSON.stringify(o)).digest('hex').slice(0, 12);
@@ -48,12 +48,21 @@ test('무게: v573 보다 그리기 횟수 · 재질이 늘지 않고, 텍스처
   const M = install('mid'), L = install('low'), tris = o => Math.min(o.geometry.drawRange.count, o.geometry.index.count) / 3, vis = r => { const a = []; r.root.traverseVisible(o => { if ((o.isMesh || o.isPoints || o.isLineSegments) && !o.isInstancedMesh) a.push(o); }); return a; };
   for (const [r, k] of [[M, 'mid'], [L, 'low']]) { SET.quality = k; r.camera.position.set(0, 1.62, 40); r.tick(); } const m = vis(M), l = vis(L); assert.ok(m.length <= 45 && l.length <= 20, `${m.length} · ${l.length}`); assert.ok(M.info.texBytes <= 45 * 1048576 && L.info.texBytes <= 13 * 1048576); assert.ok(M.info.tris < 320000);
   assert.ok(!l.some(o => /_detail$|d_props$/.test(o.name)), '저사양에 뒷줄 · 잔손질이 보임'); const q = a => a.filter(o => /[ab]_props$/.test(o.name)).reduce((s, o) => s + tris(o), 0); assert.ok(q(l) < q(m) * .9, '저사양 잔 부재 ' + q(l) / q(m));
-  assert.ok(M.root.userData.noBatch && M.root.userData.rbKeep && !M.root.userData.noCull, '실내 컬링은 받고, 늦은 배칭은 안 받는다');
+  assert.ok(M.root.userData.noBatch && M.root.userData.rbKeep && M.root.userData.noCull, '늦은 배칭 · 실내 컬링 · 안개 컬링은 안 받는다 (거리는 스스로 정한다)');
   const mats = new Set(); M.root.traverse(o => { if (o.material?.userData?.town) mats.add(o.material); }); assert.equal(new Set([...mats].map(x => x.customProgramCacheKey())).size, 1); let lights = 0; M.scene.traverse(o => { if (o.isLight) lights++; }); assert.equal(lights, 0, '진짜 조명은 없다');
 });
 test('밤낮: 해가 있으면 창 · 가로등 · 젖은 길이 꺼지고, 지하 · 옛 건물 안(4~7층 번호)에서는 통째로 꺼진다', () => {
-  const r = install('mid'); r.camera.position.set(0, 1.62, 67); r.tick(); assert.equal(TU.night.value, 1); const pool = r.root.children.find(o => o.name === 'hood_pools'); assert.ok(pool.material.color.r > .9); const c = pool.geometry.attributes.color.array; assert.ok(c.some(v => v > .1)); window.__g.DAY.k = .92; r.tick(); assert.equal(TU.night.value, 0); assert.equal(pool.material.color.r, 0); window.__g.P.floor = 5; r.tick(); assert.equal(r.root.visible, false); window.__g.P.floor = 0; window.__g.DAY.k = 0; r.tick(); assert.equal(r.root.visible, true);
+  const r = install('mid'); r.camera.position.set(0, 1.62, 67); r.tick(); assert.equal(TU.night.value, 1); const pool = r.root.children.find(o => o.name === 'hood_pools'); assert.ok(pool.material.color.r > .9); const c = pool.geometry.attributes.color.array; assert.ok(c.some(v => v > .1)); r.st.day = .92; r.tick(); assert.equal(TU.night.value, 0); assert.equal(pool.material.color.r, 0); r.st.floor = 5; r.tick(); assert.equal(r.root.visible, false); r.st.floor = 0; r.st.day = 0; r.tick(); assert.equal(r.root.visible, true);
 });
 test('젖은 길 반사는 차도 밖(보도 · 학교 담 안)으로 나가지 않는다', () => {
   const r = install('mid'), p = r.root.children.find(o => o.name === 'hood_pools').geometry.attributes.position; for (const [x, y, z] of [[0, 1.6, 67], [0, 13, 0], [100, 9, -60], [-97, 5, -42], [11, 1.6, 77]]) { r.camera.position.set(x, y, z); r.tick(2); const C2 = r.root.children.find(o => o.name === 'hood_pools').geometry.attributes.color; for (let i = 0; i < p.count; i++) { if (!C2.getX(i)) continue; const X = p.getX(i), Z = p.getZ(i), S = Z > 72 && Z < 83.4, E = X > 115.4 && X < 128.1, N = Z < -109.4 && Z > -122.1, W = X < -114.4 && X > -127.1; assert.ok(Number.isFinite(X + Z) && (S || E || N || W), `${X} ${Z}`); } }
+});
+test('실제 게임(점검용 window.__g 없음)에서도 낮 · 층 · 안팎을 안다: game.js 가 건네는 view 로만', async () => {
+  const src = fs.readFileSync(new URL('../neighborhood2008.js', import.meta.url), 'utf8').replace(/\/\/.*$/gm, ''); assert.doesNotMatch(src, /__g\b/); assert.equal(typeof window.__g, 'undefined');
+  const r = install('mid'), vis = () => { const a = []; r.root.traverseVisible(o => { if (/_(props|detail)$|far_apts/.test(o.name)) a.push(o.name); }); return a; };
+  r.scene.fog = new THREE.FogExp2(0x05070d, .042); r.st.inside = true; r.camera.position.set(4, 8.9, 8); r.tick(); const mid = vis(); assert.ok(mid.includes('hood_S0a_props') && mid.includes('hood_S1a_props') && mid.includes('hood_far_apts'), '복도 창밖에 길 건너 건물이 있다: ' + mid); assert.ok(!mid.some(n => /_detail$/.test(n)), '건물 안에서는 잔손질을 안 그린다');
+  r.st.q = 'low'; r.tick(); assert.ok(!vis().some(n => /_props$/.test(n)), '자동으로 낮음이 되면(SET 은 그대로) 건물 안에서 먼 구역을 뺀다: ' + vis()); r.st.inside = false; r.tick(); assert.ok(vis().includes('hood_S0a_props'));
+});
+test('젖은 길 계산은 카메라가 움직여도 새 배열 · 버퍼를 만들지 않는다 (같은 버퍼에 덮어쓴다)', () => {
+  const r = install('mid'), g = r.root.children.find(o => o.name === 'hood_pools').geometry, a = g.attributes.position.array; r.tick(); const v = g.attributes.position.version; r.camera.position.set(3, 1.6, 60); r.tick(1); assert.equal(g.attributes.position.array, a); assert.ok(g.attributes.position.version > v); const w = g.attributes.position.version; r.tick(5); assert.equal(g.attributes.position.version, w, '가만히 있으면 다시 올리지 않는다');
 });

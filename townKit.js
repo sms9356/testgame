@@ -2,6 +2,7 @@
 //   모든 건물 · 바닥 · 간판이 아틀라스 한 장(assets/tex/town_atlas.webp)과 셰이더 하나를 쓴다.
 //   가로등 · 가게 불빛은 정점에 구워 두고(aGlow.rgb), 불 켠 창 · 간판은 같은 아틀라스의 밤 칸을 스스로 빛나게 읽는다(aNight + aGlow.a).
 import * as THREE from './vendor/three.module.js';
+import { ENGINE } from './engine.js?v=573';
 import { ATLAS, STRIP, CELL } from './townAtlas.js?v=573';
 export { STRIP, CELL };
 
@@ -153,7 +154,18 @@ export const faceSeen = (x1, x2, z1, z2, k) => k === 's' ? z2 < VZ2 : k === 'n' 
 
 // ── 재질: Lambert 하나에 밤 창 · 구운 불빛 · 먼 안개 상한을 얹는다 (값은 전부 uniform — 재질이 몇이든 셰이더는 한 벌) ──
 export const TU = { night: { value: 1 } };
+// WebGPU 는 아래 셰이더 조각(onBeforeCompile)을 읽지 않는다 → 같은 식을 노드로. 이게 없으면 밤에 창 · 간판 · 가로등이 모두 꺼진 동네가 된다
+function townNodeMaterial(map, { dim, cap, amb, gain, taper }) {
+  const T = ENGINE.TSL, m = new ENGINE.W.MeshLambertNodeMaterial({ map, vertexColors: true }); m.userData.surface = 'asphalt'; m.userData.townNode = true;
+  const night = T.uniform(1).onRenderUpdate(() => TU.night.value), dens = T.uniform(0).onRenderUpdate(f => (f.scene && f.scene.fog && f.scene.fog.density) || 0), fogC = T.uniform(new THREE.Color()).onRenderUpdate((f, self) => { if (f.scene && f.scene.fog) self.value.copy(f.scene.fog.color); });
+  const tex = T.texture(map).rgb, base = tex.mul(T.vertexColor().rgb), gl = T.attribute('aGlow', 'vec4'), nt = T.attribute('aNight', 'vec4');
+  m.colorNode = tex.mul(T.mix(1, T.mix(1, .42, nt.z).mul(dim), night));   // 정점 색은 엔진이 곱한다 (vertexColors)
+  m.emissiveNode = base.mul(gl.rgb.mul(1.5).add(T.vec3(.05 * amb, .032 * amb, .02 * amb))).add(T.texture(map, T.uv().add(nt.xy)).rgb.mul(gl.a).mul(gain)).mul(night).add(base.mul(T.vec3(.11, .115, .13)).mul(T.float(1).sub(night)));
+  m.setupFog = (b, out) => { const z = T.positionView.z.negate(), f = T.float(1).sub(T.exp(dens.mul(z).mul(dens.mul(z)).negate())); return T.vec4(T.mix(out.rgb, fogC, T.min(f, T.mix(cap, 1, T.smoothstep(105, 165, z).mul(taper)))), out.a); };
+  return m;
+}
 export function townMaterial(map, { dim = .6, cap = 1, amb = 1, gain = 1.15, taper = 1 } = {}) {
+  if (ENGINE.webgpu && ENGINE.W && ENGINE.TSL) return townNodeMaterial(map, { dim, cap, amb, gain, taper });
   const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, userData: { surface: 'asphalt' } }), U = { townDim: { value: dim }, townCap: { value: cap }, townAmb: { value: new THREE.Vector3(.05, .032, .02).multiplyScalar(amb) }, townGain: { value: gain }, townTaper: { value: taper } };
   m.userData.town = U;
   m.onBeforeCompile = s => {

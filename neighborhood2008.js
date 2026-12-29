@@ -107,8 +107,10 @@ export function buildTown() {
   return { base, det, back, far, line, lamps, halos, roadLamps, foot, churches: ch };
 }
 
-export function installNeighborhood({ scene, camera, colliders }) {
-  const t0 = performance.now(), isLow = () => camera.far < 300 || SET.quality === 'low' || SET.quality === 'igpu'; let treeCols = 0;
+// view(o): 게임 쪽 지금 상태를 o 에 적어 준다 { day 해 0~1, floor 층 번호, inside 건물 안, q 지금 화질 } — window.__g 는 점검용(?debug)에만 있어서, 거기서 읽으면 실제 게임은 늘 밤이 된다
+export function installNeighborhood({ scene, camera, colliders, view = null }) {
+  const VW = { day: 0, floor: 0, inside: false, q: '' }, look = () => { if (view) view(VW); return VW; }; look();
+  const t0 = performance.now(), isLow = () => { const q = VW.q || SET.quality; return camera.far < 300 || q === 'low' || q === 'igpu'; }; let treeCols = 0;
   const T = buildTown(), atlas = townTexture(isLow());
   const M = {
     near: townMaterial(atlas.tex, { cap: .78 }), back: townMaterial(atlas.tex, { dim: .5, cap: .74, amb: 1.1 }), far: townMaterial(atlas.tex, { dim: .36, cap: .6, amb: .7, gain: 1.25, taper: 0 }),
@@ -116,7 +118,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
     wire: new THREE.LineBasicMaterial({ color: 0x0c0c0e }),
   };
   M.halo = new THREE.PointsMaterial({ map: radialTex(false), vertexColors: true, size: 3.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55 });
-  const root = new THREE.Group(); root.name = 'NEIGHBORHOOD_2008'; Object.assign(root.userData, { rbKeep: true, facKeep: true, facNew: true, hood08: true, noBatch: true });   // 이미 한 벌로 묶었다 — 늦은 배칭이 구역 켜고 끄기를 풀지 않게
+  const root = new THREE.Group(); root.name = 'NEIGHBORHOOD_2008'; Object.assign(root.userData, { rbKeep: true, facKeep: true, facNew: true, hood08: true, noBatch: true, noCull: true });   // 이미 한 벌로 묶었다 — 늦은 배칭이 구역 켜고 끄기를 풀지 않게. noCull: 건물 안 컬링(26m) · 안개 컬링(실내 44m)에 맡기면 복도 창 · 옥상에서 동네가 비고 등불만 떠 있다 → 거리는 아래 틱이 직접 정한다
   const groups = [], add = (p, o, nm) => { o.name = nm; o.matrixAutoUpdate = false; o.updateMatrix(); p.add(o); return o; }; let tris = 0;
   const group = (k, g, m, kind) => { if (!g || g.empty) return; const q = new THREE.Group(); q.name = 'hood_' + k + (kind === 'detail' ? '_det' : ''); const o = add(q, new THREE.Mesh(g.build(), m), 'hood_' + k + (kind === 'detail' ? '_detail' : '_props')); tris += o.geometry.index.count / 3; q.userData = { kind, geo: o.geometry, detail: kind !== 'base', box: o.geometry.boundingBox.clone() }; root.add(q); groups.push(q); };   // 발소리: 이름이 hood_*_props 인 메시는 아스팔트
   for (const k in T.base) group(k, T.base[k], M.near, 'base'); for (const k in T.det) group(k, T.det[k], M.near, 'detail'); for (const k in T.back) group(k, T.back[k], M.back, 'back');
@@ -131,12 +133,13 @@ export function installNeighborhood({ scene, camera, colliders }) {
     for (const [x, , z] of T.roadLamps) { const R = 8, road = z > 70 && x > -126 && x < 120 ? ROADS[0] : x < -120 && z > -92 ? ROADS[3] : null; if (!road) continue; const a = Math.max(road[0], x - R), b = Math.min(road[1], x + R), c = Math.max(road[2], z - R), d = Math.min(road[3], z + R); if (b > a && d > c) quad(a, b, c, d, .028, [(a - x + R) / 2 / R, (c - z + R) / 2 / R, (b - x + R) / 2 / R, (d - z + R) / 2 / R].map((v, i) => i % 2 === 0 && Math.round(x / 7) % 2 ? 1 - v : v), [.4, .155, .026]); }
     const n0 = P.length / 3, L = T.roadLamps.map(([x, y, z]) => ({ x, y, z, r: ROADS.find(r => x > r[0] - 3 && x < r[1] + 3 && z > r[2] - 3 && z < r[3] + 3) })).filter(l => l.r); for (const l of L) quad(l.x, l.x, l.z, l.z, .034, [0, 0, 1, 1], [0, 0, 0]);
     const g = new THREE.BufferGeometry(), pa = new THREE.Float32BufferAttribute(P, 3), ca = new THREE.Float32BufferAttribute(K, 3), ua = new THREE.Float32BufferAttribute(U, 2); g.setAttribute('position', pa); g.setAttribute('color', ca); g.setAttribute('uv', ua); g.setIndex(I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 260); const m = add(root, new THREE.Mesh(g, M.pool), 'hood_pools'); m.renderOrder = 2; m.frustumCulled = false; pa.setUsage(THREE.DynamicDrawUsage); ca.setUsage(THREE.DynamicDrawUsage);
-    let lx = 1e9, ly = 0, lz = 0;
-    return cam => { const { x: cx, y: cy, z: cz } = cam.position; if (cy < .4 || Math.abs(cx - lx) + Math.abs(cy - ly) + Math.abs(cz - lz) < .04) return; lx = cx; ly = cy; lz = cz; const p = pa.array, c = ca.array, u = ua.array;
-      L.forEach((l, i) => { const dx = cx - l.x, dz = cz - l.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, t = D * l.y / (l.y + cy), h = Math.min(9, 1.6 + D * .1), w = .8 + D * .012, k = (n0 + i * 4) * 3, q = (n0 + i * 4) * 2, [a, b, e, f] = l.r; let s0 = -h, s1 = h;   // 거울 자리에서 보는 쪽으로 늘인 띠를 차도 안으로 자른다
-        const lim = (o, d, lo, hi) => { if (Math.abs(d) < 1e-5) { if (o < lo || o > hi) s1 = s0; return; } let m = (lo - o) / d, n = (hi - o) / d; if (m > n) [m, n] = [n, m]; s0 = Math.max(s0, m); s1 = Math.min(s1, n); }, mx = l.x + ux * t, mz = l.z + uz * t; lim(mx, ux, a + w * Math.abs(uz), b - w * Math.abs(uz)); lim(mz, uz, e + w * Math.abs(ux), f - w * Math.abs(ux)); if (s1 <= s0) { s0 = s1 = 0; }
+    let lx = 1e9, ly = 0, lz = 0, s0 = 0, s1 = 0;
+    const clip = (o, d, lo, hi) => { if (d < 1e-5 && d > -1e-5) { if (o < lo || o > hi) s1 = s0; return; } const m = (lo - o) / d, n = (hi - o) / d; s0 = Math.max(s0, Math.min(m, n)); s1 = Math.min(s1, Math.max(m, n)); };
+    return cam => { const cx = cam.position.x, cy = cam.position.y, cz = cam.position.z; if (cy < .4 || Math.abs(cx - lx) + Math.abs(cy - ly) + Math.abs(cz - lz) < .04) return; lx = cx; ly = cy; lz = cz; const p = pa.array, c = ca.array, u = ua.array;
+      for (let i = 0; i < L.length; i++) { const l = L[i], r = l.r, dx = cx - l.x, dz = cz - l.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, t = D * l.y / (l.y + cy), h = Math.min(9, 1.6 + D * .1), w = .8 + D * .012, k = (n0 + i * 4) * 3, q = (n0 + i * 4) * 2, wx = w * Math.abs(uz), wz = w * Math.abs(ux), mx = l.x + ux * t, mz = l.z + uz * t;
+        s0 = -h; s1 = h; clip(mx, ux, r[0] + wx, r[1] - wx); clip(mz, uz, r[2] + wz, r[3] - wz); if (s1 <= s0) s0 = s1 = 0;   // 거울 자리에서 보는 쪽으로 늘인 띠를 차도 안으로 자른다
         const px = -uz * w, pz = ux * w, A = mx + ux * s0, B = mz + uz * s0, E = mx + ux * s1, F = mz + uz * s1; p[k] = A + px; p[k + 2] = B + pz; p[k + 3] = E + px; p[k + 5] = F + pz; p[k + 6] = E - px; p[k + 8] = F - pz; p[k + 9] = A - px; p[k + 11] = B - pz;
-        const v0 = (s0 + h) / 2 / h, v1 = (s1 + h) / 2 / h; u[q] = 0; u[q + 1] = v0; u[q + 2] = 0; u[q + 3] = v1; u[q + 4] = 1; u[q + 5] = v1; u[q + 6] = 1; u[q + 7] = v0; const I2 = s1 > s0 ? .2 / (1 + D * D / 9000) : 0; for (let j = 0; j < 4; j++) { c[k + j * 3] = I2; c[k + j * 3 + 1] = I2 * .42; c[k + j * 3 + 2] = I2 * .08; } });
+        const v0 = (s0 + h) / 2 / h, v1 = (s1 + h) / 2 / h; u[q] = 0; u[q + 1] = v0; u[q + 2] = 0; u[q + 3] = v1; u[q + 4] = 1; u[q + 5] = v1; u[q + 6] = 1; u[q + 7] = v0; const I2 = s1 > s0 ? .2 / (1 + D * D / 9000) : 0; for (let j = 0; j < 4; j++) { c[k + j * 3] = I2; c[k + j * 3 + 1] = I2 * .42; c[k + j * 3 + 2] = I2 * .08; } }
       pa.needsUpdate = ca.needsUpdate = ua.needsUpdate = true; };
   })();
 
@@ -167,11 +170,13 @@ export function installNeighborhood({ scene, camera, colliders }) {
     const R = camera.far * .8; sky.position.set(camera.position.x, 0, camera.position.z); sky.scale.set(R, R, R); sky.updateMatrixWorld(true);
     if (root.visible && night > .02) wet(camera);
     if (fr++ % 12) return;
-    const G = window.__g, hide = G && G.P && HIDE_FLOORS.has(G.P.floor); root.visible = !hide; if (hide) return;
-    const k = clamp(1 - ((G && G.DAY ? G.DAY.k : 0) - .12) / .42, 0, 1);   // 해가 기울면 창 · 가로등이 차츰 켜진다
+    look(); const hide = HIDE_FLOORS.has(VW.floor); root.visible = !hide; if (hide) return;
+    const k = clamp(1 - (VW.day - .12) / .42, 0, 1);   // 해가 기울면 창 · 가로등이 차츰 켜진다
     if (k !== night) { night = k; TU.night.value = k; M.pool.color.setScalar(k); M.halo.opacity = .55 * k; glowM.color.setScalar(k); }
-    const low = isLow(), lim = low ? 150 : 250; cp.copy(camera.position); if (low !== wasLow) core(wasLow = low); farMesh.visible = camera.far > 200; if (atlas.low !== low && fr > 40) atlas.load(low);   // 화질을 바꾸면 아틀라스도 맞춰 다시 올린다
-    for (const g of groups) g.visible = !(low && g.userData.detail) && g.userData.box.distanceToPoint(cp) < (g.userData.kind === 'detail' ? DETAIL_FAR : lim);
+    // 그리는 거리: 안개가 완전히 덮는 곳까지. 저사양은 v573 처럼 건물 안에서는 가까운 구역만
+    const low = isLow(), f = scene.fog, lim = low ? VW.inside ? 44 : 150 : Math.min(250, Math.max(165, f && f.density > 0 ? 1.87 / f.density : 250)), dl = VW.inside ? 60 : DETAIL_FAR; cp.copy(camera.position); if (low !== wasLow) core(wasLow = low); farMesh.visible = camera.far > 200;
+    if (atlas.low !== low && fr > 40 && SET.quality !== 'auto') atlas.load(low);   // 화질을 직접 바꾸면 아틀라스도 맞춰 다시 올린다 (자동 조정 때는 큰 그림을 다시 올리다 멈칫하지 않게 그대로)
+    for (const g of groups) g.visible = !(low && g.userData.detail) && g.userData.box.distanceToPoint(cp) < (g.userData.kind === 'detail' ? dl : lim);
   };
 
   const info = { chunks: groups.length, meshes: groups.length + 6, buildings: T.foot.length, lamps: T.lamps.length, tris: tris | 0, treesHidden, treeCols, texBytes: atlas.bytes + 512 * 512 * 4 * 4 / 3, ms: Math.round(performance.now() - t0), ready: atlas.ready };

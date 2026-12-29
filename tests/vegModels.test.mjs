@@ -1,3 +1,4 @@
+import { VERSION } from '../version.js';   // 게임 모듈과 같은 한 벌을 쓰도록 버전 꼬리를 맞춘다 (다르면 딴 모듈이 하나 더 생긴다)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
@@ -87,7 +88,7 @@ test('VegSet: 거리로 LOD0 / LOD1 / 안 그림 · 잎만 개체 색 · 원본(
 
 test('동네 가로수: Icosahedron 덩어리 없음 · 배치표 자리 그대로 모델 인스턴스 (충돌은 town2008.test)', async () => {
   assert.ok(!/IcosahedronGeometry/.test(hood));
-  const { TREES } = await import('../townPlan.js?v=573'); assert.equal(TREES.length, 88); assert.ok(TREES.every(t => t.length === 8 && t[4] > .5 && t[4] < 1.6));
+  const { TREES } = await import(`../townPlan.js?v=${VERSION}`); assert.equal(TREES.length, 88); assert.ok(TREES.every(t => t.length === 8 && t[4] > .5 && t[4] < 1.6));
   assert.match(hood, /new VegSet\(root, 'hood', \{ far: \(\) => /);
 });
 

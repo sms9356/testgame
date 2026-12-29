@@ -1,12 +1,13 @@
 // 담장 밖 동네 (v574): 실제로 지은 정점 · 배치표 · 아틀라스 · 무게를 본다 (글자 검사가 아니라 지은 결과)
+import { VERSION } from '../version.js';   // 게임 모듈과 같은 한 벌을 쓰도록 버전 꼬리를 맞춘다 (다르면 딴 모듈이 하나 더 생긴다)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { createHash } from 'node:crypto';
 import '../tools/rooms/plan.mjs';
 import * as THREE from '../vendor/three.module.js';
-import { SET } from '../settings.js?v=573';
+const { SET } = await import(`../settings.js?v=${VERSION}`);
 import { buildTown, installNeighborhood, treeCollider, CAMPUS_BOX } from '../neighborhood2008.js';
-import { FRONT, BACK, POLES, CARS, TREES } from '../townPlan.js?v=573';
-import { ATLAS, STRIP, CELL } from '../townAtlas.js?v=573';
-import { TU } from '../townKit.js?v=573';
+const { FRONT, BACK, POLES, CARS, TREES } = await import(`../townPlan.js?v=${VERSION}`);
+const { ATLAS, STRIP, CELL } = await import(`../townAtlas.js?v=${VERSION}`);
+const { TU } = await import(`../townKit.js?v=${VERSION}`);
 const T = buildTown(), all = ['base', 'det', 'back'].flatMap(k => Object.entries(T[k]).map(([n, g]) => [k + ':' + n, g])).concat([['far', T.far]]), [A, B, C, D] = CAMPUS_BOX;
 const install = q => { SET.quality = q; globalThis.window ||= globalThis; delete window.__g; const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(72, 16 / 9, .05, q === 'igpu' ? 170 : 320), colliders = [], st = { day: 0, floor: 0, inside: false, q: '' }, info = installNeighborhood({ scene, camera, colliders, view: o => Object.assign(o, st) }), root = scene.children.find(o => o.name === 'NEIGHBORHOOD_2008'); return { scene, camera, colliders, info, root, st, tick(n = 13) { for (let i = 0; i < n; i++) scene.onBeforeRender(null, scene, camera); } }; };
 

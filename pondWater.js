@@ -3,8 +3,8 @@
 //   · 비침: 하늘 · 나무 줄 · 둑 · 정자는 식으로 세우고(거리장 텍스처를 두 걸음 따라간다), 등 7개 · 달은 물결 따라 세로로 늘어진다. 실시간 조명은 더하지 않는다
 //   · 낮은 품질(hi 0)은 비침 추적 · 등 반복을 건너뛴다. 움직임 줄이기면 물결이 멎는다
 import * as THREE from './vendor/three.module.js';
-import { WY, LAKE, SITE, DECK, PAVILION, BRIDGE, ISLET, DEPTH, LAMPS, LAMP_Y, shoreline, shoreDist, railDist, onDeck, onStruct, bankY, rocks, planting } from './pondPlan.js?v=573';
-import { outTex, outMat, sharedOutMat } from './outdoorTex.js?v=573';
+import { WY, LAKE, SITE, DECK, PAVILION, BRIDGE, ISLET, DEPTH, LAMPS, LAMP_Y, shoreline, shoreDist, railDist, onDeck, onStruct, bankY, rocks, planting } from './pondPlan.js?v=574';
+import { outTex, outMat, sharedOutMat } from './outdoorTex.js?v=574';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), rng = s => () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 const PAV_LAMP_Y = 2.52;   // 정자 천장에서 늘어뜨린 공 등

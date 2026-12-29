@@ -29,5 +29,7 @@ export async function buildSchool({ log = () => {}, late = true, models = true }
   const rel = () => { RBG.relocate({ world, floors }); RBG.fixRoomRefs(world); RBG.relinkGeneric(world); RBG.settleMoved(world); RBG.fixVisible(world); RBG.principalTidy && RBG.principalTidy(world); RBG.questTidy(world); };
   pass('인도 정리', () => M.campusPaths.cleanupCampus({ scene, floors })); pass('옮기기', rel); lap('가구 · 옮기기');
   if (late) { LATE.sort((a, b) => a[0] - b[0]); const L = LATE.splice(0); for (const [ms, f, a] of L) { try { f(...a); } catch (e) { warn.push('늦은 일 ' + ms + ' ' + e.message); } } await settle(); pass('옮기기 2', rel); await settle(); lap('늦은 정리 ' + L.length); }
-  console.warn = cw; console.error = ce; console.info = ci; return { scene, world, floors, RBG, warn, lap, M };
+  for (const it of world.items) if (it.mesh) it.mesh.userData.noAudit = true; for (const p of world.props) if (p.kind === 'tape' && p.anim && p.anim.g) p.anim.g.userData.noAudit = true;   // 줍는 물건 · 녹음기는 게임이 켜진 뒤 settleFloating 이 보이는 윗면에 앉힌다 (자리가 실행 중에 정해진다)
+  console.warn = cw; console.error = ce; console.info = ci; const zones = {}; for (const [k, z] of Object.entries({ ...M.facilityRebuild.ZONES })) if (z && z.W) zones[k] = { x1: z.cx - z.W / 2 - 1.5, x2: z.cx + z.W / 2 + 1.5, z1: z.cz - z.D / 2 - 1.5, z2: z.cz + z.D / 2 + 1.5 };
+  return { scene, world, floors, RBG, warn, lap, M, zones };
 }

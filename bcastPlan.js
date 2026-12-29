@@ -43,7 +43,7 @@ const onWall = (m, s, u, y, o = {}) => { const e = edge[s] + (s === 'N' || s ===
 // ── 조정실 ──
 export const CON = Object.freeze({ x: 8.42, z: 4.42, w: 2.76 });   // 콘솔 가운데 (운영자는 서쪽에서 동쪽을 본다 · 왼손 = 북쪽)
 at('CNSL', CON.x, CON.z, -HP, 'console'); at('CHDK', 8.57, 2.40, -HP, 'pcdesk'); put(Bc('CPC'), 8.58, 2.42, -HP, { y: .74, t: 'pc' });
-at('CTVB', 8.62, 5.46, -HP, 'crt', { y: 1.06, free: 1 }); put(Bc('MHSG'), edge.P - .004, CON.z, -HP, { y: 2.36, t: 'wall4' }); put(Fa('MIXR'), 8.30, 3.72, -HP, { y: .762, s: .92, t: 'mixer' });
+at('CTVB', 8.62, 5.46, -HP, 'crt', { y: 1.06, free: 1 }); put(Bc('MHSG'), edge.P - .004, CON.z, -HP, { y: 2.36, t: 'wall4' }); put(Fa('MIXR'), 8.30, 3.515, -HP, { y: .762, s: .84, t: 'mixer' });
 const chair = (m, x, z, ry, t, o = {}) => put(m, x, z, ry, { c: [.22, .22, .80], t, ...o });   // 의자 충돌은 앉는 자리만큼만 (사이로 지나갈 수 있게)
 for (const [z, a, r] of [[3.80, 'chA', HP - .1], [5.06, 'chB', HP + .45]]) chair(Bc('PLYC'), 7.52, z, r, a); chair(Bc('PLYC'), 7.62, 2.38, HP + .25, 'chP');
 at('PARK', 7.37, 6.82, PI, 'pa'); at('AVRK', 7.99, 6.82, PI, 'av'); put(Bc('BATB'), 8.56, 6.80, PI, { c: [.24, .17, .33], t: 'batt' });   // 랙: 등은 장비실 벽, 앞은 북쪽(운영자)

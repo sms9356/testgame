@@ -850,7 +850,7 @@ export function buildMainBuilding(opt = {}) {
     // 비상발전기 본체 (울타리 안 — 조작반 · 레버 · 연료통은 game.js 7-6)
     kit('gen', 19.6, 4.4);
     // 투광등 4기 (파라펫 모서리)
-    [[X1 + .5, zN + .5], [X1 + .5, zS - .5], [eSt.x1 - 1, zS - .5], [0, zN + .5]].forEach(([x, z]) => { kit('flood', x, z); box('lamp', x - .18, x + .18, yr + P + 2.545, yr + P + 2.56, z - .1, z + .1); lights.push({ x, y: yr + 2.4, z, cb: [x - .18, x + .18, yr + P + 2.545, yr + P + 2.56, z - .1, z + .1] }); });
+    [[X1 + .5, zN + 3.75], [X1 + .5, zS - .5], [eSt.x1 - 1, zS - .5], [0, zN + .5]].forEach(([x, z]) => { /* 북서쪽 등은 옥탑 기계실 바로 남쪽 (예전 zN + .5: 기둥이 기계실 속에 묻혔다) */ kit('flood', x, z); box('lamp', x - .18, x + .18, yr + P + 2.545, yr + P + 2.56, z - .1, z + .1); lights.push({ x, y: yr + 2.4, z, cb: [x - .18, x + .18, yr + P + 2.545, yr + P + 2.56, z - .1, z + .1] }); });
     // 버려진 옥상 텃밭 (스티로폼 상자 + 마른 흙) · 낡은 벤치 · 빨랫줄
     for (let k = 0; k < 6; k++) kit('planter', -6 + k * 1.1, zS - 2.3 + (k % 3 - 1) * .05, (k % 2 ? 0 : Math.PI) + (k % 3 - 1) * .09, [.45, .31], .36);
     // 낡은 벤치 — 예전 자리(x 4 ~ 6)는 중앙 계단 옥탑 안이었다
@@ -1107,7 +1107,7 @@ export function buildMainBuilding(opt = {}) {
     if (type !== 'class' && !MAINB) box('white', x1 + .02, x1 + .08, y0 + 2.25, y0 + 2.55, (z1 + z2) / 2 - .35, (z1 + z2) / 2 + .35); else if (type !== 'class') { const zc = (z1 + z2) / 2; box('dkwood', x1 + .02, x1 + .08, y0 + 2.22, y0 + 2.58, zc - .26, zc + .26); deco09(6, x1 + .081, y0 + 2.4, zc, .48, .32, 'x+'); }   // 태극기 액자 (일반 교실은 classDecor 의 액자가 있다 — 같은 자리에 흰 판이 겹쳐 튀어나오던 중복)
     mdl('wall_speaker', x1 + .006, y0 + 2.45, z1 + .65, Math.PI / 2);   // 교내 방송 스피커 (Blender 모델 · 아래로 숙인 아이보리 함 + 망)
     if (type === 'class' && hsh(x1, z1, 77) > .35) { mdl('milk_crate', x1 + 2.2, y0, z1 + .32, (hsh(x1, z1, 78) - .5) * .3); col.push({ x1: x1 + 1.99, x2: x1 + 2.41, z1: z1 + .15, z2: z1 + .49, y1: y0, y2: y0 + .15 }); }   // 앞문 옆 우유 급식 상자 (반마다 있거나 없다 · 두 팩은 이미 가져갔다)
-    mdl('wall_clock', x2 - .004, y0 + 2.4, (z1 + z2) / 2, -Math.PI / 2);   // 뒷벽 벽시계 (실사)
+    mdl('wall_clock', x2 - .004, y0 + 2.61, (z1 + z2) / 2, -Math.PI / 2);   // 뒷벽 벽시계 (실사)
     mdl('ceiling_fan', x1 + 3.4, y0 + S.CEIL, (z1 + z2) / 2 - 1.8); mdl('ceiling_fan', x1 + 6.6, y0 + S.CEIL, (z1 + z2) / 2 + 1.8);   // 천장 선풍기 2대
     // 2008 교실 기본 설비: 칠판 옆 벽걸이 42" PDP TV (브래킷) · 뒷벽 창가 쪽 벽걸이 에어컨 · 교탁 옆 교사용 LCD PC
     { const tz = (z1 + z2) / 2 + 2.55; clsBox('tv', x1 + .02, x1 + .285, y0 + 1.85, y0 + 2.45, tz - .02, tz + .92); rm('TV', x1 + .006, y0 + 2.15, tz + .45, HP); muteR(() => { box('alu', x1 + .02, x1 + .2, y0 + 2.15, y0 + 2.25, tz + .4, tz + .5); box('rubber', x1 + .2, x1 + .28, y0 + 1.85, y0 + 2.45, tz - .02, tz + .92); box('screen', x1 + .28, x1 + .285, y0 + 1.89, y0 + 2.41, tz + .02, tz + .88); }); }
@@ -1397,7 +1397,7 @@ export function buildMainBuilding(opt = {}) {
         col.push({ x1: x1 + .1, x2: x1 + 1.0, z1: Z0, z2: z2 - 3, y1: y0, y2: y0 + .5 }); search('자판기 반환구', x2 - .5, Z0 + .4, .5); }
       ROOMLOG.push(type); return;
     }
-    if (x2 - x1 > 6 && !['principal', 'meeting', 'office', 'library'].includes(type)) { const c8 = CORR8 ? 2.65 : 2.5; corkBoard(x1 + c8, x2 - c8, y0 + .9, y0 + 1.5, z1 + .02, 1); }   // 복도 쪽 코르크 게시판 (문 · 채광창 사이 벽면만)
+    if (x2 - x1 > 6 && !['principal', 'meeting', 'office', 'library', 'broadcast'].includes(type)) { const c8 = CORR8 ? 2.65 : 2.5; corkBoard(x1 + c8, x2 - c8, y0 + .9, y0 + 1.5, z1 + .02, 1); }   // 복도 쪽 코르크 게시판 (문 · 채광창 사이 벽면만)
     if (type === 'staff' || type === 'admin') {   // 교무실 · 행정실: 사무용 책상 섬 3개 × 6석, 캐비닛, 복사기
       const ni = Math.max(1, Math.min(3, Math.floor((x2 - x1 - 1.4) / 2.5))); for (let i = 0; i < ni; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 3; k++) { const x = x1 + 1.6 + i * 2.5, z = z1 + 2.1 + k * 1.5 + j * .72; desk(x, z, 1.2, .7, .74, 'steelTop'); chairAt(x, z + (j ? .55 : -.55)); { const sd = j ? 1 : -1, zc = z - sd * .12; box('crt', x - .17, x + .17, y0 + .79, y0 + 1.08, zc - .1, zc + .1); box('crt', x - .1, x + .1, y0 + .82, y0 + 1.03, zc - sd * .1 - .06, zc - sd * .1 + .06); box('screen', x - .14, x + .14, y0 + .82, y0 + 1.05, zc + sd * .1 - .005, zc + sd * .1 + .005); box('crt', x - .09, x + .09, y0 + .74, y0 + .79, zc - .08, zc + .08); box('crt', x - .2, x + .2, y0 + .74, y0 + .76, zc + sd * .2 - .07, zc + sd * .2 + .07); } }
       cabinet(x2 - .5, x2 - .05, z1 + .3, z1 + 3.5); cabinet(x1 + .05, x1 + .5, z1 + .3, z2 - 1.9, 1.2);   // 남쪽 끝 1.9m 는 키 큰 장이 선다 (겹치지 않게)

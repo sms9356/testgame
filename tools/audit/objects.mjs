@@ -33,15 +33,16 @@ export const clearGeom = () => gcache.clear();
 const mname = m => m && (m.name || m.userData?.key || '') || '';
 // 장면에서 보이는 메시를 모아 물건으로: { name, kind: 'model' | 'merged' | 'mesh', parts: [{ info, m (월드 행렬) }], box, asm }
 export function collect(S, { skip = () => false } = {}) {
-  const { scene } = S; scene.updateMatrixWorld(true); const out = [], groups = new Map();
+  const { scene } = S; scene.updateMatrixWorld(true); const out = [], groups = new Map(), batch = new Map();
   scene.traverseVisible(o => {
     if (!o.isMesh || o.isSkinnedMesh || o.isSprite || !o.geometry?.attributes?.position || skip(o)) return; for (let a = o; a; a = a.parent) if (a.isCamera || a.userData.noAudit) return;
     const mat = Array.isArray(o.material) ? o.material[0] : o.material; if (!mat || mat.visible === false || mat.blending === THREE.AdditiveBlending || mat.colorWrite === false) return;
     const info = geomInfo(o.geometry); if (!info.nT) return; let root = o; const path = []; while (root.parent && root.parent !== scene) { path.unshift(root.name || root.type); root = root.parent; } path.unshift(root.name || root.type);
     if (o.isInstancedMesh) {
-      const model = /^(RBM_|model:)/.test(o.name); const nm = o.name || mname(mat) || o.parent?.name || 'inst';
+      const model = /^(RBM_|model:)/.test(o.name); let bat = ''; if (model) { const bk = o.parent.uuid + o.name + '|' + o.userData.rbFloor, b = batch.get(bk) || { n: 0, c: 0, g: new Set() }; if (b.c !== o.count || b.g.has(o.geometry.uuid)) { b.n++; b.c = o.count; b.g = new Set(); } b.g.add(o.geometry.uuid); batch.set(bk, b); bat = bk + '|' + b.n; }   // 같은 모델이라도 층 · 놓은 묶음이 다르면 다른 물건
+      const nm = o.name || mname(mat) || o.parent?.name || 'inst';
       for (let i = 0; i < o.count; i++) { const im = new THREE.Matrix4(); o.getMatrixAt(i, im); const e = im.elements, d = Math.abs(im.determinant()); if (!(d > 1e-12)) continue; const m = im.premultiply(o.matrixWorld);
-        const key = model ? o.parent.uuid + o.name + '#' + i : null; let ob = key && groups.get(key); if (!ob) { ob = { name: nm.replace(/^RBM_/, ''), kind: model ? 'model' : 'inst', parts: [], i, mesh: o, asm: null, path }; out.push(ob); if (key) groups.set(key, ob); } ob.parts.push({ info, m, mat, o }); }
+        const key = model ? bat + '#' + i : null; let ob = key && groups.get(key); if (!ob) { ob = { name: nm.replace(/^RBM_/, ''), kind: model ? 'model' : 'inst', parts: [], i, mesh: o, asm: null, path }; out.push(ob); if (key) groups.set(key, ob); } ob.parts.push({ info, m, mat, o }); }
       return; }
     const merged = !!o.geometry.userData.parts && o.geometry.userData.parts.length > 1;
     out.push({ name: o.name || mname(mat) || o.parent?.name || '', kind: merged ? 'merged' : 'mesh', parts: [{ info, m: o.matrixWorld.clone(), mat, o }], mesh: o, asm: o.parent, path });

@@ -106,7 +106,7 @@ const principal = {
     [-2.02, -1.10, 1.10].forEach(u => k.put(Rm('BKL'), xm + u, z1 + .21, 0, onFloor({ c: [.45, .15, .85], top: .88 })));
     k.put(Rm('SHOW'), xm, z1 + .42, 0, onFloor({ c: [.605, .355, 1.3], t: 'showOF', tint: OAK }));
     k.put('sf_water_cooler', xm + 2.02, z1 + .33, .04, onFloor({ c: [.22, .26, 1.3], t: 'waterOFP' }));
-    k.hang('wall_clock', 'N', xm + 1.35, R.corr8 ? 2.78 : 2.64, undefined, { n: .012 });
+    k.hang('wall_clock', 'N', xm + 1.35, R.corr8 ? 2.72 : 2.64, undefined, { n: .012 });
     // 응접 자리: 마주 보는 1인용 소파 여섯 + 윗자리 하나 · 탁자 둘
     [2.22, 3.34, 4.42].forEach((u, i) => { k.put(Fa('EXAR'), xm - 1.30 + [0, .03, -.05][i], z1 + u, HP + [.05, -.04, .10][i], onFloor({ c: [.42, .43, .8] })); k.put(Fa('EXAR'), xm + 1.30 + [.06, 0, -.03][i], z1 + u, -HP + [-.12, .03, -.05][i], onFloor({ c: [.42, .43, .8] })); });
     k.put(Fa('EXAR'), xm + .04, z1 + 5.42, PI + .10, onFloor({ c: [.43, .42, .8] }));
@@ -153,7 +153,7 @@ const principal = {
     // 창가 낮은 장 위: 사진 액자 셋 · 탁상 국기 · 책 (방 안쪽을 본다)
     for (const [u, c, w, h] of [[-1.36, 0, .26, .20], [-1.04, 2, .22, .17], [1.28, 1, .24, .18]]) { const x = xm + u, z = z2 - .36; C.box('dkwood', x - w / 2, x + w / 2, y(.76), y(.76 + h), z - .016, z); C.box('dkwood', x - .02, x + .02, y(.76), y(.76 + h * .7), z, z + .08); C.deco09(c, x, y(.76 + h / 2), z - .0185, w - .036, h - .036, 'z-'); }
     { const x = xm + .02, z = z2 - .42; C.cyl('dkwood', x, y(.76), z, .07, .018, .07, 16); C.cyl('gold', x, y(.778), z, .005, .33, .005, 6); C.deco09(6, x - .079, y(1.045), z - .002, .147, .098, 'z-'); C.deco09(6, x - .079, y(1.045), z + .002, .147, .098, 'z+'); }
-    for (let i = 0; i < 9; i++) C.book([], i % 4, xm + .52 + i * .034, xm + .551 + i * .034, y(.76), y(.98 + (i * 5 % 4) * .012), z2 - .52, z2 - .33);
+    for (let i = 0; i < 9; i++) C.book([], i % 4, xm + .36 + i * .034, xm + .391 + i * .034, y(.76), y(.98 + (i * 5 % 4) * .012), z2 - .52, z2 - .33);
     // 책상 위: 명패 · 메모지
     { const g = new C.THREE.BoxGeometry(.42, .088, .016); g.rotateX(.30); C.cl(g, 0x120d0a, xm - .02, y(.8245), z1 + 7.075); C.clBox(.43, .012, .075, 0x120d0a, xm - .02, y(.78), z1 + 7.085); const m = C.paint('ofPlate', .40, .076, xm - .02, y(.8245) + Math.sin(.30) * .011, z1 + 7.075 - Math.cos(.30) * .011, PI, ART.plate, { px: 700 }); m.rotation.x = .30; }
     C.clBox(.09, .022, .09, 0xe9dfae, xm - .52, y(.78), z1 + 7.76, .2);

@@ -120,7 +120,7 @@ Object.assign(M, { PAYP: [Fa('PAYP'), .4, 0, .26, .68], clock: ['wall_clock', .3
 const hall = {
   plan(k, R) { const F = faceH(R);
     // 서쪽: 신발장 둘 · 분실물장 · (평상 자리) · 알림판 · 우유 상자
-    on(k, F, 'SHOE', 'W', 2.50, 'hlShoeH1'); on(k, F, 'SHOE', 'W', 4.93, 'hlShoeH2'); on(k, F, 'LOSC', 'W', 6.85, 'hlLost'); on(k, F, 'SNGL', 'W', 8.95, 'hlB_hall', { y: .95 }); on(k, F, 'KMLK', 'W', 9.10, 'hlMilk');
+    on(k, F, 'SHOE', 'W', 2.50, 'hlShoeH1'); on(k, F, 'SHOE', 'W', 4.93, 'hlShoeH2'); on(k, F, 'LOSC', 'W', 6.85, 'hlLost'); on(k, F, 'SNGL', 'W', 8.95, 'hlB_hall', { y: .95 }); on(k, F, 'KMLK', 'W', 9.34, 'hlMilk');
     [[7.94, .30, .05], [8.24, .33, -.12], [6.72, .62, .5]].forEach(([u, d, r]) => { const [x, z] = at(F, 'W', u, d); k.put(M.SLPR[0], x, z, HP + r, { y: F.y }); });   // 손님용 슬리퍼 (평상 밑 둘 · 벗어 둔 하나)
     // 북쪽 · 동쪽: 휴지통 · 시계 · 자판기 · 신발장 · 트로피장 · 공중전화
     on(k, F, 'BIN', 'N', -.46, 'hlBin', { r: .05 }); on(k, F, 'clock', 'N', -3.0, null, { y: 2.85 }); on(k, F, 'vend', 'E', .80, 'hlVend'); on(k, F, 'SHOE', 'E', 3.10, 'hlShoeH3'); on(k, F, 'BOXES', 'E', 3.82, 'hlBox', { y: 1.222, g: .02, r: .06 }); on(k, F, 'TROP', 'E', 5.50, 'hlTrop');
@@ -128,7 +128,7 @@ const hall = {
     // 안내대: 손님을 보고(서쪽) 선다 · 앞면에 이용 안내 · 위에 출입 대장
     const x = -.35, z = 8.75; k.put(Fa('INFO'), x, z, -HP, { y: F.y, c: [.36, .93, 1.23], t: 'hlBell' }); k.put(Fa('HWHB'), x - .347, z, -HP, { y: F.y + .50, t: 'hlVis' }); k.put(St('CLIP'), x - .19, z + .70, -HP + .06, { y: F.y + 1.021, t: 'hlLog' });
     k.put(St('PHONE'), x + .16, z - .56, HP + .15, { y: F.y + .742, t: 'hlPhon' }); k.put(St('CUP'), x + .20, z + .42, .8, { y: F.y + .742 }); k.put(St('CHAIR'), x + .80, z + .02, -HP + .28, { y: F.y });
-    on(k, F, 'LOWC', 'S', .92, null); on(k, F, 'NEWS', 'S', .70, null, { y: F.y + .902, g: .06, r: .12 }); on(k, F, 'plant', 'S', 1.18, 'hlPlantH3', { y: F.y + .902, s: 1.2, g: .08 }); on(k, F, 'UMBR', 'S', -.52, 'hlUmbr'); },
+    on(k, F, 'LOWC', 'S', .74, null); on(k, F, 'NEWS', 'S', .52, null, { y: F.y + .902, g: .06, r: .12 }); on(k, F, 'plant', 'S', 1.00, 'hlPlantH3', { y: F.y + .902, s: 1.2, g: .08 }); on(k, F, 'UMBR', 'S', -.52, 'hlUmbr'); },
   decor(C, R) { ready(C); const F = faceH(R), y0 = R.y0, y = y0 + F.y, W = F.W, E1 = F.E;
     // 2008 설비 (옛 현관에서 옮김): 돔 CCTV 둘 · 무인경비 감지기 · CCTV 스티커
     C.dome08(-1.875, y0 + 3.1, 8.4); C.dome08(-1.875, y0 + 3.1, 1.2); C.pir08(E1, y0 + 2.98, 9.55, -1, 0); C.a08('cctv', .36, .18, W + .006, y0 + 1.75, 8.2, HP); avoid(C, W, 8.2, y0 + 1.75, .3);

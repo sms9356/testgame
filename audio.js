@@ -347,9 +347,9 @@ export function liftHum(v, x = 0, y = 0, z = 0, inside = false) {
   if (!(v > .01)) { if (LH) { LH.g.gain.setTargetAtTime(0, ac.currentTime, .12); LH.off ||= ac.currentTime; if (ac.currentTime - LH.off > .8) { LH.n.forEach(o => { try { o.stop(); } catch (e) { /* 이미 멎음 */ } }); LH.g.disconnect(); LH.p.disconnect(); LH = null; } } return; }
   if (!ok()) return; const t = ac.currentTime;
   if (!LH) { const g = ac.createGain(), p = panner({ x, y, z }), n = []; g.gain.value = 0; g.connect(p); p.connect(bus.sfx); const osc = (type, k) => { const o = ac.createOscillator(), e = ac.createGain(); o.type = type; e.gain.value = k; o.connect(e); e.connect(g); o.start(); n.push(o); return o; };
-    const a = osc('triangle', .10), b = osc('sine', .055), s = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; e.gain.value = .32; s.connect(f); f.connect(e); e.connect(g); s.start(); n.push(s); LH = { g, p, n, a, b, f, off: 0 }; }
+    const a = osc('triangle', .034), b = osc('sine', .013), s = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; e.gain.value = .32; s.connect(f); f.connect(e); e.connect(g); s.start(); n.push(s); LH = { g, p, n, a, b, f, off: 0 }; }
   LH.off = 0; const K = LH.p; if (K.positionX) { K.positionX.setTargetAtTime(x, t, .05); K.positionY.setTargetAtTime(y, t, .05); K.positionZ.setTargetAtTime(z, t, .05); } else K.setPosition(x, y, z);
-  LH.a.frequency.setTargetAtTime(34 + 30 * v, t, .06); LH.b.frequency.setTargetAtTime(92 + 74 * v, t, .06); LH.f.frequency.setTargetAtTime((inside ? 190 : 130) + 240 * v, t, .08); LH.g.gain.setTargetAtTime((inside ? .62 : .34) * (.25 + .75 * v), t, .10);
+  LH.a.frequency.setTargetAtTime(150 + 78 * v, t, .06); LH.b.frequency.setTargetAtTime(300 + 156 * v, t, .06); LH.f.frequency.setTargetAtTime((inside ? 420 : 300) + 380 * v, t, .08);   /* 효과음 줄기는 180Hz 아래를 깎는다(웅웅거리는 저음 제거) → 그 위에서 들리는 모터 소리로 */  LH.g.gain.setTargetAtTime((inside ? .62 : .34) * (.25 + .75 * v), t, .10);
 }
 
 export function setGenHum(v, dt) { /* 저주파 엔진 험 제거. 발전기 미션 API는 유지. */ }

@@ -639,7 +639,7 @@ export function buildMainBuilding(opt = {}) {
     wallZ('brick', -LY.L / 2 - T, -LY.L / 2, zN - T, zS + T, y0, exitOps);
     wallZ('brick', LY.L / 2, LY.L / 2 + T, zN - T, zS + T, y0, exitOps);
     { const L2 = LY.L / 2 + T, o = .04;   // 외벽 장식: 층 슬래브 높이마다 청록 띠 (두께 .28) · 1층 화강석 걸레받이 (0.9m)
-      if (f > 0) { box('band', -L2 - o, L2 + o, y0 - .16, y0 + .12, zS + T - .012, zS + T + o); box('band', -L2 - o, L2 + o, y0 - .16, y0 + .12, zN - T - o, zN - T + .012); box('band', -L2 - o, -L2, y0 - .16, y0 + .12, zN - T - o, zS + T + o); box('band', L2, L2 + o, y0 - .16, y0 + .12, zN - T - o, zS + T + o); }
+      if (f > 0) { box('band', -L2 - o, L2 + o, y0 - .16, y0 + .12, zS + T - .012, zS + T + o); for (const [a, b] of [[-L2 - o, ELX - 1.0], [ELX + 1.0, L2 + o]]) box('band', a, b, y0 - .16, y0 + .12, zN - T - o, zN - T + .012);   /* 승강로 자리는 비운다 (띠가 칸 문턱을 가로질렀다) */ box('band', -L2 - o, -L2, y0 - .16, y0 + .12, zN - T - o, zS + T + o); box('band', L2, L2 + o, y0 - .16, y0 + .12, zN - T - o, zS + T + o); }
       if (f === 0) { const sp = (a, b, z1, z2, X) => { box('plinth', a, b, 0, .9, z1, z2); const out = z1 > 0 ? 1 : -1; wallDecal('grime', a, b, 0, .9, out > 0 ? z2 : z1, out, 2); };   // + 밑동 흙때 · 백화
         const segs = (wins, z1, z2) => { let x = -L2; for (const w of wins.filter(q => q.door && q.y1 === 0).sort((p, q) => p.a - q.a)) { if (w.a > x) sp(x, w.a, z1, z2); x = Math.max(x, w.b); } if (x < L2) sp(x, L2, z1, z2); };
         segs(winsS, zS + T, zS + T + .03); segs(winsN, zN - T - .03, zN - T); if (!exitOps.length) { box('plinth', -L2 - .03, -L2, 0, .9, zN - T, zS + T); box('plinth', L2, L2 + .03, 0, .9, zN - T, zS + T); } } }
@@ -689,7 +689,8 @@ export function buildMainBuilding(opt = {}) {
       // 구름다리가 현관 위를 덮는 건물: 교명판을 다리 밑(그늘 · 가려짐) 대신 현관 동쪽 벽기둥에 세로 현판으로 (눈높이, 다리 밖이라 마당 · 보도에서 보인다)
       if (opt.bridge) { const txt = opt.label || '본관', pl = canvasPlane(.56, 1.9, 128, 432, (g, W, H) => { g.fillStyle = '#2a2622'; g.fillRect(0, 0, W, H); g.strokeStyle = '#a89870'; g.lineWidth = 6; g.strokeRect(8, 8, W - 16, H - 16); g.fillStyle = '#d8c9a0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 50px serif'; const t = ('서린고' + txt).split(''); t.forEach((ch, i) => g.fillText(ch, W / 2, 40 + i * (H - 80) / (t.length - 1))); }, 'plaque_' + txt);
         const px = Math.abs(core.x2 - 1.25 - ELX) < 1.5 ? core.x1 + 1.25 : core.x2 - 1.25; box('trim', px - .32, px + .32, .52, 2.48, zN - T - .03, zN - T); pl.position.set(px, 1.5, zN - T - .035); pl.rotation.y = Math.PI; root.add(pl); }   // 현판이 승강로 자리(ELX ±1.05)에 걸리면 코어 반대쪽 벽기둥으로 (별관: 칸 출입구 한가운데 서 있던 것)
-      [d.a - .6, d.b + .6].forEach(x => { box('alu', x - .1, x + .1, 2.55, 2.85, zN - T - .14, zN - T); box('extLamp', x - .08, x + .08, 2.58, 2.82, zN - T - .16, zN - T - .14); lights.push({ x, y: 2.6, z: zN - T - .6, cb: null }); });
+      [d.a - .6, d.b + .6].forEach(x => { if (Math.abs(x - ELX) < 1.4) return;   // 별관: 승강로 탑 자리에 걸린 벽등(예전엔 승강로 안에 떠 있었다)은 달지 않는다
+        box('alu', x - .1, x + .1, 2.55, 2.85, zN - T - .14, zN - T); box('extLamp', x - .08, x + .08, 2.58, 2.82, zN - T - .16, zN - T - .14); lights.push({ x, y: 2.6, z: zN - T - .6, cb: null }); });
       exitSign((d.a + d.b) / 2, ENT_H + .06, zN - T - .04);   // 현관 위 비상구 유도등
       mdl('security_camera_01', d.a - .3, opt.bridge ? 3.15 : 2.9, zN - T - .3, Math.PI);   // 현관 CCTV (바깥을 본다)
       props.push({ kind: 'mainDoor', label: '현관 유리문', x: (d.a + d.b) / 2, y: 1.1, z: zN - .15, floor: 0 });
@@ -1949,7 +1950,7 @@ export function buildMainBuilding(opt = {}) {
     if (zL < zS - .05) { box('conc', r.x1, r.x2, y0, y0 + H - S.slab, zL, zL + .2, { solid: true }); }   // 중간참 남쪽은 막힌 계단실 창고
     box('lamp', (r.x1 + r.x2) / 2 - .3, (r.x1 + r.x2) / 2 + .3, y0 + 2.6, y0 + 2.65, zN + .01, zN + .16); lights.push({ x: (r.x1 + r.x2) / 2, y: y0 + 2.5, z: zN + .8, cb: [(r.x1 + r.x2) / 2 - .3, (r.x1 + r.x2) / 2 + .3, y0 + 2.6, y0 + 2.65, zN + .01, zN + .16] });   // 층 참 벽등
     if (f < S.floors - 1) { box('lamp', (r.x1 + r.x2) / 2 - .3, (r.x1 + r.x2) / 2 + .3, y0 + H / 2 + 2.3, y0 + H / 2 + 2.35, zL - .15, zL); lights.push({ x: (r.x1 + r.x2) / 2, y: y0 + H / 2 + 2.2, z: zL - .8, cb: [(r.x1 + r.x2) / 2 - .3, (r.x1 + r.x2) / 2 + .3, y0 + H / 2 + 2.3, y0 + H / 2 + 2.35, zL - .15, zL] }); }   // 중간참 벽등
-    exitSign((r.x1 + r.x2) / 2, y0 + 2.35, zN + .05);
+    if (r.kind === 'stair') exitSign((r.x1 + r.x2) / 2, y0 + 2.35, zN + .05);   // 중앙 계단실은 입구 위(복도 쪽)에 있다 — 여기는 승강기 문 위라 층 표시기를 가렸고, 승강기는 피난구도 아니다
     extinguisher(r.kind === 'stair' ? (r.x1 + r.x2) / 2 : r.x2 - .4, y0, zN + .4, 0);   // 끝 계단실: 참 북쪽 벽 가운데 (예전 r.x2 - .4: 서쪽 계단실은 방화문 · 별관 동쪽은 비상구 문이 열리는 자리) · 중앙 계단실은 그대로 (가운데는 엘리베이터 앞)
     // 방화문 (계단실 ↔ 복도) 표시
     props.push({ kind: 'fireDoor', label: '계단실 방화문', x: r.x1 < 0 ? r.x2 : r.x1, y: y0 + 1, z: zN + 1.35, floor: f });

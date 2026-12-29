@@ -2,7 +2,7 @@
 //   소리 · 안내 방송 · 이름표는 game.js 가 R.onElev 로 받아 처리한다. 저장은 R.elevSave() / R.elevLoad()
 import { createLift, doorEase } from './elevatorCtl.js?v=572';
 import { createRider, stepRider } from './elevatorNpc.js?v=572';
-import { buildLift, bakeLiftEnv, DIM as D, LAMP_I, liftFree, inShaft, inCarBox, inDoorway, aimButton } from './rebuild/elevator08.js?v=572';
+import { buildLift, bakeLiftEnv, DIM as D, LAMP_I, LAMP_Y, liftFree, inShaft, inCarBox, inDoorway, aimButton } from './rebuild/elevator08.js?v=572';
 
 export const LIFT_NOTES = { 본관: ['1학년 교실 · 교무실 · 보건실', '2학년 교실 · 교장실 · 도서실', '3학년 교실 · 진로상담실', '방송실 · 컴퓨터실 · 옥상 계단'], 별관: ['음악실 · 미술실 · 가정실', '과학실 · 도서실', '3학년 6~9반 · 자율학습실'] };
 export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = false }) {
@@ -12,7 +12,7 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
     if (!b || b.elevX == null) return; const n = b.spec.floors, fh = FHOF(b), v = buildLift({ THREE, b, LITE, webgpu, notes: LIFT_NOTES[b.name] || LIFT_NOTES[bid === 'main' ? '본관' : '별관'] });
     const E = { bid, b, n, fh, v, EX: v.EX, zw: v.zw, phase: 0, light: 1, lit: 1, hall: 1, hallT: 0, fl: 0, rider: false, near: false, npc: {},
       get y() { return E.ctl.s.y; }, get moving() { return E.ctl.between(); }, get door() { return E.ctl.s.door; } };
-    E.ctl = createLift({ n, fh, on: (ev, d) => { if (ev === 'jolt') E.jolt = 1; R.onElev && R.onElev(ev, E, E.near, d); } });
+    E.ctl = createLift({ n, fh, on: (ev, d) => { if (ev === 'jolt' && !(R.elevStill && R.elevStill())) E.jolt = 1; R.onElev && R.onElev(ev, E, E.near, d); } });
     E.local = (x, z) => { const [lx, lz] = b.toLocal(x, z); return [lx - E.EX, lz - E.zw]; }; E.world = (lx, u) => b.toWorld(E.EX + lx, E.zw + u);
     { const [ax, az] = b.toWorld(0, 0), [cx, cz] = b.toWorld(1, 0); E.cos = cx - ax; E.sin = cz - az; }   // 건물이 돌아간 만큼 (시선 · 바라보는 각)
     E.dirL = (dx, dz) => [dx * E.cos + dz * E.sin, -dx * E.sin + dz * E.cos]; E.center = E.world(0, (D.D1 + D.D2) / 2);
@@ -98,12 +98,12 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
       C.tick(dt, { live, gen: R._pk != null && R._pk > 0 && R._pk < .95, rider: rider || ns.some(q => q.aboard), block: door || npcB });
       if (rider) { P.sh = P.shV = C.height(); }   // 카메라도 칸과 똑같이 오르내린다 (늦게 따라오면 바닥이 출렁인다)
       // 칸 등: 전기가 오면 형광등처럼 두어 번 깜빡이고 켜진다
-      if (S.live !== E._live) { E._live = S.live; E.fl = S.live ? .9 : 0; } if (E.fl > 0) E.fl -= dt; const on = !S.live ? 0 : E.fl > 0 ? (E.fl > .62 ? .0 : E.fl > .52 ? .7 : E.fl > .34 ? .05 : E.fl > .24 ? .85 : .25) : 1; E.light = on;
+      if (S.live !== E._live) { E._live = S.live; E.fl = S.live ? .9 : 0; } if (E.fl > 0) E.fl -= dt; const on = !S.live ? 0 : E.fl > 0 ? R.elevCalm && R.elevCalm() ? Math.min(1, 1 - E.fl / .9) : (E.fl > .62 ? .0 : E.fl > .52 ? .7 : E.fl > .34 ? .05 : E.fl > .24 ? .85 : .25) : 1; E.light = on;
       E.emgK = (E.emgK || 0) + ((S.live ? 0 : 1) - (E.emgK || 0)) * Math.min(1, dt * (S.live ? 9 : 3)); if (E.emgK < .01 && S.live) E.emgK = 0;
       if ((E.hallT -= dt) <= 0) { E.hallT = .25; E.hall = hallLight(E); } const st = v.st; st.hall += (E.hall - st.hall) * Math.min(1, dt * 6); if (st.light !== on || st.emg !== E.emgK || Math.abs(st.hall - (E._h0 ?? -1)) > .002) { st.light = on; st.emg = E.emgK; E._h0 = st.hall; v.levels(); }
       // 문 · 칸 자리
       const k = doorEase(S.door), jy = E.jolt ? Math.sin(E.jolt * 40) * .004 * E.jolt : 0; if (E.jolt) { E.jolt -= dt * 2.6; if (E.jolt < 0) E.jolt = 0; }
-      v.car.position.y = C.height() + jy; v.lamp.position.y = 2.12 + C.height(); v.carL.position.x = -D.DW * k; v.carR.position.x = D.DW * k;
+      v.car.position.y = C.height() + jy; v.lamp.position.y = LAMP_Y + C.height(); v.carL.position.x = -D.DW * k; v.carR.position.x = D.DW * k;
       for (let i = 0; i < E.n; i++) { const q = i === S.at && S.mode === 'stand' ? D.DW * k : 0, l = v.landing[i]; if (l.R.position.x !== q) { l.L.position.x = -q; l.R.position.x = q; } }
       for (const q of ns) if (q.aboard && q.obj) q.obj.position.y = q.y0 + C.height();   // 일행의 발도 칸 바닥에 붙인다 (일행은 칸보다 먼저 계산된다)
       const see = rider || (S.door > 0 && d2 < 45 && Math.abs(sh - S.y) < 4.2); if (v.car.visible !== see) v.car.visible = see;

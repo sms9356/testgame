@@ -3165,7 +3165,7 @@ function load(preferBackup) {
     if (Number.isFinite(y)) P.sh = y; else { P.x = B1_GATE.x + .75; P.z = -1.0; P.sh = 0; } }
   { const s = P.floor === 4 && b1Safe(floors[4], P.x, P.z); if (s) { [P.x, P.z] = s; P.sh = 0; } }
   { const s = P.floor === 0 && Math.abs((P.sh || 0) - BC_SITE.y0) < 1 && bcSafe(P.x, P.z); if (s) { [P.x, P.z] = s; P.sh = BC_SITE.y0; } }   // 방송실 재설계(v560) · 지하 재설계(v559) 전에 저장한 자리가 새 벽 · 설비 속이면 같은 구역의 걸을 수 있는 자리로
-  if (RBG && RBG.elevLoad) RBG.elevLoad(d.lifts, P);
+  if (MINA_F.lift) MINA_F.lift.off(); if (RBG && RBG.elevLoad) RBG.elevLoad(d.lifts, P);
   if(restoreOutsideElevatorBay(P,floors[P.floor]?.elevatorBay)){P.sh=P.shV=P.jy=P.jyV=P.vy=0;} facSettle(!!d.progress?.FL?.poolDrained); P.hiding = null; $('hide').classList.remove('show');$('peekEye').classList.remove('on');
   got.splice(0, TOTAL, ...d.progress.got.slice(0, TOTAL).map(Boolean));
   Object.assign(inv, d.inv); Object.assign(FL, d.progress.FL || {}); B1D.sync(); campusCctv?.restoreChannels(FL.guardCctvChannels||[]); if (guardRoomController) { syncGuardDevices(); guardRoomController.tick(1); } power = !!d.progress.power;
@@ -3218,7 +3218,7 @@ function start(skipIntro = false) {
     if (P3 && !ENGINE.webgpu && window.__gateDone) { setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(warmDone)), 0); } else
     (par ? [400, 6000, 15000, 30000, 50000] : [400]).forEach(ms => { const job = () => { const k = pwKey(); if (ms > 400 && k === pwSig) return; pwSig = k; perfNote('prewarm'); if (ms <= 6000) try { upgradePlainMaterials(scene); } catch (e) {} const pw = prewarmFloors(true, (fx.composer ? fx.composer.renderTarget1 : null)).catch(() => {}); if (ms === 400) Promise.resolve(pw).finally(() => requestAnimationFrame(() => requestAnimationFrame(warmDone))); }; if (ms <= 400) setTimeout(job, ms); else idleTimeout(job, ms, 60000); }); }
   if (!par) setTimeout(() => { try { upgradePlainMaterials(scene); } catch (e) {} }, 6000); }   // 늦게 들어오는 GLB(민아 · 소품)까지 시작 연출 동안 미리 컴파일   // 시작 연출 동안 나중에 생긴 재질까지 한 번 더 예열
-  if (!readingSave && RBG && RBG.elevReset) RBG.elevReset();   // 새 게임: 칸은 1층에 서 있다
+  if (!readingSave && RBG && RBG.elevReset) { if (MINA_F.lift) MINA_F.lift.off(); RBG.elevReset(); }   // 새 게임: 칸은 1층에 서 있다
   if (!readingSave) { DAY.k = .92; DAY.start = -1; DAY.done = false; delete FL.night; delete FL.story; delete FL.endV2; }
   QJ.snap = null; refreshHud(); chapterShown = objective().ch;
   if (skipIntro || TEST) { finishIntro(); return; }
@@ -4331,7 +4331,7 @@ function updatePrompt() {
   if (P.hiding) { pr.style.display = 'block'; setTxt(pr, promptGlyphs('<kbd>E</kbd>사물함에서 나가기'), true); return; }
   const now = performance.now(), UP = updatePrompt, same = UP.f === P.floor && Math.abs(UP.x - P.x) < .005 && Math.abs(UP.z - P.z) < .005 && Math.abs(UP.yaw - P.yaw) < .005 && Math.abs(UP.pitch - P.pitch) < .005; if (now - (UP.t || 0) < 90 && same) { if (!target) pr.style.display = 'none'; return; } UP.t = now; UP.f = P.floor; UP.x = P.x; UP.z = P.z; UP.yaw = P.yaw; UP.pitch = P.pitch;   // (문자열 키를 매 프레임 만들던 것 → 숫자 비교)   // 제자리에서 같은 곳을 보면 다시 찾지 않는다 (움직이면 바로 갱신)   // 조사 대상 찾기는 0.09초마다 (매 프레임 전체 소품 검사)
   target = findInteract();
-  if (target) { pr.style.display = 'block'; setTxt(pr, promptGlyphs(target.raw ? target.label.replace(/\b([EQ]) /g, '<kbd>$1</kbd>') : `<kbd>E</kbd>${target.label}`), true); } else pr.style.display = 'none';
+  if (target) { pr.style.display = 'block'; setTxt(pr, promptGlyphs(target.type === 'rbelev' ? trI18n(target.label).replace(/\b([EQ])\s*[·・]\s*/g, '<kbd>$1</kbd>') : target.raw ? target.label.replace(/\b([EQ]) /g, '<kbd>$1</kbd>') : `<kbd>E</kbd>${target.label}`), true); } else pr.style.display = 'none';
 }
 
 let last = performance.now(), clickHintOn = null;
@@ -4344,7 +4344,8 @@ function frameBody(now) {
   if (RBG) RBG.cull(dt, P); perfMark('rbg.cull');
   minaFollowTick(dt); perfMark('mina'); if (COMP) { COMP.tick(dt); perfMark('companion'); }   // 새 건물 실내 소품: 지금 층만 (인트로 · 메뉴 중에도)
   if (mina) npcVisuals.setTalking(mina, speakingWho().startsWith('민아')); npcVisuals.update(dt); perfMark('pre');   // 민아: 자기 대사 동안 입이 움직인다
-  if (state === 'ui') { liftHum(0); updateSound(dt); return; }
+  if (state !== 'playing' && state !== 'trans' && state !== 'dead') liftHum(0);   // 메뉴 · 쪽지 · 결말 화면에서는 승강기 소리도 멎는다
+  if (state === 'ui') { updateSound(dt); return; }
   { const ch = state === 'playing' && !document.pointerLockElement && !DEBUG && !TEST_NOLOCK && !padActive(); if (ch !== clickHintOn) { clickHintOn = ch; $('clickHint').classList.toggle('show', ch); } }   // 소지품 · 지도 · 미니게임 중에는 3D를 다시 그리지 않는다 (마지막 화면 유지)
   if (state === 'playing' || state === 'trans' || state === 'dead') {
     if (state === 'playing') { playTime += dt; statAcc += dt; if (statAcc > 30) statFlush(); }
@@ -4843,7 +4844,7 @@ function _mfTry(cs, q, mx, mz, a, st) {
 // 엘리베이터: 문 앞에서부터 타고 내릴 때까지 승강기(elevatorSys.liftRider)가 민아의 걸음을 맡는다
 const _ML = { x: 0, y: 0, z: 0, yaw: 0, y0: 0, obj: null };
 function minaLiftTick(dt) {
-  if (!RBG || !RBG.liftRider || MINA_F.naive || state === 'ui') return false; const L = (MINA_F.lift ||= RBG.liftRider('mina')); _ML.y0 = floors[0]?.y0 || 0; _ML.x = mina.position.x; _ML.y = mina.position.y - _ML.y0; _ML.z = mina.position.z; _ML.yaw = mina.rotation.y; _ML.obj = mina;
+  if (!RBG || !RBG.liftRider || MINA_F.naive) return false; const L = (MINA_F.lift ||= RBG.liftRider('mina')); if (state === 'ui') return L.N.st !== 'off';   /* 창을 연 동안에는 그 자리에 선다 (길찾기에 넘기면 칸 밖으로 옮겨진다) */ _ML.y0 = floors[0]?.y0 || 0; _ML.x = mina.position.x; _ML.y = mina.position.y - _ML.y0; _ML.z = mina.position.z; _ML.yaw = mina.rotation.y; _ML.obj = mina;
   const r = mina.visible || L.N.st !== 'off' ? L.tick(dt, P, _ML) : null; if (!r) return false;
   if (NPCAI) NPCAI.mina.active = false;   // 내리면 선 자리에서 길찾기가 이어받는다
   mina.position.set(r.x, _ML.y0 + r.y, r.z); mina.rotation.y = r.yaw; mina.visible = true; MINA_TR.f = 0; MINA_TR.y = r.y; MINA_TR.on = false; MINA_TR.stair = true; MINA_TR.mode = 'lift'; MINA_F.v = r.v; MINA_F.turning = false; MINA_F.lastFloor = 0; MINA_F.stuck = 0; mina.userData.idlePose = 'none';
@@ -9805,7 +9806,7 @@ if (RBG) lateTimer(() => { try { const n = SMART.install({ THREE, scene, world, 
   const rel = () => { const r = RBG.relocate({ world, floors }); if (r.moved || r.dropped) console.info('[rebuild] 옮김', r); const f = RBG.fixRoomRefs(world); if (f.moved || f.relabeled || f.dup) console.info('[rebuild] 방 이름 맞춤', f); const g2 = RBG.relinkGeneric(world); if (g2.n || g2.drop) console.info('[rebuild] 공용 조사 지점 다시 잇기', g2); const s3 = RBG.settleMoved(world); if (s3.n) console.info('[rebuild] 허공 물건 내려놓기', s3); nurseChairFix(); const fv = RBG.fixVisible(world); if (fv.re || fv.up) console.info('[rebuild] 안 보이던 · 묻힌 물건 바로잡기', fv); const pt = RBG.principalTidy && RBG.principalTidy(world); if (pt) console.info('[rebuild] 교장실 정리', pt); const qt = RBG.questTidy(world); if (qt) console.info('[rebuild] 의뢰 지점을 목표 문구의 자리로', qt); };
   RBG.adoptPassage(world.OUT, PASS_DOOR); if (RBG.gate) RBG.gate.closed = () => ipP.state.fireDoorClosed;   // 구름다리 방화문 연출 → 새 연결 통로
   // 새 본관 · 별관 엘리베이터: 문 여닫는 소리 · 안내 음성 (예전 건물 엘리베이터와 같은 녹음) — 칸 안이나 승강장 근처일 때만
-  RBG.onElev = liftEvent; RBG.elevLive = bid => blackout <= 0 && !(RBG._pk === 0) && (ELEC ? ELEC.circuitLive(bid, 'EV') : true); RBG.elevCam = camera;
+  RBG.onElev = liftEvent; RBG.elevLive = bid => blackout <= 0 && !(RBG._pk === 0) && (ELEC ? ELEC.circuitLive(bid, 'EV') : true); RBG.elevCam = camera; RBG.elevCalm = () => !!(SET.flashReduce || SET.noFlicker); RBG.elevStill = () => !!SET.reduceMotion || REDUCED.on;   /* 깜빡임 · 흔들림 줄이기 */
   if (!NORENDER) try { const pm = makePMREM(renderer); RBG.elevEnv(pm); pm.dispose(); } catch (e) { console.warn('[elevator env]', e); }   // 칸 · 승강장 스테인리스에 비칠 환경 두 장 (한 번만)
   try { const pr = relayCampusPaths({ world, footprints: RBG.footprints }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
   loadStoreAnchors(() => import('./storeRebuild.js?v=572')).then(A => { if (!A) return; world.props.push(...storeExamineProps(A)); STORE_AMB = createStoreAmbience(A); });   // 학우매점 조사 지점 · 주변 소리: 3D팀 STORE_ANCHORS 가 없으면 아무것도 안 함

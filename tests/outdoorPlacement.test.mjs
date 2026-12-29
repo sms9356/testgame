@@ -33,7 +33,7 @@ test('정문 옆 벚나무(고정 6그루)는 인도 · 시설 건물 밖에 선
 });
 
 test('무작위 나무는 시설 건물 · 인도 위에 서면 숨긴다 (난수 호출은 그대로)', () => {
-  const m = world.match(/const treeClear = \(x, z\) => ([^\n]*?);\n\s*tpos\.forEach\(\(\[x, z, inside\], i\) => \{ const s2 = rr\(\.8, 1\.4\), ry = rnd\(\) \* 6, sy = rr\(\.9, 1\.25\), hide = inMegaZone\(x, z\) \|\| \(i >= 6 && treeClear\(x, z\)\);/);
+  const m = world.match(/const treeClear = \(x, z\) => ([^\r\n]*?);\r?\n\s*tpos\.forEach\(\(\[x, z, inside\], i\) => \{ const s2 = rr\(\.8, 1\.4\), ry = rnd\(\) \* 6, sy = rr\(\.9, 1\.25\), hide = inMegaZone\(x, z\) \|\| \(i >= 6 && treeClear\(x, z\)\);/);
   assert.ok(m, 'treeClear 숨김 규칙');
   const clear = new Function('FAC_ZONES', 'CAMPUS_NET', 'x', 'z', 'return ' + m[1]).bind(null, ZONES, NET);
   assert.equal(clear(91.51, -51.64), true);    // 실측: 체육관 북쪽 벽 1.6m 앞 나무 (수관이 벽을 뚫었다)

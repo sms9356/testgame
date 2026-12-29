@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import * as THREE from '../vendor/three.module.js';
-const proposed = await readFile(new URL('../school37RoomsPatch.js', import.meta.url), 'utf8');
+const proposed = await readFile(new URL('../school37RoomsPatch.js', import.meta.url), 'utf8').then(s => s.replace(/\r\n/g, '\n'));
 function extract(s,start,end){const a=s.indexOf(start),b=s.indexOf(end,a);assert.ok(a>=0&&b>a,'method boundary');return s.slice(a,b).trim();}
 function engine(s=proposed){
 const can=extract(s,'  _canPlaceFurniture(','  // 안전하게');

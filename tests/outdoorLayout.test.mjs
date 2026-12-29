@@ -17,7 +17,7 @@ test('야외 농구장 골대: 기둥 뒤끝이 코트 펜스(중심에서 7.5m)
 test('거리 휴지통 · 벤치 · 가로등은 캠퍼스 가로등 자리(CAMPUS_LAMPS)를 피한다 (겹침)', async () => {
   const { CAMPUS_LAMPS } = await import('../campusVisuals.js');
   assert.match(sv, /import \{ LAMPS \} from '\.\/streetPlan\.js/);
-  assert.match(sv, /take\(x, z, \.6\); \}\n  let lamps = /);   // 등을 먼저 세우고, 벤치 · 휴지통은 그 자리를 피한다
+  assert.match(sv, /take\(x, z, \.6\); \}\r?\n  let lamps = /);   // 등을 먼저 세우고, 벤치 · 휴지통은 그 자리를 피한다
   assert.ok(CAMPUS_LAMPS.length > 50 && !CAMPUS_LAMPS.some(([x, z]) => Math.hypot(x + 4.3, z - 58.5) < .5), '실측 겹침 자리(-4.3, 58.5) 에는 이제 등이 없다');
 });
 

@@ -208,7 +208,7 @@ const corridor = {
 
 // ── 2층 구름다리 ── 가운데 통로 1.8m 넘게. 게임에서는 옛 구름다리 껍데기 안(동쪽으로 .5m 좁다)에 놓이므로 안쪽 면을 맞춘다
 const bridge = {
-  plan(k, R) { const real = Math.abs(R.x1 + 4.9) < .05, F = { W: R.x1 + (real ? .10 : 0), E: R.x2 - (real ? .50 : 0), y: .006 }, c = (R.z1 + R.z2) / 2, floor = { y: F.y, c: 1 };
+  plan(k, R) { const real = Math.abs(R.x1 + 4.9) < .05, F = { W: R.x1 + (real ? .10 : 0), E: R.x2 - (real ? .325 : 0), y: .006 }, c = (R.z1 + R.z2) / 2, floor = { y: F.y, c: 1 };
     on(k, F, 'RADW', 'W', c - 2.05, 'hlRad1', { ...floor, v: [1, .94, 1] }); on(k, F, 'RADW', 'W', c + 2.10, 'hlRad2', { ...floor, v: [1, .94, 1] }); on(k, F, 'plant', 'W', c - 3.25, 'hlPlantB1', { s: 2.0, g: .04 }); on(k, F, 'plant', 'W', c + .82, 'hlPlantB2', { s: 1.8, g: .04 });
     on(k, F, 'BNCH', 'E', c - 2.0, 'hlBas_br'); on(k, F, 'plant', 'E', c - 3.15, null, { s: 2.2 }); on(k, F, 'EXRK', 'E', c + 4.07, 'hlExt1'); on(k, F, 'SNGL', 'E', c + 3.0, 'hlB_br', { y: .80 }); on(k, F, 'UMBR', 'E', c + 5.05, 'hlUmbrB'); },
   plus: false,

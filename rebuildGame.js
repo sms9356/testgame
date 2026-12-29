@@ -143,7 +143,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   [3000, 10000, 25000, 60000, 120000].forEach(ms => idleTimeout(clearOld, ms)); { let n = 0; const iv = setInterval(() => { whenIdle(clearOld); if (++n > 30) clearInterval(iv); }, 9000); }   // 한가할 때만 (걷는 도중 9초마다 6~40ms 멎던 것)
 
   // 2) 새 건물
-  const group = new THREE.Group(); group.name = 'REBUILD'; group.userData.dynamic = true; scene.add(group);
+  const group = new THREE.Group(); group.name = 'REBUILD'; group.userData.dynamic = group.userData.facNew = group.userData.facKeep = true; scene.add(group);   // facNew: 시설의 늦은 정리(again)가 옛 강당 터(x 27~49, z 9~39)와 겹치는 새 본관 남쪽 줄의 커튼 · 냉난방기 · 휴지통 · 사물함 · 암실 확대기 받침을 옛것으로 보고 지우던 것
   BLD.forEach(b => { group.add(b.root); if (!b.models.length) return; const roof = b.models.filter(m => m.name.startsWith('sf_roof_')), inside = b.models.filter(m => !m.name.startsWith('sf_roof_'));
     if (inside.length) placeModels(b.root, inside, { shadows: false, floorH: b.spec ? b.spec.FH : 0 }); if (roof.length) placeModels(b.root, roof, { shadows: false }); });   // 옥상 설비는 층별 가시성 없이 (운동장 · 다른 건물에서도 보인다)
   if (corr8On()) BLD.forEach(b => { if (b.spec) dressDoors(b, { cloneModel }); });   // v571: 상자 문짝 · 문틀을 모형으로 갈아 끼운다
@@ -762,8 +762,8 @@ export function installRebuild({ THREE, scene, floors, world }) {
       const y = f * b.spec.FH, lz = b.layout.zN + .06, g = new THREE.Group(); g.position.set(EX, y, lz); b.root.add(g); (E._lg ||= []).push(g);
       box(g, 1.4, .25, .08, mSteel, 0, 2.27, 0); box(g, .1, 2.15, .08, mSteel, -.65, 1.07, 0); box(g, .1, 2.15, .08, mSteel, .65, 1.07, 0);   // 스테인리스 문틀
       const L = box(g, EW, 2.1, .04, [mSteel, mSteel, mSteel, mSteel, mLeafL, mLeafL], -.3, 1.05, .05), Rr = box(g, EW, 2.1, .04, [mSteel, mSteel, mSteel, mSteel, mLeafR, mLeafR], .3, 1.05, .05);
-      box(g, .12, .2, .03, mFrame, .95, 1.15, .02); box(g, .05, .05, .02, mBtn, .95, 1.2, .04); box(g, .05, .05, .02, mBtn, .95, 1.1, .04);
-      { const m = new THREE.Mesh(new THREE.PlaneGeometry(.36, .11), new THREE.MeshBasicMaterial({ map: ledTex('1'), toneMapped: false })); m.position.set(0, 2.5, .05); g.add(m); (E.ind ||= []).push(m); }   // 층 표시 (붉은 LED · 칸 위치를 따라 바뀐다)
+      box(g, .12, .2, .09, mFrame, .95, 1.15, -.01); box(g, .05, .05, .02, mBtn, .95, 1.2, .04); box(g, .05, .05, .02, mBtn, .95, 1.1, .04);
+      { box(g, .42, .16, .1, mFrame, 0, 2.5, -.005); const m = new THREE.Mesh(new THREE.PlaneGeometry(.36, .11), new THREE.MeshBasicMaterial({ map: ledTex('1'), toneMapped: false })); m.position.set(0, 2.5, .0475); g.add(m); (E.ind ||= []).push(m); }   // 층 표시 (붉은 LED · 칸 위치를 따라 바뀐다)
       E.landing.push({ L, R: Rr });
       const [wx, wz] = b.toWorld(EX, lz + .9), [fx, fz] = b.toWorld(EX, lz + 1.6);
       R.elevs.push({ b, f, n, x: wx, z: wz, rbY: y, out: { x: fx, z: fz }, yaw: Math.atan2(-(fx - wx), -(fz - wz)), E });
@@ -983,15 +983,18 @@ export function installRebuild({ THREE, scene, floors, world }) {
       for (const p of list) { p._wall = true; const g = devG(p), lx = (r.x1 + r.x2) / 2, lz = (r.z1 + r.z2) / 2;   // 기준점 = 방 한가운데 (장치가 앞 단계에서 방 안 어디로 끌려왔는지와 무관)
         const eds = [[lx - r.x1, 'x1'], [r.x2 - lx, 'x2'], [lz - r.z1, 'z1'], [r.z2 - lz, 'z2']].sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).map(e => e[1]);
         const hy1 = p.rbY + 1.05, hy2 = p.rbY + 1.7, inRoom = c => c.x2 > r.x1 + .01 && c.x1 < r.x2 - .01 && c.z2 > r.z1 + .01 && c.z1 < r.z2 - .01;   // 방 둘레 벽 자체는 '가구'가 아니다
-        const deco = (x, z) => { const [wx, wz] = B.toWorld(x, z); return (R.wallDeco || []).some(d => d.y2 > hy1 - .3 && d.y1 < hy2 + .3 && wx > d.x1 - .35 && wx < d.x2 + .35 && wz > d.z1 - .35 && wz < d.z2 + .35); };   // 게시판 · 게시물 앞 금지
+        const deco = (x, z) => { const [wx, wz] = B.toWorld(x, z); return (R.wallDeco || []).some(d => d.y2 > hy1 - .3 && d.y1 < hy2 + .3 && wx > d.x1 - .35 && wx < d.x2 + .35 && wz > d.z1 - .35 && wz < d.z2 + .35) || (B.wallPic || []).some(d => d.y2 > hy1 && d.y1 < hy2 && x > d.x1 - .35 && x < d.x2 + .35 && z > d.z1 - .35 && z < d.z2 + .35) || (B.doors || []).some(d => Math.abs((d.py || 0) - p.rbY) < .5 && Math.abs(d.px + (d.ox || 0) - x) < (d.axisZ ? .6 : 1.35) && Math.abs(d.pz + (d.oz || 0) - z) < (d.axisZ ? 1.35 : .6)); };   // 게시판 · 게시물 · 칠판 · 그림 앞, 문짝이 지나는 벽(전화기가 교무실 문 유리 앞에 떠 있었다) 금지
         const busy = (x, z) => col0.some(c => c.y2 != null && c.y2 > hy1 && (c.y1 ?? 0) < hy2 && inRoom(c) && x + .3 > c.x1 && x - .3 < c.x2 && z + .3 > c.z1 && z - .3 < c.z2) || placed.some(q => Math.hypot(q[0] - x, q[1] - z) < .75) || deco(x, z);
-        const wallAt = (x, z, inn) => { const bx2 = x - inn[0] * .25, bz2 = z - inn[1] * .25; return col0.some(c => !c.door && (c.y1 ?? 0) <= p.rbY + 1.2 && c.y2 != null && c.y2 >= p.rbY + 1.5 && bx2 > c.x1 && bx2 < c.x2 && bz2 > c.z1 && bz2 < c.z2); };   // 뒤에 실제 벽(문 · 창 아님)이 있어야 건다
-        let nx = null, nz = null, inn = null;
+        const wallAt = (x, z, inn) => { const bx2 = x - inn[0] * .25, bz2 = z - inn[1] * .25; return col0.find(c => !c.door && (c.y1 ?? 0) <= p.rbY + 1.2 && c.y2 != null && c.y2 >= p.rbY + 1.5 && bx2 > c.x1 && bx2 < c.x2 && bz2 > c.z1 && bz2 < c.z2); };   // 뒤에 실제 벽(문 · 창 아님)이 있어야 건다
+        let nx = null, nz = null, inn = null, wall = null;
         for (const ed of eds) { const n0x = ed === 'x1' ? r.x1 + .12 : ed === 'x2' ? r.x2 - .12 : Math.min(r.x2 - .6, Math.max(r.x1 + .6, lx)), n0z = ed === 'z1' ? r.z1 + .12 : ed === 'z2' ? r.z2 - .12 : Math.min(r.z2 - .6, Math.max(r.z1 + .6, lz));
           const in0 = ed === 'x1' ? [1, 0] : ed === 'x2' ? [-1, 0] : ed === 'z1' ? [0, 1] : [0, -1], along = in0[0] ? [0, 1] : [1, 0];
           if (nx == null) { nx = n0x; nz = n0z; inn = in0; }   // 빈 자리가 어디에도 없으면 가장 가까운 벽
-          let ok = false; for (const o of [0, .6, -.6, 1.2, -1.2, 1.8, -1.8, 2.6, -2.6, 3.4, -3.4, 4.2, -4.2, 5, -5]) { const tx = n0x + along[0] * o, tz = n0z + along[1] * o; if (along[0] ? (tx < r.x1 + .3 || tx > r.x2 - .3) : (tz < r.z1 + .3 || tz > r.z2 - .3)) continue; if (!busy(tx, tz) && wallAt(tx, tz, in0)) { nx = tx; nz = tz; inn = in0; ok = true; break; } }
+          let ok = false; for (const o of [0, .6, -.6, 1.2, -1.2, 1.8, -1.8, 2.6, -2.6, 3.4, -3.4, 4.2, -4.2, 5, -5]) { const tx = n0x + along[0] * o, tz = n0z + along[1] * o; if (along[0] ? (tx < r.x1 + .3 || tx > r.x2 - .3) : (tz < r.z1 + .3 || tz > r.z2 - .3)) continue; const w = !busy(tx, tz) && wallAt(tx, tz, in0); if (w) { nx = tx; nz = tz; inn = in0; wall = w; ok = true; break; } }
           if (ok) break; }
+        if (!wall) wall = wallAt(nx, nz, inn);
+        // 방 경계선이 아니라 실제 벽 마감(벽 충돌면 + 12mm)에 등을 붙인다 (예전엔 벽에서 7~25cm 떨어진 허공에 떠 있었다)
+        if (wall && !sqPanel(p)) { const face = (inn[0] ? (inn[0] > 0 ? wall.x2 : wall.x1) : inn[1] > 0 ? wall.z2 : wall.z1) + (inn[0] + inn[1]) * .0135; if (Math.abs(face - (inn[0] ? nx : nz)) < .4) { if (inn[0]) nx = face; else nz = face; } }
         placed.push([nx, nz]);
         const [wx, wz] = B.toWorld(nx, nz), [ix, iz] = B.toWorld(nx + inn[0], nz + inn[1]);
         if (g.parent !== group) group.attach(g); g.position.set(wx, p.rbY + (sqPanel(p) ? 0 : 1.35), wz); if (sqPanel(p)) p.y = 1.3; g.rotation.set(0, Math.atan2(ix - wx, iz - wz), 0); g.updateMatrixWorld(true);

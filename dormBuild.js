@@ -93,7 +93,7 @@ export function buildPlan(B, P, { LITE = false, rigged = null } = {}) {   // rig
   B.models.push(...items.filter(i => !(rigged && rigged.test(i.name)) && (!LITE || i.k.c || i.k.t || i.k.y)).map(({ k, ...i }) => i));
   for (const i of items) { const n = i.name; if (/_(PCHR|LCHR|WCHR|FCHR|CHAIR)$/.test(n)) B.seat(i.k.x, i.y + .46, i.k.z, i.ry + PI, 'chair'); else if (n === 'sf_sofa') { const c = Math.cos(i.ry), s = Math.sin(i.ry); for (const a of [-.6, 0, .6]) B.seat(i.k.x + a * c, i.y + .45, i.k.z - a * s, i.ry + PI, 'sofa'); } }
   const M = (name, x, y, z, ry = 0, s = 1) => B.models.push({ name, x: Z.cx + x, y, z: Z.cz + z, ry, s }), RT = HT + .254;
-  M('fac/SM_FAC_EXST', (east ? 1 : -1) * (W2 + .62), 0, 0, east ? PI : 0); for (const x of [-9.68, 9.68]) { M('sf_roof_ac', x, .02, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
+  M('fac/SM_FAC_EXST', (east ? 1 : -1) * (W2 + .62), 0, 0, east ? PI : 0); for (const x of [-9.68, 9.68]) { M('sf_roof_ac', x, -.017, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
   for (const u of [2.2, 3.6]) M('sf_roof_ac', -W2 + u, RT, -D2 + 1.6, PI); M('sf_roof_pipe', -W2 + 3, RT, -D2 + .9); [[0, -D2 + 2], [W2 - 2, D2 - 2.4], [-2.5, D2 - 2.4]].forEach(([x, z], i) => M('sf_roof_vent', x, RT, z, i * 1.3)); for (const x of [-W2 + .6, W2 - .6]) M('sf_roof_drain', x, RT, D2 - .6);
   B.box(D.W, .25, D.D, 'SLAB', 0, HT + .125, 0);   // 지붕 슬래브 (campusGrounds2008 의 옥탑 계단실이 이 메시 높이를 읽는다)
   // 문: 침실 · 화장실 · 철문 (방 안쪽으로 90°), 잠긴 방은 닫힌 문짝

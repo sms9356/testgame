@@ -60,7 +60,7 @@ put(St('CABS'), .255, 7.86, HP, { c: [.24, .405, 1.90], t: 'gear' }); put(Gd('TV
 at('TARC', EQ.x1 - EQ.t - .17, 8.55, -HP, 'archive');   // 자료 테이프 선반 (장비실 서쪽 바깥벽)
 for (const x of [.62, 5.36]) at('CRPK', x, 9.80, PI, 'curW', { y: .80, free: 1 }); for (const x of [2.30, 3.62]) at('CRPC', x, 9.80, PI, 'curW', { y: .80, free: 1 });   // 편집 화면에 빛이 비치지 않게 책상 뒤만 닫음
 // ── 스튜디오 ──
-at('BDRP', SITE.W - .10, 3.20, -HP, 'backdrop', { y: .42, free: 1 }); at('NDSK', 15.72, 3.20, -HP, 'desk', { y: STAGE.h }); at('FLWR', 15.62, 2.46, -HP + .3, 'flower', { y: .916, free: 1 });
+at('BDRP', SITE.W - .045, 3.20, -HP, 'backdrop', { y: .42, free: 1 }); at('NDSK', 15.72, 3.20, -HP, 'desk', { y: STAGE.h }); at('FLWR', 15.62, 2.46, -HP + .3, 'flower', { y: .916, free: 1 });
 [2.62, 3.78].forEach((z, i) => chair(St('CHAIR'), 16.50, z, -HP + (i ? .12 : -.1), 'chN' + i, { y: STAGE.h })); put(Fa('PODM'), 16.62, 4.70, -HP, { y: STAGE.h, c: [.25, .37, 1.0], s: .80, t: 'lectern' });
 [[12.75, 2.25, .10], [12.75, 4.20, -.10]].forEach(([x, z, r], i) => at('CAMT', x, z, HP + r, 'cam' + i)); put(Gd('TVST'), 13.55, 3.22, HP, { c: [.21, .25, 1.0], t: 'talent' });   // 카메라 둘 · 진행자가 보는 확인용 수상기
 at('LPIP', 13.75, 3.20, HP, 'lights', { y: 2.62, free: 1 });

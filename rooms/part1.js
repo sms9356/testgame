@@ -29,7 +29,7 @@ const bear = (C, R, x, y, z, ry, col) => { const q = (lx, ly, lz, r, k = col) =>
 const common = (C, R, L) => { for (const q of L) { if (/_(PCHR|WCHR)$/.test(q.m)) C.seat(q.x, q.y + .46, q.z, q.ry + PI, 'chair');
   if (q.ns) C.col.push({ x1: q.x + (q.cx || 0) - q.ns[0], x2: q.x + (q.cx || 0) + q.ns[0], z1: q.z - q.ns[1], z2: q.z + q.ns[1], y1: q.y, y2: q.y + q.ns[2], noSurf: true });
   if (/_BIN$/.test(q.m)) { const [x, z] = local(q.x, q.z, q.ry, 0, .1198); C.mdl('room/SM_RM_BINF', x, q.y + .6805, z, q.ry, { ...(q.tint != null ? { tint: q.tint } : {}), rx: .66, set: q.set }); } } };
-const rail = (C, R, a, b) => C.box('alu', a, b, R.y0 + 2.5, R.y0 + 2.53, R.z2 - .11, R.z2 - .07);   // 커튼 레일
+const rail = (C, R, a, b) => { C.box('alu', a, b, R.y0 + 2.5, R.y0 + 2.53, R.z2 - .11, R.z2 - .07); for (const x of [a + .1, (a + b) / 2, b - .1]) C.box('alu', x - .01, x + .01, R.y0 + 2.505, R.y0 + 2.525, R.z2 - .075, R.z2 + .01); };   // 커튼 레일 + 벽 받침 셋
 const drape = (k, R, ...xs) => xs.forEach(x => k.put(k.Rm('CURT'), x, R.z2 - .092, PI, { y: .945 }));
 
 // ── 그림 (캔버스) ──

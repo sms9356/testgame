@@ -381,7 +381,7 @@ function shell(B, o = {}) {
   [[-1, 1], [1, -1], [-1, -1], [1, 1]].forEach(([sx, sz]) => { const x = sx * (hw + .1), z = sz * (hd + .1); B.cyl(.06, .06, H + .5, 'PVC', x, (H + .5) / 2, z, { seg: 10 }); B.box(.18, .22, .18, 'PVC', x, H + .35, z); B.box(.14, .1, .14, 'PVC', x + sx * .06, .05, z + sz * .06); });
   // 에어컨 실외기 (2008 냉방 설치): 현관 반대쪽 벽 밑 2대 — 콘크리트 받침 + 팬 격자 + 냉매관
   { const back = E ? (u, n) => [-hw - n, u] : (u, n) => [u, -hd - n], span = (E ? hd : hw) - 1.3;
-    [-span, span].forEach(u => { const [x, z] = back(u, .42), a = E ? .27 : .56, b = E ? .56 : .27; B.model('sf_roof_ac', x, .02, z, E ? Math.PI / 2 : 0); B.col(x - a, x + a, z - b, z + b, { lvl: 0, h: .82 }); }); }
+    [-span, span].forEach(u => { const [x, z] = back(u, .42), a = E ? .27 : .56, b = E ? .56 : .27; B.model('sf_roof_ac', x, -.017, z, E ? Math.PI / 2 : 0); B.col(x - a, x + a, z - b, z + b, { lvl: 0, h: .82 }); }); }
   // 현관 캐노피 + 기둥 2 + 간판 + 디딤판 + 유리 양개문 — 로컬 (u: 출입면을 따라, n: 바깥쪽) 로 그린다
   const P = (u, n) => E ? [hw + n, -u] : [u, hd + n], RY = E ? Math.PI / 2 : 0;
   const bx = (wu, h, wn, mk, u, y, n, oo = {}) => { const [x, z] = P(u, n); return E ? B.box(wn, h, wu, mk, x, y, z, oo) : B.box(wu, h, wn, mk, x, y, z, oo); };
@@ -391,7 +391,7 @@ function shell(B, o = {}) {
   {   // 캐노피 전면 간판 띠 (0.42m 알루미늄 복합판 · 흰 바탕 청록 글씨 · 위아래 은색 테) — 벽면 간판은 캐노피에 가려 걸어 오는 눈높이에서 안 보였다
     bx(4.4, .42, .06, 'ALU', 0, 3.32, 2.56); bx(4.44, .03, .08, 'FRAME', 0, 3.545, 2.56); const [x, z] = P(0, 2.595); B.sign(o.sign || B.o.name, o.signSub || '', 4.1, .36, x, 3.32, z, RY, ['#f4f2ea', '#1f5f78']); }
   bx(4.2, .12, 2.2, 'GRANITE', 0, .06, 1.2); cl(-2.1, 2.1, 0, 2.3, { lvl: 0, h: .12 });
-  { const [x, z] = P(0, .14); B.sign(o.sign || B.o.name, o.signSub || '', 3.4, .62, x, 3.55, z, RY, ['#1c2a34', '#f4eedc']); }
+  { const [x, z] = P(0, .14); bx(3.46, .68, .1, 'FRAME', 0, 3.55, .086); B.sign(o.sign || B.o.name, o.signSub || '', 3.4, .62, x, 3.55, z, RY, ['#1c2a34', '#f4eedc']); }
   {   // 출입문: 벽 구멍 폭(doorGap)에 맞춘 문틀 · 문짝 — 예전엔 2.0m 고정이라 2.4 · 2.6m 구멍 양옆에 틈이 나고, 열린 유리문 옆판이 벽 속에 박혀 있었다
     const hg = doorGap / 2, dh = 2.4;
     [-1, 1].forEach(s => { bx(.06, dh, t + .04, 'FRAME', s * (hg - .03), dh / 2, -t / 2); bx(.12, dh + .06, .04, 'FRAME', s * (hg + .06), (dh + .06) / 2, .02); });   // 문틀(벽 두께 덮개) · 바깥 케이싱
@@ -526,7 +526,7 @@ function corridorKit(B, c) { if (!c) return; const y0 = c.lvl * FH, solid = side
     const best = segs.reduce((m, q) => (q[1] - q[0] > (m ? m[1] - m[0] : 0) ? q : m), null); if (!best || best[1] - best[0] < 2.2) return; const mx = (best[0] + best[1]) / 2, sgn = side === 'N' ? 1 : -1;
     if (side === 'N') { B.box(1.8, 1.0, .03, 'FRAME', mx, y0 + 1.55, z + sgn * .02); B.box(1.72, .92, .01, 'CORK', mx, y0 + 1.55, z + sgn * .04); notice08(B, 1.6, .82, mx, y0 + 1.55, z + sgn * .047, ry);
       B.cyl(.15, .15, .04, 'WHITE', mx, y0 + 2.45, z + sgn * .03, { rx: Math.PI / 2, seg: 20 }); B.cyl(.155, .155, .045, 'BLACK', mx, y0 + 2.45, z + sgn * .025, { rx: Math.PI / 2, seg: 20, open: true }); }
-    else { const hx = best[1] - .7; B.box(.75, .95, .16, 'RED', hx, y0 + 1.0, z - .08); B.box(.6, .3, .005, 'WHITE', hx, y0 + 1.25, z - .162); B.box(.05, .2, .01, 'CHROME', hx + .28, y0 + .95, z - .165); B.cyl(.06, .06, .02, 'RED', hx, y0 + 1.7, z - .02, { rx: Math.PI / 2, seg: 12 }); B.col(hx - .38, hx + .38, z - .17, z, { lvl: c.lvl }); } }); }
+    else { const hx = best[1] - .7; B.box(.75, .95, .16, 'RED', hx, y0 + 1.0, z - .08); B.box(.6, .3, .005, 'WHITE', hx, y0 + 1.25, z - .162); B.box(.05, .2, .01, 'CHROME', hx + .28, y0 + .95, z - .165); B.cyl(.06, .06, .02, 'RED', hx, y0 + 1.7, z + .003, { rx: Math.PI / 2, seg: 12 }); B.col(hx - .38, hx + .38, z - .17, z, { lvl: c.lvl }); } }); }
 // 2008 현관 소품 (2층 시설 공통): 출입문 옆 스테인리스 우산꽂이 · 소화기 + '2008.03 점검' 표 · 문 위 축광 비상구 표지 — 문 폭(-1 ~ 1) 밖 구석만 쓴다
 function entryKit(B, r) {
   const ux = r.x1 + .32, uz = r.z2 - .32; B.cyl(.16, .16, .55, 'SS', ux, .275, uz, { seg: 16 }); B.cyl(.165, .165, .02, 'BLACK', ux, .55, uz, { seg: 16, open: true });
@@ -575,7 +575,7 @@ function wallCalendar08(B, x, y, z, ry) {
 }
 function plant08(B, x, z, lvl) {   // 화분 (토분 + 고무나무 풍 잎) — 바닥에 놓인 작은 장식, 충돌 있음
   const y = lvl * FH; d08Group(B, x, y, z, 0, g => { d08Mesh(g, new THREE.CylinderGeometry(.15, .11, .26, 14), 'REFRACT', 0, .13, 0); d08Mesh(g, new THREE.CylinderGeometry(.14, .14, .02, 14), 'SOOT', 0, .26, 0);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; d08Mesh(g, new THREE.ConeGeometry(.07, .5 + (k % 3) * .12, 5), 'GREEN', Math.cos(a) * .09, .55 + (k % 3) * .06, Math.sin(a) * .09, { rz: -Math.cos(a) * .35, rx: Math.sin(a) * .35 }); } });
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; d08Mesh(g, new THREE.ConeGeometry(.07, .5 + (k % 3) * .12, 5), 'GREEN', Math.cos(a) * .09, .52 + (k % 3) * .06, Math.sin(a) * .09, { rz: -Math.cos(a) * .35, rx: Math.sin(a) * .35 }); } });
   B.col(x - .17, x + .17, z - .17, z + .17, { lvl });
 }
 function waterDispenser08(B, x, z, ry, lvl) {   // 냉온수기 (정수통 + 컵 받침) — 로고 없음
@@ -595,7 +595,7 @@ function decor08(B, rooms) {
     const lvl = r.lvl, y0 = lvl * FH, kind = D08_KIND(r), W = r.gaps || {}, inGap = (arr, a, b) => (arr || []).some(([p, q]) => a < q + .3 && b > p - .3);
     // 바깥 옆벽의 창(폭 1.6m + 틀)과 겹치는 자리는 뺀다 (v545: 창 모서리에 걸린 벽시계)
     const onWin = (side, z) => (B.wins || []).some(([wx, wy, wz, s]) => s && Math.abs(wx - (side === 'W' ? r.x1 : r.x2)) < .5 && Math.abs(wy - 1.65 - y0) < 1 && Math.abs(wz - z) < .85 + .24);
-    const wallSpot = zs => { for (const side of (k % 2 ? ['E', 'W'] : ['W', 'E'])) for (const z of zs) { if (z < r.z1 + .5 || z > r.z2 - .5 || inGap(W[side], z - .3, z + .3) || onWin(side, z)) continue; const x = side === 'W' ? r.x1 + LIN + .02 : r.x2 - LIN - .02; if (!colFree(B, side === 'W' ? r.x1 + .08 : r.x2 - .5, side === 'W' ? r.x1 + .5 : r.x2 - .08, Math.max(r.z1 + .08, z - .3), Math.min(r.z2 - .08, z + .3), lvl, 0, true)) continue; return [x, z, side === 'W' ? Math.PI / 2 : -Math.PI / 2]; } return null; };
+    const wallSpot = zs => { for (const side of (k % 2 ? ['E', 'W'] : ['W', 'E'])) for (const z of zs) { if (z < r.z1 + .5 || z > r.z2 - .5 || inGap(W[side], z - .3, z + .3) || onWin(side, z)) continue; const x = side === 'W' ? r.x1 + LIN + .002 : r.x2 - LIN - .002; if (!colFree(B, side === 'W' ? r.x1 + .08 : r.x2 - .5, side === 'W' ? r.x1 + .5 : r.x2 - .08, Math.max(r.z1 + .08, z - .3), Math.min(r.z2 - .08, z + .3), lvl, 0, true)) continue; return [x, z, side === 'W' ? Math.PI / 2 : -Math.PI / 2]; } return null; };
     const mid = (r.z1 + r.z2) / 2, q1 = r.z1 + (r.z2 - r.z1) * .3, q3 = r.z1 + (r.z2 - r.z1) * .7;
     // 위층은 침대 · 책장 · 전시장이 옆벽을 많이 차지한다 → 후보 높이 · 위치를 더 둔다 (같은 규칙: 옆벽 · 개구부 밖 · 키 큰 충돌체 없는 곳)
     const zsA = lvl > 0 ? [mid, r.z1 + 1.3, r.z2 - 1.3, q1, q3, r.z1 + .8, r.z2 - .8] : [mid, r.z1 + 1.3, r.z2 - 1.3, q1, q3];
@@ -687,7 +687,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
     g.strokeStyle = 'rgba(160,190,255,.35)'; g.lineWidth = 1.5; g.beginPath(); [[300, 60], [360, 90], [420, 80], [470, 120], [430, 160], [360, 150], [360, 90]].forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();   // 페가수스 사각형 (가을 별자리)
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     const dg = new THREE.SphereGeometry(rad, 36, 10, 0, Math.PI * 2, 0, Math.PI / 2); dg.scale(1, .28, 1);
-    B.mesh(dg, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, color: 0x9a9a9a }), cx, CEIL - rad * .28 - .02, cz).name = 'ASTRO_dome';
+    B.mesh(dg, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, color: 0x9a9a9a }), cx, CEIL - rad * .28 - .004, cz).name = 'ASTRO_dome';
     B.cyl(rad + .04, rad + .04, .08, 'WHITE', cx, CEIL - rad * .28 - .02, cz, { seg: 36, open: true });   // 스크린 테두리
     {   // 돔 둘레 간접조명 코브 (형광등 대신): 스크린 테두리 바깥 석고 턱 + 위로 향한 띠 조명 — 같은 층 형광등 묶음(스위치) · 전기 배선 점에 넣는다
       const ry = CEIL - rad * .28 - .02; B.cyl(rad + .34, rad + .34, .16, 'WHITE', cx, ry - .06, cz, { seg: 40, open: true }); B.geo(new THREE.RingGeometry(rad + .06, rad + .34, 40, 1).rotateX(-Math.PI / 2), 'WHITE', cx, ry - .14, cz);
@@ -697,7 +697,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
       [-1, 1].forEach(s => B.box(.08, .03, .04, 'BRASS', cx + s * .9, .02, r.z2 - .6)); B.cyl(.07, .06, .045, 'WHITE', r.x2 - .6, CEIL - .022, r.z2 - .6, { seg: 14 }); }
     B.put('fac/SM_FAC_PROJ', 0, cx, cz, 0, { c: [.34, .34], t: 'proj' });   // 투영기 (아령형 항성구)
     for (const [rr, st, ks] of [[1.40, .60, [-1, 0, 1]], [2.32, .38, [-2, -1, 1, 2]]]) for (const k of ks) { const a = k * st, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; if (z > r.z2 - .42) continue; B.put('fac/SM_FAC_PSEA', 0, x, z, Math.PI + a, { c: [.27, .36, .46] }); B.seat(x, .5, z, a, 'chair'); }
-    B.sign('천체투영실', '상영 중 출입 자제 · 가을 별자리 (10월)', .9, .2, r.x1 + .1, 1.6, cz, Math.PI / 2, ['#0b1226', '#dfe6ff']); }
+    B.sign('천체투영실', '상영 중 출입 자제 · 가을 별자리 (10월)', .9, .2, r.x1 + .064, 1.6, cz, Math.PI / 2, ['#0b1226', '#dfe6ff']); }
   // 전시실: 전시 진열장 4 (1200×600×2100) + 패널 4 + 태양계 모형 (astro_orrery)
   { const r = byName(R0, '전시실'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2;
     ['VTLA', 'VTLB'].forEach((m, k) => F.vitrine(B, r.x1 + .9 + k * 1.4, r.z1 + .45, 0, 0, m)); B.put('fac/SM_FAC_CELG', 0, r.x1 + 4.4, r.z1 + .9, .4, { c: [.33, .33], t: 'celg' });
@@ -718,7 +718,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
     [0, 1, 2, 3].forEach(k => F.panel(B, r.x1 + 1.0 + k * 2.0, r.z1 + .1 + .6, 0, 1, 'PANEL', ['2008 관측 일지', '천문부 연혁', '페가수스자리', '망원경의 구조'][k], true)); }
   // 관측 준비실 · 장비 점검실: 수납장 2 + 작업대
   { const r = byName(R1, '장비 점검실'); [0, 1].forEach(k => F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 1, .9, .45, 1.8, 'GREYSTEEL')); F.table(B, r.x2 - 1.4, r.z1 + 1.2, 1.6, .7, .85, 1, 'SS', 'FRAME'); }
-  { const r = byName(R1, '관측 준비실'); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, 1.6, .8, .74, 1, 'LPM'); F.chair(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2 + .7, Math.PI, 1); B.put('fac/SM_FAC_CHBD', 1, (r.x1 + r.x2) / 2, r.z1 + .09, 0, { y: 1.55, t: 'chbd' }); }
+  { const r = byName(R1, '관측 준비실'); F.table(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, 1.6, .8, .74, 1, 'LPM'); F.chair(B, (r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2 + .7, Math.PI, 1); B.put('fac/SM_FAC_CHBD', 1, (r.x1 + r.x2) / 2, r.z1 + .062, 0, { y: 1.55, t: 'chbd' }); }
   // 관측돔 (2층 북측 · 반지름 4.6m 은빛 돔 + 슬릿) + 천체망원경 (2500×800×2000, astro_scope)
   { const r = byName(R1, '관측돔 · 망원경'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2, rad = 3.0;
     // 돔 아래 둥근 드럼 (지붕 위) + 돔

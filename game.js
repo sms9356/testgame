@@ -9091,7 +9091,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
       const kx = -51.5, kz = -28.5;
       pbox(4.0, .08, 2.2, trimM, kx, .04, kz, O, { cast: false });
       // (8차) 아연도금 각관 기둥 · 테두리 + 골진 폴리카보네이트 지붕 (painted_metal_shutter 골 법선 · 반투명 청록)
-      O.add(texBoxes([[-1.85, -.95], [-1.85, .95], [1.85, -.95], [1.85, .95]].map(([dx, dz]) => [.09, 2.25, .09, kx + dx, 1.125, kz + dz]).concat([[4.2, .1, .08, kx, 2.24, kz - 1.16], [4.2, .1, .08, kx, 2.24, kz + 1.16], [.08, .1, 2.4, kx - 2.06, 2.24, kz], [.08, .1, 2.4, kx + 2.06, 2.24, kz], [4.1, .06, .06, kx, 2.25, kz]]), out08Mat('grey'), { name: 'plaza-shelter-frame' }));
+      O.add(texBoxes([[-1.85, -.95], [-1.85, .95], [1.85, -.95], [1.85, .95]].map(([dx, dz]) => [.09, 2.292, .09, kx + dx, 1.146, kz + dz]).concat([[4.2, .1, .08, kx, 2.24, kz - 1.16], [4.2, .1, .08, kx, 2.24, kz + 1.16], [.08, .1, 2.4, kx - 2.06, 2.24, kz], [.08, .1, 2.4, kx + 2.06, 2.24, kz], [4.1, .06, .06, kx, 2.25, kz]]), out08Mat('grey'), { name: 'plaza-shelter-frame' }));
       { const sn = outTex('shutter', 'normal', [2.4, 1]); pmesh(new THREE.BoxGeometry(4.2, .03, 2.4), new THREE.MeshStandardMaterial({ color: 0x5a8a90, roughness: .22, metalness: .1, normalMap: sn, normalScale: new THREE.Vector2(1.6, 1.6), transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false }), kx, 2.305, kz, O, { cast: false }); }
       pmesh(new THREE.PlaneGeometry(2.4, .30), new THREE.MeshBasicMaterial({ map: makeSign('학생 자전거 보관소 — 잠금장치 확인', '#1c2e3a', '#e6f0f4', 22) }), kx, 2.12, kz + 1.22, O, { cast: false });
       for (let b = 0; b < 5; b++) {
@@ -9102,7 +9102,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
           wh.rotation.y = Math.PI / 2; wh.position.set(0, .30, wz2); bg.add(wh);
         });
         pbox(.04, .48, .82, bCol, 0, .48, 0, bg);
-        pbox(.42, .03, .03, chromeM, 0, .82, .36, bg);
+        pbox(.42, .03, .03, chromeM, 0, .82, .36, bg); pbox(.03, .14, .03, chromeM, 0, .76, .36, bg);   // 핸들 기둥
         pbox(.14, .06, .24, PM(0x1e1c1a, .8), 0, .74, -.22, bg);
       }
       F0.col.push({ x1: kx - 2.0, x2: kx + 2.0, z1: kz - 1.1, z2: kz + 1.1 });
@@ -9201,7 +9201,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
         pcyl(.03, .04, 2.8, chromeM, wx0 - 1.0, 1.4, wz0 - .8, O);
         pbox(.55, .04, .04, chromeM, wx0 - 1.0, 2.82, wz0 - .8, O);
         pcyl(.14, .14, .55, chromeM, wx0 + 1.0, .275, wz0 - .8, O);
-        pmesh(new THREE.PlaneGeometry(1.4, .26), new THREE.MeshBasicMaterial({ map: makeSign('과학 기상 관측소 (백엽상)', '#1e342b', '#e8f4ec', 20) }), wx0, .92, wz0 + .42, O, { cast: false });
+        pmesh(new THREE.PlaneGeometry(1.4, .26), new THREE.MeshBasicMaterial({ map: makeSign('과학 기상 관측소 (백엽상)', '#1e342b', '#e8f4ec', 20) }), wx0, .92, wz0 + .386, O, { cast: false });
         F0.col.push({ x1: wx0 - .55, x2: wx0 + .55, z1: wz0 - .55, z2: wz0 + .55 });
         world.props.push({ kind: 'robj', k: 'weather_box', t: 'campus', floor: 0, stay: true, x: wx0, z: wz0 + .95, y: 1.3, r: 1.9, label: '백엽상 기상 관측 기록 열어보기' });
       }
@@ -9237,6 +9237,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
         // 화단 (남서 · 남동 모서리)
         [[x0 + .5, z1 - .5], [x1 - .5, z1 - .5]].forEach(([x, z]) => { pbox(1.0, .4, 1.0, concM, x, .2, z, O); vegPut('shrub_azalea', x, .4, z, x * 1.3, .55, leafM.color); F0.col.push({ x1: x - .5, x2: x + .5, z1: z - .5, z2: z + .5 }); });
         pmesh(new THREE.PlaneGeometry(3.4, .44), new THREE.MeshBasicMaterial({ map: makeSign('야외 음악당', '#1b2838', '#f2e8cc', 24) }), ax, 2.6, z0 - .12, O, { ry: Math.PI, cast: false });
+        pbox(3.5, .54, .04, concM, ax, 2.6, z0 - .097, O); [-1.6, 1.6].forEach(d => { pbox(.08, 2.9, .08, concM, ax + d, 1.43, z0 - .037, O); F0.col.push({ x1: ax + d - .06, x2: ax + d + .06, z1: z0 - .1, z2: z0 + .03 }); });   // 간판 판과 기둥 (예전엔 글씨 판만 허공에 있었다)
         world.props.push({ kind: 'robj', k: 'amphitheater_stand', t: 'campus', floor: 0, x: ax + .6, z: sz0 + 2.6, y: 1.2, r: 2.2, label: '야외 음악당 지휘 보면대 조사하기' });
       }
 
@@ -9351,7 +9352,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
     });
     pcyl(.09, .09, 19.6, rustPipeM, x0 + .55, H - .35, bz, R, { rx: Math.PI / 2 });
     pcyl(.07, .07, 19.6, ribM, x1 - .55, H - .35, bz, R, { rx: Math.PI / 2 });
-    pmesh(new THREE.PlaneGeometry(3.6, 1.1), new THREE.MeshBasicMaterial({ map: makeSign('지하 방공호 · 비상 대피소 (CIVIL DEFENSE SHELTER) | 문서 보관 중 · 관계자 외 출입금지', '#141e1a', '#98ffb8', 20) }), bx, 2.25, z0 + .08, R, { cast: false });
+    pmesh(new THREE.PlaneGeometry(3.6, 1.1), new THREE.MeshBasicMaterial({ map: makeSign('지하 방공호 · 비상 대피소 (CIVIL DEFENSE SHELTER) | 문서 보관 중 · 관계자 외 출입금지', '#141e1a', '#98ffb8', 20) }), bx, 2.25, z0 + .006, R, { cast: false });
     for (let k = 0; k < 4; k++) { const sx = k % 2 ? x0 + .65 : x1 - .65, sz = bz - 6.5 + ((k / 2) | 0) * 8.5; pbox(.72, 2.3, 3.0, PM(0x3e4648, .5, .6), sx, 1.15, sz, R); F4.col.push({ x1: sx - .38, x2: sx + .38, z1: sz - 1.5, z2: sz + 1.5 }); }
     // 방공호 천장 산업용 트윈 형광등 3기 + 좌우 격벽 철망 벌크헤드 전등 6기 + 벽면 전등 스위치!
     const bkLampMat = new THREE.MeshStandardMaterial({ color: 0xfff5dc, emissive: 0xffe4a8, emissiveIntensity: 1.6, roughness: .2 });
@@ -9366,18 +9367,18 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
       const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('255,225,165'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .68 }));
       gl.scale.setScalar(5.2); gl.position.set(bx, H - .32, lz); gl.userData.dynamic = true; bkLightGroup.add(gl);
       // 좌우 벽면 황동 철망 벌크헤드 방폭 전등 (Bulkhead Caged Lamps)
-      [x0 + .22, x1 - .22].forEach((wx, wi) => {
+      { const o = k === 1 ? .355 : .052; [x0 + o, x1 - o].forEach((wx, wi) => {   /* 벽면(가운데 등은 벽 기둥 앞면)에 붙인다 — 예전엔 벽에서 17cm 떨어지거나 기둥 속에 묻혔다 */
         pbox(.10, .28, .20, ribM, wx, 2.38, lz, R, { cast: false });
         pbox(.08, .20, .14, bkLampMat, wx + (wi ? -.04 : .04), 2.38, lz, bkLightGroup, { cast: false });
         pbox(.11, .24, .02, bkCageMat, wx + (wi ? -.06 : .06), 2.38, lz - .04, R, { cast: false });
         pbox(.11, .24, .02, bkCageMat, wx + (wi ? -.06 : .06), 2.38, lz + .04, R, { cast: false });
         const wgl = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('255,205,130'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .48 }));
         wgl.scale.setScalar(2.8); wgl.position.set(wx + (wi ? -.25 : .25), 2.38, lz); wgl.userData.dynamic = true; bkLightGroup.add(wgl);
-      });
+      }); }
     }
     // 방공호 내부 벽면 전등 개폐 스위치 (x = bx + 1.15, z = z1 - .14)
-    pbox(.12, .18, .06, ribM, bx + 1.15, 1.35, z1 - .14, R);
-    pbox(.04, .06, .04, new THREE.MeshBasicMaterial({ color: 0x40ff80 }), bx + 1.15, 1.38, z1 - .18, R);
+    pbox(.12, .18, .06, ribM, bx + 1.15, 1.35, z1 - .031, R);
+    pbox(.04, .06, .04, new THREE.MeshBasicMaterial({ color: 0x40ff80 }), bx + 1.15, 1.38, z1 - .071, R);
     world.props.push({ kind: 'robj', k: 'bunker_light', t: 'bunker', floor: 4, x: bx + 1.15, z: z1 - .85, y: 1.35, r: 2.0, label: '방공호 형광등 스위치', bkLightGroup });
     {
       const bLoader = new GLTFLoader();
@@ -9414,10 +9415,10 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
       // 열람/작업 테이블 + 사무용 의자 + 보존 상자
       { const tz = -29.0, tM = PM(0x9a7a50, .6, 0), lM = PM(0x1e1e1e, .5, .6); pbox(.9, .04, 1.8, tM, bx, .72, tz, R); [[-.4, -.85], [.4, -.85], [-.4, .85], [.4, .85]].forEach(([a, b]) => pbox(.05, .7, .05, lM, bx + a, .35, tz + b, R));
         F4.col.push({ x1: bx - .45, x2: bx + .45, z1: tz - .9, z2: tz + .9, h: .74 });
-        pbox(.5, .08, .5, lM, bx + .85, .48, tz + .3, R); pbox(.06, .5, .45, lM, bx + 1.08, .8, tz + .3, R); pcyl(.03, .03, .45, lM, bx + .85, .22, tz + .3, R);
+        pbox(.5, .08, .5, lM, bx + .85, .48, tz + .3, R); pbox(.06, .5, .45, lM, bx + 1.08, .765, tz + .3, R); pcyl(.03, .03, .45, lM, bx + .85, .22, tz + .3, R);
         [[-.1, -.4], [.15, .1]].forEach(([a, b]) => pbox(.4, .25, .3, cbM, bx + a, .865, tz + b, R)); }
       // 문서 카트 (900×600×1000) · 제습기 (700×600×1800) · 소화기함 (700×250×1000)
-      { const x = bx + 1.6, z = -17.6, cM = PM(0x2e3a30, .5, .5); pbox(.6, .03, .9, cM, x, .35, z, R); pbox(.6, .03, .9, cM, x, .95, z, R); [[-.28, -.43], [.28, -.43], [-.28, .43], [.28, .43]].forEach(([a, b]) => pbox(.03, .95, .03, cM, x + a, .5, z + b, R));
+      { const x = bx + 1.6, z = -17.6, cM = PM(0x2e3a30, .5, .5); pbox(.6, .03, .9, cM, x, .35, z, R); pbox(.6, .03, .9, cM, x, .95, z, R); [[-.28, -.43], [.28, -.43], [-.28, .43], [.28, .43]].forEach(([a, b]) => pbox(.03, .975, .03, cM, x + a, .4875, z + b, R));
         pbox(.38, .3, .4, cbM, x, 1.12, z - .2, R); pbox(.38, .3, .4, cbM, x, .52, z + .2, R); F4.col.push({ x1: x - .3, x2: x + .3, z1: z - .45, z2: z + .45 }); }
       pbox(.7, 1.8, .6, PM(0xe0ddd4, .5, .1), x0 + 1.4, .9, z1 - .4, R); F4.col.push({ x1: x0 + 1.05, x2: x0 + 1.75, z1: z1 - .7, z2: z1 - .1 });
       pbox(.7, 1.0, .25, PM(0xb81e1e, .5, .2), x1 - 1.4, 1.0, z1 - .14, R); }

@@ -1,5 +1,5 @@
 import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=572';
-import { ROOMS as B1_ROOMS, STAIR as B1_STAIR } from './b1Plan.js?v=572'; import { T as TUN } from './tunnelPlan.js?v=572';
+import { ROOMS as B1_ROOMS, STAIR as B1_STAIR } from './b1Plan.js?v=572'; import { T as TUN } from './tunnelPlan.js?v=572'; import { PODIUM, STAND, stairRun, standBack } from './yardPlan.js?v=572';
 // 미니맵 / 전체 지도 렌더러
 import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=572';
 
@@ -39,8 +39,9 @@ export function drawMap(ctx, W, H, o) {
 
     fillRect(-27, 15, 27, 59, 'rgba(110,88,60,.45)');
     { const r = 11.4 * S; ctx.strokeStyle = 'rgba(150,60,50,.75)'; ctx.lineWidth = 3.6 * S; ctx.beginPath(); ctx.moveTo(X(-11), Y(40) - r); ctx.lineTo(X(11), Y(40) - r); ctx.arc(X(11), Y(40), r, -Math.PI / 2, Math.PI / 2); ctx.lineTo(X(-11), Y(40) + r); ctx.arc(X(-11), Y(40), r, Math.PI / 2, Math.PI * 1.5); ctx.stroke(); }   // 트랙
-    fillRect(-14, 17.1, -8, 20.1, '#6a6a60'); fillRect(5, 13.4, 22, 16.6, '#5a5a54'); fillRect(51, -.5, 65, 14.5, 'rgba(120,60,50,.5)');   // 조회대 · 스탠드 · 농구장 (동쪽)
+    fillRect(51, -.5, 65, 14.5, 'rgba(120,60,50,.5)');   // 농구장 (동쪽)
     fillRect(-3, 2, 3, 69, 'rgba(120,120,110,.4)');
+    { const a = PODIUM, b = STAND, r = stairRun; fillRect(a.x1 - r, a.stair.z1, a.x2 + r, a.stair.z2, '#7a766a'); fillRect(a.x1, a.z1, a.x2, a.z2, '#8f8a78'); strokeRect(a.x1, a.z1, a.x2, a.z2, 'rgba(235,235,220,.5)', .8); fillRect(b.x1, standBack, b.x2, b.zF, '#5a5a54'); for (let k = 1; k <= b.tiers; k++) fillRect(b.x1, b.zF - k * b.run, b.x2, b.zF - k * b.run + .14, 'rgba(225,225,210,.35)'); }   // 조회대 · 관중석 (yardPlan.js)
     // 기존 건물 평면 + 3D 입체 볼륨
     fillRect(76, -50, 104, -10, '#3a2a2a'); box3D(76, -50, 104, -10, 8.9, '#3a2a2a', '#5c4238', '#281c18');   // 체육관 (동쪽)
     box3D(-67.7, 29.7, -33.7, 53.7, 8.4, '#4a3a28', '#68523a', '#2c2218');   // 대강당 (운동장 서남쪽)
@@ -79,7 +80,7 @@ export function drawMap(ctx, W, H, o) {
     fillRect(-13.8, 61.2, -9.2, 65.8, '#4a3828');                                                      // 청운정(육각정)
     if (labels) {
       // 캠퍼스 이름표는 모아 두었다가 건물을 다 그린 뒤 겹치지 않게 한 번에 (경비동 · 경비실 겹침, 건물에 가려 잘리던 이름 방지)
-      campusLab('운동장(트랙·축구장)', X(0), Y(36)); campusLab('조회대', X(-11), Y(16.4)); campusLab('스탠드', X(13.5), Y(12.6));
+      campusLab('운동장(트랙·축구장)', X(0), Y(36)); campusLab('조회대', X(PODIUM.cx), Y(PODIUM.z1 - .6)); campusLab('스탠드', X((STAND.x1 + STAND.x2) / 2), Y(standBack - .4));
       campusLab('야외농구장', X(58), Y(7)); campusLab('체육관', X(90), Y(-30)); campusLab('급식실', X(-61.9), Y(11)); campusLab('수영장', X(53), Y(-58));
       campusLab('경비동', X(8.1), Y(62.4)); campusLab('경비실·당직실', X(GUARD_LAYOUT.cx), Y(GUARD_LAYOUT.cz)); campusLab(o.rb ? '본관(1~4F)' : '', X(0), Y(-5.2)); campusLab(o.rb ? '별관(1~3F)' : '별관(1~3F)', X(0), Y(o.rb ? -30 : -19.25 - ANNEX_DZ));
       campusLab('대강당', X(-50.7), Y(41.7)); campusLab('중정', X(MEGA.court.x), Y(MEGA.court.z));

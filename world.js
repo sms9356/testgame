@@ -17,6 +17,7 @@ import { removeDuplicateModels } from './placement.js?v=572';
 import { setSeats } from './decorKit.js?v=572';
 import { buildSafe } from './safeModel.js?v=572';
 import { vegFromInstanced, installVegTick } from './vegModels.js?v=572';
+import { buildYard } from './yardStand.js?v=572'; import { yardColliders, inYardFoot } from './yardPlan.js?v=572'; import { LITE as YARD_LITE } from './decorKit.js?v=572';
 import { NET as CAMPUS_NET } from './campusPaths.js?v=572'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=572';
 import { loadSurfaceTexture } from './materialTextures.js?v=572'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=572'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=572'; import { buildWindowFakes } from './windowInteriors.js?v=572';
 
@@ -3981,62 +3982,13 @@ export function buildWorld(scene) {
       });
       col(gx - .08, gx + .08, CZ - 3.74, CZ - 3.58, true); col(gx - .08, gx + .08, CZ + 3.58, CZ + 3.74, true); col(Math.min(gx, gx + sd * 1.6), Math.max(gx, gx + sd * 1.6), CZ - 3.7, CZ + 3.7);
     });
-    // 2008년 학교 운동장 계단식 콘크리트 스탠드 (트랙 북쪽 · 운동장을 바라본다) — 단 높이 0.35m (점프로 오를 수 있다) · 중앙 통로는 비운다
-    { const cM = S(null, { color: 0x9a968c, roughness: .95 }), edgeM = S(null, { color: 0x7a766c, roughness: .9 }), x1 = 3, x2 = 15;
-      for (let k = 0; k < 4; k++) { const za = 26.2 - (k + 1) * .75, zb = 26.2 - k * .75, h = (k + 1) * .35; const m = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, h, zb - za), cM); m.position.set((x1 + x2) / 2, h / 2, (za + zb) / 2); m.receiveShadow = true; OUT.add(m);
-        const e = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, .04, .06), edgeM); e.position.set((x1 + x2) / 2, h + .02, zb - .03); OUT.add(e); col(x1, x2, za, zb, false, h); }
-      const back = new THREE.Mesh(new THREE.BoxGeometry(x2 - x1, 1.6, .15), edgeM); back.position.set((x1 + x2) / 2, .8, 23.12); OUT.add(back);
-      for (let k = 0; k < 3; k++) { const t = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .25), new THREE.MeshBasicMaterial({ map: T.makeSign(['청 군', '백 군', '3-2 화이팅'][k], 'rgba(0,0,0,0)', ['#3060c0', '#e8e8e0', '#c03030'][k], 40), transparent: true, depthWrite: false })); t.position.set(x1 + 2 + k * 4, .35 * (k + 1) + .005, 26.2 - k * .75 - .4); t.rotation.x = -Math.PI / 2; OUT.add(t); } }
     // 운동장 잔디 위 축구공 & 체육 수업용 드리블 라바콘
     [[-1.4, 39.2, .4], [14.8, 41.5, 1.7], [-17.6, 38.4, 2.5], [-24.2, 56.4, .9]].forEach(([bx0, bz0, bry]) => model('sf_soccer_ball', bx0, 0, bz0, bry, { out: true }));
     [[-12.5, 29.8], [-11.3, 29.8], [-10.1, 29.8], [-8.9, 29.8], [27.8, 40.5], [27.8, 42.0]].forEach(([cx0, cz0], ci) => model('sf_traffic_cone', cx0, 0, cz0, ci * .5, { out: true }));
   }
-  // 조회대 (본관 쪽 · 운동장을 바라봄): 콘크리트 단 + 계단 + 난간 · 국기게양대 3개
-  { const x0 = -11, z0 = 18.6, W = 6, D = 3, H = 1.1, g = [];
-    g.push(bx(W, H, D, x0, H / 2, z0, 2)); const sx = x0 + W / 2 - 1.0; for (let k = 0; k < 4; k++) { const h = (k + 1) * H / 5, zf = z0 + D / 2 + (4 - k) * .32; g.push(bx(1.6, h, zf - z0 - D / 2, sx, h / 2, (z0 + D / 2 + zf) / 2, 2)); col(sx - .8, sx + .8, z0 + D / 2, zf, false, h); }   // 계단 5단(한 단 0.22m)
-    OUT.add(new THREE.Mesh(merge(g), mStep));
-    meshAt(merge([tube(.03, x0 - W / 2 + .1, H, z0 - D / 2 + .1, x0 - W / 2 + .1, H + 1, z0 - D / 2 + .1), tube(.03, x0 + W / 2 - .1, H, z0 - D / 2 + .1, x0 + W / 2 - .1, H + 1, z0 - D / 2 + .1), tube(.03, x0 - W / 2 + .1, H + 1, z0 - D / 2 + .1, x0 + W / 2 - .1, H + 1, z0 - D / 2 + .1), tube(.03, x0 - W / 2 + .1, H, z0 + D / 2 - .1, x0 - W / 2 + .1, H + 1, z0 + D / 2 - .1), tube(.03, x0 - W / 2 + .1, H + 1, z0 - D / 2 + .1, x0 - W / 2 + .1, H + 1, z0 + D / 2 - .1)]), mRailSteel, 0, 0, 0, 0, OUT);
-    meshAt(merge([bx(.9, 1.1, .5, 0, .55, 0)]), mWoodDark, x0, H, z0 - .4, 0, OUT);   // 연설대
-    meshAt(merge([tube(.008, x0 + .25, H + 1.1, z0 - .45, x0 + .25, H + 1.32, z0 - .3), new THREE.CylinderGeometry(.022, .016, .1, 8).rotateX(-1.1).translate(x0 + .25, H + 1.34, z0 - .26), bx(.12, .03, .1, x0 + .25, H + 1.115, z0 - .5)]), mBlack, 0, 0, 0, 0, OUT);   // 연설대 거위목 마이크
-    plane(OUT, new THREE.MeshStandardMaterial({ map: T.makeSign('조 회 대', '#2a2420', '#d8d0b8', 30), roughness: .9 }), 1.6, .35, x0, H / 2, z0 + D / 2 + .01);
-    col(x0 - W / 2, x0 + W / 2, z0 - D / 2, z0 + D / 2, false, H);
-    col(x0 - W / 2, x0 + W / 2, z0 - D / 2, z0 - D / 2 + .16, false, H + 1); col(x0 - W / 2, x0 - W / 2 + .16, z0 - D / 2, z0 + D / 2, false, H + 1);   // 뒤 · 서쪽 난간 (위에서 떨어지지 않게)
-    for (let k = 0; k < 3; k++) { const fx = x0 - W / 2 - 1.6 - k * 1.2, fh = [8, 9, 7.4][k]; OUT.add(new THREE.Mesh(merge([new THREE.CylinderGeometry(.05, .08, fh, 10).translate(fx, fh / 2, z0 - .6), new THREE.SphereGeometry(.1, 10, 8).translate(fx, fh + .05, z0 - .6), new THREE.CylinderGeometry(.35, .4, .3, 12).translate(fx, .15, z0 - .6)]), mPoleW)); col(fx - .4, fx + .4, z0 - 1, z0 - .2); }
-    // 깃발 (사용자 제공 이미지): 가운데 높은 기둥 = 태극기(서쪽으로 펄럭), 조회대 쪽 기둥 = 교기(동쪽으로), 세 번째 기둥은 빈 줄만
-    // 기둥 쪽 끝은 고정, 바깥으로 갈수록 크게 물결친다 — 보일 때만 정점을 갱신
-    [[x0 - W / 2 - 1.6 - 1.2, 9, 'flag_korea', 1.8, 1.18, -1, 0], [x0 - W / 2 - 1.6, 8, 'flag_school', 1.7, 1.16, 1, 1.4]].forEach(([fx, fh, img, fw, fhh, dir, ph]) => {
-      const g = new THREE.PlaneGeometry(fw, fhh, 20, 12); g.translate(fw / 2, 0, 0); if (dir < 0) { g.scale(-1, 1, 1); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); g.index.array.reverse(); }
-      const base = Float32Array.from(g.attributes.position.array);
-      const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: imgTex(img), side: THREE.DoubleSide, roughness: .85 }));
-      m.position.set(fx + dir * .06, fh - .12 - fhh / 2, z0 - .6); m.userData.dynamic = true; m.castShadow = true; m.frustumCulled = false;
-      let last = 0; m.onBeforeRender = () => { const t = performance.now() / 1000; if (t - last < .033) return; last = t; const p = g.attributes.position;
-        for (let i = 0; i < p.count; i++) { const ax = Math.abs(base[i * 3]), y = base[i * 3 + 1], k = Math.min(1, ax / fw);
-          p.setZ(i, (Math.sin(ax * 3.8 - t * 3.2 + ph) * .1 + Math.cos(y * 2.5 - t * 2.1 + ph) * .035) * k); p.setX(i, base[i * 3] * (1 - .04 * k * (.5 + .5 * Math.sin(t * 1.3 + ph)))); }
-        p.needsUpdate = true; g.computeVertexNormals(); };
-      OUT.add(m);
-    });
-    for (let k = 0; k < 3; k++) { const fx = x0 - W / 2 - 1.6 - k * 1.2, fh = [8, 9, 7.4][k]; meshAt(tube(.006, fx + .07, 1.1, z0 - .6, fx + .07, fh - .05, z0 - .6), mRope, 0, 0, 0, 0, OUT); meshAt(new THREE.CylinderGeometry(.025, .025, .12, 8), mPoleW, fx + .07, 1.1, z0 - .6, 0, OUT); }   // 깃줄 · 줄걸이
-  }
-  // 스탠드 (본관 쪽 동편): 운동장을 바라보는 콘크리트 계단식 관람석 4단 + 차양 캐노피 지붕 · 측면 안전 난간
-  { const x1 = 5, x2 = 22, z0 = 13.4; for (let k = 0; k < 4; k++) { const zf = z0 + (3 - k) * .8; OUT.add(boxMesh(x1, x2, 0, (k + 1) * .22, z0, zf + .8, mStep, 2)); col(x1, x2, z0, zf + .8, false, (k + 1) * .22); }
-    const stSteel = [], stRoof = [];
-    for (let sx = x1 + .6; sx <= x2 - .5; sx += 4.0) {
-      stSteel.push(tube(.055, sx, .88, z0 + .18, sx, 3.15, z0 + .18), tube(.04, sx, 3.12, z0 + .15, sx, 3.38, z0 + 2.45), tube(.03, sx, 2.45, z0 + .18, sx, 3.22, z0 + 1.15));
-    }
-    stSteel.push(tube(.045, x1 + .4, 3.12, z0 + .18, x2 - .4, 3.12, z0 + .18), tube(.045, x1 + .4, 3.36, z0 + 2.35, x2 - .4, 3.36, z0 + 2.35));
-    [x1 + .08, x2 - .08].forEach(rx => stSteel.push(tube(.03, rx, .88, z0 + .15, rx, 1.55, z0 + .15), tube(.03, rx, .22, z0 + 3.05, rx, .92, z0 + 3.05), tube(.03, rx, 1.55, z0 + .15, rx, .92, z0 + 3.05)));
-    OUT.add(new THREE.Mesh(merge(stSteel), mRailSteel));
-    const canopyG = bx(x2 - x1 + .4, .06, 2.45, 0, 0, 0, 2); canopyG.rotateX(-.11); canopyG.translate((x1 + x2) / 2, 3.28, z0 + 1.3);
-    stRoof.push(canopyG); OUT.add(new THREE.Mesh(merge(stRoof), mBlueMetal));
-    model('sf_bleacher', -21.5, 0, 18.6, 0, { out: true, col: [3.8, 2.1] });
-    // 스탠드 계단 앞면 낙서 (매직 · 분필 — 졸업생들이 남긴 것) · 동쪽 끝 쓰레기통 2 (일반 / 재활용)
-    { const tag = (txt, col2, w, x, y, z, rz) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const g2 = cv.getContext('2d'); g2.fillStyle = col2; g2.font = 'italic bold 54px "Nanum Pen Script", "Noto Sans KR", sans-serif'; g2.textBaseline = 'middle'; g2.fillText(txt, 12, 50);
-        const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshStandardMaterial({ map: t2, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.z = rz; OUT.add(m); };
-      tag('08 졸업 3-7 영원히!', 'rgba(30,40,90,.8)', 1.1, 8.2, .55, z0 + 1.6 + .003, .03); tag('민수 ♥ 지영', 'rgba(150,30,40,.75)', .85, 14.6, .33, z0 + 2.4 + .003, -.05); tag('서린FC 우승', 'rgba(235,235,225,.6)', 1.0, 19.4, .12, z0 + 3.2 + .003, .02); }
-    [['일반', 0x2d5568, 14.1], ['재활용', 0x2e7a4a, 14.75]].forEach(([n, c, z]) => { meshAt(merge([new THREE.CylinderGeometry(.24, .2, .7, 14, 1, true).translate(0, .35, 0), new THREE.TorusGeometry(.24, .02, 6, 16).rotateX(Math.PI / 2).translate(0, .7, 0), new THREE.CircleGeometry(.2, 14).rotateX(-Math.PI / 2).translate(0, .02, 0)]), S(null, { color: c, roughness: .55, side: THREE.DoubleSide }), x2 + .5, 0, z, 0, OUT);
-      plane(OUT, new THREE.MeshStandardMaterial({ map: T.makeSign(n, '#f0f0e8', '#1a1a1a', 30), roughness: .8 }), .26, .1, x2 + .5, .5, z + .245); col(x2 + .26, x2 + .74, z - .24, z + .24); });
-  }
-  // 운동장 리모델링 (참고 평면도 · 54.0 × 44.0m): 우레탄 트랙 4레인 · 인조잔디 축구장 (기존) + 조명탑 4 (H12m · 메탈할라이드 투광등) · 동 · 서 철망 펜스 (H4.0, 남 · 북은 정문 · 본관 동선으로 개방) · 선수 대기석 2 (5000 × 1500 × 2200 · 차양) · 스탠드 본부석 현판
+  // 조회대 · 깃대 3 · 관중석 · 분리수거 통 (v573): 운동장 긴 변 가운데 축 — 자리와 치수는 yardPlan.js, 모형은 yardStand.js. 난수를 쓰지 않는다
+  OUT.add(buildYard({ LITE: YARD_LITE })); for (const c of yardColliders()) { const r = { x1: c.x1, x2: c.x2, z1: c.z1, z2: c.z2 }; if (c.h != null) r.h = c.h; cur.col.push(r); }
+  // 운동장 리모델링 (참고 평면도 · 54.0 × 44.0m): 우레탄 트랙 4레인 · 인조잔디 축구장 (기존) + 조명탑 4 (H12m · 메탈할라이드 투광등) · 동 · 서 철망 펜스 (H4.0, 남 · 북은 정문 · 본관 동선으로 개방) · 선수 대기석 2 (5000 × 1500 × 2200 · 차양)
   { const postM = S(null, { color: 0x8a9094, roughness: .45, metalness: .6 }), fenceM = new THREE.MeshStandardMaterial({ color: 0x2a5a3a, roughness: .6, metalness: .3, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false });
     [[-26, 16.5], [23.6, 16.5], [-26, 54], [23.6, 54]].forEach(([x, z]) => { meshAt(merge([tube(.18, 0, 0, 0, 0, 12, 0), bx(2.4, .12, .4, 0, 12, 0), bx(.1, 1.0, .1, -1.0, 12.5, 0), bx(.1, 1.0, .1, 1.0, 12.5, 0), bx(2.4, .1, .3, 0, 13.0, 0)]), postM, x, 0, z, 0, OUT);
       [-.8, 0, .8].forEach(d => [12.5, 13.3].forEach(y => meshAt(bx(.5, .4, .25, 0, 0, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf4f8ff, emissiveIntensity: .9 }), x + d, y, z, 0, OUT))); col(x - .25, x + .25, z - .25, z + .25); });
@@ -4046,7 +3998,6 @@ export function buildWorld(scene) {
       const rf = new THREE.Mesh(new THREE.BoxGeometry(5.2, .05, 1.7), new THREE.MeshStandardMaterial({ color: 0xc8dce8, roughness: .2, transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false })); rf.position.set(0, 2.22, -.05); rf.rotation.x = -.12; d.add(rf);   // 차양 (폴리카보네이트): 벤치와 같은 방향 — 예전엔 원통 차양이 90° 돌아가 운동장에 파란 벽처럼 서 있었다
       d.add(new THREE.Mesh(merge([bx(5.0, .06, .5, 0, .45, .2), bx(5.0, .4, .06, 0, .7, .45), ...[-2.4, 2.4].map(a => bx(.06, 2.2, 1.4, a, 1.1, 0))]), S(null, { color: 0x2a4a8a, roughness: .5 })));
       col(x - 2.5, x + 2.5, z - .1, z + .5, false, .5); });
-    plane(OUT, new THREE.MeshStandardMaterial({ map: T.makeSign('본 부 석', '#1e2a3a', '#f0ead6', 30), roughness: .8 }), 2.4, .45, 13.5, 3.0, 13.4 + 2.5, 0);
   }
   // 철봉 3단 · 평행봉 · 구름사다리 · 야외 체육기구 (서남쪽 모래밭 단련장)
   { const bars = [], posts = [], curbs = [];
@@ -4102,7 +4053,7 @@ export function buildWorld(scene) {
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
   [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [5, 62]].forEach(([x, z]) => {
     const geo = new THREE.CircleGeometry(1, 28), pp = geo.attributes.position; for (let i = 1; i < pp.count; i++) { const k = .7 + rnd() * .5; pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k * rr(.6, 1)); }
-    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, .022, z); OUT.add(p); });
+    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, .022, z); if (!inYardFoot(x, z)) OUT.add(p); });   // 관중석 자리의 웅덩이는 난수만 쓰고 놓지 않는다
   // 담쟁이덩굴 (본관 정면 · 담장 · 별관)
   { const ivyM = new THREE.MeshStandardMaterial({ map: T.makeIvy(), alphaTest: .45, side: THREE.DoubleSide, roughness: .75 });
     const ivy = (x, z, w, h, ry, y0 = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ivyM); m.position.set(x, y0 + h / 2, z); m.rotation.y = ry; OUT.add(m); };
@@ -4584,7 +4535,7 @@ export function buildWorld(scene) {
   for (let i = 0; i < 4000 && grM.length < 1800; i++) {
     const x = rr(-49, 49), z = rr(NORTH_Z + 1, 69.5);
     if (blocked(x, z, .3) || (z > 9.5 && z < 15.4) || (x > 0 && x < 8.5 && z > 64.5 && z < 70.5) || (Math.abs(x) < 3.6 && z > 1.5) || (x > -27 && x < 27 && z > 15 && z < 59 && rnd() < .9) || (x > 28.5 && x < 43.5 && z > 38 && z < 54)) continue;
-    _o.position.set(x, 0, z); _o.rotation.set(0, rnd() * 6, 0); _o.scale.setScalar(rr(.6, 1.5)); _o.updateMatrix(); grM.push(_o.matrix.clone());
+    _o.position.set(x, 0, z); _o.rotation.set(0, rnd() * 6, 0); _o.scale.setScalar(rr(.6, 1.5) * (inYardFoot(x, z, .4) ? 0 : 1)); _o.updateMatrix(); grM.push(_o.matrix.clone());
   }
   _o.scale.set(1, 1, 1);
   inst(OUT, grassG, new THREE.MeshStandardMaterial({ map: T.makeGrass(), alphaTest: .45, side: THREE.DoubleSide, roughness: 1, color: 0xb8c8a0 }), grM);

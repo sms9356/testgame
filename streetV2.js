@@ -5,7 +5,7 @@ import * as THREE from './vendor/three.module.js';
 import { ZONES as FZ } from './facilityRebuild.js?v=572';
 import { CAMPUS_LAMPS } from './campusVisuals.js?v=572';
 import { swapInstanced, out08Mat } from './outdoorModels.js?v=572';
-import { LAMPS } from './streetPlan.js?v=572';
+import { LAMPS, DOOR_FRONT } from './streetPlan.js?v=572';
 import { placeModels } from './rebuild/models.js?v=572';
 
 const S = (c, r = .6, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
@@ -25,7 +25,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   const F0 = floors[0], C = F0.col || (F0.col = []);
   const ZONES = Object.values(FZ).map(Z => [Z.cx - Z.W / 2, Z.cx + Z.W / 2, Z.cz - Z.D / 2, Z.cz + Z.D / 2]);
   const blocks = [...KEEP, ...footprints, ...ZONES];
-  const doors = [...(world.doors || []).filter(d => d.floor === 0).map(d => [d.x, d.z]), [-3, 11.2], [-3, -4.8], [-3, -15.2], [24.9, -16.3], [-30.9, -16.4], [-54.9, 12.05], [-54.9, 4.2], [-61.9, 25], [73, 39], [65, 37.4], [74.5, -14.7], [76, -46.6], [92.9, -9.5], [104, -12.4], [84.1, -51], [54.8, -36], [44, -38.5], [66, -50], [-50, 53.8], [-88, 49], [0, 69.6], [-112.4, 55.6]];
+  const doors = [...(world.doors || []).filter(d => d.floor === 0).map(d => [d.x, d.z]), ...DOOR_FRONT];
   const onPath = (x, z, m = 0) => NET.some(r => x > r[0] - m && x < r[1] + m && z > r[2] - m && z < r[3] + m);
   const inBlock = (x, z, m = .3) => blocks.some(b => x > b[0] - m && x < b[1] + m && z > b[2] - m && z < b[3] + m);
   const hitCol = (x, z, m = .35) => C.some(c => !c.off && c.x1 != null && x > c.x1 - m && x < c.x2 + m && z > c.z1 - m && z < c.z2 + m);

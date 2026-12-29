@@ -5,10 +5,11 @@ import * as THREE from './vendor/three.module.js';
 import { createPlants, plantMaterials, cellUV, EDGE } from './plantModels.js?v=572';
 import { BEDS, HEDGES, MOUNDS, CLUMPS, HEDGE_H } from './plantPlan.js?v=572';
 import { NET, LAMPS, TACTILE, DOOR_FRONT } from './streetPlan.js?v=572';
+import { rocks, planting } from './pondPlan.js?v=572';
 import { inYardFoot } from './yardPlan.js?v=572';
 import { hsh, LITE } from './decorKit.js?v=572';
 
-export function installPlants({ scene, world, floors, footprints = [], doors = [], lite = LITE }) {
+export function installPlants({ scene, world, floors, footprints = [], doors = [], lite = LITE, pond = true }) {
   const OUT = world.OUT || scene, C = floors[0].col || (floors[0].col = []), own = [], keep = ((typeof window !== 'undefined' && window.__pathKEEP) || []).filter(b => !(b[0] < 0 && b[1] > 20 && b[2] < 20 && b[3] > 40));   // 시설 금지 구역 (운동장 칸은 앞마당 화단이 걸치므로 뺀다 — 조회대 · 관중석 자리는 inYardFoot 이 지킨다)
   const P = createPlants({ lite }), info = { hedge: 0, mound: 0, bed: 0, flower: 0, skipped: 0 };
   const spots = [...(world.props || []), ...(world.items || [])].filter(p => !p.floor).map(p => { const v = p.pos || (p.mesh && p.mesh.position) || p; return [v.x, v.z]; }).filter(p => Number.isFinite(p[0]) && Number.isFinite(p[1]));
@@ -60,5 +61,7 @@ export function installPlants({ scene, world, floors, footprints = [], doors = [
   for (const [k, ax, az, bx, bz, gap] of MOUNDS) { const L = Math.hypot(bx - ax, bz - az), n = Math.round(L / gap); for (let i = 0; i <= n; i++) { const t = i / Math.max(1, n), x = ax + (bx - ax) * t, z = az + (bz - az) * t, ox = (hsh(x, z, 21) - .5) * .28, oz = (hsh(x, z, 22) - .5) * .22; shrub(k === 'mix' ? (i % 4 === 2 ? 'ball' : 'azalea') : k, x + ox, z + oz); } }
   for (const [cx, cz, R, n] of CLUMPS) for (let i = 0; i < n; i++) { const a = i * 2.39996, r = R * Math.sqrt((i + .3) / n); shrub(hsh(cx + i, cz, 3) > .72 ? 'ball' : 'azalea', cx + Math.cos(a) * r, cz + Math.sin(a) * r); }
   flushSoil('SHRUBS');
+  // ── 연못 (pondPlan.js): 호안 돌 · 수련 · 창포 · 뜬 낙엽 · 물가 덤불. 난간 안쪽이라 길 · 조사 지점을 가리지 않는다 (물 충돌 상자가 덮는다) ──
+  if (pond) { for (const [x, y, z, ry, s, v] of rocks()) { const t = .82 + .3 * hsh(x, z, 1); P.add('rock', v, x, y, z, ry, s, [t * (1 + .05 * hsh(x, z, 2)), t, t * (.93 + .09 * hsh(x, z, 3))]); } for (const [k, v, x, y, z, ry, s] of planting()) P.add(k, v, x, y, z, ry, s, k === 'litter' ? null : jit(x, z, 4, .86, 1.08)); info.pond = true; }
   P.ready(); OUT.add(P.root); info.plants = P.list.length; P.info = info; P.ok = ok; P.soil = GR; return P;
 }

@@ -34,7 +34,7 @@
 @media (prefers-reduced-motion:reduce){#introCine .sh img{transition:none!important}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const el = document.createElement('div'); el.id = 'introCine';
-  el.innerHTML = SHOTS.map(s => s[5] === 'paper' ? '<div class="sh np"><div class="pg"><div class="mh"><b>서린일보</b><span>2008년 10월 14일 (화)</span></div><h2>서린고 3학년 여학생 귀가 안 해<br><em>학교 측 “하교 후 실종”</em></h2></div></div>' : `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
+  el.innerHTML = SHOTS.map(s => s[5] === 'paper' ? '<div class="sh np"><div class="pg"><div class="mh"><b>서린일보</b><span>2008년 10월 14일 (화)</span></div><h2>서린고 3학년 여학생 귀가 안 해<br><em>학교 측 “귀가 중 연락 두절”</em></h2></div></div>' : `<div class="sh"><img src="${IMG}" alt=""></div>`).join('') +
     '<div class="vig"></div><div class="grain"></div><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="ttl"><b>서린고</b><i>잊혀진 시간</i></div><div class="skip">클릭 또는 아무 키 — 건너뛰기</div>';
   const mount = () => document.body.appendChild(el);
   document.body ? mount() : addEventListener('DOMContentLoaded', mount);

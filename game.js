@@ -735,8 +735,8 @@ function objective() { const o = objective0(); return o && o.loc && typeof liveL
 function objective0() {
   if (FL.gatePower) return { ch: 6, main: FL.mina ? '모은 기록을 들고 민아 선배와 정문 밖으로 나가자' : '전원이 들어온 정문으로 나가, 오늘 밤 모은 기록을 밖에 알리자', loc: LOC.gate, subs: [['그날 밤의 기록 모으기', true], ['정문 밖으로 나가 진실 알리기', false]] };
   const n3 = docs.some(d => d.id === 'n3');
-  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '일주일 전 그날 밤을 조사하러 들어간 민아 선배 — 선배의 캠코더부터 찾자' : '서린고 안으로 들어가 민아 선배가 남긴 흔적을 찾자', loc: inCampusNow ? LOC.cam : LOC.entrance,
-    subs: [['본관에 들어가 단서 찾기', introDone], ['1-1 교실에서 민아의 캠코더 영상 확인하기', FL.cam]] }; }
+  if (!FL.mina && !FL.cam && P.keys === 0) { const inCampusNow = (typeof gateClosed !== 'undefined' && gateClosed) || (typeof introDone !== 'undefined' && introDone) || P.floor !== 0 || P.z < (typeof GATE_Z !== 'undefined' ? GATE_Z - 2.5 : 67.5); return { ch: 1, main: inCampusNow ? '민아 선배가 1학년 1반 교실에 떨어뜨린 캠코더부터 찾자' : '서린고 안으로 들어가 민아 선배가 남긴 흔적을 찾자', loc: inCampusNow ? LOC.cam : LOC.entrance,
+    subs: [['본관 현관으로 들어가기', introDone], ['1-1 교실에서 민아의 캠코더 영상 확인하기', FL.cam]] }; }
   if (!got[0]) { const n3it = !n3 && typeof world !== 'undefined' && world.items.find(i => i.kind === 'note' && i.id === 'n3' && !i.taken);   // 번호를 모르면 먼저 회의록으로 안내 (금고 앞에서 막히지 않게)
     return { ch: 2, main: '교무회의록에서 회의를 연 시각을 찾아 교무실 금고를 열자', loc: n3it ? { f: n3it.floor, x: n3it.pos.x, z: n3it.pos.z, ...(n3it.rbY != null ? { rbY: n3it.rbY } : {}), where: '본관 1층 교무실 — 교무회의록 (금고 번호의 단서)' } : LOC.office,
     subs: [['민아의 캠코더 녹화 확인', FL.cam], ['교무회의록에서 회의를 연 시각 읽기', n3], ['교무실 금고를 열고 첫 번째 원본 챙기기', got[0]]] }; }
@@ -751,12 +751,12 @@ function objective0() {
         const tl = n => { const it = world.items.find(i => i.kind === n); return it && { f: it.floor, x: it.pos.x, z: it.pos.z, ...(it.rbY != null ? { rbY: it.rbY } : {}) }; };
         if (!FL.mop) return { ch: 3, main: `수영장 배수구에 빠진 다섯 번째 증거 — 건져 올릴 갈고리 재료를 찾자 (${P.keys}/${NEED_PIECES})`, loc: { ...tl('mop'), where: '지하 B1 · 청소도구실 — 대걸레 자루' }, subs };
         if (!FL.wire) return { ch: 3, main: `수영장 배수구에 빠진 다섯 번째 증거 — 건져 올릴 갈고리 재료를 찾자 (${P.keys}/${NEED_PIECES})`, loc: { ...tl('wire'), where: '별관 1층 · 가정실 — 철사 뭉치' }, subs };
-        return { ch: 3, main: '소지품(Tab) › 핵심 증거 탭에서 대걸레 자루와 철사를 합쳐 갈고리 장대를 만들자', loc: null, subs };
+        return { ch: 3, main: '소지품(Tab) › 핵심 증거 · 열쇠 탭에서 대걸레 자루와 철사를 합쳐 갈고리 장대를 만들자', loc: null, subs };
       }
     }
     if (k.i === 4 && FL.hook && !FL.poolDrained && !FL.poolValveKey) return { ch: 3, main: '기계실 배수 밸브에 핸들이 없다 — 수영장 탈의실 사물함에서 핸들을 찾자', loc: { f: 0, x: POOLP.siteAt(POOLP.ANCHORS.search[0])[0], z: POOLP.siteAt(POOLP.ANCHORS.search[0])[1], where: '수영장 · 탈의실 사물함' }, subs };
     if (k.i === 4 && FL.hook && !FL.poolDrained) return { ch: 3, main: '수영장에 물이 가득하다 — 기계실 제어반에서 배수 밸브를 맞춰 물을 빼자', loc: { f: 0, x: POOLP.siteAt(POOLP.ANCHORS.valve)[0], z: POOLP.siteAt(POOLP.ANCHORS.valve)[1], where: '수영장 서남쪽 · 기계실 제어반' }, subs };
-    return { ch: 3, main: `다섯 사람이 나눠 가진 원본을 찾자 (${P.keys}/${NEED_PIECES})`, loc: { ...keyLoc(k), where: `${KEY_WHERE[k.i]} — ${kh(k.i)}` }, subs };
+    return { ch: 3, main: `다섯 사람이 나눠 가진 원본 가운데 세 부를 모으자 (${P.keys}/${NEED_PIECES})`, loc: { ...keyLoc(k), where: `${KEY_WHERE[k.i]} — ${kh(k.i)}` }, subs };
   }
   // 제4장: 민아 구출 (명찰 · 전력 · 장비실) — 교장 전화(C6)보다 먼저라서 '통화를 녹음한다'가 열린다
   const STEPS = ['지하 펌프실에서 윤하늘의 명찰 찾기', '지하 전기실에 예비 퓨즈를 끼우고 차단기 올리기', '방송실 장비실에서 민아 선배 데리고 나오기', '민아 선배는 조정실, 나는 녹음실 — 끊긴 하교 방송 끝까지 내보내기'];
@@ -1230,11 +1230,11 @@ function renderInv() {
       c.onclick = () => { if (combineFrom) { tryCombine(combineFrom, it.id); return; } invSel = i; invMsg = ''; renderInv(); };
       grid.appendChild(c);
     }
-    $('invCap').innerHTML = `<span>${its.length}개 · ${invTab === 'items' ? '아이템' : '열쇠 아이템'}</span><span>←→↑↓ 선택 · Enter 사용 · C 조합 · Z 자세히</span>`;
+    $('invCap').innerHTML = `<span>${its.length}개 · ${invTab === 'items' ? '아이템' : '핵심 증거 · 열쇠'}</span><span>←→↑↓ 선택 · Enter 사용 · C 조합 · Z 자세히</span>`;
     const it = its[invSel];
     if (!it) { det.innerHTML = invTab === 'keys' ? keyPieceHTML() : '<p>비어 있다.</p>'; return; }
     newItems.delete(it.id);
-    det.innerHTML = `<div class="big">${iconHTML(it.icon)}</div><h3>${it.name}${it.n > 1 ? ` <small style="color:var(--dim)">×${it.n}</small>` : ''}</h3><div class="cat">${it.cat === 'key' ? '열쇠 아이템' : '아이템'}</div><div>${itemDesc(it)}</div>${recipeHTML(it.id)}${invTab === 'keys' ? keyPieceHTML() : ''}` +
+    det.innerHTML = `<div class="big">${iconHTML(it.icon)}</div><h3>${it.name}${it.n > 1 ? ` <small style="color:var(--dim)">×${it.n}</small>` : ''}</h3><div class="cat">${it.cat === 'key' ? '핵심 증거 · 열쇠' : '아이템'}</div><div>${itemDesc(it)}</div>${recipeHTML(it.id)}${invTab === 'keys' ? keyPieceHTML() : ''}` +
       actBtns([['사용', 'Enter'], ['조합', 'C', !canCombine(it.id)], ['민아에게 보여주기', 'R', !minaCanSee()], [partnerAskLabel(), 'B', !introDone], ['자세히', 'Z']]);
     bindActs([() => invUse(it), () => startCombine(it.id), () => showToMina(it), () => askRadioItem(it), () => zoom(it.name, iconHTML(it.icon), itemDesc(it))]);
   } else if (invTab === 'craft') {   // 조합 — CraftingSystem 레시피 목록 (재료 개수 · 클릭 / Enter 로 제작)
@@ -5202,7 +5202,7 @@ function phoneMessage(n,epoch=storySession) {
   if (msgs.some(m => m.id === id) || (n === 3 && FL.calm)) return;
   msgs.push({ id, t: clockText(), read: false }); storyCalm(35); sfx.smsChime();
   // 자동 음성 재생을 하지 않고(메인 대사 겹침 방지!), 휴대폰(P) 메시지 UI에서 클릭할 때만 재생되도록 안내
-  toast('📱 늦게 들어온 음성 메시지 — 민아 선배', '자동 재생 안 됨 · 휴대폰(P 또는 1) › [메시지] 탭에서 클릭하여 음성 듣기', 'info');
+  toast('📱 늦게 들어온 음성 메시지 — 민아 선배', '휴대폰(P) › 메시지 탭에서 누르면 들을 수 있다', 'info');
   if (CLUES[id]) addClue(id);
   if (n === 2) unlockOptional();
   refreshHud();

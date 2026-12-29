@@ -242,13 +242,13 @@ function fit() {
   let bw = 0, top = 1e9, bot = 0; [...body.children].forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.right < 0 || getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') return; bw = Math.max(bw, r.width); top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); });
   const bh = bot - top; if (!(bw > 0) || !(bh > 0)) return;
   const all = win.getBoundingClientRect().height, room = side ? ih - 44 * ui : ih - 26 - (all - body.getBoundingClientRect().height), wide = side ? iw * .96 - 48 * ui - 200 * ui : iw * .94 - 52 * ui;
-  let k = clamp(Math.min(room / bh, wide / bw), .4, side ? 1 : 1.35); const high = () => win.getBoundingClientRect().height;
-  const put = v => { k = Math.round(v * 100) / 100; body.style.zoom = Math.abs(k - 1) > .02 ? k : ''; win.style.width = side ? Math.min(iw * .96, bw * k + 48 * ui + 260 * ui) / ui + 'px' : k > 1 ? Math.min(iw * .94, Math.max(win.offsetWidth * ui, bw * k + 52 * ui)) / ui + 'px' : ''; };
+  let k = clamp(Math.min(room / bh, wide / bw), .4, side ? 1 : 1.35); let txt = 260; const high = () => win.getBoundingClientRect().height;
+  const put = v => { k = Math.round(v * 100) / 100; body.style.zoom = Math.abs(k - 1) > .02 ? k : ''; win.style.width = side ? Math.min(iw * .96, bw * k + 48 * ui + txt * ui) / ui + 'px' : k > 1 ? Math.min(iw * .94, Math.max(win.offsetWidth * ui, bw * k + 52 * ui)) / ui + 'px' : ''; };
   put(k); const max = ih - 24;
   if (!side) { if (high() > max && k > .45) put(k * clamp(1 - (high() - max) / Math.max(120, body.getBoundingClientRect().height), .5, 1)); return; }
-  // 나란히 놓기: 폭이 넓어지면 놀이도 커지므로 다시 재서 맞추고, 설명이 길면 글자를 조금씩 줄인다. 그래도 넘치면 놀이 폭을 덜어 설명 칸을 넓힌다
+  // 나란히 놓기: 폭이 넓어지면 놀이도 커지므로 다시 재서 맞추고, 설명이 길면 글자를 조금씩 줄인다. 그래도 넘치면(번역문이 길 때) 설명 칸을 넓히고, 자리가 없으면 놀이 폭을 덜어 낸다
   { const h = body.getBoundingClientRect().height; if (h > room) put(k * room / h); }
-  for (let n = 0; n < 4 && high() > max; n++) { if (n) put(k * .93); for (const t of [1, .92, .85, .78]) { m.style.setProperty('--mgt', t); if (high() <= max) break; } }
+  for (let n = 0; n < 8 && high() > max; n++) { if (n) { if (bw * k + (48 + txt) * ui < iw * .95) { txt += 70; put(k); } else put(k * .93); } for (const t of [1, .92, .85, .78]) { m.style.setProperty('--mgt', t); if (high() <= max) break; } }
 }
 // 3D 기기 화면: 2D 캔버스를 실제 장비(브라운관 오실로스코프·금속 단말기·나무 게임판)의 화면 텍스처로 띄운다.
 //   원래 캔버스는 화면 밖에 숨기고(크기는 유지 — 기존 좌표 계산 그대로), 화면을 클릭/드래그/휠하면 같은 위치로 이벤트를 넘긴다.
@@ -1010,7 +1010,7 @@ function memory({ title = '짝 맞추기', icons = ['📻', '🎹', '📼', '�
     sc.add(new THREE.HemisphereLight(0xfff0dc, 0x140c06, .5)); const L = new THREE.SpotLight(0xfff0dc, 16, 7, .7, .5, 1.4); L.position.set(.5, 2.4, 1); sc.add(L, L.target);
     const desk = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), new THREE.MeshStandardMaterial({ color: 0x5a3a20, roughness: .55 })); desk.rotation.x = -Math.PI / 2; sc.add(desk);
     const tex = draw => { const c2 = document.createElement('canvas'); c2.width = 128; c2.height = 176; const g2 = c2.getContext('2d'); draw(g2); const t = new THREE.CanvasTexture(c2); t.colorSpace = THREE.SRGBColorSpace; return t; };
-    const backT = tex(g2 => { g2.fillStyle = '#2a3a5a'; g2.fillRect(0, 0, 128, 176); g2.strokeStyle = '#c8a860'; g2.lineWidth = 6; g2.strokeRect(8, 8, 112, 160); g2.fillStyle = '#c8a860'; g2.font = 'bold 30px serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('서린', 64, 76); g2.font = '16px serif'; g2.fillText('1987', 64, 108); }); backT.center.set(.5, .5); backT.rotation = Math.PI;
+    const backT = tex(g2 => { g2.fillStyle = '#2a3a5a'; g2.fillRect(0, 0, 128, 176); g2.strokeStyle = '#c8a860'; g2.lineWidth = 6; g2.strokeRect(8, 8, 112, 160); g2.fillStyle = '#c8a860'; g2.font = 'bold 30px serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('서린', 64, 76); g2.font = '16px serif'; g2.fillText('1968', 64, 108); }); backT.center.set(.5, .5); backT.rotation = Math.PI;
     const cols = deck.length > 12 ? 5 : 4, rows = Math.ceil(deck.length / cols), CW = .34, CH = .46, gap = .08;
     const cards = deck.map((d, i) => { const front = tex(g2 => cardArt(g2, d.ic));
       const m = [new THREE.MeshStandardMaterial({ color: 0xe8e0cc }), new THREE.MeshStandardMaterial({ color: 0xe8e0cc }), new THREE.MeshStandardMaterial({ map: front, roughness: .5 }), new THREE.MeshStandardMaterial({ map: backT, roughness: .5 }), new THREE.MeshStandardMaterial({ color: 0xe8e0cc }), new THREE.MeshStandardMaterial({ color: 0xe8e0cc })];
@@ -1101,7 +1101,7 @@ function tune({ title = '라디오 주파수 맞추기', label = '…이 방송�
       q.fillStyle = '#c8a860'; q.font = 'bold 10px Georgia, serif'; q.textAlign = 'right'; q.fillText('AM / FM  2 BAND RECEIVER', 316, 92, 150); }
     g.drawImage(tuneBg, 0, 0);
     g.fillStyle = 'rgba(16,12,8,.78)'; g.fillRect(30, 20, 286, 22); g.fillStyle = clear > .72 ? '#ffe088' : '#9a8a70'; g.font = 'bold 12.5px sans-serif'; g.textAlign = 'center';
-    g.fillText(clear > .72 ? label : '지지직… (주파수 및 안테나 게인 동조 필요)', 173, 36); g.textAlign = 'left';
+    g.fillText(clear > .72 ? label : '지지직… (주파수 및 안테나 게인 동조 필요)', 173, 36, 252); g.textAlign = 'left';
     { const sh = (1 - clear) * 3; g.strokeStyle = `rgba(255,200,120,${.15 + clear * .25})`; g.lineWidth = 1; g.beginPath(); for (let x = 30; x < 316; x += 3) { const y = 70 + Math.sin(x * .07 + t * 9) * 10 * clear + (Math.random() - .5) * 18 * (1 - clear) + sh; x === 30 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }   // 그릴 뒤로 비치는 스피커 떨림
     // 아날로그 신호계 (크림 눈금판 · 검은 바늘 · 유리 반사)
     g.fillStyle = '#1a1410'; g.fillRect(340, 12, 122, 88); const mf = g.createLinearGradient(0, 16, 0, 96); mf.addColorStop(0, '#f6eed6'); mf.addColorStop(1, '#d8c8a0'); g.fillStyle = mf; g.fillRect(344, 16, 114, 80);
@@ -1636,17 +1636,17 @@ function stampApprove({ title = '야간 상황 보고서 — 고쳐 쓴 세 줄 
     // 머리: 기관명 · 문서 제목 (타자된 공문서)
     g.fillStyle = '#1c1a18'; g.font = 'bold 15px "Noto Serif KR", Batang, serif'; g.fillText('기   안   용   지', 40, 40);
     g.font = '9.5px "Noto Serif KR", Batang, serif'; g.fillStyle = '#34302a';
-    g.fillText('문서번호  서린교무 제2008-1013호', 32, 62); g.fillText('기안일자  2008. 10. 13.', 32, 75); g.fillText('수    신  재단 이사장', 32, 88);
+    g.fillText('문서번호  서린교무 제2008-1013호', 32, 62, 190); g.fillText('기안일자  2008. 10. 13.', 32, 75, 190); g.fillText('수    신  재단 이사장', 32, 88, 190);
     g.strokeStyle = '#2a2622'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(28, 96); g.lineTo(362, 96); g.stroke();
     g.font = 'bold 11px "Noto Serif KR", Batang, serif'; g.fillStyle = '#1c1a18'; g.fillText('제  목  10월 12일 야간 상황 보고 (안)', 32, 112);
     // 결재란: [결재] 담당 · 교감 · 교장
     const bx = 228, by = 16;
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(bx, by, 136, 66);
     g.strokeStyle = '#2a2622'; g.lineWidth = 1.1; g.strokeRect(bx, by, 136, 66); g.strokeRect(bx, by, 16, 66);
-    g.fillStyle = '#1c1a18'; g.font = '10px "Noto Serif KR", Batang, serif'; g.fillText('결', bx + 3, by + 28); g.fillText('재', bx + 3, by + 44);
+    g.fillStyle = '#1c1a18'; g.font = '10px "Noto Serif KR", Batang, serif'; g.fillText('결', bx + 3, by + 28, 12); g.fillText('재', bx + 3, by + 44, 12);
     ['담당', '교감', '확인'].forEach((lb, i) => {
       const x0 = bx + 16 + i * 40; g.strokeRect(x0, by, 40, 16); g.strokeRect(x0, by + 16, 40, 50);
-      g.fillStyle = '#1c1a18'; g.font = '10px "Noto Serif KR", Batang, serif'; g.fillText(lb, x0 + 9, by + 12);
+      g.fillStyle = '#1c1a18'; g.font = '10px "Noto Serif KR", Batang, serif'; g.fillText(lb, x0 + 9, by + 12, 28);
     });
     mgDrawSeal(g, S1, bx + 36, by + 41, .12); mgDrawSeal(g, S2, bx + 76, by + 42, -.08, 0, .85);
     g.fillStyle = '#5a544a'; g.font = '7.5px sans-serif'; g.fillText('10/13', bx + 25, by + 63); g.fillText('10/13', bx + 65, by + 63);
@@ -1657,17 +1657,17 @@ function stampApprove({ title = '야간 상황 보고서 — 고쳐 쓴 세 줄 
       const y = LY(idx), sel = idx === cur && !stamped;
       if (sel) { g.fillStyle = 'rgba(255,214,90,.22)'; g.fillRect(26, y, 338, 31); g.strokeStyle = 'rgba(190,130,20,.6)'; g.lineWidth = 1; g.strokeRect(26, y, 338, 31); }
       if (fixed[idx]) {
-        g.fillStyle = '#6a645a'; g.font = '9.5px "Noto Serif KR", Batang, serif'; g.fillText(ln.txt, 32, y + 11);
+        g.fillStyle = '#6a645a'; g.font = '9.5px "Noto Serif KR", Batang, serif'; g.fillText(ln.txt, 32, y + 11, 326);
         const w = Math.min(326, g.measureText(ln.txt).width) * fixAnim[idx];
         g.strokeStyle = '#d0141c'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(31, y + 7); g.lineTo(31 + w, y + 6); g.moveTo(31, y + 10); g.lineTo(31 + w, y + 9.5); g.stroke();
-        g.save(); g.globalAlpha = fixAnim[idx]; g.fillStyle = '#c8141c'; g.font = '14px "East Sea Dokdo", cursive, sans-serif'; g.fillText(ln.fix, 34, y + 25); g.restore();
+        g.save(); g.globalAlpha = fixAnim[idx]; g.fillStyle = '#c8141c'; g.font = '14px "East Sea Dokdo", cursive, sans-serif'; g.fillText(ln.fix, 34, y + 25, 306); g.restore();
         g.strokeStyle = '#c8141c'; g.lineWidth = 1; g.beginPath(); g.arc(352, y + 16, 7, 0, 7); g.stroke(); g.fillStyle = '#c8141c'; g.font = 'bold 8px serif'; g.fillText('정', 348, y + 19);
       } else {
-        g.fillStyle = '#1e1c19'; g.font = '10.4px "Noto Serif KR", Batang, serif'; g.fillText(ln.txt, 32, y + 19);
+        g.fillStyle = '#1e1c19'; g.font = '10.4px "Noto Serif KR", Batang, serif'; g.fillText(ln.txt, 32, y + 19, 326);
       }
       g.strokeStyle = 'rgba(80,70,60,.18)'; g.lineWidth = .6; g.beginPath(); g.moveTo(28, y + 31); g.lineTo(362, y + 31); g.stroke();
     });
-    g.fillStyle = '#1c1a18'; g.font = 'bold 14px "Noto Serif KR", Batang, serif'; g.fillText('서 린 고 등 학 교 장', 120, 334);
+    g.fillStyle = '#1c1a18'; g.font = 'bold 14px "Noto Serif KR", Batang, serif'; g.fillText('서 린 고 등 학 교 장', 120, 334, 236);
     if (smudge) { smudge.t -= dt; mgDrawSeal(g, smudge.sc, smudge.x - 150, 292, smudge.ang, smudge.spread, clamp(smudge.t, 0, 1) * .8); if (smudge.t <= 0) smudge = null; }
     // 내려찍는 직인 그림자 (누르는 동안)
     if (pressing && !stamped) {
@@ -1771,7 +1771,7 @@ function omrGrade({ title = '교무실 — 2008학년도 1학기 기말고사 OM
     g.fillStyle = '#121214'; for (let q = 0; q < 5; q++) g.fillRect(18, RY(q) - 4, 14, 8); for (let k = 0; k < 18; k++) g.fillRect(44 + k * 25, 276, 9, 7);
     // 머리: 붉은 인쇄 (교과 · 학번 · 주의사항)
     g.strokeStyle = PK; g.lineWidth = 2; g.strokeRect(40, 14, 460, 256); g.lineWidth = .8; g.strokeRect(43, 17, 454, 250);
-    g.fillStyle = PK; g.fillRect(46, 20, 448, 26); g.fillStyle = '#fff6f8'; g.font = 'bold 13px "Noto Serif KR", serif'; g.fillText('2008학년도 제1학기 기말고사 OMR 답안지 (서린고등학교)', 62, 38);
+    g.fillStyle = PK; g.fillRect(46, 20, 448, 26); g.fillStyle = '#fff6f8'; g.font = 'bold 13px "Noto Serif KR", serif'; g.fillText('2008학년도 제1학기 기말고사 OMR 답안지 (서린고등학교)', 62, 38, 418);
     g.fillStyle = PK; g.font = '9px sans-serif'; g.fillText('※ 컴퓨터용 사인펜만 사용 · 수정은 수정테이프로', 50, 58);
     // 채점 필름 정렬 슬라이더 (⊕ 기준점)
     const filmAligned = Math.abs(filmOff) <= 7;
@@ -1810,7 +1810,7 @@ function omrGrade({ title = '교무실 — 2008학년도 1학기 기말고사 OM
       g.strokeStyle = on ? '#ffd890' : '#6a5a48'; g.lineWidth = on ? 2 : 1; g.strokeRect(bx, 294, bw, 46);
       if (i === 0) { g.fillStyle = '#2a6ad0'; g.fillRect(bx + 8, 300, 26, 13); g.fillStyle = '#f8f8f4'; g.beginPath(); g.arc(bx + 26, 306, 4.5, 0, 7); g.fill(); }
       if (i === 1) { g.save(); g.translate(bx + 24, 307); g.rotate(-.5 - penT * .3); g.fillStyle = '#121212'; g.fillRect(-14, -3, 24, 6); g.fillStyle = '#e8e8e8'; g.fillRect(-18, -3, 5, 6); g.fillStyle = '#000'; g.beginPath(); g.moveTo(10, -3); g.lineTo(15, 0); g.lineTo(10, 3); g.fill(); g.restore(); }
-      g.fillStyle = '#fff4e4'; g.font = 'bold 10.5px sans-serif'; g.fillText(lbl, bx + 8, 334);
+      g.fillStyle = '#fff4e4'; g.font = 'bold 10.5px sans-serif'; g.fillText(lbl, bx + 8, 334, bw - 16);
     });
     raf = frame(loop);
   };
@@ -1950,7 +1950,7 @@ function libraryCatalog({ title = '도서실 — 청구기호 순서대로 대�
       const T = s2 => (window.__i18n ? window.__i18n.tr(s2) : s2), words = T(b.sub).split(/(?<=\S)(?=\s)|(?<=[가-힣]{4})/), lines = ['']; g.font = '9.5px "Noto Serif KR", serif';
       words.forEach(w => { const t2 = lines[lines.length - 1] + w; if (g.measureText(t2).width > bw - 24 && lines[lines.length - 1]) lines.push(w.trim()); else lines[lines.length - 1] = t2; });
       lines.slice(0, 3).forEach((ln, k) => g.fillText(ln.trim(), bx + 21, by + 38 + k * 13));
-      g.font = '8.5px "Noto Serif KR", serif'; g.fillStyle = '#3a342c'; g.fillText(T(b.au + ' 저'), bx + 21, by + 77); g.fillText(b.yr + '.', bx + 21, by + 90); g.fillText(T(b.label.split(' ')[1]), bx + 21, by + 103);
+      g.font = '8.5px "Noto Serif KR", serif'; g.fillStyle = '#3a342c'; g.fillText(T(b.au + ' 저'), bx + 21, by + 77, bw - 25); g.fillText(b.yr + '.', bx + 21, by + 90); g.fillText(T(b.label.split(' ')[1]), bx + 21, by + 103, bw - 25);
       // 아래 구멍: 고정봉에 맞으면 봉이 구멍을 지나간다
       const hy = by + 119; g.fillStyle = '#1a0f07'; g.beginPath(); g.arc(bx + bw / 2, hy, 5, 0, 7); g.fill();
       if (tagOk && Math.abs(hy - ROD) < 2) { g.save(); g.beginPath(); g.arc(bx + bw / 2, hy, 5, 0, 7); g.clip(); rodG(); g.restore(); }
@@ -2062,7 +2062,7 @@ function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트
     mgPaper(g, 46, 26, 282, 126, '#efe6cc', 'tdk');
     g.fillStyle = '#1e3c8a'; g.fillRect(46, 26, 282, 20); g.fillStyle = '#c8202a'; g.fillRect(46, 46, 282, 3);
     g.fillStyle = '#fff'; g.font = 'bold 12px sans-serif'; g.fillText('C-60 NORMAL', 54, 41); g.font = 'bold 9px sans-serif'; g.fillText('HIGH POSITION · TYPE II', 200, 41);
-    g.fillStyle = '#1a2a6a'; g.font = '16px "East Sea Dokdo", cursive, sans-serif'; g.fillText('2008.10.12 방송부 원본 (SIDE A)', 56, 66);
+    g.fillStyle = '#1a2a6a'; g.font = '16px "East Sea Dokdo", cursive, sans-serif'; g.fillText('2008.10.12 방송부 원본 (SIDE A)', 56, 66, 216);
     g.strokeStyle = 'rgba(30,40,90,.25)'; g.lineWidth = .6; for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(54, 70 + k * 6); g.lineTo(320, 70 + k * 6); g.stroke(); }
     // 창 (투명 플라스틱 너머 테이프 팩)
     g.fillStyle = '#0e0c0a'; g.beginPath(); g.roundRect(78, 80, 218, 66, 30); g.fill();
@@ -2085,7 +2085,7 @@ function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트
         if (b.t > 0) scissors(b.x, b.y, 1 - b.t);
       } else {
         g.strokeStyle = 'rgba(255,100,80,.6)'; g.setLineDash([3, 3]); g.lineWidth = 1.2; g.beginPath(); g.arc(b.x, b.y, 18, 0, 7); g.stroke(); g.setLineDash([]);
-        g.fillStyle = '#ffb8a8'; g.font = 'bold 10px sans-serif'; g.fillText(`파단#${bi + 1}`, b.x - 16, b.y + 30);
+        g.fillStyle = '#ffb8a8'; g.font = 'bold 10px sans-serif'; g.fillText(`파단#${bi + 1}`, b.x - 16, b.y - 20);
       }
     });
     // 우측: 재생 헤드 · 방위각 나사 · L/R VU 미터
@@ -2168,7 +2168,7 @@ function microscopeSlide({ title = '과학준비실 — 광학 현미경 프레�
     g.fillStyle = '#7a8a96'; g.font = '10px monospace'; g.fillText(`×${mag}  (10× 접안 · ${mag / 10}× 대물)`, 22, 330);
     // 우측: 리볼버 · 재물대 · 조동/미동 나사 · 조리개
     g.fillStyle = '#12181e'; g.fillRect(304, 12, 204, 316); g.strokeStyle = '#34424e'; g.lineWidth = 1.5; g.strokeRect(304, 12, 204, 316);
-    g.fillStyle = '#d8e6ee'; g.font = 'bold 11.5px sans-serif'; g.fillText('1. 리볼버 대물렌즈 배율', 316, 32);
+    g.fillStyle = '#d8e6ee'; g.font = 'bold 11.5px sans-serif'; g.fillText('1. 리볼버 대물렌즈 배율', 316, 32, 184);
     [[40, '#d0d0d0'], [100, '#e8c840'], [400, '#d83a3a']].forEach(([m, band], idx) => {   // 대물렌즈 색띠 (4× 흰 · 10× 노랑 · 40× 빨강)
       const bx = 316 + idx * 60, by = 40, on = mag === m; const og = g.createLinearGradient(bx, 0, bx + 52, 0); og.addColorStop(0, '#7a8086'); og.addColorStop(.5, on ? '#ffffff' : '#c8ccd0'); og.addColorStop(1, '#6a7076');
       g.fillStyle = og; g.fillRect(bx, by, 52, 26); g.fillStyle = band; g.fillRect(bx, by + 18, 52, 4); g.strokeStyle = on ? '#68ffa8' : '#3a4650'; g.lineWidth = on ? 2.5 : 1; g.strokeRect(bx, by, 52, 26);
@@ -2697,6 +2697,7 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
   const p = open(title, '<b>A · D(또는 마우스 좌우)</b>로 대물렌즈 초점 링 조절 · <b>W · S(또는 마우스 상하)</b>로 필름 수직 트래킹 동기화<br>화면 떨림과 초점 흐림이 사라졌을 때 <b>Space / 클릭</b>으로 프레임 고정!');
   const c = hiCanvas(460, 290), g = c.getContext('2d');
   const tf = .22 + Math.random() * .56, tt = .22 + Math.random() * .56;
+  const fCell = document.createElement('canvas'), fView = document.createElement('canvas'); fCell.width = fView.width = 920; fCell.height = 400; fView.height = 460; let fSplit = -99;
   let uf = .88, ut = .12, dn = {}, lastT = performance.now(); MG.ff = { get s() { return { uf, ut, tf, tt }; } };   // 테스트 훅
   screen3D(c, { kind: 'wood', prop: 'projector', anim: () => ({ uf, ut, tf, tt }) });
   c.addEventListener('mousemove', e => {
@@ -2734,19 +2735,16 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
     g.save(); g.beginPath(); g.moveTo(fx0 + 4, fy0); g.lineTo(fx0 + fw - 4, fy0); g.lineTo(fx0 + fw, fy0 + fh); g.lineTo(fx0, fy0 + fh); g.closePath(); g.clip();
     const lamp = g.createRadialGradient(230, 118, 20, 230, 121, 230); lamp.addColorStop(0, `rgba(255,244,214,${flick})`); lamp.addColorStop(1, `rgba(150,128,90,${flick * .9})`); g.fillStyle = lamp; g.fillRect(fx0, fy0, fw, fh);
     const oy = (((roll + 100) % 200) + 200) % 200 - 100, blur = clamp(df * 16, 0, 10);
-    g.filter = blur > .3 ? `blur(${blur.toFixed(1)}px)` : 'none';
-    [-1, 0, 1].forEach(fi => {   // 위아래로 이어진 필름 프레임 (트래킹이 어긋나면 프레임 경계 검은 띠가 화면을 지나간다)
-      const yy = oy + fi * 200;
-      g.save(); g.translate(0, yy);
+    // 필름 한 칸을 따로 그려 두고(색수차 폭이 바뀔 때만 다시), 흐림은 다 겹친 그림에 한 번만 건다 — 예전엔 글자마다 걸어 한 화면에 45번이나 흐렸다
+    if (Math.abs(split - fSplit) > .2) { fSplit = split; const q = fCell.getContext('2d'), T = v => window.__i18n ? window.__i18n.tr(v) : v; q.setTransform(2, 0, 0, 2, 0, -52); q.clearRect(0, 0, 460, 240);   // 화면 좌표 26~226 이 한 칸
       [[split, 'rgba(200,40,30,.35)'], [-split, 'rgba(30,80,200,.35)'], [0, 'rgba(40,30,20,.88)']].forEach(([ox, col]) => {   // 색수차: 초점이 어긋나면 붉고 푸른 겹상
-        if (ox === 0 && col.startsWith('rgba(200') ) return;
-        g.save(); g.translate(ox, 0); g.fillStyle = col; g.strokeStyle = col; g.lineWidth = 2;
-        g.strokeRect(80, 44, 300, 150); g.font = 'bold 18px "Noto Serif KR", serif'; g.fillText('2008. 10. 12 — 방송부 30주년 리허설', 92, 82);
-        g.font = '14px sans-serif'; g.fillText('3학년 2반 방송부: 윤하늘 · 박다은 · 백수아', 96, 118); g.fillText('“하교 방송 테이프는 방송실 부스에”', 96, 148); g.restore();
+        q.save(); q.translate(ox, 0); q.fillStyle = col; q.strokeStyle = col; q.lineWidth = 2;
+        q.strokeRect(80, 44, 300, 150); q.font = 'bold 18px "Noto Serif KR", serif'; q.fillText(T('2008. 10. 12 — 방송부 30주년 리허설'), 92, 82, 280);
+        q.font = '14px sans-serif'; q.fillText(T('3학년 2반 방송부: 윤하늘 · 박다은 · 백수아'), 96, 118, 276); q.fillText(T('“하교 방송 테이프는 방송실 부스에”'), 96, 148, 276); q.restore();
       });
-      g.fillStyle = 'rgba(10,8,6,.92)'; g.fillRect(fx0, 216, fw, 10);   // 프레임 사이 검은 띠
-      g.restore();
-    });
+      q.fillStyle = 'rgba(10,8,6,.92)'; q.fillRect(fx0, 216, fw, 10); }   // 프레임 사이 검은 띠
+    { const q = fView.getContext('2d'); q.clearRect(0, 0, 920, 460); [-1, 0, 1].forEach(fi => q.drawImage(fCell, 0, (oy + fi * 200 + 20) * 2)); }   // 위아래로 이어진 필름 (트래킹이 어긋나면 검은 띠가 화면을 지나간다)
+    g.filter = blur > .3 ? `blur(${blur.toFixed(1)}px)` : 'none'; g.drawImage(fView, 0, fy0 - 20, 460, 230);
     g.filter = 'none';
     for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(20,14,8,${Math.random() * .35})`; g.fillRect(fx0 + Math.random() * fw, fy0 + Math.random() * fh, 1 + Math.random() * 2.5, 1 + Math.random() * 2.5); }   // 필름 먼지
     if (Math.random() < .5) { g.strokeStyle = 'rgba(30,20,10,.25)'; g.lineWidth = 1; const sx2 = fx0 + Math.random() * fw; g.beginPath(); g.moveTo(sx2, fy0); g.lineTo(sx2 + 2, fy0 + fh); g.stroke(); }   // 세로 긁힘
@@ -3056,7 +3054,7 @@ function voltageSync({ title = '분전반 — 세 상 전압 맞추고 차단기
       g.fillStyle = ok ? '#7dffb0' : '#ffd890'; g.font = 'bold 12px monospace'; g.fillText(`${v}V`, cx - 16, 136);
       // -5V / +5V 베이클라이트 누름 단추
       [[cx - 40, '-5V'], [cx + 2, '+5V']].forEach(([x0, t]) => { const bg = g.createRadialGradient(x0 + 12, 186, 2, x0 + 19, 194, 22); bg.addColorStop(0, '#4a4a4a'); bg.addColorStop(1, '#0e0e0e'); g.fillStyle = bg; g.fillRect(x0, 176, 38, 36); g.strokeStyle = '#7a847e'; g.lineWidth = 1; g.strokeRect(x0, 176, 38, 36); g.fillStyle = '#f0f0e8'; g.font = 'bold 12px monospace'; g.fillText(t, x0 + 7, 199); });
-      g.fillStyle = '#d8e0d8'; g.font = '11px sans-serif'; g.fillText(`[${i + 1}키] 자동보정`, cx - 36, 232);
+      g.fillStyle = '#d8e0d8'; g.font = '11px sans-serif'; g.fillText(`[${i + 1}키] 자동보정`, cx - 36, 232, 82);
       g.fillStyle = ok ? '#40ff70' : '#3a1a14'; g.beginPath(); g.arc(cx, 254, 6, 0, 7); g.fill(); if (ok) { g.fillStyle = 'rgba(80,255,120,.25)'; g.beginPath(); g.arc(cx, 254, 12, 0, 7); g.fill(); }   // 정격 표시등
     });
     // 동기경 (SYNCHROSCOPE) — 바늘이 12시 초록 구간을 지날 때 투입

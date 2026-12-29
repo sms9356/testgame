@@ -29,8 +29,12 @@ export function createStatics({ RBG, T, floors, floorAt, waterAt, world, slow = 
     const top = n * E.fh + 1, hy = (top + 2) / 2, cy = hy - 1.5; fix(0, D.SHD - .1, cy, D.SHW + .2, hy, .1); for (const q of [-1, 1]) fix(q * (D.SHW + .1), D.SHD / 2, cy, .1, hy, -D.SHD / 2 + .1); fix(0, D.SHD / 2, -1.6, D.SHW + .2, .1, -D.SHD / 2 + .1); }
   // 바깥 땅과 다른 층(지하 등): 4m 칸을 처음 갈 때 만든다. 높이가 다 같으면 판 하나
   const PATCH = new Map(), inB = (x, z) => !!RBG && RBG.inBuilding(x, z);
-  function patch(f, a, b) { const k = key(f, a, b); let L = PATCH.get(k); if (L) return L; L = []; PATCH.set(k, L); S.cells++; const n = CELL / SUB, x0 = a * CELL, z0 = b * CELL, Y = floors[f] ? floors[f].y0 || 0 : 0, g = []; for (let j = 0; j < n; j++) { const row = []; for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * SUB, z = z0 + (j + .5) * SUB, e = SUB / 2; if (f === 0 && inB(x, z) && inB(x - e, z - e) && inB(x + e, z - e) && inB(x - e, z + e) && inB(x + e, z + e)) { row.push(NaN); continue; } const w = waterAt && waterAt(x, z, f); row.push(Y + (w ? w.bot : floorAt ? floorAt(x, z, f) : 0)); } g.push(row); }
+  function patch(f, a, b) { const k = key(f, a, b); let L = PATCH.get(k); if (L) return L; const g = HALF.k === k ? HALF.g : []; HALF.k = null; L = []; PATCH.set(k, L); S.cells++; const n = CELL / SUB, x0 = a * CELL, z0 = b * CELL; for (let j = g.length; j < n; j++) g.push(rowOf(f, a, b, j));
     for (const q of mergeCells(g)) L.push(mk(x0 + q.x1 * SUB, x0 + q.x2 * SUB, q.y - .5, q.y, z0 + q.z1 * SUB, z0 + q.z2 * SUB)); return L; }
+  function rowOf(f, a, b, j) { const n = CELL / SUB, x0 = a * CELL, z0 = b * CELL, Y = floors[f] ? floors[f].y0 || 0 : 0, row = []; for (let i = 0; i < n; i++) { const x = x0 + (i + .5) * SUB, z = z0 + (j + .5) * SUB, e = SUB / 2; if (f === 0 && inB(x, z) && inB(x - e, z - e) && inB(x + e, z - e) && inB(x - e, z + e) && inB(x + e, z + e)) { row.push(NaN); continue; } const w = waterAt && waterAt(x, z, f); row.push(Y + (w ? w.bot : floorAt ? floorAt(x, z, f) : 0)); } return row; }
+  // 사람 둘레의 바깥 땅을 미리 한 줄(0.5m)씩 만들어 둔다: 처음 가는 곳에서 물건이 깨도 멈칫하지 않게
+  const HALF = { k: null, g: null };
+  function ahead(f, x, z) { const a = Math.floor(x / CELL), b = Math.floor(z / CELL); for (let i = 0; i < 9; i++) { const c = a + [0, 1, -1, 0, 0, 1, 1, -1, -1][i], d = b + [0, 0, 0, 1, -1, 1, -1, 1, -1][i], k = key(f, c, d); if (PATCH.has(k)) continue; if (HALF.k !== k) { HALF.k = k; HALF.g = []; } HALF.g.push(rowOf(f, c, d, HALF.g.length)); if (HALF.g.length >= CELL / SUB) patch(f, c, d); return; } }
   const hit = (r, x1, x2, y1, y2, z1, z2) => r.c[0] - r.h[0] < x2 && r.c[0] + r.h[0] > x1 && r.c[1] - r.h[1] < y2 && r.c[1] + r.h[1] > y1 && r.c[2] - r.h[2] < z2 && r.c[2] + r.h[2] > z1;
   // 범위에 걸치는 것을 add 에 하나씩. ground = 바깥 땅도
   let stampN = 0; const seen = new WeakMap();
@@ -48,5 +52,5 @@ export function createStatics({ RBG, T, floors, floorAt, waterAt, world, slow = 
     const a = v.rotation.y, c = Math.cos(a), n = Math.sin(a); O.c[0] = v.position.x + m.x * c + m.z * n; O.c[1] = v.position.y + m.y; O.c[2] = v.position.z - m.x * n + m.z * c; O.h[0] = m.a; O.h[1] = m.b - .01; O.h[2] = m.c; turn(O, a); return Math.abs(O.c[0] - (r.x1 + r.x2) / 2) < 1.2 && Math.abs(O.c[2] - (r.z1 + r.z2) / 2) < 1.2; }   // 묶음이 돌아가 있는 문이면 예전 상자를 쓴다
   const moves = (r, k) => !!(r.upd || r.door || r.leaf || r.guardDoor || FD.has(r));
   function box(r, O) { if (r.upd && r.upd() === false) return false; for (let i = 0; i < 3; i++) { O.c[i] = r.c[i]; O.h[i] = r.h[i]; } for (let i = 0; i < 9; i++) O.R[i] = r.R[i]; return true; }
-  return { near, box, leaf, moves, fill, extra: EXTRA, put, stats: S, patch, lifts, inLift: (x, z) => lifts.some(E => { const [lx, u] = E.local(x, z); return Math.abs(lx) < D.SHW && u > D.SHD && u < D.WALL; }) };
+  return { near, box, leaf, moves, fill, ahead, extra: EXTRA, put, stats: S, patch, lifts, inLift: (x, z) => lifts.some(E => { const [lx, u] = E.local(x, z); return Math.abs(lx) < D.SHW && u > D.SHD && u < D.WALL; }) };
 }

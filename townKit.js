@@ -153,17 +153,18 @@ export const faceSeen = (x1, x2, z1, z2, k) => k === 's' ? z2 < VZ2 : k === 'n' 
 
 // ── 재질: Lambert 하나에 밤 창 · 구운 불빛 · 먼 안개 상한을 얹는다 (값은 전부 uniform — 재질이 몇이든 셰이더는 한 벌) ──
 export const TU = { night: { value: 1 } };
-export function townMaterial(map, { dim = .6, cap = 1, amb = 1, gain = 1.15 } = {}) {
-  const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, userData: { surface: 'asphalt' } }), U = { townDim: { value: dim }, townCap: { value: cap }, townAmb: { value: new THREE.Vector3(.05, .032, .02).multiplyScalar(amb) }, townGain: { value: gain } };
+export function townMaterial(map, { dim = .6, cap = 1, amb = 1, gain = 1.15, taper = 1 } = {}) {
+  const m = new THREE.MeshLambertMaterial({ map, vertexColors: true, userData: { surface: 'asphalt' } }), U = { townDim: { value: dim }, townCap: { value: cap }, townAmb: { value: new THREE.Vector3(.05, .032, .02).multiplyScalar(amb) }, townGain: { value: gain }, townTaper: { value: taper } };
   m.userData.town = U;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, U, { townNight: TU.night });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aGlow;\nattribute vec3 aNight;\nvarying vec4 vGlow;\nvarying vec3 vNight;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow; vNight = aNight;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vGlow;\nvarying vec3 vNight;\nuniform float townDim, townCap, townGain, townNight;\nuniform vec3 townAmb;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vGlow;\nvarying vec3 vNight;\nuniform float townDim, townCap, townGain, townTaper, townNight;\nuniform vec3 townAmb;')
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 townBase = diffuseColor.rgb;\ndiffuseColor.rgb *= mix( 1.0, townDim * mix( 1.0, 0.42, vNight.z ), townNight );')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += townNight * ( townBase * ( townAmb + vGlow.rgb * 1.5 ) + texture2D( map, vMapUv + vNight.xy ).rgb * vGlow.a * townGain ) + ( 1.0 - townNight ) * townBase * vec3( 0.11, 0.115, 0.13 );')
-      .replace('#include <fog_fragment>', '#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat townFog = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n#else\nfloat townFog = smoothstep( fogNear, fogFar, vFogDepth );\n#endif\ngl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, min( townFog, townCap ) );\n#endif');
+      .replace('#include <fog_fragment>', '#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat townFog = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n#else\nfloat townFog = smoothstep( fogNear, fogFar, vFogDepth );\n#endif\ngl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, min( townFog, mix( townCap, 1.0, townTaper * smoothstep( 105.0, 165.0, vFogDepth ) ) ) );\n#endif');
   };
+  // 안개 상한(cap)은 불 켜진 동네가 밤안개 너머로도 보이게 — 성능 안정기가 먼 메시를 끄는 거리(안개 97%) 앞에서는 다시 안개에 묻혀 툭 사라지지 않는다
   m.customProgramCacheKey = () => 'town08'; return m;
 }
 

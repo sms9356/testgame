@@ -48,6 +48,7 @@ test('무게: v573 보다 그리기 횟수 · 재질이 늘지 않고, 텍스처
   const M = install('mid'), L = install('low'), tris = o => Math.min(o.geometry.drawRange.count, o.geometry.index.count) / 3, vis = r => { const a = []; r.root.traverseVisible(o => { if ((o.isMesh || o.isPoints || o.isLineSegments) && !o.isInstancedMesh) a.push(o); }); return a; };
   for (const [r, k] of [[M, 'mid'], [L, 'low']]) { SET.quality = k; r.camera.position.set(0, 1.62, 40); r.tick(); } const m = vis(M), l = vis(L); assert.ok(m.length <= 45 && l.length <= 20, `${m.length} · ${l.length}`); assert.ok(M.info.texBytes <= 45 * 1048576 && L.info.texBytes <= 11 * 1048576); assert.ok(M.info.tris < 320000);
   assert.ok(!l.some(o => /_detail$|d_props$/.test(o.name)), '저사양에 뒷줄 · 잔손질이 보임'); const q = a => a.filter(o => /[ab]_props$/.test(o.name)).reduce((s, o) => s + tris(o), 0); assert.ok(q(l) < q(m) * .9, '저사양 잔 부재 ' + q(l) / q(m));
+  assert.ok(M.root.userData.noBatch && M.root.userData.rbKeep && !M.root.userData.noCull, '실내 컬링은 받고, 늦은 배칭은 안 받는다');
   const mats = new Set(); M.root.traverse(o => { if (o.material?.userData?.town) mats.add(o.material); }); assert.equal(new Set([...mats].map(x => x.customProgramCacheKey())).size, 1); let lights = 0; M.scene.traverse(o => { if (o.isLight) lights++; }); assert.equal(lights, 0, '진짜 조명은 없다');
 });
 test('밤낮: 해가 있으면 창 · 가로등 · 젖은 길이 꺼지고, 지하 · 옛 건물 안(4~7층 번호)에서는 통째로 꺼진다', () => {

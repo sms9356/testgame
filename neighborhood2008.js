@@ -100,12 +100,12 @@ export function installNeighborhood({ scene, camera, colliders }) {
   const t0 = performance.now(), isLow = () => camera.far < 300 || SET.quality === 'low' || SET.quality === 'igpu'; let treeCols = 0;
   const T = buildTown(), atlas = townTexture(isLow());
   const M = {
-    near: townMaterial(atlas.tex, { cap: .78 }), back: townMaterial(atlas.tex, { dim: .5, cap: .74, amb: 1.1 }), far: townMaterial(atlas.tex, { dim: .36, cap: .6, amb: .7, gain: 1.25 }),
+    near: townMaterial(atlas.tex, { cap: .78 }), back: townMaterial(atlas.tex, { dim: .5, cap: .74, amb: 1.1 }), far: townMaterial(atlas.tex, { dim: .36, cap: .6, amb: .7, gain: 1.25, taper: 0 }),
     pool: new THREE.MeshBasicMaterial({ map: radialTex(), vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     wire: new THREE.LineBasicMaterial({ color: 0x0c0c0e }),
   };
   M.halo = new THREE.PointsMaterial({ map: M.pool.map, vertexColors: true, size: 3.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55 });
-  const root = new THREE.Group(); root.name = 'NEIGHBORHOOD_2008'; Object.assign(root.userData, { rbKeep: true, facKeep: true, facNew: true, hood08: true, noCull: true });
+  const root = new THREE.Group(); root.name = 'NEIGHBORHOOD_2008'; Object.assign(root.userData, { rbKeep: true, facKeep: true, facNew: true, hood08: true, noBatch: true });   // 이미 한 벌로 묶었다 — 늦은 배칭이 구역 켜고 끄기를 풀지 않게
   const groups = [], add = (p, o, nm) => { o.name = nm; o.matrixAutoUpdate = false; o.updateMatrix(); p.add(o); return o; }; let tris = 0;
   const group = (k, g, m, kind) => { if (!g || g.empty) return; const q = new THREE.Group(); q.name = 'hood_' + k + (kind === 'detail' ? '_det' : ''); const o = add(q, new THREE.Mesh(g.build(), m), 'hood_' + k + (kind === 'detail' ? '_detail' : '_props')); tris += o.geometry.index.count / 3; q.userData = { kind, geo: o.geometry, detail: kind !== 'base', box: o.geometry.boundingBox.clone() }; root.add(q); groups.push(q); };   // 발소리: 이름이 hood_*_props 인 메시는 아스팔트
   for (const k in T.base) group(k, T.base[k], M.near, 'base'); for (const k in T.det) group(k, T.det[k], M.near, 'detail'); for (const k in T.back) group(k, T.back[k], M.back, 'back');

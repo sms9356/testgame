@@ -169,7 +169,7 @@ export function envEquirect(fn, tint, W = 512, H = 256, blur = .5) {   // 세로
 export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }) {
   const n = b.spec.floors, FH = b.spec.FH, EX = b.elevX, zN = b.layout.zN, zw = zN - b.spec.outer, bname = /ANNEX/.test(b.root && b.root.name || '') || b.name === '별관' ? '별관' : '본관';
   const tex = (c, srgb = true) => { const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  const M = {}, std = (k, o, gloss = true) => { const m = new THREE.MeshStandardMaterial(o); m.name = 'MI_ELEV_' + k; if (gloss) m.userData.keepGloss = true; return (M[k] = m); };
+  const M = {}, std = (k, o, gloss = true) => { const m = new THREE.MeshStandardMaterial(o); m.name = 'MI_ELEV_' + k; if (gloss) m.userData.keepGloss = true; m.userData.noDetail = true; return (M[k] = m); };
   const sm = steelMaps(), sc = tex(sm.col), sr = tex(sm.rough, false); for (const t of [sc, sr]) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   const plates = tex(plateAtlas(n)), decT = tex(decalCanvas(bname, notes, n)), flT = tex(floorCanvas());
   std('steel', { map: sc, roughnessMap: sr, color: 0xc0beb8, metalness: 1, roughness: .48 }); std('steelH', { map: sc, roughnessMap: sr, color: 0xbab9b4, metalness: 1, roughness: .52 });   // 칸 안 · 승강장 (거칠기 = 값 × 그림 .59 → 약 .34)
@@ -179,13 +179,13 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   std('diff', { color: 0xe9ebe6, emissive: 0xf6f7f0, emissiveIntensity: .9, roughness: .55, metalness: 0 }); std('black', { color: 0x08090a, roughness: 1, metalness: 0 }, false); std('rubber', { color: 0x1c1d1e, roughness: .8, metalness: 0 }, false);
   std('emg', { color: 0xd9d4c4, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: .4, metalness: 0 }); std('yellow', { color: 0xc99f2a, roughness: .72, metalness: 0 }, false);
   std('ring', { color: 0x6b3a36, emissive: 0xff2c14, emissiveIntensity: .05, roughness: .35, metalness: 0 }); std('ringOn', { color: 0xff5a3c, emissive: 0xff2c14, emissiveIntensity: 2.1, roughness: .35, metalness: 0 });
-  M.dec = new THREE.MeshStandardMaterial({ map: decT, transparent: true, depthWrite: false, roughness: .62, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); M.dec.name = 'MI_ELEV_dec'; M.decH = M.dec.clone(); M.decH.name = 'MI_ELEV_decH';   // 승강장 쪽 그림은 칸 등의 영향을 받지 않는다
+  M.dec = new THREE.MeshStandardMaterial({ map: decT, transparent: true, depthWrite: false, roughness: .62, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); M.dec.name = 'MI_ELEV_dec'; M.dec.userData.noDetail = true; M.decH = M.dec.clone(); M.decH.name = 'MI_ELEV_decH';   // 승강장 쪽 그림은 칸 등의 영향을 받지 않는다
   const dc = document.createElement('canvas'); dc.width = 136; dc.height = 76; const dg = dc.getContext('2d'); drawDisplay(dg, 136, 76); const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace; dt.generateMipmaps = false; dt.minFilter = THREE.LinearFilter;
   M.disp = new THREE.MeshBasicMaterial({ map: dt, toneMapped: false }); M.disp.name = 'MI_ELEV_disp';
 
   // 형상 모으기: 재질마다 한 덩어리
   const bag = () => new Map(), put = (B, k, g) => { if (!g.index) { const c = g.attributes.position.count, ix = new Uint16Array(c); for (let i = 0; i < c; i++) ix[i] = i; g.setIndex(new THREE.BufferAttribute(ix, 1)); } g.clearGroups(); (B.get(k) || B.set(k, []).get(k)).push(g); return g; };
-  const flush = (B, par, name, o = {}) => { const res = {}; for (const [k, L] of B) { const g = mergeGeometries(L, false); L.forEach(q => q.dispose()); const m = new THREE.Mesh(g, M[k] || k); m.name = `elev_${name}_${M[k] ? k : 'brick'}`; m.receiveShadow = !['disp', 'ring', 'ringOn', 'diff', 'dec', 'decH', 'emg'].includes(k); m.castShadow = !!o.cast; m.userData.dynamic = true; m.userData.noP6 = true; if (k === 'dec' || k === 'decH') m.renderOrder = 2; par.add(m); res[k] = m; } return res; };
+  const flush = (B, par, name, o = {}) => { const res = {}; for (const [k, L] of B) { const g = mergeGeometries(L, false); L.forEach(q => q.dispose()); const m = new THREE.Mesh(g, M[k] || k); m.name = `elev_${name}_${M[k] ? k : 'brick'}`; m.receiveShadow = !['disp', 'ring', 'ringOn', 'diff', 'dec', 'decH', 'emg'].includes(k); m.castShadow = !!o.cast; m.userData.dynamic = true; if (o.f != null) m.userData.rbStorey = o.f; else m.userData.noP6 = true; if (k === 'dec' || k === 'decH') m.renderOrder = 2; par.add(m); res[k] = m; } return res; };
   const uvBox = (g, w, h, d, s) => { const uv = g.attributes.uv, nn = g.attributes.normal; for (let i = 0; i < uv.count; i++) { const ax = Math.abs(nn.getX(i)), ay = Math.abs(nn.getY(i)); uv.setXY(i, uv.getX(i) * (ax > .5 ? d : w) / s, uv.getY(i) * (ay > .5 ? d : h) / s); } return g; };
   const bx = (B, k, x1, x2, y1, y2, z1, z2, s = .55, du = 0) => { const w = x2 - x1, h = y2 - y1, d = z2 - z1, g = uvBox(new THREE.BoxGeometry(w, h, d), w, h, d, s); if (du) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) + du); } g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2); return put(B, k, g); };
   const atl = (g, S, [x, y, w, h]) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + uv.getX(i) * w) / S, 1 - (y + (1 - uv.getY(i)) * h) / S); return g; };
@@ -199,11 +199,11 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   const ringG = (B, k, q, ry) => { const g = new THREE.TorusGeometry(q.r * .98, .0034, LITE ? 5 : 7, LITE ? 16 : 26); g.translate(0, 0, .0022); g.rotateY(ry); g.translate(q.x, q.y, q.z); put(B, k, g); };
   const cyl = (B, k, r, len, x, y, z, ax, seg = LITE ? 8 : 14) => { const g = new THREE.CylinderGeometry(r, r, len, seg, 1, false); { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * .2, uv.getY(i) * len / .55); } if (ax === 'x') g.rotateZ(Math.PI / 2); else if (ax === 'z') g.rotateX(Math.PI / 2); g.translate(x, y, z); return put(B, k, g); };
 
-  const root = new THREE.Group(); root.name = 'elev_root'; root.position.set(EX, 0, zw); root.userData.dynamic = true; root.userData.noP6 = true; b.root.add(root);
+  const root = new THREE.Group(); root.name = 'elev_root'; root.position.set(EX, 0, zw); root.userData.dynamic = true; b.root.add(root);   // 승강장은 층마다 걸러 그린다(interiorCull rbStorey). 칸은 층 사이를 오가므로 거르지 않고 보일 때만 켠다(elevatorSys)
   // ── 승강로 탑 (바깥에서 보이는 벽돌) ──
   { const B = bag(), br = b.mats && b.mats.brick || M.paint, cn = b.mats && b.mats.conc || M.paint, top = n * FH + 1.35, W = D.SHW, T = D.SHT, z2 = D.SHD, bb = (m, x1, x2, y1, y2, za, zb) => { const g = uvBox(new THREE.BoxGeometry(x2 - x1, y2 - y1, zb - za), x2 - x1, y2 - y1, zb - za, 1.6); g.translate((x1 + x2) / 2, (y1 + y2) / 2, (za + zb) / 2); put(B, m, g); };
     bb(br, -W - T, W + T, -.3, top, z2 - T, z2); bb(br, -W - T, -W, -.3, top, z2, .01); bb(br, W, W + T, -.3, top, z2, .01); bb(cn, -W - T - .08, W + T + .08, top, top + .22, z2 - T - .08, .0); bb(cn, -W - T, W + T, top + .22, top + .30, z2 - T, -.1);
-    const r = flush(B, root, 'shaft', { cast: true }); for (const o of root.children) { delete o.userData.dynamic; delete o.userData.noP6; o.matrixAutoUpdate = false; } void r; }
+    const r = flush(B, root, 'shaft', { cast: true }); for (const o of root.children) { delete o.userData.dynamic; delete o.userData.noP6; o.updateMatrix(); } void r; }
 
   // ── 칸 ──
   const car = new THREE.Group(); car.name = 'elev_car'; car.userData.dynamic = true; car.userData.noP6 = true; root.add(car); const C = bag(), zf = D.D1, zb = D.D2, W = D.W, H = D.H, fl = D.FL;
@@ -243,15 +243,15 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   // 거울
   const mir = mirror(THREE, car, { LITE, webgpu, n, M });
   // 문짝: 스테인리스 판 + 맞닿는 고무 날 + 손때 · 스티커
-  const leaf = (par, s, z, k, th, H1, stickers) => { const B = bag(), a = s < 0 ? -.465 : .003, c = s < 0 ? -.003 : .465; bx(B, k, a, c, fl + .004, H1, z - th / 2, z + th / 2, .55, s < 0 ? .05 : .52); bx(B, 'rubber', s < 0 ? -.004 : 0, s < 0 ? 0 : .004, fl + .006, H1 - .002, z - th / 2 - .0008, z + th / 2 + .0008); stickers(B); const g = new THREE.Group(); g.name = 'elev_leaf'; g.userData.dynamic = true; g.userData.noP6 = true; par.add(g); flush(B, g, 'leaf'); return g; };
+  const leaf = (par, s, z, k, th, H1, stickers, f = null) => { const B = bag(), a = s < 0 ? -.465 : .003, c = s < 0 ? -.003 : .465; bx(B, k, a, c, fl + .004, H1, z - th / 2, z + th / 2, .55, s < 0 ? .05 : .52); bx(B, 'rubber', s < 0 ? -.004 : 0, s < 0 ? 0 : .004, fl + .006, H1 - .002, z - th / 2 - .0008, z + th / 2 + .0008); stickers(B); const g = new THREE.Group(); g.name = 'elev_leaf'; g.userData.dynamic = true; par.add(g); flush(B, g, 'leaf', { f }); return g; };
   const inFace = s => B => { const z = D.CARD - .0165 - eps; dec(B, s < 0 ? 'lean' : 'finger', .1, .1, s * .22, 1.52, z, Math.PI); if (!LITE) { dec(B, 'hand', .36, .5, s * .2, 1.15, z, Math.PI); dec(B, 'scuff', .40, .12, s * .23, .28, z, Math.PI); } };
   const outFace = s => B => { const z = D.LAND + .0175 + eps; dec(B, s < 0 ? 'finger' : 'lean', .1, .1, s * .22, 1.52, z, 0, 'decH'); if (!LITE) { dec(B, 'hand', .36, .5, s * .2, 1.15, z, 0, 'decH'); dec(B, 'scuff', .40, .12, s * .23, .24, z, 0, 'decH'); } };
   const carL = leaf(car, -1, D.CARD, 'steel', .033, 2.115, inFace(-1)), carR = leaf(car, 1, D.CARD, 'steel', .033, 2.115, inFace(1));
-  const lamp = new THREE.PointLight(0xfff6e6, LAMP_I, 4.2, 2); lamp.position.set(0, 2.12, (zf + zb) / 2); lamp.userData.elev = true; car.add(lamp);
+  const lamp = new THREE.PointLight(0xfff6e6, LAMP_I, 4.2, 2); lamp.position.set(0, 2.12, (zf + zb) / 2); lamp.userData.elev = true; lamp.userData.dynamic = true; root.add(lamp);   // 칸을 감춰도 등 개수가 바뀌지 않게 칸 밖에 두고 높이만 맞춘다 (개수가 바뀌면 모든 셰이더를 다시 만든다)
 
   // ── 승강장 (층마다) ──
   const landing = [], sill = D.WALL;
-  for (let f = 0; f < n; f++) { const g = new THREE.Group(); g.name = 'elev_land' + f; g.position.y = f * FH; g.userData.dynamic = true; g.userData.noP6 = true; root.add(g); const B = bag();
+  for (let f = 0; f < n; f++) { const g = new THREE.Group(); g.name = 'elev_land' + f; g.position.y = f * FH; g.userData.dynamic = true; root.add(g); const B = bag();
     // 문틀: 얼굴 45mm · 안쪽 깊이 13cm, 벽에서 12mm 나온다
     for (const s of [-1, 1]) { bx(B, 'steelH', s > 0 ? D.DW : -D.OPEN - .012, s > 0 ? D.OPEN + .012 : -D.DW, 0, D.OPENH + .012, D.LAND + .0205, sill + .012, .55, s * .2); bx(B, 'steelH', s > 0 ? D.DW + .021 : -D.OPEN, s > 0 ? D.OPEN : -D.DW - .021, 0, D.OPENH, -.055, D.LAND - .0195, .55, .3); bx(B, 'black', s > 0 ? D.DW + .021 : -D.SHW, s > 0 ? D.SHW : -D.DW - .021, -.3, 2.6, -.118, -.001); }
     bx(B, 'steelH', -D.DW, D.DW, D.DH, D.OPENH + .012, D.LAND + .0205, sill + .012, .55, .6); bx(B, 'black', -D.OPEN, D.OPEN, D.DH + .02, D.OPENH, -.05, D.LAND - .0195); bx(B, 'black', -D.SHW, D.SHW, D.DH + .02, 2.6, -.118, -.001);
@@ -263,8 +263,8 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
     dec(B, 'sign', .15, .15, -.68, 1.62, sill + .004, 0, 'decH'); bx(B, 'rubber', -.757, -.603, 1.543, 1.697, sill, sill + .003); dec(B, 'inter', .20, .073, D.CALLX, 1.255, sill + eps, 0, 'decH');
     if (!LITE) dec(B, 'hand', .30, .34, D.CALLX + .02, 1.02, sill + eps, 0, 'decH');
     { const cx = D.CALLX - .01, cz = sill + .45, h = .006; bx(B, 'yellow', cx - .15, cx + .15, 0, fl + h, cz - .15, cz + .15); const m = LITE ? 0 : 6; for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) { const s = new THREE.CylinderGeometry(.011, .0175, .005, 8); s.translate(cx - .125 + i * .05, fl + h + .0025, cz - .125 + j * .05); put(B, 'yellow', s); } }   // 점형 블록 36점
-    const pm = flush(B, g, 'land'); const hr = {}; for (const q of hb) { const R = bag(); ringG(R, 'ring', q, 0); hr[q.id] = flush(R, g, 'hring').ring; }
-    const L = leaf(g, -1, D.LAND, 'steelH', .035, 2.115, outFace(-1)), R = leaf(g, 1, D.LAND, 'steelH', .035, 2.115, outFace(1)); landing.push({ g, L, R, rings: hr, pm }); }
+    const pm = flush(B, g, 'land', { f }); const hr = {}; for (const q of hb) { const R = bag(); ringG(R, 'ring', q, 0); hr[q.id] = flush(R, g, 'hring', { f }).ring; }
+    const L = leaf(g, -1, D.LAND, 'steelH', .035, 2.115, outFace(-1), f), R = leaf(g, 1, D.LAND, 'steelH', .035, 2.115, outFace(1), f); landing.push({ g, L, R, rings: hr, pm }); }
 
   // ── 매 프레임 ──
   const st = { light: 1, emg: 0, hall: 1, dispKey: '', flick: 0, live: true, vis: true };

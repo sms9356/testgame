@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate game regressions before publishing
-        run: npm test
+        run: bash tools/ci-test.sh
       - name: Push main to gh-pages (런타임에 안 쓰는 원본 작업 파일은 빼고)
         # 캐릭터 원본(.blend/.fbx/.obj · LOD 실험) · schoolwide 원본 · 언리얼 포트 · 데스크톱 패키지 소스는 게임이 한 번도 요청하지 않는다
         # (tools/stage-desktop.mjs 와 같은 목록 + UnrealPort · desktop). 사이트 용량만 줄이고 main 은 그대로 둔다 — docs/TRAFFIC_2008.md

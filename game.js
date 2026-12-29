@@ -67,7 +67,7 @@ import { warmUp } from './bake.js?v=573';
 import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=573';
 import { createTextureBudget } from './textureBudget.js?v=573';
 import { createTexWarm } from './texWarm.js?v=573';
-import { createFX } from './fx.js?v=573'; import { createFxScenes } from './fxScenes.js?v=573'; import { lifeFx } from './lifeKit.js?v=573';
+import { createColIndex, fitAll, refineBlocked } from './colliders.js?v=573'; import { createFX } from './fx.js?v=573'; import { createFxScenes } from './fxScenes.js?v=573'; import { lifeFx } from './lifeKit.js?v=573';
 import { GhostCameraSystem } from './ghostCamera.js?v=573';   // 야간 카메라 엔진 (사용자 제공)
 import { CraftingSystem } from './craftingSystem.js?v=573';   // 조합 · 생존 도구 (사용자 제공)
 import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=573';   // 배전반 · 차임벨 (사용자 제공)
@@ -2191,8 +2191,9 @@ function changeFloor(dir) {
 }
 // 가구 높이: 발이 윗면보다 높으면 그 가구는 막지 않는다 · 발 아래 윗면이 지지면
 // 낮은 단(계단 한 단 높이 STEP_UP 이하: 현관 계단 · 단상 등)은 그냥 걸어 올라가고, 그보다 높은 가구는 점프로 오른다
-const STEP_UP = .34, _nearCols = [];
+const STEP_UP = .34, _nearCols = [], CIX = params.has('nophys') ? null : createColIndex({ movers: F => F.f === 0 ? world.facDoors : null });   // 칸 찾기표 (colliders.js) — 결과는 아래 예전 훑기와 같다. ?nophys 면 예전 그대로
 const colsAt = F => {
+  if (CIX) return CIX.near(F, P.x, P.z, P.jy || 0, STEP_UP, _nearCols);
   _nearCols.length = 0;
   const foot = P.jy || 0, px = P.x, pz = P.z, cols = F.col;
   for (let i = 0, n = cols.length; i < n; i++) {
@@ -2203,6 +2204,7 @@ const colsAt = F => {
   return _nearCols;
 };
 function supportAt(F, x, z, foot) {
+  if (CIX) return CIX.support(F, x, z, foot, STEP_UP);
   let s = 0; for (const r of F.col) if (r.h != null && r.h <= foot + STEP_UP && r.h > s && x > r.x1 - .1 && x < r.x2 + .1 && z > r.z1 - .1 && z < r.z2 + .1) s = r.h;
   return s;
 }

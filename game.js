@@ -67,7 +67,7 @@ import { warmUp } from './bake.js?v=573';
 import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=573';
 import { createTextureBudget } from './textureBudget.js?v=573';
 import { createTexWarm } from './texWarm.js?v=573';
-import { createColIndex } from './colliders.js?v=573'; import { createPhysHook } from './physHook.js?v=573'; import { createFX } from './fx.js?v=573'; import { createFxScenes } from './fxScenes.js?v=573'; import { lifeFx } from './lifeKit.js?v=573';
+import { createColIndex } from './colliders.js?v=573'; import { createPhysHook } from './physHook.js?v=573'; import { createZones } from './triggers.js?v=573'; import { createFX } from './fx.js?v=573'; import { createFxScenes } from './fxScenes.js?v=573'; import { lifeFx } from './lifeKit.js?v=573';
 import { GhostCameraSystem } from './ghostCamera.js?v=573';   // 야간 카메라 엔진 (사용자 제공)
 import { CraftingSystem } from './craftingSystem.js?v=573';   // 조합 · 생존 도구 (사용자 제공)
 import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=573';   // 배전반 · 차임벨 (사용자 제공)
@@ -3800,10 +3800,10 @@ function updatePlayer(dt) {
     P.z = GATE_Z + 0.55;
     say(compText(CHAR === 'jihun' ? '아직 자동 잠금 전이라 정문이 열려 있지만… 민아를 두고 나 혼자 돌아갈 순 없어.' : '아직 정문이 잠기기 전이지만… 민아 선배를 두고 혼자 갈 순 없어!', compOn()), 3200);
   }
-  if (!introDone && P.floor === 0 && P.z < MAIN_ZS - .5) { introDone = true; talk('inside', 3500); refreshHud(); setTimeout(() => toast('팁', '쪽지를 읽고, 사물함을 뒤져 물건과 단서를 모으세요. (Tab 소지품 · P 휴대폰 · M 지도)', 'info'), 1500); }
+  ZN.tick('go', dt);   // 학교에 처음 들어섬 · 방송실 (ZONE_LIST)
 
   P.invuln = Math.max(0, P.invuln - dt);
-  if (!P.bcast && ((P.floor === 2 && P.x > -35.8 && P.x < -20.2 && P.z < -2) || /방송실/.test(rbHere()))) { P.bcast = true; sfx.broadcast(); setTimeout(() => line('pa1', 'pa'), 900); setTimeout(() => talk('speakers', 3600), 8500); }
+  ZN.tick('bc', dt);
   // 손전등/배터리
   if (P.light && P.battery > 0) P.battery = Math.max(0, P.battery - .26 * dt * (CHAR === 'seoyeon' ? .75 : 1) * DF().battery);   // 100% ≈ 7~9분
   if (P.battery <= 0 && P.light && !P.phoneLight) { if (inv.battery > 0) useBattery(); else { P.phoneLight = true; toast('손전등이 꺼졌다', '휴대폰 불빛으로 버텨야 한다 — 건전지를 찾자', 'warn'); caption('손전등 전구가 꺼진다'); } }
@@ -5405,7 +5405,7 @@ function updateEvents(dt) {
   // 방에 들어온 시간
   if (room && EV.inRoom === room.id) EV.roomT += step; else { EV.inRoom = room ? room.id : null; EV.roomT = 0; }
   // ⑧ 방송실 도착 시 두 번째 메시지
-  if (room && room.type === 'broadcast') evOnce('bcMsg', () => setTimeout(() => phoneMessage(2), 4000));
+  ZN.tick('msg', step, room);
 }
 
 /* ---------- 이야기 오브젝트: 민아의 캠코더 · 윤하늘의 명찰 · 장비실의 민아 ---------- */
@@ -6029,15 +6029,9 @@ function updateEvents2(dt) {
 /* ---------- 심리적 공포: 따라오는 발소리 · 바뀐 칠판 · 시야 끝의 그림자 · 이름을 부르는 속삭임 ---------- */
 function moreEvents(f, room, step) {   // 초자연 현상 연출은 모두 걷어 내고, 이야기 진행에 필요한 장면만 남긴다
   if (state !== 'playing' || isSpeechBusy() || voBusy) return;
-  // 도서실: 마지막 반납 (대출 카드를 읽은 뒤 다시 오면 — 다음 쪽지가 나타난다)
-  if (room && room.type === 'library' && f === 0 && docs.some(d => d.id === 'n4') && EV.roomT > 2) evOnce('libReturn', libraryReturn);
-  // 지하 자료실: 그날 밤 사진이 붙은 방
-  if (f === 4 && P.x > 28 && P.z > 2.1) evOnce('secretRoom', () => { storyCalm(80); caption('벽에 사진이 여러 장 붙어 있다. 전부 10월 12일 밤에 찍은 것이다'); });
-  // 지하 보일러실: 전력이 돌아온 뒤 보일러가 다시 불붙는다
-  if (f === 4 && power && room && room.type === 'boiler' && EV.roomT > 1) evOnce('boilerFire', () => { sfx.boom(.6); shake = .5; fx.dust(B1_AT.boil[0], floors[4].y0 + 2.4, B1_AT.boil[1], 40); caption('쿠르릉— 전력이 돌아오자 보일러 제어반이 깨어났다'); });
+  ZN.tick('ev', step, room);   // 도서실 · 지하 자료실 · 보일러실 · 체육관 (ZONE_LIST)
   // 3-2 — 하늘의 교실
   if (room && room.south && room.name === '3-2') { evOnce('room32', () => { storyCalm(120); caption('연필꽂이가 그대로 놓인 책상 하나 — 윤하늘의 자리'); }); ghost.calmT = Math.max(ghost.calmT || 0, 3); }
-  if (f === 0 && inGym(P.x, P.z)) evOnce('gymEcho', () => caption('체육관 — 작은 소리도 크게 울린다'));
 }
 // ⑮ 번개가 칠 때 창밖(운동장 쪽)에 누군가 서 있다
 function lightningEvent() { boltAge = 0; }
@@ -6084,14 +6078,20 @@ function caption(text) {
 /* ---------- 안전 구역: 그것이 들어오지 않는 방 (보건실 · 별관 진로상담실) ---------- */
 const SAFE_ROOMS = [{ f: 0, cx: SLOTS[1], name: '상담실', south: false }, { f: 8, cx: ANNEX.slots[1], name: '보건실', south: false }, { f: 8, cx: ANNEX.slots[4], name: '진로상담실', south: true }];
 const safeRoomAt = (f = P.floor, x = P.x, z = P.z) => SAFE_ROOMS.find(r => r.f === f && Math.abs(x - r.cx) < 3.9 && (r.south ? (z > 1.9 && z < 9.5) : (z < -1.9 && z > -9.5)));
-let safeSaveT = 0, wasSafe = false;
-function updateSafe(dt) {
-  const s = state === 'playing' && safeRoomAt(); safeSaveT -= dt;
-  $('safeTag').classList.toggle('show', !!s);
-  if (s && !wasSafe) { caption('쉼터 — 숨이 고르게 돌아온다'); if (safeSaveT <= 0) { safeSaveT = 60; save(true); } }
-  wasSafe = !!s;
-  if (s) { P.fear = Math.max(0, P.fear - dt * .5); P.stamina = Math.min(100, P.stamina + 10 * dt); }
-}
+const updateSafe = dt => ZN.tick('safe', dt, null, state === 'playing');
+/* ---------- 자리 방아쇠 표 (triggers.js): g = 부르는 때 · once = 한 번만(EV.done 에 저장) ---------- */
+const ZONE_LIST = [
+  { id: 'inside', g: 'go', f: 0, box: [-Infinity, Infinity, -Infinity, MAIN_ZS - .5], once: { done: () => introDone, mark: () => { introDone = true; } }, enter: () => { talk('inside', 3500); refreshHud(); setTimeout(() => toast('팁', '쪽지를 읽고, 사물함을 뒤져 물건과 단서를 모으세요. (Tab 소지품 · P 휴대폰 · M 지도)', 'info'), 1500); } },
+  { id: 'bcast', g: 'bc', test: c => (c.f === 2 && c.x > -35.8 && c.x < -20.2 && c.z < -2) || /방송실/.test(rbHere()), once: { done: () => !!P.bcast, mark: () => { P.bcast = true; } }, enter: () => { sfx.broadcast(); setTimeout(() => line('pa1', 'pa'), 900); setTimeout(() => talk('speakers', 3600), 8500); } },
+  { id: 'bcMsg', g: 'msg', room: 'broadcast', once: true, enter: () => setTimeout(() => phoneMessage(2), 4000) },   // 방송실 도착 시 두 번째 메시지
+  { id: 'libReturn', g: 'ev', f: 0, room: 'library', once: true, when: () => EV.roomT > 2 && docs.some(d => d.id === 'n4'), enter: () => libraryReturn() },   // 도서실: 마지막 반납 (대출 카드를 읽은 뒤 다시 오면 — 다음 쪽지가 나타난다)
+  { id: 'secretRoom', g: 'ev', f: 4, box: [28, Infinity, 2.1, Infinity], once: true, enter: () => { storyCalm(80); caption('벽에 사진이 여러 장 붙어 있다. 전부 10월 12일 밤에 찍은 것이다'); } },   // 지하 자료실
+  { id: 'boilerFire', g: 'ev', f: 4, room: 'boiler', once: true, when: () => power && EV.roomT > 1, enter: () => { sfx.boom(.6); shake = .5; fx.dust(B1_AT.boil[0], floors[4].y0 + 2.4, B1_AT.boil[1], 40); caption('쿠르릉— 전력이 돌아오자 보일러 제어반이 깨어났다'); } },   // 지하 보일러실: 전력이 돌아온 뒤
+  { id: 'gymEcho', g: 'ev', f: 0, test: c => inGym(c.x, c.z), once: true, enter: () => caption('체육관 — 작은 소리도 크게 울린다') },
+  { id: 'safe', g: 'safe', test: c => !!safeRoomAt(c.f, c.x, c.z), enter: () => { $('safeTag').classList.add('show'); caption('쉼터 — 숨이 고르게 돌아온다'); }, exit: () => $('safeTag').classList.remove('show') },
+  { id: 'safeSave', g: 'safe', test: c => !!safeRoomAt(c.f, c.x, c.z), cd: 60, enter: () => save(true), stay: (c, dt) => { P.fear = Math.max(0, P.fear - dt * .5); P.stamina = Math.min(100, P.stamina + 10 * dt); } },
+];
+const ZN = createZones(ZONE_LIST, { fill: c => { c.f = P.floor; c.x = P.x; c.y = P.walkY || 0; c.z = P.z; }, done: id => EV.done.has(id), mark: id => EV.done.add(id) });
 /* ---------- 능력 발동 피드백 ---------- */
 let perkCD = 0;
 function perkFlash(text) { if (perkCD > 0) return; perkCD = 8; const el = $('perkTag'); el.textContent = text; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); sfx.tension(.2); }

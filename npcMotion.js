@@ -228,7 +228,7 @@ export function createMotion({ THREE }) {
   function snapClip(c) { for (let i = 0; i < NB; i++) c.bone[i].quaternion.toArray(c.clipQ, i * 4); for (let i = 0; i < 30; i++) c.fbones[i]?.quaternion.toArray(c.clipQ, (NB + i) * 4); c.clipP.copy(c.bone[0].position); c.hasClip = true; }
   function putClip(c) { for (let i = 0; i < NB; i++) c.bone[i].quaternion.fromArray(c.clipQ, i * 4); for (let i = 0; i < 30; i++) c.fbones[i]?.quaternion.fromArray(c.clipQ, (NB + i) * 4); c.bone[0].position.copy(c.clipP); c.gripLast.fill(1e9); }
   // 이번 프레임에 믹서가 필요한가 (여기서 다 세우는 동안은 쉰다)
-  function before(c, clip) { const own = ownsClip(clip); if (c.W < 0) c.W = own ? 1 : 0; if (own && c.W >= 1) return false; if (c.W > 0) putClip(c); return true; }
+  function before(c, clip) { const own = ownsClip(clip); if (c.W < 0) c.W = own ? 1 : 0; if (own && c.W >= 1) return false; if (c.W > 0 || c.mod) putClip(c); c.mod = false; return true; }
 
   const gAt = (c, x, z, y) => { if (!ground || c.holder.userData.carry) return c.flatY + (c.slope ? c.slope * ((x - c.wx) * Math.sin(c.mvYaw) + (z - c.wz) * Math.cos(c.mvYaw)) : 0); const g = ground(x, z, y, c.holder); return g == null || !Number.isFinite(g) || Math.abs(g - y) > .75 ? y : g; };
   // 발 디딜 자리: 앞뒤로 조금 옮겨 뒤꿈치가 윗단에 걸리거나 발끝이 다음 단에 박히지 않게
@@ -257,7 +257,7 @@ export function createMotion({ THREE }) {
   // ── 매 프레임 ──
   function update(c, dt, clip, far = 0) {
     const t0 = stats.on ? performance.now() : 0, own = ownsClip(clip), H = c.holder, U = H.userData;
-    c.W = own ? Math.min(1, c.W + dt / .34) : Math.max(0, c.W - dt / .3); if (c.W <= 0) { c.init = false; c.amp = 0; gaze(c, 0); swing(c, dt); return; }
+    c.W = own ? Math.min(1, c.W + dt / .34) : Math.max(0, c.W - dt / .3); if (c.W <= 0) { c.init = false; c.amp = 0; seated(c); gaze(c, 0); swing(c, dt); return; }
     if (far > 1 && c.W >= 1) { c.accDt += dt; if (++c.skip < far) { stats.skipped++; return; } dt = Math.min(.12, c.accDt); } c.skip = 0; c.accDt = 0;
     c.t += dt; rootOf(c); const dy0 = H.position.y - c.py; if (!c.init || Math.abs(c.wx - c.px) + Math.abs(c.wz - c.pz) > .9 + dt * 8 || Math.abs(dy0) > .9) reset(c);
     locomotion(c, dt, U); pelvis(c, dt, U, clip); torso(c, dt, U, clip); arms(c, dt, U, clip); legs(c); write(c, dt); if (far < 4) gaze(c, c.W); swing(c, dt);
@@ -463,9 +463,23 @@ export function createMotion({ THREE }) {
     const ca = clamp((c.L1 * c.L1 + l * l - c.L2 * c.L2) / (2 * c.L1 * l), -1, 1), sa = Math.sqrt(1 - ca * ca), qx = ux * ca + hx * sa, qy = uy * ca + hy * sa, qz = uz * ca + hz * sa; let bx = ux * l - qx * c.L1, by = uy * l - qy * c.L1, bz = uz * l - qz * c.L1; const m = hyp(bx, by, bz) || 1;
     LS[0] = HP[0] + qx * c.L1; LS[1] = HP[1] + qy * c.L1; LS[2] = HP[2] + qz * c.L1; LS[3] = bx / m; LS[4] = by / m; LS[5] = bz / m; LS[6] = hy * uz - hz * uy; LS[7] = hz * ux - hx * uz; LS[8] = hx * uy - hy * ux; LS[9] = qx; LS[10] = qy; LS[11] = qz;
   }
+  const SEAT = { yaw: .1, reach: .965, gap: .07, y: .085, roll: .12, out: .1, toe: -1.05 };   // 앉아 뻗은 다리: 옆으로 · 펴진 만큼 · 두 발 사이 절반 · 발목 높이 · 무릎 기울기 · 발끝 벌림 · 발끝 세움
   function legs(c) {
     const R = c.R; for (let i = 0; i < 2; i++) { const F = c.foot[i], h = (LEG + i * 4) * 4; hipOf(c, i); solveLeg(c, i, F); const ax = LS[6], ay = LS[7], az = LS[8], tx = -LS[9], ty = -LS[10], tz = -LS[11], bx = -LS[3], by = -LS[4], bz = -LS[5];
       qaxes(R, h, ax, ay, az, tx, ty, tz, ay * tz - az * ty, az * tx - ax * tz, ax * ty - ay * tx); qaxes(R, h + 4, ax, ay, az, bx, by, bz, ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx); qeul(R, h + 8, F.cyaw, F.a, 0); qeul(R, h + 12, F.cyaw, F.a - F.bend, 0); }
+  }
+
+  // 바닥에 앉은 클립(기대어 잠 · 깨어남 · 일어서기): 두 다리를 모아 옆으로 비스듬히 뻗는다. 골반이 올라오는 만큼 클립의 다리로 돌아간다 → 치마가 무릎을 덮는다
+  function seated(c) {
+    if (!c.skirt) return; const { R, P, Q, bone, X } = c, p = bone[0].position; qrot(c.RQ, 0, p.x * c.sc, p.y * c.sc, p.z * c.sc); X[0] = V[0] + c.RP.x; X[1] = V[1] + c.RP.y; X[2] = V[2] + c.RP.z;
+    const hy = X[1] / c.X0[0].y, w = 1 - ss(.34, .62, hy); if (w <= 0) return; c.mod = true;
+    const loc = (i, o) => { const q = bone[i].quaternion; T[o] = q.x; T[o + 1] = q.y; T[o + 2] = q.z; T[o + 3] = q.w; }; loc(0, 0); qmul(Q, 0, c.RQ, 0, T, 0); T[4] = -P[0]; T[5] = -P[1]; T[6] = -P[2]; T[7] = P[3]; qmul(R, 0, Q, 0, T, 4);
+    for (let i = 0; i < 2; i++) { const b = LEG + i * 4, h = b * 4, sg = i ? -1 : 1; hipOf(c, i);
+      const yaw = SEAT.yaw, L = (c.L1 + c.L2) * SEAT.reach, y = SEAT.y - HP[1], f = Math.sqrt(Math.max(.01, L * L - y * y)), tx = Math.sin(yaw) * f - sg * (c.hipX - SEAT.gap), tz = Math.cos(yaw) * f; let l = hyp(tx, y, tz), ux = tx / l, uy = y / l, uz = tz / l; l = Math.min(l, (c.L1 + c.L2) * .998);
+      const kx = SEAT.roll, ky = 1, d = kx * ux + ky * uy; let hx = kx - d * ux, hy2 = ky - d * uy, hz = -d * uz; const n = hyp(hx, hy2, hz); hx /= n; hy2 /= n; hz /= n;
+      const ca = clamp((c.L1 * c.L1 + l * l - c.L2 * c.L2) / (2 * c.L1 * l), -1, 1), sa = Math.sqrt(1 - ca * ca), qx = ux * ca + hx * sa, qy = uy * ca + hy2 * sa, qz = uz * ca + hz * sa; let bx = ux * l - qx * c.L1, by = uy * l - qy * c.L1, bz = uz * l - qz * c.L1; const m = hyp(bx, by, bz); bx /= m; by /= m; bz /= m; const ax = hy2 * uz - hz * uy, ay = hz * ux - hx * uz, az = hx * uy - hy2 * ux;
+      qaxes(R, h, ax, ay, az, -qx, -qy, -qz, ay * -qz + az * qy, az * -qx + ax * qz, ax * -qy + ay * qx); qaxes(R, h + 4, ax, ay, az, -bx, -by, -bz, ay * -bz + az * by, az * -bx + ax * bz, ax * -by + ay * bx); qeul(R, h + 8, yaw * .6 + sg * SEAT.out, SEAT.toe, 0);
+      for (let j = 0; j < 3; j++) { const o = h + j * 4; qmul(T, 8, R, o, P, o); qcmul(T, 0, j ? T : Q, j ? 12 : 0, T, 8); T[12] = T[8]; T[13] = T[9]; T[14] = T[10]; T[15] = T[11]; loc(b + j, 4); qmix(T, 0, T, 4, T, 0, w); bone[b + j].quaternion.set(T[0], T[1], T[2], T[3]); } }
   }
 
   // ── 뼈에 쓰기 ──

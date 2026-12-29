@@ -75,3 +75,11 @@ test('손 모양 · 인물 표가 온전하다 · 게임이 바닥 높이와 카
   for (const [n, g] of Object.entries(GRIPS)) assert.equal(g.length, 7, n); for (const id of [...IDS, 'guard', '_']) for (const k of ['step', 'wide', 'out', 'arm', 'sway', 'hip', 'lean', 'bounce', 'lag', 'limp', 'tempo']) assert.ok(Number.isFinite(PERSONA[id][k]), id + k);
   const G = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8'); assert.match(G, /npcVisuals\.motion\?\.setGround\(/); assert.match(G, /npcVisuals\.update\(dt, camera\.position\)/); assert.match(G, /handPoint\(body, 1, _hand, true\)/); assert.doesNotMatch(G, /characterModel\.position\.y = -cr/);
 });
+test('바닥에 앉아 잠든 자세: 두 다리를 모아 뻗고 치마가 허벅지를 덮는다 · 일어서면 클립의 다리로 돌아간다', async () => {
+  const p = await person('mina'), c = p.npc.bodyOf(p.h), K = c.skirt, a = new THREE.Vector3(), b = new THREE.Vector3(), y = new THREE.Vector3();
+  for (const n of ['SittingAgainstWall', 'Recovery']) { run(p, () => ({ x: 0, z: 0, yaw: 0, clip: n }), { T: 1.5 }); p.h.updateMatrixWorld(true);
+    const kl = wpos(p.bone.calf_l).clone(), kr = wpos(p.bone.calf_r).clone(), hip = wpos(p.bone.thigh_l).clone(); assert.ok(kl.distanceTo(kr) < .17, `${n}: 무릎 사이 ${(kl.distanceTo(kr) * 100).toFixed(1)}cm`); assert.ok(kl.y - hip.y < .16, `${n}: 무릎이 골반보다 ${((kl.y - hip.y) * 100).toFixed(1)}cm 높다`);
+    for (const s of ['l', 'r']) { const f = wpos(p.bone['foot_' + s]); assert.ok(f.y > .04 && f.y < .14, `${n}: 발목 높이 ${(f.y * 100).toFixed(1)}cm`); }
+    wpos(K.bones[0], a); y.set(0, 1, 0).transformDirection(K.bones[0].matrixWorld); b.copy(a).addScaledVector(y, -K.len); assert.ok(b.z > kl.z - .16, `${n}: 앞자락 끝에서 무릎까지 ${((kl.z - b.z) * 100).toFixed(1)}cm`); assert.ok(b.y > hip.y + .05, n + ': 앞자락이 허벅지 위에 있다'); }
+  const q = p.bone.thigh_l.quaternion, r = q.clone(); run(p, () => ({ x: 0, z: 0, yaw: 0, clip: 'StandUp' }), { T: 6 }); assert.ok(q.angleTo(r) > .5 && !c.mod, '서면 클립의 다리로 돌아간다');
+});

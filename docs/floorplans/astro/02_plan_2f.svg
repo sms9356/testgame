@@ -153,7 +153,7 @@
 <path d="M892.0 407.78 L887.55 423.66 L896.45 423.66Z" fill="#2e9a57" stroke="#2e9a57" stroke-width="1.60"/>
 <path d="M1004.18 186.06 L988.75 180.25 L987.98 189.12Z" fill="#2e9a57" stroke="#2e9a57" stroke-width="1.60"/>
 <path d="M1124.49 449.08 L1111.18 439.34 L1108.06 447.68Z" fill="#2e9a57" stroke="#2e9a57" stroke-width="1.60"/>
-<circle cx="1078.0" cy="378.02" r="6.82" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
+<circle cx="1287.56" cy="287.5" r="6.82" fill="#fff" stroke="#c02a1c" stroke-width="1.00"/>
 <path d="M138.08 1140.0 L138.08 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
 <circle cx="138.08" cy="51.9" r="11.16" fill="#fff" stroke="#c58b78" stroke-width="0.50"/>
 <path d="M334.0 1140.0 L334.0 64.3" fill="none" stroke="#c58b78" stroke-width="0.50" stroke-dasharray="12 4 2 4"/>
@@ -257,7 +257,7 @@
 <text x="544.49" y="981.51" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">운석 진열장</text>
 <text x="941.91" y="981.51" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">기구 진열장</text>
 <text x="1140.0" y="576.96" font-size="7.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle">소화전</text>
-<text x="1078.0" y="381.27" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">!</text>
+<text x="1287.56" y="290.75" font-size="9.3" fill="#c02a1c" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">!</text>
 <text x="389.18" y="356.05" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">천문 교육실  52.2㎡</text>
 <text x="743.2" y="388.07" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">계단홀  19.8㎡</text>
 <text x="901.55" y="356.05" font-size="11.8" fill="#1c2733" stroke="#fbfaf6" stroke-width="3" stroke-linejoin="round" paint-order="stroke" text-anchor="middle" font-weight="700">관측 돔실  52.2㎡</text>

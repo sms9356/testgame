@@ -109,7 +109,8 @@ def mep(l):
         c = CC.get(q['br'], '#444'); [fl(x, -z, r) for x, z, r in q['lamps']]; p = (q['sw'][0], -q['sw'][1]); sw(*p, q['sw'][2]); rest = [(x, -z) for x, z, _ in q['lamps']]; prev = (p[0] + math.sin(q['sw'][2]) * .12, p[1] - math.cos(q['sw'][2]) * .12)
         while rest: n = min(rest, key=lambda t: math.hypot(t[0] - prev[0], t[1] - prev[1])); rest.remove(n); s.used.add('CIRC'); s.poly('CIRC', [prev, n], False); prev = n
         s.text(q['lamps'][0][0] + .28, -q['lamps'][0][1] + .30, 'LP-%d %s' % (l + 1, q['br']), .12, 'CIRC', b=True)
-    for f, x, z, L, r, n in J.get('RAILS', []): f == l and (track(x, -z, L, r, n), s.text(x + .22, -z, 'P1 레일', .11, 'CIRC', rot=90))
+    for f, x, z, L, r, n, *_ in J.get('RAILS', []): f == l and (track(x, -z, L, r, n), s.text(x + .22, -z, 'P1 레일', .11, 'CIRC', rot=90))
+    for _id, f, _n, on, (x, z, r) in J.get('RAILSW', []): f == l and (sw(x, -z, r), [s.line('CIRC', (x + math.sin(r) * .12, -z - math.cos(r) * .12), (J['RAILS'][i][1], -J['RAILS'][i][2]), dash='3 3') for i in on])   # 레일 스위치
     for q in J['OUTLETS']: q[0] == l and (out(q[1], -q[2], q[3]), s.text(q[1] + math.sin(q[3]) * .38, -q[2] - math.cos(q[3]) * .38, q[4], .11, 'POWER'))
     for k, (x, z, r, f) in J['PANEL_AT'].items():
         if f == l: a, b = (.12, .40 if k == 'MP' else .27) if abs(math.sin(r)) > .5 else (.27, .10); s.rect('PANEL', x + math.sin(r) * .12 - a, x + math.sin(r) * .12 + a, -z - math.cos(r) * .10 - b, -z - math.cos(r) * .10 + b, fill='#12306a'); s.text(x + math.sin(r) * .55, -z - math.cos(r) * .32, k, .15, 'PANEL', b=True)

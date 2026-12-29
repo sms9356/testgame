@@ -156,6 +156,6 @@ for (const [f, x, z, ry, y] of FANS) put(F('VFAN'), f, x, z, ry, { y, t: 'vfan' 
 put(F('LPNO'), 1, PANEL_AT['LP-2'][0], NB_, 0, { y: 1.05, c: [.27, .10, .85], cz: .08, t: 'lpnl1' }); put(F('LPND'), 1, PANEL_AT['LP-2'][0] - .25, NB_ + .14, 0, { y: 1.05, t: 'lpnd1' });
 export const KIT = Object.freeze(K);
 // 이야기 조사 지점 (기존 증거 id 그대로): [x, z, y, 층]. astro_scope 는 관측 책상 위 관측 일지 (망원경 자체는 astroLife.js 로 돌리고 들여다본다)
-export const ANCHORS = { astro_console: [6.10, S0 - 1.55, 1.1, 0], astro_orrery: [4.10, -3.15, 1.1, 0], astro_case: [3.62, -6.55, 1.1, 0], astro_scope: [IX - .78, -5.45, DK.H + 1.0, 1] };
+export const ANCHORS = { astro_console: [6.10, S0 - 1.55, 1.1, 0], astro_orrery: [4.10, -3.15, 1.1, 0], astro_case: [3.62, -6.55, 1.1, 0], astro_scope: [IX - .98, -5.45, DK.H + 1.0, 1] };
 // 관람 동선 (도면): [층, 점들]
 export const ROUTE = [[0, [[0, 8.0], [0, 3.6], [-1.2, 3.4], [-1.2, .3], [2.9, .3], [2.9, -5.6], [6.0, -6.5], [7.9, -5.4], [7.9, -3.3], [5.4, -2.9], [5.2, -.3], [-2.7, -.3], [-2.7, -2.4], [-3.4, -3.0]]], [1, [[.8, -3.6], [.8, -.3], [2.4, -.3], [2.4, -6.4], [2.9, -7.2], [5.2, -7.0], [5.2, -3.2], [6.8, -2.6]]]];

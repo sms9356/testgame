@@ -5942,7 +5942,7 @@ function applyThirdPerson(dt, yaw, pitch) {
   const third = view === 3 && !P.inElev && !inCar && !(RBG && RBG.liftNear && RBG.liftNear(P)) && !P.hiding && state !== 'dead' && state !== 'intro' && state !== 'menu';
   camDistNow = lerp(camDistNow, third ? SET.camDist : 0, Math.min(1, dt * 7));
   const F = floors[P.floor];
-  { const u = pm.g.userData, own = camDistNow < .05 && !!(LIFTM && LIFTM.near); u.mirrorLive = own; u.holdLight = u.showProp = own && P.light && P.battery > 0; u.headPitch = own ? pitch : NaN; if (own) poseBody(yaw, pitch, true); }   // 1인칭이어도 승강기 거울 앞에서는 몸이 따라 움직인다 (화면에는 없다)
+  { const u = pm.g.userData, own = camDistNow < .05 && !!(LIFTM && LIFTM.near); u.mirrorLive = own; u.lampOn = P.light && P.battery > 0; u.holdLight = u.showProp = own && u.lampOn; u.headPitch = own ? pitch : NaN; if (own) poseBody(yaw, pitch, true); }   // 1인칭이어도 승강기 거울 앞에서는 몸이 따라 움직인다 (화면에는 없다)
   if (camDistNow < .05) { pm.g.visible = false; const rk = INT_ANIM.reachK || 0; flash.position.set(.12 - rk * .03, -.08 + rk * .025, -rk * .08); fx.cone.position.set(.12 - rk * .03, -.08 + rk * .025, -.15 - rk * .08);
     flash.target.position.set(-6 * Math.sin(MF.lagYaw), 6 * Math.sin(MF.lagPitch), -6); fx.cone.rotation.set(MF.lagPitch, MF.lagYaw, 0); return; }   // 손전등은 시선보다 살짝 늦게 따라온다 (손에 든 느낌)
   const fx3 = -Math.sin(yaw) * Math.cos(pitch), fy3 = Math.sin(pitch), fz3 = -Math.cos(yaw) * Math.cos(pitch), rx = Math.cos(yaw), rz = -Math.sin(yaw);
@@ -9825,7 +9825,7 @@ if (RBG) lateTimer(() => { try { const n = SMART.install({ THREE, scene, world, 
   if (!NORENDER) try { const pm = makePMREM(renderer); RBG.elevEnv(pm); pm.dispose(); } catch (e) { console.warn('[elevator env]', e); }   // 칸 · 승강장 스테인리스에 비칠 환경 두 장 (한 번만)
   if (!NORENDER && !ENGINE.webgpu) LIFTM = createLiftMirror({ THREE, renderer, scene, camera, lifts: RBG.lifts, P, tier: () => IGPU || SET.quality === 'igpu' ? 'igpu' : qCur, prepare: warmPrep, restore: warmRestore,   // 뒷벽 거울 속 사람 (elevatorMirror.js)
     people: () => { MIRP.length = 0; for (const h of npcVisuals._rigs.keys()) MIRP.push(h === pm?.g ? MIRME : (h._mirP ||= { holder: h, self: false })); if (pm) MIRME.holder = pm.g; return MIRP; }, selfOn: () => !P.hiding && !['dead', 'intro', 'menu'].includes(state),
-    lens: v => { const g = pm && pm.g.userData.holdLight ? npcVisuals._rigs.get(pm.g)?.prop : null; return g ? g.children[2].getWorldPosition(v) : flash.getWorldPosition(v); } });
+    lens: v => { const at = pm && pm.g.userData.holdLight ? npcVisuals._rigs.get(pm.g)?.lampAt : null; return at ? at(v) : flash.getWorldPosition(v); } });
   try { const pr = relayCampusPaths({ world, footprints: [...RBG.footprints, ...(RBG.liftTowers || [])] }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
   try { PLANTS = installPlants({ scene, world, floors, footprints: RBG.footprints, blocks: RBG.liftTowers }); PLANTS.setQuality(IGPU ? 0 : 1); setShrubSink(PLANTS.takeShrubs); console.info('[화단 v573]', PLANTS.info); } catch (e) { console.error('[plants]', e); }
  

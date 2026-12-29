@@ -814,7 +814,9 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
       if (rig.thighL && rig.calfL) { model.updateMatrixWorld(true); entry.sitDrop = rig.thighL.getWorldPosition(new THREE.Vector3()).distanceTo(rig.calfL.getWorldPosition(new THREE.Vector3())) * .92; }
       entry.baseY = model.position.y;
       { const a0 = holder.userData.npcAction, r0 = a0 && entry.strideRef && entry.strideRef.get(a0.getClip()); if (r0) a0.timeScale = r0.dir; }
-      if (id === 'mina' || id === 'seoyeon') { entry.sway = addSecondaryWobble(model); entry.prop = attachFlashlight(model, rig); } else if (id === 'jihun') entry.prop = attachFlashlight(model, rig);
+      if (id === 'mina' || id === 'seoyeon') { entry.sway = addSecondaryWobble(model); entry.prop = attachFlashlight(model, rig); }
+      { const ln = !entry.prop && model.getObjectByName('Guard_FlashlightLens'), pl = entry.prop && entry.prop.children[2]; if (ln && ln.material && !Array.isArray(ln.material)) { ln.material = ln.material.clone(); entry.ownLens = ln; ln.userData.lit = ln.material.emissiveIntensity; }   // 지훈은 모델에 손전등이 들어 있다
+        entry.lampAt = pl ? v => pl.getWorldPosition(v) : ln ? v => ln.getVertexPosition(0, v).applyMatrix4(ln.matrixWorld) : null; }   // 손전등 유리의 월드 자리 (승강기 거울)
       rigs.set(holder, entry);
 
       if (prepare) { try { await prepare(pivot); } catch (e) {} }
@@ -1095,6 +1097,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
       sw.x = Math.max(-.05, Math.min(.05, sw.x + sw.vx * dt)); sw.z = Math.max(-.05, Math.min(.05, sw.z + sw.vz * dt));
       sw.u.uSway.value.set(sw.x + bob, 0, sw.z); sw.u.uSwayT.value = tNow;
     }
+    if (entry.ownLens && holder.userData.lampOn != null) entry.ownLens.material.emissiveIntensity = holder.userData.lampOn ? entry.ownLens.userData.lit : .02;   // 껐으면 유리도 꺼진다
     if (entry.prop) entry.prop.visible = !!holder.userData.showProp && !holder.userData.workPose;   // 콘솔 앞에서는 손전등을 내려놓는다
   }
   function update(dt) {

@@ -10,7 +10,7 @@ import { collectWarm, warmBatches } from './shaderWarm.js?v=573';
 
 export const FAR = 9, FADE = 1.5;   // 이보다 먼 주인공은 비추지 않는다 (마지막 1.5m 는 서서히)
 // 등급마다 그림 크기 · 계단 줄이기 · 몇 프레임에 한 번
-export const TIERS = Object.freeze({ igpu: { w: 320, h: 320, ms: 0, every: 3 }, low: { w: 384, h: 384, ms: 0, every: 2 }, mid: { w: 640, h: 640, ms: 4, every: 1 }, high: { w: 896, h: 896, ms: 4, every: 1 }, ultra: { w: 1024, h: 1024, ms: 4, every: 1 } });
+export const TIERS = Object.freeze({ igpu: { w: 320, h: 320, ms: 2, every: 3 }, low: { w: 416, h: 416, ms: 4, every: 2 }, mid: { w: 640, h: 640, ms: 4, every: 1 }, high: { w: 896, h: 896, ms: 4, every: 1 }, ultra: { w: 1024, h: 1024, ms: 4, every: 1 } });
 
 // ── 순수 식 (시험도 쓴다). 자리는 모두 칸 좌표: x 가운데 0 · y 칸 바닥 0 · u 복도 쪽 + ──
 // 비칠 수 있는 자리인가: 칸 안이거나, 문이 열렸을 때 그 앞 복도

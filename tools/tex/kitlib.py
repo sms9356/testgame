@@ -174,7 +174,7 @@ def glass_mat(prefix):
     except Exception: GLASS.blend_method = 'BLEND'
     return GLASS
 def run_kit(KIT, prefix):   # -- <출력 폴더> [미리보기 앞이름 또는 -] [이름,이름] [fast]
-    DONE = []; sc.cycles.samples = 16; FAST, LOOK = 'fast' in ARG[3:], 'look' in ARG[3:]   # look: 굽지 않고 재질을 바로 렌더해 본다
+    DONE = []; sc.cycles.samples = int(os.environ.get('KIT_SPP', 16)); FAST, LOOK = 'fast' in ARG[3:], 'look' in ARG[3:]   # look: 굽지 않고 재질을 바로 렌더해 본다
     for name, (fn, size) in KIT.items():
         if ONLY and name not in ONLY: continue
         PARTS.clear(); CLONE.clear(); fn()

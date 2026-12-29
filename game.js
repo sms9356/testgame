@@ -9218,7 +9218,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
         const sz0 = z0 + .2, sz1 = sz0 + 3.0; pbox(6.0, .32, 3.0, deckM, ax, .16, (sz0 + sz1) / 2, O); for (let k = 0; k < 15; k++) pbox(.01, .005, 3.0, PM(0x6a4424, .8), ax - 3 + k * .4, .322, (sz0 + sz1) / 2, O, { cast: false });
         F0.col.push({ x1: ax - 3.0, x2: ax + 3.0, z1: sz0, z2: sz1, h: .32 });
         pbox(6.4, 1.8, .3, concM, ax, .9, z0 + .05, O); F0.col.push({ x1: ax - 3.2, x2: ax + 3.2, z1: z0 - .1, z2: z0 + .2 });
-        [-1, 1].forEach(s => { pbox(.7, .9, 2.0, concM, ax + s * 3.45, .45, sz0 + 1.0, O); F0.col.push({ x1: ax + s * 3.45 - .35, x2: ax + s * 3.45 + .35, z1: sz0, z2: sz0 + 2.0 }); });
+        [-1, 1].forEach(s => { pbox(.68, .9, 2.0, concM, ax + s * 3.44, .45, sz0 + 1.0, O); F0.col.push({ x1: ax + s * 3.45 - .35, x2: ax + s * 3.45 + .35, z1: sz0, z2: sz0 + 2.0 }); });
         // 아치형 캐노피 (현 7.6m · 높이 0.8m) + 기둥 4
         { const R = 9.4, th = 2 * Math.asin(3.9 / R), top = 4.1, geo = new THREE.CylinderGeometry(R, R, 4.4, 24, 1, true, -th / 2, th); geo.rotateX(-Math.PI / 2); pmesh(geo, roofM2, ax, top - R, sz0 + 1.5, O); }
         [[-3.6, sz0 - .1], [3.6, sz0 - .1], [-3.6, sz1 + .2], [3.6, sz1 + .2]].forEach(([dx, z]) => { pbox(.18, 3.4, .18, steelM, ax + dx, 1.7, z, O); F0.col.push({ x1: ax + dx - .1, x2: ax + dx + .1, z1: z - .1, z2: z + .1 }); });
@@ -9230,7 +9230,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
         [-1.2, 0, 1.2].forEach(d => { pcyl(.12, .12, .02, PM(0x1a1a1a, .5), ax + d, .33, sz1 - .5, O); pcyl(.012, .012, 1.4, PM(0x1a1a1a, .4, .5), ax + d, 1.02, sz1 - .5, O); });
         pcyl(.04, .18, 1.05, darkF, ax + .6, .84, sz0 + 1.9, O); pbox(.52, .34, .04, woodM, ax + .6, 1.38, sz0 + 1.9, O, { rx: -.35 });   // 지휘 보면대
         [-1, 1].forEach(s => { pbox(1.2, .8, .8, PM(0x1a1a1c, .5, .4), ax + s * 2.4, .72, z0 + .7, O); F0.col.push({ x1: ax + s * 2.4 - .6, x2: ax + s * 2.4 + .6, z1: z0 + .3, z2: z0 + 1.1 }); });
-        pbox(.5, .7, .2, PM(0xc8ccd0, .4, .5), ax + 3.0, 1.2, z0 + .3, O);
+        pbox(.5, .7, .2, PM(0xc8ccd0, .4, .5), ax + 3.0, 1.2, z0 + .305, O);
         // 남측 계단식 관람석 3열 (목재 벤치 · 중앙 통로 · 높이 0.15 단씩)
         { const cxA = ax, czA = sz1 - .3; [2.3, 3.0, 3.7].forEach((R, r) => { const h = .15 * (r + 1), n = 7; [-1, 1].forEach(s => { for (let k = 0; k < n; k++) { const a = s * (.18 + (k + .5) * (1.0 / n)), px = cxA + Math.sin(a) * R, pz = czA + Math.cos(a) * R; const L = 2 * R * Math.sin(.5 / n) + .05;
               if (pz > z1 - .1) continue; const m1 = pbox(L, h, .6, concM, px, h / 2, pz, O); m1.rotation.y = a; const m2 = pbox(L, .05, .4, deckM, px, h + .025, pz, O, { cast: false }); m2.rotation.y = a; F0.col.push({ x1: px - .3, x2: px + .3, z1: pz - .3, z2: pz + .3, h: h + .05 }); } }); }); }
@@ -9272,7 +9272,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
         pbox(.14, 2.3, .14, darkF, -6.8, 1.15, 62.2, O); pbox(.14, 2.3, .14, darkF, -4.4, 1.15, 62.2, O);
         pbox(2.6, 1.35, .12, woodM, -5.6, 1.65, 62.2, O);
         const gcv = document.createElement('canvas'); gcv.width = 1230; gcv.height = 600; drawGuide(gcv.getContext('2d'), 1230, 600, { zones: FAC_ZONES, net: window.__pathNET || [], shells: RBG ? RBG.mapData(0, 0, 0).shells : null, here: { x: -5.6, z: 62.2 }, notes: ['방문하신 분께', '· 경비실에서 방문증을 받아 주십시오', '· 차량은 교내에서 시속 10km 이하', '· 교내는 모두 금연 구역입니다', '· 야간자율학습 뒤에는 정문을 닫습니다', '· 문의: 본관 1층 행정실'] }); const guideT = new THREE.CanvasTexture(gcv); guideT.colorSpace = THREE.SRGBColorSpace; guideT.anisotropy = 8; const guideM = new THREE.MeshLambertMaterial({ map: guideT, emissive: 0xffffff, emissiveMap: guideT, emissiveIntensity: .12 });
-        pmesh(new THREE.PlaneGeometry(2.42, 1.18), guideM, -5.6, 1.65, 62.13, O, { ry: Math.PI, cast: false }); pmesh(new THREE.PlaneGeometry(2.42, 1.18), guideM, -5.6, 1.65, 62.27, O, { cast: false });   // 양면: 정문으로 들어오는 사람도 본다
+        pmesh(new THREE.PlaneGeometry(2.42, 1.18), guideM, -5.6, 1.65, 62.126, O, { ry: Math.PI, cast: false }); pmesh(new THREE.PlaneGeometry(2.42, 1.18), guideM, -5.6, 1.65, 62.274, O, { cast: false });   // 양면: 정문으로 들어오는 사람도 본다
         F0.col.push({ x1: -6.9, x2: -4.3, z1: 62.0, z2: 62.4 });
         world.props.push({ kind: 'robj', k: 'campus_map_board', t: 'campus', floor: 0, x: -5.6, z: 61.3, y: 1.5, r: 2.0, label: '캠퍼스 종합 안내도 살펴보기' });
       }

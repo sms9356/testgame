@@ -653,7 +653,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pbox(8.8, .26, 3.2, stoneM, 0, 2.72, .1, dg);
       pbox(8.2, .85, .08, darkMetal, 0, .425, 1.25, dg);
       pbox(7.2, .45, .45, woodLight, 0, .225, -.75, dg);
-      pbox(7.2, .45, .08, woodDark, 0, .62, -.95, dg);
+      pbox(7.18, .45, .08, woodDark, 0, .62, -.95, dg);
       pmesh(new THREE.PlaneGeometry(3.2, .38), new THREE.MeshBasicMaterial({ map: makeSign(di === 0 ? 'HOME DUGOUT · 서린고 야구부' : 'GUEST DUGOUT · 방문팀 덕아웃', '#162836', '#f0ead6', 22) }), 0, 2.72, 1.72, dg, { cast: false });
       addCol(cx + dx - 1.5, cx + dx + 1.5, cz - 1.8, cz + 6.8);
     });

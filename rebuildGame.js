@@ -168,13 +168,13 @@ export function installRebuild({ THREE, scene, floors, world }) {
     for (const s of [-1, 1]) bx(mWall, s < 0 ? cx - so : cx + so - .16, s < 0 ? cx - so + .16 : cx + so, y0 + 3.3, yt, za, zb);
     // 접합부: 외벽 앞 신축 이음(검은 실링) + 알루미늄 덮개 띠 (ㄷ자 테두리)
     for (const [zw, d] of [[BRZ1, 1], [BRZ2, -1]]) { const z1 = Math.min(zw, zw + d * .06), z2 = Math.max(zw, zw + d * .06), z3 = Math.min(zw + d * .06, zw + d * .14), z4 = Math.max(zw + d * .06, zw + d * .14);
-      bx(mJoint, cx - so - .03, cx - hw, yb - .03, yt + .09, z1, z2, false); bx(mJoint, cx + hw, cx + so + .03, yb - .03, yt + .09, z1, z2, false);   // ㄷ자 실링 (통로 안은 비운다)
+      bx(mJoint, cx - so - .03, cx - hw - .004, yb - .03, yt + .09, z1, z2, false); bx(mJoint, cx + hw + .004, cx + so + .03, yb - .03, yt + .09, z1, z2, false);   // ㄷ자 실링 (통로 안은 비운다)
       bx(mJoint, cx - hw, cx + hw, yb - .03, y0 - .21, z1, z2, false); bx(mJoint, cx - hw, cx + hw, y0 + 3.11, yt + .09, z1, z2, false);
       [[cx - so - .1, cx - so + .02], [cx + so - .02, cx + so + .1]].forEach(([a, b]) => bx(mAlu, a, b, yb - .08, yt + .12, z3, z4, false));
       bx(mAlu, cx - so - .1, cx + so + .1, yt + .06, yt + .14, z3, z4, false); bx(mAlu, cx - so - .1, cx + so + .1, yb - .1, yb - .02, z3, z4, false); }
     // 실내 옆벽과 같은 줄의 충돌벽 (예전엔 오른쪽 벽 바깥 0.3m 까지 걸어 들어갔다) + 건물 출입구가 통로보다 넓으면 벽 두께만큼 메움
     for (const s of [-1, 1]) WK.col.push({ x1: s < 0 ? cx - hw : cx + hw - .2, x2: s < 0 ? cx - hw + .2 : cx + hw, z1: BRZ1, z2: BRZ2, y1: y0, y2: y0 + 2.95 });
-    for (const [B, zf] of [[MAIN, BRZ2], [ANX, BRZ1]]) { const core = B.layout.rooms.find(r => r.kind === 'core'), xs = [core.x1 + 2.6, core.x2 - 2.6].map(x => B.toWorld(x, B.layout.zN)[0]), oa = Math.min(...xs), ob = Math.max(...xs), dz = zf === BRZ2 ? 1 : -1, z1 = Math.min(zf, zf + dz * B.spec.outer), z2 = Math.max(zf, zf + dz * B.spec.outer);
+    for (const [B, zf] of [[MAIN, BRZ2], [ANX, BRZ1]]) { const core = B.layout.rooms.find(r => r.kind === 'core'), xs = [core.x1 + 2.6, core.x2 - 2.6].map(x => B.toWorld(x, B.layout.zN)[0]), oa = Math.min(...xs), ob = Math.max(...xs), dz = zf === BRZ2 ? 1 : -1, z1 = Math.min(zf + dz * .003, zf + dz * B.spec.outer), z2 = Math.max(zf + dz * .003, zf + dz * B.spec.outer);
       if (oa < cx - hw + .2) { bx(mWall, oa - .01, cx - hw + .2, y0, y0 + 2.42, z1, z2); WK.col.push({ x1: oa, x2: cx - hw + .2, z1, z2, y1: y0, y2: y0 + 2.42 }); }
       if (ob > cx + hw - .2) { bx(mWall, cx + hw - .2, ob + .01, y0, y0 + 2.42, z1, z2); WK.col.push({ x1: cx + hw - .2, x2: ob, z1, z2, y1: y0, y2: y0 + 2.42 }); } }
   }

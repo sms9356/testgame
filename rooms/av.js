@@ -36,7 +36,7 @@ function sheet(C, id, px, maxW, L) {
 const own = C => (k, x1, ...a) => C.box(k, x1 - .0006, ...a);
 // 바닥 마감 · 옆벽 허리판 1.2m (별관 옛 방과 같은 치수)
 const shell = (C, R, floor, top, cut) => { const { x1, x2, z1, z2, y0 } = R, box = own(C); box(floor, x1, x2, y0 + .02, y0 + top, z1, z2);
-  for (const s of 'WE') { const f = (a, b) => s === 'W' ? [x1 + a, x1 + b] : [x2 - b, x2 - a]; box('wain', ...f(.004, .018), y0, y0 + 1.2, z1 + .12, z2 - .12); for (const [a, b] of s === 'W' && cut ? [[z1 + .12, cut[0]], [cut[1], z2 - .12]] : [[z1 + .12, z2 - .12]]) box('trim', ...f(0, .03), y0 + 1.2, y0 + 1.24, a, b); } };   // cut = 서쪽 벽 몰딩을 끊는 z 구간 (화이트보드 뒤)
+  for (const s of 'WE') { const f = (a, b) => s === 'W' ? [x1 + a, x1 + b] : [x2 - b, x2 - a]; box('wain', ...f(.004, .016), y0, y0 + 1.2, z1 + .12, z2 - .12); for (const [a, b] of s === 'W' && cut ? [[z1 + .12, cut[0]], [cut[1], z2 - .12]] : [[z1 + .12, z2 - .12]]) box('trim', ...f(0, .03), y0 + 1.2, y0 + 1.24, a, b); } };   // cut = 서쪽 벽 몰딩을 끊는 z 구간 (화이트보드 뒤)
 // 벽에 붙인 것 알리기: 자동 사진 액자(artFrames) · 옛 사물(smartObjects)이 겹쳐 걸리지 않게
 const claim = (C, R, s, u, y, w, h, id = 'roomSetAV') => { const { x1, x2, z1, z2, y0 } = R, e = s === 'N' ? z1 : s === 'S' ? z2 : s === 'W' ? x1 : x2, ns = s === 'N' || s === 'S'; C.wallDeco.push({ id, y1: y0 + y - h / 2, y2: y0 + y + h / 2, ...(ns ? { x1: u - w / 2, x2: u + w / 2, z1: e - .05, z2: e + .05 } : { x1: e - .05, x2: e + .05, z1: u - w / 2, z2: u + w / 2 }) }); C.artAvoid.push(ns ? { x: u, z: e, y: y0 + y, r: w / 2 + .3 } : { x: e, z: u, y: y0 + y, r: w / 2 + .3 }); };
 

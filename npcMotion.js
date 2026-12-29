@@ -108,9 +108,9 @@ export function createMotion({ THREE }) {
     const c = { id, per: PERSONA[id] || PERSONA._, holder, pivot, model, bone, fbones, P, off, X0, RQ, RP, sc, fb, fd, sole, L1, L2, A1: len(ARM + 1, ARM + 2), A2: len(ARM + 2, ARM + 3), hipX: Math.abs(X0[LEG].x), hipY, baseH, legL, palm: handLen(model, inv, X0),
       R: new Float64Array(NB * 4), Q: new Float64Array(NB * 4), X: new Float64Array(NB * 3), clipQ: new Float64Array((NB + 30) * 4), clipP: new THREE.Vector3(), hasClip: false,
       W: -1, eul: new Float64Array(18), grip: new Float64Array(GK * 2), gripT: new Float64Array(GK * 2), gripLast: new Float64Array(GK * 2).fill(1e9), K: new Float64Array(24),
-      foot: [mkFoot(), mkFoot()], init: false, t: (id.length * 7.3 + (id.charCodeAt(0) || 0)) % 60, seed: (id.charCodeAt(id.length - 1) || 1) * .37, phase: 0, lastPh: 0, loco: false, run: 0, back: 0, backOn: false, amp: 0, vx: 0, vz: 0, v: 0, px: 0, py: 0, pz: 0, face: 0, yawRate: 0, legYaw: 0, mvYaw: 0, baseY: 0, drop: 0, slope: 0, acc: 0, lean: 0, land: 0, landV: 0, airK: 0, look: new Float64Array(8), eye: [0, 0], stepCd: 0, stand: 0, fid: 6, side: 0, contacts: 0, lastContact: -1, torch: null, skip: 0, accDt: 0, ws: 0, far: 0 };
+      foot: [mkFoot(), mkFoot()], init: false, jOff: 0, jR: 0, jT: 9, jk: 0, t: (id.length * 7.3 + (id.charCodeAt(0) || 0)) % 60, seed: (id.charCodeAt(id.length - 1) || 1) * .37, phase: 0, lastPh: 0, loco: false, run: 0, back: 0, backOn: false, amp: 0, vx: 0, vz: 0, v: 0, px: 0, py: 0, pz: 0, face: 0, yawRate: 0, legYaw: 0, mvYaw: 0, baseY: 0, drop: 0, slope: 0, acc: 0, lean: 0, land: 0, landV: 0, airK: 0, look: new Float64Array(8), eye: [0, 0], stepCd: 0, stand: 0, fid: 6, side: 0, contacts: 0, lastContact: -1, torch: null, skip: 0, accDt: 0, ws: 0, far: 0 };
     for (let i = 0; i < 2; i++) { GRIPS.rest.forEach((g, k) => { c.grip[i * GK + k] = c.gripT[i * GK + k] = g; }); }
-    c.girth = girthOf(model, inv, bone); c.mouth = mouthOf(model, inv, X0); c.abd = abdFor(c); c.torch = findTorch(model, inv, bone, X0, canon, Q0); c.grip0 = new Float64Array([...GRIPS.rest, ...GRIPS.rest]); if (!opt || opt.props !== false) props(c, id); torchFrame(c); dirLeg.copy(X0[LEG + 1]).sub(X0[LEG]).normalize(); skirt(c, inv); snapClip(c); return c;
+    c.girth = girthOf(model, inv, bone); c.mouth = mouthOf(model, inv, X0); c.front = frontOf(model, inv, bone, X0); c.abd = abdFor(c); c.torch = findTorch(model, inv, bone, X0, canon, Q0); c.grip0 = new Float64Array([...GRIPS.rest, ...GRIPS.rest]); if (!opt || opt.props !== false) props(c, id); torchFrame(c); dirLeg.copy(X0[LEG + 1]).sub(X0[LEG]).normalize(); skirt(c, inv); eyesOf(c); snapClip(c); return c;
   }
   const mkFoot = () => ({ sw: false, x: 0, z: 0, y: 0, yaw: 0, a: 0, bend: 0, s: 0, T: 0, x0: 0, z0: 0, y0: 0, yaw0: 0, a0: 0, b0: 0, x1: 0, z1: 0, y1: 0, yaw1: 0, a1: 0, age: 9, pre: false, q: 0, lift: 0, seen: 0, loco: false, hx: 0, hz: 0, hyaw: 0, cx: 0, cy: 0, cz: 0, cyaw: 0, hxT: 0, hzT: 0, over: 0, dn: 0, near: 0 });
   const handLen = (model, inv, X0) => { const b = model.getObjectByName('middle_01_l'); if (!b) return .09; return new THREE.Vector3().setFromMatrixPosition(_m2.multiplyMatrices(inv, b.matrixWorld)).distanceTo(X0[ARM + 3]); };
@@ -134,6 +134,8 @@ export function createMotion({ THREE }) {
   function mouthOf(model, inv, X0) { let y0 = 9, y1 = -9, z = -9; eachVert(model, inv, /teeth/i, v => { y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); z = Math.max(z, v.z); }); return y1 < 0 ? { y: -.045, z: .12 } : { y: (y0 + y1) / 2 - X0[HD].y, z: z - X0[HD].z }; }
   // 몸통 · 치마의 반쪽 폭(높이 4cm 마다): 내린 손이 옷을 뚫지 않게 팔을 벌릴 각을 정한다
   function girthOf(model, inv, bone) { const G = new Float64Array(40), arms = new Set(); for (const s of [0, 1]) for (let k = 0; k < 4; k++) arms.add(bone[ARM + s * 4 + k]); eachVert(model, inv, /suit|skirt|body|pants|uniform/i, (v, b) => { if (arms.has(b) || /_0\d_[lr]$/.test(b.name) || Math.abs(v.z - .0) > .13) return; const i = (v.y / .04) | 0; if (i >= 0 && i < 40) G[i] = Math.max(G[i], Math.abs(v.x)); }); return G; }
+  // 가슴 뼈에서 옷 앞면까지 — 사람마다 다르다(교복 13cm · 점퍼 20cm 남짓). 손을 가슴 앞에 두는 자세는 그만큼 앞으로 낸다
+  function frontOf(model, inv, bone, X0) { let z = 0; eachVert(model, inv, /suit|uniform/i, (v, b) => { if (Math.abs(v.x) < .13 && v.y > X0[CH].y - .16 && v.y < X0[CH].y + .1 && !/arm|hand|clav/.test(b.name)) z = Math.max(z, v.z - X0[CH].z); }); return z ? clamp(z - .13, 0, .12) : 0; }
   function abdFor(c) { const sx = Math.abs(c.X0[ARM + 1].x), sy = c.X0[ARM + 1].y, e = 13 * DEG; for (let a = 3; a < 24; a += .5) { const s = Math.sin(a * DEG), k = Math.cos(a * DEG); let ok = true;
       for (let d = .3; d <= 1.001 && ok; d += .1) { const l = c.A1 + (c.A2 + c.palm * .9) * d * (d < .99 ? .9 : 1), fore = l - c.A1, x = sx + s * c.A1 + s * fore * .55, y = sy - k * c.A1 - Math.cos(e) * fore, g = c.girth[clamp((y / .04) | 0, 0, 39)]; if (x - .042 < g) ok = false; } if (ok) return a * DEG; } return 24 * DEG; }
   // GLB 에 든 손전등(지훈 · 경비원): 손 좌표에서 어느 쪽을 비추나
@@ -184,6 +186,24 @@ export function createMotion({ THREE }) {
     const d = kneeB.clone().sub(hipB).normalize(), rr = [0, 0], S1 = [.16, Math.min(.36, yH - hem)]; eachVert(model, inv, /body/i, (q, b) => { if (b !== bone[LEG]) return; const e = q.clone().sub(X0[LEG]), t = e.dot(dirLeg), r = e.addScaledVector(dirLeg, -t).length(); for (let i = 0; i < 2; i++) if (Math.abs(t - S1[i]) < .05 && r < .13) rr[i] = Math.max(rr[i], r); }); for (let i = 0; i < 2; i++) if (rr[i] < .05) rr[i] = [.088, .074][i];
     c.skirt = { bones, rw, rh, rr, S1, len: yP - hem, yP: yP - yH, zc: zc - hipB.z, hipX: hipB.x, spread: Math.atan2(d.x, -d.y), b: new Float64Array(NP), vb: new Float64Array(NP), P0, pi, off: p0.clone().sub(new THREE.Vector3(0, yH, hipB.z)), k0: k0.x, th: 0, init: false, vy: 0, py: 0, px: 0, pz: 0 };
   }
+  // ── 눈: GLB 의 눈알은 머리에 붙어 있다 → 눈마다 뼈를 하나씩 달아 시선이 고개보다 먼저 간다 (눈 정점은 모두 그 눈 뼈만 따른다) ──
+  const EY = .36, EP = .2;
+  function eyesOf(c) {
+    const { model, bone } = c; let M = null; model.traverse(o => { if (!M && o.isSkinnedMesh && /_eyes$/i.test(o.name)) M = o; }); const hd = M ? M.skeleton.bones.indexOf(bone[HD]) : -1; if (hd < 0) return;
+    const sk = M.skeleton, J = sk.bones, { position: Pz, skinIndex: SI, skinWeight: SW } = M.geometry.attributes; if (!(SI.array instanceof Uint8Array || SI.array instanceof Uint16Array)) return;
+    const v = new THREE.Vector3(), bx = [new THREE.Box3(), new THREE.Box3()], side = new Uint8Array(Pz.count); for (let i = 0; i < Pz.count; i++) { v.fromBufferAttribute(Pz, i).applyMatrix4(M.bindMatrix); bx[side[i] = v.x > 0 ? 0 : 1].expandByPoint(v); } if (bx[0].isEmpty() || bx[1].isEmpty()) return;
+    const p0 = new THREE.Vector3(), q0 = new THREE.Quaternion(), k0 = new THREE.Vector3(); new THREE.Matrix4().copy(sk.boneInverses[hd]).invert().decompose(p0, q0, k0); const qi = q0.invert(), base = J.length, bones = [];
+    for (const b of bx) { const r = (b.max.x - b.min.x) / 2, at = new THREE.Vector3((b.max.x + b.min.x) / 2, (b.max.y + b.min.y) / 2, b.max.z - r - .001), e = new THREE.Bone(); if (r < .008 || r > .03) return; e.name = 'eye_' + (bones.length ? 'r' : 'l'); e.position.copy(at).sub(p0).applyQuaternion(qi).divide(k0); e.quaternion.copy(qi); bones.push(e); e.userData.at = at; }   // 눈알 가운데 = 각막 앞에서 반지름만큼 뒤
+    for (const e of bones) { bone[HD].add(e); J.push(e); sk.boneInverses.push(new THREE.Matrix4().compose(e.userData.at, new THREE.Quaternion(), k0).invert()); }
+    sk.init(); if (sk.boneTexture) { sk.boneTexture.dispose(); sk.boneTexture = null; }
+    for (let i = 0; i < Pz.count; i++) { SI.setXYZW(i, base + side[i], 0, 0, 0); SW.setXYZW(i, 1, 0, 0, 0); } SI.needsUpdate = SW.needsUpdate = true;
+    c.eyes = { bones, qi };
+  }
+  function gaze(c, w) {
+    const g = c.eyes; if (!g) return; const L = c.look, tm = c.t, n = Math.floor(tm / 1.7 + c.seed), r = Math.sin(n * 12.9898 + c.seed) * 43758.5453, q = Math.sin(n * 78.233) * 9631.17, still = 1 - Math.min(1, Math.abs(L[0]) * 5);   // 가만히 볼 때도 1~2초마다 시선이 조금씩 옮겨 간다
+    const y = clamp(L[0] + (frac(r) - .5) * .16 * still, -EY, EY) * w * .5, p = clamp(L[1] + (frac(q) - .5) * .07 * still, -EP, EP) * w * .5, sy = Math.sin(y), cy = Math.cos(y), sp = Math.sin(p), cp = Math.cos(p);
+    T[0] = g.qi.x; T[1] = g.qi.y; T[2] = g.qi.z; T[3] = g.qi.w; T[4] = cy * sp; T[5] = sy * cp; T[6] = -sy * sp; T[7] = cy * cp; qmul(T, 8, T, 0, T, 4); for (let i = 0; i < 2; i++) g.bones[i].quaternion.set(T[8], T[9], T[10], T[11]);
+  }
   const dirLeg = new THREE.Vector3(), SD = new Float64Array(6);
   function swing(c, dt) {
     const K = c.skirt; if (!K) return; const { P, bone } = c, H = c.holder.position;
@@ -214,13 +234,13 @@ export function createMotion({ THREE }) {
   // 발 디딜 자리: 앞뒤로 조금 옮겨 뒤꿈치가 윗단에 걸리거나 발끝이 다음 단에 박히지 않게
   function place(c, F, i, x, z, yaw, y) {
     const S = c.sole[i], sx = Math.sin(yaw), cz = Math.cos(yaw); let bx = x + sx * S.bf, bz = z + cz * S.bf, g = gAt(c, bx, bz, y), sh = 0;
-    if (ground && !c.holder.userData.carry) { for (let k = 0; k < 5; k++) { const h = gAt(c, x + sx * (sh - S.hb - .015), z + cz * (sh - S.hb - .015), y); if (h > g + .03 && h < g + .4) { sh += .035; continue; } const t = gAt(c, x + sx * (sh + S.bf + S.tl + .02), z + cz * (sh + S.bf + S.tl + .02), y); if (t > g + .03 && t < g + .4) { if (sh > 0) break; sh -= .035; const g2 = gAt(c, bx + sx * sh, bz + cz * sh, y); if (g2 < g - .03) { sh += .035; break; } continue; } break; } if (sh) g = gAt(c, bx + sx * sh, bz + cz * sh, y); }
+    if (ground && !c.holder.userData.carry) { for (let k = 0; k < 5; k++) { const h = gAt(c, x + sx * (sh - S.hb - .035), z + cz * (sh - S.hb - .035), y); if (h > g + .03 && h < g + .4) { sh += .035; continue; } const t = gAt(c, x + sx * (sh + S.bf + S.tl + .02), z + cz * (sh + S.bf + S.tl + .02), y); if (t > g + .03 && t < g + .4) { if (sh > 0) break; sh -= .035; const g2 = gAt(c, bx + sx * sh, bz + cz * sh, y); if (g2 < g - .03) { sh += .035; break; } continue; } break; } if (sh) g = gAt(c, bx + sx * sh, bz + cz * sh, y); }
     F.x1 = x + sx * sh; F.z1 = z + cz * sh; F.y1 = g; F.yaw1 = yaw;
   }
   // 흔드는 발의 높이: 올라갈 때는 먼저 들고 내려갈 때는 나중에 내린다 · 가운데 볼록한 만큼(shape)은 길 위의 턱(계단 코)을 넘을 만큼 키운다
-  const rise = (F, s) => F.y1 > F.y0 + .02 ? ss(-.04, .66, s) : F.y1 < F.y0 - .02 ? ss(.42, 1.02, s) : s, shape = (s, run) => Math.sin(Math.PI * Math.pow(s, lerp(.72, .84, run))) * ss(-.03, .13, s);
+  const rise = (F, s) => F.y1 > F.y0 + .02 ? ss(-.04, .66, s) : F.y1 < F.y0 - .02 ? ss(.5, 1.02, s) : s, shape = (s, run) => Math.sin(Math.PI * Math.pow(s, lerp(.72, .84, run))) * ss(-.03, .13, s);
   // 앞으로 가는 정도: 계단을 오를 때는 무릎을 먼저 들고 나서 내딛는다(코를 차지 않는다)
-  const goOf = (F, s, a) => swingGo(F.y1 > F.y0 + .04 ? s * s * (1.6 - .6 * s) * .55 + s * .45 : F.y1 < F.y0 - .04 ? s * (1.3 - .3 * s) : s, a);
+  const goOf = (F, s, a) => swingGo(F.y1 > F.y0 + .04 ? s * s * (1.6 - .6 * s) * .55 + s * .45 : F.y1 < F.y0 - .04 ? s * (1.5 - .5 * s) : s, a);
   function overOf(c, F, S) { let A = 0; const n = F.y1 < F.y0 - .02 ? 5 : 6, hb = n > 5 ? S.hb : S.hb * .6; for (let k = 1; k <= n; k++) { const s = k / 7, g = goOf(F, s, .2), x = lerp(F.x0, F.x1, g), z = lerp(F.z0, F.z1, g), sx = Math.sin(F.yaw1), cz = Math.cos(F.yaw1), h = Math.max(gAt(c, x - sx * hb, z - cz * hb, c.flatY), gAt(c, x + sx * (S.bf + S.tl + .02), z + cz * (S.bf + S.tl + .02), c.flatY)); A = Math.max(A, (h + .012 - lerp(F.y0, F.y1, rise(F, s))) / shape(s, 0)); } return Math.min(.3, A); }
   function lift(c, i, T_) { const F = c.foot[i]; F.sw = true; F.s = 0; F.T = T_; F.x0 = F.x; F.z0 = F.z; F.y0 = F.y; F.yaw0 = F.yaw; F.a0 = F.a; F.b0 = F.bend; F.seen = -1; F.pre = false; F.loco = c.loco; F.near = 0; F.dn = c.up < -.3 && ground ? 1 : 0; }
   function plant(c, i) { const F = c.foot[i]; F.sw = false; F.x = F.x1; F.z = F.z1; F.y = F.y1; F.yaw = F.yaw1; F.age = 0; F.s = 0; F.q = 0; c.contacts++; c.lastContact = i; }
@@ -228,7 +248,7 @@ export function createMotion({ THREE }) {
   function home(c, i, face, sq = 0) { const sg = i ? -1 : 1, per = c.per, F = c.foot[i], w = c.hipX * lerp(.98, 1.2, c.K[9]) * (per.wide > 1.2 ? 1.25 : 1) + sq, lx = sg * w + F.hx, lz = (i ? -.028 : .02) + F.hz + c.X0[LEG + 2].z, s = Math.sin(face), k = Math.cos(face); W.x = c.wx + lx * k + lz * s; W.z = c.wz - lx * s + lz * k; W.y = face + sg * (per.out + 2) * DEG + F.hyaw; }
 
   function reset(c) {
-    const h = c.holder.position; c.init = true; rootOf(c); c.px = c.wx; c.pz = c.wz; c.py = c.flatY = c.baseY = h.y; c.lastFace = c.face; c.vx = c.vz = c.v = 0; c.loco = false; c.amp = c.run = 0; c.slope = 0; c.drop = 0; c.yawRate = 0;
+    const h = c.holder.position; c.init = true; rootOf(c); c.px = c.wx; c.pz = c.wz; c.py = c.flatY = c.baseY = h.y; c.jOff = c.jR = c.jk = 0; c.jT = 9; c.lastFace = c.face; c.vx = c.vz = c.v = 0; c.loco = false; c.amp = c.run = 0; c.slope = 0; c.drop = 0; c.yawRate = 0;
     for (let i = 0; i < 2; i++) { const F = c.foot[i]; home(c, i, c.face); F.sw = false; F.x = W.x; F.z = W.z; F.yaw = W.y; F.y = gAt(c, F.x, F.z, h.y); F.a = F.bend = 0; F.age = 9; }
   }
   // 몸이 선 자리(세계)와 앞 방향: holder + 피벗의 치우침
@@ -237,20 +257,25 @@ export function createMotion({ THREE }) {
   // ── 매 프레임 ──
   function update(c, dt, clip, far = 0) {
     const t0 = stats.on ? performance.now() : 0, own = ownsClip(clip), H = c.holder, U = H.userData;
-    c.W = own ? Math.min(1, c.W + dt / .34) : Math.max(0, c.W - dt / .3); if (c.W <= 0) { c.init = false; c.amp = 0; swing(c, dt); return; }
+    c.W = own ? Math.min(1, c.W + dt / .34) : Math.max(0, c.W - dt / .3); if (c.W <= 0) { c.init = false; c.amp = 0; gaze(c, 0); swing(c, dt); return; }
     if (far > 1 && c.W >= 1) { c.accDt += dt; if (++c.skip < far) { stats.skipped++; return; } dt = Math.min(.12, c.accDt); } c.skip = 0; c.accDt = 0;
     c.t += dt; rootOf(c); const dy0 = H.position.y - c.py; if (!c.init || Math.abs(c.wx - c.px) + Math.abs(c.wz - c.pz) > .9 + dt * 8 || Math.abs(dy0) > .9) reset(c);
-    locomotion(c, dt, U); pelvis(c, dt, U, clip); torso(c, dt, U, clip); arms(c, dt, U, clip); legs(c); write(c, dt); swing(c, dt);
+    locomotion(c, dt, U); pelvis(c, dt, U, clip); torso(c, dt, U, clip); arms(c, dt, U, clip); legs(c); write(c, dt); if (far < 4) gaze(c, c.W); swing(c, dt);
     stats.n++; if (stats.on) stats.ms += performance.now() - t0;
   }
 
+  // 두 발을 잇는 선이 몸 아래를 지나는 높이: 받은 높이가 단마다 툭툭 바뀔 때 몸은 이 선을 따라 오르내린다
+  function footLine(c) { const a = c.foot[0], b = c.foot[1], mx = Math.sin(c.mvYaw), mz = Math.cos(c.mvYaw), ax = a.sw ? a.x1 : a.x, az = a.sw ? a.z1 : a.z, bx = b.sw ? b.x1 : b.x, bz = b.sw ? b.z1 : b.z, ay = a.sw ? a.y1 : a.y, by = b.sw ? b.y1 : b.y, l = (bx - ax) * mx + (bz - az) * mz; if (Math.abs(l) < .1) return (ay + by) * .5; return ay + (by - ay) * clamp(((c.wx - ax) * mx + (c.wz - az) * mz) / l, -.4, 1.4); }
+
   // ── 걸음: 속도 · 위상 · 두 발 ──
   function locomotion(c, dt, U) {
-    const H = c.holder, per = c.per, dx = c.wx - c.px, dz = c.wz - c.pz, dy = H.position.y - c.py, d = hyp(dx, dz), K = c.K; c.px = c.wx; c.pz = c.wz; c.py = c.flatY = H.position.y;
+    const H = c.holder, per = c.per, dx = c.wx - c.px, dz = c.wz - c.pz, raw = H.position.y - c.py, d = hyp(dx, dz), K = c.K; c.px = c.wx; c.pz = c.wz; c.py = H.position.y; let dy = raw;
+    // 단마다 툭툭 오르내리는 높이(계단 바닥을 그대로 받을 때)는 다음 단까지 고르게 편다 → 몸이 덜컥거리지 않는다
+    c.jT += dt; if (Math.abs(raw) > .05 && Math.abs(raw) > d * 1.3 && Math.abs(raw) < .45 && d > .002 && !U.carry && !(U.air > .5)) { c.jOff -= raw; c.jR = Math.abs(c.jOff) / clamp(c.jT, .1, .5); c.jT = 0; } if (c.jOff) { if (U.carry || U.air > .5 || Math.abs(raw) >= .45) c.jOff = 0; else c.jOff -= Math.sign(c.jOff) * Math.min(Math.abs(c.jOff), c.jR * dt); } { const y = c.py + c.jOff; dy = y - c.flatY; c.flatY = y; }
     const k = ex(14, dt), v0 = c.v; c.vx += (dx / dt - c.vx) * k; c.vz += (dz / dt - c.vz) * k; c.v = Math.min(9, hyp(c.vx, c.vz)); c.acc += (clamp((c.v - v0) / dt, -9, 9) - c.acc) * ex(7, dt);
     const yr = clamp(wrap(c.face - c.lastFace) / dt, -8, 8); c.lastFace = c.face; c.yawRate += (yr - c.yawRate) * ex(12, dt);
     // 바닥째 움직임(승강기) · 제자리 높이 바뀜: 디딘 발도 같이 옮긴다
-    if (dy && (U.carry || d < .002)) for (const F of c.foot) { F.y += dy; F.y0 += dy; F.y1 += dy; }
+    if (raw && (U.carry || d < .002)) for (const F of c.foot) { F.y += raw; F.y0 += raw; F.y1 += raw; }
     c.slope += ((d > .003 && !U.carry ? clamp(dy / d, -1.2, 1.2) : 0) - c.slope) * ex(d > .003 ? 6 : 4, dt); if (Math.abs(c.slope) < .01 && !dy) c.slope = 0;
     const was = c.loco, air = clamp(U.air || 0, 0, 1); c.airK += (air - c.airK) * ex(16, dt); c.loco = c.v > (was ? .07 : .14) && c.airK < .5;
     if (c.v > .05) { const mv = Math.atan2(c.vx, c.vz), rel = wrap(mv - c.face); c.mvYaw = mv; c.backOn = Math.abs(rel) > (c.backOn ? 1.75 : 1.95); const ly = clamp(c.backOn ? wrap(rel - Math.PI) : rel, -.95, .95); c.legYaw += wrap(ly - c.legYaw) * ex(9, dt); } else { c.legYaw *= 1 - ex(5, dt); if (!c.loco) c.backOn = false; }
@@ -281,6 +306,8 @@ export function createMotion({ THREE }) {
         if (q >= 0 || !ground || moved > .06) { if (!(s > .93 && s0 > .5 && moved < .1)) { const ox1 = F.x1, oz1 = F.z1, oy1 = F.y1; place(c, F, i, W.x, W.z, W.y, c.flatY + (c.loco ? c.slope * (rem + du * S * .4) : 0)); if (ground && c.loco && !F.dn && s < .5 && F.y1 < F.y0 - .06) { F.dn = 1; aim(); place(c, F, i, W.x, W.z, W.y, c.flatY); }
           // 계단에 막 오를 때 첫 발은 한 단만: 두 발이 같은 바닥에 있는데 두 단 위를 밟으려 하면 뒤로 당긴다
           if (ground && c.loco && s < .5 && c.v < 1.7 && F.y1 > F.y0 + .22 && O.y < F.y0 + .04) { const wx = W.x, wz = W.z, bx = F.x1, bz = F.z1, by = F.y1, mx = Math.sin(c.mvYaw), mz = Math.cos(c.mvYaw); let ok = false; for (let k = 1; k < 9 && !ok; k++) { place(c, F, i, wx - mx * k * .05, wz - mz * k * .05, W.y, c.flatY); if (F.y1 < F.y0 + .22) { ok = F.y1 > F.y0 + .04; break; } } if (!ok) { F.x1 = bx; F.z1 = bz; F.y1 = by; } F.near = ok ? 1 : 0; }
+          // 내려갈 때 첫 발도 한 단만: 두 단 아래를 밟으려 하면 몸이 주저앉는다
+          else if (ground && c.loco && s < .5 && c.v < 1.7 && F.y1 < F.y0 - .22 && O.y > F.y0 - .04) { const wx = W.x, wz = W.z, bx = F.x1, bz = F.z1, by = F.y1, mx = Math.sin(c.mvYaw), mz = Math.cos(c.mvYaw); let ok = false; for (let k = 1; k < 9 && !ok; k++) { place(c, F, i, wx - mx * k * .05, wz - mz * k * .05, W.y, c.flatY); if (F.y1 > F.y0 - .22) { ok = F.y1 < F.y0 - .04; break; } } if (!ok) { F.x1 = bx; F.z1 = bz; F.y1 = by; } F.near = ok ? 1 : 0; }
           else if (F.near && s >= .4 && F.seen >= 0) { F.x1 = ox1; F.z1 = oz1; F.y1 = oy1; }
           else if (ground && s > .45 && F.seen >= 0 && Math.abs(F.y1 - oy1) > .04) { F.x1 = ox1; F.z1 = oz1; F.y1 = oy1; }   // 이미 정한 단은 도중에 바꾸지 않는다
           F.hxT = W.x; F.hzT = W.z; F.over = ground && (Math.abs(c.slope) > .04 || Math.abs(F.y1 - F.y0) > .02) ? Math.max(F.seen < 0 ? 0 : F.over, overOf(c, F, c.sole[i])) : 0; } if (q >= 0) F.seen = q; }
@@ -306,7 +333,8 @@ export function createMotion({ THREE }) {
     if (U.landing) { c.landV -= U.landing; U.landing = 0; } { const n = Math.max(1, Math.ceil(dt / .012)), h = dt / n; for (let i = 0; i < n; i++) { c.landV += (-190 * c.land - 21 * c.landV) * h; c.land += c.landV * h; } c.land = clamp(c.land, -.2, .02); }
     const half = c.S ? c.S / 4 : .2, arc = c.legL * (1 - Math.sqrt(Math.max(.2, 1 - (half / c.legL) ** 2))), aw = Math.min(.021, arc * .29) * per.bounce, ar = .036 * per.bounce;
     const osc = -lerp(aw * Math.cos(2 * (ph - (du - .5) * .5 * TAU)), ar * Math.cos(2 * (ph - du * .5 * TAU)), run), mean = -lerp(aw + .006, .022 + .003 * c.v, run);
-    c.baseY += (c.flatY + (c.loco ? c.slope * c.v / 13 + (c.up < 0 && ground ? -.035 * c.up : 0) : 0) - c.baseY) * ex(c.loco ? 13 : 18, dt); if (U.air > .5 || U.carry || Math.abs(c.flatY - c.baseY) > .5) c.baseY = c.flatY;
+    { const a = c.foot[0], b = c.foot[1], on = ground && c.loco && run < .5 && (c.jT < .9 || (Math.abs(c.slope) < .05 && a.sw !== b.sw && Math.abs((a.sw ? a.y1 : a.y) - (b.sw ? b.y1 : b.y)) > .08)); c.jk += ((on ? 1 : 0) - c.jk) * ex(on ? 9 : 5, dt); if (c.jk < .002) c.jk = 0; }
+    c.baseY += (lerp(c.flatY, c.jk ? footLine(c) : 0, c.jk) + (c.loco ? c.slope * c.v / 13 + (c.up < 0 && ground ? -.035 * c.up : 0) : 0) - c.baseY) * ex(c.loco ? 13 : 18, dt); if (U.air > .5 || U.carry || Math.abs(c.flatY - c.baseY) > .5) c.baseY = c.flatY;
     // 짝다리: 몇 초마다 체중을 다른 발로 옮긴다
     const wsT = Math.sin(tm * .29 + c.seed) + .3 * Math.sin(tm * .71 + c.seed * 2), rest = still * (1 - chair) * (1 - squat) * (1 - K[9]); c.ws += ((wsT > 0 ? 1 : -1) * Math.min(1, Math.abs(wsT) * 1.8) - c.ws) * ex(1.6, dt); const ws = c.ws * rest * (1 - K[8] * .6), br = Math.sin(tm * (1.55 + K[8] * 1.5) + c.seed);
     let y = -.003 + (mean + osc) * A - K[9] * c.legL * .36 * (1 - run) - K[8] * .035 + c.land - .006 * Math.abs(ws) + br * .0012 * still - hurt * A * .012 * (1 + Math.cos(ph - .5 * TAU - .16 * TAU));
@@ -317,12 +345,12 @@ export function createMotion({ THREE }) {
     const yaw = -(lerp(5.4 * kS, 5, run) * per.hip * DEG) * Math.cos(ph) * A * (1 - 2 * c.back) + c.legYaw * .72 * Math.min(1, A * 1.4) + stanceYaw(c) * still * .45 * (1 - chair), roll = lerp(4.3 * kS, 5.2, run) * per.hip * DEG * Math.sin(ph + .1 * TAU) * A + ws * 2.6 * DEG * per.hip + hurt * A * 2 * DEG * Math.sin(ph + .1 * TAU);
     let pit = (lerp(2, 7, run) * A + K[9] * 10 + K[8] * 5 + K[2] * -5 + K[16] * 16) * DEG + c.lean * .6; pit = lerp(pit, K[6] > K[5] ? 4 * DEG : -5 * DEG, chair); pit = lerp(pit, 14 * DEG, squat);
     E(c, 0, yaw, pit, roll); qeul(R, 0, yaw, pit, roll);
-    const f = c.face, sf = Math.sin(f), cf = Math.cos(f), rel = c.baseY - c.flatY; X[0] = x; X[1] = c.baseH + y + rel; X[2] = c.X0[0].z + z;
+    const f = c.face, sf = Math.sin(f), cf = Math.cos(f), rel = c.baseY - c.py; X[0] = x; X[1] = c.baseH + y + rel; X[2] = c.X0[0].z + z;
     // 발목 자리(몸 좌표) → 디딘 다리가 닿는 높이까지만 골반을 올린다
     let need = 0; const Lm = c.L1 + c.L2;
     for (let i = 0; i < 2; i++) { const F = c.foot[i], S = c.sole[i], h = LEG + i * 4; ankleAt(S, F.a, F.bend); let fx = F.x, fz = F.z, fy = F.y, yw = F.yaw;
       if (F.sw) { const s = F.s, g = goOf(F, s, F.loco ? lerp(.2, .7, run) : .05); fx = lerp(F.x0, F.x1, g); fz = lerp(F.z0, F.z1, g); yw = F.yaw0 + wrap(F.yaw1 - F.yaw0) * ss(.1, .9, s); const cl = F.loco ? lerp(.032 + K[9] * .02, .075 + .035 * clamp(c.v - 2.6, 0, 3), run) : .024; fy = lerp(F.y0, F.y1, rise(F, s)) + Math.max(cl, F.over) * shape(s, F.loco ? run : 0); F.x = fx; F.z = fz; F.y = fy; F.yaw = yw; }
-      const dx = fx - c.wx, dz = fz - c.wz; let ax = dx * cf - dz * sf, az = dx * sf + dz * cf; const y2 = yw - f; F.cyaw = y2; ax += Math.sin(y2) * FA[0]; az += Math.cos(y2) * FA[0]; let ay = fy - c.flatY + FA[1];
+      const dx = fx - c.wx, dz = fz - c.wz; let ax = dx * cf - dz * sf, az = dx * sf + dz * cf; const y2 = yw - f; F.cyaw = y2; ax += Math.sin(y2) * FA[0]; az += Math.cos(y2) * FA[0]; let ay = fy - c.py + FA[1];
       if (c.airK > .01) { const tx = (i ? -1 : 1) * c.hipX * .95, tz = (i ? -.1 : .06) + c.X0[LEG + 2].z, k = c.airK; ax = lerp(ax, tx, k); az = lerp(az, tz, k); ay = lerp(ay, S.ah + (i ? .09 : .05), k); F.a = lerp(F.a, 24 * DEG, k * .5); }
       if (chair > .01) { const tx = (i ? -1 : 1) * (c.hipX * .9 + .01), tz = X[2] + c.L1 * .93 + (i ? -.03 : .03), k = ss(0, 1, chair); ax = lerp(ax, tx, k); az = lerp(az, tz, k); ay = lerp(ay, S.ah, k); F.a *= 1 - k; F.cyaw = lerp(F.cyaw, (i ? -1 : 1) * 5 * DEG, k); }
       if (squat > .01) { const k = squat, tz = (i ? -.03 : .05), a = (i ? 34 : 12) * DEG; ax = lerp(ax, (i ? -1 : 1) * (c.hipX + .025), k); az = lerp(az, tz, k); F.a = lerp(F.a, a, k); F.bend = lerp(F.bend, a, k); ankleAt(S, F.a, F.bend); ay = lerp(ay, FA[1], k); }
@@ -330,8 +358,10 @@ export function createMotion({ THREE }) {
       qrot(R, 0, c.off[h * 3], c.off[h * 3 + 1], c.off[h * 3 + 2]); const hx = X[0] + V[0], hy = X[1] + V[1], hz = X[2] + V[2], w = F.sw ? ss(.72, 1, F.s) : 1;
       // 디딜 때는 무릎이 살짝 굽어 있고(걷기 12° · 뛰기 26°) 밀고 나갈 때만 다 펴진다
       const mx = Lm * (F.loco || c.loco ? lerp(lerp(.9945, .981, run), .9985, F.sw ? 0 : ss(.3, .85, F.q)) : .9985);
-      if (c.airK < .5 && w > 0) { const dh = Math.min(mx * .97, hyp(ax - hx, az - hz)), n = hy - (ay + Math.sqrt(mx * mx - dh * dh)); if (n > 0) need = Math.max(need, n * w); } }
-    c.drop = need > c.drop ? need : c.drop + (need - c.drop) * ex(12, dt); X[1] -= Math.max(need, c.drop);
+      if (c.airK < .5 && w > 0) { const dh = Math.min(mx * .97, hyp(ax - hx, az - hz)), n = hy - (ay + Math.sqrt(mx * mx - dh * dh)); if (n > 0) need = Math.max(need, n * w); }
+      // 내려디딜 때: 발이 닿을 때의 몸 자리에서 모자랄 만큼을 흔드는 동안 미리 조금씩 내려간다 (닿는 순간 툭 꺼지지 않는다)
+      if (F.sw && F.loco && F.y1 < F.y0 - .06 && c.airK < .5) { const rem = (1 - F.s) * (1 - c.duty) * c.S / Math.max(.3, c.v), qx = F.x1 - c.vx * rem - c.wx, qz = F.z1 - c.vz * rem - c.wz, tx = qx * cf - qz * sf + Math.sin(y2) * FA[0], tz = qx * sf + qz * cf + Math.cos(y2) * FA[0], ty = F.y1 - c.py + FA[1], dh = Math.min(mx * .97, hyp(tx - hx, tz - hz)), n = hy + Math.min(0, c.slope) * c.v * rem - (ty + Math.sqrt(mx * mx - dh * dh)); if (n > 0) need = Math.max(need, n * ss(.12, 1.03, F.s)); } }
+    c.drop = need > c.drop ? need : c.drop + (need - c.drop) * ex(c.jk > .3 ? 7 : 12, dt); X[1] -= Math.max(need, c.drop);
     // 흔드는 다리는 끝까지 펴지지 않는다: 닿기 직전 무릎이 '딱' 펴졌다 굽는 것을 막는다
     for (let i = 0; i < 2; i++) { const F = c.foot[i]; if (!F.sw) continue; const h = LEG + i * 4, w = ss(-.06, .1, F.s) * (1 - ss(.84, 1, F.s)); if (w <= 0) continue; qrot(R, 0, c.off[h * 3], c.off[h * 3 + 1], c.off[h * 3 + 2]); const hx = X[0] + V[0], hy = X[1] + V[1], hz = X[2] + V[2], dx = F.cx - hx, dy = F.cy - hy, dz = F.cz - hz, l = hyp(dx, dy, dz), b = Lm * lerp(.992, .974, run), a = b - Lm * .05; if (l <= a) continue; const k = 1 + ((a + (b - a) * (1 - Math.exp(-(l - a) / (b - a)))) / l - 1) * w; F.cx = hx + dx * k; F.cy = hy + dy * k; F.cz = hz + dz * k; }
   }
@@ -393,7 +423,7 @@ export function createMotion({ THREE }) {
       hang(c, s, cy * .55 - sg * lerp(.06, .3, run) * A - sg * .1 * still, c.abd + (run * 5 + cr * 5 - K[8] * 1) * DEG * A - cr * 0, flex, elb, lerp(14, lerp(15, 6, run), A) * DEG, (4 - 6 * f2 * A * (1 - run) - run * 6) * DEG, 0);
       setGrip(c, s, 'walk', A * (1 - run)); if (run > 0) setGrip(c, s, 'fist', run * A * .8); if (K[8] > 0) setGrip(c, s, 'hold', K[8] * .7); if (hold > 0) setGrip(c, s, 'torch', hold);
     }
-    const hy = X[CH * 3 + 1], hz = X[CH * 3 + 2], sh = c.X0[ARM + 1].y / 1.29, shY = X[(ARM + 1) * 3 + 1], syn = Math.sin(cy), cyn = Math.cos(cy), at = (x, z) => { W.x = x * cyn + z * syn + X[CH * 3]; W.z = z * cyn - x * syn + hz; };   // 가슴 앞 좌표(가슴이 도는 만큼 돈다)
+    const hy = X[CH * 3 + 1], hz = X[CH * 3 + 2], sh = c.X0[ARM + 1].y / 1.29, shY = X[(ARM + 1) * 3 + 1], syn = Math.sin(cy), cyn = Math.cos(cy), at = (x, z) => { if (chair < .5) z += c.front; W.x = x * cyn + z * syn + X[CH * 3]; W.z = z * cyn - x * syn + hz; };   // 가슴 앞 좌표(가슴이 도는 만큼 돈다)
     let k;
     // 손전등: 위팔은 옆구리, 아래팔은 앞으로 — 걸음에 살짝 출렁이고 시선 위아래를 따라간다
     if ((k = K[17] * (1 - K[4]) * (1 - run * .55) * (1 - chair)) > .001) { const bob = Math.sin(2 * ph) * .009 * A, sway = Math.sin(ph) * .014 * A, pit = clamp(U.aimPitch != null ? U.aimPitch : -.16 - .05 * A, -.7, .7), ty = c.torch; at(-.17 + sway, .30 + Math.cos(ph) * .012 * A); const py = shY - .30 * sh + bob + pit * .16; torchHand(c, k, W.x, py, W.z, pit + bob * 1.5, c.look[2] * .35 + sway * 1.2, ty); setGrip(c, 1, 'torch', k); }

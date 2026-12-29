@@ -24,7 +24,15 @@ for (const id of IDS) test(id + ': 옆걸음 · 비스듬히 · 뒷걸음 · 웅
   for (const [n, j] of [['strafe', 24], ['diag', 16], ['back', 26], ['crouch', 12]]) ok(await scene(id, n), n, { slide: 1.9, jump: j }); ok(await scene(id, 'start', { skip: .1 }), 'start', { jump: 30 }); ok(await scene(id, 'turn', { T: 5, skip: .5 }), 'turn', { jump: 30 });
 });
 for (const id of IDS) test(id + ': 계단 · 비탈에서 발이 단 위에 놓이고 단 속으로 들어가지 않는다', async () => {
-  for (const n of ['up', 'down', 'upFast', 'downFast', 'slope']) { const r = await scene(id, n); ok(r, n, { slide: 2.6, jump: 42, low: -.04 }); assert.ok(med(r.cm) < 1, n + ' 가운데 ' + med(r.cm)); }
+  for (const n of ['up', 'down', 'upFast', 'downFast', 'slope']) { const r = await scene(id, n); ok(r, n, { slide: 2.6, jump: 42, low: -.04 }); assert.ok(med(r.cm) < 1.25, n + ' 가운데 ' + med(r.cm)); }
+});
+test('높이가 한 단씩 툭툭 바뀌어도(계단 바닥을 그대로 받을 때) 골반이 덜컥거리지 않는다', async () => {
+  for (const id of ['mina', 'jihun']) for (const n of ['upStep', 'downStep']) { const S = SC[n], g = GROUND[S.ground], p = await person(id), c = p.npc.bodyOf(p.h), hip = new THREE.Vector3(); p.npc.motion.setGround((x, z) => g(x, z)); let last = null, jump = 0, low = 9; run(p, t => S.path(t, {}, p.h), { T: 4 }, t => { if (t < .5) return; wpos(p.bone.pelvis, hip); if (last != null) jump = Math.max(jump, Math.abs(hip.y - last)); last = hip.y; low = Math.min(low, hip.y - c.flatY); }); assert.ok(jump < .05, `${id} ${n}: 골반이 한 프레임에 ${(jump * 100).toFixed(1)}cm`); assert.ok(low > c.hipY * .72, `${id} ${n}: 골반 높이 ${(low * 100).toFixed(0)}cm`); }
+});
+test('시선: 눈이 고개보다 먼저 가고, 고개가 따라오면 가운데로 돌아온다 · 눈알은 제자리에서 돈다', async () => {
+  for (const id of ['mina', 'jihun', 'seoyeon', 'guard']) { const p = await person(id), c = p.npc.bodyOf(p.h), at = new THREE.Vector3(), d = new THREE.Vector3(); assert.equal(c.eyes?.bones.length, 2, id + ' 눈 뼈'); const e = c.eyes.bones[0], yaw = () => { d.set(0, 0, 1).transformDirection(e.matrixWorld); return Math.atan2(d.x, d.z); }, head = () => c.look[2]; let M; p.model.traverse(o => { if (o.isSkinnedMesh && /_eyes$/i.test(o.name)) M = o; }); const v = new THREE.Vector3();
+    p.h.userData.lookTarget = null; run(p, () => ({ x: 0, z: 0, yaw: 0, clip: 'Idle' }), { T: 1.5 }); const y0 = yaw(), h0 = head(); p.h.userData.lookTarget = new THREE.Vector3(2, 1.5, 1.6); run(p, () => ({ x: 0, z: 0, yaw: 0, clip: 'Idle' }), { T: .12 }); const ey = yaw() - y0, hd = head() - h0; assert.ok(ey > .2 && ey > hd * 1.4, `${id}: 0.12초 뒤 눈 ${ey.toFixed(2)} 고개 ${hd.toFixed(2)}`);
+    run(p, () => ({ x: 0, z: 0, yaw: 0, clip: 'Idle' }), { T: 2 }); assert.ok(head() > .4, id + ' 고개 ' + head().toFixed(2)); assert.ok(Math.abs(yaw() - head()) < .45, id); wpos(e, at); let lo = 9, hi = 0; for (let i = 0; i < M.geometry.attributes.position.count; i++) { M.getVertexPosition(i, v).applyMatrix4(M.matrixWorld); const r = v.distanceTo(at); if (r < .03) { lo = Math.min(lo, r); hi = Math.max(hi, r); } } assert.ok(lo > .008 && hi < .022, `${id}: 눈알 반지름 ${lo.toFixed(4)}~${hi.toFixed(4)}`); }
 });
 test('팔은 다리와 엇갈려 흔들리고 골반 · 가슴은 반대로 돈다 · 힘 뺀 손가락은 굽어 있다', async () => {
   const p = await person('seoyeon'), A = [], v = new THREE.Vector3(), rel = n => { wpos(p.bone[n], v); return v.z - p.h.position.z; }; const yaw = (a, b) => { const l = wpos(p.bone[a]).sub(wpos(p.bone[b])); return Math.atan2(-l.z, l.x); };

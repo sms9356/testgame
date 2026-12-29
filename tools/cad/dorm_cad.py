@@ -4,11 +4,13 @@
 import FreeCAD as App, Part, Mesh, MeshPart, json, os, math
 J = json.load(open(os.environ['DORM_JSON'], encoding='utf8')); OUT = os.environ['DORM_OUT']; os.makedirs(OUT, exist_ok=True)
 D, IX, IZ, ZW, GX, RM, CO, WINS, EXT, H, ST, KIT = (J[k] for k in ('D', 'IX', 'IZ', 'ZW', 'GX', 'ROOMS', 'CORRS', 'WINS', 'EXTDOORS', 'HATCH', 'ST', 'KIT')); T, P, FH, CE, LIN = D['T'], D['P'], D['FH'], D['CEIL'], D['LIN']; W2, D2 = D['W'] / 2, D['D'] / 2
-V = App.Vector; NB = len(GX) - 1; MT = J.get('META') or dict(id='dorm', name='청운학사', title='서린고등학교 청운학사 재건축', sign='청 운 학 사'); MID = MT['id']
+V = App.Vector; NB = len(GX) - 1; MT = J.get('META') or dict(id='dorm', name='청운학사', title='서린고등학교 청운학사 재건축', sign='청 운 학 사'); MID = MT['id']; HO = MT.get('hole')   # 지붕 원형 구멍 (천문 돔)
 def B(x1, x2, y1, y2, z1, z2): return Part.makeBox((x2 - x1) * 1000, (z2 - z1) * 1000, (y2 - y1) * 1000, V(x1 * 1000, -z2 * 1000, y1 * 1000))
 def cut(s, tools): tools = [t for t in tools if t]; return s.cut(Part.makeCompound(tools)) if tools else s
 rid = {r['id']: r for r in RM}; ok, bad = [], []
 def chk(c, m): (ok if c else bad).append(m)
+opn = lambda r: r.get('gap') or (r['x1'] + .12, r['x2'] - .12)   # 복도로 트인 방의 개방 폭 (gap 을 적으면 그만큼만)
+chi = lambda r: r.get('ceil') or CE   # 방 천장 높이 (천문관 돔실은 반자 없이 지붕 슬래브까지)
 # ── 개구부 (모든 벽 · 마감판에서 같은 상자로 뺀다) ──
 op = []; E = .35
 for w in WINS:
@@ -18,9 +20,9 @@ for d in EXT:
     y0 = d['l'] * FH; a, b = d['c'] - d['w'] / 2, d['c'] + d['w'] / 2; y1 = y0 + d['h']; op.append(B(a, b, y0 - .001, y1, D2 - E, D2 + .1) if d['s'] == 'S' else B(W2 - E, W2 + .1, y0 - .001, y1, a, b) if d['s'] == 'E' else B(-W2 - .1, -W2 + E, y0 - .001, y1, a, b))
 for r in RM:
     y0 = r['lvl'] * FH; q = -1 if r['n'] else 1
-    if r.get('open'): op.append(B(r['x1'] + .12, r['x2'] - .12, y0 - .001, y0 + CE - .22, *sorted((q * (ZW - .12), q * (ZW + .12)))))
+    if r.get('open'): op.append(B(*opn(r), y0 - .001, y0 + CE - .22, *sorted((q * (ZW - .12), q * (ZW + .12)))))
     for x in r.get('door', []): op.append(B(x - D['DOOR'] / 2, x + D['DOOR'] / 2, y0 - .001, y0 + D['DOORH'], *sorted((q * (ZW - .12), q * (ZW + .12)))))
-op.append(B(H['x'] - .12, H['x'] + .12, H['y0'], H['y1'], H['z1'], H['z2']))
+if H: op.append(B(H['x'] - .12, H['x'] + .12, H['y0'], H['y1'], H['z1'], H['z2']))
 # ── 구조체 ──
 S = {}
 def grp(k, s, n): S.setdefault(k, []).append((n, s))
@@ -32,7 +34,7 @@ for lvl in (0, 1):
     for r in RM:
         if r['lvl'] == lvl and r['b'][1] < NB - 1: x = GX[r['b'][1] + 1]; part.append(B(x - P / 2, x + P / 2, y0, y1, r['z1'], r['z2']))
 core = [cut(p, op) for p in part]; [grp('CORE', c, 'partition%d' % i) for i, c in enumerate(core)]
-hl = ST['hole']; grp('SLAB', B(-IX, IX, FH - .3, FH, -IZ, IZ).cut(B(hl['x1'], hl['x2'], FH - .4, FH + .1, hl['z1'] - .01, hl['z2'])), 'slab2'); grp('SLAB', B(-W2, W2, D['H'], D['H'] + .25, -D2, D2), 'roof'); grp('SLAB', B(-W2, W2, -.2, 0, -D2, D2), 'ground')
+hl = ST['hole']; grp('SLAB', B(-IX, IX, FH - .3, FH, -IZ, IZ).cut(B(hl['x1'], hl['x2'], FH - .4, FH + .1, hl['z1'] - .01, hl['z2'])), 'slab2'); grp('SLAB', B(-W2, W2, D['H'], D['H'] + .25, -D2, D2).cut(Part.makeCylinder(HO['r'] * 1000, 1000, V(HO['x'] * 1000, -HO['z'] * 1000, (D['H'] - .3) * 1000))) if HO else B(-W2, W2, D['H'], D['H'] + .25, -D2, D2), 'roof'); grp('SLAB', B(-W2, W2, -.2, 0, -D2, D2), 'ground')
 par = B(-W2 - .06, W2 + .06, D['H'] + .25, D['H'] + 1.0, -D2 - .06, D2 + .06).cut(B(-W2 + .14, W2 - .14, D['H'] + .2, D['H'] + 1.1, -D2 + .14, D2 - .14)); grp('PARA', par, 'parapet')
 # ㄷ자 계단 (밑이 비스듬히 트인 판계단: 단 + 경사 밑판)
 def flight(x1, x2, z0, dz, y0, n):   # z0 에서 dz 방향으로 n 단
@@ -46,21 +48,21 @@ def flight(x1, x2, z0, dz, y0, n):   # z0 에서 dz 방향으로 n 단
 fl1, fl2 = flight(*ST['a'], ST['zs'], -1, 0, ST['N']), flight(*ST['b'], ST['zl'], 1, ST['land'], ST['N']); land = B(ST['x1'], ST['x2'], ST['land'] - .18, ST['land'], -IZ, ST['zl'])
 for n, s in (('flight1', fl1), ('flight2', fl2), ('landing', land)): grp('STAIR', s, n)
 # ── 실내 마감판 (방마다 재질이 다르다) ──
-FIN = dict(gen=('TERR', 'W01', 'C01'), wet=('F04', 'W05', 'C03'), dorm=('F02', 'W03', 'C01'), ind=('F05', 'W04', 'C04'), dine=('DECO', 'W01', 'C01'), off=('DECO', 'W01', 'C01'), read=('F02', 'W01', 'C01'))
+FIN = dict(gen=('TERR', 'W01', 'C01'), wet=('F04', 'W05', 'C03'), dorm=('F02', 'W03', 'C01'), ind=('F05', 'W04', 'C04'), dine=('DECO', 'W01', 'C01'), off=('DECO', 'W01', 'C01'), read=('F02', 'W01', 'C01'), dome=('F07', 'W06', 'C04'), proj=('F08', 'W07', 'C01'))
 area = {}
 for r in RM + CO:
     y0, x1, x2, z1, z2 = r['lvl'] * FH, r['x1'], r['x2'], r['z1'], r['z2']; f, w, c = FIN[r['fin']]; area[r['id']] = (x2 - x1) * (z2 - z1)
     if r.get('lock'): continue
-    ring = B(x1, x2, y0, y0 + CE, z1, z2).cut(B(x1 + LIN, x2 - LIN, y0 - .1, y0 + CE + .1, z1 + LIN, z2 - LIN))
+    ring = B(x1, x2, y0, y0 + chi(r), z1, z2).cut(B(x1 + LIN, x2 - LIN, y0 - .1, y0 + chi(r) + .1, z1 + LIN, z2 - LIN))
     if r.get('stair'): ring = B(x1, x2, 0, FH + CE, z1, z2).cut(B(x1 + LIN, x2 - LIN, -.1, FH + CE + .1, z1 + LIN, z2 - LIN))
     if not r.get('stairTop'): grp(w, cut(ring, op), 'wall_' + r['id'])
     if r.get('stairTop'): grp(f, B(x1, x2, y0 + .001, y0 + .012, hl['z2'], z2), 'floor_' + r['id']); grp(c, B(x1, x2, y0 + CE, y0 + CE + .02, z1, z2), 'ceil_' + r['id'])
-    else: grp(f, B(x1, x2, y0 + .001, y0 + .012, z1, z2), 'floor_' + r['id']); grp(c, B(x1, x2, y0 + CE, y0 + CE + .02, hl['z2'] if r.get('stair') else z1, z2), 'ceil_' + r['id'])
+    else: grp(f, B(x1, x2, y0 + .001, y0 + .012, z1, z2), 'floor_' + r['id']); r.get('ceil') or grp(c, B(x1, x2, y0 + CE, y0 + CE + .02, hl['z2'] if r.get('stair') else z1, z2), 'ceil_' + r['id'])
 for o in (-1, 1):   # 개방부 문턱 바닥 (복도 벽 두께만큼)
     for r in RM:
         q = -1 if r['n'] else 1
         if q == o and not r.get('lock'):
-            for a, b in ([(r['x1'] + .12, r['x2'] - .12)] if r.get('open') else [(x - D['DOOR'] / 2, x + D['DOOR'] / 2) for x in r['door']]): grp('GRANITE', B(a, b, r['lvl'] * FH + .001, r['lvl'] * FH + .014, *sorted((q * (ZW - P / 2), q * (ZW + P / 2)))), 'sill_' + r['id'])
+            for a, b in ([opn(r)] if r.get('open') else [(x - D['DOOR'] / 2, x + D['DOOR'] / 2) for x in r['door']]): grp('GRANITE', B(a, b, r['lvl'] * FH + .001, r['lvl'] * FH + .014, *sorted((q * (ZW - P / 2), q * (ZW + P / 2)))), 'sill_' + r['id'])
 # ── 검사 ──
 for k, l in S.items():
     for n, s in l: chk(s.isValid() and s.Volume > 0, 'solid %s/%s' % (k, n))
@@ -89,10 +91,10 @@ for lvl in (0, 1):
     walls = []
     for r in RM:
         if r['lvl'] != lvl: continue
-        q = -1 if r['n'] else 1; gaps = [(r['x1'] + .12, r['x2'] - .12)] if r.get('open') else [] if r.get('lock') else [(x - .45, x + .45) for x in r['door']]; a = r['x1'] - P
+        q = -1 if r['n'] else 1; gaps = [opn(r)] if r.get('open') else [] if r.get('lock') else [(x - .45, x + .45) for x in r['door']]; a = r['x1'] - P
         for g0, g1 in gaps + [(r['x2'] + P, None)]: walls.append((a, g0, *sorted((q * (ZW - P / 2), q * (ZW + P / 2))))); a = g1
         if r['b'][1] < NB - 1: x = GX[r['b'][1] + 1]; walls.append((x - P / 2, x + P / 2, r['z1'], r['z2']))
-    solid = walls + [b for k, b in items if k['f'] == lvl and k['c'][2] > .3]
+    solid = walls + [b for k, b in items if k['f'] == lvl and k['c'][2] > .3 and not k.get('deck')]
     if lvl == 0: solid += [(ST['b'][0], ST['b'][1], ST['zn'], ST['zs'])]
     else: solid += [(ST['x1'], ST['a'][1], ST['zn'], ST['zs'])]
     free = [[-IX + RAD <= -IX + i * G <= IX - RAD and -IZ + RAD <= -IZ + j * G <= IZ - RAD for i in range(nx)] for j in range(nz)]
@@ -143,7 +145,7 @@ if not os.environ.get('CHECK'):
     except Exception as e: print('dxf fail', repr(e))
     import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt; from matplotlib.patches import Polygon, Arc, Rectangle, FancyBboxPatch; from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib import font_manager as fm; fm.fontManager.addfont('C:/Windows/Fonts/malgun.ttf'); fm.fontManager.addfont('C:/Windows/Fonts/malgunbd.ttf'); plt.rcParams['font.family'] = 'Malgun Gothic'; plt.rcParams['axes.unicode_minus'] = False
-    INK, WALL, DIM, FUR = '#1b2a3a', '#2b3b4b', '#8a3b2a', '#5b7486'; TINT = dict(dorm='#f3e7cf', wet='#d9eaf0', ind='#e4e4e0', gen='#eef0ec', dine='#f6ecd2', off='#e9e2f0', read='#e0ecd8')
+    INK, WALL, DIM, FUR = '#1b2a3a', '#2b3b4b', '#8a3b2a', '#5b7486'; TINT = dict(dorm='#f3e7cf', wet='#d9eaf0', ind='#e4e4e0', gen='#eef0ec', dine='#f6ecd2', off='#e9e2f0', read='#e0ecd8', dome='#dfe9d6', proj='#dcdcea')
     def sheet(title, no, scale):
         f = plt.figure(figsize=(16.5, 11.7)); a = f.add_axes([.03, .09, .94, .87]); a.set_aspect('equal'); a.axis('off'); f.add_artist(plt.Rectangle((.012, .017), .976, .966, fill=False, ec=INK, lw=1.6, transform=f.transFigure)); f.add_artist(plt.Rectangle((.012, .017), .976, .055, fill=False, ec=INK, lw=1.0, transform=f.transFigure))
         f.text(.025, .038, MT['title'], fontsize=15, weight='bold', color=INK); f.text(.33, .038, title, fontsize=15, color=INK); f.text(.66, .038, '축척 %s (A3) · 치수 mm · 재건축 2008 설정' % scale, fontsize=10, color=INK); f.text(.93, .036, no, fontsize=20, weight='bold', color=INK); return f, a

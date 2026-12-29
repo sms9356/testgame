@@ -1,7 +1,7 @@
 // 강체 풀이기 (v573 · keep/v573/SPEC.md): 공 · 상자 · 원기둥이 상자 모양 세계(벽 · 가구 충돌 상자)와 바닥 높이 위에서 구르고 쌓이고 잠든다
 //   · 고정 1/60초 걸음을 안쪽 4번으로 나눠 푼다(부드러운 접촉 + 되밀기 없는 마무리). 빠른 물건은 걸음을 더 나누고 접촉을 미리 본다 → 12m/s 로도 10cm 벽을 못 뚫는다
 //   · 배열은 만들 때 한 번만 잡는다. 전부 잠들면 step() 은 바로 돌아온다 (놀이 중 할당 0)
-//   · DOM · three.js 를 모른다. 세계는 world = { gather(x1,x2,y1,y2,z1,z2,out), box(rec,kind,B), ground(p,k,i,out) } 로만 만난다
+//   · DOM · three.js 를 모른다. 세계는 world = { gather(x1,x2,y1,y2,z1,z2,out,i), box(rec,kind,B), ground(p,k,i,out) } 로만 만난다
 //       gather: out.n · out.rec[] · out.kind[] 를 채운다 (kind ≥ 0) · box: 상자 하나를 B.c(가운데) B.h(반 크기) B.R(축 9) 에 쓴다. 꺼져 있으면 false
 //       ground: 자리 p[k..k+2] 의 바닥 높이를 out[0] 에 쓴다. NaN 이면 갈 수 없는 자리(허공 · 다른 층) → 벽처럼 되돌린다
 export const SPHERE = 0, BOX = 1, CYL = 2;
@@ -147,7 +147,7 @@ export function createRigid({ max = 96, world, substeps = 4 } = {}) {
   function push(i) { const a = i * 3; for (let k = 0; k < np; k++) { const o = k * 8, dx = p[a] - ps[o], dz = p[a + 2] - ps[o + 2], d = Math.sqrt(dx * dx + dz * dz); if (d > ps[o + 3] + rad[i] + X[4]) continue; T[3] = 0; T[4] = 1; T[5] = 0; extI(i); const e = T[7]; if (p[a + 1] + e < ps[o + 1] + .015 || p[a + 1] - e > ps[o + 1] + ps[o + 4]) continue; const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0, r = (T[3] = nx, T[4] = 0, T[5] = nz, extI(i), T[7]), s = d - ps[o + 3] - r; if (s > X[4]) continue;
       const sp = Math.sqrt(ps[o + 5] * ps[o + 5] + ps[o + 6] * ps[o + 6]), y = clamp(ps[o + 1] + .18 + sp * .05, p[a + 1] - e * .6, p[a + 1] + e * .75), g = ps[o + 7], c = nc; K[0] = nx; K[1] = K[8] = K[10] = 0; K[2] = nz; K[3] = p[a] - nx * r; K[4] = y; K[5] = p[a + 2] - nz * r; K[6] = s; K[7] = .25; K[9] = ps[o + 5] * g; K[11] = ps[o + 6] * g; emit(i, -9, 3e6 + k); if (nc > c && s + SLOP > 0) C[c * CF + 11] = Math.max(0, s); } }
   function gather(i) { const a = i * 3, k = i * 6, g = rad[i] + mg[i], M = cn[i]; if (M >= 0 && p[a] - g >= ck[k] && p[a] + g <= ck[k + 1] && p[a + 1] - g >= ck[k + 2] && p[a + 1] + g <= ck[k + 3] && p[a + 2] - g >= ck[k + 4] && p[a + 2] + g <= ck[k + 5]) return;
-    const e = g + .5; ck[k] = p[a] - e; ck[k + 1] = p[a] + e; ck[k + 2] = p[a + 1] - e; ck[k + 3] = p[a + 1] + e; ck[k + 4] = p[a + 2] - e; ck[k + 5] = p[a + 2] + e; out.n = 0; world.gather(ck[k], ck[k + 1], ck[k + 2], ck[k + 3], ck[k + 4], ck[k + 5], out); const n = Math.min(out.n, PER); if (out.n > PER) closest(i); for (let j = 0; j < n; j++) { ref[i * PER + j] = out.rec[j]; knd[i * PER + j] = out.kind[j]; } for (let j = n; j < PER; j++) ref[i * PER + j] = null; cn[i] = n; }
+    const e = g + .5; ck[k] = p[a] - e; ck[k + 1] = p[a] + e; ck[k + 2] = p[a + 1] - e; ck[k + 3] = p[a + 1] + e; ck[k + 4] = p[a + 2] - e; ck[k + 5] = p[a + 2] + e; out.n = 0; world.gather(ck[k], ck[k + 1], ck[k + 2], ck[k + 3], ck[k + 4], ck[k + 5], out, i); const n = Math.min(out.n, PER); if (out.n > PER) closest(i); for (let j = 0; j < n; j++) { ref[i * PER + j] = out.rec[j]; knd[i * PER + j] = out.kind[j]; } for (let j = n; j < PER; j++) ref[i * PER + j] = null; cn[i] = n; }
   function closest(i) { const a = i * 3; for (let j = 0; j < PER; j++) { let b = j, bd = 1e9; for (let k = j; k < out.n; k++) { let d = 1e8; if (world.box(out.rec[k], out.kind[k], B)) { t3[0] = p[a]; t3[1] = p[a + 1]; t3[2] = p[a + 2]; clampTo(B, t3, t4); d = (t4[0] - p[a]) ** 2 + (t4[1] - p[a + 1]) ** 2 + (t4[2] - p[a + 2]) ** 2; } if (d < bd) { bd = d; b = k; } } const r = out.rec[j], n = out.kind[j]; out.rec[j] = out.rec[b]; out.kind[j] = out.kind[b]; out.rec[b] = r; out.kind[b] = n; } }
 
   // ── 한 걸음 ──

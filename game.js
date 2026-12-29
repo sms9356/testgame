@@ -6044,7 +6044,7 @@ const TIPS = [
   { id: 'interact', when: () => !!target && target.type !== 'stairs', text: '<kbd>E</kbd> 조사 — 쪽지 · 문 · 사물함 · 장치' },
   { id: 'map', when: () => gateClosed && playTime > 20, text: '<kbd>M</kbd> 지도(★ 현재 목표) · <kbd>Tab</kbd> 소지품 · <kbd>P</kbd> 휴대폰' },
   { id: 'hide', when: () => world.lockers.some(l => l.floor === P.floor && Math.hypot(l.x - P.x, l.z - P.z) < 2.6), text: '복도와 교실의 사물함은 <kbd>E</kbd> 로 열어 볼 수 있다' },
-  { id: 'safe', when: () => !!safeRoomAt(), text: '<b>쉼터</b> — 들어오면 자동 저장된다' },
+  { id: 'safe', when: () => ZN.inside('safe'), text: '<b>쉼터</b> — 들어오면 자동 저장된다' },
   { id: 'lift', when: () => !!(RBG && RBG.inLift && RBG.inLift(P)), text: '갈 층 버튼을 바라보고 <kbd>E</kbd> · 숫자 키로도 누를 수 있다' },
   { id: 'can', when: () => inv.can > 0, text: '<kbd>G</kbd> 빈 캔 던지기' },
   { id: 'combine', when: () => P.keys >= NEED_PIECES || (FL.mop && FL.wire), text: '<kbd>Tab</kbd> 소지품 › 아이템 선택 › <kbd>C</kbd> 조합 › 상대 아이템 선택' },
@@ -6078,6 +6078,9 @@ function caption(text) {
 /* ---------- 안전 구역: 그것이 들어오지 않는 방 (보건실 · 별관 진로상담실) ---------- */
 const SAFE_ROOMS = [{ f: 0, cx: SLOTS[1], name: '상담실', south: false }, { f: 8, cx: ANNEX.slots[1], name: '보건실', south: false }, { f: 8, cx: ANNEX.slots[4], name: '진로상담실', south: true }];
 const safeRoomAt = (f = P.floor, x = P.x, z = P.z) => SAFE_ROOMS.find(r => r.f === f && Math.abs(x - r.cx) < 3.9 && (r.south ? (z > 1.9 && z < 9.5) : (z < -1.9 && z > -9.5)));
+// 새 본관 · 별관: 방 이름으로 찾는다 (위 상자는 옛 건물 자리라 새 건물에서는 1~4층 서쪽 복도 한 토막에 걸렸다). 조금이라도 움직였을 때만 다시 묻는다
+const SAFE_AT = { x: 1e9, z: 0, y: 0, v: false };
+const inSafe = c => { if (!RBG || !RBG.roomAt || c.f !== 0) return !!safeRoomAt(c.f, c.x, c.z); const S = SAFE_AT, y = P.sh || 0; if (Math.abs(S.x - c.x) + Math.abs(S.z - c.z) + Math.abs(S.y - y) > .1) { S.x = c.x; S.z = c.z; S.y = y; const r = RBG.inBuilding(c.x, c.z) ? RBG.roomAt(c.x, c.z, y + .2) : null; S.v = !!r && /^(상담실|보건실)$/.test(r.name || ''); } return S.v; };
 const updateSafe = dt => ZN.tick('safe', dt, null, state === 'playing');
 /* ---------- 자리 방아쇠 표 (triggers.js): g = 부르는 때 · once = 한 번만(EV.done 에 저장) ---------- */
 const ZONE_LIST = [
@@ -6088,8 +6091,8 @@ const ZONE_LIST = [
   { id: 'secretRoom', g: 'ev', f: 4, box: [28, Infinity, 2.1, Infinity], once: true, enter: () => { storyCalm(80); caption('벽에 사진이 여러 장 붙어 있다. 전부 10월 12일 밤에 찍은 것이다'); } },   // 지하 자료실
   { id: 'boilerFire', g: 'ev', f: 4, room: 'boiler', once: true, when: () => power && EV.roomT > 1, enter: () => { sfx.boom(.6); shake = .5; fx.dust(B1_AT.boil[0], floors[4].y0 + 2.4, B1_AT.boil[1], 40); caption('쿠르릉— 전력이 돌아오자 보일러 제어반이 깨어났다'); } },   // 지하 보일러실: 전력이 돌아온 뒤
   { id: 'gymEcho', g: 'ev', f: 0, test: c => inGym(c.x, c.z), once: true, enter: () => caption('체육관 — 작은 소리도 크게 울린다') },
-  { id: 'safe', g: 'safe', test: c => !!safeRoomAt(c.f, c.x, c.z), enter: () => { $('safeTag').classList.add('show'); caption('쉼터 — 숨이 고르게 돌아온다'); }, exit: () => $('safeTag').classList.remove('show') },
-  { id: 'safeSave', g: 'safe', test: c => !!safeRoomAt(c.f, c.x, c.z), cd: 60, enter: () => save(true), stay: (c, dt) => { P.fear = Math.max(0, P.fear - dt * .5); P.stamina = Math.min(100, P.stamina + 10 * dt); } },
+  { id: 'safe', g: 'safe', test: inSafe, enter: () => { $('safeTag').classList.add('show'); caption('쉼터 — 숨이 고르게 돌아온다'); }, exit: () => $('safeTag').classList.remove('show') },
+  { id: 'safeSave', g: 'safe', test: inSafe, cd: 60, enter: () => save(true), stay: (c, dt) => { P.fear = Math.max(0, P.fear - dt * .5); P.stamina = Math.min(100, P.stamina + 10 * dt); } },
 ];
 const ZN = createZones(ZONE_LIST, { fill: c => { c.f = P.floor; c.x = P.x; c.y = P.walkY || 0; c.z = P.z; }, done: id => EV.done.has(id), mark: id => EV.done.add(id) });
 /* ---------- 능력 발동 피드백 ---------- */

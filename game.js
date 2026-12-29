@@ -4875,13 +4875,14 @@ const E0dark = () => { const E = RBG.inLift(P); return !!(E && !E.ctl.s.live); }
 function minaFollowTick(dt) {
   if (!MINA_F.on || !mina) return;
   if (!(RBG && RBG.inLift && RBG.inLift(P))) trailPush(MINA_TR.T, P.floor, P.x, P.z, standY());   // 플레이어 발자취 (격자 밖 따라가기용 · companion.js 와 같은 방식)
-  if (MINA_F.hold) { mina.userData.workPose = true; mina.userData.torchOn = false; if (mina.userData.characterModel) mina.userData.characterModel.position.z = 0; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
+  if (MINA_F.hold) { mina.userData.workPose = true; mina.userData.torchOn = false; mina.userData.pointAt = mina.userData.reachAt = null; if (mina.userData.characterModel) mina.userData.characterModel.position.z = 0; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
   mina.userData.workPose = false; mina.userData.carry = false;
   // 누워 있던 자리에 맞춰 밀어 둔 몸을, 걷는 동안 제자리(그림자 · 충돌 원)로 되돌린다
   { const cm = mina.userData.characterModel; if (cm && cm.position.z && (MINA_F.v || 0) > .3) { const k = Math.min(Math.abs(cm.position.z), dt * .12); cm.position.z -= Math.sign(cm.position.z) * k; } }
   if (!NPCAI || !NPCAI.mina.active) mina.userData.idlePose = 'none';
   // 새 길찾기(npcAI.js): 본관 · 별관 · 구름다리 · 현관 밖에서 격자 A* 로 따라오고 계단을 실제로 오르내린다 — 그 밖(예전 층 등)은 아래 예전 방식
   perfMark('mina.pre'); const lifted = minaLiftTick(dt), ai = !lifted && NPCAI ? NPCAI.follow(dt, mina) : null; perfMark('npcAI');
+  if (!ai && !lifted) { const u = mina.userData; u.pointAt = u.reachAt = null; u.torchOn = MINA_F.v > .15 && MINA_F.v < 2.6; }   // 길찾기 밖: 앞서 가리키거나 뻗던 손을 거둔다
   if (lifted) { /* 엘리베이터를 타고 내리는 중 */ } else if (ai) {
     mina.position.set(ai.x, (floors[0]?.y0 || 0) + ai.y, ai.z); mina.rotation.y = ai.yaw; MINA_TR.f = 0; MINA_TR.y = ai.y; MINA_TR.on = false; MINA_TR.stair = !!ai.stair; mina.visible = true; MINA_TR.mode = 'nav'; MINA_F.v = ai.v; MINA_F.turning = false; MINA_F.lastFloor = P.floor; MINA_F.stuck = 0;
     minaLookTick(dt, mina.position.y);
@@ -5923,7 +5924,7 @@ function toggleView() {
 }
 // 모션 블러에서 뺄 3인칭 주인공의 몸 (카메라와 같이 움직이므로 또렷해야 한다) — 1인칭이면 null
 const HERO = { p: null, h: 1.75, r: .42 }; const heroCapsule = () => { if (!pm || !pm.g.visible) return null; HERO.p = pm.g.position; HERO.h = 1.75 - .5 * (P.crouchK || 0); return HERO; };
-const _hand = new THREE.Vector3();
+const _hand = new THREE.Vector3(), _handS = new THREE.Vector3();
 // 3인칭 주인공이 물건 · 문손잡이 · 단추로 손을 뻗는다 (0.4초 뻗고 거둔다 · 1인칭에는 영향 없음)
 const REACH3 = { t: 0, to: new THREE.Vector3(), grip: 'open' };
 function reachTo(q, y, grip = 'open') {
@@ -5978,6 +5979,7 @@ function applyThirdPerson(dt, yaw, pitch) {
   // 손전등 빛은 손에 쥔 전등 머리에서 나간다
   const body = npcVisuals.bodyOf?.(g); if (body && body.init && P.light) { npcVisuals.motion.handPoint(body, 1, _hand, true); _hand.x += P.x - body.wx; _hand.z += P.z - body.wz; } else pm.hand.getWorldPosition(_hand);
   camera.worldToLocal(_hand);
+  if (SET.reduceMotion || REDUCED.on) _hand.copy(_handS.lerp(_hand, Math.min(1, dt * 2.5))); else _handS.copy(_hand);   // 움직임 줄이기: 뛸 때 팔을 따라 빛이 위아래로 출렁이지 않는다
   _hand.z -= .45; flash.position.copy(_hand); _hand.z -= .25; fx.cone.position.copy(_hand);
   flash.target.position.set(0, 0, -6); fx.cone.rotation.set(0, 0, 0);
 }

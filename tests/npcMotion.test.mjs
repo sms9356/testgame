@@ -24,7 +24,7 @@ for (const id of IDS) test(id + ': 옆걸음 · 비스듬히 · 뒷걸음 · 웅
   for (const [n, j] of [['strafe', 24], ['diag', 16], ['back', 26], ['crouch', 12]]) ok(await scene(id, n), n, { slide: 1.9, jump: j }); ok(await scene(id, 'start', { skip: .1 }), 'start', { jump: 30 }); ok(await scene(id, 'turn', { T: 5, skip: .5 }), 'turn', { jump: 30 });
 });
 for (const id of IDS) test(id + ': 계단 · 비탈에서 발이 단 위에 놓이고 단 속으로 들어가지 않는다', async () => {
-  for (const n of ['up', 'down', 'upFast', 'downFast', 'slope']) { const r = await scene(id, n); ok(r, n, { slide: 2.6, jump: 42, low: -.04 }); assert.ok(med(r.cm) < 1.25, n + ' 가운데 ' + med(r.cm)); }
+  for (const n of ['up', 'down', 'upFast', 'downFast', 'upSchool', 'downSchool', 'slope']) { const r = await scene(id, n); ok(r, n, { slide: 2.6, jump: 28, low: -.02 }); assert.ok(med(r.cm) < 1.25, n + ' 가운데 ' + med(r.cm)); }
 });
 test('높이가 한 단씩 툭툭 바뀌어도(계단 바닥을 그대로 받을 때) 골반이 덜컥거리지 않는다', async () => {
   for (const id of ['mina', 'jihun']) for (const n of ['upStep', 'downStep']) { const S = SC[n], g = GROUND[S.ground], p = await person(id), c = p.npc.bodyOf(p.h), hip = new THREE.Vector3(); p.npc.motion.setGround((x, z) => g(x, z)); let last = null, jump = 0, low = 9; run(p, t => S.path(t, {}, p.h), { T: 4 }, t => { if (t < .5) return; wpos(p.bone.pelvis, hip); if (last != null) jump = Math.max(jump, Math.abs(hip.y - last)); last = hip.y; low = Math.min(low, hip.y - c.flatY); }); assert.ok(jump < .05, `${id} ${n}: 골반이 한 프레임에 ${(jump * 100).toFixed(1)}cm`); assert.ok(low > c.hipY * .72, `${id} ${n}: 골반 높이 ${(low * 100).toFixed(0)}cm`); }
@@ -44,6 +44,12 @@ test('팔은 다리와 엇갈려 흔들리고 골반 · 가슴은 반대로 돈�
 test('손 뻗기: 손바닥이 닿을 자리에 3cm 안으로 · 등 뒤나 먼 것에는 뻗지 않는다', async () => {
   for (const id of IDS) { const p = await person(id), c = p.npc.bodyOf(p.h), at = new THREE.Vector3(), out = new THREE.Vector3(); for (const [x, y, z] of [[.15, 1.3, .42], [-.18, 1.15, .42], [.05, .95, .4], [-.25, 1.4, .38], [.1, .55, .5]]) for (const s of ['l', 'r']) { at.set(x, y, z); run(p, () => ({ x: 0, z: 0, yaw: 0, clip: 'Idle', data: { reachAt: at, reachK: 1, reachHand: s } }), { T: 1.2 }); p.npc.motion.handPoint(c, s === 'l' ? 0 : 1, out); assert.ok(out.distanceTo(at) < .03, `${id} ${s} (${x},${y},${z}) 손 오차 ${(out.distanceTo(at) * 100).toFixed(1)}cm`); }
     at.set(0, 1.2, -.6); run(p, () => ({ x: 0, z: 0, yaw: 0, clip: 'Idle', data: { reachAt: at, reachK: 1, reachHand: 'r' } }), { T: 1.5 }); assert.ok(c.K[4] < .05, '등 뒤로 손을 뻗음'); }
+});
+test('가리키기 · 손 뻗기 · 손스침이 끝나거나 자리가 바뀌어도 손이 한 프레임에 튀지 않는다', async () => {
+  const v = (x, y, z) => new THREE.Vector3(x, y, z), reach = { reachAt: v(.15, 1.2, .5), reachK: 1 }, none = { reachAt: null, pointAt: null, railAt: null, idlePose: 'none' };
+  for (const id of IDS) for (const [n, a, b] of [['손 뻗기 끝', { ...reach, idlePose: 'touch' }, none], ['가리키기 끝', { pointAt: v(.8, 1, 3) }, none], ['가리키는 곳이 반대쪽으로', { pointAt: v(.8, 1, 3) }, { pointAt: v(-.8, 1, 3) }], ['손스침 끝', { railAt: v(.4, .9, .1), railK: 1 }, none], ['뻗다가 가리키기', reach, { reachAt: null, pointAt: v(-.8, 1, 3) }]]) {
+    const p = await person(id), H = [v(0, 0, 0), v(0, 0, 0)], L = [null, null]; let max = 0; const go = (data, T) => run(p, () => ({ x: 0, z: 0, yaw: 0, clip: 'Idle', data }), { T }, () => { for (let i = 0; i < 2; i++) { wpos(p.bone[i ? 'hand_r' : 'hand_l'], H[i]); if (L[i]) max = Math.max(max, H[i].distanceTo(L[i])); L[i] = H[i].clone(); } });
+    go(none, 1); max = 0; go(a, 1.3); go(b, 1.3); assert.ok(max < .09, `${id} ${n}: 손이 한 프레임에 ${(max * 100).toFixed(1)}cm`); }
 });
 test('자세마다 숫자가 온전하고 발이 바닥에 있다 · 손전등 · 휴대폰은 쥐는 자세에서만 보인다', async () => {
   for (const id of IDS) { const p = await person(id), c = p.npc.bodyOf(p.h); for (const d of [{}, { idlePose: 'hug' }, { idlePose: 'phone' }, { idlePose: 'lean' }, { idlePose: 'sit' }, { idlePose: 'chair', seatH: .45, seatK: 1 }, { idlePose: 'cover', scared: 1 }, { idlePose: 'write' }, { workPose: true }, { idlePose: 'radio' }, { showProp: true, torchOn: true }, { pointAt: new THREE.Vector3(.5, 1.2, 3) }]) {

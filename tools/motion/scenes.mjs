@@ -3,7 +3,9 @@ const TAU = Math.PI * 2, ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (
 const go = (v, clip, extra) => t => ({ x: 0, y: 0, z: v * t - 8, yaw: 0, clip, ...extra });
 // 바닥 모양: 계단(16cm × 28cm · z 0~2.8 에서 10단) · 비탈(8.5°)
 const stairs = (x, z) => z < 0 ? 0 : Math.min(10, Math.floor(z / .28) + 1) * .16, slope = (x, z) => Math.max(0, Math.min(1.5, z * .15)), ramp = z => Math.max(0, Math.min(1.6, (z + .14) / 2.8 * 1.6));
-export const GROUND = { stairs, slope };
+// 학교 본관 계단과 같은 치수 (15cm × 30cm · 10단)
+const school = (x, z) => z < 0 ? 0 : Math.min(10, Math.floor(z / .3) + 1) * .15, schoolRamp = z => Math.max(0, Math.min(1.5, (z + .15) / 3 * 1.5));
+export const GROUND = { stairs, slope, school };
 const still = data => () => ({ x: 0, z: 0, yaw: 0, clip: data.clip || 'Idle', data }), stairStage = (T, g) => { const m = new T.MeshStandardMaterial({ color: 0x9a9690, roughness: .9 }); for (let i = 0; i < 10; i++) { const h = (i + 1) * .16, b = new T.Mesh(new T.BoxGeometry(2, h, i === 9 ? 4 : .28), m); b.position.set(0, h / 2, i * .28 + (i === 9 ? 2 : .14)); b.receiveShadow = b.castShadow = true; g.add(b); } };
 export const SC = {
   walk: { path: go(1.35, 'Walk'), ts: 1.06 / 12 },
@@ -17,6 +19,8 @@ export const SC = {
   torch: { path: go(1.35, 'Walk', { data: { showProp: true, torchOn: true } }), ts: 1.06 / 12 },
   up: { path: t => { const z = -1.2 + .95 * t; return { x: 0, y: ramp(z), z, yaw: 0, clip: 'Walk' }; }, ground: 'stairs', stage: stairStage, t0: 1.6, ts: 1.1 / 12 },
   down: { path: t => { const z = 4 - .95 * t; return { x: 0, y: ramp(z - .1), z, yaw: Math.PI, clip: 'Walk' }; }, ground: 'stairs', stage: stairStage, t0: 1.9, ts: 1.1 / 12 },
+  upSchool: { path: t => { const z = -1.2 + 1.3 * t; return { x: 0, y: schoolRamp(z), z, yaw: 0, clip: 'Walk' }; }, ground: 'school', t0: 1.6, ts: 1.1 / 12 },
+  downSchool: { path: t => { const z = 4.2 - 1.3 * t; return { x: 0, y: schoolRamp(z - .1), z, yaw: Math.PI, clip: 'Walk' }; }, ground: 'school', t0: 1.9, ts: 1.1 / 12 },
   upFast: { path: t => { const z = -1.2 + 1.5 * t; return { x: 0, y: ramp(z), z, yaw: 0, clip: 'Walk' }; }, ground: 'stairs', stage: stairStage, t0: 1, ts: 1 / 12 },
   downFast: { path: t => { const z = 5 - 1.5 * t; return { x: 0, y: ramp(z - .1), z, yaw: Math.PI, clip: 'Walk' }; }, ground: 'stairs', stage: stairStage, t0: 1.6, ts: 1 / 12 },
   // 선 높이가 한 단씩 뚝뚝 바뀌는 길 (게임이 높이를 부드럽게 넘기지 않는 경우)

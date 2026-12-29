@@ -1,4 +1,4 @@
-// 구르고 넘어지는 작은 물건 (v573 · keep/v573/SPEC.md 2장): 쓰레기통 · 공 · 스툴 · 양동이 · 고깔 · 병 · 던진 캔
+// 구르고 넘어지는 작은 물건 (v573 · keep/v573/SPEC.md 2장): 쓰레기통 · 공 · 스툴 · 고깔 · 표지판 · 병 · 던진 캔
 //   · 새 메시를 만들지 않는다: 이미 놓인 InstancedMesh 의 한 칸 행렬만 고쳐 쓴다. 잠든 물건은 계산도 드로콜도 늘리지 않는다
 //   · 사람은 막히지 않는다: 처음 움직이는 순간 그 물건의 충돌 상자를 끄고(c.off), 제자리로 돌아오면 다시 켠다
 //   · 고르는 것은 규칙(RULES) + 거르기(조사 지점 · 단서 곁 · 문간 · 3학년 2반 · 바닥에 서 있지 않은 것). 자리표(id) = 건물 · 모형 · 처음 자리라서 방이 바뀌어도 모르는 id 는 그냥 버린다
@@ -8,7 +8,7 @@ const PL = { fr: .45, re: .25, snd: 'plastic' };
 // lim = 한 층에 몇 개까지 · row = 이만큼(m) 안에 줄지어 선 것은 하나만 · seat = 앉을 자리 목록에서 잠깐 뺀다
 export const RULES = {
   'room/SM_RM_BIN': { t: CYL, m: 1.8, lim: 12, row: 1.6, label: '쓰레기통', ...PL }, metal_trash_can: { t: CYL, m: 5, lim: 2, label: '쓰레기통', fr: .4, re: .3, snd: 'metal' },
-  'h133/CLS-014': { t: CYL, m: .8, lim: 3, h: .3, label: '양동이', ...PL }, WetFloorSign_01: { t: BOX, m: 1, lim: 3, label: '미끄럼 주의 표지판', ...PL },
+  'h133/CLS-014': { t: CYL, m: .9, lim: 3, label: '쓰레기통', ...PL }, WetFloorSign_01: { t: BOX, m: 1, lim: 3, label: '미끄럼 주의 표지판', ...PL },
   bleach_bottle: { t: CYL, m: .6, lim: 2, label: '세제 통', ...PL }, multi_cleaner_bottle: { t: CYL, m: .5, lim: 2, label: '세제 통', ...PL }, plunger: { t: CYL, m: .4, lim: 2, label: '뚫어뻥', fr: .6, re: .15, snd: 'soft' },
   milk_crate: { t: BOX, m: 1.2, lim: 1, label: '플라스틱 상자', ...PL }, 'guard/SM_GRD_CONE': { t: CYL, m: .9, lim: 2, label: '고깔', fr: .6, re: .2, snd: 'soft' }, 'guard/SM_GRD_SLPR': { t: BOX, m: .15, lim: 2, label: '슬리퍼', fr: .6, re: .05, snd: 'soft' },
   'room/SM_RM_STOOL': { t: CYL, m: 2.5, lim: 5, seat: 1, label: '의자', fr: .45, re: .15, snd: 'wood' },
@@ -45,7 +45,7 @@ export function createPhysProps(ctx) {
     ground(p, k, i, o) { const b = B[i], x = p[k], z = p[k + 2]; if (b && Math.abs(b.gx - x) + Math.abs(b.gz - z) < .05) { o[0] = b.gy; return; } const y = groundY(x, z, b ? b.f : 0, b ? b.base : 0); if (b) { b.gx = x; b.gz = z; b.gy = y; } o[0] = y; } };
   function groundY(x, z, f, base) { let g; if (f === 0 && inRb(x, z)) { g = RBG.groundAt(x, z, base + .05); if (g == null) { if (base > .3 || RBG.inBuilding(x, z)) return NaN; g = 0; } } else { if (f === 0 && base > 2 && RBG) return NaN; g = (floors[f].y0 || 0) + (ctx.floorAt ? ctx.floorAt(x, z, f) : 0); } return Math.abs(g - base) > LEASH ? NaN : g; }
 
-  const R = createRigid({ max: ctx.max || 96, world: W }), S = { held: -1, dirty: false, frame: 0, sndT: 0, sndN: 0, recT: 0, good: null, byMe: 0, pend: null, ready: false };
+  const R = createRigid({ max: ctx.max || 96, world: W }), S = { held: -1, dirty: false, frame: 0, sndT: 0, sndN: 0, recT: 0, good: null, byMe: 0, pend: null, wait: {}, ready: false };
 
   // ── 물건 만들기 ──
   const skip = k => { stats.skipped[k] = (stats.skipped[k] || 0) + 1; return null; };
@@ -70,7 +70,7 @@ export function createPhysProps(ctx) {
     b.c = c; R.place(i, ...b.home); byId.set(b.id, b); stats.made++; return b; }
   // 규칙에 맞는 것을 모두 고른다. lists = [{ key, list, f, root, toWorld }] (list 는 건물 좌표)
   function install(lists) {
-    const cand = []; for (const L of lists) for (const m of L.list) { const rule = RULES[m.name]; if (!rule || m.t || m.so || m.rx || m.rz) continue; let x = m.x, z = m.z, y = m.y || 0, yaw = m.ry || 0; if (L.T) { x = L.T.ox + m.x * L.T.s; z = L.T.oz + m.z * L.T.s; if (L.T.s < 0) yaw += Math.PI; } else if (L.dy) y += L.dy;
+    const cand = []; for (const L of lists) for (const m of L.list) { const rule = RULES[m.name]; if (!rule || m.t || m.so || m.rx || m.rz) continue; let x = m.x, z = m.z, y = m.y || 0, yaw = m.ry || 0; if (L.T) { x = L.T.ox + m.x * L.T.s; z = L.T.oz + m.z * L.T.s; if (L.T.s < 0) yaw += Math.PI; } y += L.dy || 0;
       cand.push({ name: m.name, rule, m, L, f: L.f, x, y, z, yaw, id: `${L.key}:${m.name}:${m.x.toFixed(2)},${(m.y || 0).toFixed(1)},${m.z.toFixed(2)}` }); }
     const cnt = new Map(), kept = []; cand.sort((a, b) => a.f - b.f || a.y - b.y || a.x - b.x || a.z - b.z);
     for (const q of cand) { const k = q.name + '|' + q.L.key + '|' + q.f + '|' + Math.round(q.y / FH), n = cnt.get(k) || 0; if (n >= q.rule.lim) { skip('층 한도'); continue; } if (byId.has(q.id)) continue; if (q.rule.row && kept.some(b => b.name === q.name && b.f === q.f && Math.abs(b.y - q.y) < 1 && Math.hypot(b.x - q.x, b.z - q.z) < q.rule.row)) { skip('줄지어 선 것'); continue; } const b = make(q); if (!b) continue; b.L = q.L; cnt.set(k, n + 1); kept.push(b); }
@@ -143,9 +143,12 @@ export function createPhysProps(ctx) {
 
   // ── 저장: 제자리에 없는 것만 { id: [x, y, z, qx, qy, qz, qw] } ──
   const r3 = v => Math.round(v * 1000) / 1000;
-  function serialize() { if (!S.ready) return S.pend || undefined; const o = {}; let n = 0; for (const b of B) { if (!b || b.mesh || !b.moved) continue; const i = b.i; if (S.held === i) { const G = S.good, x = G ? G.x : P.x, z = G ? G.z : P.z, y = (G ? G.y : feet()) + R.ext(i, 0, 1, 0); o[b.id] = [r3(x), r3(y), r3(z), ...Array.from(R.q.slice(i * 4, i * 4 + 4), r3)]; } else o[b.id] = [...Array.from(R.p.slice(i * 3, i * 3 + 3), r3), ...Array.from(R.q.slice(i * 4, i * 4 + 4), r3)]; n++; } return n ? o : S.pend || undefined; }
-  function restore(d) { if (S.held >= 0) { const b = B[S.held]; S.held = -1; if (b.mesh) drop1(b); else goHome(b); } if (!S.ready) { S.pend = d && typeof d === 'object' ? d : null; return; } for (const b of B) if (b) { if (b.mesh) drop1(b); else if (b.moved) goHome(b); } if (!d || typeof d !== 'object') return;
-    for (const [id, a] of Object.entries(d)) { const b = byId.get(id); if (!b || !Array.isArray(a) || a.length !== 7 || !a.every(Number.isFinite) || !b.parts) continue; const base = groundHome(b); let g = groundY(a[0], a[2], b.f, base), y0 = base; if (!(g === g) && b.f === 0 && RBG) { y0 = Math.round(a[1] / FH) * FH; if (a[1] - y0 < 0) y0 = Math.floor(a[1] / FH) * FH; g = groundY(a[0], a[2], b.f, y0); } if (!(g === g) || a[1] < g - .05 || a[1] > g + 2.5) continue; stir(b); b.base = y0; b.gx = 1e9; R.place(b.i, ...a); b.bad = badSpot(b); write(b); } }
+  function serialize() { if (!S.ready) return S.pend || undefined; const o = {}; let n = 0; for (const b of B) { if (!b || b.mesh || !b.moved) continue; const i = b.i; if (S.held === i) { const G = S.good, x = G ? G.x : P.x, z = G ? G.z : P.z, y = (G ? G.y : feet()) + R.ext(i, 0, 1, 0); o[b.id] = [r3(x), r3(y), r3(z), ...Array.from(R.q.slice(i * 4, i * 4 + 4), r3)]; } else o[b.id] = [...Array.from(R.p.slice(i * 3, i * 3 + 3), r3), ...Array.from(R.q.slice(i * 4, i * 4 + 4), r3)]; n++; } for (const id in S.wait) if (!(id in o)) { o[id] = S.wait[id]; n++; } return n ? o : S.pend || undefined; }
+  function restore(d) { if (S.held >= 0) { const b = B[S.held]; S.held = -1; if (b.mesh) drop1(b); else goHome(b); } if (!S.ready) { S.pend = d && typeof d === 'object' ? d : null; return; } for (const b of B) if (b) { if (b.mesh) drop1(b); else if (b.moved) goHome(b); } S.wait = {}; if (!d || typeof d !== 'object') return;
+    for (const [id, a] of Object.entries(d)) { const b = byId.get(id); if (!b || !Array.isArray(a) || a.length !== 7 || !a.every(Number.isFinite)) continue; if (b.parts) setAt(b, a); else S.wait[id] = a.slice(); } }
+  function setAt(b, a) { const base = groundHome(b); let g = groundY(a[0], a[2], b.f, base), y0 = base; if (!(g === g) && b.f === 0 && RBG) { y0 = Math.round(a[1] / FH) * FH; if (a[1] - y0 < 0) y0 = Math.floor(a[1] / FH) * FH; g = groundY(a[0], a[2], b.f, y0); } if (!(g === g) || a[1] < g - .05 || a[1] > g + 2.5) return; stir(b); b.base = y0; b.gx = 1e9; R.place(b.i, ...a); b.bad = badSpot(b); write(b); }
+  // 늦게 온 모형: 그림과 다시 잇고, 기다리던 세이브 자리에 놓는다
+  function rebind() { const n = bindAll(); for (const id in S.wait) { const b = byId.get(id); if (b && b.parts) { const a = S.wait[id]; delete S.wait[id]; if (!b.moved) setAt(b, a); } } return n; }
   function reset() { restore(null); }
-  return { R, B, byId, install, bindAll, pick, act, use, take, put, tick, adopt, serialize, restore, reset, goHome, wake, stats, groundY, get held() { return S.held; }, S, world: W };
+  return { R, B, byId, install, bindAll, rebind, pick, act, use, take, put, tick, adopt, serialize, restore, reset, goHome, wake, stats, groundY, get held() { return S.held; }, S, world: W };
 }

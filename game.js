@@ -67,7 +67,7 @@ import { warmUp } from './bake.js?v=573';
 import { createStaticDistanceLOD } from './staticDistanceLOD.js?v=573';
 import { createTextureBudget } from './textureBudget.js?v=573';
 import { createTexWarm } from './texWarm.js?v=573';
-import { createColIndex, fitAll, refineBlocked } from './colliders.js?v=573'; import { createFX } from './fx.js?v=573'; import { createFxScenes } from './fxScenes.js?v=573'; import { lifeFx } from './lifeKit.js?v=573';
+import { createColIndex } from './colliders.js?v=573'; import { createPhysHook } from './physHook.js?v=573'; import { createFX } from './fx.js?v=573'; import { createFxScenes } from './fxScenes.js?v=573'; import { lifeFx } from './lifeKit.js?v=573';
 import { GhostCameraSystem } from './ghostCamera.js?v=573';   // 야간 카메라 엔진 (사용자 제공)
 import { CraftingSystem } from './craftingSystem.js?v=573';   // 조합 · 생존 도구 (사용자 제공)
 import { SchoolPowerEventSystem } from './schoolPowerSystem.js?v=573';   // 배전반 · 차임벨 (사용자 제공)
@@ -388,7 +388,7 @@ const _t0 = performance.now(); bootMark('PBR 대기 시작');
 await Promise.race([loadPBR(), new Promise(r => setTimeout(r, 2500))]);   // 시작 지역 PBR 세트를 2.5초까지만 기다린다 — 늦게 오는 이미지도 자리표시 Texture 에 교체되어 쓰인다 (tex.js loadPBR)
 const _t1 = performance.now(); bootMark('buildWorld 시작');
 const world = buildWorld(scene); bootMark('buildWorld 끝'); await bootYield();
-let RBG = null, MOONFX = null, ELEC = null, NPCAI = null, COMP = null, STORE = null, LB = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
+let RBG = null, MOONFX = null, ELEC = null, NPCAI = null, COMP = null, STORE = null, LB = null, PHYS = null;   // 재건축 본관 · 별관 (항상 — 예전 건물 모드 ?oldmap 은 폐지) — rebuildGame.js
 const npcVisuals = createNPCVisuals({ THREE, GLTFLoader, prepare: async obj => {
   const tex = new Set(); obj.traverse(o => { if (o.material) [].concat(o.material).forEach(m => ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap'].forEach(k => m[k] && tex.add(m[k]))); });
   await textureBudget.prepareTextures(tex);
@@ -2007,7 +2007,7 @@ function findInteract() {
   }
   if (!best && LA) best = liftTarget(LA);
   if (!best && RBG && P.floor === 0) { const d = RBG.nearDoor(P.x, P.z, P.sh || 0); if (d) best = { type: 'rbdoor', d, label: `${d.label || '문'} ${d.target > .5 ? '닫기' : '열기'}` }; }
-  return best;
+  return best || (PHYS && PHYS.pick());   // 구르는 물건: 다른 조사 대상이 없을 때만
 }
 // 금고가 열리면 안의 증거 봉투(열쇠 꾸러미)를 바로 챙긴다 — 새 건물로 옮긴 금고 안 열쇠가 벽·몸체 속에 묻혀 조준이 안 돼 진행이 막히던 문제
 // 금고 속 열쇠를 금고 안(바닥 +.38)으로 되돌린다 — 로드 뒤 정리 루틴이 '가구 속에 묻힌 물건'으로 보고 닫힌 금고 윗면(0.96m)에 올려 두어, 문을 열면 열쇠가 금고 위에 나타났다
@@ -2015,7 +2015,8 @@ function seatSafeKey(sp) { const it = sp && sp.key; if (!it || it.taken || !it.m
 function takeSafeKey(sp, n = 0) { const it = sp && sp.key; if (!it || it.taken || got[it.idx]) return; if (state !== 'playing') { if (n < 40) setTimeout(() => takeSafeKey(sp, n + 1), 800); return; } const prev = target; target = { type: 'item', it }; try { interact(); } finally { target = prev; } }
 function interact() {
   if (!target) return;
-  if (target.type === 'rbdoor') { RBG.toggleDoor(target.d); target.d.look && target.d.kind === 'slide' ? sfx.doorSlide() : sfx.door && sfx.door(); return; }
+  if (target.type === 'rbdoor') { RBG.toggleDoor(target.d); sfx.door && sfx.door(); return; }
+  if (target.type === 'loose') { PHYS.use(target); return; }
   if (target.type === 'npc') { NPCAI.talk(target.n); return; }
   if (target.type === 'minaTalk') { minaTalk().catch(e => console.warn('[mina talk]', e)); return; }
   if (target.type === 'comp') { COMP.talk(choose).catch(e => console.warn('[companion talk]', e)); return; }   // 동행 주인공과 대화 (글로만)
@@ -2991,7 +2992,7 @@ addEventListener('keydown', e => {
   if (e.code === K().radio && state === 'playing' && !e.repeat && introDone) { callPartner().catch(() => {}); return; }   // 무전기 호출 (지훈 ↔ 서연)
   if ((e.code === K().crouch || e.code === 'ControlLeft') && !e.repeat) { P.crouch = SET.crouchToggle === false ? true : !P.crouch; if (P.crouch) P.runOn = false; }
   if (e.code === K().jump && !e.repeat) tryJump();
-  if (e.code === K().throwCan) { if (inv.shock > 0) throwShock(); else throwCan(); }   // 쇼트 폭탄이 있으면 캔 대신
+  if (e.code === K().throwCan && !(PHYS && PHYS.act(target))) { if (inv.shock > 0) throwShock(); else throwCan(); }   // 쇼트 폭탄이 있으면 캔 대신
   if (target && target.type === 'rbelev' && !target.e.inCar && e.code === K().down) { rbElev(target.e, -1); return; }
   if (target && target.type === 'stairs' && !P.hiding && e.code === K().down) { STH = null; changeFloor(-1); return; }   // Q 는 다른 기능이 없어 한 번 누르면 바로 내려간다
   if (target && target.type === 'stairs' && !P.hiding && e.code === K().interact) { if (!e.repeat) STH = { code: e.code, dir: 1, t: 0 }; return; }   // E 는 조사 키와 같아서 길게 눌러야 올라간다 (파밍 중 실수 방지)   // 계단: 길게 눌러야 층 이동 (파밍 중 실수 방지)
@@ -3118,7 +3119,7 @@ function saveData() {
     progress: { got: [...got], FL: { ...FL }, power, gateClosed, introDone, playTime },
     inv: { ...inv }, docs: docs.map(x => ({ id: x.id, kind: x.kind })), msgs: msgs.map(m => ({ ...m })), clues: [...clues],
     events: [...EV.done], tips: [...tipsDone], cards: [...seenCards], b33: EV.b33,
-    smart: SMART.serialize(),
+    smart: SMART.serialize(), phys: PHYS ? PHYS.save() : undefined,   // 옮겨진 작은 물건 자리 (없으면 처음 자리)
     world: {
       items: Object.fromEntries(world.items.filter(i => i.taken).map(i => [i.uid, 1])),
       props: Object.fromEntries(world.props.filter(p => p.done || p.on || p.fused || p.tried || p.fails).map(p => [p.uid, { done: !!p.done, on: !!p.on, fused: !!p.fused, tried: !!p.tried, fails: p.fails || 0 }])),
@@ -3179,7 +3180,7 @@ function load(preferBackup) {
   msgs.length = 0; msgs.push(...(d.msgs || [])); clues.length = 0; clues.push(...(d.clues || []));
   docs.length = 0; (d.docs || []).forEach(x => addDoc(x)); got.forEach((v, i) => { if (v) addDoc({ id: 'n_piece' + i, kind: 'note' }); });
   EV.done.clear(); (d.events || []).forEach(e => EV.done.add(e)); EV.b33 = d.b33 || 0;
-  SMART.restore(d.smart);
+  SMART.restore(d.smart); if (PHYS) PHYS.load(d.phys);
   tipsDone.clear(); (d.tips || []).forEach(t => tipsDone.add(t)); seenCards.clear(); (d.cards || []).forEach(c => seenCards.add(c));
   introDone = !!d.progress.introDone; playTime = d.progress.playTime || 0;
   if (!FL.night && playTime > 200) FL.night = true;   // 이전 버전 세이브: 이미 밤
@@ -3216,7 +3217,7 @@ function trimShadowCasters() { const bb = new THREE.Box3(), sz = new THREE.Vecto
   if (n) console.info(`[그림자] 그림자 드리우기 끔 ${n}개 (큰 판 · 작은 소품)`); }
 { const tsc = () => { try { trimShadowCasters(); } catch (e) {} }; [20000, 60000].forEach(ms => idleTimeout(tsc, ms)); }
 function start(skipIntro = false) {
-  beginStorySession(); const epoch=storySession; if (NPCAI) NPCAI.reset();   // 새 게임: 일정 처음(같은 자리) · 이어하기는 load() 에서 세이브의 npc 칸으로 되돌린다
+  beginStorySession(); const epoch=storySession; if (NPCAI) NPCAI.reset(); if (PHYS) PHYS.reset();   // 새 게임: 일정 처음(같은 자리) · 이어하기는 load() 에서 세이브의 npc 칸으로 되돌린다
   initAudio(); closeMenus(); applyChar(); { const par = renderer.extensions.has('KHR_parallel_shader_compile');   // 병렬 컴파일이 없으면 씬 전체 컴파일이 동기라 한 번에 수십 초 멈춘다 → 한 번만
   // 플레이 중 다시 예열(씬 전체 순회 + 컴파일 요청)은 새 모델이 들어왔을 때만, 그리고 멈춰 서 있을 때 돌린다 — 예전엔 시작 6 · 15 · 30 · 50초에 걷는 도중 무조건 돌았다
   let warmDone; introWarm = new Promise(r => warmDone = r);   // 첫 셰이더 예열이 끝나야 인트로 더빙을 시작 — 예열로 화면이 멈춘 동안 더빙이 흘러가 버리던 문제
@@ -4369,7 +4370,7 @@ function frameBody(now) {
     }
     updateLighting(dt); perfMark('lighting'); if (STORE) STORE.tick(dt, P); if (RBG) { RBG.tick(dt, P, sfx); if (ELEC) ELEC.tick(dt); RBG.setPower(blackout > 0, GEN.gain, power); liftSoundTick(); } lampReflectTick(dt);
     perfMark('rbg.tick'); ghostVisual(dt, tNow); perfMark('ghostVis');
-    updateCamera(dt, tNow); perfMark('camera+hud');
+    if (PHYS && state === 'playing') { PHYS.tick(dt); perfMark('phys'); } updateCamera(dt, tNow); perfMark('camera+hud');
   } else if (state === 'intro') {
     updateIntro(dt);
     if ($('intro').classList.contains('show')) { return; }   // 검은 화면 텍스트 동안은 3D를 그리지 않는다
@@ -5794,8 +5795,9 @@ function throwCan() {
   let d = 0, lx = P.x, lz = P.z;
   while (d < maxD) { const nx = P.x + fx2 * (d + .25), nz = P.z + fz2 * (d + .25); if (!los(F.walls, P.x, P.z, nx, nz) || !los(F.doorWalls || [], P.x, P.z, nx, nz)) break; d += .25; lx = nx; lz = nz; }
   const m = mkCan(); m.scale.setScalar(1); scene.add(m);
-  throws.push({ m, t: 0, dur: .45 + d * .05, a: camera.position.clone(), b: new THREE.Vector3(lx, F.y0 + .03, lz), f: P.floor, h: 1 + d * .12, kind: 'can' });
+  throws.push({ m, t: 0, dur: .45 + d * .05, a: camera.position.clone(), b: new THREE.Vector3(lx, F.y0 + (CIX ? standY() : 0) + .03, lz), f: P.floor, h: 1 + d * .12, kind: 'can' });   // 위층에서 던진 캔은 그 층 바닥에 (예전엔 1층 바닥에 떨어졌다)
 }
+function lureGhost(f, x, z) { const G = ghost; if (!(G.active && !G.enraged && G.floor === f && Math.hypot(G.x - x, G.z - z) < 30)) return false; G.state = 'search'; G.target = { x, z }; G.path = []; G.replan = 0; G.wait = 0; G.hunt = null; G.lure2 = 6; say('깡— 소리가 복도에 울렸다', 1600); return true; }   // 던진 캔 · 넘어진 물건이 함께 쓴다
 function updateThrows(dt) {
   for (let i = throws.length - 1; i >= 0; i--) {
     const T = throws[i]; T.t += dt; const k = Math.min(1, T.t / T.dur);
@@ -5803,9 +5805,9 @@ function updateThrows(dt) {
     if (k >= 1) {
       if (T.kind === 'visual') { T.m.parent?.remove(T.m); throws.splice(i, 1); continue; }
       at(T.b.x, T.b.y + .1, T.b.z).clank(1); fx.dust(T.b.x, T.b.y + .05, T.b.z, 6);
-      const G = ghost;
-      if (G.active && !G.enraged && G.floor === T.f && Math.hypot(G.x - T.b.x, G.z - T.b.z) < 30) { G.state = 'search'; G.target = { x: T.b.x, z: T.b.z }; G.path = []; G.replan = 0; G.wait = 0; G.hunt = null; G.lure2 = 6; say('깡— 소리가 복도에 울렸다', 1600); }
+      lureGhost(T.f, T.b.x, T.b.z);
       T.m.rotation.set(Math.PI / 2, Math.random() * 6, 0); T.m.position.y = T.b.y; floors[T.f].interior.attach(T.m); if (T.kind === 'can' && T.f === 0) { MINA_ENV.cans.push(T.m); if (MINA_ENV.cans.length > 8) MINA_ENV.cans.shift(); }   // 민아가 주워 돌려준다(유령이 없을 때)
+      if (T.kind === 'can' && PHYS) PHYS.land(T.m, T.f, T.b.x, T.b.y - .03, T.b.z, (T.b.x - T.a.x) / T.dur * .3, (T.b.z - T.a.z) / T.dur * .3);
       throws.splice(i, 1);
     }
   }
@@ -9792,7 +9794,9 @@ await bootYield(); bootMark('installRebuild 시작');
      ctx: () => { const o = objective() || {}; return { ch: o.ch ? hintCh(o) : 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', where: whereText(), clues: docs.map(d => d.title).filter(Boolean), cam: !!FL.cam, minaFound: !!FL.mina, keys: P.keys | 0,
        inside: P.floor !== 0 || !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), light: !!P.light, battery: P.battery ?? 100, late: !!FL.night && playTime > 900 }; },
      poi: (x, z) => { let b = null, bd = 5; for (const it of world.items) { if (it.taken || it.locked || it.floor !== P.floor || !it.pos) continue; const d = Math.hypot(it.pos.x - x, it.pos.z - z); if (d < bd) { bd = d; b = { x: it.pos.x, z: it.pos.z }; } } return b; } }) }); } catch (e) { console.warn('[companion]', e); COMP = null; }
- (RBG.wallDeco ||= []).push(...FAC_WALL_DECO);   // 시설(청운학사 · 학생회관 …) 벽시계 · 달력도 벽 장식으로
+   PHYS = createPhysHook({ off: !CIX, P, rbg: () => RBG, world, scene, floors, index: CIX, floorAt: facFloor, comp: () => COMP && COMP.state, mina: () => (mina && mina.visible ? mina.position : null), sfx, at, lure: lureGhost, idle: () => state === 'playing' && new Promise(r => whenIdle(r, 20000)), low: () => IGPU || qCur === 'low', calm: () => !!SET.reduceMotion || REDUCED.on, key: () => keyLabel(K().throwCan) });   // 구르고 넘어지는 작은 물건 (physHook.js · ?nophys 면 없음)
+  lateTimer(() => { PHYS.install().then(n => n && console.info('[구르는 물건]', n)).catch(e => console.warn('[phys]', e)); }, 6300); window.__phys = PHYS;
+  (RBG.wallDeco ||= []).push(...FAC_WALL_DECO);   // 시설(청운학사 · 학생회관 …) 벽시계 · 달력도 벽 장식으로
  try { MOONFX = installMoonShafts({ scene, blds: [RBG.MAIN, RBG.ANX], moonPos: MOON_POS }); MOONFX.setQuality(qCur); window.__moon = MOONFX; } catch (e) { console.warn('[moon shafts]', e); } lateTimer(() => { for (const [nm, fn] of [['수영장 디테일', installPoolDetail], ['장비실 철문', installEqDoor]]) { try { const n = fn(); if (n) console.info('[' + nm + ']', n); } catch (e) { console.warn('[' + nm + ']', e); } } try { } catch (e) { console.warn('[pool detail]', e); } }, 13000); lateTimer(() => { try { (RBG.beds ? RBG.beds() : []).forEach((b, i) => world.props.push({ kind: 'bed', floor: 0, rbY: b.y, x: b.x, z: b.z, y: b.y + .7, r: 1.4, label: '침대에 눕기 — 잠시 숨 고르기', bed: b, _rb: true })); nurseChairFix(); } catch (e) { console.warn('[bed]', e); } }, 3500); try { RBG.allOff(); } catch (e) { console.warn('[all off]', e); } try { ELEC = installElectrical({ THREE, scene, world, floors, mergeGeometries, RBG, FL, audit: {}, blackout: () => blackout, tNow: () => tNow, genGain: () => GEN.gain, power: () => power, dayK: () => DAY.k, sfx, at, say: (t, ms) => say(t, ms), noise: v => { P.noiseT = Math.max(P.noiseT || 0, v); },
     enterUI: () => { state = 'ui'; for (const k in keys) keys[k] = false; document.exitPointerLock?.(); $('prompt').style.display = 'none'; }, exitUI: () => { if (state === 'ui') { state = 'playing'; refreshHud(); lock(); } } }); window.__elec = ELEC; } catch (e) { console.warn('[electrical]', e); } renderer.localClippingEnabled = true; lateTimer(() => installInvestigationBoards().catch(e => console.warn('[조사 게시물]', e)), 2500); lateTimer(() => furnishRooms({ scene, RBG, world, getP: () => P }).then(n => n && console.info('[가구 보강]', n)).catch(e => console.warn('[furnish v2]', e)), 4000); [20000, 45000].forEach(t => lateIdle(() => { try { if (RBG && RBG.deskGraffiti && !RBG._graf) { const n = RBG.deskGraffiti(); if (n) console.info('[책상 낙서]', n); } } catch (e) { console.warn('[graffiti]', e); } }, t)); [6000, 16000, 32000].forEach(t => lateIdle(() => { try { const n = repairStrayInteractables(); if (n) console.info('[상호작용 위치 보정]', n); } catch (e) { console.warn('[stray fix]', e); } }, t)); try { installRoomUI({ P, world, getRBG: () => RBG, getState: () => state, getTarget: () => target, keyInteract: () => (K().interact || 'KeyE') }); } catch (e) { console.warn('[room ui]', e); }
 if (RBG) lateTimer(() => { try { const n = installInteractionsPlus({ THREE, scene, world, RBG, sfx, showNote, P, FL, giveItem }); if (n) console.info('[생활 상호작용]', n); } catch (e) { console.warn('[interactions+]', e); } }, 5000);

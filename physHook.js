@@ -1,7 +1,7 @@
 // 게임과 구르는 물건을 잇는 곳 (v573 · physProps.js · colliders.js). game.js 에는 부르는 줄만 둔다
 //   · 모형이 다 놓인 뒤(늦은 설치) 한 번: 돌아간 가구의 충돌 모양을 맞추고 → 물건을 고르고 → 그림(InstancedMesh)과 잇는다
 //   · ?nophys(off)면 아무것도 하지 않고 세이브의 phys 칸만 그대로 들고 있다가 돌려준다
-import { createPhysProps, CAN } from './physProps.js?v=573'; import { loadEngine } from './physWorld.js?v=573'; import { KIT_RULES, kitRooms, installKit } from './physKit.js?v=573';
+import { createPhysProps, CAN } from './physProps.js?v=573'; import { loadEngine } from './physWorld.js?v=573'; import { KIT_RULES, kitRooms, kitSteps } from './physKit.js?v=573';
 import { SITE as PS, BASIN as PB } from './poolPlan.js?v=573'; import { WY, LAKE, DEPTH, shoreDist, onStruct } from './pondPlan.js?v=573';
 import { fitAll, refineBlocked } from './colliders.js?v=573';
 import { MODEL_BOUNDS } from './modelBounds.js?v=573';
@@ -32,13 +32,15 @@ export function createPhysHook(g) {
   const snd = (k, x, y, z, v) => { const f = SND[k]; if (f) f(k === 'throw' || k === 'take' ? null : at(x, y, z), v); else at(x, y, z).bang(0, .3 * v); };
   const people = add => { const C = g.comp && g.comp(), m = g.mina && g.mina(), f = P.floor; if (C && C.vis && C.f === f) add(C.x, (floors[f].y0 || 0) + (C.y || 0), C.z); if (m) add(m.x, m.y, m.z); };
   function build(engine) { const { RBG, kits } = parts; return createPhysProps({ P, RBG, floors, world, scene: g.scene, index: g.index, bounds: BOUNDS, floorAt: g.floorAt, people, snd, noise: (v, x, z, f) => { P.noiseT = Math.max(P.noiseT || 0, .15 + v * .5); if (v > .35) g.lure(f, x, z); }, low: g.low, calm: g.calm, inst: im => (window.__perfInst ? window.__perfInst(im) : null), seats: () => window.__seats, seatsChanged: () => { window.__seatsVersion = (window.__seatsVersion || 0) + 1; window.dispatchEvent(new Event('seats-changed')); },
-    ...(engine ? { engine, kitRules: KIT_RULES, THREE: g.THREE, waterAt: water, ghost: g.ghost, dust: g.dust, shake: g.shake, cap: g.cap, max: 540 } : { max: 112 }) }); }
-  async function install() { if (g.off || X || busy) return X && X.stats; busy = true; const rest = ms => new Promise(r => setTimeout(r, ms));
+    ...(engine ? { engine, kitRules: KIT_RULES, THREE: g.THREE, waterAt: water, ghost: g.ghost, dust: g.dust, shake: g.shake, cap: g.cap, max: 640 } : { max: 112 }) }); }
+  async function install() { if (g.off || X || busy) return X && X.stats; busy = true; const rest = ms => new Promise(r => setTimeout(r, ms)), ms = H.ms = { cuts: 0, longest: 0 };
+    // 한 번에 4ms 씩만: 고르고 놓는 일이 모두 1~2초어치라 나누어 한다
+    const sliced = async (g, name) => { let sum = 0; for (;;) { const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < 4); const d = performance.now() - t; sum += d; ms.cuts++; ms.longest = Math.max(ms.longest, d); if (r.done) { ms[name] = sum; return r.value; } await rest(0); } };
     try { await Promise.race([Promise.resolve(window.__facModels).catch(() => {}), rest(60000)]); for (let i = 0; i < 120 && window.__furn > 0; i++) await rest(500);
       const RBG = g.rbg(), kits = kitLists(world); parts = { RBG, kits }; H.fit = fitWorld(RBG, floors, kits); if (g.idle) await g.idle();
       let E = null; if (!g.noEngine && !g.low()) E = await Promise.race([loadEngine(g.bytes ? { bytes: g.bytes } : {}).catch(e => { console.warn('[phys] 엔진 없이:', e.message || e); return null; }), rest(25000).then(() => null)]); if (E && g.idle) await g.idle();
       const L = propLists(RBG, world, kits); let N = null;
-      if (E) try { N = build(E); N.install(L, true); const rooms = await kitRooms(RBG, floors, kits, g.store); kit = installKit({ THREE: g.THREE, merge: g.merge, X: N, rooms, lists: L, bounds: BOUNDS, scene: g.scene }); N.stats.kit = kit.n; H.engine = 'rapier ' + E.version; } catch (e) { console.warn('[phys] 작은 풀이기로:', e); if (N) N.abandon(); if (kit) kit.remove(); N = kit = null; }
+      if (E) try { const t = performance.now(); N = build(E); ms.build = performance.now() - t; await sliced(N.steps(L, true), 'pick'); const rooms = await kitRooms(RBG, floors, kits, g.store); kit = await sliced(kitSteps({ THREE: g.THREE, merge: g.merge, X: N, rooms, lists: L, bounds: BOUNDS, scene: g.scene }), 'kit'); N.stats.kit = kit.n; H.engine = 'rapier ' + E.version; } catch (e) { console.warn('[phys] 작은 풀이기로:', e); if (N) N.abandon(); if (kit) kit.remove(); N = kit = null; }
       if (!N) { N = build(null); N.install(L, true); H.engine = 'rigid'; }
       N.restore(raw); raw = null; N.finish(); X = N; for (const ms of [8000, 30000, 90000]) setTimeout(() => { try { X.rebind(); } catch (e) { console.warn('[phys]', e); } }, ms); return { ...N.stats, fit: H.fit }; }
     finally { busy = false; } }

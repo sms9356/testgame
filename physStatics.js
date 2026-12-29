@@ -36,8 +36,8 @@ export function createStatics({ RBG, T, floors, floorAt, waterAt, world }) {
   function near(f, x1, x2, y1, y2, z1, z2, add) { stampN++; const a = Math.floor(x1 / CELL), b = Math.floor(x2 / CELL), c = Math.floor(z1 / CELL), d = Math.floor(z2 / CELL);
     for (let x = a; x <= b; x++) for (let z = c; z <= d; z++) { const L = f === 0 && GRID.get(key(0, x, z)); if (L) for (let i = 0; i < L.length; i++) { const r = L[i]; if (seen.get(r) === stampN || !hit(r, x1, x2, y1, y2, z1, z2)) continue; seen.set(r, stampN); add(r); } if (y1 < 3 || f !== 0) { const G = patch(f, x, z); for (let i = 0; i < G.length; i++) if (hit(G[i], x1, x2, y1, y2, z1, z2)) add(G[i]); } }
     if (f === 0) { for (let i = 0; i < LIFT.length; i++) { const [E, r] = LIFT[i], cx = E.center[0], cz = E.center[1]; if (x2 < cx - 2.6 || x1 > cx + 2.6 || z2 < cz - 2.6 || z1 > cz + 2.6) continue; if (r.upd || hit(r, x1, x2, y1, y2, z1, z2)) add(r); } }
-    for (let i = 0; i < EXTRA.length; i++) if (EXTRA[i].f === f && hit(EXTRA[i], x1, x2, y1, y2, z1, z2)) add(EXTRA[i]); }
-  const EXTRA = [];   // 물건이 얹힌 가구 윗면처럼 나중에 더하는 판
+    for (let i = 0; i < OFF.length; i++) if (OFF[i].f === f && hit(OFF[i], x1, x2, y1, y2, z1, z2)) add(OFF[i]); }
+  const EXTRA = [], OFF = [], put = r => { EXTRA.push(r); if (r.f === 0) lay(0, r); else OFF.push(r); };   // 물건이 얹힌 가구 윗면처럼 나중에 더하는 판
   // 문짝 기록(본관 · 별관 r.door / 시설 world.facDoors) → 지금 각도의 상자. 모르는 문이면 null
   const FD = new Map(); for (const d of (world && world.facDoors) || []) if (d.col) FD.set(d.col, d);
   const B0 = { c: [0, 0, 0], h: [0, 0, 0], R: new Float64Array(9) };
@@ -47,5 +47,5 @@ export function createStatics({ RBG, T, floors, floorAt, waterAt, world }) {
     const a = v.rotation.y, c = Math.cos(a), n = Math.sin(a); O.c[0] = v.position.x + m.x * c + m.z * n; O.c[1] = v.position.y + m.y; O.c[2] = v.position.z - m.x * n + m.z * c; O.h[0] = m.a; O.h[1] = m.b - .01; O.h[2] = m.c; turn(O, a); return Math.abs(O.c[0] - (r.x1 + r.x2) / 2) < 1.2 && Math.abs(O.c[2] - (r.z1 + r.z2) / 2) < 1.2; }   // 묶음이 돌아가 있는 문이면 예전 상자를 쓴다
   const moves = (r, k) => !!(r.upd || r.door || r.leaf || r.guardDoor || FD.has(r));
   function box(r, O) { if (r.upd && r.upd() === false) return false; for (let i = 0; i < 3; i++) { O.c[i] = r.c[i]; O.h[i] = r.h[i]; } for (let i = 0; i < 9; i++) O.R[i] = r.R[i]; return true; }
-  return { near, box, leaf, moves, extra: EXTRA, stats: S, patch, lifts, inLift: (x, z) => lifts.some(E => { const [lx, u] = E.local(x, z); return Math.abs(lx) < D.SHW && u > D.SHD && u < D.WALL; }) };
+  return { near, box, leaf, moves, extra: EXTRA, put, stats: S, patch, lifts, inLift: (x, z) => lifts.some(E => { const [lx, u] = E.local(x, z); return Math.abs(lx) < D.SHW && u > D.SHD && u < D.WALL; }) };
 }

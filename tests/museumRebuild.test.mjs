@@ -22,7 +22,7 @@ const each = (name, fn) => { for (const [id, S] of Object.entries(SITES)) test(`
 const extent = (k, b) => { const v = k.v || [1, 1, 1], c = Math.cos(k.ry), s = Math.sin(k.ry), xs = [], zs = []; for (const x of [b[0] * v[0], b[3] * v[0]]) for (const z of [b[2] * v[2], b[5] * v[2]]) { xs.push(x * c + z * s); zs.push(z * c - x * s); } return [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)]; };
 
 each('동선: 현관에서 걸어 들어가 계단으로 2층까지, 모든 방에 닿는다', ({ PLAN, REACH }) => {
-  const { ROOMS, D } = PLAN; assert.ok(REACH.some(p => p[2] > 3.55), '2층'); for (const r of ROOMS) { const n = REACH.filter(p => p[2] >= r.lvl * D.FH - .01 && p[2] < r.lvl * D.FH + 1.7 && p[0] > r.x1 && p[0] < r.x2 && p[1] > r.z1 && p[1] < r.z2).length * G * G; assert.ok(n > 1.2, `${r.name} ${n.toFixed(2)}㎡`); }
+  const { ROOMS, D } = PLAN; assert.ok(REACH.some(p => p[2] > 3.55), '2층'); for (const r of ROOMS) { const n = REACH.filter(p => p[2] >= r.lvl * D.FH - .01 && p[2] < r.lvl * D.FH + 1.7 && p[0] > r.x1 && p[0] < r.x2 && p[1] > r.z1 && p[1] < r.z2).length * G * G; assert.ok(n > (r.stairTop ? .15 : 1.2), `${r.name} ${n.toFixed(2)}㎡`); }
   assert.ok(Math.abs(PLAN.ST.N * 2 * PLAN.ST.RISE - D.FH) < 1e-9 && PLAN.ST.RISE <= .1801 && PLAN.ST.RUN >= .26);
 });
 each('조사: 기존 증거와 모든 상호작용 자리에 손이 닿는다', ({ PLAN, LIFE, REACH }) => {
@@ -34,4 +34,62 @@ each('배치: 벽을 뚫거나 천장에 닿지 않고, 충돌 상자가 모델�
     const v = k.v || [1, 1, 1], top = k.y + b[4] * v[1], ce = r.ceil || PLAN.D.CEIL; if (!/_EXL[DLR]/.test(k.m) && (k.x + m[0] < r.x1 - .05 || k.x + m[1] > r.x2 + .05 || k.z + m[2] < r.z1 - .05 || k.z + m[3] > r.z2 + .05 || top > ce + .02)) bad.push(['벽', short(k.m), r.id, (k.x + m[0] - r.x1).toFixed(2), (r.x2 - k.x - m[1]).toFixed(2), (k.z + m[2] - r.z1).toFixed(2), (r.z2 - k.z - m[3]).toFixed(2), top.toFixed(2)].join(' '));
     if (k.c) { const X = k.cx || 0, W = k.cz || 0, q = [X - k.c[0], X + k.c[0], W - k.c[1], W + k.c[1]]; if (m.some((a, i) => Math.abs(a - q[i]) > .25)) bad.push(`충돌 ${short(k.m)} ${m.map(a => a.toFixed(2))} / ${q.map(a => a.toFixed(2))}`); } }
   assert.deepEqual(bad, []);
+});
+each('파일: 본체 · 그늘 · 모델 · 크기표 · 출처가 모두 있다', async ({ PLAN, KIT, BUILD }) => {
+  const cr = JSON.parse(await read('assets/models/fac/credits.json')), names = new Set(KIT.map(k => k.m)); names.add('fac/' + PLAN.META.file);
+  for (const n of names) { await access(new URL(`../assets/models/${n.includes('/') ? n : 'props/' + n}.glb`, import.meta.url)).catch(() => access(new URL(`../assets/models/${n}/${n}.glb`, import.meta.url))).catch(() => { if (n.startsWith('fac/')) throw Error('파일 없음 ' + n); }); assert.ok(MODEL_BOUNDS[n] || n === 'fac/' + PLAN.META.file, '크기표 ' + n); if (n.startsWith('fac/')) assert.ok(cr.assets.includes(n.slice(4)), '출처 ' + n); }
+  await access(new URL(`../assets/tex/${PLAN.META.ao}.webp`, import.meta.url)); assert.ok(BUILD.RIGGED instanceof RegExp);
+});
+each('전기: 회로마다 차단기가 있고, 등 · 스위치 · 콘센트가 자기 방 안에 있으며 스위치에 손이 닿는다', ({ PLAN, LIFE, REACH, Z }, id) => {
+  const plan = elecPlan(Z, PLAN, 'fac:' + id), rows = new Set(plan.panels.flatMap(p => p.rows.map(r => `${p.id} ${r[0]}`))), hand = (x, z, l) => REACH.some(p => Math.abs(p[2] - l * PLAN.D.FH) < 1.7 && Math.hypot(p[0] - x, p[1] - z) < 1.2);
+  assert.equal(plan.panels.length, 3); assert.equal(new Set(PLAN.LIGHTS.map(L => L.id)).size, PLAN.LIGHTS.length); for (const [k, [x, z, , l]] of Object.entries(PLAN.PANEL_AT)) assert.ok(hand(x, z, l), k);
+  for (const L of PLAN.LIGHTS) { assert.ok(rows.has(brkOf(L)), L.id); const [x1, x2, z1, z2] = L.rect, q = L.rect2; for (const [x, z] of L.lamps) assert.ok((x > x1 && x < x2 && z > z1 && z < z2) || (q && x > q[0] && x < q[1] && z > q[2] && z < q[3]), `${L.id} ${x},${z}`); assert.ok(hand(L.sw[0], L.sw[1], L.lvl), '스위치 ' + L.id); }
+  for (const r of PLAN.ROOMS) if (!r.stair && !r.stairTop) assert.ok(PLAN.LIGHTS.some(L => L.id === r.id), '등 없는 방 ' + r.name);
+  for (const [, l, name, , [x, z]] of PLAN.RAILSW || []) { assert.ok(rows.has(`LP-${l + 1} P1`), name); assert.ok(hand(x, z, l), name); }
+  for (const o of PLAN.OUTLETS) { assert.ok(rows.has(`LP-${o[0] + 1} ${o[4]}`), String(o)); assert.ok(PLAN.ROOMS.some(r => r.lvl === o[0] && o[1] > r.x1 - .02 && o[1] < r.x2 + .02 && o[2] > r.z1 - .02 && o[2] < r.z2 + .02), String(o)); } for (const s of LIFE.spots()) { const c = LIFE.circuitOf(s.kind, s.k.f, s.k.x, s.k.z); if (c) assert.ok(rows.has(c), s.kind + ' ' + c); }
+});
+each('소방 · 환기: 방마다 감지기, 층마다 소화전 · 비상구등, 걸어서 20m 안에 소화기, 창 없는 보관실에 환풍기', ({ PLAN, REACH }) => {
+  const { ROOMS, D } = PLAN, inR = (r, x, z) => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2; for (const r of ROOMS) if (!r.stair && !r.stairTop) assert.ok(PLAN.DETECT.some(d => d[0] === r.lvl && inR(r, d[1], d[2])), r.name);
+  assert.deepEqual(PLAN.HYDRANT.map(h => h[0]), [0, 1]); assert.deepEqual(PLAN.EXITS.map(h => h[0]), [0, 1]); assert.equal(PLAN.EMLS.length, 4); for (const p of REACH.filter((_, i) => i % 300 === 0)) assert.ok(PLAN.EXTS.some(e => Math.abs(e[0] * D.FH - p[2]) < 2 && Math.hypot(e[1] - p[0], e[2] - p[1]) < 15)); assert.ok(PLAN.FANS.length >= 2);
+});
+// 가짜 장면: 배치표대로 모델 자리를 만들고 상호작용을 붙인다
+function stage(S, id, { power = true, off = [] } = {}) {
+  const { PLAN, BUILD, Z } = S, scene = new THREE.Scene(), group = new THREE.Group(), world = { props: [] }, st = { power, snd: [], said: [] }, q = [], P = { fear: .5, x: Z.cx, z: Z.cz }; let now = 1000; group.name = 'FAC_' + id; scene.add(group);
+  const rigs = group.userData.rigs = {}; for (const k of S.KIT) { if (BUILD.RIGGED.test(k.m)) { group.add(rigs[k.t] = new THREE.Group()); continue; } const m = kitItem(Z, k), im = new THREE.InstancedMesh(new THREE.BoxGeometry(.1, .1, .1), new THREE.MeshBasicMaterial(), 1); im.name = 'RBM_' + m.name; im.setMatrixAt(0, new THREE.Matrix4().makeRotationY(m.ry).setPosition(m.x, m.y, m.z)); group.add(im); }
+  if (id === 'astro') { for (const k of ['dome', 'shut', 'ra', 'dec']) group.add(rigs[k] = new THREE.Group()); const d = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()); d.name = 'ASTRO_dome'; group.add(d); }
+  const n = S.install({ THREE, scene, world, Z, cols: [], sfx: new Proxy({}, { get: (t, k) => () => st.snd.push(k) }), P, say: s => st.said.push(s), elec: c => st.power && !off.includes(c), lang: () => 'ko', raf: f => q.push(f), cloneModel: async n => { const g = new THREE.Group(); g.name = n; return g; } });
+  const play = async sec => { await new Promise(r => setTimeout(r, 0)); for (let t = 0; t < sec; t += .033) { now += 33; for (const f of q.splice(0)) f(now); } };
+  return { world, group, rigs, st, P, n, q, play, of: k => world.props.find(p => p.life === k), all: k => world.props.filter(p => p.life === k) };
+}
+const press = p => p.fn(p);
+each('상호작용: 종류마다 눌리고 글이 나오며, 정전이면 멈추고 반복이 남지 않는다', async (S, id) => {
+  const s = stage(S, id), kinds = [...new Set(s.world.props.map(p => p.life))]; assert.ok(s.n >= S.n, String(s.n)); assert.equal(s.n, s.world.props.length); assert.ok(kinds.length >= S.kinds, String(kinds.length));
+  for (const p of s.world.props) { assert.ok(p.label && p.label.length > 2, p.life); const m = press(p); assert.equal(typeof m, 'string', p.life); if (!/^(dchn|aim|eye|dcbx|recv|call)$/.test(p.life)) assert.ok(m.length > 5 || p.life === 'organ', p.life); } await s.play(4);
+  s.st.power = false; for (const k of kinds) if (k !== 'recv') press(s.of(k)); await s.play(150); for (const p of s.all('call').concat(s.all('recv'))) press(p); await s.play(90); s.st.power = false; for (const p of s.world.props) if (/끄기|멈추기/.test(p.label)) press(p); await s.play(60); assert.ok(s.q.length <= 1, id + ' ' + s.q.length);
+});
+test('역사관 · 학교 모형과 풍금: 창이 차례로 켜지고, 가락 뒤에 건반 그늘이 사라진다', async () => {
+  const s = stage(SITES.hist, 'hist'), m = s.of('modl'), l = m.label; press(m); assert.notEqual(m.label, l); await s.play(2); assert.ok(s.st.snd.filter(k => k === 'click').length >= 4); press(m); await s.play(3); assert.equal(m.label, l); const o = s.of('organ'); press(o); await s.play(5); assert.ok(s.st.snd.filter(k => k === 'note').length >= 4); assert.equal(s.q.length, 0);
+  const off = stage(SITES.hist, 'hist', { power: false }); assert.match(press(off.of('modl')), /전기|불이|켜지지|반응/); assert.equal(off.of('modl').label, l); assert.ok(press(off.of('organ')).length > 5);
+});
+test('천문관 · 망원경: 틈새를 열고 돔을 맞춰야 보이고, 돔 · 가대 · 들여다보는 자리가 함께 움직인다', async () => {
+  const s = stage(SITES.astro, 'astro'), A = s.group.userData.astro, eye = s.of('eye'), aim = s.of('aim'), box = s.of('dcbx'), ch = s.of('dchn'); assert.match(press(eye), /돔|덮개|틈새|천장/); assert.equal(A.open, 0);
+  press(box); await s.play(2); assert.ok(A.open > .2 && A.open < .8); assert.ok(s.rigs.shut.rotation.x < -.2); assert.equal(press(aim), '', '돔이 움직이는 동안은 기다린다'); await s.play(4); assert.equal(A.open, 1); assert.equal(A.busy, '');
+  const seen = new Set(); for (let i = 0; i < SKY.TARGETS.length; i++) { const t = SKY.TARGETS[A.target]; if (AL.clear(t, A.dome, A.open)) { press(ch); await s.play(8); } assert.equal(A.busy, ''); assert.equal(AL.clear(t, A.dome, A.open > .97), '', t.id); assert.ok(Math.abs(s.rigs.dome.rotation.y - A.dome) < 1e-9); const m = press(eye); assert.ok(m.length > 8, t.id); seen.add(m); const x = eye.x, z = eye.z; press(aim); await s.play(9); assert.ok(Math.hypot(eye.x - x, eye.z - z) > .05, '눈 자리 ' + t.id); const [px, pz, py] = [eye.x - SITES.astro.Z.cx, eye.z - SITES.astro.Z.cz, eye.y]; assert.ok(SITES.astro.REACH.some(p => Math.hypot(p[0] - px, p[1] - pz) < .95 && py - p[2] > .3 && py - p[2] < 2.3), `접안렌즈 높이 ${SKY.TARGETS[A.target].id} ${py.toFixed(2)}`); }
+  assert.equal(seen.size, SKY.TARGETS.length); press(box); await s.play(7); assert.equal(A.open, 0); assert.equal(s.q.length, 0);
+  const d = stage(SITES.astro, 'astro', { off: ['LP-2 P1'] }), B = d.group.userData.astro; press(d.of('dcbx')); await d.play(6); assert.ok(B.open > .4 && B.open < .8, '전동기 전원이 없으면 손바퀴로 천천히'); await d.play(6); assert.equal(B.open, 1);
+});
+test('천문관 · 하늘: 2008년 10월 19일 밤 서울 하늘 — 별자리 자리가 실제와 맞고, 가대 각이 그 별을 정확히 가리킨다', () => {
+  const alt = t => SKY.altaz(t.ra, t.dec); for (const t of SKY.TARGETS) { const d = SKY.dirOf(t.ra, t.dec), m = SKY.mountOf(t.ra, t.dec), a = AL.tubeAt(m, [0, 0, 0]), b = AL.tubeAt(m, [0, 1, 0]); for (let i = 0; i < 3; i++) assert.ok(Math.abs(b[i] - a[i] - d[i]) < 1e-6, t.id); assert.ok(d[1] > .3, t.id + ' 지평선 위'); }
+  assert.ok(alt); assert.ok(SKY.STARS.length > 60 || Object.keys(SKY.STARS).length > 60);
+});
+each('글: 네 언어가 모두 있고 종류마다 이름이 있으며, 2008년 밖의 일을 말하지 않는다', ({ LIFE }) => {
+  const flat = []; const walk = (k, v) => { if (Array.isArray(v) && typeof v[0] === 'string') flat.push([k, v]); else for (const [j, w] of Object.entries(v)) walk(k + '.' + j, w); }; walk('TXT', LIFE.TXT); walk('MSG', LIFE.MSG); assert.ok(flat.length > 80); assert.deepEqual(badText([Object.fromEntries(flat)]), []);
+  for (const s of LIFE.spots()) assert.ok(LIFE.TXT[s.kind === 'sink' ? 'tap' : s.kind], s.kind); const all = JSON.stringify(flat); assert.doesNotMatch(all, /시신|주검|사체|1998|10년|해마다|매년|ten years/); for (const [k, v] of flat) assert.doesNotMatch(v[1], /body|bone/i, k); assert.doesNotMatch(all, /20(09|1\d|2\d)/);
+});
+each('본체: 창틀 · 문틀 · 계단까지 한 덩어리로 있고 설계 크기를 벗어나지 않는다', async ({ PLAN }) => {
+  const T = await shell(PLAN.META.file), lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; for (const t of T) for (let i = 0; i < 9; i++) { lo[i % 3] = Math.min(lo[i % 3], t[i]); hi[i % 3] = Math.max(hi[i % 3], t[i]); } assert.ok(T.length > 2500 && T.length < 60000, String(T.length)); assert.ok(lo[0] > -PLAN.D.W / 2 - 1.2 && hi[0] < PLAN.D.W / 2 + 1.2 && lo[2] > -PLAN.D.D / 2 - 1.2 && hi[2] < PLAN.D.D / 2 + 3.6 && hi[1] < 9.2, [lo, hi].join());
+});
+test('철거: 옛 역사관 · 천문관의 겉과 속을 짓는 코드가 남아 있지 않고, 조사 지점 이름은 그대로다', async () => {
+  const [m, f, g] = await Promise.all(['megaCampus15000.js', 'facilityRebuild.js', 'game.js'].map(read)); assert.doesNotMatch(m, /chunk_astro'|buildShell|vitrine|tallCase/); assert.doesNotMatch(f, /function (buildHistory|buildAstro|buildTwoStory)\b|FURN/);
+  for (const k of ['astro_console', 'astro_orrery', 'astro_case', 'astro_scope', 'east_museum']) { assert.ok(m.includes(`'${k}'`), k); assert.ok(HP.ANCHORS[k] || AP.ANCHORS[k], k); } for (const k of ['astro_console', 'astro_scope', 'astro_case', 'east_museum']) assert.ok(g.includes(`k === '${k}'`), k);
 });

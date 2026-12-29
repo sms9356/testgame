@@ -244,9 +244,9 @@ export function installFacilityRebuild(ctx) {
   const keepMesh = new Set(); (world.props || []).forEach(p => { if (p.mesh) p.mesh.traverse(c => keepMesh.add(c)); }); (world.items || []).forEach(i => { if (i.mesh) i.mesh.traverse(c => keepMesh.add(c)); });
   zones.push({ cx: -33.68, cz: 46.5, W: 2.65, D: 11.2 });   // 대강당 현관 계단 · 경사로 자리 (demolish 가 사방 2m 를 더한다)
   const res = demolish(ctx, zones, keepMesh);
-  // 옛 시설 묶음(청운학사 · 학생회관 · 천문관 옛 현관 캐노피 · 간판)과 옛 분리수거장 동쪽 담장(구역 2m 밖)까지 통째로 걷는다 — 소품(keepMesh)은 남김
+  // 옛 시설 묶음(청운학사 · 학생회관 옛 현관 캐노피 · 간판)과 옛 분리수거장 동쪽 담장(구역 2m 밖)까지 통째로 걷는다 — 소품(keepMesh)은 남김
   { const extra = [[78.3, 94.8, 9.8, 21.2]], kill = [], b3 = new THREE.Box3(), c3 = new THREE.Vector3();
-    scene.traverse(o => { if (!o.isMesh || keepMesh.has(o)) return; for (let a = o; a; a = a.parent) if (a.userData.facKeep) return; let old = false; for (let a = o.parent; a; a = a.parent) if (/^chunk_(dorm|astro|union)$/.test(a.name)) old = true;
+    scene.traverse(o => { if (!o.isMesh || keepMesh.has(o)) return; for (let a = o; a; a = a.parent) if (a.userData.facKeep) return; let old = false; for (let a = o.parent; a; a = a.parent) if (/^chunk_(dorm|union)$/.test(a.name)) old = true;
       if (!old) { b3.setFromObject(o); if (b3.isEmpty() || b3.max.y - b3.min.y < .5) return; b3.getCenter(c3); old = extra.some(r => c3.x > r[0] && c3.x < r[1] && c3.z > r[2] && c3.z < r[3]) && !o.isInstancedMesh; }
       if (old) kill.push(o); });
     kill.forEach(o => o.parent && o.parent.remove(o));

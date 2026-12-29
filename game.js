@@ -2623,7 +2623,7 @@ async function useRoomObj(p) {
   }
   if (k === 'lake_capsule') { if (!p.got) { p.got = true; giveItem('candy', 2); sfx.unlock(); say('상자 안에 세 사람이 쓴 쪽지가 있다 — “서린제 끝나면 셋이 여기서 밥 먹기. 9월 27일”', 3600); } else say('기둥에 서린제 방송 시간표가 붙어 있다. 10월 15일부터 줄이 그어져 있다', 2600); return; }
   if (k === 'astro_console') { if (!p.got) { const r = await mini('oscilloscope', { title: '과학천문관 — 관측 기록계 파형 맞추기' }); if (r.ok) { p.got = true; giveItem('battery', 2); sfx.unlock(); say('기록지가 풀려 나온다. 10월 12일 23:20에 바늘이 한 번 튀었다. 서랍에서 건전지 2개를 챙겼다', 3200); } } else say('관측 기록지 — 10월 12일 23:20에 바늘이 한 번 튄 자국. 본관이 정전된 시각이다', 2600); return; }
-  if (k === 'astro_scope') { say('망원경 뚜껑이 닫혀 있다. 관측 일지 10월 12일 칸 — “구름 많음. 관측 접음”', 3000); return; }
+  if (k === 'astro_scope') { say('관측 일지 10월 12일 칸 — “구름 많음. 관측 접음”. 그 아래로는 아무도 적지 않았다', 3000); return; }
   if (k === 'astro_case') { if (!p.got) { p.got = true; giveItem('battery', 1); sfx.pickup(); say('광물 표본 진열장 아래 서랍에서 예비 건전지를 찾았다', 3000); } else say('유리 진열장 안에 운석과 형광 광물 표본이 늘어서 있다', 2200); return; }
   if (k === 'lib_microfilm') { sfx.paper(); if (!p.got) { p.got = true; giveItem('hairpin', 2); giveItem('medkit', 1); say('10월 14일 자 서린일보. 사회면만 칼로 반듯하게 오려 냈다', 3600); } else say('신문 열람부 맨 아래 줄 — “10월 14일. 교감”. 그 뒤로는 아무도 빌리지 않았다', 3400); return; }
   if (k === 'lib_desk') { line('vo_lib_confess', 'tape', '📼 상담교사 · 오미경 선생님'); if (!p.got) { p.got = true; giveItem('hairpin', 1); sfx.pickup(); say('도서관 사서 데스크 서랍에서 머리핀을 챙겼다', 2800); } else say('미반납 도서 목록 맨 위에 『집으로 가는 길 — 3-2 윤하늘』이 적혀 있다', 2600); return; }

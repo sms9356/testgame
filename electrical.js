@@ -96,7 +96,7 @@ export function installElectrical(ctx) {
 
   // ── 3) 캠퍼스 시설 · 메가 캠퍼스 건물: 층 스위치 → 등기구 발광 메시 + 조명 풀 점조명 ──
   const extLights = world.campusDesign && world.campusDesign.lights;
-  const MEGA_NAMES = { chunk_library: '중앙학술정보관', chunk_dorm: '기숙사', chunk_astro: '천문관', chunk_union: '학생회관' };
+  const MEGA_NAMES = { chunk_library: '중앙학술정보관', chunk_dorm: '기숙사', chunk_union: '학생회관' };
   const lampOffM = lampOffMat(THREE);
   function addGrp(p) {
     const sw = p.sw, r = sw.rect, bid = 'fac:' + (sw.bid || sw.bName || 'x'); bld(bid, MEGA_NAMES[sw.bName] || (/^chunk_/.test(sw.bName || '') ? '캠퍼스 건물' : sw.bName) || '캠퍼스 건물');

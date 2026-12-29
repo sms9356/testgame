@@ -35,7 +35,7 @@ const ROOM_ART = {
   art: ['art_wc_school', 'art_still_life', 'art_wc_cosmos', 'art_plaster_sketch', 'poster_water', 'poster_energy', 'poster_book', 'poster_peace'],
   music: ['poster_choir', 'oil_sea_dusk2', 'cert_choir_2006'],
   history: ['photo_seorinje_2007', 'cert_bcast_2008', 'cert_choir_2006', 'cert_science_2007', 'art_wc_cosmos'],   // 별관 동아리 전시실
-  fac_hist: ['photo_opening_1968', 'photo_aerial_campus', 'photo_bcast_1998', 'photo_grad_1989', 'photo_grad_1993', 'photo_grad_1997', 'photo_gate_1994', 'photo_gate_autumn_1996', 'photo_sports_1997', 'photo_grad_2001', 'emblem_seorin', 'portrait_p9'],
+  fac_hist: ['emblem_seorin', 'photo_aerial_campus', 'photo_gate_1994', 'portrait_p9'],
   fac_union: ['cert_bcast_2008', 'photo_seorinje_2007', 'photo_sports_1997', 'photo_grad_2004', 'poster_choir', 'poster_peace', 'oil_mountain_autumn'],
   fac_aud: ['photo_seorinje_2007', 'oil_sea_dusk', 'cert_choir_2006', 'photo_grad_2007', 'poster_choir', 'emblem_seorin'],
 };

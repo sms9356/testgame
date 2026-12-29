@@ -1,5 +1,5 @@
 // 걸음 연속 그림: node tools/motion/sheet.mjs <출력 앞이름> <old|new> <장면,…>   — CPU 렌더링 · 잠금 안에서만 (pw/lock.sh)
-//   장면은 아래 SC. 그림 하나에 12 칸(한 걸음 주기) × 보기(옆 · 앞 · 비스듬히)
+//   장면은 scenes.mjs 의 SC. old 는 예전 npcVisuals.js 를 tools/motion/_old_npcVisuals.js 로 잠깐 두고 비교할 때만(커밋하지 않는다). 그림 하나에 12 칸(한 걸음 주기) × 보기(옆 · 앞 · 비스듬히)
 import { createRequire } from 'node:module'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const R = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..'), T = 'C:/Users/sms93/Documents/서린고_작업도구', { chromium } = createRequire(T + '/pw/x.js')('playwright-core'), { nvArgs } = await import('file:///' + T + '/pw/nvgpu.mjs');
 const [out, ver = 'new', want = 'walk'] = process.argv.slice(2), ID = process.env.ID || 'mina', GLB = process.env.GLB;

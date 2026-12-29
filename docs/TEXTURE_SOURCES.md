@@ -260,3 +260,14 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | pond_bank_{map,normal} (512) | plant_base 의 흙 · 이끼 칸 | 자체 제작 | 1.6 m 이음매 없이 엮음 | 물가 둑 `MI_POND_Bank` |
 
 연못 물결은 수영장 `pool_water_n`, 데크 · 난간 · 정자는 `timber`, 정자 지붕은 `roofmetal`, 산책로는 `masato`, 둘레는 `lawn` 을 같이 쓴다.
+
+## 역사관 · 과학천문관 (v574 · histBuild.js · astroBuild.js · tools/tex/museum_kit.py)
+
+자체 구상 그림을 보고 잰 치수를 histPlan.js · astroPlan.js 에 적고, FreeCAD 도면 → 블렌더 본체 · 전시물 → 게임 순서로 만들었다. 밖에서 받은 새 텍스처 · 모델은 없다.
+
+| 파일 | 원본 | 라이선스 | 가공 | 쓰는 곳 |
+|---|---|---|---|---|
+| hist_ao · astro_ao (2048) | 직접 구움 (`tools/tex/dorm_shell.py`, Cycles AO · 가구를 놓은 채) | 자체 제작 | 잡티 고르기 · webp | 본체 그늘 (UV2) |
+| SM_FAC_* 전시물 · 관측 장비 41종 (512 · 큰 것 1024) | fac_oak · fac_walnut · rough_linen · fac_conc (위 표의 출처 그대로) + 절차 재질 | 자체 제작 (바탕 CC0) | 손때 · 녹 · 긁힘을 얹어 색 · 거칠기 · 금속 · 법선으로 구움 | 연표판 · 진열장 · 우승컵 · 풍금 · 옛 책걸상 · 난로 · 학교 모형 · 별자리판 · 돔 · 망원경 … |
+| 연표 · 칠판 글씨 · 별자리판 · 별자리 액자 · 투영실 밤하늘 · 접안렌즈 화면 | 게임 안에서 캔버스로 그림 (histBuild.js · astroSky.js · 별 자리는 2008년 10월 19일 밤 하늘을 계산) | 자체 제작 | 파일 없음 | 역사관 · 천문관 벽 · 돔 |
+| 액자 속 학교 사진 | assets/art 의 자체 제작 사진 | 자체 제작 | 새 파일 없음 | 연표 · 지역역사 · 기획전 액자 |

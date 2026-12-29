@@ -6,7 +6,7 @@ import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 import * as PLAN from './histPlan.js?v=573';
 import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=573';
 import { fitLights, rigDoor } from './unionBuild.js?v=573';
-import { ART, artQuads } from './facExhibit.js?v=573';
+import { ART, artQuads, frontSet } from './facExhibit.js?v=573';
 const { D, IX, IZ, ZW, ROOMS, room, KIT, ANCHORS, PANEL_AT, META, PHOTOS, RAILS, RAILSW } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;
 export const histCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝
@@ -36,8 +36,9 @@ export function railLights(B) {
 export function buildHist2(B, { LITE = false, exitMat } = {}) {
   const items = buildPlan(B, PLAN, { LITE, rigged: RIGGED }), D2 = D.D / 2;
   fitLights(B, PLAN, 'fac:hist'); railLights(B);
-  // 간판: 현관 캐노피 · 개교 40주년 걸개 (서쪽 창 사이 벽돌 벽)
-  B.box(4.4, .42, .06, 'ALU', 0, 3.36, D2 + 2.54); B.box(4.44, .03, .08, 'FRAME', 0, 3.585, D2 + 2.54); B.sign('서 린 역 사 관', '개교기념관 · SEORIN HISTORY HALL', 4.1, .36, 0, 3.36, D2 + 2.575, 0, ['#f4efe2', '#5a2a22']);
+  // 간판: 현관 캐노피 · 난간벽 입체 글자 · 기둥 현판 · 특별전 현수막 (서쪽 높은 창 아래 벽돌 벽)
+  B.box(4.4, .42, .06, 'ALU', 0, 3.36, D2 + 2.54); B.box(4.44, .03, .08, 'FRAME', 0, 3.585, D2 + 2.54); B.sign('서린 역사관', '개교기념관 · SEORIN HISTORY HALL', 4.1, .36, 0, 3.36, D2 + 2.575, 0, ['#f4efe2', '#5a2a22']);
+  frontSet(B, { title: '서린고등학교 역사관', tw: 5.4, th: .52, ty: 7.84, z: D2 + .06, face: '#d9d4c6', plate: ['서린역사관', -1.9, 1.62, D2 + 2.39], banner: { x: -6.08, y: 4.52, z: D2 + .06, w: 2.2, h: 1.02, bg: '#f7f3e6', bar: '#7a2f26', lines: [['개교 40주년 기념 특별전', .20, .17, '#7a2f26'], ['사진으로 보는 서린', .50, .26, '#2a2420'], ['10. 6 (월) ~ 10. 31 (금) · 기획전시실', .905, .115, '#fff6e0']] } });
   // ── 그림: 연표 · 사진 액자 ──
   const T = KIT.find(k => k.t === 'tline'), c = Math.cos(T.ry), s = Math.sin(T.ry), tl = (u, v, n) => ({ x: T.x + u * c + n * s, y: T.f * FH + T.y + FL * 0 + v, z: T.z - u * s + n * c, ry: T.ry });
   const Q = [{ w: 3.54, h: 1.18, px: 578, draw: timeline, ...tl(0, .62, .0225) }, ...YEARS.map(([, , , a], i) => ({ w: .46, h: .35, px: 760, ...(/^photo_/.test(a) ? { art: a } : { draw: ART[a] ? (g, w, h) => { g.save(); g.scale(w / 280, h / 216); ART[a](g, 280, 216); g.restore(); } : wanted }), ...tl(-1.475 + i * .59, .89, .0245) })), ...PHOTOS.map(([f, x, y, z, ry, a]) => ({ w: .42, h: .32, px: 960, ...(a ? { art: a } : { draw: peeled }), x: x + .0145 * Math.sin(ry), y: f * FH + y, z: z + .0145 * Math.cos(ry), ry }))];

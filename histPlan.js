@@ -42,7 +42,7 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push(
 { // 현관 · 로비: 안내대 · 방명록 · 긴 의자 · 화분 · 전시 안내
   const r = room('lob'), w = W_(r), e = E_(r);
   put(F('INFO'), 0, e - .42, 3.42, -HP, { c: [.36, .92, 1.0], t: 'info' }); 
-  put(F('GBKS'), 0, w + .34, 2.75, HP, { c: [.24, .34, 1.05], t: 'gbook' }); put('potted_plant_04', 0, w + .30, 4.60, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put(F('BNCH'), 0, 2.75, S0 - .24, PI, { c: [.75, .17, .45], t: 'bench' }); put(F('XPNL'), 0, e - .06, 1.84, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
+  put(F('GBKS'), 0, w + .34, 2.75, HP, { c: [.24, .34, 1.05], t: 'gbook' }); put('potted_plant_04', 0, w + .30, 4.60, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put(F('LBCH'), 0, 2.75, S0 - .24, PI, { c: [.75, .19, .44], t: 'bench' }); put(F('XPNL'), 0, e - .06, 1.84, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
   put('sf_water_cooler', 0, e - .30, 4.62, -HP, { c: [.22, .26, 1.3], t: 'water0' });
 }
 { // 학교역사: 서쪽 벽 연표 · 북쪽 창 아래 진열장 3 · 동쪽 벽 우승컵 진열장 · 가운데 타임캡슐
@@ -58,7 +58,7 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push(
   put(F('MODL'), 0, 4.35, -2.95, 0, { c: [.72, .52, 1.05], t: 'modl' });
   for (const [k, z] of [-4.36, -3.09, -1.82].entries()) put(F('XPNL'), 0, e - .06, z, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
   put(F('VITE'), 0, 2.45, N0 + .40, 0, { c: [.71, .38, .95], t: 'vite' }); put(F('VITD'), 0, 5.10, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitd' });
-  put(F('BNCH'), 0, 6.05, NC - .20, PI, { c: [.75, .17, .45], t: 'bench' });
+  put(F('LBCH'), 0, 6.05, NC - .20, PI, { c: [.75, .19, .44], t: 'bench' });
 }
 { // 학예실: 주분전반 · 화재 수신기 · 학예사 책상 2 · 유물 대장 · 복사기
   const r = room('ofc'), w = W_(r), e = E_(r);
@@ -73,7 +73,7 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push(
 { // 기획전시실 「잊힌 이름들」: 서쪽 벽 자료 판 3 · 방송 장비 진열장 · 옛 교복 진열장 · 긴 의자
   const r = room('sp'), w = W_(r), e = E_(r);
   for (const z of [-4.36, -3.09, -1.82]) put(F('XPNL'), 1, w + .06, z, HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, -4.10, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, -2.60, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
-  put(F('VITC'), 1, -5.60, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitc' }); put(F('VITB'), 1, -3.40, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitb' }); put(F('BNCH'), 1, -4.55, -2.75, 0, { c: [.75, .17, .45], t: 'bench' });
+  put(F('VITC'), 1, -5.60, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitc' }); put(F('VITB'), 1, -3.40, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitb' }); put(F('LBCH'), 1, -4.55, -2.75, 0, { c: [.75, .19, .44], t: 'bench' });
   for (const [i, a] of ['photo_seorinje_2007', 'photo_gym_2005', 'photo_classroom_2006'].entries()) hang(1, -6.90 + i * .66, 1.62, NC, PI, a, ['서린제 2007', '체육관 2005', '교실 2006'][i], i === 1 && 'photo1');
 }
 { // 기록 열람실: 열람 탁자 · 합본 받침 · 기록 서가 · 필름 보관장

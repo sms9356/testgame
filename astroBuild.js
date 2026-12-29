@@ -6,7 +6,7 @@ import * as PLAN from './astroPlan.js?v=573';
 import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=573';
 import { fitLights, rigDoor } from './unionBuild.js?v=573';
 import { cloneModel } from './rebuild/models.js?v=573';
-import { artQuads } from './facExhibit.js?v=573';
+import { artQuads, frontSet } from './facExhibit.js?v=573';
 import { poster, board, domeSky, mountOf, TARGETS } from './astroSky.js?v=573';
 const { D, IX, IZ, ZW, ROOMS, room, KIT, ANCHORS, PANEL_AT, META, CHARTS, DOME } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;
 export const astroCols = () => planCols(PLAN);
@@ -42,6 +42,7 @@ export function buildAstro2(B, { LITE = false, exitMat } = {}) {
   const items = buildPlan(B, PLAN, { LITE, rigged: RIGGED }), D2 = D.D / 2;
   fitLights(B, PLAN, 'fac:astro'); for (const k of KIT) if (/PSEA$/.test(k.m)) B.seat(k.x, .5, k.z, k.ry + PI, 'chair');
   B.box(4.4, .42, .06, 'ALU', 0, 3.36, D2 + 2.54); B.box(4.44, .03, .08, 'FRAME', 0, 3.585, D2 + 2.54); B.sign('서린 과학천문관', 'SEORIN SCIENCE & ASTRONOMY HALL', 4.1, .36, 0, 3.36, D2 + 2.575, 0, ['#eef2f8', '#1b2c4c']);
+  frontSet(B, { title: '서린고등학교 과학천문관', tw: 6.6, th: .52, ty: 7.84, z: D2 + .06, face: '#e2e6ea', plate: ['과학천문관', -1.9, 1.62, D2 + 2.39], banner: { x: 8.18, y: 3.06, z: D2 + .06, w: 2.5, h: .84, bg: '#1d2f57', bar: '#e2b23c', lines: [['별밤 관측회', .30, .30, '#fdf3cf'], ['누구나 오세요 · 천문부', .64, .15, '#cfdcf2'], ['매주 금요일 저녁 7시', .905, .13, '#1d2436']] } });
   planetarium(B); telescope(B); const orreryPiv = orrery(B);
   // ── 그림: 별자리 액자 일곱 · 큰 별자리판 ──
   const Q = CHARTS.map(([f, x, y, z, ry, n]) => ({ w: .55, h: .75, px: 720, draw: (g, w, h) => poster(g, w, h, n), x: x + .0145 * Math.sin(ry), y: f * FH + y, z: z + .0145 * Math.cos(ry), ry })); { const k = KIT.find(q => q.t === 'sbrd'); Q.push({ w: 1.74, h: 1.14, px: 720, draw: board, x: k.x + .0235 * Math.sin(k.ry), y: k.f * FH + k.y, z: k.z + .0235 * Math.cos(k.ry), ry: k.ry }); }

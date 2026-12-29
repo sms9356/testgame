@@ -1,8 +1,8 @@
 {
- "title": "부속 건물(기숙사 · 학생회관) 건물 본체 · 가구 · 설비 (2008)",
+ "title": "부속 건물(기숙사 · 학생회관 · 도서관 · 역사관 · 천문관) 건물 본체 · 가구 · 설비 (2008)",
  "author": "sms9356 (FreeCAD · Blender bpy 로 직접 제작)",
  "license": "original",
- "generator": "tools/cad/*.py (FreeCAD) · tools/tex/fac_kit.py · dorm_kit.py · dorm_shell.py · room_kit.py · v571_corr.py · kitlib.py (Blender 5.3, Cycles 굽기)",
+ "generator": "tools/cad/*.py (FreeCAD) · tools/tex/fac_kit.py · dorm_kit.py · museum_kit.py · dorm_shell.py · room_kit.py · v571_corr.py · kitlib.py (Blender 5.3, Cycles 굽기)",
  "date": "2026-12-22",
  "textures": [
   {

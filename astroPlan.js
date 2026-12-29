@@ -53,14 +53,14 @@ export const CHARTS = [], hang = (f, x, y, z, ry, n) => { CHARTS.push([f, x, y, 
 export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 길이]
 { // 현관 · 로비: 안내대 · 긴 의자 · 별자리 액자 · 관람 안내
   const r = room('lob'), w = W_(r), e = E_(r);
-  put(F('INFO'), 0, e - .42, 3.70, -HP, { c: [.36, .92, 1.0], t: 'info' }); put(F('BNCH'), 0, w + .24, 5.00, HP, { c: [.17, .75, .45], t: 'bench' }); put('potted_plant_04', 0, w + .34, 7.10, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put('sf_water_cooler', 0, e - .28, 5.60, -HP, { c: [.22, .26, 1.3], t: 'water0' }); put('sf_bulletin_board', 0, w + .012, 2.80, HP, { y: .93, v: [.9, .85, .4], t: 'notice' });
+  put(F('INFO'), 0, e - .42, 3.70, -HP, { c: [.36, .92, 1.0], t: 'info' }); put(F('LBCH'), 0, w + .24, 5.00, HP, { c: [.19, .75, .44], t: 'bench' }); put('potted_plant_04', 0, w + .34, 7.10, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put('sf_water_cooler', 0, e - .28, 5.60, -HP, { c: [.22, .26, 1.3], t: 'water0' }); put('sf_bulletin_board', 0, w + .012, 2.80, HP, { y: .93, v: [.9, .85, .4], t: 'notice' });
   hang(0, w, 1.62, 4.55, HP, 0); hang(0, w, 1.62, 5.40, HP, 1); put(F('XPNL'), 0, e - .06, 2.05, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
 }
 { // 우주 전시실: 태양계 모형 · 망원경 기둥 · 운석 진열장 · 성도판 · 천구의 · 자료 판 · 매단 행성
   const r = room('exh'), w = W_(r), e = E_(r);
   put(F('PLTB'), 0, 4.10, -4.20, 0, { c: [.50, .50, .8], t: 'orrery' }); solid(0, DK.cx - .26, DK.cx + .26, DK.cz - .26, DK.cz + .26, 2.7); put(F('PCOL'), 0, DK.cx, DK.cz, 0, { t: 'pcol' });
   put(F('VTLA'), 0, 3.62, N0 + .32, 0, { c: [.61, .31, 2.1], t: 'vtla' }); put(F('VTLB'), 0, 6.64, N0 + .32, 0, { c: [.61, .31, 2.1], t: 'vtlb' }); put(F('CELG'), 0, 5.12, -7.20, .4, { c: [.33, .33, 1.1], t: 'celg' });
-  put(F('SBRD'), 0, e, -4.55, -HP, { y: 1.55, t: 'sbrd' }); put(F('XPNL'), 0, e - .06, -2.05, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, 2.31, N0 + .06, 0, { c: [.62, .05, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, e - .06, -6.90, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, 7.20, NC - .06, PI, { c: [.62, .05, 2.4], t: 'xpnl' }); put(F('BNCH'), 0, 8.75, -2.85, 0, { c: [.75, .17, .45], t: 'bench' });
+  put(F('SBRD'), 0, e, -4.55, -HP, { y: 1.55, t: 'sbrd' }); put(F('XPNL'), 0, e - .06, -2.05, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, 2.31, N0 + .06, 0, { c: [.62, .05, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, e - .06, -6.90, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, 7.20, NC - .06, PI, { c: [.62, .05, 2.4], t: 'xpnl' }); put(F('LBCH'), 0, 8.75, -2.85, 0, { c: [.75, .19, .44], t: 'bench' });
   for (const [x, z, m, L] of [[2.70, -2.60, 'HPLA', .42], [4.90, -5.75, 'HPLB', .30], [6.10, -2.70, 'HPLC', .36], [8.20, -5.90, 'HPLD', .34], [8.55, -3.90, 'HPLC', .24]]) { HANG.push([0, x, z, m, L]); put(F(m), 0, x, z, 0, { y: D.CEIL, t: 'hpl' }); }
 }
 { // 천체투영실: 가운데 투영기 · 둥근 두 줄 좌석 · 조작 책상 · 별자리 액자
@@ -103,7 +103,7 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
 { // 전시 복도: 진열장 · 천문부 자료 판 4 · 긴 의자
   const r = room('gal'), w = W_(r), e = E_(r);
   put(F('XPNL'), 1, w + .06, 2.35, HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, w + .06, 3.75, HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, 2.35, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, 3.75, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
-  put(F('VTLA'), 1, w + .32, 5.70, HP, { c: [.31, .61, 2.1], t: 'vtla' }); put(F('VTLB'), 1, e - .32, 5.70, -HP, { c: [.31, .61, 2.1], t: 'vtlb' }); put(F('BNCH'), 1, 0, S0 - .26, PI, { c: [.75, .17, .45], t: 'bench' }); HANG.push([1, 0, 4.4, 'HPLB', .32]); put(F('HPLB'), 1, 0, 4.4, 0, { y: D.CEIL, t: 'hpl' });
+  put(F('VTLA'), 1, w + .32, 5.70, HP, { c: [.31, .61, 2.1], t: 'vtla' }); put(F('VTLB'), 1, e - .32, 5.70, -HP, { c: [.31, .61, 2.1], t: 'vtlb' }); put(F('LBCH'), 1, 0, S0 - .26, PI, { c: [.75, .19, .44], t: 'bench' }); HANG.push([1, 0, 4.4, 'HPLB', .32]); put(F('HPLB'), 1, 0, 4.4, 0, { y: D.CEIL, t: 'hpl' });
 }
 { // 장비 점검실: 작업대 · 공구 선반 · 분해한 망원경
   const r = room('chk'), w = W_(r), e = E_(r);

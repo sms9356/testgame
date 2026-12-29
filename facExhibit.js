@@ -59,13 +59,26 @@ export function panelMesh(items) {
 }
 // 액자 사진 · 연표 · 성도: 크기가 다른 그림을 한 장(아틀라스)에 모아 메시 하나로 붙인다
 //   list: { w, h, x, y, z(로컬), ry, px(1m 에 몇 픽셀), draw(g, w, h) 또는 art(assets/art 사진 이름) } · 사진은 받는 대로 그 칸만 다시 그린다
-export function artQuads(B, list, { name = 'art', px = 760, W = 2048, rough = .6 } = {}) {
-  let x = 0, y = 0, rh = 0; for (const q of list) { q.pw = Math.min(W, Math.round(q.w * (q.px || px))); q.ph = Math.round(q.h * (q.px || px)); if (x + q.pw > W) { x = 0; y += rh + 2; rh = 0; } q.px0 = x; q.py0 = y; x += q.pw + 2; rh = Math.max(rh, q.ph); }
+export function artQuads(B, list, { name = 'art', px = 760, W = 2048, rough = .6, cut = 0 } = {}) {   // same: 앞의 칸을 다시 쓴다 · cut: 빈 곳을 오려 낸다
+  let x = 0, y = 0, rh = 0; for (const q of list) { if (q.same) { for (const k of ['pw', 'ph', 'px0', 'py0']) q[k] = q.same[k]; continue; } q.pw = Math.min(W, Math.round(q.w * (q.px || px))); q.ph = Math.round(q.h * (q.px || px)); if (x + q.pw > W) { x = 0; y += rh + 2; rh = 0; } q.px0 = x; q.py0 = y; x += q.pw + 2; rh = Math.max(rh, q.ph); }
   const H = Math.ceil((y + rh) / 4) * 4, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c), pos = [], uv = [], nor = [], idx = []; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData.hero = true;
   const cell = (q, f) => { g.save(); g.beginPath(); g.rect(q.px0, q.py0, q.pw, q.ph); g.clip(); g.translate(q.px0, q.py0); f(g, q.pw, q.ph); g.restore(); };
-  for (const q of list) { cell(q, q.draw || ((a, w, h) => { a.fillStyle = '#8a7c62'; a.fillRect(0, 0, w, h); }));
+  for (const q of list) { if (!q.same) cell(q, q.draw || ((a, w, h) => { a.fillStyle = '#8a7c62'; a.fillRect(0, 0, w, h); }));
     if (q.art && typeof Image !== 'undefined') { const im = new Image(); im.onload = () => { cell(q, (a, w, h) => { const k = Math.max(w / im.width, h / im.height), iw = im.width * k, ih = im.height * k; a.drawImage(im, (w - iw) / 2, (h - ih) / 2, iw, ih); }); t.needsUpdate = true; }; im.src = `assets/art/${q.art}.webp`; }
     const cs = Math.cos(q.ry), sn = Math.sin(q.ry), n = pos.length / 3; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(B.wx(q.x + u * q.w / 2 * cs), q.y + v * q.h / 2, B.wz(q.z - u * q.w / 2 * sn)); nor.push(sn, 0, cs); uv.push((q.px0 + (u + 1) / 2 * q.pw) / W, 1 - (q.py0 + (1 - v) / 2 * q.ph) / H); } idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeBoundingSphere();
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: rough })); m.name = B.o.id + '_' + name; m.userData.dynamic = true; m.receiveShadow = true; B.g.add(m); return m;
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: rough, alphaTest: cut })); m.name = B.o.id + '_' + name; m.userData.dynamic = true; m.receiveShadow = true; B.g.add(m); return m;
+}
+// 건물 앞면 글자: 난간벽에 붙인 입체 글자(얇은 판 넷을 겹쳐 두께를 낸다) · 벽에 묶은 현수막 · 현관 기둥의 세로 현판
+//   o: { title, tw(글자 폭 m), z(난간벽 앞면), ty(글자 가운데 높이), face(글자 색), banner: { x, y, z, w, h, lines, bg, fg }, plate: [글자, x, y, z] }
+export function frontSet(B, o) {
+  const txt = c => (g, w, h) => { g.fillStyle = c; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `900 ${h * .80 | 0}px ${F}`; g.fillText(o.title, w / 2, h * .53, w * .98); };
+  const at = { w: o.tw, h: o.th, px: 230, ry: 0, x: 0, y: o.ty }, edge = { ...at, z: o.z + .006, draw: txt('#4a4640') }, b = o.banner, [pt, px, py, pz] = o.plate;
+  const Q = [edge, { ...at, z: o.z + .013, same: edge }, { ...at, z: o.z + .020, same: edge }, { ...at, z: o.z + .027, draw: txt(o.face) },
+    { w: b.w, h: b.h, px: 300, ry: 0, x: b.x, y: b.y, z: b.z, draw(g, w, h) { g.fillStyle = b.bg; g.fillRect(0, 0, w, h); g.fillStyle = b.bar; g.fillRect(0, h * .80, w, h * .20); g.textAlign = 'center'; g.textBaseline = 'middle';
+      b.lines.forEach(([t, y, s, c]) => { g.fillStyle = c; g.font = `900 ${h * s | 0}px ${F}`; g.fillText(t, w / 2, h * y, w * .92); }); g.lineWidth = 2; for (let i = 0; i < 5; i++) { const q = g.createLinearGradient(w * (.08 + i * .2), 0, w * (.20 + i * .2), 0); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(.5, 'rgba(0,0,0,.07)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, h); }   // 바람 먹은 주름
+      g.fillStyle = '#b9bcbe'; for (const [x, y] of [[.012, .04], [.988, .04], [.012, .96], [.988, .96]]) { g.beginPath(); g.arc(w * x, h * y, 5, 0, 7); g.fill(); } } },
+    { w: .24, h: 1.30, px: 330, ry: 0, x: px, y: py, z: pz + .031, draw(g, w, h) { g.fillStyle = '#2b2018'; g.fillRect(0, 0, w, h); g.strokeStyle = '#8a6a44'; g.lineWidth = 3; g.strokeRect(6, 6, w - 12, h - 12); g.fillStyle = '#f0e2bd'; g.textAlign = 'center'; g.textBaseline = 'middle'; const n = [...pt], k = h * .92 / n.length; g.font = `900 ${Math.min(k * .82, w * .66) | 0}px ${F}`; n.forEach((c, i) => g.fillText(c, w / 2, h * .04 + k * (i + .5))); } }];
+  B.box(.25, 1.31, .03, 'DARKWOOD', px, py, pz + .015); for (const a of [-1, 1]) for (const c of [-1, 1]) { const x = b.x + a * (b.w / 2 + .055), y = b.y + c * b.h * .46; B.box(.12, .008, .008, 'RUBBER', x, y, b.z - .004); B.cyl(.012, .012, .05, 'ALU', x + a * .06, y, b.z - .020, { rx: Math.PI / 2, seg: 8 }); }
+  const m = artQuads(B, Q, { name: 'front', rough: .55, cut: .5 }); m.castShadow = false; return m;
 }

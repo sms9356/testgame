@@ -70,7 +70,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   NET.forEach((r, ri) => {
     const [x1, x2, z1, z2] = r, w = x2 - x1, d = z2 - z1, alongX = w >= d, L = alongX ? w : d; if (L < 9) return;
     const sides = alongX ? [[z1 - .55, Math.PI, 0, -1], [z2 + .55, 0, 0, 1]] : [[x1 - .55, Math.PI / 2, -1, 0], [x2 + .55, -Math.PI / 2, 1, 0]];
-    if (r[4] === 'road') { for (let s = 9; s < L - 2; s += 30) { put('man', geo.man, mIron, alongX ? x1 + s : (x1 + x2) / 2, 0, alongX ? (z1 + z2) / 2 : z1 + s); mans++; } for (let s = 4; s < L - 2; s += 18) put('grate', geo.grate, mGrate, alongX ? x1 + s : x2 - .3, 0, alongX ? z2 - .3 : z1 + s, alongX ? Math.PI / 2 : 0); return; }   // 차로: 맨홀 · 배수구만 (벤치는 보행로에)
+    if (r[4] === 'road') { for (let s = 9; s < L - 2; s += 30) { put('man', geo.man, mIron, alongX ? x1 + s : (x1 + x2) / 2, 0, alongX ? (z1 + z2) / 2 : z1 + s); mans++; } for (let s = 4; s < L - 2; s += 18) put('grate', geo.grate, mGrate, alongX ? x1 + s : x2 - .4, 0, alongX ? z2 - .3 : z1 + s, alongX ? Math.PI / 2 : 0); return; }   // 차로: 맨홀 · 배수구만 (벤치는 보행로에)
     // 벤치 + 휴지통: 22m 마다 (보도를 바라보게)
     for (let s = 13; s < L - 5; s += 22) {
       for (const [edge, , ] of sides) { const off = edge + (alongX ? (edge < z1 ? -.25 : .25) : (edge < x1 ? -.25 : .25)); const x = alongX ? x1 + s : off, z = alongX ? off : z1 + s;

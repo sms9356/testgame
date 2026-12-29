@@ -635,12 +635,12 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   { const r = byName(R0, '중앙 로비 · 계단'); B.put('fac/SM_FAC_INFO', 0, r.x2 - 1.3, r.z2 - .55, 0, { c: [.91, .36, 1.0], t: 'info' }); }
   // 학교역사 전시: 대형 진열장 4 (1800×750×950) + 벽면 패널 3 + 타임캡슐 진열 (east_museum)
   { const r = byName(R0, '학교역사 전시'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2; [[-1.15, -.9, 'VITA'], [-1.15, .9, 'VITD'], [1.15, .9, 'VITC']].forEach(([dx, dz, m]) => F.vitrine(B, cx + dx, cz + dz, 0, 0, m));
-    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 0, 'PANEL', ['2008 · 개교 40주년', '역대 교장 · 졸업 앨범', '방송부 30년사'][k]));
+    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .165, 0, 0, 'PANEL', ['2008 · 개교 40주년', '역대 교장 · 졸업 앨범', '방송부 30년사'][k]));
     B.box(.9, .66, .58, 'DARKWOOD', cx + 1.15, .355, cz - .9); B.box(.94, .03, .62, 'WOOD', cx + 1.15, .70, cz - .9); B.box(.96, .06, .64, 'BLACK', cx + 1.15, .055, cz - .9); B.col(cx + .68, cx + 1.62, cz - 1.21, cz - .59, { h: .72 });   // 타임캡슐 받침 (2008 매설 · 스테인리스 원통)
     B.put('fac/SM_FAC_TCAP', 0, cx + 1.15, cz - .9, 0, { y: .713 }); an.museum = [cx + 1.1, cz - .3]; }
   // 지역역사 전시: 진열장 2 + 벽면 패널 3
   { const r = byName(R0, '지역역사 전시'), cx = (r.x1 + r.x2) / 2; [-1.15, 1.15].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 0, k ? 'VITE' : 'VITB'));
-    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 0, 'PANEL', ['서린동 옛 지도', '1970년대 학교 앞 거리', '지역 신문 스크랩'][k]));
+    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .165, 0, 0, 'PANEL', ['서린동 옛 지도', '1970년대 학교 앞 거리', '지역 신문 스크랩'][k]));
     [['기증품 · 졸업생 기증', '1회 졸업 앨범 · 교복 단추 · 학생증 (1971)'], ['기증품 · 서린동 주민 기증', '옛 교문 현판 탁본 · 등사기 (1979)']].forEach(([t, d], k) => B.sign(t, d, .62, .13, cx + (k ? 1.15 : -1.15), .44, (r.z1 + r.z2) / 2 + .392, 0, ['#efe6cf', '#3a2a18'])); }
   // 사무실: 책상 2 + 서가 2
   { const r = byName(R0, '사무실'); F.desk(B, r.x1 + 1.3, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.desk(B, r.x1 + 2.7, r.z1 + 1.4, 0, 0, 1.2, .6, .72); F.chair(B, r.x1 + 1.3, r.z1 + 2.0, Math.PI, 0); F.chair(B, r.x1 + 2.7, r.z1 + 2.0, Math.PI, 0);
@@ -649,10 +649,10 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
   { const r = byName(R0, '자료 보관실'); for (let k = 0; k < 5; k++) F.shelf(B, r.x1 + .7 + k * 1.05, r.z2 - .35, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL', 5, ['PANEL', 'CORK', 'WHITE']); }
   // 2층 기획전시실: 진열장 2 + 패널 3 + 레일 조명
   { const r = byName(R1, '기획전시실'), cx = (r.x1 + r.x2) / 2; [-1.1, 1.1].forEach((dx, k) => F.vitrine(B, cx + dx, (r.z1 + r.z2) / 2, 0, 1, k ? 'VITA' : 'VITC')); B.put('fac/SM_FAC_BNCH', 1, cx, r.z2 - 1.0, 0, { c: [.75, .17, .45] });
-    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .1, 0, 1, 'PANEL', ['기획전 · 잊힌 이름들', '2008.10.12', '방송실 마지막 큐시트'][k])); F.railLamps(B, r.x1 + .3, r.x2 - .3, r.z1 + 1.2, FH + CEIL - .06); }
+    [-1.5, 0, 1.5].forEach((dx, k) => F.panel(B, cx + dx, r.z1 + .165, 0, 1, 'PANEL', ['기획전 · 잊힌 이름들', '2008.10.12', '방송실 마지막 큐시트'][k])); F.railLamps(B, r.x1 + .3, r.x2 - .3, r.z1 + 1.2, FH + CEIL - .06); }
   // 아카이브 열람실: 열람 테이블 3 (1800×900) + 자료 서가 4
   { const r = byName(R1, '아카이브 열람실'); [0, 1].forEach(k => { F.table(B, r.x1 + 1.4 + k * 2.2, (r.z1 + r.z2) / 2 + .3, 1.8, .9, .74, 1, 'WOOD'); F.chair(B, r.x1 + 1.4 + k * 2.2, (r.z1 + r.z2) / 2 + 1.0, Math.PI, 1); });
-    for (let k = 0; k < 4; k++) F.shelf(B, r.x1 + .6 + k * 1.0, r.z1 + .3, 0, 1, .9, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'CORK', 'PANEL']); }
+    for (let k = 0; k < 4; k++) F.shelf(B, r.x1 + .6 + k * 1.0, r.z1 + .33, 0, 1, .9, .45, 1.8, 'GREYSTEEL', 5, ['WHITE', 'CORK', 'PANEL']); }
   // 보존실: 철제 보존함 4 + 열람 테이블 1
   { const r = byName(R1, '보존실'); for (let k = 0; k < 4; k++) F.cabinet(B, r.x1 + .7 + k * 1.0, r.z2 - .3, Math.PI, 1, .9, .45, 1.8, 'STEEL', 2); F.table(B, r.x2 - 1.6, r.z1 + 1.4, 1.8, .9, .74, 1, 'WOOD'); }
   // 관리실: 책상 + 캐비닛
@@ -665,7 +665,7 @@ function buildHistory(ctx, Z) {   // 역사관 15.6 × 10.6m · 2층 (학교 · 
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; B.mesh(new THREE.PlaneGeometry(3.6, .45), new THREE.MeshStandardMaterial({ map: t, roughness: .8, polygonOffset: true, polygonOffsetFactor: -2 }), -5.3, 1.55, .845, { ry: Math.PI }); B.box(3.68, .53, .025, 'DARKWOOD', -5.3, 1.55, .865); B.box(3.72, .03, .05, 'BRASS', -5.3, 1.29, .85);
     (B.g.userData.artAvoid ||= []).push(...[-6.6, -5.3, -4.0].map(x => ({ x: B.wx(x), z: B.wz(.85), y: 1, r: .8 }))); }   // 액자(artFrames)가 연표 위에 걸리지 않게
   // 벽면 패널 (나머지 3): 복도 · 계단홀
-  F.panel(B, 2.5, -1.0 + .1, 0, 1, 'PANEL', '연혁 1968 ~ 2008'); F.panel(B, 4.0, -1.0 + .1, 0, 1, 'PANEL', '교가 · 교훈'); F.panel(B, -2.0, 1.0 - .1, Math.PI, 0, 'PANEL', '관람 안내');
+  F.panel(B, 2.5, -1.0 + .185, 0, 1, 'PANEL', '연혁 1968 ~ 2008'); F.panel(B, 4.0, -1.0 + .185, 0, 1, 'PANEL', '교가 · 교훈'); F.panel(B, -2.0, 1.0 - .185, Math.PI, 0, 'PANEL', '관람 안내');
   B.addSwitch(1.6, B.Z.D / 2 - WALL_T - LIN - .01, Math.PI, 0, '1층 형광등 스위치'); B.addSwitch(byName(R1, '계단홀').x2 - .3, byName(R1, '계단홀').z1 + LIN + .01, 0, 1, '2층 형광등 스위치');
   decor08(B, [...R0, ...R1]);   // 2008 소품 보강: 벽시계 · 달력 · 화분 · 정수기 · 상자 더미
   B.finish();
@@ -701,7 +701,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
   // 전시실: 전시 진열장 4 (1200×600×2100) + 패널 4 + 태양계 모형 (astro_orrery)
   { const r = byName(R0, '전시실'), cx = (r.x1 + r.x2) / 2, cz = (r.z1 + r.z2) / 2;
     ['VTLA', 'VTLB'].forEach((m, k) => F.vitrine(B, r.x1 + .9 + k * 1.4, r.z1 + .45, 0, 0, m)); B.put('fac/SM_FAC_CELG', 0, r.x1 + 4.4, r.z1 + .9, .4, { c: [.33, .33], t: 'celg' });
-    [-2.0, -.7, .7, 2.0].forEach((dx, k) => F.panel(B, cx + dx, r.z2 - .1, Math.PI, 0, 'PANEL', ['태양계', '은하수와 성운', '혜성 · 운석', '별자리 지도'][k]));
+    [-2.0, -.7, .7, 2.0].forEach((dx, k) => F.panel(B, cx + dx, r.z2 - .165, Math.PI, 0, 'PANEL', ['태양계', '은하수와 성운', '혜성 · 운석', '별자리 지도'][k]));
     B.put('fac/SM_FAC_ORRB', 0, cx, cz + .4, 0); B.col(cx - .5, cx + .5, cz - .1, cz + .9, { lvl: 0, h: .9 });
     const op = new THREE.Group(); op.position.set(B.wx(cx), 1.0, B.wz(cz + .4)); op.userData.dynamic = true; B.g.add(op);
     const sun = new THREE.Mesh(new THREE.SphereGeometry(.09, 16, 12), new THREE.MeshStandardMaterial({ color: 0xffc040, emissive: 0xff9020, emissiveIntensity: .9 })); sun.position.y = .12; op.add(sun);
@@ -712,7 +712,7 @@ function buildAstro(ctx, Z) {   // 과학천문관 20 × 16m · 2층 (천문 교
   { const r = byName(R0, '관측 제어실'); [0, 1].forEach(k => { const x = r.x1 + 2.6 + k * 3.2, z = r.z2 - .55; B.put('fac/SM_FAC_OCON', 0, x, z, Math.PI, { c: [.9, .4], t: 'ocon' }); F.chair(B, x, z - .78, 0, 0); });
     B.put('fac/SM_FAC_SRCK', 0, r.x2 - .5, r.z2 - .5, Math.PI, { c: [.31, .32], t: 'srck' }); an.consoleAt = [r.x1 + 2.6, r.z2 - 1.35]; }
   // 장비보관: 수납장 3 (900×450×1800)
-  { const r = byName(R0, '장비보관'); for (let k = 0; k < 3; k++) F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL'); B.put('staff/SM_STF_BOXES', 0, r.x1 + 1.0, r.z1 + .6, .2, { v: [1.5, 1.7, 1.5], c: [.55, .30, .46] }); F.shelf(B, r.x1 + 4.6, r.z2 - .3, Math.PI, 0, 1.8, .45, 1.8); }
+  { const r = byName(R0, '장비보관'); for (let k = 0; k < 3; k++) F.cabinet(B, r.x1 + .8 + k * 1.0, r.z2 - .3, Math.PI, 0, .9, .45, 1.8, 'GREYSTEEL'); B.put('staff/SM_STF_BOXES', 0, r.x1 + 1.0, r.z1 + .6, .2, { v: [1.5, 1.7, 1.5], c: [.55, .30, .46] }); F.shelf(B, r.x1 + 4.6, r.z2 - .33, Math.PI, 0, 1.8, .45, 1.8); }
   // 2층 전시 복도: 진열장 4 + 패널 4
   { const r = byName(R1, '전시 복도'); [['VTLB', 0], ['VTLA', 3]].forEach(([m, k]) => F.vitrine(B, r.x1 + 1.0 + k * 2.0, r.z2 - .4, Math.PI, 1, m)); B.put('fac/SM_FAC_BNCH', 1, r.x1 + 3.0, r.z2 - .4, Math.PI, { c: [.75, .17, .45] }); B.put('fac/SM_FAC_CELG', 1, r.x1 + 5.0, r.z2 - .55, 2.4, { c: [.33, .33], t: 'celg' });
     [0, 1, 2, 3].forEach(k => F.panel(B, r.x1 + 1.0 + k * 2.0, r.z1 + .1 + .6, 0, 1, 'PANEL', ['2008 관측 일지', '천문부 연혁', '페가수스자리', '망원경의 구조'][k], true)); }

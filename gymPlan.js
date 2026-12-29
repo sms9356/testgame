@@ -70,16 +70,16 @@ const K = kit(ROOMS, SZ), { put, at, wall, side, hang, room, stalls } = K; expor
   for (const [s, u] of [['E', -12.4], ['E', 16.0]]) { hang(Gd('WFAN'), 'hall', s, u, 3.0, 'gfan' + u); put(Gd('WFANB'), IX - .214, u, RY[s], { r: null, y: 3.0 }); }
   hang(Fa('EMLT'), 'hall', 'W', 13.4, 2.6, 'emltA'); hang(Fa('EMLT'), 'hall', 'E', 15.6, 2.6, 'emltB'); hang(Fa('EMLT'), 'hall', 'S', -.05 + 1.2, 2.6, 'emltC'); hang(Fa('EMLT'), 'hall', 'W', -12.2, 2.7, 'emltD'); }
 { // 무대 · 조정실 · 옆방
-  put(Fa('GCUR'), -1.75, T - BG - .28, 0, { r: 'stg', t: 'curtL' }); put(Fa('GCUR'), 7.55, T - BG - .28, 0, { r: 'stg', t: 'curtR' }); put(Fa('GVAL'), 2.9, T - BG - .24, 0, { r: 'stg', y: 3.65 });
+  put(Fa('GCUR'), -1.75, T - BG - .36, 0, { r: 'stg', t: 'curtL' }); put(Fa('GCUR'), 7.55, T - BG - .36, 0, { r: 'stg', t: 'curtR' }); put(Fa('GVAL'), 2.9, T - BG - .12, 0, { r: 'stg', y: 3.65 });
   at('PODM', 5.6, -15.5, 0, 'podium'); put(Rm('PIANO'), -2.4, -18.75, .12, { r: 'stg', c: [.78, .34, 1.25], t: 'pianoG' }); for (const [x, z, r] of [[1.2, -18.9, .1], [1.75, -18.9, -.1], [2.3, -18.85, .05]]) at('FCHR', x, z, r, ''); for (const s of [-3.35, 9.2]) put(Fa('PASP'), s, T + .75, s < 0 ? .3 : -.3, { r: 'hall', c: [.31, .30, 1.6], t: 'paG' });
   const c = room('ctl'); at('CTAB', 11.8, T - BG - .42, PI, '', {}); put(Fa('MIXR'), 11.55, T - BG - .42, PI, { r: 'ctl', y: .742, t: 'mixG' }); at('FCHR', 11.6, T - BG - 1.15, 0, ''); side('SRCK', 'ctl', 'E', -17.2, 'rackG'); side('KSH1', 'ctl', 'N', 11.1, 'tapes'); put(Rm('AMP'), 13.3, -18.95, -HP, { r: 'ctl', c: [.25, .30, .64] });
-  put(Rm('BROOM'), hx1 + .29, -18.6, HP, { r: 'swg', c: [.27, .28, 1.75], t: 'broom' }); side('RKS1', 'swg', 'W', -17.2, 'rackW'); for (let i = 0; i < 4; i++) at('FCHR', -6.9 + i * .10, -15.25 - i * .02, HP, i ? '' : 'chairs', i ? { c: undefined } : { c: [.40, .24, .81] }); }
+  put(Rm('BROOM'), hx1 + .29, -18.6, HP, { r: 'swg', c: [.27, .28, 1.75], t: 'broom' }); side('RKS1', 'swg', 'W', -17.2, 'rackW'); for (let i = 0; i < 4; i++) at('FCHR', -6.9 + i * .10, -15.25 - i * .02, HP, i ? '' : 'chairs', { v: [1, 1, .18], c: i ? undefined : [.24, .24, .81], cx: .15 }); }
 { // 현관 로비
-  side('SHOE', 'lobby', 'S', -10.4, 'shoesA'); side('SHOE', 'lobby', 'N', -12.45 + .05, 'shoesB', { v: [.95, 1, .80], c: [1.14, .175, .96] }); put(Rm('TROP'), wx2 - .23, 18.0, -HP, { r: 'lobby', c: [.21, 1.1, 2.06], t: 'trophyG' }); at('BNCH', wx2 - .30, 12.55, -HP, 'benchL'); hang('sf_bulletin_board', 'lobby', 'W', 12.6, 1.55, 'boardL'); at('UMBR', -13.45, 17.0 - .1, 0, 'umb');
-  put('sf_water_cooler', -13.48, 13.65, HP, { r: 'lobby', c: [.26, .22, 1.32], t: 'waterG' }); put('potted_plant_04', -13.3, 19.35, 0, { r: 'lobby', c: [.22, .22, .8], v: [2.6, 2.6, 2.6] }); hang(Fa('EMLT'), 'lobby', 'S', -8.6, 2.35, 'emltE'); }
+  side('SHOE', 'lobby', 'S', -10.4, 'shoesA'); side('SHOE', 'lobby', 'N', -12.45 + .05, 'shoesB', { v: [.95, 1, .80], c: [1.14, .175, .96] }); put(Rm('TROP'), wx2 - .23, 17.7, -HP, { r: 'lobby', c: [.21, 1.1, 2.06], t: 'trophyG' }); at('BNCH', wx2 - .30, 12.55, -HP, 'benchL'); hang('sf_bulletin_board', 'lobby', 'W', 12.6, 1.55, 'boardL', { n: .03 }); at('UMBR', -13.45, 17.0 - .1, 0, 'umb');
+  put('sf_water_cooler', -13.42, 13.65, HP, { r: 'lobby', c: [.26, .22, 1.32], t: 'waterG' }); put('potted_plant_04', -13.3, 19.35, 0, { r: 'lobby', c: [.22, .22, .8], v: [2.6, 2.6, 2.6] }); hang(Fa('EMLT'), 'lobby', 'S', -8.6, 2.35, 'emltE'); }
 { // 체육교사실: 책상 2 · 열쇠 · 기록장
   const r = room('pe'); put(St('DESK'), -11.6, 8.05, HP, { c: [.35, .60, .74], t: 'pdesk' }); put(St('DESK'), -10.88, 8.05, -HP, { c: [.35, .60, .74], t: 'pdesk2' }); put(St('CHAIR'), -12.45, 8.05, HP, { c: [.24, .24, .9] }); put(St('CHAIR'), -10.05, 8.15, -HP + .3, { c: [.24, .24, .9] }); put(St('PC'), -11.62, 8.35, -HP, { y: .744, t: 'pcP', v: [.86, .86, .86] }); put(St('PHONE'), -11.62, 7.55, -HP, { y: .744, t: 'phoneP' });
-  [6.32, 6.32].forEach((z, i) => put(St('CABG'), -13.25 + i * .92, z, 0, { c: [.45, .225, 1.9], t: 'files' + i })); side('DLK', 'pe', 'W', 10.95, 'lockP'); side('DLK', 'pe', 'W', 10.54, ''); put('sf_sofa', -9.0, 6.5, 0, { c: [.95, .42, .8], t: 'sofaP' }); hang(Fa('WBRD'), 'pe', 'S', -10.95 + .1, 1.62, 'plan', { v: [.62, .75, 1] }); }
+  [6.32, 6.32].forEach((z, i) => put(St('CABG'), -13.25 + i * .92, z, 0, { c: [.45, .225, 1.9], t: 'files' + i })); side('DLK', 'pe', 'W', 10.95, 'lockP'); side('DLK', 'pe', 'W', 10.54, ''); put('sf_sofa', -9.0, 6.54, 0, { c: [.95, .42, .8], t: 'sofaP' }); hang(Fa('WBRD'), 'pe', 'S', -10.95 + .1, 1.62, 'plan', { v: [.62, .75, 1] }); }
 { // 화장실 · 탈의실
   for (const [id, men] of [['wcm', 1], ['wcf', 0]]) { const r = room(id); stalls(id, 'W', r.z1 + .495, men ? 2 : 3); if (men) for (const x of [-11.3, -10.5]) hang(Fa('URIN'), id, 'N', x, 0, 'urin' + x, { c: [.2, .17, 1.1], cz: .17 });
     const x0 = men ? -9.42 : -10.1; side('VNTY', id, 'N', x0 + .48, 'lav' + id); hang(Fa('MIRR'), id, 'N', x0 + .48, 1.15, 'mir' + id, { v: [1.1, .9, 1] }); hang(Fa('TOWL'), id, 'S', men ? -9.6 : -9.6, 1.45, 'tow' + id); if (men) put(Fa('MOPB'), -11.6, r.z2 - .32 - .02, PI, { r: id, c: [.3, .22, 1.4], t: 'mop' }); }
@@ -104,7 +104,7 @@ export const LOADS = { 'LP-2': { S2: 1500, F1: 900 } };   // VA
 Object.entries(PANEL_AT).forEach(([id, [x, z, ry]], i) => { put(Fa('LPNO'), x, z, ry, { r: 'sto', y: 1.05, c: [.27, .10, .85], cz: -.08, t: 'lpnl' + i }); const [a, b] = local(x, z, ry, -.25, .14); put(Fa('LPND'), a, b, ry, { r: 'sto', y: 1.05, t: 'lpnd' + i }); });
 // 전등: hi = 고천장등(모델 GMLP), 나머지 = 형광등. 스위치 [x, z, ry]
 const L = (id, name, br, lamps, sw, o = {}) => ({ id, name, lvl: 0, br, lamps, sw, ...o }), W = -IX + .008, sg = hx1 + .008;
-const HZ = [-10.4, -4.6, 1.2, 7.0, 12.8]; export const HI_Y = 6.55;
+const HZ = [-10.4, -4.6, 1.2, 7.0, 12.8]; export const HI_Y = 6.30;   // 갓 걸이가 트러스 아랫줄(6.81) 밑에 닿는 높이
 export const LIGHTS = [
   L('hiE', '홀 고천장등 (동)', 'H1', grid([9.4], HZ), [sg, 13.72, HP], { hi: 1 }), L('hiC', '홀 고천장등 (가운데)', 'H2', grid([2.9], HZ), [sg, 13.88, HP], { hi: 1 }), L('hiW', '홀 고천장등 (서)', 'H3', grid([-3.6], HZ), [sg, 14.04, HP], { hi: 1 }),
   L('stage', '무대', 'S1', [[-.6, -16.0, 0], [2.9, -16.0, 0], [6.4, -16.0, 0], [.9, -18.2, 0], [4.9, -18.2, 0]], [xa + G + .008, -15.6, HP], { y: 5.2 }), L('ctl', '조정실', 'S2', [[11.8, -17.0, 0]], [xb + G + .008, -16.35, HP], { y: 3.75 }), L('swg', '무대 옆방', 'L3', [[-5.8, -17.0, 1]], [-5.35, T - BG - .008, PI]),
@@ -124,7 +124,8 @@ put(Fa('FRCV'), -8.35, z2 + G + .004, 0, { r: 'pe', y: 1.02, c: [.30, .10, .8], 
 // ── 급수 · 배수 ── 서쪽 인입 → 화장실 · 탈의실 샤워 (급수 파랑 · 급탕 빨강)
 export const FIXTURES = [{ id: 'wcm', x: -8.62, z: z3 + .1, c: 1, h: 0 }, { id: 'wcf', x: -9.62, z: z4 + .1, c: 1, h: 0 }, { id: 'shower', x: -13.7, z: -4.4, c: 1, h: 1 }, { id: 'waterG', x: -13.7, z: 13.65, c: 1, h: 0 }];
 const PX = -IX + .11;
-export const PIPES = [{ k: 'cold', id: 'A', pts: [[PX, .9, -5.25], [PX, 2.80, -5.25], [PX, 2.80, 13.65], [PX, .60, 13.65]] }, { k: 'cold', id: 'A1', pts: [[PX, 2.80, 2.67], [-8.62, 2.80, 2.67], [-8.62, .75, 2.67]] }, { k: 'cold', id: 'A2', pts: [[PX, 2.80, -.83], [-9.62, 2.80, -.83], [-9.62, .75, -.83]] }, { k: 'cold', id: 'A3', pts: [[PX, 2.80, -4.4], [PX, 2.15, -4.4]] }, { k: 'hot', id: 'H', pts: [[PX + .10, .9, -5.25], [PX + .10, 2.68, -5.25], [PX + .10, 2.68, -4.32], [PX, 2.15, -4.32]] }];
+// 세면대 급수관은 거울 옆으로 내려와 세면대 옆판으로 들어간다 (마지막 점은 세면대 속)
+export const PIPES = [{ k: 'cold', id: 'A', pts: [[PX, .9, -5.25], [PX, 2.80, -5.25], [PX, 2.80, 13.65], [PX, .60, 13.65]] }, { k: 'cold', id: 'A1', pts: [[PX, 2.80, 2.67], [-8.11, 2.80, 2.67], [-8.11, .75, 2.67], [-8.62, .75, 2.67]] }, { k: 'cold', id: 'A2', pts: [[PX, 2.80, -.83], [-8.79, 2.80, -.83], [-8.79, .75, -.83], [-9.62, .75, -.83]] }, { k: 'cold', id: 'A3', pts: [[PX, 2.80, -4.4], [PX, 2.15, -4.4]] }, { k: 'hot', id: 'H', pts: [[PX + .10, .9, -5.25], [PX + .10, 2.68, -5.25], [PX + .10, 2.68, -4.32], [PX, 2.15, -4.32]] }];
 export const DRAINS = [[-11.2, 4.1], [-11.4, .4], [-12.6, -3.4], [-10.2, -10.6]]; for (const [x, z] of DRAINS) put(Fa('KFDR'), x, z);
 export const WATER = { manhole: [-14.7, 2.6], meter: [-14.62, -5.2] };
 // 조사 지점 · 장치 자리 (옛 체육관 5층 좌표 대신): [x, z, 높이, ry]

@@ -21,10 +21,10 @@ export const GUARD_KIT = [
   { name: g('MFB'), x: 7.80, y: .02, z: 67.02, ry: -HP }, { name: g('MFD'), x: 7.575, y: .05, z: 66.745, ry: -HP }, { name: g('KETL'), x: 7.82, y: .82, z: 67.02, ry: -HP },
   { name: g('HEAT'), x: 7.955, y: .02, z: 66.30, ry: -HP }, { name: g('GSWB'), x: 8.088, y: 1.35, z: 65.35, ry: -HP }, { name: g('WSHF'), x: 7.76, y: 1.70, z: 67.778, ry: PI }, { name: g('INTP'), x: 7.53, y: 1.34, z: 67.778, ry: PI },
   { name: g('WFAN'), x: 5.72, y: 2.20, z: 67.778, ry: PI }, { name: g('WFANB'), x: 5.72, y: 2.20, z: 67.568, ry: PI },
-  { name: g('SWF'), x: 4.875, y: 1.0, z: 66.30, ry: -HP }, { name: g('SWS'), x: 4.895, y: 1.046, z: 66.018, ry: -HP },
+  { name: g('SWF'), x: 4.875, y: 1.004, z: 66.30, ry: -HP }, { name: g('SWS'), x: 4.895, y: 1.046, z: 66.018, ry: -HP },
   // 고증(2008 학교 경비실): 14형 브라운관 TV · 순찰 시계 · 무인경비 조작기 · 방문증 꽂이 · 근무 수칙 액자 · 콘센트
   { name: g('TVST'), x: 6.55, y: .02, z: 65.215, ry: 0 }, { name: g('PTCK'), x: 8.088, y: 1.62, z: 65.76, ry: -HP }, { name: g('ALRM'), x: 6.13, y: 1.42, z: 67.778, ry: PI }, { name: g('VSTR'), x: 5.015, y: 1.0, z: 66.60, ry: HP },
-  { name: g('RULF'), x: 8.088, y: 2.02, z: 66.36, ry: -HP }, { name: g('OUTL'), x: 8.088, y: .34, z: 66.60, ry: -HP }, { name: g('OUTL'), x: 6.88, y: .34, z: 64.985, ry: 0 }, { name: g('FLUO'), x: 6.50, y: 2.785, z: 66.40, ry: 0 },
+  { name: g('RULF'), x: 8.088, y: 2.02, z: 66.92, ry: -HP }, { name: g('OUTL'), x: 8.088, y: .34, z: 66.60, ry: -HP }, { name: g('OUTL'), x: 6.88, y: .34, z: 64.985, ry: 0 }, { name: g('FLUO'), x: 6.50, y: 2.785, z: 66.40, ry: 0 },
   { name: g('FLUO'), x: 6.40, y: 2.785, z: 62.30, ry: 0 }, { name: g('FLUO'), x: 9.70, y: 2.785, z: 62.30, ry: 0 }, { name: g('NEWS'), x: 7.74, y: .022, z: 62.20, ry: -HP }, { name: g('BROM'), x: 10.80, y: .02, z: 59.765, ry: 0 }, { name: g('SLPR'), x: 8.96, y: .02, z: 63.36, ry: HP + .15 },
   // ── 열쇠보관실: 야전침대 · 작업 탁자 · 선반 3 · 열쇠 걸이판 ──
   { name: g('COT'), x: 8.42, y: .02, z: 63.33, ry: HP }, { name: r('LTBL'), x: 9.5, y: .02, z: 62.0, ry: 0 }, { name: r('STOOL'), x: 8.78, y: .02, z: 61.62, ry: 0 }, { name: g('LOST'), x: 9.5, y: .74, z: 62.60, ry: .12 },

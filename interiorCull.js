@@ -55,10 +55,11 @@ export function bandList(floors) { const s = new Set([0]); for (const F of floor
 export const hdist = (x, z, x0, x1, z0, z1) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
 // 카메라 자리 → 구역 { bi, st, stair, rev(바깥 공개 반경), open(출입구 · 외벽 근처) } — prev 로 히스테리시스
 export function zoneOf(B, x, y, z, prev, T = P6C) {
-  let bi = -1;
+  let bi = -1, lift = false;
   for (let i = 0; i < B.length; i++) {
     const q = B[i], m = prev && prev.bi === i ? T.BOX_HYS : -T.BOX_HYS;   // 들어갈 땐 문턱을 0.35m 넘어야, 나갈 땐 0.35m 더 나가야 바뀐다
     if (x > q.x0 - m && x < q.x1 + m && z > q.z0 - m && z < q.z1 + m && y > q.y0 - .5 && y < q.y1 + 1.5) { bi = i; break; }
+    if (q.lift && x > q.lift.x0 && x < q.lift.x1 && z > q.lift.z0 && z < q.lift.z1 && y > q.y0 - .5 && y < q.y1 + 1.5) { bi = i; lift = true; break; }   // 엘리베이터 칸은 외벽 바깥 승강로에 있지만 그 건물 안이다 (밖으로 치면 다른 층 실내가 한꺼번에 켜진다)
   }
   if (bi < 0) return { bi: -1, st: -1, stair: false, rev: Infinity, open: true };
   const q = B[bi]; let st = -1;
@@ -69,7 +70,7 @@ export function zoneOf(B, x, y, z, prev, T = P6C) {
   const stair = q.stairs.some(s => x >= s.x0 && x <= s.x1 && z >= s.z0 && z <= s.z1);
   const fy = q.n > 0 ? q.base + st * q.fh : q.base;
   let dDoor = Infinity; for (const d of q.doors) if (Math.abs(d.y - fy) < 1.2) dDoor = Math.min(dDoor, Math.hypot(d.x - x, d.z - z));
-  const dEdge = Math.min(x - q.x0, q.x1 - x, z - q.z0, q.z1 - z);
+  const dEdge = lift ? 4 : Math.min(x - q.x0, q.x1 - x, z - q.z0, q.z1 - z);
   let rev = T.R_IN;
   if (dDoor < T.R_DOOR) rev = Math.max(rev, T.R_IN + (T.R_OPEN - T.R_IN) * (1 - dDoor / T.R_DOOR));
   if (!q.doors.length && dEdge < 4) rev = Math.max(rev, T.R_IN + (T.R_OPEN - T.R_IN) * (1 - Math.max(0, dEdge) / 4));   // 문 정보가 없는 시설: 외벽에 가까울수록
@@ -109,7 +110,8 @@ function collectBuildings(THREE, scene, R, T) {
     for (const w of walks) if (w.max.x > x0 - 1 && w.min.x < x1 + 1 && w.max.z > z0 - 1 && w.min.z < z1 + 1) {   // 구름다리 · 연결 통로 끝 = 출입구
       const ox = (Math.max(w.min.x, x0) + Math.min(w.max.x, x1)) / 2, oz = (Math.max(w.min.z, z0 - 1) + Math.min(w.max.z, z1 + 1)) / 2, ey = Math.round(Math.max(0, w.min.y + .3) / FH) * FH;
       doors.push({ x: Math.min(Math.max(ox, x0), x1), z: Math.abs(oz - z0) < Math.abs(oz - z1) ? z0 : z1, y: ey }); }
-    B.push({ name: b.root && b.root.name, x0, x1, z0, z1, ix0: x0 + T.INSET, ix1: x1 - T.INSET, iz0: z0 + T.INSET, iz1: z1 - T.INSET, y0: b === R.MAIN ? -4.5 : -.5, y1: n * FH + .2, base: 0, fh: FH, n, stairs, doors });   // 본관: 지하 계단실 바닥(−3.6m)까지 건물 안
+    let lift = null; if (b.elevX != null) { const p = [b.toWorld(b.elevX - .97, L.zN - 2.1), b.toWorld(b.elevX + .97, L.zN + .1)]; lift = { x0: Math.min(p[0][0], p[1][0]), x1: Math.max(p[0][0], p[1][0]), z0: Math.min(p[0][1], p[1][1]), z1: Math.max(p[0][1], p[1][1]) }; }
+    B.push({ lift, name: b.root && b.root.name, x0, x1, z0, z1, ix0: x0 + T.INSET, ix1: x1 - T.INSET, iz0: z0 + T.INSET, iz1: z1 - T.INSET, y0: b === R.MAIN ? -4.5 : -.5, y1: n * FH + .2, base: 0, fh: FH, n, stairs, doors });   // 본관: 지하 계단실 바닥(−3.6m)까지 건물 안
   }
   scene.traverse(o => { const b = o.userData && o.userData.p6Box; if (!b) return;   // 그 밖의 건물(매점 등): userData.p6Box = { x0, x1, z0, z1, H, doors }
     B.push({ name: o.name, x0: b.x0, x1: b.x1, z0: b.z0, z1: b.z1, ix0: b.x0 + T.INSET, ix1: b.x1 - T.INSET, iz0: b.z0 + T.INSET, iz1: b.z1 - T.INSET, y0: -.5, y1: (b.H || 4) + .2, base: 0, fh: b.H || 4, n: 0, stairs: [], doors: b.doors || [] }); });

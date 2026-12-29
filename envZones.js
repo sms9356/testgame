@@ -34,7 +34,8 @@ export function decodeRGBM(px, w, h, out = new Uint16Array(w * h * 4)) {
 // 벽으로 나뉜 공간의 이름. 점조명은 벽을 뚫고 비추므로 거리만 보면 불 켠 옆방 때문에 캄캄한 방 · 복도가 '불 켠 곳'이 된다 → 지금 선 곳과 이름이 같은 등만 센다. f = 층(0부터)
 const inR = (r, x, z) => x > r.x1 && x < r.x2 && z > r.z1 && z < r.z2, OPEN = '트인 곳';   // 복도 · 현관 · 계단은 서로 트여 있어 한 공간
 export function rbSpace(BLD, x, z, f) {   // 본관 · 별관 (RBG.BLD). 앞벽이 없는 칸(현관 · 중앙 계단: z1 = 0)은 복도로 친다
-  for (const b of BLD) { const L = b.layout; if (!L) continue; const [lx, lz] = b.toLocal(x, z); if (Math.abs(lx) > L.L / 2 + .3 || lz < L.zN - .3 || lz > L.zS + .3) continue;
+  for (const b of BLD) { const L = b.layout; if (!L) continue; const [lx, lz] = b.toLocal(x, z); if (b.elevX != null && Math.abs(lx - b.elevX) < .97 && lz > L.zN - 2.1 && lz <= L.zN) return b.name + '|' + OPEN;   /* 엘리베이터 칸 */
+    if (Math.abs(lx) > L.L / 2 + .3 || lz < L.zN - .3 || lz > L.zS + .3) continue;
     const r = b.props.find(p => p.kind === 'room' && !p.exit && p.floor === f && p.z1 > .05 && inR(p, lx, lz)); return b.name + '|' + (r ? f + '|' + r.label : OPEN); } return '밖';
 }
 const FAC_ROOMS = { union: UNION_ROOMS, library: LIB_ROOMS, cafe: CAFE_ROOMS };   // 방마다 스위치가 따로인 시설. 나머지(기숙사 · 천문관 · 역사관)는 층 전체가 스위치 하나라 나눌 것이 없다

@@ -61,7 +61,7 @@ test('증언 카세트: 새 역사관 · 천문관 안에 놓은 것은 옛 구�
 test('교실 책걸상: 책상 윗면 .76m — 충돌 상자 · 이름표 · 낙서 · 악보대 높이가 모두 같다', async () => {
   const { MODEL_BOUNDS } = await import('../modelBounds.js'), mb = await read('rebuild/mainBuilding.js'), S = +/SCH_V = \[1, ([\d.]+), 1\]/.exec(mb)[1], T = +/DESK_TOP = ([\d.]+)/.exec(mb)[1];
   near(MODEL_BOUNDS.SchoolDesk_01[4] * S, T, '책상 윗면', .003); near(MODEL_BOUNDS.SchoolChair_01[4] * S, .865, '등받이', .01); assert.equal(+/DESK_STICK = \[[^,]+, ([\d.]+),/.exec(mb)[1], T + .002);
-  assert.match(mb, /\/\^School\(Desk\|Chair\)_01\$\/\.test\(name\) \? \{ v: SCH_V \}/); assert.equal(mb.split("models.push({ name: 'SchoolChair_01'").length - 1, mb.split(', v: SCH_V }); ').length - 1, '직접 놓는 의자도 같은 배율'); assert.match(mb, /y1: y0, y2: y0 \+ \.76 \}\);\n[^\n]*SchoolChair_01/);
+  assert.match(mb, /\/\^School\(Desk\|Chair\)_01\$\/\.test\(name\) \? \{ v: SCH_V \}/); assert.equal(mb.split("models.push({ name: 'SchoolChair_01'").length - 1, mb.split(', v: SCH_V }); ').length - 1, '직접 놓는 의자도 같은 배율'); assert.match(mb, /y1: y0, y2: y0 \+ \.76 \}\);\r?\n[^\n]*SchoolChair_01/);
   assert.match(await read('rebuildGame.js'), /p\.y \+ DESK_TOP/); assert.match(G, /m\.scale\.y = \.8615/);
 });
 test('반장 녹음기는 옛 건물 물건으로 다시 옮기지 않는다 · 탁자가 하나뿐인 방의 둘째 녹음기도 바닥이 아니라 상판에', async () => {

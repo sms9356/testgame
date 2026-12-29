@@ -14,6 +14,7 @@ import { buildCctvSet } from './rebuild/cctvSet.js?v=572';
 import { buildFireLife } from './rebuild/fireLife.js?v=572';
 import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=572';
 import { buildB1Stair, doorStand } from './b1StairBuild.js?v=572'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=572';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
+import { installElevators } from './elevatorSys.js?v=572';
 import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=572';
 import { SET } from './settings.js?v=572';
 import { setSeats, allSeats } from './decorKit.js?v=572';
@@ -299,6 +300,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   R.step = (P, px, pz) => {
     const feet = P.sh || 0;
     if (!inOld(P.x, P.z) && feet < .3 && feet > -.3 && !inWell(P.x, P.z)) return false;   // 지하 계단실은 예전 건물 자리 밖이어도 새 건물이 높이를 맡는다
+    if (R.liftAssist) R.liftAssist(P, px, pz);   // 엘리베이터 문 가운데로 살짝 비켜 들어간다
     const ok = (x, z) => { const g = R.groundAt(x, z, feet); if (g == null) return feet < .3 && feet > -.3 && !R.blocked(x, z, 0, .3) ? 0 : null; if (g - feet > .5) return null; return R.blocked(x, z, Math.max(feet, g), .3) ? null : g; };
     let g = ok(P.x, P.z);
     if (g == null) { g = ok(P.x, pz); if (g != null) P.z = pz; else { g = ok(px, P.z); if (g != null) P.x = px; else {   // 이미 가구 · 벽 충돌 상자 안에 서 있으면(저장 위치 · 순간이동 · 나중에 놓인 가구) 어느 쪽으로도 못 움직여 갇혔다 → 그 안에서는 걸어 나갈 수 있게
@@ -696,133 +698,15 @@ export function installRebuild({ THREE, scene, floors, world }) {
       const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#d8b820'; g.fillRect(0, 0, 256, 96); g.fillStyle = '#1a1a1a'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('폐 쇄', 128, 40); g.font = '18px sans-serif'; g.fillText('지하 출입은 중앙계단으로', 128, 78);
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.8, .3), new THREE.MeshBasicMaterial({ map: t })); m.position.set((x0 + x1) / 2, .061, (z0 + z1) / 2); m.rotation.x = -Math.PI / 2; group.add(m); }
   }
-  // 엘리베이터: 본관 · 별관 복도 북쪽 외벽(코어 동쪽) 바깥 승강로 — 실제로 타고 오르내린다
-  //   복도에서 E: 호출(다른 층이면 칸이 내려오고/올라온 뒤 문이 열린다) · 칸 안에서 E 위층 / Q 아래층 · 문은 몇 초 뒤 저절로 닫힌다
-  R.elevs = []; const ELV = [];
-  const mElv = new THREE.MeshStandardMaterial({ color: 0x9aa2a8, roughness: .3, metalness: .85 }), mFrame = new THREE.MeshStandardMaterial({ color: 0x3a3e42, roughness: .5, metalness: .6 });
-  const mBtn = new THREE.MeshStandardMaterial({ color: 0xffb040, emissive: 0xff8a20, emissiveIntensity: .8 }), mShaft = new THREE.MeshStandardMaterial({ color: 0x8a8a84, roughness: .9 }), mCarF = new THREE.MeshStandardMaterial({ color: 0x4a4440, roughness: .7 });
-  // 리모델링(사진 기준): 승강장 문 = 헤어라인 스테인리스 + 곡선 띠 · 아래쪽 가로줄 무늬 · 주의 스티커, 칸 안 = 헤어라인 스테인리스 패널 · 스테인리스 기둥 · 3면 핸드레일 · 투톤 바닥
-  const cvTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
-  const hairline = (g, w, h, base = 168) => { for (let y = 0; y < h; y++) { const v = base + (Math.random() * 26 - 13); g.fillStyle = `rgb(${v},${v + 3},${v + 6})`; g.fillRect(0, y, w, 1); } };
-  const leafTex = side => cvTex(256, 896, (g, w, h) => { hairline(g, w, h, 172);
-    g.save(); g.globalAlpha = .55; g.fillStyle = '#e8eef2'; g.beginPath(); const x0 = side < 0 ? w * .05 : w * .95;   // 곡선 띠 (가운데로 휘어 드는 밝은 띠)
-    g.moveTo(x0, h * .2); g.quadraticCurveTo(w * .5, h * .45, side < 0 ? w * .98 : w * .02, h * .52); g.lineTo(side < 0 ? w * .98 : w * .02, h * .58); g.quadraticCurveTo(w * .45, h * .5, x0, h * .3); g.fill(); g.restore();
-    g.fillStyle = 'rgba(70,76,82,.55)'; for (let y = h * .56; y < h * .98; y += 14) { const inset = Math.max(0, (h * .78 - y) * .25); g.fillRect(side < 0 ? inset : 0, y, w - inset, 6); }   // 아래쪽 가로줄 무늬
-    const stk = (x, y, c1, c2) => { g.fillStyle = c1; g.fillRect(x, y, 34, 40); g.fillStyle = c2; g.beginPath(); g.moveTo(x + 17, y + 6); g.lineTo(x + 30, y + 32); g.lineTo(x + 4, y + 32); g.fill(); };
-    stk(side < 0 ? w - 60 : 26, h * .14, '#2a2e33', '#f2f2f2'); stk(side < 0 ? 26 : w - 60, h * .78, '#f2f2f2', '#f0c020');   // 손 끼임 주의 · 경고 스티커
-  });
-  // 칸 벽 패널: 2008년식 헤어라인 스테인리스 (세로 결 · 가장자리 이음매 · 위쪽 에칭 띠) — 예전 오렌지 타공 목재가 늘어나 보이던 것
-  const panelTex = cvTex(256, 768, (g, w, h) => { for (let x = 0; x < w; x++) { const v = 150 + (Math.random() * 22 - 11); g.fillStyle = `rgb(${v},${v + 4},${v + 8})`; g.fillRect(x, 0, 1, h); }
-    g.fillStyle = 'rgba(40,44,48,.55)'; g.fillRect(0, 0, w, 4); g.fillRect(0, h - 4, w, 4); g.fillRect(0, 0, 4, h); g.fillRect(w - 4, 0, 4, h);
-    g.fillStyle = 'rgba(230,236,240,.18)'; g.fillRect(14, h * .12, w - 28, 3); g.fillRect(14, h * .16, w - 28, 3); });
-  const floorTex = cvTex(256, 256, (g, w, h) => { g.fillStyle = '#8c9094'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9ccce'; g.fillRect(w * .28, 0, w * .44, h); for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .12})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
-  const mSteel = new THREE.MeshStandardMaterial({ map: cvTex(128, 512, (g, w, h) => hairline(g, w, h, 180)), roughness: .28, metalness: .9 });
-  const mWood = new THREE.MeshStandardMaterial({ map: panelTex, roughness: .34, metalness: .8 }), mCarFloor = new THREE.MeshStandardMaterial({ map: floorTex, roughness: .35 });
-  const mLeafL = new THREE.MeshStandardMaterial({ map: leafTex(-1), roughness: .3, metalness: .85 }), mLeafR = new THREE.MeshStandardMaterial({ map: leafTex(1), roughness: .3, metalness: .85 });
-  const mCeilLt = new THREE.MeshBasicMaterial({ color: 0xfffaf0 });
-  const ledTex = (t, arrow) => cvTex(160, 48, (g, w, h) => { g.fillStyle = '#0a0606'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff2a1a'; g.shadowColor = '#ff3020'; g.shadowBlur = 8; g.font = 'bold 34px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText((arrow ? arrow + ' ' : '') + t, w / 2, h / 2 + 2); });
-  const EW = .6;
-  [MAIN, ANX].forEach(b => {
-    const T = b.spec.outer, zw = b.layout.zN - T, n = b.spec.floors, zc1 = zw - 1.7, zc2 = zw - .02;
-    const EX = b.elevX, CAR = { x1: EX - .66, x2: EX + .66 };
-    const E = { b, n, f: 0, y: 0, target: 0, door: 0, doorT: 0, wait: 0, moving: false, landing: [], zw, zc1, zc2, EX, CAR };
-    const box = (par, w, h, d, m, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); if (m === mShaftB) { const uv = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); uv.setXY(i, uv.getX(i) * (ax > .5 ? d : w) / 1.6, uv.getY(i) * (ay > .5 ? d : h) / 1.6); } }
-      if (Array.isArray(m)) { const gs = []; for (const q of g.groups) { const l = gs[gs.length - 1]; if (l && m[l.materialIndex] === m[q.materialIndex] && l.start + l.count === q.start) l.count += q.count; else gs.push({ ...q }); } g.groups = gs; }   // 면마다 그룹 = 드로콜 6개 → 같은 재질 면은 한 그룹으로 (승강장 문짝: 6 → 2)
-      const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = m === mShaftB; par.add(o); return o; };
-    const mShaftB = b.mats.brick || mShaft;   // 승강로 탑: 건물과 같은 벽돌 (맨 콘크리트 기둥이 예전 건물 잔재처럼 보이던 것)
-    // 승강로 (바깥에서 보이는 콘크리트 탑)
-    const top = n * b.spec.FH + 1.2, zm = (zw - 1.85 + zw) / 2;
-    box(b.root, 1.9, top + .3, .2, mShaftB, EX, top / 2 - .15, zw - 1.94); box(b.root, .2, top + .3, 1.94, mShaftB, EX - .85, top / 2 - .15, zm - .04); box(b.root, .2, top + .3, 1.94, mShaftB, EX + .85, top / 2 - .15, zm - .04);
-    box(b.root, 2.1, .3, 2.3, b.mats.conc || mShaft, EX, top, zm - .04);
-    // 칸 (바닥 · 벽 3면 · 천장 조명 · 조작반)
-    const car = new THREE.Group(); b.root.add(car); E.car = car;
-    { const zm2 = (zc1 + zc2) / 2, D = zc2 - zc1;
-      box(car, 1.36, .06, 1.7, mCarFloor, EX, .03, zm2);   // 투톤 바닥 (가운데 밝은 띠)
-      box(car, 1.36, 2.3, .04, mSteel, EX, 1.18, zc1 + .02); box(car, .04, 2.3, 1.7, mSteel, CAR.x1, 1.18, zm2); box(car, .04, 2.3, 1.7, mSteel, CAR.x2, 1.18, zm2);   // 스테인리스 골조
-      box(car, .62, 2.12, .012, mWood, EX, 1.18, zc1 + .046);   // 뒷벽 가운데 헤어라인 패널
-      for (const sx of [-1, 1]) { const xw = sx < 0 ? CAR.x1 + .026 : CAR.x2 - .026; box(car, .012, 2.12, D - .5, mWood, xw, 1.18, zm2 - .1); }   // 옆벽 헤어라인 패널
-      box(car, 1.36, .05, 1.7, mFrame, EX, 2.35, zm2); for (const sx of [-1, 1]) box(car, .1, .015, 1.5, mCeilLt, EX + sx * .5, 2.322, zm2);   // 천장 양쪽 조명 띠
-      box(car, .36, .015, 1.3, mSteel, EX, 2.322, zm2);
-      const rail = (len, x, z, alongZ) => { const g = new THREE.CylinderGeometry(.018, .018, len, 10); g.rotateX(alongZ ? Math.PI / 2 : 0); if (!alongZ) g.rotateZ(Math.PI / 2); const o = new THREE.Mesh(g, mSteel); o.position.set(x, .92, z); car.add(o); };
-      rail(1.1, EX, zc1 + .1, false); rail(D - .45, CAR.x1 + .1, zm2 - .12, true); rail(D - .45, CAR.x2 - .1, zm2 - .12, true);   // 3면 핸드레일
-      for (const [x, z] of [[EX - .5, zc1 + .1], [EX + .5, zc1 + .1], [CAR.x1 + .1, zc2 - .4], [CAR.x2 - .1, zc2 - .4]]) box(car, .03, .03, .1, mSteel, x, .92, z - (z < zm2 ? .05 : 0));
-      // 조작반 (오른쪽 벽 앞쪽): 스테인리스 판 + 층 버튼 + 열림/닫힘
-      box(car, .02, .62, .2, mSteel, CAR.x2 - .04, 1.2, zc2 - .32);
-      for (let k = 0; k < n; k++) box(car, .012, .045, .045, mBtn, CAR.x2 - .055, 1.0 + k * .08, zc2 - .32);
-      for (const dz of [-.05, .05]) box(car, .012, .04, .04, mFrame, CAR.x2 - .055, .92, zc2 - .32 + dz); }
-    // 칸 문 (안쪽 미닫이 2짝): 승강장 문과 함께 열리고 닫힌다 — 칸 안에서 문이 없어 승강로 벽이 그대로 보이던 것
-    E.carL = box(car, EW, 2.1, .03, mSteel, EX - .3, 1.08, zc2 - .06); E.carR = box(car, EW, 2.1, .03, mSteel, EX + .3, 1.08, zc2 - .06);
-    box(car, 1.36, .08, .06, mSteel, EX, 2.17, zc2 - .06);   // 문 위 인방
-    const cv = document.createElement('canvas'); cv.width = 96; cv.height = 48; const cx = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
-    const disp = new THREE.Mesh(new THREE.PlaneGeometry(.22, .11), new THREE.MeshBasicMaterial({ map: tex })); disp.position.set(EX, 2.1, zc1 + .05); car.add(disp);
-    E.show = t => { if (E.ind && t !== E._lt) { E._lt = t; const m = t.match(/^(\d+)F(.?)/); if (m) { const tx = ledTex(m[1], m[2] === '▲' ? '↑' : m[2] === '▼' ? '↓' : ''); E.ind.forEach(o => { o.material.map && o.material.map.dispose(); o.material.map = tx; o.material.needsUpdate = true; }); } } cx.fillStyle = '#05080c'; cx.fillRect(0, 0, 96, 48); cx.fillStyle = '#ff9a3a'; cx.font = 'bold 28px monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, 48, 26); tex.needsUpdate = true; };
-    const lamp = new THREE.PointLight(0xfff4e0, .9, 4, 2); lamp.position.set(EX, 2.1, (zc1 + zc2) / 2); car.add(lamp);
-    for (let f = 0; f < n; f++) {
-      const y = f * b.spec.FH, lz = b.layout.zN + .06, g = new THREE.Group(); g.position.set(EX, y, lz); b.root.add(g); (E._lg ||= []).push(g);
-      box(g, 1.4, .25, .08, mSteel, 0, 2.27, 0); box(g, .1, 2.15, .08, mSteel, -.65, 1.07, 0); box(g, .1, 2.15, .08, mSteel, .65, 1.07, 0);   // 스테인리스 문틀
-      const L = box(g, EW, 2.1, .04, [mSteel, mSteel, mSteel, mSteel, mLeafL, mLeafL], -.3, 1.05, .05), Rr = box(g, EW, 2.1, .04, [mSteel, mSteel, mSteel, mSteel, mLeafR, mLeafR], .3, 1.05, .05);
-      box(g, .12, .2, .03, mFrame, .95, 1.15, .02); box(g, .05, .05, .02, mBtn, .95, 1.2, .04); box(g, .05, .05, .02, mBtn, .95, 1.1, .04);
-      { const m = new THREE.Mesh(new THREE.PlaneGeometry(.36, .11), new THREE.MeshBasicMaterial({ map: ledTex('1'), toneMapped: false })); m.position.set(0, 2.5, .05); g.add(m); (E.ind ||= []).push(m); }   // 층 표시 (붉은 LED · 칸 위치를 따라 바뀐다)
-      E.landing.push({ L, R: Rr });
-      const [wx, wz] = b.toWorld(EX, lz + .9), [fx, fz] = b.toWorld(EX, lz + 1.6);
-      R.elevs.push({ b, f, n, x: wx, z: wz, rbY: y, out: { x: fx, z: fz }, yaw: Math.atan2(-(fx - wx), -(fz - wz)), E });
-    }
-    E.show('1F'); ELV.push(E);
-    // 성능: 칸 · 승강장 문틀의 정적 상자를 재질별로 합친다 (칸은 칸 그룹 안에서 합쳐 함께 움직인다). 문짝 · 층 표시 · 조명 등 E 가 붙잡은 것은 그대로
-    { const refs = collectRefs({ E, disp }); for (const r of [car, ...E._lg]) batchStaticChildren(r, { objs: refs.objs, band: 99 }); delete E._lg; }
-  });
-  const inCar = (E, lx, lz) => lx > E.CAR.x1 + .05 && lx < E.CAR.x2 - .05 && lz > E.zc1 + .05 && lz < E.zw + .02;
-  const elvAt = (x, z) => { for (const E of ELV) { const [lx, lz] = E.b.toLocal(x, z); if (lx > E.EX - .85 && lx < E.EX + .85 && lz > E.zw - 2 && lz < E.zw + .02) return { E, lx, lz }; } return null; };
-  R.elevRide = (x, z) => { const h = elvAt(x, z); return !!(h && h.lz < h.E.zw && h.E.moving); };   // 움직이는 칸 안인가 (칸 벽이 시점과 함께 가므로 모션 블러를 끈다)
-  // 높이 · 충돌: 칸 바닥은 칸 높이, 승강로 벽 · 칸 벽은 막힘, 문이 닫혀 있거나 칸이 없는 층의 출입구도 막힘
-  const gA = R.groundAt, bA = R.blocked;
-  const elvSill = (x, z) => { for (const E of ELV) { const [lx, lz] = E.b.toLocal(x, z); if (lx > E.EX - .62 && lx < E.EX + .62 && lz >= E.zw - .02 && lz <= E.b.layout.zN + .05) return E; } return null; };
-  R.groundAt = (x, z, feet) => { const h = elvAt(x, z); if (h) { const { E, lx, lz } = h; if (lz < E.zw && inCar(E, lx, lz) && Math.abs(feet - E.y) < 1.2) return E.y + .06; if (lz < E.zw) return null; }
-    const sE = elvSill(x, z); if (sE) { const fy = Math.round(feet / sE.b.spec.FH) * sE.b.spec.FH; if (Math.abs(feet - fy) < .4) return Math.max(fy, Math.abs(sE.y + .06 - feet) < .2 ? sE.y + .06 : fy); }   // 승강장 문턱 (벽 두께)
-    return gA(x, z, feet); };
-  R.blocked = (x, z, y, r) => { const h = elvAt(x, z); if (h) { const { E, lx, lz } = h, open = E.door > .85 && Math.abs(E.y - y) < .7 && !E.moving;
-      if (lz < E.zw + r && (lx - r < E.CAR.x1 + .02 || lx + r > E.CAR.x2 - .02) && lz < E.zw) return true;   // 칸 옆벽
-      if (lz - r < E.zc1 + .04) return true;   // 칸 뒷벽
-      if (lz > E.zw - .3 && lz < E.zw + r + .05 && !open) return true; }
-    return bA(x, z, y, r); };
+  // 엘리베이터: 본관 · 별관 복도 북쪽 외벽(코어 동쪽) 바깥 승강로 — 실제로 타고 오르내린다 (elevatorSys.js: 제어반 elevatorCtl.js + 생김새 rebuild/elevator08.js)
+  //   복도: 올라감 · 내려감 단추로 부른다. 칸 안: 조작반의 층 단추를 겨누고 E(또는 숫자 키) · 단추를 겨누지 않으면 예전 층 고르기 메뉴
+  installElevators({ THREE, R, MAIN, ANX, LITE: SET.quality === 'igpu' || /[?&]igpu\b/.test(location.search), webgpu: !!(ENGINE && ENGINE.webgpu) }); R.group = group;
   { const bR = R.blocked, top = MAIN.spec.floors * MAIN.spec.FH; R.blocked = (x, z, y, r) => { if (y > top - .3 && y < top + 1 && R.roofCol && R.roofCol().some(c => !c.off && x + r > c.x1 && x - r < c.x2 && z + r > c.z1 && z - r < c.z2 && !(c.h != null && c.h <= .4))) return true; return bR(x, z, y, r); }; }
-  R.nearElev = (x, z, y) => {
-    const h = elvAt(x, z); if (h && h.lz < h.E.zw) { const E = h.E, f = Math.round(E.y / E.b.spec.FH); return { inCar: true, E, f, n: E.n, rbY: E.y }; }
-    return R.elevs.find(e => Math.abs(e.rbY - y) < 1.2 && Math.hypot(e.x - x, e.z - z) < 1.3);
-  };
-  // 조작: 복도에서는 호출, 칸 안에서는 dir(+1 위 / -1 아래)
-  R.elevAct = (e, dir) => {
-    const E = e.E; if (E.moving) return 'moving';
-    if (e.inCar) { const nf = Math.round(E.y / E.b.spec.FH) + dir; if (nf < 0 || nf >= E.n) return 'end'; E.target = nf; E.door = Math.min(E.door, 1); E.doorT = 0; E.go = true; return 'go'; }
-    const fHere = e.f; if (Math.abs(E.y - fHere * E.b.spec.FH) < .05) { E.doorT = 1; E.wait = 5; return 'open'; }
-    E.target = fHere; E.go = true; E.doorT = 0; return 'call';
-  };
-  R.elevGo = (e, nf) => { const E = e.E; if (E.moving || nf < 0 || nf >= E.n) return 'end'; if (Math.abs(E.y - nf * E.b.spec.FH) < .05) { E.doorT = 1; E.wait = 5; return 'here'; } E.target = nf; E.doorT = 0; E.go = true; return 'go'; };   // 칸 안 층 버튼
-  R.elevTo = (e, dir) => { const nf = e.f + dir; if (nf < 0 || nf >= e.n) return null; const t = R.elevs.find(q => q.b === e.b && q.f === nf); return { floor: 0, x: t.out.x, z: t.out.z, yaw: t.yaw, sh: t.rbY }; };
-  const _ev = new THREE.Vector3();
-  R.elevTick = (dt, P, sfx) => {
-    for (const E of ELV) {
-      const FHb = E.b.spec.FH, ty = E.target * FHb;
-      // 문: doorT 쪽으로 (0 닫힘 · 1 열림)
-      const h0 = P && P.floor === 0 ? elvAt(P.x, P.z) : null, near = !!(h0 && h0.E === E) || (P && P.floor === 0 && E.car && Math.hypot(P.x - E.car.getWorldPosition(_ev).x, P.z - _ev.z) < 7 && Math.abs((P.sh || 0) - E.y) < 2.5);
-      if (E.doorT !== E._lastDT) { if (E._lastDT !== undefined) R.onElev && R.onElev(E.doorT ? 'open' : 'close', E, near); E._lastDT = E.doorT; }   // 문 소리 · 안내 음성
-      if (E.door !== E.doorT) E.door += Math.sign(E.doorT - E.door) * Math.min(Math.abs(E.doorT - E.door), dt * 1.4);
-      const fNow = Math.round(E.y / FHb);
-      E.landing.forEach((l, i) => { const k = i === fNow && !E.moving ? E.door : 0; l.L.position.x = -.3 - k * .58; l.R.position.x = .3 + k * .58; });
-      if (E.carL) { const k = E.moving ? 0 : E.door; E.carL.position.x = E.EX - .3 - k * .56; E.carR.position.x = E.EX + .3 + k * .56; }
-      const h = P && P.floor === 0 ? elvAt(P.x, P.z) : null, rider = h && h.E === E && h.lz < E.zw && Math.abs((P.sh || 0) - E.y) < 1.3;
-      if (E.go && E.door <= .01) { E.go = false; E.moving = Math.abs(ty - E.y) > .01; if (E.moving) { sfx && sfx.elevator && sfx.elevator(Math.abs(ty - E.y) / 1.2); R.onElev && R.onElev(ty > E.y ? 'up' : 'down', E, near); } }
-      if (E.moving) { const d = ty - E.y, st = Math.sign(d) * Math.min(Math.abs(d), dt * 1.2 * Math.min(1, .25 + Math.abs(d))); E.y += st; if (rider) P.sh = E.y + .06;
-        if (Math.abs(ty - E.y) < .005) { E.y = ty; E.moving = false; E.doorT = 1; E.wait = 5; sfx && sfx.elevatorChime && sfx.elevatorChime(); R.onElev && R.onElev('floor_' + (E.target + 1), E, near); } E.show(`${Math.round(E.y / FHb) + 1}F${E.moving ? (d > 0 ? '▲' : '▼') : ''}`); }
-      else if (E.door >= .99 && E.doorT === 1) { E.wait -= dt; const inDoor = h && h.E === E && Math.abs(h.lz - E.zw) < .6; if (rider) E.wait = Math.max(E.wait, 1); if (E.wait <= 0 && !inDoor) E.doorT = 0; }
-      E.car.position.y = E.y;
-    }
-  };
 
   // ── 3단계: 위치 안내 ──
   // 새 건물 안인가 (각 건물 좌표계의 외곽 상자)
-  R.inBuilding = (x, z) => BLD.some(b => { const [lx, lz] = b.toLocal(x, z); if (b.layout) return lx > -b.layout.L / 2 - .3 && lx < b.layout.L / 2 + .3 && lz > b.layout.zN - .3 && lz < b.layout.zS + .3; return b.groundAt(lx, lz, b.walk[0].h()) != null; });   // 구름다리: 바닥 높이 기준
-  R.floorLabel = (x, z, y) => { if (below(x, z, y)) return `${MAIN.name} ${B1_NAME}`; for (const b of [MAIN, ANX]) { const [lx, lz] = b.toLocal(x, z); if (lx > -b.layout.L / 2 - .3 && lx < b.layout.L / 2 + .3 && lz > b.layout.zN - .3 && lz < b.layout.zS + .3) return `${b.name} ${Math.max(0, Math.round(y / FH)) + 1}층`; } return R.inBuilding(x, z) ? '구름다리 (2층)' : null; };
+  R.inBuilding = (x, z) => !!R.liftAt(x, z) || BLD.some(b => { const [lx, lz] = b.toLocal(x, z); if (b.layout) return lx > -b.layout.L / 2 - .3 && lx < b.layout.L / 2 + .3 && lz > b.layout.zN - .3 && lz < b.layout.zS + .3; return b.groundAt(lx, lz, b.walk[0].h()) != null; });   // 구름다리: 바닥 높이 기준
+  R.floorLabel = (x, z, y) => { if (below(x, z, y)) return `${MAIN.name} ${B1_NAME}`; { const h = R.liftAt(x, z); if (h) return `${h.E.b.name} ${h.E.ctl.floor() + 1}층`; } for (const b of [MAIN, ANX]) { const [lx, lz] = b.toLocal(x, z); if (lx > -b.layout.L / 2 - .3 && lx < b.layout.L / 2 + .3 && lz > b.layout.zN - .3 && lz < b.layout.zS + .3) return `${b.name} ${Math.max(0, Math.round(y / FH)) + 1}층`; } return R.inBuilding(x, z) ? '구름다리 (2층)' : null; };
   // 목표 위치(예전 좌표) → 새 위치: 옮긴 물건 중 원래 자리가 가장 가까운 것, 없으면 같은 비율의 새 방 가운데
   R.mapLoc = (l, world) => {
     if (!l || l.rbY != null || !isOld(l.f, l.x, l.z)) return l;

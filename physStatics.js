@@ -16,11 +16,12 @@ export function walkBoxes(w) {
 export function mergeCells(g) { const n = g.length, used = g.map(r => r.map(() => false)), out = []; for (let z = 0; z < n; z++) for (let x = 0; x < g[z].length; x++) { const y = g[z][x]; if (used[z][x] || !(y === y)) continue; const same = (a, b) => !used[b][a] && Math.abs(g[b][a] - y) < .004; let x2 = x + 1; while (x2 < g[z].length && same(x2, z)) x2++; let z2 = z + 1; for (; z2 < n; z2++) { let ok = true; for (let q = x; q < x2; q++) if (!same(q, z2)) { ok = false; break; } if (!ok) break; } for (let b = z; b < z2; b++) for (let a = x; a < x2; a++) used[b][a] = true; out.push({ x1: x, x2, z1: z, z2, y }); } return out; }
 
 // ctx: { RBG, T(건물 → 월드), floors, floorAt(x, z, f), waterAt(x, z, f) → { y, bot } | null, world }
-export function createStatics({ RBG, T, floors, floorAt, waterAt, world }) {
+//   slow: 건물 바닥 · 계단을 fill() 로 조금씩 넣는다 (한 번에 하면 수백 ms)
+export function createStatics({ RBG, T, floors, floorAt, waterAt, world, slow = false }) {
   const GRID = new Map(), key = (f, a, b) => (f + 2) * 4e6 + (a + 1000) * 2000 + b + 1000, S = { walks: 0, cells: 0, lifts: 0 }, LIFT = [];
   const lay = (f, r) => { const a = Math.floor((r.c[0] - r.h[0]) / CELL), b = Math.floor((r.c[0] + r.h[0]) / CELL), c = Math.floor((r.c[2] - r.h[2]) / CELL), d = Math.floor((r.c[2] + r.h[2]) / CELL); for (let x = a; x <= b; x++) for (let z = c; z <= d; z++) { const k = key(f, x, z); let L = GRID.get(k); if (!L) GRID.set(k, L = []); L.push(r); } };
   // 건물 안 바닥 · 계단
-  for (const { b, ox, oz, s } of T) for (const w of b.walk || []) for (const r of walkBoxes(w)) { r.c[0] = ox + r.c[0] * s; r.c[2] = oz + r.c[2] * s; r.stair = !!w.stair; lay(0, r); S.walks++; }
+  function* fill() { for (const { b, ox, oz, s } of T) for (const w of b.walk || []) { for (const r of walkBoxes(w)) { r.c[0] = ox + r.c[0] * s; r.c[2] = oz + r.c[2] * s; r.stair = !!w.stair; lay(0, r); S.walks++; } yield; } } if (!slow) for (const _ of fill());
   // 승강기: 바닥 · 세 벽 · 천장 · 문 두 짝은 칸과 함께 움직이고, 층마다 승강장 문 두 짝 · 문턱 · 승강로 벽은 제자리
   const lifts = (RBG && RBG.lifts) || []; for (const E of lifts) { const n = E.n, mv = (hx, hy, hz, f) => { const r = { c: [0, 0, 0], h: [hx, hy, hz], R: I9, lift: E }; r.upd = () => { f(r); return true; }; r.upd(); LIFT.push([E, r]); S.lifts++; }, fix = (lx, u, y, hx, hy, hz) => { const [x, z] = E.world(lx, u); LIFT.push([E, { c: [x, y, z], h: [hx, hy, hz], R: I9 }]); }, at = (r, lx, u, y) => { const [x, z] = E.world(lx, u); r.c[0] = x; r.c[1] = y; r.c[2] = z; }, um = (D.D1 + D.D2) / 2, hu = (D.D1 - D.D2) / 2, H = () => E.ctl.height();
     mv(D.W + .02, .06, hu + .02, r => at(r, 0, um, H() - .06)); mv(D.W + .1, .04, hu + .1, r => at(r, 0, um, H() + D.H + .04)); mv(D.W + .1, D.H / 2, .04, r => at(r, 0, D.D2 - .04, H() + D.H / 2)); for (const q of [-1, 1]) { mv(.04, D.H / 2, hu + .1, r => at(r, q * (D.W + .04), um, H() + D.H / 2)); mv((D.W - D.DW) / 2, D.H / 2, .03, r => at(r, q * (D.W + D.DW) / 2, D.D1 + .03, H() + D.H / 2)); mv(D.DW / 2, D.DH / 2, .02, r => at(r, q * (D.DW / 2 + D.DW * E.ctl.s.door * (E.ctl.between() ? 0 : 1)), D.CARD, H() + D.DH / 2)); }
@@ -47,5 +48,5 @@ export function createStatics({ RBG, T, floors, floorAt, waterAt, world }) {
     const a = v.rotation.y, c = Math.cos(a), n = Math.sin(a); O.c[0] = v.position.x + m.x * c + m.z * n; O.c[1] = v.position.y + m.y; O.c[2] = v.position.z - m.x * n + m.z * c; O.h[0] = m.a; O.h[1] = m.b - .01; O.h[2] = m.c; turn(O, a); return Math.abs(O.c[0] - (r.x1 + r.x2) / 2) < 1.2 && Math.abs(O.c[2] - (r.z1 + r.z2) / 2) < 1.2; }   // 묶음이 돌아가 있는 문이면 예전 상자를 쓴다
   const moves = (r, k) => !!(r.upd || r.door || r.leaf || r.guardDoor || FD.has(r));
   function box(r, O) { if (r.upd && r.upd() === false) return false; for (let i = 0; i < 3; i++) { O.c[i] = r.c[i]; O.h[i] = r.h[i]; } for (let i = 0; i < 9; i++) O.R[i] = r.R[i]; return true; }
-  return { near, box, leaf, moves, extra: EXTRA, put, stats: S, patch, lifts, inLift: (x, z) => lifts.some(E => { const [lx, u] = E.local(x, z); return Math.abs(lx) < D.SHW && u > D.SHD && u < D.WALL; }) };
+  return { near, box, leaf, moves, fill, extra: EXTRA, put, stats: S, patch, lifts, inLift: (x, z) => lifts.some(E => { const [lx, u] = E.local(x, z); return Math.abs(lx) < D.SHW && u > D.SHD && u < D.WALL; }) };
 }

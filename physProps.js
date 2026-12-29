@@ -31,7 +31,7 @@ export function createPhysProps(ctx) {
   const B = [], byId = new Map();   // B[i] = 강체 i 번의 물건
   const T = BLD.map(b => { const [ox, oz] = b.toWorld(0, 0), [ax] = b.toWorld(1, 0); return { b, ox, oz, s: ax - ox < 0 ? -1 : 1 }; });   // 별관은 반 바퀴 돌아가 있다
   const stats = { made: 0, skipped: {}, sounds: 0, recovered: 0, engine: E3 ? 'rapier' : 'rigid' };
-  const ST3 = E3 ? createStatics({ RBG, T, floors, floorAt: ctx.floorAt, waterAt: ctx.waterAt, world }) : null;
+  const ST3 = E3 ? createStatics({ RBG, T, floors, floorAt: ctx.floorAt, waterAt: ctx.waterAt, world, slow: true }) : null;
 
   // ── 세계 ──
   const inRb = (x, z) => !!RBG && (RBG.inside(x, z) || RBG.inBuilding(x, z));
@@ -88,19 +88,21 @@ export function createPhysProps(ctx) {
   //   한 번에 다 하면 화면이 멈칫하므로 조각내어 할 수 있게 했다: 부르는 쪽이 steps() 를 조금씩 돌린다
   function install(lists, wait = false) { for (const _ of steps(lists, wait)); return stats; }
   function* steps(lists, wait = false) {
+    if (ST3) yield* ST3.fill();
     const cand = []; for (const L of lists) for (const m of L.list) { const rule = RL[m.name], tr = E3 && TRAY[m.name]; if (tr) { const q = ctx.bounds[m.name], v = m.v || [m.s || 1, m.s || 1, m.s || 1], T = L.T || { ox: 0, oz: 0, s: 1 }, y = (m.y || 0) + (L.dy || 0); if (q) DESKS.push({ f: L.f, x: T.ox + m.x * T.s, z: T.oz + m.z * T.s, y, top: y + q[4] * v[1], yaw: m.ry || 0, hx: (q[3] - q[0]) / 2 * v[0], hz: (q[5] - q[2]) / 2 * v[2], t: tr, done: false }); } if (!rule || (m.t && !rule.tag) || (m.so && !rule.tag) || m.rx || m.rz) continue; let x = m.x, z = m.z, y = m.y || 0, yaw = m.ry || 0; if (L.T) { x = L.T.ox + m.x * L.T.s; z = L.T.oz + m.z * L.T.s; if (L.T.s < 0) yaw += Math.PI; } y += L.dy || 0;
       cand.push({ name: m.name, rule, m, L, f: L.f, x, y, z, yaw, id: `${L.key}:${m.name}:${m.x.toFixed(2)},${(m.y || 0).toFixed(1)},${m.z.toFixed(2)}` }); }
     const cnt = new Map(), kept = []; cand.sort((a, b) => a.f - b.f || a.y - b.y || a.x - b.x || a.z - b.z);
     for (const q of cand) { const k = q.name + '|' + q.L.key + '|' + q.f + '|' + Math.round(q.y / FH), n = cnt.get(k) || 0; if (n >= q.rule.lim) { skip('층 한도'); continue; } if (byId.has(q.id)) continue; if (q.rule.row && kept.some(b => b.name === q.name && b.f === q.f && Math.abs(b.y - q.y) < 1 && Math.hypot(b.x - q.x, b.z - q.z) < q.rule.row)) { skip('줄지어 선 것'); continue; } const b = make(q); yield; if (!b) continue; b.L = q.L; cnt.set(k, n + 1); kept.push(b); }
-    yield; bindAll(); if (!wait) finish(); return stats; }
+    yield; yield* binding(); if (!wait) finish(); return stats; }
   function finish() { S.ready = true; if (S.pend) { const d = S.pend; S.pend = null; restore(d); } }
 
   // ── 그림과 잇기 ──
   const T0 = new Float64Array(16), T1 = new Float64Array(16), po = new Float64Array(7);
   const srcOf = im => (ctx.inst && ctx.inst(im)) || null;
-  function bindAll() { const need = new Map(); for (const b of B) if (b && !b.parts && !b.mesh) (need.get(b.name) || need.set(b.name, []).get(b.name)).push(b); if (!need.size) return 0; let n = 0;
-    ctx.scene.traverse(im => { if (!im.isInstancedMesh) return; const nm = im.name.startsWith('RBM_') ? im.name.slice(4) : im.name.startsWith('model:') ? im.name.slice(6).replace(/:[^:]*$/, '') : null, L = nm && need.get(nm); if (!L) return; im.updateWorldMatrix(true, false); const w = im.matrixWorld.elements, e = srcOf(im), a = e ? e.src : im.instanceMatrix.array, cnt = e ? e.n : im.count;
-      for (let k = 0; k < cnt; k++) { mul(w, a.subarray ? a.subarray(k * 16, k * 16 + 16) : a.slice(k * 16, k * 16 + 16), T0); for (const b of L) { if (Math.abs(T0[12] - b.x) > .03 || Math.abs(T0[14] - b.z) > .03 || Math.abs(T0[13] - b.y) > .3) continue; const iv = inv(poseM(T1, ...b.home)), Bm = mul(iv, T0, new Float64Array(16)); (b.bind ||= []).push({ im, i: k, slot: k, iw: inv(w), B: Bm, M0: Float32Array.from(a.slice(k * 16, k * 16 + 16)), e: null }); } } });
+  function bindAll() { const g = binding(); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+  function* binding() { const need = new Map(); for (const b of B) if (b && !b.parts && !b.mesh) (need.get(b.name) || need.set(b.name, []).get(b.name)).push(b); if (!need.size) return 0; let n = 0;
+    const ims = []; ctx.scene.traverse(im => { if (im.isInstancedMesh) ims.push(im); }); yield; for (const im of ims) { const nm = im.name.startsWith('RBM_') ? im.name.slice(4) : im.name.startsWith('model:') ? im.name.slice(6).replace(/:[^:]*$/, '') : null, L = nm && need.get(nm); if (!L) continue; yield; im.updateWorldMatrix(true, false); const w = im.matrixWorld.elements, e = srcOf(im), a = e ? e.src : im.instanceMatrix.array, cnt = e ? e.n : im.count;
+      for (let k = 0; k < cnt; k++) { if (k % 40 === 39) yield; mul(w, a.subarray ? a.subarray(k * 16, k * 16 + 16) : a.slice(k * 16, k * 16 + 16), T0); for (const b of L) { if (Math.abs(T0[12] - b.x) > .03 || Math.abs(T0[14] - b.z) > .03 || Math.abs(T0[13] - b.y) > .3) continue; const iv = inv(poseM(T1, ...b.home)), Bm = mul(iv, T0, new Float64Array(16)); (b.bind ||= []).push({ im, i: k, slot: k, iw: inv(w), B: Bm, M0: Float32Array.from(a.slice(k * 16, k * 16 + 16)), e: null }); } } }
     for (const L of need.values()) for (const b of L) { if (b.bind) { b.parts = b.bind; b.bind = null; n++; } } return n; }
   function write(b, home) { const r = R; if (b.deb) { DB.write(b); return; } if (b.broken && !home) return; if (b.mesh) { r.pose(b.i, po); writeMesh(b); return; } if (!b.parts) return; if (!home) { r.pose(b.i, po); poseM(T1, po[0], po[1], po[2], po[3], po[4], po[5], po[6]); }
     for (const t of b.parts) { if (home) T0.set(t.M0); else { mul(t.iw, mul(T1, t.B, TM), T0); } const im = t.im, a = im.instanceMatrix.array, e = srcOf(im); let s = t.slot;
@@ -196,5 +198,5 @@ export function createPhysProps(ctx) {
   function reset() { restore(null); }
   // 엔진이 도중에 멎었다: 옮겨진 자리를 적어 두고 모든 그림 · 충돌을 처음으로 (엔진은 다시 부르지 않는다). 돌려주는 값 = 세이브 모양
   function abandon() { let d; try { d = serialize(); } catch (e) { d = undefined; } S.ready = false; S.held = -1; for (const b of B) { if (!b || b.deb || b.mesh) continue; b.broken = false; if (b.c) b.c.off = false; if (b.seat) { const L = ctx.seats && ctx.seats(); if (L && !L.includes(b.seat)) L.push(b.seat); b.seat = null; } try { write(b, true); } catch (e) { /* 그림이 이미 사라진 것 */ } } if (DB) for (const k of DB.meshes()) k.removeFromParent(); return d; }
-  return { abandon, R, B, byId, install, steps, finish, make, reach, smash, bindAll, rebind, pick, act, up, use, take, put, tick, adopt, serialize, restore, reset, dispose: () => { if (E3) R.dispose(); }, debris: DB, statics: ST3, goHome, wake, stats, groundY, get held() { return S.held; }, S, world: W };
+  return { abandon, R, B, byId, install, steps, binding, finish, make, reach, smash, bindAll, rebind, pick, act, up, use, take, put, tick, adopt, serialize, restore, reset, dispose: () => { if (E3) R.dispose(); }, debris: DB, statics: ST3, goHome, wake, stats, groundY, get held() { return S.held; }, S, world: W };
 }

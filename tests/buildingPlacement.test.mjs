@@ -43,11 +43,13 @@ const hit = (a, b, e = .03) => oy(a, b) > .05 && ov(a, b) > e && oz(a, b) > e;
 const fp = m => { const v = MODEL_BOUNDS[m.name]; if (!v) return null; const s = m.s || 1, [sx, sy, sz] = m.v || [s, s, s], c = Math.cos(m.ry || 0), sn = Math.sin(m.ry || 0), xs = [], zs = [];
   for (const x of [v[0], v[3]]) for (const z of [v[2], v[5]]) { xs.push(m.x + sx * x * c + sz * z * sn); zs.push(m.z - sx * x * sn + sz * z * c); }   // v: 축마다 다른 배율 (rmRow)
   return { x1: Math.min(...xs), x2: Math.max(...xs), z1: Math.min(...zs), z2: Math.max(...zs), y1: m.y + sy * v[1], y2: m.y + sy * v[4] }; };
+// 복도 문틀(v571)은 문을 둘러싼 ㅁ자라 몸은 양쪽 문설주(62mm)뿐이다 — 통째 상자로 재면 문구멍까지 막힌 것으로 센다
+const solid = o => /SM_FAC_[MA]FRM$/.test(o.m.name) ? [{ ...o.a, x2: o.a.x1 + .062 }, { ...o.a, x1: o.a.x2 - .062 }] : [o.a];
 const parts = b => {
   const walls = b.col.filter(c => !c.door && c.y2 - c.y1 >= 2.4 && Math.min(c.x2 - c.x1, c.z2 - c.z1) <= .45 && Math.max(c.x2 - c.x1, c.z2 - c.z1) >= .9), W = new Set(walls);
   const furn = b.col.filter(c => !W.has(c) && !c.door && c.y2 - c.y1 < 2.4 && Math.max(c.x2 - c.x1, c.z2 - c.z1) < 8);
   const models = b.models.map(m => ({ m, a: fp(m) })).filter(o => o.a);
-  return { walls, furn, models, things: [...furn.map(a => ({ a, n: `충돌 상자 ${[a.x1, a.x2, a.z1, a.z2].map(v => v.toFixed(2))}` })), ...models.filter(o => (o.a.x2 - o.a.x1) * (o.a.z2 - o.a.z1) >= .04).map(o => ({ a: o.a, n: o.m.name, m: o.m }))] };
+  return { walls, furn, models, things: [...furn.map(a => ({ a, n: `충돌 상자 ${[a.x1, a.x2, a.z1, a.z2].map(v => v.toFixed(2))}` })), ...models.filter(o => (o.a.x2 - o.a.x1) * (o.a.z2 - o.a.z1) >= .04).flatMap(o => solid(o).map(a => ({ a, n: o.m.name, m: o.m })))] };
 };
 const where = (k, b, x, z, f) => { const r = b.props.find(r => r.kind === 'room' && r.floor === f && x > r.x1 - .05 && x < r.x2 + .05 && z > r.z1 - .05 && z < r.z2 + .05); return `${k} ${f + 1}F ${r ? r.label : '복도'} (${x.toFixed(2)}, ${z.toFixed(2)})`; };
 

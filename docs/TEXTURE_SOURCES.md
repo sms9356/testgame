@@ -231,3 +231,15 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | class.webp | small_empty_room_2 | https://polyhaven.com/a/small_empty_room_2 | CC0 | 불 켠 실내 |
 | gym.webp | squash_court | https://polyhaven.com/a/squash_court | CC0 | 체육관 |
 | hall.webp | school_hall | https://polyhaven.com/a/school_hall | CC0 | 대강당 |
+
+## 복도 재설계 재질 (v571 · rebuild/corridor08.js · tools/tex/corr08_tex.py)
+
+`python tools/tex/corr08_tex.py` 하나로 굽는다 (씨앗 고정 — 다시 돌려도 같은 그림). 참고 사진(논문 · 카탈로그)은 모양만 보았고 텍스처에 쓰지 않았다. 상표 · 읽히는 글씨 없음.
+
+| 세트 (assets/tex) | 원본 | 라이선스 | 가공 | 쓰는 곳 |
+|---|---|---|---|---|
+| terrazzo08_{map,rough} (1024 · 512) | 직접 제작 (numpy 계산) | 자체 제작 | 2.4 m 이음매 없는 인조석 물갈기: 깨진 돌 네 크기(3~28 mm) · 백시멘트 바탕 · 1.2 m 간격 폭 4.7 mm 황동 줄눈, 평균색 #c5c0b0 | 본관 복도 바닥 `terrC` |
+| wain08_{map,normal} (512) | 직접 제작 (numpy 계산) | 자체 제작 | 세로 붓 자국을 획마다 겹쳐 칠함, 무채색 (색은 재질 색: 본관 #9fb8ae · 별관 #8fb0bd) | 복도 하부벽 `wainC` |
+| locker08_{map,normal} (1024 · 512) | fac_oak = oak_veneer_01, https://polyhaven.com/a/oak_veneer_01 | CC0 | 나뭇결을 주황 갈색으로 물들이고 문 틈 · 모서리 띠 · 자물쇠 · 이름표 · 손때 · 긁힘은 계산으로 그림 | 복도 나뭇결 2단 사물함 `lockerC` |
+
+실명판 글씨(`signC`)는 게임이 시작할 때 캔버스에 그린다 (파일 없음). 상자로 짓는 문틀 · 문짝 `timberM` · `filmA` 는 fac_oak(CC0)에 색만 입힌다.

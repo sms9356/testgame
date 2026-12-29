@@ -24,7 +24,8 @@ function wainscot(C, R) {
   const P = (s, k, d1, d2, y1, y2, a, b) => s === 'W' ? C.box(k, x1 + d1, x1 + d2, y0 + y1, y0 + y2, a, b) : s === 'E' ? C.box(k, x2 - d2, x2 - d1, y0 + y1, y0 + y2, a, b) : s === 'N' ? C.box(k, a, b, y0 + y1, y0 + y2, n0 + d1, n0 + d2) : C.box(k, a, b, y0 + y1, y0 + y2, s0 - d2, s0 - d1);
   const run = (s, a, b, h = H, cap = true) => { P(s, 'dkpanel', .004, .018, .031, h, a, b); P(s, 'dkwood', .004, .028, .031, .13, a, b); if (cap) P(s, 'dkwood', .004, .034, h, h + .045, a, b); for (let i = 0, n = Math.max(1, Math.round((b - a) / .9)); i <= n; i++) { const u = a + (b - a - .05) * i / n; P(s, 'dkwood', .018, .025, .13, h, u, u + .05); } };
   run('W', z1 + .18, z2 - .13); run('E', z1 + .18, z2 - .13);
-  run('N', x1 + 1.653, x2 - 1.653); run('N', x2 - .547, x2 - .18); run('N', x1 + .18, x1 + .547, 1.125, false);
+  const dn = R.corr8 ? 2.553 : 1.653; run('N', x1 + dn, x2 - dn);   // 문틀 바깥 선에서 시작한다 (v571: 두 짝 문틀)
+  run('N', x2 - .547, x2 - .18); run('N', x1 + .18, x1 + .547, 1.125, false);
   for (const [a, b] of [[x1 + .18, x1 + .274], [x1 + .366, x1 + .547]]) { P('N', 'dkpanel', .004, .018, 1.125, H, a, b); P('N', 'dkwood', .004, .034, H, H + .045, a, b); } P('N', 'dkwood', .0005, .0018, 1.125, H + .045, x1 + .274, x1 + .366);
   run('S', x1 + .18, x1 + .50); run('S', x2 - .50, x2 - .18); run('S', x1 + .50, x2 - .50, .86, false); P('S', 'dkwood', .004, .024, .86, .901, x1 + .50, x2 - .50); C.box('dkwood', x1 + .488, x2 - .488, y0 + .901, y0 + .926, z2 - .056, z2 + .078);
   for (const w of [0, 1]) for (const n of [0, 1]) { const q = (k, d, y1, y2) => C.box(k, w ? x2 - .18 - d : x1 + .001, w ? x2 - .001 : x1 + .18 + d, y0 + y1, y0 + y2, n ? z2 - .13 - d : z1 + .013, n ? z2 - .014 : z1 + .18 + d); q('dkpanel', 0, .031, H); q('dkwood', .016, H, H + .045); q('dkwood', .010, .031, .13); }
@@ -105,7 +106,7 @@ const principal = {
     [-2.02, -1.10, 1.10].forEach(u => k.put(Rm('BKL'), xm + u, z1 + .21, 0, onFloor({ c: [.45, .15, .85], top: .88 })));
     k.put(Rm('SHOW'), xm, z1 + .42, 0, onFloor({ c: [.605, .355, 1.3], t: 'showOF', tint: OAK }));
     k.put('sf_water_cooler', xm + 2.02, z1 + .33, .04, onFloor({ c: [.22, .26, 1.3], t: 'waterOFP' }));
-    k.hang('wall_clock', 'N', xm + 1.35, 2.64, undefined, { n: .012 });
+    k.hang('wall_clock', 'N', xm + 1.35, R.corr8 ? 2.78 : 2.64, undefined, { n: .012 });
     // 응접 자리: 마주 보는 1인용 소파 여섯 + 윗자리 하나 · 탁자 둘
     [2.22, 3.34, 4.42].forEach((u, i) => { k.put(Fa('EXAR'), xm - 1.30 + [0, .03, -.05][i], z1 + u, HP + [.05, -.04, .10][i], onFloor({ c: [.42, .43, .8] })); k.put(Fa('EXAR'), xm + 1.30 + [.06, 0, -.03][i], z1 + u, -HP + [-.12, .03, -.05][i], onFloor({ c: [.42, .43, .8] })); });
     k.put(Fa('EXAR'), xm + .04, z1 + 5.42, PI + .10, onFloor({ c: [.43, .42, .8] }));
@@ -137,11 +138,11 @@ const principal = {
     C.a08('cal', .36, .495, x1 + .010, y(1.64), z1 + 8.38, HP); hold(C, R, 'W', z1 + 8.38, 1.64, .36, .5);
     // 동쪽: 역대 교장 여덟 (마지막 옆에 못 하나)
     for (let i = 0; i < 8; i++) C.box('dkwood', x2 - .024, x2 - .004, y(2.03) - .205, y(2.03) + .205, z1 + 1.52 + i * .46 - .165, z1 + 1.52 + i * .46 + .165);
-    hold(C, R, 'E', z1 + 1.52 + 3.5 * .46, 2.03, 3.7, .42); hold(C, R, 'E', z1 + 6.42, 1.70, 1.5, .9); hold(C, R, 'E', z1 + 8.95, 2.49, .92, .3, .25); hold(C, R, 'N', xm + 1.35, 2.64, .34, .34);
+    hold(C, R, 'E', z1 + 1.52 + 3.5 * .46, 2.03, 3.7, .42); hold(C, R, 'E', z1 + 6.42, 1.70, 1.5, .9); hold(C, R, 'E', z1 + 8.95, 2.49, .92, .3, .25); hold(C, R, 'N', xm + 1.35, R.corr8 ? 2.78 : 2.64, .34, .34);
     C.paint('ofHeads', 3.68, .40, x2 - .0275, y(2.03), z1 + 1.52 + 3.5 * .46, -HP, ART.heads, { px: 260, clear: true }); C.box('alu', x2 - .035, x2 - .001, y(2.215), y(2.221), z1 + 5.197, z1 + 5.203);
     C.paint('ofPlan', 1.40, .765, x2 - .0225, y(1.70), z1 + 6.42, -HP, ART.plan);
     // 북쪽 채광창 위: 태극기
-    { const [x, h, z, , f] = frame(C, R, 'N', xm, 2.64, .66, .46); C.deco09(6, x, h, z, .57, .38, f); }
+    { const [x, h, z, , f] = frame(C, R, 'N', xm, R.corr8 ? 2.83 : 2.64, .66, .46); C.deco09(6, x, h, z, .57, .38, f); }
     // 수납장 위: 감사패 셋 (방 안쪽을 본다)
     [[2.32, .17, .22], [2.62, .15, .19], [2.93, .18, .24]].forEach(([u, w, h], i) => { const z = z1 + u, x = x2 - .20; C.box('dkwood', x - .035, x + .035, y(.93), y(.952), z - w / 2 - .01, z + w / 2 + .01); C.box(i === 1 ? 'glass' : 'dkwood', x - .008, x + .010, y(.952), y(.952 + h), z - w / 2, z + w / 2); if (i !== 1) C.box('gold', x - .0115, x - .008, y(.952 + h * .10), y(.952 + h * .90), z - w * .40, z + w * .40); C.deco09(3, x - .0145, y(.952 + h * .5), z, w * .72, h * .74, 'x-'); });
     // 복도 쪽 낮은 책장 위: 상장 액자 · 트로피 · 책 몇 권

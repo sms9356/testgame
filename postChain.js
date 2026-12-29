@@ -2,7 +2,7 @@
 //   왜: 예전 사슬은 전체 화면 패스 8개 중 5개를 4x MSAA 버퍼에 그려 패스마다 해상(resolve)이 한 번씩 더 붙었다.
 //   규칙: RT1 의 깊이를 읽는 패스(AO · resolve)는 RT1 에 쓰지 않는다 — 읽는 버퍼에 쓰면 GPU 피드백 고리 오류로 화면이 까맣게 된다.
 //   ?nopass7(또는 ?perfbase) · 소프트웨어 GL 은 예전 사슬 그대로 (fx.js). 셰이더 글자와 순수 계산만 여기 두어 node 에서 시험한다.
-import * as THREE from './vendor/three.module.js'; import { LAMPFX } from './lampReflect.js?v=570';
+import * as THREE from './vendor/three.module.js'; import { LAMPFX } from './lampReflect.js?v=571';
 
 export const wantPass7 = (search, software) => !software && !/[?&](nopass7|perfbase)\b/.test(search || '');
 export const BLUR_TAPS = q => q === 'high' ? 8 : 5;

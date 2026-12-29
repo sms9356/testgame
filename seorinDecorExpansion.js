@@ -5,7 +5,7 @@
 //   · 저사양(igpu) 프리셋이거나 주소에 ?nodecor60 이 있으면 통째로 빠지고 예전 모습(상자 서류철 · 층별 안내도)으로 돌아간다.
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { classInfo, weekDuty } from './rebuild/classData.js?v=570';
+import { classInfo, weekDuty } from './rebuild/classData.js?v=571';
 
 const item = (assetId, name, sizeMeters, type, verdict, minimumDistance, o = {}) => ({ assetId, name, modelPath: `decor/SM_DEC_${assetId}`, sizeMeters, type, rotation: 'yaw', variants: 1, collisionMode: 'none', interactMode: 'none', enabledQuality: ['low', 'mid', 'high', 'ultra'], sourceLicense: 'original', verdict, minimumDistance, ...o });
 export const CATALOG = Object.fromEntries([   // sizeMeters: 너비 · 깊이 · 높이
@@ -53,21 +53,21 @@ export function createDecorSet({ building = 'main', floor = 0 } = {}) {
 }
 
 // ── 본관 1층 자리 (rooms = mainBuilding layout, 모두 건물 로컬 m) ──
-//   ctx: { rooms: [{ name, x1, x2, z1, z2, kind }], zN(복도 북벽 면), y0, wallS(복도 남벽 면 z), points: 조사 지점 [{x,y,z}] }
+//   ctx: { rooms: [{ name, x1, x2, z1, z2, kind }], zN(복도 북벽 면), y0, wallS(복도 남벽 면 z), points: 조사 지점 [{x,y,z}], corr8: v571 새 교실문 · 복도 창이 켜져 있으면 true (없으면 옛 자리) }
 export function placeFloor1(S, ctx) {
-  const { rooms, zN, y0, wallS } = ctx, PI = Math.PI, by = n => rooms.find(r => r.name === n);
+  const { rooms, zN, y0, wallS, corr8 } = ctx, PI = Math.PI, by = n => rooms.find(r => r.name === n);
   const near = (ctx.points || []).map(p => ({ id: 'point', x1: p.x, x2: p.x, z1: p.z, z2: p.z, y1: p.y, y2: p.y, m: .55 }));   // 조사 지점 둘레는 비운다
   const cls = rooms.filter(r => r.kind === 'class');
   cls.forEach((r, i) => { const id = r.name;
     // C05: 뒷벽 게시판(z2 − 1 까지)과 창 쪽 모서리 사이 빈 벽 .87m
     S.anchor(id, 'rear_wall_end', { x: r.x2, y: y0 + 1.9, z: r.z2 - .5, box: { x1: r.x2 - .01, x2: r.x2 + .01, y1: y0 + 1.6, y2: y0 + 2.1, z1: r.z2 - .56, z2: r.z2 - .44 } });
     S.place('C05', id, 'rear_wall_end', { yaw: -PI / 2, variant: i % 2, text: [{ cell: 'photo' + i % 2, x: 0, y: 0, z: .0135, w: .494, h: .364 }], keep: near });
-    // B01: 앞문과 복도 쪽 고창(x1 + 2.4) 사이 빈 벽 — 스위치는 문 반대쪽(x1 + .42)이라 가리지 않는다 · z1 + .012 = 미장 면 (벽 속에 묻히면 종이가 안 보인다)
-    S.anchor(id, 'front_door_side', { x: r.x1 + 2.03, y: y0 + 1.5, z: r.z1 + .012, box: { x1: r.x1 + 1.88, x2: r.x1 + 2.2, y1: y0 + 1.3, y2: y0 + 1.6, z1: r.z1 + .01, z2: r.z1 + .02 } });
+    // B01: (v571 새 문) 뒷문 틀(x1 + 8.25)과 뒤 모서리 사이 빈 벽 / (?nocorr8) 앞문과 복도 쪽 고창(x1 + 2.4) 사이 빈 벽 — 스위치는 문 반대쪽(x1 + .42)이라 가리지 않는다 · z1 + .012 = 미장 면 (벽 속에 묻히면 종이가 안 보인다)
+    S.anchor(id, 'front_door_side', { x: r.x1 + (corr8 ? 8.45 : 2.03), y: y0 + 1.5, z: r.z1 + .012, box: { x1: r.x1 + (corr8 ? 8.30 : 1.88), x2: r.x1 + (corr8 ? 8.60 : 2.2), y1: y0 + 1.3, y2: y0 + 1.6, z1: r.z1 + .01, z2: r.z1 + .02 } });
     S.place('B01', id, 'front_door_side', { variant: i, text: [{ cell: 'duty' + i, x: 0, y: 0, z: .0072, w: .28, h: .41 }], keep: near });
   });
-  // B02: 복도 사물함(1.22m) 위 · 고창(1.6m) 아래 띠 벽 — 서쪽 날개 1-2 · 동쪽 날개 1-4 앞
-  for (const n of ['1-2', '1-4']) { const r = by(n); if (r) S.anchor(n, 'corridor_strip', { x: (r.x1 + r.x2) / 2, y: y0 + 1.405, z: wallS, box: { x1: r.x1 + 3.3, x2: r.x2 - 3.3, y1: y0 + 1.38, y2: y0 + 1.43, z1: wallS - .02, z2: wallS + .01 } });
+  // B02: (v571 새 창) 창틀(2.58m) 위 벽 / (?nocorr8) 복도 사물함(1.22m) 위 · 고창(1.6m) 아래 띠 벽 — 서쪽 날개 1-2 · 동쪽 날개 1-4 앞
+  for (const n of ['1-2', '1-4']) { const r = by(n); if (r) S.anchor(n, 'corridor_strip', { x: (r.x1 + r.x2) / 2, y: y0 + (corr8 ? 2.80 : 1.405), z: wallS, box: { x1: r.x1 + 3.3, x2: r.x2 - 3.3, y1: y0 + (corr8 ? 2.775 : 1.38), y2: y0 + (corr8 ? 2.825 : 1.43), z1: wallS - .02, z2: wallS + .01 } });
     S.place('B02', n, 'corridor_strip', { yaw: PI, text: [{ cell: 'months', x: 0, y: 0, z: .0092, w: .97, h: .262 }], keep: near }); }
   // B04: 예전 층별 안내도(교무실 뒷문 맞은편 북벽)가 있던 바로 그 자리에 사진판으로 바꿔 건다
   { const o = by('office'); if (o) S.anchor('office', 'floor_guide', { x: o.x2 - 3.15, y: y0 + 1.5, z: zN, box: { x1: o.x2 - 3.25, x2: o.x2 - 3.05, y1: y0 + 1.45, y2: y0 + 1.6, z1: zN - .01, z2: zN + .02 } });

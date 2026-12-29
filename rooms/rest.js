@@ -97,7 +97,7 @@ const toilet = {
     // ── 바닥 배수구 · 슬리퍼 (한 켤레는 벗어 던진 채) · 끝벽 환풍기 콘센트 · 점검표 밑 콘센트
     for (const [x, z] of [[G.xm, 5.35], [B(.92), 9.42], [man ? S(.66) : S(1.95), man ? 3.0 : 7.9]]) k.put(F('KFDR'), x, z, 0, { y: FL + .001 });
     [[2.28, .30, .04], [2.62, .29, -.05], [2.99, .33, .10], [2.14, .92, 1.1 + R.f * .5]].forEach(([e, z, a], i) => { if (i !== R.f % 3) k.put('guard/SM_GRD_SLPR', B(e), z, PI + R.dS * a, { y: FL }); });
-    k.put(F('WOUT'), fanX(G), ZE - .002, PI, { y: 2.16, t: 'wcFan_' + key }); k.put(F('WOUT'), B(2.40), R.z1 + .003, 0, { y: .30, t: 'wcChk_' + key });
+    k.put(F('WOUT'), fanX(G), ZE - .002, PI, { y: 2.16, t: 'wcFan_' + key }); k.put(F('WOUT'), B(R.corr8 ? 2.76 : 2.40), R.z1 + .003, 0, { y: .30, t: 'wcChk_' + key });
     // ── 남: 소변기와 칸 사이 선반의 공책 / 여: 전신 거울 · 양치 거울 · 자판기
     if (man) { if (V.shf) k.put('h133/CLS-016', S(TW + .085), 4.92, rs + .22, { y: 1.246, v: [.62, .5, .62], t: 'wcShf_' + key }); }
     else { k.put('bcast/SM_BC_MIRN', S(TW + .003), 2.02, rs, { y: .46, v: [1.25, 1.05, 1], t: 'wcTall_' + key }); if (V.cup) k.put(F('MIRR'), S(TW + .003), 3.18, rs, { y: 1.27, v: [.66, .86, 1], t: 'wcCup_' + key }); if (V.vend) k.put(F('WOUT'), S(.08), 1.12, rs, { y: 1.26, v: [.6, .6, .6], t: 'wcVend_' + key }); }
@@ -176,9 +176,9 @@ const toilet = {
     if (R.f < (A ? 3 : 2)) stick(C, 'stain', .95, .80, S(.95), y0 + S0(C) - .004, z0 + ((R.f + 1) % n + .5) * cw, 0, true).rotation.x = HP;
 
     // ── 10. 문 옆 벽: 점검표(결재판) · 나갈 때 불 끄기 · 금연 / 표어 · 방향제 · 공용 휴지 위 딱지
-    { const z = R.z1, xc = B(2.40); C.mdl('staff/SM_STF_CLIP', xc, y0 + 1.36, z + .004, 0, { rx: HP, v: [.92, 1, .92] }); stick(C, man ? 'chkM' : 'chkF', .185, .245, xc, y0 + 1.352, z + .0125, 0); put(at(xc, 1.53, z + .010), cyl(.005, .005, .016, 6), '#8f959a', 0, 0, 0, HP);
-      stick(C, 'off', .13, .17, B(.44), y0 + 1.52, z + .006, 0); if (man) stick(C, 'smoke', .19, .25, B(2.86), y0 + 1.50, z + .006, 0);
-      const xs = B(man ? 3.42 : 3.05); C.box('wood', xs - .255, xs + .255, y0 + 1.385, y0 + 1.735, z, z + .014); stick(C, 'slog', .47, .31, xs, y0 + 1.56, z + .019, 0); }
+    { const z = R.z1, xc = B(R.corr8 ? 2.76 : 2.40); C.mdl('staff/SM_STF_CLIP', xc, y0 + 1.36, z + .004, 0, { rx: HP, v: [.92, 1, .92] }); stick(C, man ? 'chkM' : 'chkF', .185, .245, xc, y0 + 1.352, z + .0125, 0); put(at(xc, 1.53, z + .010), cyl(.005, .005, .016, 6), '#8f959a', 0, 0, 0, HP);
+      stick(C, 'off', .13, .17, B(.44), y0 + 1.52, z + .006, 0); if (man) stick(C, 'smoke', .19, .25, B(R.corr8 ? 3.02 : 2.86), y0 + 1.50, z + .006, 0);
+      const xs = B(man ? 3.42 : R.corr8 ? 3.17 : 3.05); C.box('wood', xs - .255, xs + .255, y0 + 1.385, y0 + 1.735, z, z + .014); stick(C, 'slog', .47, .31, xs, y0 + 1.56, z + .019, 0); }
     if (!V.pub) pb('refill', .17, .075, 1.22, zs - 2.38);
     { const M = at(B(TW), 1.98, zs - 2.38, rb); put(M, box(.085, .125, .045), '#e6e9e4', 0, 0, .0225); for (let i = 0; i < 4; i++) put(M, box(.055, .005, .002), '#9aa49a', 0, -.022 - i * .010, .0455); put(M, box(.03, .012, .002), '#6f9a7a', 0, .035, .0455); }
     if (!man) ps('gift', .36, .032, .505, 2.02, .013); },

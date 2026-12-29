@@ -2,22 +2,22 @@
 //   항상 켜진다 (예전 건물 모드는 폐지).
 //   예전 본관(1~3층 · 옥상) · 별관(8~10층) 건물은 감추고, 그 자리 땅(0층)에서 새 건물을 걷는다.
 //   높이는 P.sh(계단 높이 보정값)로 넘긴다 → 카메라 · 점프 · 가구 오르기 코드는 손대지 않아도 된다.
-import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=570';
-import { placeModels } from './rebuild/models.js?v=570';
-import { installArtFrames } from './rebuild/artFrames.js?v=570';
-import { carve, subdivide } from './rebuild/transplant.js?v=570';
+import { buildMainBuilding, buildWalkway, ANNEX_SPEC, ANNEX_PLAN, grafMaterial, DESK_TOP } from './rebuild/mainBuilding.js?v=571';
+import { placeModels, cloneModel } from './rebuild/models.js?v=571'; import { dressDoors, corr8On } from './rebuild/doors08.js?v=571';
+import { installArtFrames } from './rebuild/artFrames.js?v=571';
+import { carve, subdivide } from './rebuild/transplant.js?v=571';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=570';
-import { outTex, sharedOutMat } from './outdoorTex.js?v=570';
-import { ENGINE } from './engine.js?v=570';
-import { buildCctvSet } from './rebuild/cctvSet.js?v=570';
-import { buildFireLife } from './rebuild/fireLife.js?v=570';
-import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=570';
-import { buildB1Stair, doorStand } from './b1StairBuild.js?v=570'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=570';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
-import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=570';
-import { SET } from './settings.js?v=570';
-import { setSeats, allSeats } from './decorKit.js?v=570';
-import * as BCP from './bcastPlan.js?v=570';
+import { collectRefs, batchStaticChildren } from './rebuild/staticBatch.js?v=571';
+import { outTex, sharedOutMat } from './outdoorTex.js?v=571';
+import { ENGINE } from './engine.js?v=571';
+import { buildCctvSet } from './rebuild/cctvSet.js?v=571';
+import { buildFireLife } from './rebuild/fireLife.js?v=571';
+import { ANNEX as GUARD_ANNEX } from './guardAnnex.js?v=571';
+import { buildB1Stair, doorStand } from './b1StairBuild.js?v=571'; import { inWell, below, lampDim, DOOR as B1_DOOR, S as B1_S } from './b1Stair.js?v=571';   // 본관 지하 계단실: 1층 중앙 계단실에서 지하 1층 방화문까지 이어진 계단
+import { whenIdle, idleTimeout, idleInterval, setIdleProbe } from './idleTasks.js?v=571';
+import { SET } from './settings.js?v=571';
+import { setSeats, allSeats } from './decorKit.js?v=571';
+import * as BCP from './bcastPlan.js?v=571';
 
 // 예전 건물이 차지하던 땅 (이 안의 예전 메시 · 충돌 상자를 걷어 낸다)
 const OLD_MAIN = { x1: -51, x2: 51, z1: -10.6, z2: 10.9 };
@@ -145,6 +145,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
   const group = new THREE.Group(); group.name = 'REBUILD'; group.userData.dynamic = true; scene.add(group);
   BLD.forEach(b => { group.add(b.root); if (!b.models.length) return; const roof = b.models.filter(m => m.name.startsWith('sf_roof_')), inside = b.models.filter(m => !m.name.startsWith('sf_roof_'));
     if (inside.length) placeModels(b.root, inside, { shadows: false, floorH: b.spec ? b.spec.FH : 0 }); if (roof.length) placeModels(b.root, roof, { shadows: false }); });   // 옥상 설비는 층별 가시성 없이 (운동장 · 다른 건물에서도 보인다)
+  if (corr8On()) BLD.forEach(b => { if (b.spec) dressDoors(b, { cloneModel }); });   // v571: 상자 문짝 · 문틀을 모형으로 갈아 끼운다
   if (WK.support) group.add(WK.support);   // 구름다리 기둥 · 보
   buildBridgeShell();
   // 구름다리 바깥 껍데기: 실내(옛 skybridge2F, 폭 3.6m · 높이 2.9m)만 있어 두 건물 사이에 뜬 버스처럼 보였다
@@ -193,7 +194,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
         const ls = lamps.filter(l => { const [px, pz] = b.toLocal(l.position.x, l.position.z); return px > rect.x1 && px < rect.x2 && pz > rect.z1 && pz < rect.z2 && l.position.y > y0 && l.position.y < y0 + FH; });
         if (!ls.length) return;   // 점조명이 없는 방(화장실 등)은 스위치를 달지 않는다
         { const hit = (x, z, ya, yb) => b.col.some(c => (c.y2 == null ? ya < 3 : c.y2 > ya && (c.y1 ?? 0) < yb) && x > c.x1 - .3 && x < c.x2 + .3 && z > c.z1 - .3 && z < c.z2 + .3);   // 가구가 스위치 앞을 막으면 벽을 따라 빈 자리로
-          const inDoor = x => b.layout.rooms.some(q => q.kind === 'class' && ((x > q.x1 + .5 && x < q.x1 + 1.9) || (x > q.x2 - 1.9 && x < q.x2 - .5)));   // 앞 · 뒷문 개구부(미닫이 문짝 자리 포함) 위엔 달지 않는다
+          const DW = corr8On() ? 4.6 : 1.9, inDoor = x => b.layout.rooms.some(q => q.kind === 'class' && ((x > q.x1 + .5 && x < q.x1 + DW) || (x > q.x2 - DW && x < q.x2 - .5)));   // 앞 · 뒷문 개구부(미닫이 문짝 자리 포함) 위엔 달지 않는다
           if (Math.abs(lz) < 1 && inDoor(lx)) { const c = [lx - .9, lx + .9, lx - 1.6, lx + 1.6].find(x => x > rect.x1 + .3 && x < rect.x2 - .3 && !inDoor(x)); if (c != null) lx = c; }
           if (hit(lx, lz + dir * .45, y0 + .1, y0 + 1.6)) for (const o of [.5, -.5, 1, -1, 1.5, -1.5, 2, -2, 2.6, -2.6]) { const nx = lx + o; if (nx < rect.x1 + .3 || nx > rect.x2 - .3 || (Math.abs(lz) < 1 && inDoor(nx))) continue; if (!hit(nx, lz + dir * .45, y0 + .1, y0 + 1.6)) { lx = nx; break; } } }
         // 스위치 판 · 로커 키는 electrical.js 가 인스턴스로 그린다 (키가 실제로 눕고 서는 2008년식 와이드 로커 · 1~3구) — 여기는 전선관만
@@ -935,7 +936,7 @@ export function installRebuild({ THREE, scene, floors, world }) {
     for (const p of W.props) { if (p._eq || p.floor !== 0 || p.rbY == null || p._drop || objsOf(p).length || !p.label) continue;
       const lab = p.label, rr = roomRect(p.x, p.z, p.rbY); if (!rr) continue; const { B, r } = rr, rb = p.rbY;
       if (/냉난방기.*빔프로젝터/.test(lab)) { p._eq = true; const ang = -Math.atan2(B.toWorld(1, 0)[1] - B.toWorld(0, 0)[1], B.toWorld(1, 0)[0] - B.toWorld(0, 0)[0]);
-        const g = new THREE.Group(), ax = (r.x1 + r.x2) / 2 + 2, [wx, wz] = B.toWorld(ax, r.z1 + .16); g.position.set(wx, rb + 2.15, wz); g.rotation.y = ang; group.add(g);
+        const g = new THREE.Group(), ax = (r.x1 + r.x2) / 2 + 2, [wx, wz] = B.toWorld(ax, r.z1 + .16); g.position.set(wx, rb + (corr8On() ? 2.75 : 2.15), wz); g.rotation.y = ang; group.add(g);
         mesh(new THREE.BoxGeometry(.9, .29, .21), acM, 0, 0, 0, g); mesh(new THREE.BoxGeometry(.84, .03, .01), dkM, 0, -.11, .106, g); mesh(new THREE.BoxGeometry(.06, .015, .005), new THREE.MeshBasicMaterial({ color: 0x40ff80 }), .35, .06, .106, g);   // 벽걸이 에어컨 (토출구 · 전원 LED)
         const pj = new THREE.Group(), [cx, cz] = B.toWorld((r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2); pj.position.set(cx, rb + (B.spec.CEIL || 2.7), cz); pj.rotation.y = ang; group.add(pj);
         mesh(new THREE.CylinderGeometry(.02, .02, .28, 8), dkM, 0, -.14, 0, pj); mesh(new THREE.BoxGeometry(.32, .1, .26), acM, 0, -.32, 0, pj); const ln = mesh(new THREE.CylinderGeometry(.035, .035, .03, 14), lensM, -.1, -.32, .135, pj); ln.rotation.x = Math.PI / 2;   // 천장 빔프로젝터

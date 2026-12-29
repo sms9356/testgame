@@ -22,3 +22,7 @@ test('바람은 움직임 줄이기에서 멎고, 낮은 품질은 낙엽 · 마
   const count = () => P.root.children.filter(o => o.visible).map(o => o.name); assert.ok(count().some(n => /litter/.test(n))); P.setQuality(0); P.tick(.1, { cam }); assert.ok(!count().some(n => /litter/.test(n)) && count().some(n => /mum/.test(n)));
   let calls = P.root.children.length; P.tick(.1, { cam: cam.clone().setX(9) }); assert.equal(P.root.children.length, calls, '놀이 중에 새 그릇을 만들지 않는다');
 });
+test('먼 모양도 땅에 닿고, 게임은 가장 낮은 화질에서 심기를 줄인다', () => {
+  for (const k of ['hbox', 'hpri', 'ball', 'azalea']) for (const l of [0, 1]) { let y = 9; for (const g of Object.values(M.plantGeo(k, 0, l))) { const a = g.attributes.position.array; for (let i = 1; i < a.length; i += 3) y = Math.min(y, a[i]); } assert.ok(y < .03, k + l + ' 이 떠 있다 ' + y); }
+  assert.match(readFileSync(new URL('../game.js', import.meta.url), 'utf8'), /PLANTS\.setQuality\(IGPU \|\| qCur === 'low' \? 0 : 1\)/);
+});

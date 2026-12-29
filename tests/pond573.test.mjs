@@ -21,3 +21,9 @@ test('물결은 움직임 줄이기에서 멎고, 멀면 셈하지 않고, 손�
 test('옛 물 · 원판 연잎 · 다면체 돌 · 분수 물기둥이 없고, 충돌 상자와 조사 지점은 그대로다', () => {
   const m = src('megaCampus15000.js'), a = m.indexOf("g.name = 'chunk_lake'"), l = m.slice(a, m.indexOf("chunks.push({ id: 'chunk_lake'", a)); assert.match(l, /buildPond\(/); assert.doesNotMatch(l, /padM|lotusM|DodecahedronGeometry|waterM|spF/); assert.match(l, /\[lx0, lx1, lz0, -91\], \[lx0, -4\.5, -91, -88\]/); assert.match(l, /k: 'lake_capsule'/); assert.match(src('game.js'), /pondTick\(dt\)/);
 });
+test('정자: 목교로 들어서는 어귀에 기둥이 없고, 충돌 상자가 기둥 그림과 같은 자리다', () => {
+  const V = Q.PAVILION, m = src('megaCampus15000.js'), k = m.match(/for \(let k = 0; k < 6; k\+\+\) \{ const a = Math\.PI \/ 6 \+ k \* Math\.PI \/ 3, px = cx2 \+ Math\.cos\(a\) \* ([\d.]+)/); assert.ok(k, '기둥 충돌'); assert.match(src('pondWater.js'), /HA = Math\.PI \/ 6/);
+  const g = []; W.buildPond().root.traverse(o => { if (o.name === 'SM_POND_Wood') g.push(o.geometry.attributes.position.array); }); assert.equal(g.length, 1); const hit = (x, z, r) => { let n = 0; for (let i = 0; i < g[0].length; i += 3) if (g[0][i + 1] > 1.2 && g[0][i + 1] < 2.6 && Math.hypot(g[0][i] - x, g[0][i + 2] - z) < r) n++; return n; };
+  for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; let n = 0; for (let j = 0; j < g[0].length; j += 3) if (Math.hypot(g[0][j] - V.x - Math.cos(a) * +k[1], g[0][j + 2] - V.z - Math.sin(a) * +k[1]) < .16) n++; assert.ok(n > 8, '기둥 ' + i); }
+  for (let x = V.x + 1; x < V.x + V.r + 1.5; x += .1) assert.equal(hit(x, V.z, .45), 0, '어귀가 막혔다 x ' + x);
+});

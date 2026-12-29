@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const w = await readFile(new URL('../world.js', import.meta.url), 'utf8');
-const sv = await readFile(new URL('../streetV2.js', import.meta.url), 'utf8');
-const cv = await readFile(new URL('../campusVisuals.js', import.meta.url), 'utf8');
+const w = (await readFile(new URL('../world.js', import.meta.url), 'utf8')).replace(/\r/g, '');
+const sv = (await readFile(new URL('../streetV2.js', import.meta.url), 'utf8')).replace(/\r/g, '');
+const cv = (await readFile(new URL('../campusVisuals.js', import.meta.url), 'utf8')).replace(/\r/g, '');
 
 test('야외 농구장 골대: 기둥 뒤끝이 코트 펜스(중심에서 7.5m) 안에 선다', () => {
   const m = w.match(/const cx = 36, cz = 46, cw = (\d+), cd = (\d+)[\s\S]*?const hz = cz \+ sd \* ([\d.]+); model\('sf_basketball_hoop'/);
@@ -22,7 +22,7 @@ test('거리 휴지통 · 벤치 · 가로등은 캠퍼스 가로등 자리(CAMP
 });
 
 test('?nobake 감사 모드: 바깥(OUT) 굽기 · 캠퍼스 묶음도 건너뛴다 (배치 감사용)', async () => {
-  const mc = await readFile(new URL('../megaCampus15000.js', import.meta.url), 'utf8');
+  const mc = (await readFile(new URL('../megaCampus15000.js', import.meta.url), 'utf8')).replace(/\r/g, '');
   assert.match(w, /if \(!\(typeof location !== 'undefined' && \/\[\?&\]nobake\/\.test\(location\.search\)\)\) \{ const r = bakeStatic\(OUT\);/);
   assert.match(mc, /if \(!\/\[\?&\]nobake\/\.test\(location\.search\)\) batchStaticChunk\(g\);/);
 });

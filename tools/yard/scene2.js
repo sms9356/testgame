@@ -11,6 +11,6 @@ export async function extend(M, names, VIEWS, flat) {
     P.ready(); M.sc.add(P.root); M.P = P; }
   if (has(/^(bed|yard)/)) { const { installPlants } = await import('/plantBeds.js?v=572'), { yardColliders } = await import('/yardPlan.js?v=572'); flat(outMat('lawn'), -54, 50, 13.6, 17, .006, 8);
     const col = yardColliders().map(c => ({ ...c })); M.P = installPlants({ scene: M.sc, world: { OUT: M.sc, props: [], items: [], doors: [] }, floors: [{ col }] }); console.log('@심기', JSON.stringify(M.P.info)); }
-  if (M.P) M.ticks.push(({ cam }) => M.P.tick(.016, { cam: cam.position }));
+  if (M.P) { const P = M.P; M.ticks.push(({ cam }) => P.tick(.016, { cam: cam.position })); }
   if (has(/^pond/)) { const m = await import('/tools/yard/scene3.js'); await m.pond(M, VIEWS, flat); }
 }

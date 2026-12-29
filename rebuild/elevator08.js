@@ -13,7 +13,7 @@ export const DIM = Object.freeze({
   CALLX: .66, CALLY: 1.0,
 });
 const D = DIM;
-export const LAMP_I = .5, LAMP_Y = 2.23;   // 칸 등(점조명) 세기 — 나머지 밝기는 칸 환경맵이 채운다 (세면 스테인리스에 하얀 점이 맺힌다)
+export const LAMP_I = .34, LAMP_Y = 2.23;   // 칸 등(점조명) 세기 — 나머지 밝기는 칸 환경맵이 채운다 (세면 스테인리스에 하얀 점이 맺힌다)
 // ── 버튼 자리 (칸: x · y · u, 칸 바닥 기준 / 승강장: 층 바닥 기준). 세로 조작반은 앞벽(문 오른쪽, 안에서 문을 볼 때), 가로 조작반은 들어가며 오른쪽 옆벽
 export const PANEL = { x: -.63, y: 1.165, w: .25, h: .73 }, SIDE = { u: -.95, y: 1.005, w: .46, h: .17 };
 export function carButtons(n) {
@@ -242,7 +242,7 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
     if (!LITE) { dec(C, 'torn', .11, .04, W - eps, 1.28, -1.42, -Math.PI / 2); dec(C, 'scuff', .62, .17, -.02, .30, zb + eps, 0); for (const s of [-1, 1]) dec(C, 'scuff', .58, .17, s * (W - eps), .26 + s * .04, -1.0 + s * .1, -s * Math.PI / 2); dec(C, 'hand', .44, .42, PANEL.x + .0, 1.62, zf - eps, Math.PI); dec(C, 'hand', .5, .46, W - eps, 1.18, -1.05, -Math.PI / 2); dec(C, 'inter', .15, .055, .63, 1.42, zf - eps, Math.PI); } }
   const cm = flush(C, car, 'car'); const rings = {}; for (const [id, B] of RG) rings[id] = flush(B, car, 'ring' + id).ring;
   // 거울
-  const mir = mirror(THREE, car, { LITE, webgpu, n, M });
+  const mir = mirror(THREE, car, { LITE, webgpu, n, M, annex: bname === '별관' });
   // 문짝: 스테인리스 판 + 맞닿는 고무 날 + 손때 · 스티커
   const leaf = (par, s, z, k, th, H1, stickers, f = null) => { const B = bag(), a = s < 0 ? -.465 : .003, c = s < 0 ? -.003 : .465; bx(B, k, a, c, fl + .004, H1, z - th / 2, z + th / 2, .55, s < 0 ? .05 : .52); bx(B, 'rubber', s < 0 ? -.004 : 0, s < 0 ? 0 : .004, fl + .006, H1 - .002, z - th / 2 - .0008, z + th / 2 + .0008); stickers(B); const g = new THREE.Group(); g.name = 'elev_leaf'; g.userData.dynamic = true; par.add(g); flush(B, g, 'leaf', { f }); return g; };
   const inFace = s => B => { const z = D.CARD - .0165 - eps; dec(B, s < 0 ? 'lean' : 'finger', .1, .1, s * .22, 1.52, z, Math.PI); if (!LITE) { dec(B, 'hand', .36, .5, s * .2, 1.15, z, Math.PI); dec(B, 'scuff', .40, .12, s * .23, .28, z, Math.PI); } };
@@ -272,7 +272,7 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   const api = { root, car, carL, carR, lamp, landing, rings, M, n, FH, EX, zw, b, CB, HB, mirror: mir, st, dispCanvas: dc, floorMesh: cm.floor,
     // 환경맵 물리기 (렌더러가 생긴 뒤 한 번). maps = { car, hall }
     setEnv(maps) { const ry = b.root && Math.abs(Math.cos(b.root.rotation.y) + 1) < .01 ? Math.PI : 0; for (const k of ['steel', 'plate', 'rail', 'floor', 'paint', 'dec']) { M[k].envMap = maps.car; M[k].envMapRotation.set(0, ry, 0); M[k].needsUpdate = true; } for (const k of ['steelH', 'plateH']) { M[k].envMap = maps.hall; M[k].envMapRotation.set(0, ry, 0); M[k].needsUpdate = true; } api.levels(); },
-    levels() { const e = st.light + st.emg * .08; for (const [k, v] of [['steel', 1.5], ['plate', 1.35], ['rail', 1.3], ['floor', 1.05], ['paint', 1.3], ['dec', .8]]) M[k].envMapIntensity = v * e + .004; M.steelH.envMapIntensity = .9 * st.hall + .006; M.plateH.envMapIntensity = 1.05 * st.hall + .008; M.diff.emissiveIntensity = .9 * st.light; M.emg.emissiveIntensity = st.emg * 1.6; },
+    levels() { const e = st.light + st.emg * .08; for (const [k, v] of [['steel', 1.5], ['plate', 1.35], ['rail', 1.3], ['floor', 1.3], ['paint', 1.5], ['dec', .95]]) M[k].envMapIntensity = v * e + .004; M.steelH.envMapIntensity = .9 * st.hall + .006; M.plateH.envMapIntensity = 1.05 * st.hall + .008; M.diff.emissiveIntensity = .9 * st.light; M.emg.emissiveIntensity = st.emg * 1.6; },
     setRing(m, on) { const w = on ? M.ringOn : M.ring; if (m && m.material !== w) m.material = w; },
     display(o) { const k = `${o.text}|${o.arrow}|${o.arrow ? Math.floor(o.phase) % 7 : 0}|${o.on}|${o.emg}`; if (k === st.dispKey) return; st.dispKey = k; drawDisplay(dg, 136, 76, o); dt.needsUpdate = true; } };
   void CB; api.levels(); return api;
@@ -282,12 +282,12 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
 //   바랜 안전거울이라 조금 뿌옇다. 문 두 짝 · 열린 문 너머 복도 · 천장 등 · 사람 윤곽(뿌연 그림자)까지 식으로 그린다
 const MVS = `varying vec3 vP; varying vec2 vUv; void main(){ vP = position; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const MFS = `
-uniform vec3 uCam; uniform float uL, uE, uDoor, uFlash, uHall, uT; uniform sampler2D tF; uniform vec3 uFd; uniform vec4 uP[2]; varying vec3 vP; varying vec2 vUv;
+uniform vec3 uCam; uniform float uL, uE, uDoor, uFlash, uHall, uT; uniform vec3 uDado; uniform sampler2D tF; uniform vec3 uFd; uniform vec4 uP[2]; varying vec3 vP; varying vec2 vUv;
 const vec3 B1 = vec3(-.8, 0., -1.70), B2 = vec3(.8, 2.3, -.20);
 float h1(float n){ return fract(sin(n) * 43758.5453); }
 float n1(float x){ float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.), f * f * (3. - 2. * f)); }
 float bx(float v, float a, float b, float s){ return smoothstep(a - s, a + s, v) * (1. - smoothstep(b - s, b + s, v)); }
-vec3 wall(vec3 p, float al){ float k = p.y / 2.3, l = .040 + .17 * k * k * k + .05 * exp(-abs(p.y - 1.75) * 3.); l *= .86 + .28 * n1(al * 5. + 3.) ; l *= .93 + .14 * h1(floor(al * 260.));
+vec3 wall(vec3 p, float al){ float k = p.y / 2.3, l = .040 + .17 * k * k * k + .05 * exp(-abs(p.y - 1.75) * 3.); l *= .95 + .10 * n1(al * 5. + 3.); l *= .98 + .04 * h1(floor(al * 260.));
   l *= 1. - .7 * bx(abs(fract(al / .5 + .5) - .5), 0., .005, .007); l += .16 * bx(p.y, .835, .868, .004) - .03 * bx(p.y, .80, .83, .01); l *= mix(.75, 1., smoothstep(0., .25, p.y)); return vec3(l, l * .975, l * .93); }
 vec3 room(vec3 o, vec3 d){
   vec3 t3 = ((step(0., d) * (B2 - B1) + B1) - o) / d; float t = min(t3.x, min(t3.y, t3.z)); vec3 p = o + d * t, c;
@@ -297,7 +297,7 @@ vec3 room(vec3 o, vec3 d){
   else { float a = abs(p.x), s = sign(p.x), op = .45 * uDoor, dr = step(a, .45) * step(p.y, 2.1), hole = step(a, op) * dr;   // 앞벽 · 문
     vec2 uv = vec2(.5 - p.x / 1.6, p.y / 2.3); if (dr > .5) uv.x = .5 - (p.x - s * op) / 1.6; c = texture2D(tF, uv).rgb; c *= c * (3. - 2. * c) * .30 + .06 + .22 * pow(p.y / 2.3, 3.);
     c = mix(c, vec3(.004), dr * (1. - smoothstep(0., .012, abs(a - op))) * step(.02, uDoor));
-    if (hole > .5) { vec3 q = p; float w = min((3.4 - q.z) / max(d.z, .001), 9.); vec3 r = q + d * w; float y = r.y; vec3 hc = y > 3.1 ? vec3(.10) : y < 0. ? vec3(.03) : mix(vec3(.045, .07, .055), vec3(.12, .118, .10), step(1.2, y)); return hc * uHall; } }
+    if (hole > .5) { vec3 q = p; float w = min((3.4 - q.z) / max(d.z, .001), 9.); vec3 r = q + d * w; float y = r.y; vec3 hc = y > 3.1 ? vec3(.10) : y < 0. ? vec3(.03) : mix(uDado, vec3(.12, .118, .10), step(1.2, y)); return hc * uHall; } }
   return c * (uL + uE * vec3(.085, .066, .042)) + c * uFlash * .34 * smoothstep(.55, 1., d.z);
 }
 // 사람: 바랜 거울 속 초점이 나간 모습 — 타원 몇 개를 넓게 흐려 섞는다. q = (x, 바라보는 각, z, 키)
@@ -318,16 +318,17 @@ void main(){
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
-function frontCanvas(n) { const r = rng(91); return cvs(512, 736, (g, W, H) => { const K = W / 1.6, X = x => W / 2 - x * K, Y = y => H - y * K; for (let i = 0; i < W; i++) { const v = 132 + r() * 11 | 0; g.fillStyle = `rgb(${v},${v - 1},${v - 6})`; g.fillRect(i, 0, 1, H); }   // 안에서 본 앞벽 (왼쪽 = +x)
+function frontCanvas(n) { const r = rng(91); return cvs(512, 736, (g, W, H) => { const K = W / 1.6, X = x => W / 2 - x * K, Y = y => H - y * K; for (let i = 0; i < W; i++) { const v = 136 + r() * 4 | 0; g.fillStyle = `rgb(${v},${v},${v - 3})`; g.fillRect(i, 0, 1, H); }   // 안에서 본 앞벽 (왼쪽 = +x)
   g.fillStyle = 'rgba(12,12,12,.9)'; for (const s of [-1, 1]) g.fillRect(X(s * .45) - 2, Y(2.1), 4, 2.1 * K); g.fillRect(X(.45), Y(2.1) - 2, .9 * K, 4); g.fillRect(X(0) - 1.5, Y(2.1), 3, 2.1 * K);
   g.fillStyle = '#120808'; g.fillRect(X(.13), Y(2.245), .26 * K, .09 * K); g.fillStyle = '#ff5a40'; g.fillRect(X(-.02), Y(2.225), .02 * K, .05 * K);
   const px = X(PANEL.x + PANEL.w / 2), py = Y(PANEL.y + PANEL.h / 2); g.fillStyle = '#b7b7b2'; g.fillRect(px, py, PANEL.w * K, PANEL.h * K); g.strokeStyle = '#444'; g.strokeRect(px, py, PANEL.w * K, PANEL.h * K); g.fillStyle = '#150a0a'; g.fillRect(X(PANEL.x + .055), Y(1.48), .11 * K, .06 * K);
   for (const q of carButtons(n)) if (q.face === 'front') { g.fillStyle = q.id === 'alarm' ? '#e0b030' : '#e6e6e2'; g.beginPath(); g.arc(X(q.x), Y(q.y), .02 * K, 0, 7); g.fill(); g.strokeStyle = '#5a3a36'; g.stroke(); }
   g.fillStyle = '#e8c838'; g.fillRect(X(.27), Y(1.57), .1 * K, .1 * K); g.fillRect(X(-.17), Y(1.57), .1 * K, .1 * K); }); }
-function mirror(THREE, car, { webgpu, n, M }) {
+function mirror(THREE, car, { webgpu, n, M, annex }) {
   const w = 1.50, h = .90, g = new THREE.PlaneGeometry(w, h); g.translate(0, 1.42, D.D2 + .008); let m;
   if (webgpu) m = new THREE.MeshStandardMaterial({ color: 0xb8bcbc, metalness: 1, roughness: .14 });
-  else { const t = new THREE.CanvasTexture(frontCanvas(n)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m = new THREE.ShaderMaterial({ vertexShader: MVS, fragmentShader: MFS, fog: false, uniforms: { uCam: { value: new THREE.Vector3(0, 1.6, -.6) }, uL: { value: 1 }, uE: { value: 0 }, uDoor: { value: 0 }, uFlash: { value: 0 }, uHall: { value: .5 }, uT: { value: 0 }, tF: { value: t }, uFd: { value: new THREE.Vector3(0, 0, -1) }, uP: { value: [new THREE.Vector4(), new THREE.Vector4()] } } }); }
+  else { const t = new THREE.CanvasTexture(frontCanvas(n)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m = new THREE.ShaderMaterial({ vertexShader: MVS, fragmentShader: MFS, fog: false, uniforms: { uCam: { value: new THREE.Vector3(0, 1.6, -.6) }, uL: { value: 1 }, uE: { value: 0 }, uDoor: { value: 0 }, uFlash: { value: 0 }, uHall: { value: .5 }, uDado: { value: annex ? new THREE.Vector3(.042, .064, .078) : new THREE.Vector3(.045, .07, .055) },   // 복도 아랫벽: 본관 옥색 · 별관 하늘색
+      uT: { value: 0 }, tF: { value: t }, uFd: { value: new THREE.Vector3(0, 0, -1) }, uP: { value: [new THREE.Vector4(), new THREE.Vector4()] } } }); }
   m.name = 'MI_ELEV_mirror'; m.userData.keepGloss = true; const o = new THREE.Mesh(g, m); o.name = 'elev_mirror'; o.userData.dynamic = true; o.userData.noP6 = true; car.add(o);
   // 거울 틀 (얇은 스테인리스 테)
   const L = []; for (const [x1, x2, y1, y2] of [[-w / 2 - .012, w / 2 + .012, .958, .970], [-w / 2 - .012, w / 2 + .012, 1.870, 1.882], [-w / 2 - .012, -w / 2, .970, 1.870], [w / 2, w / 2 + .012, .970, 1.870]]) { const q = new THREE.BoxGeometry(x2 - x1, y2 - y1, .014); q.translate((x1 + x2) / 2, (y1 + y2) / 2, D.D2 + .006); q.clearGroups(); L.push(q); }
@@ -337,5 +338,5 @@ function mirror(THREE, car, { webgpu, n, M }) {
 // 두 환경맵 굽기: pm = PMREMGenerator (게임의 환경맵과 같은 128 크기 → 새 셰이더가 생기지 않는다)
 export function bakeLiftEnv(THREE, pm) {
   const mk = (fn, tint, low) => { const e = envEquirect(fn, tint, 512, 256, .5, low), h = new Uint16Array(e.data.length); for (let i = 0; i < h.length; i++) h[i] = THREE.DataUtils.toHalfFloat(e.data[i]); const t = new THREE.DataTexture(h, e.w, e.h, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.wrapS = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.colorSpace = THREE.LinearSRGBColorSpace; t.needsUpdate = true; const rt = pm.fromEquirectangular(t); t.dispose(); return rt.texture; };
-  return { car: mk(carRadiance, [1, .995, .965]), hall: mk(hallRadiance, [1, .985, .94], [.80, 1, .88]) };
+  return { car: mk(carRadiance, [1, .995, .965]), hall: mk(hallRadiance, [1, .985, .94], [.90, 1, .95]) };
 }

@@ -1,6 +1,6 @@
 // 학교 곳곳 손대 보기(moreLife.js · moreYard.js): 실제로 지은 학교에 붙여 자리 · 움직임 · 전기 · 저장을 본다 (게임 없이 · 글자 찾기 아님)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-const Q = []; let T = 1000; globalThis.requestAnimationFrame = f => Q.push(f); const step = (n = 1, ms = 33) => { for (let i = 0; i < n; i++) { T += ms; for (const f of Q.splice(0)) f(T); } }, quiet = async () => { for (let i = 0; i < 6; i++) await new Promise(r => setTimeout(r, 0)); };
+const Q = []; let T = 1000; globalThis.requestAnimationFrame = f => Q.push(f); const step = (n = 1, ms = 33) => { for (let i = 0; i < n; i++) { T += ms; for (const f of Q.splice(0)) f(T); } }, quiet = async () => { const L = globalThis.__more, tick = () => new Promise(r => setImmediate(r)); await tick(); if (L) await Promise.all(L.items.map(s => s.rig)); for (let i = 0; i < 4; i++) await tick(); };
 const { liveSchool, THREE, imp } = await import('../tools/interact/world.mjs'), X = await imp('moreText.js'), ML = await imp('moreLife.js');
 const S = await liveSchool({}), { world, RBG, P, FL } = S, L = globalThis.__more, mine = new Set(L ? L.items.flatMap(s => s.props) : []), of = k => L.items.filter(s => s.kind === k);
 const mats = s => { const o = s.g || (s.im && s.im[1]); if (!o) return ''; const b = []; o.updateWorldMatrix(true, true); o.traverse(q => { if (q.isMesh) b.push(...q.matrixWorld.elements.map(v => v.toFixed(3)), q.visible ? 1 : 0, q.material.opacity.toFixed(2)); if (q.isInstancedMesh) b.push(...[...q.instanceMatrix.array].map(v => v.toFixed(3))); }); return b.join(); };
@@ -87,7 +87,7 @@ test('불러오기는 조용하고, 물이 나오던 비상 샤워는 잠긴다'
 });
 
 test('바깥 물건은 재배치 정리에 걷히지 않고, 처음 만질 때 쓰는 재질은 로딩에서 미리 만든다', async () => {
-  const y = S.scene.getObjectByName('MORE_YARD'); for (const k of ['rbKeep', 'relaid', 'facNew']) assert.ok(y.userData[k], k); assert.equal(y.parent, world.OUT || S.scene);
+  const y = S.scene.getObjectByName('MORE_YARD'); for (const k of ['rbKeep', 'relaid', 'facNew']) assert.ok(y.userData[k], k); assert.equal(y.parent, world.OUT || S.scene); if (of('fnt')[0]) { const f = of('fnt')[0]; if (!f.on) L.press(f); await quiet(); step(9); assert.equal(S.scene.getObjectByName('MORE_fountain').userData.noCull, true); L.press(f); await quiet(); step(200); }
   const n = await L.warm(), g = S.scene.getObjectByName('MORE_warm'); assert.ok(n > 20); assert.equal(g.visible, false); assert.equal(g.userData.noBatch, true); const have = new Set(g.children.map(o => o.material)); for (const s of L.items) for (const p of s.p || []) p.traverse(o => { if (o.isMesh && s.sels && o.material.type === 'MeshStandardMaterial' && !o.material.transparent) assert.ok(have.has(o.material), s.kind); });
 });
 

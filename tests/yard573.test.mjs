@@ -14,9 +14,16 @@ test('양쪽 계단으로 조회대에, 통로로 관중석 맨 윗단까지 걸
   for (const [a, b] of S.aisles) for (const x of [a + .3, b - .3]) { const r = walk([[x, 23], [x, 17.5]]); assert.ok(r.ok && Math.abs(r.foot - Y.tierTop(4)) < 1e-6, JSON.stringify(r)); }
   assert.equal(walk([[0, 24], [0, 19]]).ok, false, '앞에서는 못 오른다'); assert.equal(walk([[15, 14], [15, 18]]).ok, false, '뒷벽은 막힌다');
 });
-test('모형: 재질 넷 이하 · 삼각형 예산 · 좌표가 자리표 안 · 값이 온전하다', () => {
+test('모형: 재질 다섯 이하 · 삼각형 예산 · 좌표가 자리표 안 · 값이 온전하다', () => {
   const g = buildYard({ LITE: false }), mats = new Set(); let tris = 0; g.updateMatrixWorld(true); g.traverse(o => { if (!o.isMesh) return; mats.add(o.material.name || o.name); const n = o.geometry; tris += (n.index ? n.index.count : n.attributes.position.count) / 3 * (o.count || 1); const b = new THREE.Box3().setFromObject(o); for (const v of [b.min.x, b.max.x, b.min.z, b.max.z]) assert.ok(Number.isFinite(v)); assert.ok(b.min.x > -7 && b.max.x < 24.6 && b.min.z > 15 && b.max.z < 22.2, o.name + JSON.stringify(b)); });
-  assert.ok(mats.size <= 4, [...mats].join()); assert.ok(tris > 6000 && tris < 26000, tris); assert.deepEqual(STRIP, Object.assign({}, ...Object.values(JSON.parse(src('tools/yard/strips.json')))));
+  assert.ok(mats.size <= 5, [...mats].join()); assert.ok(tris > 6000 && tris < 26000, tris); assert.deepEqual(STRIP, Object.assign({}, ...Object.values(JSON.parse(src('tools/yard/strips.json')))));
+});
+test('저장한 자리: 조회대 · 관중석 위면 그 윗면에, 콘크리트 · 산울타리 속이면 가까운 빈 바닥에 선다', () => {
+  const near = (a, b) => Math.abs(a - b) < .35, R = (x, z, c = C) => Y.yardRest(c, x, z); assert.equal(R(0, 30), null, '운동장 한가운데는 그대로');
+  const d = R(-1.4, 18.6); assert.deepEqual(d, { x: -1.4, z: 18.6, y: P.H }); const x = (S.aisles[0][0] + S.aisles[0][1]) / 2 - .32, t = R(x, 17.6); assert.ok(t && t.x === x && near(t.y, Y.tierTop(4)), JSON.stringify(t));
+  const l = R(Y.LECTERN.x, Y.LECTERN.z); assert.ok(l && l.y === 0 && !Y.inYardFoot(l.x, l.z), '교탁 속이면 땅으로 ' + JSON.stringify(l));
+  const hedge = [{ x1: -20, x2: -10, z1: 4, z2: 4.9, h: .9, plant573: true }], h = R(-15, 4.45, hedge); assert.ok(h && h.y === 0 && (h.z > 5.4 || h.z < 3.5), JSON.stringify(h)); assert.equal(R(-15, 8, hedge), null);
+  for (let a = P.x1 - 2; a < S.x2 + .3; a += .37) for (let b = 15.7; b < 21.3; b += .31) if (Y.inYardFoot(a, b)) { const q = R(a, b); assert.ok(q, a + ',' + b); assert.ok(!C.some(c => q.x > c.x1 - .19 && q.x < c.x2 + .19 && q.z > c.z1 - .19 && q.z < c.z2 + .19 && !(c.h != null && c.h <= q.y + UP) && !(c.y0 != null && q.y + 1.5 < c.y0)), '아직 끼어 있다 ' + a + ',' + b); }
 });
 test('옛 단상 · 관중석 · 깃대 코드가 없고, 지도 · 게임이 자리표를 읽는다', () => {
   const w = src('world.js'), g = src('game.js'), m = src('map.js'); assert.match(w, /buildYard\(/); assert.match(w, /yardColliders\(\)/); assert.match(g, /from '\.\/yardPlan\.js/); assert.match(m, /PODIUM/); assert.match(m, /STAND/); assert.doesNotMatch(src('facilityDetail2.js'), /function grounds\(/);

@@ -69,3 +69,14 @@ export function yardColliders() {
   for (const [, , x, z] of BINS) a(x - .24, x + .24, z - .24, z + .24);
   return C;
 }
+
+// 불러온 자리 바로 세우기: 조회대 · 관중석 위에서 저장했으면 그 윗면에, 새로 생긴 콘크리트 · 산울타리 속이면 가장 가까운 빈 바닥에 → { x, z, y } | null(손댈 것 없음)
+//   저장 파일에는 발 높이가 없다. 그래서 그 자리에서 몸이 걸리지 않는 가장 낮은 윗면을 고른다 (난간 · 교탁 윗면은 뺀다)
+export function yardRest(cols, x, z, up = .34) {
+  const near = cols.filter(c => !c.off && x > c.x1 - 9 && x < c.x2 + 9 && z > c.z1 - 9 && z < c.z2 + 9), over = (c, a, b, m) => a > c.x1 - m && a < c.x2 + m && b > c.z1 - m && b < c.z2 + m;
+  if (!inYardFoot(x, z, .3) && !near.some(c => c.plant573 && over(c, x, z, .2))) return null;
+  const clear = (a, b, y, m) => !near.some(c => over(c, a, b, m) && !(c.h != null && c.h <= y + up) && !(c.y0 != null && y + 1.5 < c.y0) && !(c.maxY != null && y > c.maxY));
+  for (const y of [0, ...near.filter(c => c.h != null && !c.plant573 && Math.min(c.x2 - c.x1, c.z2 - c.z1) > .12 && !(Math.abs(x - LECTERN.x) < .4 && c.h > PODIUM.H + .5) && over(c, x, z, 0)).map(c => c.h).sort((a, b) => a - b)]) if (clear(x, z, y, .2)) return { x, z, y };
+  for (let r = .4; r < 8; r += .3) for (let k = 0; k < 24; k++) { const a = x + Math.sin(k * Math.PI / 12) * r, b = z + Math.cos(k * Math.PI / 12) * r; if (clear(a, b, 0, .55)) return { x: a, z: b, y: 0 }; }   // 남쪽(운동장)부터 돌아 찾는다
+  return null;
+}

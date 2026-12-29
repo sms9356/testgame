@@ -1,5 +1,5 @@
 // 운동장 조회대 · 관중석 · 깃대 모형 (v573) — 치수는 yardPlan.js 한 벌, 모양은 구상 그림(podium_front · stand_front · stand_seat_detail)을 따른다
-//   · 단면을 길이 방향으로 밀어 만드는 조각(모서리 깎기 · 둥근 파이프)만 쓰고 재질 셋으로 합친다 → 그리기 호출 3 (+ 가까이서만 보이는 볼트 1)
+//   · 단면을 길이 방향으로 밀어 만드는 조각(모서리 깎기 · 둥근 파이프)만 쓰고 재질 셋으로 합친다 → 그리기 호출 3 (+ 연설대 1 · 가까이서만 보이는 볼트 1)
 //   · 재질: MI_YARD_Conc = 콘크리트 타일 3 m, MI_YARD_Trim = 칠벽 · 챌면 · 디딤 띠(가로 4 m), MI_YARD_Kit = 널 · 칠한 철 · 골강판 띠(가로 2 m). 그늘은 정점 색(바탕색 그림에는 굽지 않는다)
 //   · 실시간 조명 0 · 난수 0 (world.js 의 전역 난수 차례를 건드리지 않는다)
 import * as THREE from './vendor/three.module.js';
@@ -18,7 +18,9 @@ let MATS = null;
 export function yardMaterials() {
   if (MATS) return MATS;
   const mk = (n, o) => { const m = new THREE.MeshStandardMaterial({ map: outTex('yard_' + n), normalMap: outTex('yard_' + n, 'normal'), vertexColors: true, metalness: 0, ...o }); m.name = 'MI_YARD_' + n[0].toUpperCase() + n.slice(1); return m; };
-  MATS = { conc: mk('conc', { roughness: .93 }), trim: mk('trim', { roughness: .92 }), kit: mk('kit', { roughness: 1, roughnessMap: outTex('yard_kit', 'rough') }) };
+  MATS = { conc: mk('conc', { roughness: .93 }), trim: mk('trim', { roughness: .92 }), kit: mk('kit', { roughness: 1, roughnessMap: outTex('yard_kit', 'rough') }),
+    oak: new THREE.MeshStandardMaterial({ map: outTex('fac_oak'), roughnessMap: outTex('fac_oak', 'rough'), normalMap: outTex('timber', 'normal'), normalScale: new THREE.Vector2(.25, .25), vertexColors: true, metalness: 0, roughness: .85 }) };   // 연설대: 니스 칠한 나무 (셰이더는 kit 와 같은 벌)
+  MATS.oak.name = 'MI_YARD_Oak'; MATS.oak.userData.surface = 'wood';
   MATS.conc.userData.surface = MATS.trim.userData.surface = 'concrete'; MATS.kit.userData.surface = 'wood'; return MATS;
 }
 
@@ -67,6 +69,12 @@ class Pack {
   sheet(at, n, qs, top, bottom = () => 0) {
     const rows = 4, C = t => (t < .01 ? .62 : t < .2 ? .92 : t > .99 ? .80 : 1.02); for (let i = 0; i < qs.length - 1; i++) for (let r = 0; r < rows; r++) { const f = [0, .16, .55, .9, 1], P = [[qs[i], f[r]], [qs[i + 1], f[r]], [qs[i + 1], f[r + 1]], [qs[i], f[r + 1]]].map(([q, t]) => [q, bottom(q) + (top(q) - bottom(q)) * t, t]);
       this.quad('conc', P.map(([q, y]) => at(q, y)), n, P.map(([q, y]) => [q / 3 + n.x * .31 + n.z * .17, y / 3 + .1]), P.map(p => C(p[2]))); }
+  }
+  // 나무 판 (연설대): 여섯 면, 결은 긴 쪽으로. 한 칸 = 1 m · tilt = 뒤(z1)에서 앞(z2)으로 오르는 높이
+  plank(x1, x2, y1, y2, z1, z2, c, { tilt = 0, along = null } = {}) {
+    const L = [x2 - x1, y2 - y1, z2 - z1], g = along ?? L.indexOf(Math.max(...L)), o = x1 * 3.7 + y1 * 1.9 + z1 * 2.3, p = a => V3(a[0] ? x2 : x1, (a[1] ? y2 : y1) + (a[2] ? tilt : 0), a[2] ? z2 : z1);
+    for (let ax = 0; ax < 3; ax++) for (const s of [0, 1]) { const b = (ax + 1) % 3, d = (ax + 2) % 3, n = V3(ax === 0, ax === 1, ax === 2).multiplyScalar(s ? 1 : -1), P = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([i, j]) => { const a = [0, 0, 0]; a[ax] = s; a[b] = i; a[d] = j; return a; }), gb = b === g || (d !== g && L[b] > L[d]);
+      this.quad('oak', P.map(p), n, P.map(a => { const u = a[b] * L[b], v = a[d] * L[d]; return gb ? [v + o, u + o] : [u + o, v + o]; }), P.map(a => { const k = (ax === 1 ? (s ? 1.05 : .55) : .72 + .28 * a[1]); return c.map(q => q * k); })); }
   }
   mesh(k, name) {
     const B = this.b[k]; if (!B) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(B.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(B.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(B.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(B.c, 3));
@@ -126,7 +134,16 @@ function podium(K, D) {
   for (const [xa, xb] of [[P.posts[0][0], 0], [0, P.posts[1][0]]]) for (const f of [0, 1]) { const za = P.posts[0][1], zb = P.posts[2][1]; K.pipe([[P.cx + xa, y(f ? za : zb) - .03, f ? za : zb], [P.cx + xb, y(f ? zb : za) - .03, f ? zb : za]], .007, 'paintR', { seg: 4, bend: 0, cap: false }); }   // 가새
   // 나팔 스피커 2 (앞 보 밑) · 연설대
   for (const [x, hy, z, a] of HORNS) horn(K, x, hy, z, a);
-  { const { x, z } = LECTERN, h = P.H; K.box('wood', x - .34, x + .34, h, h + 1.0, z - .2, z + .16, { ch: .008, axis: 'x', cb: .7 }); K.box('wood', x - .38, x + .38, h, h + .07, z - .23, z + .2, { ch: .008, axis: 'x', cb: .6 }); beamZ(K, x, .78, .03, z - .24, h + 1.03, z + .21, h + 1.10, 'wood'); }
+  lectern(K, LECTERN.x, P.H, LECTERN.z);
+}
+// 연설대: 앞(운동장 쪽 +z)은 테를 두른 판, 뒤는 트여 선반이 보인다. 윗판은 말하는 사람 쪽으로 기울고 책 받침 턱이 있다
+function lectern(K, x, y, z) {
+  const A = [.50, .30, .17], B = [.40, .235, .13], D = [.24, .14, .08];
+  K.plank(x - .37, x + .37, y, y + .07, z - .22, z + .21, B); for (const s of [-1, 1]) K.plank(s < 0 ? x - .34 : x + .315, s < 0 ? x - .315 : x + .34, y, y + 1.02, z - .19, z + .165, A, { tilt: .06, along: 1 });
+  K.plank(x - .315, x + .315, y + .07, y + 1.03, z + .135, z + .152, A, { along: 1 });   // 앞판 (테보다 13 mm 들어간다)
+  for (const s of [-1, 1]) K.plank(s < 0 ? x - .34 : x + .27, s < 0 ? x - .27 : x + .34, y + .07, y + 1.03, z + .152, z + .178, B); for (const [a, b] of [[.07, .19], [.60, .67], [.93, 1.04]]) K.plank(x - .27, x + .27, y + a, y + b, z + .152, z + .176, B);
+  for (const h of [.09, .70]) K.plank(x - .315, x + .315, y + h, y + h + .02, z - .15, z + .135, D); K.plank(x - .315, x + .315, y + .93, y + .99, z - .19, z - .172, B);
+  K.plank(x - .40, x + .40, y + 1.015, y + 1.043, z - .25, z + .22, A, { tilt: .075 }); K.plank(x - .36, x + .36, y + 1.043, y + 1.062, z - .235, z - .220, B);
 }
 function gutter(K, x1, x2, z, y) {   // 뒤 물받이: ㄷ 단면
   K.box('fascia', x1, x2, y - .09, y, z - .055, z + .055, { bottom: true, cb: .85 }); K.quad('kit', [V3(x1 + .01, y - .02, z - .045), V3(x2 - .01, y - .02, z - .045), V3(x2 - .01, y - .02, z + .045), V3(x1 + .01, y - .02, z + .045)], V3(0, 1, 0), [[0, .3], [4, .3], [4, .29], [0, .29]], .4);
@@ -144,7 +161,7 @@ function flags(K, D) {
   for (const [x, h] of FLAGS.poles) { const z = FLAGS.z; for (const d of [-1, 1]) { K.pipe([[x + d * .085, B.h, z], [x + d * .085, B.h + .95, z]], .034, 'white', { seg: 10, bend: 0 }); }
     for (const y of [.32, .80]) { K.pipe([[x - .13, B.h + y, z], [x + .13, B.h + y, z]], .009, 'inox', { seg: 6, bend: 0 }); D.push([x - .135, B.h + y, z, 1, 'x']); }
     K.pipe([[x, B.h + .16, z], [x, h * .55, z]], [.045, .038], 'white', { seg: 12, bend: 0, off: x }); K.pipe([[x, h * .55, z], [x, h, z]], [.034, .028], 'white', { seg: 10, bend: 0, off: x + 1 }); K.pipe([[x, h, z], [x, h + .03, z], [x, h + .09, z], [x, h + .12, z]], [.055, .03], 'inox', { seg: 10, bend: 0 });
-    for (const d of [.055, .072]) K.pipe([[x + d, B.h + 1.12, z + .01], [x + d * .8, h - .05, z + .01]], .0045, 'wood', { seg: 4, bend: 0, cap: false, c: 1.6 }); K.pipe([[x + .05, B.h + 1.02, z + .015], [x + .05, B.h + 1.24, z + .015]], .011, 'inox', { seg: 6, bend: 0 }); K.pipe([[x + .06, B.h + 1.04, z + .02], [x + .08, B.h + 1.13, z + .025], [x + .06, B.h + 1.22, z + .02]], .014, 'wood', { seg: 5, bend: 0, c: 1.7 }); }   // 줄 두 가닥 · 줄걸이에 감은 줄
+    for (const d of [.055, .072]) K.pipe([[x + d, B.h + 1.12, z + .01], [x + d * .8, h - .05, z + .01]], .0045, 'white', { seg: 4, bend: 0, cap: false, c: .75 }); K.pipe([[x + .05, B.h + 1.02, z + .015], [x + .05, B.h + 1.24, z + .015]], .011, 'inox', { seg: 6, bend: 0 }); K.pipe([[x + .06, B.h + 1.04, z + .02], [x + .08, B.h + 1.13, z + .025], [x + .06, B.h + 1.22, z + .02]], .014, 'white', { seg: 5, bend: 0, c: .8 }); }   // 줄 두 가닥 · 줄걸이에 감은 줄
 }
 
 // ── 관중석 ──
@@ -204,7 +221,7 @@ function tags(g) {
 // 한 묶음으로 세운다. dynamic · noBatch: 정적 배칭이 정점 색을 버리지 않게, relaid · facKeep: 캠퍼스 재배치 · 시설 정리가 건드리지 않게
 export function buildYard({ LITE = false } = {}) {
   const g = new THREE.Group(); g.name = 'YARD_STAND'; Object.assign(g.userData, { dynamic: true, noBatch: true, relaid: true, facNew: true, facKeep: true, rbKeep: true });
-  for (const [id, fn] of [['Podium', podium], ['Stand', stand]]) { const K = new Pack(), D = []; fn(K, D, LITE); if (id === 'Podium') flags(K, D); else bins(K); for (const k of ['conc', 'trim', 'kit']) { const m = K.mesh(k, `SM_YARD_${id}_${k}`); if (m) g.add(m); }
+  for (const [id, fn] of [['Podium', podium], ['Stand', stand]]) { const K = new Pack(), D = []; fn(K, D, LITE); if (id === 'Podium') flags(K, D); else bins(K); for (const k of ['conc', 'trim', 'kit', 'oak']) { const m = K.mesh(k, `SM_YARD_${id}_${k}`); if (m) g.add(m); }
     if (!LITE) { const c = id === 'Podium' ? V3(PODIUM.cx, 1.5, 19.2) : V3(14.9, 1.2, 19), L = bolts(D.map(([x, y, z, s, a]) => [x - c.x, y - c.y, z - c.z, s, a])); L.position.copy(c); g.add(L); } }
   tags(g); g.traverse(o => { o.userData.noBatch = true; o.userData.dynamic = true; }); return g;
 }

@@ -1585,6 +1585,7 @@ function facSettle(dry) {   // 불러온 자리: 벽 · 설비 속이면 현관 
   let y = facFoot(); const g = inGym(P.x, P.z, .4), au = inAud(P.x, P.z, .4);
   if (P.floor === 0 && (g || au || inPool(P.x, P.z, .4)) && floors[0].col.some(c => !c.off && !(c.h != null && c.h <= y + STEP_UP) && !(c.water && dry) && P.x > c.x1 - .3 && P.x < c.x2 + .3 && P.z > c.z1 - .3 && P.z < c.z2 + .3)) {
     [P.x, P.z] = au ? audAt(AUD_AT.enter) : g ? gymAt(GYM_AT.enter) : poolAt(POOL_AT.enter); y = facFoot(); }
+  const q = P.floor === 0 && !g && !au && !(P.sh < -.05) && !(RBG && RBG.inBuilding(P.x, P.z)) ? YARD.yardRest(floors[0].col, P.x, P.z) : null; if (q) { P.x = q.x; P.z = q.z; y = q.y; }   // 조회대 · 관중석 위에서 저장한 자리, 새 산울타리가 들어선 자리
   P.jy = P.jyV = P.gndY = y; P.vy = 0; P.walkY = standY();
 }
 function facOldSave(sv) {   // 옛 5 · 6번 층(따로 된 체육관 · 수영장)에서 저장한 자리 → 새 건물의 같은 방
@@ -7953,7 +7954,7 @@ function poolStep() {
   return 'wet';
 }
 const _plC = new THREE.Vector3();
-function plantTick(dt) { if (!PLANTS) return; PLANTS.root.visible = P.floor < 4; if (P.floor < 4) { PLANTS.setQuality(IGPU ? 0 : 1); PLANTS.tick(dt, { cam: _plC.setFromMatrixPosition(camera.matrixWorld), still: !!SET.reduceMotion || REDUCED.on }); } }   // 화단 · 산울타리: 거리 단계 나누기 · 바람 (움직임 줄이기면 멎는다)
+function plantTick(dt) { if (!PLANTS) return; PLANTS.root.visible = P.floor < 4; if (P.floor < 4) { PLANTS.setQuality(IGPU || qCur === 'low' ? 0 : 1); PLANTS.tick(dt, { cam: _plC.setFromMatrixPosition(camera.matrixWorld), still: !!SET.reduceMotion || REDUCED.on }); } }   // 화단 · 산울타리: 거리 단계 나누기 · 바람 (움직임 줄이기면 멎는다)
 function pondTick(dt) { const W = world.POND; if (!W || !(P.floor < 4)) return; W.tick(dt, { near: pondNear(P.x, P.z, qCur === 'low' || IGPU ? 12 : 34), camera, flash, hemi, sun: moonLight, day: DAY.k, still: !!SET.reduceMotion || REDUCED.on, hi: !(qCur === 'low' || IGPU) }); }   // 연못: 물결 · 비친 등과 달 · 손전등이 비춘 바닥 (멀면 셈을 멈춘다)
 function poolTick(dt) {
   const W = PL.water; if (!W || state !== 'playing') return; const S = POOLP.SITE, B = POOLP.BASIN, tgt = FL.poolDrained ? B.empty : B.full;

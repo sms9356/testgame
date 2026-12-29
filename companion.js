@@ -221,7 +221,7 @@ export function createTrail(max = 600) { return { pts: [], max, s: 0, base: 0 };
 export function trailPush(T, f, x, z, y, minD = .3) {
   const L = T.pts, p = L[L.length - 1];
   if (p && p.f === f) { const d = Math.hypot(x - p.x, z - p.z); if (d < minD && Math.abs(y - p.y) < .3) return false; T.s += Math.min(d, 3); }
-  L.push({ f, x, z, y, s: T.s, jump: !p || p.f !== f || Math.hypot(x - p.x, z - p.z) > 3 });   // jump: 층이 바뀌거나 3m 넘게 튄 곳(엘리베이터 · 순간 이동) — 보이지 않을 때만 건넌다
+  L.push({ f, x, z, y, s: T.s, jump: !p || p.f !== f || Math.hypot(x - p.x, z - p.z) > 3 || Math.abs(y - p.y) > 1.2 });   // jump: 층이 바뀌거나 3m 넘게 튄 곳(순간 이동) · 높이만 튄 곳(엘리베이터는 같은 자리에서 층이 바뀐다) — 보이지 않을 때만 건넌다
   if (L.length > T.max) { L.shift(); T.base++; }
   return true;
 }
@@ -230,7 +230,7 @@ export function trailAdvance(T, o, dist) {
   const L = T.pts;
   while (dist > 1e-4 && o.i < L.length) {
     const p = L[o.i];
-    if (p.f !== o.f || p.jump && Math.hypot(p.x - o.x, p.z - o.z) > 3) { o.blockedJump = true; return o; }   // 건너뛰기 지점: 부른 쪽이 '보이지 않을 때' 옮긴다
+    if (p.f !== o.f || p.jump && (Math.hypot(p.x - o.x, p.z - o.z) > 3 || Math.abs((p.y || 0) - (o.y || 0)) > 1.2)) { o.blockedJump = true; return o; }   // 건너뛰기 지점: 부른 쪽이 '보이지 않을 때' 옮긴다
     const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz);
     if (d <= dist) { o.x = p.x; o.z = p.z; o.y = p.y; o.i++; dist -= d; continue; }
     const k = dist / d; o.x += dx * k; o.z += dz * k; o.y += (p.y - o.y) * k; dist = 0;
@@ -382,7 +382,7 @@ export function installCompanion(ctx) {
           else if (isPlaying() && occludes(viewRay().cx, V.cz, V.tx, V.tz, n.x, n.z, .4) && dodgeView(G, n.x, n.z, V, clearAt(n.f), occludes, GOAL)) { if (moveTo(n.f, GOAL.x, GOAL.z, 1.2)) stats.viewYields++; }
           else { const c = unstickCell(G, n.x, n.z); if (c >= 0 && moveTo(n.f, G.x0 + (c % G.nx + .5) * G.cell, G.z0 + (((c / G.nx) | 0) + .5) * G.cell, 1.1)) stats.unstuck++; }
         }
-      } else { const Gp = N.grids[pf]; followGoal(P.x, P.z, AIM.yaw, (x, z) => walkableAt(Gp, x, z) && gridLOS(Gp, P.x, P.z, x, z), AIM.dist, GOAL, AIM.angles);
+      } else { const Gp = N.grids[pf], lf = R.liftFront && R.liftFront(P); if (lf) { GOAL.x = lf.x; GOAL.z = lf.z; } else followGoal(P.x, P.z, AIM.yaw, (x, z) => walkableAt(Gp, x, z) && gridLOS(Gp, P.x, P.z, x, z), AIM.dist, GOAL, AIM.angles);
         n.speed = sp; const r = retarget(n, TASK, env, Gp, pf, GOAL.x, GOAL.z, .9);
         if (r === 'fail') { n.fails = (n.fails || 0) + 1; n.t = 1e9; } else if (r !== 'keep') { n.fails = 0; if (r === 'patch') stats.patches++; else stats.plans++; } }
     }
@@ -452,14 +452,19 @@ export function installCompanion(ctx) {
   }
   // ── 매 프레임 ──
   let enabled = true;
+  const LQ = { r: null, x: 0, y: 0, z: 0, yaw: 0, y0: 0, obj: holder };   // 엘리베이터에 넘기는 내 자리
   function tick(dt) {
     const t0 = performance.now(); stats.frames++;
     const I = info && info();
     if (!enabled || !I || !I.active()) { holder.visible = false; C.vis = false; stats.mode = C.mode = 'off'; return; }
     ensureModel();
-    trailPush(trail, P.floor, P.x, P.z, (P.walkY ?? P.sh ?? 0));   // 민아와 같은 발자취면 두 번째는 그대로 넘어간다 (0.3m 안 · 같은 점)
+    if (!(R.inLift && R.inLift(P))) trailPush(trail, P.floor, P.x, P.z, (P.walkY ?? P.sh ?? 0));   // 민아와 같은 발자취면 두 번째는 그대로 넘어간다 (0.3m 안 · 같은 점)
     if (C.wait > 0) C.wait -= dt;
     if (!C.placed) { C.placed = true; C.mode = 'off'; C.f = P.floor; C.x = P.x; C.z = P.z; C.y = (P.walkY ?? P.sh ?? 0); C.vis = false; trailJoin(); }
+    // 엘리베이터: 문 앞에서부터 타고 내릴 때까지는 승강기가 걸음을 맡는다
+    { const lr = R.liftRider && C.vis && C.mode !== 'off' && !api.naive ? (LQ.r ||= R.liftRider('comp')) : null; LQ.x = C.x; LQ.y = C.y; LQ.z = C.z; LQ.yaw = C.yaw; LQ.y0 = floors[0]?.y0 || 0; const r = lr && C.f === 0 ? lr.tick(dt, P, LQ) : null;
+      if (r) { C.mode = stats.mode = 'lift'; C.f = 0; C.x = r.x; C.y = r.y; C.z = r.z; C.yaw = r.yaw; C.v = r.v; C.stair = false; holder.visible = !VOICE_ONLY && !!holder.userData.characterModel; holder.position.set(C.x, LQ.y0 + C.y, C.z); holder.rotation.y = C.yaw + Math.PI; play(C.v > .15 ? 'Walk' : 'Idle'); torch.intensity = P.light && P.battery > 0 ? 22 : 0; lookTick(dt, I); return; }
+      if (C.mode === 'lift') { C.mode = 'trail'; trailJoin(); } }
     const ready = navReady(), pf = ready ? N.playerLayer() : -9;
     if (ready && pf !== -9) {
       if (C.mode === 'off') { if (navBehind(pf, true) || navBehind(pf, false)) { C.mode = 'nav'; stats.spawns = (stats.spawns || 0) + 1; } }   // 처음 나타남 (게임 시작 · 이어하기 · 설정에서 다시 켬): 보이지 않는 뒤쪽 자리부터
@@ -516,7 +521,7 @@ export function installCompanion(ctx) {
       }
     } finally { C.wait = 1.2; }
   }
-  function reset() { C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; TF.on = false; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; lastCh = 0; SN.pend = null; SN.ghost = false; SN.dark = null; SN.ui = false; C.ghost = null; }
+  function reset() { if (LQ.r) LQ.r.off(); C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; TF.on = false; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; lastCh = 0; SN.pend = null; SN.ghost = false; SN.dark = null; SN.ui = false; C.ghost = null; }
   const api = { voiceOnly: VOICE_ONLY, naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, follower: TF, state: C, npc: n, mem, setEnabled(v) { const was = enabled; enabled = !!v; if (!enabled) { holder.visible = false; C.vis = false; C.mode = 'off'; stats.mode = 'off'; n.state = 'idle'; n.pn = 0; } else if (!was) { C.placed = false; C.mode = 'off'; } }, enabled: () => enabled, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); }, fire };
   if (debug) window.__comp = api;
   return api;

@@ -1,6 +1,7 @@
 // 본관 · 별관 엘리베이터를 새 건물(RBG)에 얹는다: 제어반(elevatorCtl.js) + 생김새(rebuild/elevator08.js) → 딛는 높이 · 충돌 · 버튼 조준 · 화면 갱신
 //   소리 · 안내 방송 · 이름표는 game.js 가 R.onElev 로 받아 처리한다. 저장은 R.elevSave() / R.elevLoad()
 import { createLift, doorEase } from './elevatorCtl.js?v=572';
+import { createRider, stepRider } from './elevatorNpc.js?v=572';
 import { buildLift, bakeLiftEnv, DIM as D, LAMP_I, liftFree, inShaft, inCarBox, inDoorway, aimButton } from './rebuild/elevator08.js?v=572';
 
 export const LIFT_NOTES = { 본관: ['1학년 교실 · 교무실 · 보건실', '2학년 교실 · 교장실 · 도서실', '3학년 교실 · 진로상담실', '방송실 · 컴퓨터실 · 옥상 계단'], 별관: ['음악실 · 미술실 · 가정실', '과학실 · 도서실', '3학년 6~9반 · 자율학습실'] };
@@ -9,7 +10,7 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
   R.elevs = [];
   [['main', MAIN], ['annex', ANX]].forEach(([bid, b]) => {
     if (!b || b.elevX == null) return; const n = b.spec.floors, fh = FHOF(b), v = buildLift({ THREE, b, LITE, webgpu, notes: LIFT_NOTES[b.name] || LIFT_NOTES[bid === 'main' ? '본관' : '별관'] });
-    const E = { bid, b, n, fh, v, EX: v.EX, zw: v.zw, phase: 0, light: 1, lit: 1, hall: 1, hallT: 0, fl: 0, rider: false, near: false, npc: null, stepT: 0,
+    const E = { bid, b, n, fh, v, EX: v.EX, zw: v.zw, phase: 0, light: 1, lit: 1, hall: 1, hallT: 0, fl: 0, rider: false, near: false, npc: {},
       get y() { return E.ctl.s.y; }, get moving() { return E.ctl.between(); }, get door() { return E.ctl.s.door; } };
     E.ctl = createLift({ n, fh, on: (ev, d) => { if (ev === 'jolt') E.jolt = 1; R.onElev && R.onElev(ev, E, E.near, d); } });
     E.local = (x, z) => { const [lx, lz] = b.toLocal(x, z); return [lx - E.EX, lz - E.zw]; }; E.world = (lx, u) => b.toWorld(E.EX + lx, E.zw + u);
@@ -40,6 +41,7 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
   R.liftAssist = (P, px, pz) => { const h = at(P.x, P.z); if (!h || Math.abs(h.lx) > .60 || h.u < -.62 || h.u > .72 || Math.abs(h.lx) < .24 || h.E.ctl.openAt(Math.round((P.sh || 0) / h.E.fh)) < .6) return; const [, u0] = h.E.local(px, pz), du = h.u - u0; if (Math.abs(du) < 1e-4 || (du < 0) !== (h.u > -.05)) return;
     const s = Math.min(Math.abs(h.lx) - .235, Math.abs(du) * 1.5) * Math.sign(h.lx), [x, z] = h.E.world(h.lx - s, h.u); P.x = x; P.z = z; };
 
+  R.liftNear = P => { if (!P || P.floor !== 0) return false; const h = at(P.x, P.z); return !!h && h.u < 1.0 && Math.abs(h.lx) < .62 && Math.abs((P.sh || 0) - h.E.y) < 1.3 && (h.u < 0 || h.E.door > 0); };   // 칸 안 · 열린 문 앞: 3인칭 카메라를 접는다
   // ── 버튼 조준 ──
   const near = (x, z, y) => { const h = at(x, z); if (h && h.u < D.D1 + .05 && inShaft(h.lx, h.u)) { const E = h.E; return { inCar: true, E, f: E.ctl.floor(), n: E.n, rbY: E.y }; } let b = null, bd = 1.35; for (const e of R.elevs) { if (Math.abs(e.rbY - y) > 1.2) continue; const d = Math.hypot(e.x - x, e.z - z); if (d < bd) { bd = d; b = e; } } return b; };
   R.nearElev = near;
@@ -57,11 +59,28 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
   R.elevSave = () => Object.fromEntries(LIFTS.map(E => [E.bid, E.ctl.serialize()]));
   // 옛 저장(승강기 칸 없음)이거나 높이가 어긋나면: 칸을 주인공이 선 층에 갖다 놓고 문을 연다. 옛 칸보다 넓어진 벽 속이면 안으로 옮긴다
   R.elevLoad = (d, P) => { for (const E of LIFTS) E.ctl.restore(d && typeof d === 'object' ? d[E.bid] : null); if (P) settle(P); };
-  R.elevReset = () => { for (const E of LIFTS) { E.ctl.putAt(0, false); E.npc = null; } };
+  R.elevReset = () => { for (const E of LIFTS) { E.ctl.putAt(0, false); E.npc = {}; } };
   function settle(P) { if (P.floor !== 0) return false; const h = at(P.x, P.z); if (!h || h.u >= .02 || !inShaft(h.lx, h.u, .1)) return false; const { E } = h, y = P.sh || 0;
     if (Math.abs(y - E.ctl.height()) > .35) { E.ctl.putAt(Math.max(0, Math.min(E.n - 1, Math.round(y / E.fh)))); } P.sh = P.shV = E.ctl.height();
     const cx = Math.max(-D.W + .31, Math.min(D.W - .31, h.lx)), cu = Math.max(D.D2 + .31, Math.min(D.D1 - .31, h.u)); if (Math.abs(cx - h.lx) + Math.abs(cu - h.u) > 1e-3 && !(h.u > D.D1 - .31 && Math.abs(h.lx) < .3 && E.door > .5)) { const [x, z] = E.world(cx, cu); P.x = x; P.z = z; } return true; }
   R.elevSettle = settle;
+
+  // ── 일행 태우기 (민아 · 동행 주인공이 하나씩 갖는다. 걸음 규칙은 elevatorNpc.js) ──
+  //   tick(dt, P, q) — q: { x, y(층 안 높이), z, yaw(걷는 방향 sin · cos), obj, y0 } → null 이면 평소 길찾기가 맡는다 · 아니면 { x, y, z, yaw, v, aboard, done }
+  const straight = (E, mx, mu, y) => { const d = Math.hypot(mx, mu - .86), n = Math.ceil(d / .18); if (mu < .86 && Math.abs(mx) > .3) return false; for (let i = 0; i <= n; i++) { const k = i / Math.max(1, n), [x, z] = E.world(mx * (1 - k), mu + (.86 - mu) * k); if (R.blocked(x, z, y, .18)) return false; } return true; };
+  let seq = 0;   // 문을 지나는 차례 (먼저 온 사람부터)
+  R.liftRider = id => { const N = createRider(); let E = null, lost = 0, turn = Infinity; const off = () => { if (E) delete E.npc[id]; E = null; N.st = 'off'; lost = 0; turn = Infinity; };
+    return { N, off, tick(dt, P, q) {
+      if (!P || P.floor !== 0) { off(); return null; } const me = R.inLift(P); if (!E) { if (!me) return null; E = me; } else if (N.st === 'off' && me !== E) { off(); if (!me) return null; E = me; }
+      const C = E.ctl, S = C.s, f = C.floor(), [px, pu] = E.local(P.x, P.z), [mx, mu] = E.local(q.x, q.z), [hx, hu] = E.dirL(Math.sin(q.yaw), Math.cos(q.yaw)), same = Math.abs(q.y - S.y) < .5; let o = null; for (const k in E.npc) if (k !== id) o = E.npc[k];
+      const st0 = N.st, r = stepRider(N, dt, { px, pu, rider: me === E, open: S.door, stand: S.mode === 'stand', mx, mu, myaw: Math.atan2(hx, hu), same, clear: N.st === 'off' && same && Math.hypot(mx, mu) < 3.8 && straight(E, mx, mu, q.y), wait: !!(o && o.busy && o.turn < turn), taken: o && o.show ? o.slot : -1 });
+      if (!r.on && !r.done) { if (r.hold) E.npc[id] = { hold: true }; else delete E.npc[id]; return null; }
+      if (N.st === 'ride') turn = Infinity; else if (N.st !== st0 && (st0 === 'off' || N.st === 'out')) turn = ++seq;
+      if (N.st === 'ride' && me !== E) { const here = Math.abs((P.sh || 0) - S.y) < 1; if (here && pu > .62 && S.mode === 'stand' && S.door <= 0) C.openBtn(); if (!here || Math.hypot(px, pu) > 14) { if ((lost += dt) > 4) { off(); return null; } } else lost = 0; }   // 주인공이 두고 멀리 갔다 → 평소 길찾기에 돌려준다 (보이지 않을 때 뒤로 온다)
+      const [x, z] = E.world(N.x, N.u), dx = Math.sin(N.yaw), du = Math.cos(N.yaw), out = { x, z, y: r.aboard ? C.height() : f * E.fh, yaw: Math.atan2(dx * E.cos - du * E.sin, dx * E.sin + du * E.cos), v: N.v, aboard: r.aboard, done: !!r.done };
+      if (r.done) off(); else E.npc[id] = { hold: r.hold, block: r.block, aboard: r.aboard, show: true, turn, busy: N.st === 'out' || (N.st !== 'ride' && N.u > -.55), slot: N.slot, x: N.x, u: N.u, yaw: N.yaw, obj: q.obj || null, y0: q.y0 || 0 }; return out; } }; };
+  // 주인공이 칸 안이면 일행이 향할 곳: 그 층(움직이는 중이면 가는 층) 승강장 앞. 길찾기(npcAI · companion)가 쓴다
+  R.liftFront = P => { const E = R.inLift(P); if (!E) return null; const S = E.ctl.s, f = S.mode === 'stand' ? S.at : S.mode === 'halt' ? E.ctl.floor() : S.target, [x, z] = E.world(0, 1.15); return { x, z, f, y: f * E.fh }; };
 
   // ── 환경맵 (렌더러가 생긴 뒤 한 번) ──
   R.elevEnv = pm => { const m = bakeLiftEnv(THREE, pm); for (const E of LIFTS) E.v.setEnv(m); return m; };
@@ -73,10 +92,10 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
     for (const E of LIFTS) { const C = E.ctl, S = C.s, v = E.v, in0 = P && P.floor === 0, h = in0 ? at(P.x, P.z) : null, mine = h && h.E === E, sh = P ? P.sh || 0 : 0;
       let rider = !!(mine && h.u < D.D1 + .03 && inShaft(h.lx, h.u));
       if (rider && Math.abs(sh - C.height()) > 1.25) { settle(P); }   // 어떤 까닭으로든 칸 없는 승강로에 서게 됐다 → 칸을 데려온다 (갇히지 않게)
-      const live = R.elevLive ? R.elevLive(E.bid) : R._pk !== 0, npcB = E.npc && E.npc.block, door = mine && inDoorway(h.lx, h.u) && Math.abs(sh - S.y) < .8 && h.u < D.LAND + .3 - (S.door > .5 ? 0 : .06);
+      const live = R.elevLive ? R.elevLive(E.bid) : R._pk !== 0, ns = Object.values(E.npc), npcB = ns.some(q => q.block), door = mine && inDoorway(h.lx, h.u) && Math.abs(sh - S.y) < .8 && h.u < D.LAND + .3 - (S.door > .5 ? 0 : .06);
       E.rider = rider; const d2 = in0 ? Math.hypot(P.x - E.center[0], P.z - E.center[1]) : 1e9; E.pf = in0 && d2 < 40 ? Math.max(0, Math.min(E.n - 1, Math.round(sh / E.fh))) : null; E.near = rider || (d2 < 7.5 && Math.abs(sh - S.y) < 2.5);
-      if (E.npc && E.npc.hold) C.hold(1.2);
-      C.tick(dt, { live, gen: R._pk != null && R._pk > 0 && R._pk < .95, rider: rider || !!(E.npc && E.npc.aboard), block: door || npcB });
+      if (ns.some(q => q.hold)) C.hold(1.2);
+      C.tick(dt, { live, gen: R._pk != null && R._pk > 0 && R._pk < .95, rider: rider || ns.some(q => q.aboard), block: door || npcB });
       if (rider) { P.sh = P.shV = C.height(); }   // 카메라도 칸과 똑같이 오르내린다 (늦게 따라오면 바닥이 출렁인다)
       // 칸 등: 전기가 오면 형광등처럼 두어 번 깜빡이고 켜진다
       if (S.live !== E._live) { E._live = S.live; E.fl = S.live ? .9 : 0; } if (E.fl > 0) E.fl -= dt; const on = !S.live ? 0 : E.fl > 0 ? (E.fl > .62 ? .0 : E.fl > .52 ? .7 : E.fl > .34 ? .05 : E.fl > .24 ? .85 : .25) : 1; E.light = on;
@@ -86,6 +105,7 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
       const k = doorEase(S.door), jy = E.jolt ? Math.sin(E.jolt * 40) * .004 * E.jolt : 0; if (E.jolt) { E.jolt -= dt * 2.6; if (E.jolt < 0) E.jolt = 0; }
       v.car.position.y = C.height() + jy; v.lamp.position.y = 2.12 + C.height(); v.carL.position.x = -D.DW * k; v.carR.position.x = D.DW * k;
       for (let i = 0; i < E.n; i++) { const q = i === S.at && S.mode === 'stand' ? D.DW * k : 0, l = v.landing[i]; if (l.R.position.x !== q) { l.L.position.x = -q; l.R.position.x = q; } }
+      for (const q of ns) if (q.aboard && q.obj) q.obj.position.y = q.y0 + C.height();   // 일행의 발도 칸 바닥에 붙인다 (일행은 칸보다 먼저 계산된다)
       const see = rider || (S.door > 0 && d2 < 45 && Math.abs(sh - S.y) < 4.2); if (v.car.visible !== see) v.car.visible = see;
       const li = !see ? 0 : rider ? 1 : Math.min(1, S.door * 1.3); v.lamp.intensity = li * (on * LAMP_I + E.emgK * .32); v.lamp.color.setHex(on > 0 ? 0xfff6e6 : 0xffd9a0);
       // 버튼 불 · 층 표시
@@ -95,7 +115,7 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
       // 거울 (칸이 보일 때만)
       if (see && v.mirror.u) { const u = v.mirror.u, cam = R.elevCam; if (cam) { cam.getWorldPosition(_cam); const [cx, cu] = E.local(_cam.x, _cam.z); u.uCam.value.set(cx, _cam.y - v.car.position.y - (R.group ? R.group.position.y : 0), cu); cam.getWorldDirection(_cam); const [a, b] = E.dirL(_cam.x, _cam.z); u.uFd.value.set(a, _cam.y, b); }
         u.uL.value = on; u.uE.value = E.emgK; u.uDoor.value = k; u.uHall.value = st.hall * .8 + .04; u.uFlash.value = P && P.light && in0 && (rider || (mine && h.u < 2)) ? 1 : 0;
-        const p0 = u.uP.value[0], p1 = u.uP.value[1], ry = Math.atan2(E.sin, E.cos); if (mine && in0 && h.u < 4) p0.set(h.lx, (P.yaw || 0) + ry, h.u, 1.65 - (P.crouchK || 0) * .5); else p0.w = 0; if (E.npc && E.npc.show) p1.set(E.npc.x, E.npc.yaw + Math.PI, E.npc.u, 1.58); else p1.w = 0; }
+        const p0 = u.uP.value[0], p1 = u.uP.value[1], ry = Math.atan2(E.sin, E.cos); if (mine && in0 && h.u < 4) p0.set(h.lx, (P.yaw || 0) + ry, h.u, 1.65 - (P.crouchK || 0) * .5); else p0.w = 0; const q1 = ns.find(q => q.show); if (q1) p1.set(q1.x, q1.yaw + Math.PI, q1.u, 1.58); else p1.w = 0; }
     }
   };
   return LIFTS;

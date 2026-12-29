@@ -509,6 +509,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
   let enabled = true, buildDone = false, lastLine = null, pend = null;   // pend: 격자가 아직 없을 때 불러온 자리
   function playerLayer() {
     if (P.floor !== 0) return -9; const y = P.sh || 0, x = P.x, z = P.z;
+    { const lf = R.liftFront && R.liftFront(P); if (lf) return grids[lf.f] ? lf.f : -9; }   // 엘리베이터 칸 안: 그 층(가는 층) 승강장으로 온다 — 올라타는 걸음은 elevatorSys.liftRider
     if (y < -.1 && y > -5 && R.inPit && R.inPit(x, z)) return -9;   // 지하 계단실: 격자가 없다 — 첫 단부터 발자취로 따라온다 (예전 반올림은 계단참까지 1층으로 쳐서 민아가 위에 멈춰 섰다)
     for (let i = 0; i < BB.length; i++) if (inBB(BB[i], x, z)) { const f = Math.round(y / FH); return f >= 0 && f < BLDS[i].spec.floors && grids[f] ? f : -9; }
     return y < 1 && LYR[OUT] && grids[OUT] && walkableAt(grids[OUT], x, z) ? OUT : -9;   // 바깥: 현관 ~ 정문 구역 안에서만 (그 밖은 예전 방식)
@@ -756,7 +757,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
       if (sp === 0) { followStop(n, true);   // 남은 길이 짧으면 끝까지 걸으며 멈춘다(급정거 없음)
         // 플레이어가 바로 붙으면(0.75m) 한 걸음 비켜선다
         if (dp < .75 && n.state === 'idle' && sideStep(grids[n.f], n.x, n.z, P.x, P.z, (x, z) => clearAt(n.f, x, z), GOAL)) { TASK.f = n.f; TASK.x = GOAL.x; TASK.z = GOAL.z; n.speed = 1.2; startTask(n, TASK, env); } }
-      else { n.speed = sp; const G = grids[pf]; followGoal(P.x, P.z, behindYaw(P.yaw), (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z), EF[0], GOAL);   // 플레이어 뒤쪽 (예전: P.yaw 를 그대로 넘겨 플레이어 '앞'을 목표로 잡았다 — 앞길을 막던 원인)
+      else { n.speed = sp; const G = grids[pf], lf = R.liftFront && R.liftFront(P); if (lf) { GOAL.x = lf.x; GOAL.z = lf.z; } else followGoal(P.x, P.z, behindYaw(P.yaw), (x, z) => walkableAt(G, x, z) && gridLOS(G, P.x, P.z, x, z), EF[0], GOAL);   // 플레이어 뒤쪽 (예전: P.yaw 를 그대로 넘겨 플레이어 '앞'을 목표로 잡았다 — 앞길을 막던 원인)
         const r = retarget(n, TASK, env, G, pf, GOAL.x, GOAL.z, 1.0); if (r === 'fail') { n.fails++; n.t = 1e9; } else if (r !== 'keep') n.fails = 0; stats.patches = (stats.patches || 0) + (r === 'patch' ? 1 : 0); }
     }
     if (!(SE.on && SE.ph !== 'go')) stepNPC(n, Math.min(dt, .1), env);

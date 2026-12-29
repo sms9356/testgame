@@ -1633,6 +1633,12 @@ let SURF = { surface: 'tile', src: 'init', zone: '' }, surfT = 0;
 function surfFeel() { if ((surfT -= 1) <= 0) { surfT = 20; if (state === 'playing') SURF = surfaceInfo(); } return SURFACE_FEEL[SURF.surface] || SURFACE_FEEL_NONE; }
 const SURFACE_FEEL_NONE = { speed: 1, bob: 1 };
 // 발 디딤: 소리 + 작은 시각 효과 (먼지 · 물방울 · 낙엽, 품질 '낮음'에서는 끔)
+// 3인칭: 발소리는 보이는 발이 바닥에 닿는 순간에 (npcMotion.js contacts) — 1인칭이면 null
+const PSTEP = { c: null };
+function bodyStep() {
+  const b = view === 3 && camDistNow > .6 && pm && npcVisuals.bodyOf?.(pm.g); if (!b || !b.init || !b.loco) { PSTEP.c = null; return null; }
+  const hit = PSTEP.c != null && PSTEP.c !== b.contacts; PSTEP.c = b.contacts; return hit;
+}
 function playerStep(mode, force, vol = 1) {
   SURF = surfaceInfo(); surfT = 20; const s = poolStep() || force || SURF.surface;
   const r = sfx.step(mode === 'run' || mode === 'land', vol, s, mode);
@@ -1659,7 +1665,9 @@ function minaStepTick(running) {
   if (!mina) return; const x = mina.position.x, z = mina.position.z;
   if (MINA_STEP.x == null) { MINA_STEP.x = x; MINA_STEP.z = z; return; }
   const d = Math.hypot(x - MINA_STEP.x, z - MINA_STEP.z); MINA_STEP.x = x; MINA_STEP.z = z; if (d > 2) return;   // 순간 이동(재배치)은 세지 않는다
-  const s0 = MINA_STEP.s; MINA_STEP.s += d / (running ? 1.6 : 1.25); if (Math.floor(MINA_STEP.s) === Math.floor(s0)) return;
+  const b = npcVisuals.bodyOf?.(mina), s0 = MINA_STEP.s; MINA_STEP.s += d / (running ? 1.6 : 1.25);
+  if (b && b.init && b.loco) { const c = MINA_STEP.c; MINA_STEP.c = b.contacts; if (c == null || c === b.contacts) return; }   // 보이는 발이 바닥에 닿는 순간에 맞춘다
+  else { MINA_STEP.c = null; if (Math.floor(MINA_STEP.s) === Math.floor(s0)) return; }
   const inf = surfaceInfo(x, z, P.floor, mina.position.y), sp3 = minaSpot3d(), r = at(x, mina.position.y + .05, z, sp3 ? sp3.occ : 0, sp3 ? sp3.rev : -1).step(running, .55, inf.surface, running ? 'run' : 'walk');
   if (DEBUG && window.__stepLog) window.__stepLog.push({ who: 'mina', f: P.floor, x: +x.toFixed(1), z: +z.toFixed(1), surface: inf.surface, src: inf.src, variant: sfx.lastStep && sfx.lastStep.variant });
   if (Math.hypot(P.x - x, P.z - z) < 12) stepFx(inf.surface, x, mina.position.y, z, running ? 'run' : 'walk');
@@ -3460,7 +3468,7 @@ function ensureCharsel3D() {
   if (NORENDER) return null;   // 자동 점검: GL 없이 진행만 본다
   let st = cs3dState;
   if (!st) {
-    st = cs3dState = { scenes: {}, mixers: {}, models: {}, rims: {}, yaw: { jihun: 0.25, seoyeon: -0.25 }, focus: {}, drag: null, renderer: null, cam: null, raf: 0, last: 0, t: 0, canvases: [], shadowTex: csShadowTex() };
+    st = cs3dState = { scenes: {}, mixers: {}, bodies: {}, models: {}, rims: {}, yaw: { jihun: 0.25, seoyeon: -0.25 }, focus: {}, drag: null, renderer: null, cam: null, raf: 0, last: 0, t: 0, canvases: [], shadowTex: csShadowTex() };
     const loader = new GLTFLoader();
     ['jihun', 'seoyeon'].forEach(k => {
       const sc = new THREE.Scene();
@@ -3484,7 +3492,9 @@ function ensureCharsel3D() {
         const piv = new THREE.Group(); piv.add(m); sc.add(piv);
         st.models[k] = { piv, h: b.max.y - b.min.y, compiled: false, fade: 0 };
         const clip = (gltf.animations || []).find(c => c.name.toLowerCase() === 'idle') || gltf.animations?.[0];
-        if (clip) { const mx = new THREE.AnimationMixer(m); mx.clipAction(clip).play(); st.mixers[k] = mx; }
+        // 숨 · 체중 옮기기 · 힘 뺀 손은 게임 안 인물과 같은 움직임으로 (npcMotion.js). 도는 것은 바깥 축이라 발을 고쳐 디디지 않는다
+        const hold = new THREE.Group(); piv.add(hold); hold.add(m); const body = npcVisuals.motion?.create(k, hold, hold, m, { props: false });
+        if (body) { npcVisuals.motion.before(body, 'Idle'); st.bodies[k] = body; } else if (clip) { const mx = new THREE.AnimationMixer(m); mx.clipAction(clip).play(); st.mixers[k] = mx; }
       }, undefined, () => {});
     });
     st.cam = new THREE.PerspectiveCamera(34, 240 / 380, 0.05, 15);
@@ -3518,8 +3528,7 @@ function csTick(now) {
     md.fade = Math.min(1, md.fade + dt * 2.2);
     if (st.drag?.k !== k) st.yaw[k] += dt * (sel ? 0.32 : 0.12);
     md.piv.rotation.y = st.yaw[k];
-    md.piv.position.y = Math.sin(st.t * 1.6 + (k === 'jihun' ? 0 : 1.3)) * 0.004;   // 숨쉬기
-    st.mixers[k]?.update(dt * (0.6 + 0.4 * f));
+    st.mixers[k]?.update(dt * (0.6 + 0.4 * f)); if (st.bodies[k]) npcVisuals.motion.update(st.bodies[k], dt, 'Idle');
     st.rims[k].intensity = 1.0 + 1.6 * f;
     // 카메라 돌리: 선택되면 상반신 쪽으로 다가간다
     const h = md.h || 1.7, lookY = THREE.MathUtils.lerp(h * 0.5, h * 0.55, f), dist = THREE.MathUtils.lerp(h * 1.78, h * 1.56, f);
@@ -3776,7 +3785,7 @@ function updatePlayer(dt) {
       else if (P.floor !== of0) MF.lastSh = null;
       const mvd = P.floor === of0 ? Math.min(mv, tot * 1.05) : tot;
       P.moving = mvd > .0005; P.bob += mvd * Math.PI / (P.sprinting ? 1.9 : P.crouch ? 1.0 : 1.45);
-      if (advanceStride(MF, mvd, P.sprinting, P.crouch)) playerStep(P.sprinting ? 'run' : P.crouch ? 'crouch' : 'walk');   // 발소리: 시점이 가장 낮아지는 순간(발이 닿을 때)과 맞춘다 (발밑 재질별 소리 · 먼지/물튀김/낙엽)
+      const hit1 = advanceStride(MF, mvd, P.sprinting, P.crouch), hit3 = bodyStep(); if (hit3 == null ? hit1 : hit3) playerStep(P.sprinting ? 'run' : P.crouch ? 'crouch' : 'walk');   // 발소리: 시점이 가장 낮아지는 순간(발이 닿을 때)과 맞춘다 (발밑 재질별 소리 · 먼지/물튀김/낙엽)
       lastMotionT = performance.now();
     } else restStride(MF);
   } else if (P.hiding) P.stamina = Math.min(100, P.stamina + 25 * dt);
@@ -4866,7 +4875,7 @@ const E0dark = () => { const E = RBG.inLift(P); return !!(E && !E.ctl.s.live); }
 function minaFollowTick(dt) {
   if (!MINA_F.on || !mina) return;
   if (!(RBG && RBG.inLift && RBG.inLift(P))) trailPush(MINA_TR.T, P.floor, P.x, P.z, standY());   // 플레이어 발자취 (격자 밖 따라가기용 · companion.js 와 같은 방식)
-  if (MINA_F.hold) { mina.userData.workPose = true; mina.userData.torchOn = false; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
+  if (MINA_F.hold) { mina.userData.workPose = true; mina.userData.torchOn = false; if (mina.userData.characterModel) mina.userData.characterModel.position.z = 0; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
   mina.userData.workPose = false; mina.userData.carry = false;
   // 누워 있던 자리에 맞춰 밀어 둔 몸을, 걷는 동안 제자리(그림자 · 충돌 원)로 되돌린다
   { const cm = mina.userData.characterModel; if (cm && cm.position.z && (MINA_F.v || 0) > .3) { const k = Math.min(Math.abs(cm.position.z), dt * .12); cm.position.z -= Math.sign(cm.position.z) * k; } }

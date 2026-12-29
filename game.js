@@ -2015,7 +2015,7 @@ function seatSafeKey(sp) { const it = sp && sp.key; if (!it || it.taken || !it.m
 function takeSafeKey(sp, n = 0) { const it = sp && sp.key; if (!it || it.taken || got[it.idx]) return; if (state !== 'playing') { if (n < 40) setTimeout(() => takeSafeKey(sp, n + 1), 800); return; } const prev = target; target = { type: 'item', it }; try { interact(); } finally { target = prev; } }
 function interact() {
   if (!target) return;
-  if (target.type === 'rbdoor') { RBG.toggleDoor(target.d); sfx.door && sfx.door(); return; }
+  if (target.type === 'rbdoor') { RBG.toggleDoor(target.d); target.d.look && target.d.kind === 'slide' ? sfx.doorSlide() : sfx.door && sfx.door(); return; }
   if (target.type === 'loose') { PHYS.use(target); return; }
   if (target.type === 'npc') { NPCAI.talk(target.n); return; }
   if (target.type === 'minaTalk') { minaTalk().catch(e => console.warn('[mina talk]', e)); return; }

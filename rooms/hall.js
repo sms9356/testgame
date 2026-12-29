@@ -131,7 +131,7 @@ const hall = {
     on(k, F, 'LOWC', 'S', .74, null); on(k, F, 'NEWS', 'S', .52, null, { y: F.y + .902, g: .06, r: .12 }); on(k, F, 'plant', 'S', 1.00, 'hlPlantH3', { y: F.y + .902, s: 1.2, g: .08 }); on(k, F, 'UMBR', 'S', -.52, 'hlUmbr'); },
   decor(C, R) { ready(C); const F = faceH(R), y0 = R.y0, y = y0 + F.y, W = F.W, E1 = F.E;
     // 2008 설비 (옛 현관에서 옮김): 돔 CCTV 둘 · 무인경비 감지기 · CCTV 스티커
-    C.dome08(-1.875, y0 + 3.1, 8.4); C.dome08(-1.875, y0 + 3.1, 1.2); C.pir08(E1, y0 + 2.98, 9.55, -1, 0); C.a08('cctv', .36, .18, W + .006, y0 + 1.75, 8.2, HP); avoid(C, W, 8.2, y0 + 1.75, .3);
+    C.dome08(-1.875, y0 + 3.1, 8.4); C.dome08(-1.875, y0 + 3.1, 1.2); C.pir08(E1, y0 + 2.98, 9.55, -1, 0); C.a08('cctv', .36, .18, W + .006, y0 + 1.75, 7.75, HP); avoid(C, W, 7.75, y0 + 1.75, .3);
     // 서쪽: 분실물 표지 · 갈아 신는 평상 · 신발주머니
     C.a08('lost', .5, .25, W + .006, y0 + 1.53, 6.85, HP); avoid(C, W, 6.85, y0 + 1.5, .6); avoid(C, W, 8.56, y0 + 1.35, .5); bench(C, F, y0, 'W', 8.19, 1.3);
     { const x = W + .21, z = 8.60, b = 0x2c4470; C.clBox(.13, .19, .27, b, x, y + .43, z, .12); C.clBox(.10, .03, .22, 0x1c2c4c, x, y + .62, z, .12); C.cl(new C.THREE.TorusGeometry(.055, .006, 5, 12, PI), 0x1c2c4c, x, y + .645, z, HP + .12); C.clBox(.002, .06, .12, 0xe8e4d4, x + .067, y + .50, z - .006, .12); }

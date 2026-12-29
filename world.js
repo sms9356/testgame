@@ -4035,7 +4035,7 @@ export function buildWorld(scene) {
         const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshStandardMaterial({ map: t2, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.z = rz; OUT.add(m); };
       tag('08 졸업 3-7 영원히!', 'rgba(30,40,90,.8)', 1.1, 8.2, .55, z0 + 1.6 + .003, .03); tag('민수 ♥ 지영', 'rgba(150,30,40,.75)', .85, 14.6, .33, z0 + 2.4 + .003, -.05); tag('서린FC 우승', 'rgba(235,235,225,.6)', 1.0, 19.4, .12, z0 + 3.2 + .003, .02); }
     [['일반', 0x2d5568, 14.1], ['재활용', 0x2e7a4a, 14.75]].forEach(([n, c, z]) => { meshAt(merge([new THREE.CylinderGeometry(.24, .2, .7, 14, 1, true).translate(0, .35, 0), new THREE.TorusGeometry(.24, .02, 6, 16).rotateX(Math.PI / 2).translate(0, .7, 0), new THREE.CircleGeometry(.2, 14).rotateX(-Math.PI / 2).translate(0, .02, 0)]), S(null, { color: c, roughness: .55, side: THREE.DoubleSide }), x2 + .5, 0, z, 0, OUT);
-      plane(OUT, new THREE.MeshStandardMaterial({ map: T.makeSign(n, '#f0f0e8', '#1a1a1a', 30), roughness: .8 }), .26, .1, x2 + .5, .5, z + .245); col(x2 + .26, x2 + .74, z - .24, z + .24); });
+      plane(OUT, new THREE.MeshStandardMaterial({ map: T.makeSign(n, '#f0f0e8', '#1a1a1a', 30), roughness: .8 }), .26, .1, x2 + .745, .5, z, Math.PI / 2); col(x2 + .26, x2 + .74, z - .24, z + .24); });
   }
   // 운동장 리모델링 (참고 평면도 · 54.0 × 44.0m): 우레탄 트랙 4레인 · 인조잔디 축구장 (기존) + 조명탑 4 (H12m · 메탈할라이드 투광등) · 동 · 서 철망 펜스 (H4.0, 남 · 북은 정문 · 본관 동선으로 개방) · 선수 대기석 2 (5000 × 1500 × 2200 · 차양) · 스탠드 본부석 현판
   { const postM = S(null, { color: 0x8a9094, roughness: .45, metalness: .6 }), fenceM = new THREE.MeshStandardMaterial({ color: 0x2a5a3a, roughness: .6, metalness: .3, transparent: true, opacity: .28, side: THREE.DoubleSide, depthWrite: false });
@@ -4108,7 +4108,7 @@ export function buildWorld(scene) {
   { const ivyM = new THREE.MeshStandardMaterial({ map: T.makeIvy(), alphaTest: .45, side: THREE.DoubleSide, roughness: .75 });
     const ivy = (x, z, w, h, ry, y0 = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ivyM); m.position.set(x, y0 + h / 2, z); m.rotation.y = ry; OUT.add(m); };
     /* 본관 남쪽 정면 외벽 창문을 가리던 2D 평면 담쟁이덩굴 제거 */
-    [[-40, 3], [-28, 2.6], [-16, 2.8], [12, 2.7], [24, 2.6], [38, 2.9]].forEach(([x, h]) => ivy(x, GATE_Z - .3, rr(2.5, 3.5), h, Math.PI));
+    [[-40, 3], [-28, 2.6], [-16, 2.8], [12, 2.7], [24, 2.6], [38, 2.9]].forEach(([x, h]) => { const w = rr(2.5, 3.5); if (x !== 12) ivy(x, GATE_Z - .3, w, h, Math.PI); });   // x 12 는 합격 현수막 자리 — 덩굴이 글씨를 덮어 뺐다 (난수 순서는 그대로)
     // 예전 수영장 · 식당 서쪽 벽에 붙어 있던 담쟁이: 새 건물 벽(x −48)과 1.7m 떨어져 허공에 떠 있어 제거
   }
 
@@ -4480,8 +4480,8 @@ export function buildWorld(scene) {
     const bm = new THREE.MeshStandardMaterial({ map: T.makeSign('서린고등학교', '#d6cfba', '#6a1c1c', 46), roughness: 1, side: THREE.DoubleSide });
     const ban = new THREE.Mesh(bg, bm); ban.position.set(11.5, 1.75, GATE_Z + .3); ban.rotation.z = .03; OUT.add(ban); }
   const warn = new THREE.MeshStandardMaterial({ map: T.makeWarning(), roughness: .8 });
-  plane(OUT, warn, 1.1, .7, -7.5, 1.7, GATE_Z + .27); plane(OUT, warn, 1.1, .7, 12, 1.7, GATE_Z - .27, Math.PI);
-  plane(OUT, warn, 1.1, .7, 9.5, 1.7, GATE_Z + .27);
+  plane(OUT, warn, 1.1, .7, -7.5, 1.7, GATE_Z + .27); plane(OUT, warn, 1.1, .7, 8.9, 1.7, GATE_Z - .27, Math.PI);   // 합격 현수막(x 10 ~ 18) 옆
+  plane(OUT, warn, 1.1, .7, 8.2, 1.7, GATE_Z + .27);   // 현수막(x 9.8 ~) 옆
   // 철문
   const gate = { open: 0, target: 0, leaves: [], wall: null };
   const gateBars = new THREE.Group(); OUT.add(gateBars);

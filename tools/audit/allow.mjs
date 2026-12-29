@@ -32,5 +32,8 @@ export const ALLOW = [
   A('zf', 'b1_in_FRAME|_KTRG', '^Mesh|_KFDR', .017, '바닥에 닿은 밑면끼리: 보이지 않는다'),
   A('zf', 'RB_wain', 'RB_tileD', .2, '별관 화장실 기둥: 두 마감의 윗면이 위쪽 벽 마감 밑에 묻힌다'),
   A('zf', 'BunkerPack|_in_GRANITE|^Mesh', 'BunkerPack|_in_(SASH|DARKWOOD)|^Mesh', .0045, '손바닥만 한 자리(가로 6cm): 문턱 끝 · 자전거 · 벙커 소품 모델 안'),
+  A('cover', 'REBUILD_\\w+_sbatch', '글씨판 REBUILD_\\w+_sbatch', .21, '축제 포스터 위에 일부러 붙인 「무기한 연기」 띠'),
+  A('cover', 'SM_DEC_A04', '글씨판 RB_decx2', 1, '유리문 달린 게시함 속의 학교 신문: 유리 너머로 보인다'),
+  A('cover', '_RACK|RB_clutter|_LOWC', '글씨판 rs_(l1_|hisPanels)', .33, '선반 기둥 뒤로 이어지는 이름표 띠 · 진열장 뒤에 선 전시 패널의 아래쪽'),
 ];
 export const allowed = r => ALLOW.find(q => q.k === r.kind && r.d <= q.d && ((q.a.test(r.a) && q.b.test(r.b)) || (q.a.test(r.b) && q.b.test(r.a))));

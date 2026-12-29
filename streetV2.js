@@ -100,7 +100,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   const board = (x, z, ry) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
     [-.75, .75].forEach(o => { const p = new THREE.Mesh(geo.sign, mPost); p.position.x = o; g.add(p); });
     const fr = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.1, .08), mPost); fr.position.y = 1.65; g.add(fr);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshBasicMaterial({ map: boardTex, color: 0xd8d8d0 })); pl.position.set(0, 1.65, .045); g.add(pl);
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshBasicMaterial({ map: boardTex, color: 0xd8d8d0 })); pl.position.set(0, 1.65, .054); g.add(pl);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(1.9, .06, .35), mPole); roof.position.set(0, 2.25, .05); g.add(roof); root.add(g); col(x - .9, x + .9, z - .2, z + .2); };
   const tryBoard = (x, z, ry) => { if (!inBlock(x, z, .1) && !onPath(x, z) && !hitCol(x, z, .9) && !nearDoor(x, z)) { board(x, z, ry); take(x, z, 1.2); return 1; } return 0; };
   let boards = 0; boards += tryBoard(-6.6, 64.5, Math.PI / 2) || tryBoard(-6.6, 67.5, Math.PI / 2); boards += tryBoard(-10, -12.6, Math.PI); boards += tryBoard(-68.0, 50.5, -Math.PI / 2);

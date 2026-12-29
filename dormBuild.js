@@ -115,7 +115,7 @@ export function buildDorm2(B, { LITE = false, exitMat } = {}) {
   B.addSwitch(-1.17, IZ - D.LIN - .01, PI, 0, '1층 형광등 스위치'); B.addSwitch(ST.x2 - D.LIN - .01, -1.62, -HP, 1, '2층 형광등 스위치');
   // 현관 간판 · 비상구 유도등
   B.box(4.4, .42, .06, 'ALU', 0, 3.36, D2 + 2.54); B.box(4.44, .03, .08, 'FRAME', 0, 3.585, D2 + 2.54); B.sign('청 운 학 사', 'CHEONGUN DORMITORY · 서린고등학교 기숙사', 4.1, .36, 0, 3.36, D2 + 2.575, 0, ['#f4f2ea', '#1f5f78']);
-  if (exitMat) for (const [x, z, ry, l] of [[W2 + .012, 0, HP, 0], [-W2 - .012, 0, -HP, 1]]) B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, x, l * FH + 2.28, z, { ry });
+  if (exitMat) for (const [x, z, ry, l] of [[W2 + .012, .31, HP, 0], [-W2 - .012, .31, -HP, 1]]) B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, x, l * FH + 2.24, z, { ry });   // 문등 옆
   // 표지 · 이름표 · 생활 안내
   const S = []; for (const r of ROOMS) for (const x of r.door || []) { const z = r.n ? -ZW + D.P / 2 + D.LIN + .006 : ZW - D.P / 2 - D.LIN - .006, dm = r.fin === 'dorm'; S.push({ t: r.name, s: dm ? NAMES[r.id].split(' ').reduce((a, n, i) => { (a[i >> 1] ||= []).push(n); return a; }, []).map(a => a.join(' · ')) : '', w: dm ? .30 : .36, h: dm ? .24 : .12, x: x + .68, y: r.lvl * FH + 1.62, z, ry: r.n ? 0 : PI, bg: dm ? '#f3efe0' : '#24485a', fg: dm ? '#2a2a26' : '#f3efe0' }); }
   const lo = room('lob'), wa = room('ward'), di = room('dine'), la = room('laun'), sh = room('sh1'), s2 = room('sh2'), st = room('std'), ln = room('lng'), w = r => r.x1 + D.LIN + .008, e = r => r.x2 - D.LIN - .008, add = (r, t, s, ww, hh, x, y, z, ry, bg, fg) => S.push({ t, s, w: ww, h: hh, x, y: r.lvl * FH + y, z, ry, bg, fg });

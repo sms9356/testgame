@@ -533,7 +533,7 @@ function entryKit(B, r) {
   [['RED', .05, .04], ['BLACK', -.05, .03], ['TEAL', .02, -.06]].forEach(([k, a, b]) => B.cyl(.012, .03, .85, k, ux + a, .45, uz + b, { seg: 6, rz: a * 1.2, rx: b * 1.2 }));
   B.col(ux - .18, ux + .18, uz - .18, uz + .18);
   extTagged(B, r.x2 - .25, r.z2 - .3, Math.PI, 0);
-  exitPicto(B, 0, Math.min(2.62, CEIL - .2), r.z2 - .015, Math.PI);
+  exitPicto(B, 0, Math.min(2.62, CEIL - .2), r.z2 - .065, Math.PI);   // 벽 마감 앞 (예전 .015: 벽 속 4.5cm)
 }
 // 소화기 (실사 모델) + 목에 건 노란 점검표 '2008.03 점검' — ry: 앞(손잡이 쪽)이 보는 방향
 function extTagged(B, x, z, ry, lvl = 0) { B.model('korean_fire_extinguisher_01', x, lvl * FH, z, ry);

@@ -17,7 +17,7 @@ export function buildLibrary2(B, { LITE = false, exitMat } = {}) {
   // 간판: 서쪽 현관 캐노피 · 광장 쪽(북) 난간벽 · 2층 비상구 바깥 유도등
   B.box(.06, .42, 4.4, 'ALU', -W2 - 2.54, 3.36, 0); B.box(.08, .03, 4.44, 'FRAME', -W2 - 2.54, 3.585, 0); B.sign('중앙학술정보관', 'SEORIN HIGH SCHOOL LIBRARY · 서린고등학교 도서관', 4.1, .36, -W2 - 2.575, 3.36, 0, -HP, ['#f4f2ea', '#1f3a5a']);
   B.box(5.8, .62, .06, 'ALU', 0, 7.72, -D2 - .10); B.sign('중앙학술정보관', 'CENTRAL LIBRARY', 5.6, .54, 0, 7.72, -D2 - .136, PI, ['#221a14', '#f4e8c8']);
-  if (exitMat) B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, W2 + .012, FH + 2.28, 0, { ry: HP });
+  if (exitMat) B.mesh(new THREE.PlaneGeometry(.36, .13), exitMat, W2 + .012, FH + 2.24, .31, { ry: HP });   // 문등 옆
   // ── 표지: 방 이름표 · 이용 안내 · 청구기호 · 전기 · 소방 ──
   const S = [], INW = D.LIN + .008, add = (lvl, t, s, w, h, x, y, z, ry, bg, fg) => S.push({ t, s, w, h, x, y: lvl * FH + y, z, ry, bg, fg }), navy = ['#1f3a5a', '#f3efe0'], red = ['#a83226', '#fff4e6'], yel = ['#f0c818', '#1a1a1a'], wood = ['#5a3a22', '#f4ead2'], w = r => r.x1 + INW, e = r => r.x2 - INW, NB_ = -ZW + D.P / 2 + D.LIN + .006, NI = -ZW - D.P / 2 - INW, SI = -NI;
   for (const r of ROOMS) for (const x of r.door || []) add(r.lvl, r.name, '', r.name.length > 8 ? .44 : .36, .12, x + .71, 1.62, r.n ? NB_ : -NB_, r.n ? 0 : PI, ...navy);
@@ -27,7 +27,7 @@ export function buildLibrary2(B, { LITE = false, exitMat } = {}) {
   add(0, '층별 안내', ['2층  자유열람실 · 멀티미디어실', '      보존서고 · 그룹학습실', '1층  종합자료실 · 신문 정기간행물실', '      사서실'], .78, .46, -2.02, 1.70, NB_, 0, ...navy);
   add(0, '정 숙', '휴대전화는 진동으로', .60, .20, .2, 1.98, SI, 0, ...navy); add(0, '대출 · 반납', '학생증을 보여 주세요', .60, .18, w(ref), 2.14, 5.45, HP, ...navy);
   KDC.forEach((t, i) => { const x = .60 + i * 1.72; for (const [z, ry] of [[2.535, PI], [5.275, 0]]) add(0, t, '', .56, .13, x, 1.86, z, ry, ...wood); }); add(0, '900 역사 · 향토', '', .70, .14, e(ref), 2.12, 4.86, -HP, ...wood);
-  add(0, '이번 달 잡지', '빌려 갈 수 없습니다', .60, .16, w(mf), 2.04, -6.50, HP, ...navy); add(0, '독서확대기', ['축쇄판은 사서에게 신청', '쓰고 나면 전원을 끕니다'], .56, .24, 7.30, 1.86, NI, PI); add(0, '신문 합본', '넘길 때는 두 손으로', .50, .15, 6.20, 1.52, -IZ + INW, 0, ...navy);
+  add(0, '이번 달 잡지', '빌려 갈 수 없습니다', .60, .16, w(mf), 2.04, -6.50, HP, ...navy); add(0, '독서확대기', ['축쇄판은 사서에게 신청', '쓰고 나면 전원을 끕니다'], .56, .24, 7.30, 1.86, NI, PI); add(0, '신문 합본', '넘길 때는 두 손으로', .50, .15, 6.10, 2.585, -IZ + INW, 0, ...navy);
   add(0, '주분전반 MP', '3상 4선 380/220V', .30, .10, w(ofc), 2.02, -7.62, HP, ...yel); add(0, '분전반 LP-1', '1층', .30, .08, w(ofc) + .004, 1.94, -6.62, HP); add(0, 'P형 1급 수신기', '화재 때 울림 · 지구음향 정지 · 복구 순서로', .52, .12, w(ofc) + .004, .80, -5.90, HP, ...red); add(0, '비상 연락', ['경비실 100 · 행정실 105', '소방서 119'], .34, .22, w(ofc), 1.62, -5.20, HP);
   add(1, '분전반 LP-2', '2층', .30, .08, PANEL_AT['LP-2'][0], 2.02, NB_, 0); for (const [f, x] of PLAN.HYDRANT) add(f, '소화전 · 발신기', '화재 때 누르세요', .44, .10, x, 1.62, NB_, 0, ...red);
   add(1, '피난 안내', ['비상구: 2층 동쪽 철제 계단', '소화전 · 발신기: 복도 북쪽'], .62, .22, -2.15, 1.62, NB_, 0);

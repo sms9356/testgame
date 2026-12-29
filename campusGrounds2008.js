@@ -82,7 +82,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       add(mergeGeometries([base.toNonIndexed(), rock.index ? rock.toNonIndexed() : rock]), mStone, true);   // 정십이면체(Polyhedron)는 이미 non-indexed — toNonIndexed() 경고 방지
       const t = signTex((g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#1a1612'; g.font = 'bold 96px "Noto Serif KR", serif'; g.textAlign = 'center'; g.fillText('서린고등학교', w / 2, 120); g.font = '40px "Noto Serif KR", serif'; g.fillText('誠實 · 勤勉 · 創意', w / 2, 190); }, 1024, 224);
       const p = add(new THREE.PlaneGeometry(2.2, .48), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }));
-      p.position.set(x, 1.12, z - .37); p.rotation.y = Math.PI;
+      p.position.set(x, 1.12, z - .395); p.rotation.y = Math.PI;
       col(x - 1.6, x + 1.6, z - .6, z + .6); used.push([x, z, 1.8]); info.nameStone = true; } }
   // 등하교 안전 표지 (정문 바깥 · 인도 쪽): 원형 '30' 서행 + 등하교 안전 지도 판
   { const x = 6.4, z = 71.4; const pole = new THREE.CylinderGeometry(.04, .04, 2.6, 8).translate(x, 1.3, z);
@@ -252,7 +252,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
       bx('brick', w - 1.4, h, .2, cx - .7 - .0, h / 2, cz + d / 2); bx('steel', 1.2, 2.1, .06, cx + .8, 1.05, cz + d / 2 + .02); bx('plate', w - .2, .12, d + .3, cx + .28, h + .06, cz);   /* 서쪽은 본관 벽에 붙는다 */
       col(cx - w / 2 - .1, cx + w / 2 + .1, cz - d / 2 - .1, cz + d / 2 + .1); info.storeAnnex = 1;
       const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText('증축 2004', 64, 22); g2.font = '11px sans-serif'; g2.fillText('체육 창고 · 서린고', 64, 40);
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .22), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(cx - .9, 1.7, cz + d / 2 + .092); root.add(pl); }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(.6, .22), new THREE.MeshBasicMaterial({ map: t })); pl.position.set(cx - .9, 1.7, cz + d / 2 + .108); root.add(pl); }
     B.conc = []; B.alu = []; B.brick2 = [];
     // 표지판 (캔버스 한 장 · 여러 판이 같은 재질)
     const plate = (txt, sub, x, y, z, ry = 0) => { const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g2 = c.getContext('2d'); g2.fillStyle = '#c8c0a8'; g2.fillRect(0, 0, 128, 48); g2.fillStyle = '#3a3228'; g2.font = 'bold 18px sans-serif'; g2.textAlign = 'center'; g2.fillText(txt, 64, 22); g2.font = '11px sans-serif'; g2.fillText(sub, 64, 40);

@@ -67,6 +67,10 @@ test('자리를 옮기는 발판은 충돌 상자도 따라간다', async () => 
     const [x, z] = s.b.toWorld((n.x1 + n.x2) / 2, (n.z1 + n.z2) / 2); P.x = x; P.z = z; P.sh = s.y0; L.press(s); await quiet(); step(80); assert.equal(n.off, true, k + ' 사람이 서 있으면 기다린다'); P.x = 999; step(3); assert.equal(n.off, false, k); L.press(s); await quiet(); step(80); }
 });
 
+test('보면대를 올려도 기둥이 끊어지지 않는다', async () => {
+  const s = of('mstd')[0]; if (!s.on) L.press(s); await quiet(); step(60); const box = g => { const b = new THREE.Box3(), v = new THREE.Vector3(); g.updateWorldMatrix(true, true); g.traverse(o => { const x = o.isMesh && o.geometry.index; if (x) for (let i = 0; i < x.count; i++) b.expandByPoint(v.fromBufferAttribute(o.geometry.attributes.position, x.getX(i)).applyMatrix4(o.matrixWorld)); }); return b; }, pole = box(s.p[0]), top = box(s.p[1]); assert.ok(pole.min.y - s.m.y < .72, '아래 기둥에 물려 있다'); assert.ok(pole.max.y > top.min.y, '보면대까지 닿는다'); assert.ok(top.min.y - s.m.y > 1.1, '올라갔다'); L.press(s); await quiet(); step(60);
+});
+
 test('전기 없이 선풍기 줄을 당기면 돈다고 말하지 않는다', async () => {
   const s = of('fan')[1]; if (s.on) { L.press(s); await quiet(); } S.env.power = false; const m = L.press(s); assert.equal(m, X.MMSG.fanNo[0]); S.env.power = true; await quiet(); L.press(s); await quiet(); step(200);
 });

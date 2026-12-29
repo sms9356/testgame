@@ -307,7 +307,7 @@ void main(){
   if (uMK > 0.) { vec2 q = (vP.xy - uMR.xy) / (uMR.zw - uMR.xy); if (min(q.x, q.y) > 0. && max(q.x, q.y) < 1.) { vec4 k = texture2D(tM, vec2(1. - q.x, q.y)) * uMK; c = c * (1. - min(k.a, 1.)) + k.rgb; } }   // 사람 (빛은 이미 입혀져 있다 · 알파를 곱한 색)
   c *= vec3(.80, .785, .745); float haze = .010 * uL + .0015; c += haze * (1. + 1.4 * smoothstep(.32, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));
   float sp = smoothstep(.80, 1., n1(vUv.x * 41. + n1(vUv.y * 23.) * 5.) * n1(vUv.y * 37. + 9.)) ; c = mix(c, vec3(.03) * (uL + .05), sp * .30 * smoothstep(.36, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));   // 가장자리 은막이 삭은 얼룩
-  if (uFlash > 0.) { vec3 m = vec3(uLens.xy, 2. * -1.70 - uLens.z) - uCam; float a = max(0., dot(normalize(vP - uCam), normalize(m))); float on = max(0., dot(uFd, vec3(0., 0., -1.))); c += uFlash * on * (vec3(1., .95, .85) * (pow(a, 900.) * 3.2 + pow(a, 60.) * .35 + pow(a, 8.) * .03)); }
+  if (uFlash > 0.) { vec3 m = vec3(uLens.xy, 2. * -1.70 - uLens.z) - uCam; float a = max(0., dot(normalize(vP - uCam), normalize(m))); float on = max(0., dot(uFd, vec3(0., 0., -1.))); c += uFlash * on * (vec3(1., .95, .85) * (pow(a, 900.) * 3.2 + pow(a, 60.) * .22 + pow(a, 8.) * .02)); }
   gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>

@@ -5,7 +5,7 @@
 //      구역마다 몸통(props) 하나 + 가까울 때만 켜는 잔손질(detail) 하나 · 저사양(low/igpu)은 잔손질과 뒷줄 집을 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
 import { SET } from './settings.js?v=573';
-import { VegSet, installVegTick, VEG_H } from './vegModels.js?v=573';
+import { VegSet, installVegTick } from './vegModels.js?v=573';
 import { Geo, VIEW_BOX, TU, townMaterial, townTexture, reseed, rnd, rr, pick, mulc, WHITE, cellUV, stripV, WRAP } from './townKit.js?v=573';
 import { FRONT, BACK, POLES, CARS, TREES, APTS } from './townPlan.js?v=573';
 import { shopHouse, house, yardWall, church, redCross, resetPicks } from './townBuild.js?v=573';
@@ -100,14 +100,14 @@ export function installNeighborhood({ scene, camera, colliders }) {
   const t0 = performance.now(), isLow = () => camera.far < 300 || SET.quality === 'low' || SET.quality === 'igpu'; let treeCols = 0;
   const T = buildTown(), atlas = townTexture(isLow());
   const M = {
-    near: townMaterial(atlas.tex, {}), back: townMaterial(atlas.tex, { dim: .5, cap: .93, amb: 1.1 }), far: townMaterial(atlas.tex, { dim: .36, cap: .6, amb: .7, gain: 1.25 }),
+    near: townMaterial(atlas.tex, { cap: .78 }), back: townMaterial(atlas.tex, { dim: .5, cap: .74, amb: 1.1 }), far: townMaterial(atlas.tex, { dim: .36, cap: .6, amb: .7, gain: 1.25 }),
     pool: new THREE.MeshBasicMaterial({ map: radialTex(), vertexColors: true, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
     wire: new THREE.LineBasicMaterial({ color: 0x0c0c0e }),
   };
   M.halo = new THREE.PointsMaterial({ map: M.pool.map, vertexColors: true, size: 3.4, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: .55 });
   const root = new THREE.Group(); root.name = 'NEIGHBORHOOD_2008'; Object.assign(root.userData, { rbKeep: true, facKeep: true, facNew: true, hood08: true, noCull: true });
   const groups = [], add = (p, o, nm) => { o.name = nm; o.matrixAutoUpdate = false; o.updateMatrix(); p.add(o); return o; }; let tris = 0;
-  const group = (k, g, m, kind) => { if (!g || g.empty) return; const q = new THREE.Group(); q.name = 'hood_' + k + (kind === 'detail' ? '_det' : ''); const o = add(q, new THREE.Mesh(g.build(), m), 'hood_' + k + (kind === 'detail' ? '_detail' : '_props')); tris += o.geometry.index.count / 3; q.userData = { kind, detail: kind !== 'base', box: o.geometry.boundingBox.clone() }; root.add(q); groups.push(q); };   // 발소리: 이름이 hood_*_props 인 메시는 아스팔트
+  const group = (k, g, m, kind) => { if (!g || g.empty) return; const q = new THREE.Group(); q.name = 'hood_' + k + (kind === 'detail' ? '_det' : ''); const o = add(q, new THREE.Mesh(g.build(), m), 'hood_' + k + (kind === 'detail' ? '_detail' : '_props')); tris += o.geometry.index.count / 3; q.userData = { kind, geo: o.geometry, detail: kind !== 'base', box: o.geometry.boundingBox.clone() }; root.add(q); groups.push(q); };   // 발소리: 이름이 hood_*_props 인 메시는 아스팔트
   for (const k in T.base) group(k, T.base[k], M.near, 'base'); for (const k in T.det) group(k, T.det[k], M.near, 'detail'); for (const k in T.back) group(k, T.back[k], M.back, 'back');
   const farMesh = add(root, new THREE.Mesh(T.far.build(), M.far), 'hood_far_apts'); tris += farMesh.geometry.index.count / 3;
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(T.line, 3)); add(root, new THREE.LineSegments(g, M.wire), 'hood_wires'); }
@@ -123,14 +123,14 @@ export function installNeighborhood({ scene, camera, colliders }) {
     let lx = 1e9, ly = 0, lz = 0;
     return cam => { const { x: cx, y: cy, z: cz } = cam.position; if (cy < .4 || Math.abs(cx - lx) + Math.abs(cy - ly) + Math.abs(cz - lz) < .04) return; lx = cx; ly = cy; lz = cz; const p = pa.array, c = ca.array, u = ua.array;
       L.forEach((l, i) => { const dx = cx - l.x, dz = cz - l.z, D = Math.hypot(dx, dz) || 1, ux = dx / D, uz = dz / D, t = D * l.y / (l.y + cy), h = Math.min(9, 1.6 + D * .1), w = .8 + D * .012, k = (n0 + i * 4) * 3, q = (n0 + i * 4) * 2, [a, b, e, f] = l.r; let s0 = -h, s1 = h;   // 거울 자리에서 보는 쪽으로 늘인 띠를 차도 안으로 자른다
-        const lim = (o, d, lo, hi) => { if (Math.abs(d) < 1e-5) { if (o < lo || o > hi) s1 = s0; return; } let m = (lo - o) / d, n = (hi - o) / d; if (m > n) [m, n] = [n, m]; s0 = Math.max(s0, m); s1 = Math.min(s1, n); }, mx = l.x + ux * t, mz = l.z + uz * t; lim(mx, ux, a, b); lim(mz, uz, e, f); if (s1 < s0) s1 = s0;
+        const lim = (o, d, lo, hi) => { if (Math.abs(d) < 1e-5) { if (o < lo || o > hi) s1 = s0; return; } let m = (lo - o) / d, n = (hi - o) / d; if (m > n) [m, n] = [n, m]; s0 = Math.max(s0, m); s1 = Math.min(s1, n); }, mx = l.x + ux * t, mz = l.z + uz * t; lim(mx, ux, a + w * Math.abs(uz), b - w * Math.abs(uz)); lim(mz, uz, e + w * Math.abs(ux), f - w * Math.abs(ux)); if (s1 <= s0) { s0 = s1 = 0; }
         const px = -uz * w, pz = ux * w, A = mx + ux * s0, B = mz + uz * s0, E = mx + ux * s1, F = mz + uz * s1; p[k] = A + px; p[k + 2] = B + pz; p[k + 3] = E + px; p[k + 5] = F + pz; p[k + 6] = E - px; p[k + 8] = F - pz; p[k + 9] = A - px; p[k + 11] = B - pz;
-        const v0 = (s0 + h) / 2 / h, v1 = (s1 + h) / 2 / h; u[q] = 0; u[q + 1] = v0; u[q + 2] = 0; u[q + 3] = v1; u[q + 4] = 1; u[q + 5] = v1; u[q + 6] = 1; u[q + 7] = v0; const I2 = .2 / (1 + D * D / 9000); for (let j = 0; j < 4; j++) { c[k + j * 3] = I2; c[k + j * 3 + 1] = I2 * .42; c[k + j * 3 + 2] = I2 * .08; } });
+        const v0 = (s0 + h) / 2 / h, v1 = (s1 + h) / 2 / h; u[q] = 0; u[q + 1] = v0; u[q + 2] = 0; u[q + 3] = v1; u[q + 4] = 1; u[q + 5] = v1; u[q + 6] = 1; u[q + 7] = v0; const I2 = s1 > s0 ? .2 / (1 + D * D / 9000) : 0; for (let j = 0; j < 4; j++) { c[k + j * 3] = I2; c[k + j * 3 + 1] = I2 * .42; c[k + j * 3 + 2] = I2 * .08; } });
       pa.needsUpdate = ca.needsUpdate = ua.needsUpdate = true; };
   })();
 
   // ── 가로수: 실물 모델(veg09 은행 · 느티) 인스턴스. 자리 · 크기 · 잎 색은 배치표 그대로 ──
-  const entries = TREES.map(([x, z, gk, ry, sc, r, g, b]) => { const c = colliders && treeCollider(x, z); if (c) { colliders.push(c); treeCols++; } return { k: gk ? 'ginkgo' : 'zelkova', m: new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(sc, sc, sc)), c: new THREE.Color(r, g, b) }; }); void VEG_H;
+  const entries = TREES.map(([x, z, gk, ry, sc, r, g, b]) => { const c = colliders && treeCollider(x, z); if (c) { colliders.push(c); treeCols++; } return { k: gk ? 'ginkgo' : 'zelkova', m: new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(sc, sc, sc)), c: new THREE.Color(r, g, b) }; });
   new VegSet(root, 'hood', { far: () => isLow() ? 150 : 250, leafGain: 1.35 }).setEntries(entries); installVegTick(scene);
 
   // ── 산 능선 + 먼 시내 윤곽 + 창불 (카메라를 따라다니는 배경 고리) ──
@@ -139,7 +139,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
   root.add(sky); scene.add(root);
 
   // ── 담장 밖 기존 나무 인스턴스 중 새 건물 안에 박힌 것은 숨긴다 ──
-  let treesHidden = 0;
+  let treesHidden = 0; const core = low => { for (const g of [...groups.map(q => q.userData.geo), farMesh.geometry]) g.setDrawRange(0, low ? g.userData.core : Infinity); }; let wasLow = null;   // 저사양: 턱 · 관 · 바퀴 같은 잔 부재를 뺀다
   { const m4 = new THREE.Matrix4(), p = new THREE.Vector3(), zero = new THREE.Matrix4().makeScale(0, 0, 0);
     scene.traverse(o => { if (!o.isInstancedMesh || o.parent === root || root.getObjectById(o.id)) return; let ch = false;
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m4); p.setFromMatrixPosition(m4).applyMatrix4(o.matrixWorld);
@@ -159,7 +159,7 @@ export function installNeighborhood({ scene, camera, colliders }) {
     const G = window.__g, hide = G && G.P && HIDE_FLOORS.has(G.P.floor); root.visible = !hide; if (hide) return;
     const k = clamp(1 - ((G && G.DAY ? G.DAY.k : 0) - .12) / .42, 0, 1);   // 해가 기울면 창 · 가로등이 차츰 켜진다
     if (k !== night) { night = k; TU.night.value = k; M.pool.color.setScalar(k); M.halo.opacity = .55 * k; glowM.color.setScalar(k); }
-    const low = isLow(), lim = low ? 150 : 250; cp.copy(camera.position); if (atlas.low !== low && fr > 40) atlas.load(low);   // 화질을 바꾸면 아틀라스도 맞춰 다시 올린다
+    const low = isLow(), lim = low ? 150 : 250; cp.copy(camera.position); if (low !== wasLow) core(wasLow = low); farMesh.visible = camera.far > 200; if (atlas.low !== low && fr > 40) atlas.load(low);   // 화질을 바꾸면 아틀라스도 맞춰 다시 올린다
     for (const g of groups) g.visible = !(low && g.userData.detail) && g.userData.box.distanceToPoint(cp) < (g.userData.kind === 'detail' ? DETAIL_FAR : lim);
   };
 

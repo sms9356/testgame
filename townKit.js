@@ -32,11 +32,14 @@ export const WRAP = ATLAS.wrap;
 
 const cl8 = v => v <= 0 ? 0 : v >= 1 ? 255 : v * 255 + .5 | 0;
 export class Geo {
-  constructor(cap = 4096) { this.cap = cap; this.n = 0; this.ni = 0; this.p = new Float32Array(cap * 3); this.nr = new Int8Array(cap * 4); this.uv = new Float32Array(cap * 2); this.c = new Uint8Array(cap * 4); this.g = new Uint8Array(cap * 4); this.t = new Int16Array(cap * 4); this.i = new Uint32Array(cap * 2); this.em = 0; this.nu = 0; this.nv = 0; this.gl = 0; this.oy = 0; }
-  get empty() { return !this.ni; }
+  constructor(cap = 4096) { this.cap = cap; this.n = 0; this.ni = 0; this.p = new Float32Array(cap * 3); this.nr = new Int8Array(cap * 4); this.uv = new Float32Array(cap * 2); this.c = new Uint8Array(cap * 4); this.g = new Uint8Array(cap * 4); this.t = new Int16Array(cap * 4); this.i = new Uint32Array(cap * 2); this.n2 = 0; this.i2 = new Uint32Array(cap); this.soft = false; this.em = 0; this.nu = 0; this.nv = 0; this.gl = 0; this.oy = 0; }
+  // soft = 저사양에서 안 그리는 잔 부재(턱 · 관 · 바퀴): 색인을 따로 모아 버퍼 뒤쪽에 붙인다 (userData.core = 앞쪽 개수)
+  get empty() { return !this.ni && !this.n2; }
+  asSoft(fn) { const s = this.soft; this.soft = true; fn(); this.soft = s; }
   room(v, i) {
     if (this.n + v > this.cap) { const c = this.cap = Math.max(this.cap * 2, this.n + v); const G = (A, k) => { const b = new A.constructor(c * k); b.set(A); return b; }; this.p = G(this.p, 3); this.nr = G(this.nr, 4); this.uv = G(this.uv, 2); this.c = G(this.c, 4); this.g = G(this.g, 4); this.t = G(this.t, 4); }
     if (this.ni + i > this.i.length) { const b = new Uint32Array(Math.max(this.i.length * 2, this.ni + i)); b.set(this.i); this.i = b; }
+    if (this.n2 + i > this.i2.length) { const b = new Uint32Array(Math.max(this.i2.length * 2, this.n2 + i)); b.set(this.i2); this.i2 = b; }
   }
   // 다음 면부터: 스스로 내는 빛 세기 · 밤 칸까지의 UV 차 · 유리(밤에 어두워진다)
   lit(em = 0, nt = null, glass = 0) { this.em = em; this.nu = nt ? nt[0] : 0; this.nv = nt ? nt[1] : 0; this.gl = glass; return this; }
@@ -51,7 +54,7 @@ export class Geo {
     if (ny < .5 && ny > -.6 && nx * ((nx > 0 ? VX2 : VX1) - ax) + nz * ((nz > 0 ? VZ2 : VZ1) - az) + ny * ((ny > 0 ? 24 : 0) - ay) <= 0) return;   // 학교 안 어디서도 앞면이 안 보인다
     this.room(4, 6); const k = this.n, t = col2 || col;
     this.vert(ax, ay, az, nx, ny, nz, uv[0], uv[1], col); this.vert(bx, by, bz, nx, ny, nz, uv[2], uv[1], col); this.vert(cx, cy, cz, nx, ny, nz, uv[2], uv[3], t); this.vert(dx, dy, dz, nx, ny, nz, uv[0], uv[3], t);
-    const i = this.ni, I = this.i; I[i] = k; I[i + 1] = k + 1; I[i + 2] = k + 2; I[i + 3] = k; I[i + 4] = k + 2; I[i + 5] = k + 3; this.ni += 6;
+    const s = this.soft, i = s ? this.n2 : this.ni, I = s ? this.i2 : this.i; I[i] = k; I[i + 1] = k + 1; I[i + 2] = k + 2; I[i + 3] = k; I[i + 4] = k + 2; I[i + 5] = k + 3; if (s) this.n2 += 6; else this.ni += 6;
   }
   // 바닥: 빛이 번지도록 잘게 나눈다. 띠가 가로(x) 또는 세로(z)로 흐른다
   ground(x1, x2, z1, z2, y, strip, col, o = {}) {
@@ -71,11 +74,13 @@ export class Geo {
   }
   // 두 점을 잇는 가는 각기둥 (전선 다발 · 관 · 안테나)
   rod(ax, ay, az, bx, by, bz, r, col, n = 3, uv = UV.white, r2 = r) {
+    const s0 = this.soft; if (!this.em) this.soft = true;
     let dx = bx - ax, dy = by - ay, dz = bz - az; const l = Math.hypot(dx, dy, dz) || 1; dx /= l; dy /= l; dz /= l; let ux, uy, uz; if (Math.abs(dy) > .9) { ux = 1; uy = 0; uz = 0; } else { ux = dz; uy = 0; uz = -dx; }
     const q = Math.hypot(ux, uy, uz); ux /= q; uz /= q; const vx = dy * uz - dz * uy, vy = dz * ux - dx * uz, vz = dx * uy - dy * ux;
     for (let k = 0; k < n; k++) { const a = k / n * 6.28318, b = (k + 1) / n * 6.28318, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
       const X = (c, s) => ux * c + vx * s, Y = (c, s) => uy * c + vy * s, Z = (c, s) => uz * c + vz * s;
       this.quad(ax + X(ca, sa) * r, ay + Y(ca, sa) * r, az + Z(ca, sa) * r, ax + X(cb, sb) * r, ay + Y(cb, sb) * r, az + Z(cb, sb) * r, bx + X(cb, sb) * r2, by + Y(cb, sb) * r2, bz + Z(cb, sb) * r2, bx + X(ca, sa) * r2, by + Y(ca, sa) * r2, bz + Z(ca, sa) * r2, uv, col); }
+    this.soft = s0;
   }
   // 세운 원통 (물탱크 · 전봇대 · 굴뚝) + 윗면
   cyl(x, z, y1, y2, r1, r2, n, col, o = {}) {
@@ -106,8 +111,8 @@ export class Geo {
     const g = new THREE.BufferGeometry(), n = this.n, A = (T, d, k, nm) => new THREE.BufferAttribute(T.slice(0, n * d), d, nm);
     g.setAttribute('position', A(this.p, 3)); g.setAttribute('normal', A(this.nr, 4, 0, true)); g.setAttribute('uv', A(this.uv, 2)); g.setAttribute('color', A(this.c, 4, 0, true));
     g.setAttribute('aGlow', A(this.g, 4, 0, true)); g.setAttribute('aNight', A(this.t, 4, 0, true));
-    const I = this.i.subarray(0, this.ni); g.setIndex(new THREE.BufferAttribute(n > 65535 ? I.slice() : new Uint16Array(I), 1)); g.computeBoundingSphere(); g.computeBoundingBox();
-    this.p = this.nr = this.uv = this.c = this.g = this.t = this.i = null; return g;
+    const I = new Uint32Array(this.ni + this.n2); I.set(this.i.subarray(0, this.ni)); I.set(this.i2.subarray(0, this.n2), this.ni); g.userData.core = this.ni; g.setIndex(new THREE.BufferAttribute(n > 65535 ? I : new Uint16Array(I), 1)); g.computeBoundingSphere(); g.computeBoundingBox();
+    this.p = this.nr = this.uv = this.c = this.g = this.t = this.i = this.i2 = null; return g;
   }
 }
 
@@ -123,10 +128,10 @@ export class Face {
   strip(a, b, s, t, d, k, col, col2) { const m = stripM(k), y1 = Math.max(0, m - (t - s)); this.q(a, b, s, t, d, [a / WRAP + this.uo, stripV(k, y1), b / WRAP + this.uo, stripV(k, m)], col, col2); }
   // 바깥으로 나온(d2 > d1) 상자: 앞 · 옆 · 위 · 아래
   bx(a, b, s, t, d1, d2, col, o = {}) {
-    const g = this.g, uv = o.uv || UV.white, k = o.strip, fu = k ? [a / WRAP + this.uo, stripV(k, Math.max(0, stripM(k) - (t - s))), b / WRAP + this.uo, stripV(k, 99)] : uv, su = o.side || (k ? [fu[0], fu[1], fu[0] + (d2 - d1) / WRAP, fu[3]] : UV.white), sc = o.sideCol || col, ax = this.x(a, d1), az = this.z(a, d1), ax2 = this.x(a, d2), az2 = this.z(a, d2), bx = this.x(b, d1), bz = this.z(b, d1), bx2 = this.x(b, d2), bz2 = this.z(b, d2);
-    if (o.front !== false) this.q(a, b, s, t, d2, fu, col); const E = g.em; if (o.sideCol || o.dark) g.em = 0;
+    const g = this.g, uv = o.uv || UV.white, k = o.strip, fu = k ? [a / WRAP + this.uo, stripV(k, Math.max(0, stripM(k) - (t - s))), b / WRAP + this.uo, stripV(k, 99)] : uv, su = o.side || (k ? [fu[0], fu[1], fu[0] + (d2 - d1) / WRAP, fu[3]] : UV.white), sc = o.sideCol || col, s0 = g.soft, ax = this.x(a, d1), az = this.z(a, d1), ax2 = this.x(a, d2), az2 = this.z(a, d2), bx = this.x(b, d1), bz = this.z(b, d1), bx2 = this.x(b, d2), bz2 = this.z(b, d2);
+    if (!g.em && Math.min(b - a, t - s) < .3) g.soft = true; if (o.front !== false) this.q(a, b, s, t, d2, fu, col); const E = g.em; if (o.sideCol || o.dark) g.em = 0;
     if (o.sides !== false) { g.quad(ax, s, az, ax2, s, az2, ax2, t, az2, ax, t, az, su, sc); g.quad(bx2, s, bz2, bx, s, bz, bx, t, bz, bx2, t, bz2, su, sc); }
-    if (o.top !== false) g.quad(ax2, t, az2, bx2, t, bz2, bx, t, bz, ax, t, az, o.topUV || su, o.topCol || sc); if (o.bottom) g.quad(ax, s, az, bx, s, bz, bx2, s, bz2, ax2, s, az2, su, mulc(sc, .6)); g.em = E;
+    if (o.top !== false) g.quad(ax2, t, az2, bx2, t, bz2, bx, t, bz, ax, t, az, o.topUV || su, o.topCol || sc); if (o.bottom) g.quad(ax, s, az, bx, s, bz, bx2, s, bz2, ax2, s, az2, su, mulc(sc, .6)); g.em = E; g.soft = s0;
   }
   // 창 구멍이 난 벽 한 층. ops = [{ a, b, s, t }] (왼쪽부터, 높이는 절대값)
   cut(u0, u1, y0, y1, k, col, ops, d = 0) {
@@ -156,7 +161,7 @@ export function townMaterial(map, { dim = .6, cap = 1, amb = 1, gain = 1.15 } = 
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aGlow;\nattribute vec3 aNight;\nvarying vec4 vGlow;\nvarying vec3 vNight;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = aGlow; vNight = aNight;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vGlow;\nvarying vec3 vNight;\nuniform float townDim, townCap, townGain, townNight;\nuniform vec3 townAmb;')
       .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 townBase = diffuseColor.rgb;\ndiffuseColor.rgb *= mix( 1.0, townDim * mix( 1.0, 0.42, vNight.z ), townNight );')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += townNight * ( townBase * ( townAmb + vGlow.rgb * 1.5 ) + texture2D( map, vMapUv + vNight.xy ).rgb * vGlow.a * townGain );')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += townNight * ( townBase * ( townAmb + vGlow.rgb * 1.5 ) + texture2D( map, vMapUv + vNight.xy ).rgb * vGlow.a * townGain ) + ( 1.0 - townNight ) * townBase * vec3( 0.11, 0.115, 0.13 );')
       .replace('#include <fog_fragment>', '#ifdef USE_FOG\n#ifdef FOG_EXP2\nfloat townFog = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );\n#else\nfloat townFog = smoothstep( fogNear, fogFar, vFogDepth );\n#endif\ngl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, min( townFog, townCap ) );\n#endif');
   };
   m.customProgramCacheKey = () => 'town08'; return m;

@@ -1,6 +1,6 @@
 // 담장 밖 동네 건물 (v574): 상가 9가지 · 주택 4가지 · 옥상 (전부 townKit 의 Geo 에 정점으로 쌓는다)
 //   B = 늘 보이는 몸통(벽 · 창 깊이 · 간판 · 난간벽 · 물탱크), D = 가까울 때만 켜는 잔손질(실외기 · 배관 · 선반 · 상자)
-import { Geo, Face, sides, faceSeen, STRIP, cellUV, subUV, nightOf, stripV, stripM, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=573';
+import { Face, sides, faceSeen, cellUV, subUV, nightOf, stripV, stripM, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=573';
 
 const FH = 3, SH = 3.4;
 const C = {
@@ -74,7 +74,7 @@ function parapet(F, H, ph, strip = 'parapet', col = WHITE, cope = true) {
   F.bx(-.03, w + .03, H + ph, H + ph + .08, -t - .04, cope ? .07 : .02, WHITE, { strip: 'ledge', topUV: [0, stripV('ledge', .02), w / WRAP, stripV('ledge', .1)] }); void m;
 }
 export function tank(g, x, z, y, big = 1, col = C.tank) {   // 파란 물탱크 (받침대 위)
-  const r = .66 * big, h = 1.35 * big; g.box(x - r, x + r, y + .5, y + .6, z - r, z + r, C.steel, undefined, ''); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.box(x + a * r * .85 - .04, x + a * r * .85 + .04, y, y + .5, z + b * r * .85 - .04, z + b * r * .85 + .04, C.steel, undefined, 'tb');
+  const r = .66 * big, h = 1.35 * big; g.asSoft(() => { g.box(x - r, x + r, y + .5, y + .6, z - r, z + r, C.steel, undefined, ''); for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.box(x + a * r * .85 - .04, x + a * r * .85 + .04, y, y + .5, z + b * r * .85 - .04, z + b * r * .85 + .04, C.steel, undefined, 'tb'); });
   g.cyl(x, z, y + .6, y + .6 + h * .5, r, r * .97, 10, col, { top: false }); g.cyl(x, z, y + .6 + h * .5, y + .6 + h, r * 1.03, r * .97, 10, mulc(col, 1.12), { dome: .2 }); g.cyl(x, z, y + .7 + h + .1, y + .8 + h + .12, .2, .2, 6, mulc(col, .8));
 }
 function antenna(g, x, z, y, h = 2.6) { const c = C.alu; g.rod(x, y, z, x, y + h, z, .035, c); const a = rnd() * 3.1, ca = Math.cos(a), sa = Math.sin(a); g.rod(x - ca * .7, y + h - .15, z - sa * .7, x + ca * .7, y + h - .15, z + sa * .7, .025, c); for (let k = -2; k <= 2; k++) { const l = .42 - k * .06, px = x + ca * k * .3, pz = z + sa * k * .3; g.rod(px - sa * l, y + h - .15, pz + ca * l, px + sa * l, y + h - .15, pz - ca * l, .018, c); } }
@@ -115,35 +115,36 @@ export function shopHouse(B, Dg, [x1, x2, z1, z2, fl], key, idx, lamps, force) {
   const low = sty === 'low', floors = low ? 1 : fl, H = SH + FH * floors, S = sides(x1, x2, z1, z2), F = new Face(B, ...S[key]), FD = F.on(Dg), w = F.w;
   const wall = { tile4: 'tile', brickframe: 'brick', grid: 'concw', ribbon: 'granite', plaster: 'concc', curtain: 'tile2', veranda: 'brickv', bath: 'tile2', low: pick(['brick', 'concc']) }[sty], col = jit(sty === 'curtain' ? TINT.tile2[1] : sty === 'bath' ? TINT.tile2[2] : pick(TINT[wall]), .05), pl = .16;
   ground(F, Dg, sty === 'ribbon' || rnd() < .4 ? 'granite' : wall, sty === 'ribbon' ? col : jit(WHITE, .06), lamps);
-  const Y = f => SH + f * FH;
+  const Y = f => SH + f * FH, sf = !low && rnd() < .5 && !/curtain|bath|grid/.test(sty) ? rnd() * floors | 0 : -1; let cf = 0; const AC = (u, y) => { if (cf !== sf) acUnit(FD, u, y); };   // sf = 가로 간판을 단 층 (실외기가 간판 글씨를 가리지 않게)
   for (let f = 0; f < floors; f++) {
+    cf = f;
     const y0 = Y(f), y1 = y0 + FH, ops = [], bay = (bw, ww, wh, s, u0 = .4, u1 = w - .4) => { const n = Math.max(1, Math.round((u1 - u0) / bw)), b = (u1 - u0) / n; for (let i = 0; i < n; i++) { const m = u0 + b * (i + .5), h = Math.min(ww, b - .35) / 2; ops.push({ a: m - h, b: m + h, s: y0 + s, t: y0 + s + wh }); } return b; };
     if (sty === 'tile4') {
-      const b = bay(3.6, 2.65, 1.35, .95); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winWide(F, q, .15, col, pl); sill(F, q, WHITE); if (rnd() < .4) acUnit(FD, q.a + .5, y0 + .22); }); F.bx(0, w, y0 - .12, y0 + .12, 0, .1, WHITE, { strip: 'ledge', bottom: true }); void b;
+      const b = bay(3.6, 2.65, 1.35, .95); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winWide(F, q, .15, col, pl); sill(F, q, WHITE); if (rnd() < .4) AC(q.a + .5, y0 + .22); }); F.bx(0, w, y0 - .12, y0 + .12, 0, .1, WHITE, { strip: 'ledge', bottom: true }); void b;
     } else if (sty === 'brickframe') {
       const n = Math.max(2, Math.round(w / 4.2)), b = w / n; for (let i = 0; i < n; i++) for (const s of [.29, .71]) ops.push({ a: b * (i + s) - .72, b: b * (i + s) + .72, s: y0 + .95, t: y0 + 2.35 });
-      F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winNar(F, q, .14, col, pl); sill(F, q, WHITE, .07); if (rnd() < .25) acUnit(FD, (q.a + q.b) / 2, y0 + .2); });
+      F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winNar(F, q, .14, col, pl); sill(F, q, WHITE, .07); if (rnd() < .25) AC((q.a + q.b) / 2, y0 + .2); });
       for (let i = 0; i <= n; i++) F.bx(Math.max(0, b * i - .2), Math.min(w, b * i + .2), y0, y1, 0, .14, WHITE, { strip: 'concw', top: false }); F.bx(0, w, y1 - .4, y1, 0, .11, WHITE, { strip: 'ledge', bottom: true });
     } else if (sty === 'grid') {
-      const n = Math.max(2, Math.round(w / 3.3)), b = w / n; for (let i = 0; i < n; i++) ops.push({ a: b * i + .2, b: b * (i + 1) - .2, s: y0 + .85, t: y0 + 2.55 }); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winWide(F, q, .12, col, pl); if (rnd() < .3) acUnit(FD, q.a + .6, y0 + .16, .02); });
+      const n = Math.max(2, Math.round(w / 3.3)), b = w / n; for (let i = 0; i < n; i++) ops.push({ a: b * i + .2, b: b * (i + 1) - .2, s: y0 + .85, t: y0 + 2.55 }); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winWide(F, q, .12, col, pl); if (rnd() < .3) AC(q.a + .6, y0 + .16, .02); });
       for (let i = 0; i <= n; i++) F.bx(Math.max(0, b * i - .15), Math.min(w, b * i + .15), y0, y1, 0, .38, WHITE, { strip: 'concw', top: false }); F.bx(-.02, w + .02, y1 - .18, y1 + .12, 0, .44, WHITE, { strip: 'ledge', bottom: true });
     } else if (sty === 'ribbon') {
       const o = { a: .5, b: w - .5, s: y0 + .9, t: y0 + 2.3 }, n = Math.max(1, Math.round((w - 1) / 3.2)), b = (w - 1) / n; F.cut(0, w, y0, y1, wall, col, [o]); F.win(o, .2, 'ribbon', null, 0, col, [0, 0, 0, 0]);
       for (let i = 0; i < n; i++) { const on = rnd() < pl, h = i & 1 ? .5 : 0; B.lit(on ? rr(.5, .85) : 0, on ? nightOf('ribbon', 'ribbonN') : null, 1); F.q(o.a + b * i, o.a + b * (i + 1), o.s, o.t, -.18, subUV('ribbon', h, 0, h + .5, 1), WHITE); B.lit(); F.bx(o.a + b * i - .04, o.a + b * i + .04, o.s, o.t, -.18, -.05, C.alu, { top: false }); }
-      sill(F, o, WHITE, .1); for (let i = 1; i < n; i++) if (rnd() < .25) acUnit(FD, o.a + b * i, y0 + .16);
+      sill(F, o, WHITE, .1); for (let i = 1; i < n; i++) if (rnd() < .25) AC(o.a + b * i, y0 + .16);
     } else if (sty === 'plaster') {
       // 왼쪽 계단실은 창이 반 층씩 어긋난다
       const sw = 2.7, q = { a: .75, b: 1.95, s: y0 + 2.05, t: y0 + 2.95 }; F.cut(0, sw, y0, y1, wall, mulc(col, .93), [q]); winNar(F, q, .12, col, .75, 'nn6'); F.bx(sw - .08, sw + .08, y0, y1, 0, .1, WHITE, { strip: 'concw', top: false });
       const n = Math.max(1, Math.round((w - sw - .4) / 2.9)), b = (w - sw - .4) / n; for (let i = 0; i < n; i++) { const m = sw + .3 + b * (i + .5), h = (i + f) % 3 ? .76 : .55; ops.push({ a: m - h, b: m + h, s: y0 + .95, t: y0 + 2.3 }); } F.cut(sw, w, y0, y1, wall, col, ops);
-      ops.forEach(q => { winNar(F, q, .12, col, .22); sill(F, q, WHITE, .06); if (rnd() < .5) acUnit(FD, q.b + .55 < w - .5 ? q.b + .55 : q.a - .55, y0 + rr(.5, 1)); if (rnd() < .3) for (let k = 0; k < 5; k++) FD.bx(q.a + (q.b - q.a) * k / 4 - .015, q.a + (q.b - q.a) * k / 4 + .015, q.s, q.t, .04, .07, C.steel, { top: false }); });
+      ops.forEach(q => { winNar(F, q, .12, col, .22); sill(F, q, WHITE, .06); if (rnd() < .5) AC(q.b + .55 < w - .5 ? q.b + .55 : q.a - .55, y0 + rr(.5, 1)); if (rnd() < .3) for (let k = 0; k < 5; k++) FD.bx(q.a + (q.b - q.a) * k / 4 - .015, q.a + (q.b - q.a) * k / 4 + .015, q.s, q.t, .04, .07, C.steel, { top: false }); });
       pipe(F, sw + .2, y0, y1, C.pvc, .06); if (f === floors - 1) pipe(F, w - .25, SH, H, C.gas, .035);
     } else if (sty === 'curtain') {
       const cw = w * .6; if (!f) { const o = { a: .5, b: cw, s: y0 + .35, t: H - .35 }; for (let k = 0; k < floors; k++) F.cut(0, cw + .3, Y(k), Y(k) + FH, wall, col, [{ a: .5, b: cw, s: k ? Y(k) : o.s, t: k < floors - 1 ? Y(k) + FH : o.t }]); F.win(o, .22, 'ribbon', null, 0, col, [0, 0, 0, 0]);
         const n = Math.max(1, Math.round((cw - .5) / 3)), rows = Math.round((o.t - o.s) / 1.45), b = (cw - .5) / n, h = (o.t - o.s) / rows; for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) { const on = rnd() < pl * .9 && r % 2, c = i & 1 ? .5 : 0; B.lit(on ? rr(.5, .8) : 0, on ? nightOf('ribbon', 'ribbonN') : null, 1); F.q(.5 + b * i, .5 + b * (i + 1), o.s + h * r, o.s + h * (r + 1), -.2, subUV('ribbon', c, 0, c + .5, 1), r % 2 ? WHITE : [.62, .72, .74]); B.lit(); }
         for (let i = 1; i < n; i++) F.bx(.5 + b * i - .05, .5 + b * i + .05, o.s, o.t, -.2, -.06, C.alu, { top: false }); }
-      const q = { a: cw + .3 + (w - cw - .3) * .18, b: w - (w - cw) * .2, s: y0 + .95, t: y0 + 2.25 }; F.cut(cw + .3, w, y0, y1, wall, col, [q]); winNar(F, q, .13, col, pl); sill(F, q, WHITE); if (rnd() < .6) acUnit(FD, (q.a + q.b) / 2, y0 + .2);
+      const q = { a: cw + .3 + (w - cw - .3) * .18, b: w - (w - cw) * .2, s: y0 + .95, t: y0 + 2.25 }; F.cut(cw + .3, w, y0, y1, wall, col, [q]); winNar(F, q, .13, col, pl); sill(F, q, WHITE); if (rnd() < .6) AC((q.a + q.b) / 2, y0 + .2);
     } else if (sty === 'veranda') {
-      const top = f === floors - 1; if (!top) { bay(3.4, 1.55, 1.35, .95); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winNar(F, q, .13, col, pl); sill(F, q, WHITE); if (rnd() < .3) acUnit(FD, q.b + .5, y0 + .5); }); F.bx(0, w, y1 - .15, y1 + .1, 0, .09, WHITE, { strip: 'ledge', bottom: true }); }
+      const top = f === floors - 1; if (!top) { bay(3.4, 1.55, 1.35, .95); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winNar(F, q, .13, col, pl); sill(F, q, WHITE); if (rnd() < .3) AC(q.b + .5, y0 + .5); }); F.bx(0, w, y1 - .15, y1 + .1, 0, .09, WHITE, { strip: 'ledge', bottom: true }); }
       else {   // 꼭대기 층은 살림집: 안으로 물린 베란다 + 난간 + 기와 차양
         const dp = 1.3; ops.push({ a: .5, b: w * .58, s: y0, t: y1 - .3 }); const q2 = { a: w * .7, b: w * .7 + 1.5, s: y0 + .95, t: y0 + 2.2 }; ops.push(q2); F.cut(0, w, y0, y1, wall, col, ops); winNar(F, q2, .12, col, .5); const v = ops[0]; F.win(v, dp, 'w0', null, 0, col, [0, 0, 0, 0]); const n = Math.max(1, Math.round((v.b - v.a) / 2.8)), b = (v.b - v.a) / n;
         for (let i = 0; i < n; i++) { const k = pick(WIDE), on = rnd() < .5; B.lit(on ? .8 : 0, on ? nightOf(k, pick(WN)) : null, 1); F.q(v.a + b * i + .05, v.a + b * (i + 1) - .05, y0 + .1, y0 + 2.4, -dp + .02, cellUV(k), WHITE); B.lit(); }
@@ -152,7 +153,7 @@ export function shopHouse(B, Dg, [x1, x2, z1, z2, fl], key, idx, lamps, force) {
     } else if (sty === 'bath') {
       bay(2.4, 1.5, .6, 1.75); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { F.win(q, .12, pick(NAR), rnd() < .3 ? 'nn6' : null, .7, col); }); F.bx(0, w, y1 - .16, y1 + .1, 0, .1, WHITE, { strip: 'ledge', bottom: true }); if (rnd() < .8) pipe(FD, w * .5, y0, y1, C.pvc, .08);
     } else {
-      bay(3.2, 2.5, 1.2, .85); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winWide(F, q, .12, col, .3, true); sill(F, q, WHITE); if (rnd() < .4) acUnit(FD, q.a + .5, y0 + .15); }); F.bx(0, w, y0 - .1, y0 + .08, 0, .1, WHITE, { strip: 'ledge', bottom: true });
+      bay(3.2, 2.5, 1.2, .85); F.cut(0, w, y0, y1, wall, col, ops); ops.forEach(q => { winWide(F, q, .12, col, .3, true); sill(F, q, WHITE); if (rnd() < .4) AC(q.a + .5, y0 + .15); }); F.bx(0, w, y0 - .1, y0 + .08, 0, .1, WHITE, { strip: 'ledge', bottom: true });
     }
   }
   for (const k of 'nsew') if (k !== key && faceSeen(x1, x2, z1, z2, k)) sideWall(new Face(B, ...S[k]), Dg, sty === 'ribbon' || sty === 'tile4' || sty === 'curtain' || sty === 'bath' ? pick(['concw', 'concc']) : wall, jit(WHITE, .1), H);
@@ -167,7 +168,7 @@ export function shopHouse(B, Dg, [x1, x2, z1, z2, fl], key, idx, lamps, force) {
     rooftop(B, Dg, x1, x2, z1, z2, H, key, { wall, tint: sty === 'ribbon' ? [.95, .95, .95] : WHITE, ph: sty === 'grid' ? .9 : 1.1 });
     // 위층 간판: 돌출간판 1~3개 · 창 사이 가로 간판
     const nb = 1 + (rnd() * Math.min(3, floors) | 0), end = rnd() < .5 ? .28 : w - .28; for (let i = 0; i < nb; i++) blade(F, end, SH + .5 + i * 2.75, 2.45, sty === 'bath' && !i ? 10 : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13][vK++ * 5 % 13], rnd() < .3);
-    if (rnd() < .5 && sty !== 'curtain' && sty !== 'bath' && sty !== 'grid') { const f = rnd() * floors | 0, sw = Math.min(w - 1.6, 4.9), a = rr(.6, w - sw - .9), on = rnd() < .35, y = SH + f * FH + (f ? -.28 : .08); B.lit(on ? .9 : 0); F.bx(a, a + sw, y + .02, y + .84, .02, .24, WHITE, { uv: cellUV('g' + pick([3, 7, 8, 17, 6])), side: cellUV('white'), sideCol: C.steel, bottom: true }); B.lit(); }
+    if (sf >= 0) { const f = sf, sw = Math.min(w - 1.6, 4.9), a = rr(.6, w - sw - .9), on = rnd() < .35, y = SH + f * FH + (f ? -.28 : .08); B.lit(on ? .9 : 0); F.bx(a, a + sw, y + .02, y + .84, .02, .24, WHITE, { uv: cellUV('g' + pick([3, 7, 8, 17, 6])), side: cellUV('white'), sideCol: C.steel, bottom: true }); B.lit(); }
     if (sty === 'bath') { const cx = (x1 + x2) / 2 + (key === 'n' || key === 's' ? w * .3 : key === 'w' ? 3.5 : -3.5), cz = (z1 + z2) / 2 + (key === 's' ? -3 : key === 'n' ? 3 : w * .25), y2 = 20; B.cyl(cx, cz, H, y2, .95, .68, 12, [1, .86, .78], { strip: 'brickv', topCol: C.dark }); for (const y of [y2 - 1.2, y2 - 3.4]) { const r = .68 + .27 * (y2 - y) / (y2 - H) + .02; B.cyl(cx, cz, y, y + .8, r, r - .02, 12, C.white, { top: false }); } }
   }
   if (rnd() < .5) pipe(FD, w - .12, SH, H, C.pvc, .05);
@@ -177,7 +178,7 @@ export function shopHouse(B, Dg, [x1, x2, z1, z2, fl], key, idx, lamps, force) {
 function outStair(F, u0, u1, y0, floors, fh) {
   const g = F.g, d = 1.15, x = (u, e) => F.x(u, e), z = (u, e) => F.z(u, e);
   for (let f = 0; f < floors; f++) { const y = y0 + f * fh, dir = f & 1, a = dir ? u1 : u0, b = dir ? u0 : u1;   // 앞쪽 비스듬한 난간벽 (한 층 오름)
-    if (f < floors - 1) { const s0 = dir ? y + fh : y, s1 = dir ? y : y + fh; g.quad(x(u0, d), s0 - .12, z(u0, d), x(u1, d), s1 - .12, z(u1, d), x(u1, d), s1 + .72, z(u1, d), x(u0, d), s0 + .72, z(u0, d), [0, stripV('concw', .4), (u1 - u0) / WRAP, stripV('concw', 1.3)], WHITE); g.rod(x(u0, d), s0 + 1.0, z(u0, d), x(u1, d), s1 + 1.0, z(u1, d), .035, C.rail); for (let k = 0; k <= 4; k++) { const t = k / 4, u = u0 + (u1 - u0) * t, q = s0 + (s1 - s0) * t; g.rod(x(u, d), q + .7, z(u, d), x(u, d), q + 1, z(u, d), .02, C.rail); } }
+    if (f < floors - 1) { const s0 = dir ? y + fh : y, s1 = dir ? y : y + fh; g.quad(x(u0, d), s0 - .12, z(u0, d), x(u1, d), s1 - .12, z(u1, d), x(u1, d), s1 + .72, z(u1, d), x(u0, d), s0 + .72, z(u0, d), [0, stripV('concc', .4), (u1 - u0) / WRAP, stripV('concc', 2.9)], [.8, .76, .7]); g.rod(x(u0, d), s0 + 1.0, z(u0, d), x(u1, d), s1 + 1.0, z(u1, d), .035, C.rail); for (let k = 0; k <= 4; k++) { const t = k / 4, u = u0 + (u1 - u0) * t, q = s0 + (s1 - s0) * t; g.rod(x(u, d), q + .7, z(u, d), x(u, d), q + 1, z(u, d), .02, C.rail); } }
     F.bx(u0 - .1, u1 + .1, y - .14, y, 0, d, WHITE, { strip: 'ledge', bottom: true }); void a; void b; }
   F.bx(u0 - .15, u1 + .15, y0 + floors * fh - .1, y0 + floors * fh + .04, 0, d + .2, WHITE, { strip: 'ledge', bottom: true });
 }

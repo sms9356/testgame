@@ -1,7 +1,7 @@
 // 담장 밖 동네 길바닥 · 전봇대 · 세워 둔 차 · 먼 아파트 · 스카이라인 (v574)
 import * as THREE from './vendor/three.module.js';
 import { carParts } from './carKit.js?v=573';
-import { Geo, Face, sides, faceSeen, cellUV, subUV, nightOf, stripV, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=573';
+import { Face, sides, faceSeen, cellUV, subUV, nightOf, stripV, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=573';
 
 export const SODIUM = [1, .35, .05];
 const C = { conc: hex(0xb0aca2), arm: hex(0x46474a), trans: hex(0x8d9294), steel: hex(0x4a5054), tire: hex(0x161616), glass: hex(0x1a2128), chrome: hex(0xa8acb0), head: hex(0xc8ccd0), tail: hex(0x6a1010), yellow: hex(0xd8aa30), curb: [1, 1, 1] };
@@ -13,7 +13,7 @@ export function pole(B, D, x, z, sx, sz, ox, oz, k, lamps, halos) {
   B.cyl(x, z, .55, 1.5, .212, .206, 8, WHITE, { uv: cellUV('hazard'), top: false });
   const bar = (y, l) => { B.rod(x - oz * l, y, z - ox * l, x + oz * l, y, z + ox * l, .055, C.arm, 4); for (const q of [-.92, -.35, .35, .92]) D.rod(x + oz * l * q, y, z + ox * l * q, x + oz * l * q, y + .22, z + ox * l * q, .045, [.72, .7, .66], 4); };
   bar(10.9, 1.2); bar(10.0, .95);
-  if (k % 2 === 0) { for (const s of [-.62, .62]) { side(s, 8.1, .27, .95, C.trans, { dome: .06 }); side(s, 9.05, .06, .22, [.7, .68, .64]); } B.rod(x - sx * .95, 8.02, z - sz * .95, x + sx * .95, 8.02, z + sz * .95, .06, C.arm, 4); }
+  if (k % 2 === 0) { for (const s of [-.62, .62]) { side(s, 8.1, .27, .95, C.trans, { dome: .06 }); B.asSoft(() => side(s, 9.05, .06, .22, [.7, .68, .64])); } B.rod(x - sx * .95, 8.02, z - sz * .95, x + sx * .95, 8.02, z + sz * .95, .06, C.arm, 4); }
   D.box(x - .17 + ox * .02, x + .17 + ox * .02, 5.2, 5.75, z - .24, z + .24, [.62, .63, .6]); if (k % 3 === 1) D.box(x - .2, x + .2, 1.7, 2.3, z - .26, z + .26, [.66, .64, .58]);
   for (let y = 2.2; y < 7.4; y += .55) D.rod(x - sx * .26, y, z - sz * .26, x + sx * .26, y, z + sz * .26, .012, C.arm);
   // 등: 팔 끝에 납작한 머리, 아래를 비춘다
@@ -61,8 +61,8 @@ export function car(g, x, z, ry, kind, near = false) {
   const F = S.b[1][0] + .012, R = S.b.at(-2)[0] - .012, yl = (S.b[1][1] + S.b[2][1]) / 2; for (const s of [1, -1]) { const a = s * (W - .1), b = s * (W - .42), l = Math.max(a, b), r = Math.min(a, b); q(P(F, l), yl - .12, P(F, r), yl - .12, P(F - .06, r), yl + .06, P(F - .06, l), yl + .06, w0, C.head); q(P(R, r), yl - .1, P(R, l), yl - .1, P(R + .02, l), yl + .12, P(R + .02, r), yl + .12, w0, C.tail); }
   { const u = pl(plateK++ % 8), y = S.b[1][1] - .16; q(P(R, -.26), y, P(R, .26), y, P(R, .26), y + .12, P(R, -.26), y + .12, u, WHITE); q(P(F, .26), y - .05, P(F, -.26), y - .05, P(F, -.26), y + .07, P(F, .26), y + .07, u, WHITE); }
   const wheel = (f, s) => { const r = S.r, o = P(f, (W + .01) * s), h = P(f, (W + .022) * s), at = (c, t, v) => [c[0] + sn * Math.cos(t) * v, r + Math.sin(t) * v, c[1] + cs * Math.cos(t) * v], fan = (c, t, v, k) => { const A = at(c, t, v), B = at(c, t + .7854, v), D = at(c, t + 1.5708, v), O = [c[0], r, c[1]]; s > 0 ? g.quad(...O, ...A, ...B, ...D, w0, k) : g.quad(...O, ...D, ...B, ...A, w0, k); };
-    for (let k = 0; k < 4; k++) { fan(o, k * 1.5708, r, C.tire); fan(h, k * 1.5708, r * .58, C.chrome); } };
-  for (const s of [1, -1]) { wheel(S.wb, s); wheel(-S.wb, s); }
+    for (let k = 0; k < 4; k++) { fan(o, k * 1.5708, r, C.tire); fan(h, k * 1.5708, r * .5, [.3, .31, .32]); } };
+  g.asSoft(() => { for (const s of [1, -1]) { wheel(S.wb, s); wheel(-S.wb, s); } });
   if (n === 'cab') {   // 짐칸: 바닥 · 옆 문짝 · 덮개 짐
     const bx = (f1, f2, s1, s2, y1, y2, c, uv = w0) => { const A = P(f1, s2), B = P(f1, s1), D = P(f2, s1), E = P(f2, s2); q(A, y1, B, y1, B, y2, A, y2, uv, c); q(B, y1, D, y1, D, y2, B, y2, uv, c); q(D, y1, E, y1, E, y2, D, y2, uv, c); q(E, y1, A, y1, A, y2, E, y2, uv, c); q(A, y2, B, y2, D, y2, E, y2, uv, mulc(c, 1.1)); };
     bx(.7, -2.4, -.84, .84, .62, .78, C.steel); bx(.7, .64, -.84, .84, .78, 1.2, body); bx(-2.34, -2.4, -.84, .84, .78, 1.15, body); bx(.64, -2.34, .8, .84, .78, 1.15, body); bx(.64, -2.34, -.84, -.8, .78, 1.15, body); if (rnd() < .6) bx(.4, -2.0, -.7, .7, .8, rr(1.2, 1.7), pick([hex(0x3d6a55), hex(0x35557c), hex(0x9a8a6a)]), subUV('goods', 0, 0, .3, .5));
@@ -84,11 +84,11 @@ export function busStop(B, lamps, halos) {
   for (const [x, z] of [[x0, zb], [x1, zb], [x0, zf + .3], [x1, zf + .3], [11, zb]]) B.box(x - .05, x + .05, .14, 2.65, z - .05, z + .05, sh);
   B.box(x0 - .3, x1 + .3, 2.62, 2.8, zf - .3, zb + .2, sh, w0, ''); B.box(x0 - .1, x1 + .1, 2.8, 2.88, zf - .1, zb, [.5, .52, .52]);
   B.lit(.8); B.box(10.1, 11.9, 2.54, 2.61, 84.45, 84.65, WHITE, cellUV('lamp'), 't'); B.lit();   // 처마 밑 등
-  for (const [a, b] of [[x0 + .05, 10.95], [11.05, x1 - .05]]) { B.lit(0, null, 1); B.box(a, b, .55, 2.35, zb - .02, zb + .02, [.32, .4, .42]); B.lit(); B.box(a, b, .5, .55, zb - .04, zb + .04, sh); B.box(a, b, 2.35, 2.4, zb - .04, zb + .04, sh); }
+  for (const [a, b] of [[x0 + .05, 10.95], [11.05, x1 - .05]]) { B.lit(0, null, 1); B.box(a, b, .55, 2.35, zb - .02, zb + .02, [.12, .16, .17]); B.lit(); B.box(a, b, .5, .55, zb - .04, zb + .04, sh); B.box(a, b, 2.35, 2.4, zb - .04, zb + .04, sh); }
   for (let k = 0; k < 3; k++) B.box(x0 + .5, x1 - .5, .54, .58, zb - .55 + k * .16, zb - .43 + k * .16, hex(0x8a5a34)); for (const x of [x0 + .9, 11, x1 - .9]) B.box(x - .04, x + .04, .14, .54, zb - .5, zb - .12, C.steel);
   B.box(x1 - .1, x1 + .1, .4, 2.45, zf + .3, zb - .05, sh); const ad = new Face(B, [x1 + .11, zb - .15], [x1 + .11, zf + .4], [1, 0]), ad2 = new Face(B, [x1 - .11, zf + .4], [x1 - .11, zb - .15], [-1, 0]); B.lit(.9); ad.q(.0, ad.w, .6, 2.35, 0, cellUV('ad'), WHITE); ad2.q(0, ad2.w, .6, 2.35, 0, cellUV('ad'), WHITE); B.lit();
   B.rod(15.25, .14, 82.6, 15.25, 3.05, 82.6, .045, C.steel, 6); const s = cellUV('bus'); B.lit(.12); B.quad(15.62, 2.2, 82.55, 14.88, 2.2, 82.55, 14.88, 2.95, 82.55, 15.62, 2.95, 82.55, s, WHITE); B.quad(14.88, 2.2, 82.65, 15.62, 2.2, 82.65, 15.62, 2.95, 82.65, 14.88, 2.95, 82.65, s, WHITE); B.lit();
-  lamps.push([11, 2.4, 84.5, .85, .82, .68, 11]); halos.push([11, 2.5, 84.5, .6, .56, .42]);
+  lamps.push([11, 2.4, 84.5, .6, .57, .46, 11]); halos.push([11, 2.5, 84.5, .6, .56, .42]);
 }
 // ── 놀이터 (상가 사이 작은 어린이공원) ──
 export function playground(B, lamps, halos) {

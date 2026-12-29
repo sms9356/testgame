@@ -17,13 +17,13 @@ export const PLACE = {
   'main:study': [['BLNK', 9.96, .35, 0, .90, 'lvBlnk2'], ['PNCS', 8.05, 4.50, HP, .75, 'lvPncs'], ['PNCS', 10.20, 6.70, -HP, .75], ['PNCS', 11.07, 7.60, HP, .75]],
   'main:club': [['SLPJ', 39.86, .36, 0, .90, 'lvSlpj3']],
   'annex:lounge': [['PNCS', 18.75, 3.30, .7, .75]],
-  'annex:math': [['STRY', 22.14, 2.12, -HP, .90, 'lvStry1'], ['ERCL', 22.15, 3.93, -HP, .90, 'lvErcl']],
+  'annex:math': [['STRY', 22.14, 2.12, -HP, .90, 'lvStry1'], ['ERCL', 22.15, 2.96, -HP, .90, 'lvErcl']],
   'annex:english': [['GLOB', 8.62, .30, .3, 1.20, 'lvGlob2']],
-  'annex:prep': [['GLOB', -11.58, 9.74, PI, .90, 'lvGlob3'], ['AQUA', -10.68, 9.75, PI, .90, 'lvAqua2']],
+  'annex:prep': [['GLOB', -11.58, 9.74, PI, .90, 'lvGlob3'], ['AQUA', -10.425, 9.75, PI, .90, 'lvAqua2']],
   'annex:tech': [['GUIL', 11.02, 8.50, PI, .74, 'lvGuil']],
   'annex:art': [['GUIL', -10.45, 3.92, 0, .78, 'lvGuil']],
   'annex:music': [['STRY', -20.60, 9.72, PI, .93, 'lvStry1']],
-  'annex:band': [['BLNK', -5.20, 3.62, -HP, .45, 'lvBlnk1']],
+  'annex:band': [['BLNK', -5.255, 3.62, -HP, .45, 'lvBlnk1']],
 };
 // 복도: 층마다 [모델, x, z, 방향, 높이, 이름표]
 export const HALL = { main: { 0: [['RECY', 17.45, -3.39, 0, .012, 'lvRecy'], ['TRBG', 16.50, -3.36, .06, .012, 'lvTrbg']], 1: [['ERCL', -11.68, -.34, PI, .91, 'lvErcl']] }, annex: { 1: [['RECY', -15.50, -3.39, 0, .012, 'lvRecy']], 2: [['TRBG', 19.75, -.36, PI, .012, 'lvTrbg']] } };

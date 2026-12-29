@@ -48,7 +48,7 @@ const pcase = (C, x, y, z, ry, col = 0x3a5a86) => make(C, x, y, z, ry).box(.20, 
 // 벽 콘센트 (두 구): 녹색 징두리 높이에서는 마감 두께만큼 더 나온다
 const outlet = (C, R, s, u, y = .3) => { const d = s === 'W' ? 1 : -1, x = s === 'W' ? R.x1 : R.x2, n = .014, q = (m, a, b, y1, y2, z1, z2) => C.box(m, Math.min(x + d * a, x + d * b), Math.max(x + d * a, x + d * b), R.y0 + y1, R.y0 + y2, z1, z2); q('white', n, n + .009, y, y + .075, u - .06, u + .06); for (const e of [-.028, .028]) q('rubber', n + .009, n + .0105, y + .022, y + .053, u + e - .014, u + e + .014); };
 // 본관 방 벽 아랫단 녹색 칠을 옆벽에도 잇는다 (북 · 남 벽 구석 기둥 사이)
-const wainMain = (C, R) => { for (const w of [0, 1]) { const q = (key, d, y1, y2) => C.box(key, w ? R.x2 - d : R.x1 - .001, w ? R.x2 + .001 : R.x1 + d, R.y0 + y1, R.y0 + y2, R.z1 + .163, R.z2 - .113); q('wain', .012, .003, 1.2); q('skirt', .027, .003, .12); } };
+const wainMain = (C, R) => { for (const w of [0, 1]) { const q = (key, d, y1, y2) => C.box(key, w ? R.x2 - d : R.x1 - .001, w ? R.x2 + .001 : R.x1 + d, R.y0 + y1, R.y0 + y2, R.z1 + .163, R.z2 - .113); q('wain', .012, .003, 1.2); q('skirt', .019, .003, .12); } };
 // 윗면이 판판하지 않은 가구(북트럭 · 복합기 · 사전 받침대 …)와 잡동사니 위에는 단서 · 쪽지가 얹히지 않게 한다 (rebuildGame 의 noSurf)
 const bare = (C, L, re) => { for (const q of L) if (re.test(q.m) && (q.c || q.cs)) for (const c of C.col) if (!c.noSurf && Math.abs(c.y1 - q.y) < .001 && c.x1 > q.x - 1.6 && c.x2 < q.x + 1.6 && c.z1 > q.z - 1.6 && c.z2 < q.z + 1.6 && (q.cs || [[(q.cx || 0) - q.c[0], (q.cx || 0) + q.c[0], (q.cz || 0) - q.c[1], (q.cz || 0) + q.c[1], q.c[2]]]).some(b => Math.abs(q.x + b[0] - c.x1) < .002 && Math.abs(q.z + b[2] - c.z1) < .002 && Math.abs(q.y + b[4] - c.y2) < .002)) c.noSurf = true; };
 const cover = (C, R, x, z, hx, hz, y, h = .07) => C.col.push({ x1: x - hx, x2: x + hx, z1: z - hz, z2: z + hz, y1: R.y0 + y, y2: R.y0 + y + h, noSurf: true });
@@ -92,7 +92,7 @@ ROOMS['main:library'] = {
     for (const [u, v, d, a] of [[1.95, 5.92, .56, 0], [1.95, 6.50, .55, .04], [1.95, 7.10, .70, .42], [4.40, 5.90, .55, 0], [4.40, 6.52, .57, -.05], [4.40, 7.08, .55, 0], [6.85, 5.90, .56, .03], [6.85, 6.50, .55, 0], [6.85, 7.10, .58, -.06]]) chair(u - d, v, HP + a);
     for (const [u, v, d, a] of [[1.95, 5.90, .55, 0], [1.95, 6.52, .56, 0], [1.95, 7.10, .55, .04], [4.40, 5.92, .72, -.5], [4.40, 6.50, .55, 0], [4.40, 7.10, .56, .05], [6.85, 5.92, .56, 0], [6.85, 6.48, .68, .3], [6.85, 7.10, .55, 0]]) chair(u + d, v, -HP + a);
     // 창가: 낮은 서가 여덟 · 추천도서 섬(낮은 서가 넷) · 큰 사전 받침대 · 발판
-    for (let i = 0; i < 8; i++) k.put(Rm('BKL'), X(1.25 + i * .9025), Z(9.745), PI, { c: [.45, .15, .85], top: .85 });
+    for (let i = 0; i < 8; i++) k.put(Rm('BKL'), X(1.25 + i * .9025), Z(9.725), PI, { c: [.45, .15, .85], top: .85 });
     for (const [u, i] of [[3.75, 0], [4.655, 1]]) { k.put(Rm('BKL'), X(u), Z(8.349), PI, { c: [.45, .15, .85], top: .85, ...(i ? {} : { t: 'pickL2' }) }); k.put(Rm('BKL'), X(u), Z(8.651), 0, { c: [.45, .15, .85], top: .85 }); }
     k.put(Fa('DCTS'), X(5.66), Z(8.44), PI - .06, { c: [.33, .24, 1.12], so: 'book' }); k.put(Fa('STEP'), X(.62), Z(8.42), .4, { c: [.2, .2, .36] });
     k.put('potted_plant_04', X(8.25), Z(9.56), .5, { s: 1.9, c: [.165, .165, .51] });

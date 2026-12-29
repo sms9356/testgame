@@ -1,5 +1,6 @@
 // 서린고 : 잊혀진 시간 — 초실사 캐릭터 피부 모공·홍채·직물 탄젠트 노멀맵(NormalMap) + 생체역학 본 IK 엔진 (v144)
 import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=573';
+import { createMotion } from './npcMotion.js?v=573';
 // ── 인물 셰이더 V3 (v569): 피부 산란 · 두 겹 광택 / 눈 각막 반사 / 교복 능직 결 — WebGL 전용, ?nochar3 로 모두 끈다 ──
 //   규칙: ① 더하는 빛은 모두 directLight.color 에 비례한다(빛 0 → 정확히 0, 스스로 빛나지 않는다) ② 등급은 uCQ(0 낮음 · 1 보통 · 2 높음) 유니폼 하나
 //   ③ 끼운 이름은 npc 로 시작하고 main 안의 임시 변수는 { } 로 감싼다 ④ 끼울 자리(#include)가 하나라도 없으면 그 재질은 원래 셰이더 그대로 둔다
@@ -581,117 +582,8 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
     } catch (e) {}
   }
 
-  function extractHumanRig(model) {
-    const b = name => model.getObjectByName(name);
-    return {
-      pelvis: b('pelvis'),
-      spine1: b('spine_01'),
-      spine2: b('spine_02'),
-      spine3: b('spine_03'),
-      neck: b('neck_01'),
-      head: b('head'),
-      clavL: b('clavicle_l'),
-      clavR: b('clavicle_r'),
-      armL: b('upperarm_l'),
-      foreL: b('lowerarm_l'),
-      handL: b('hand_l'),
-      armR: b('upperarm_r'),
-      foreR: b('lowerarm_r'),
-      handR: b('hand_r'),
-      thighL: b('thigh_l'),
-      calfL: b('calf_l'),
-      footL: b('foot_l'),
-      ballL: b('ball_l'),
-      thighR: b('thigh_r'),
-      calfR: b('calf_r'),
-      footR: b('foot_r'),
-      ballR: b('ball_r'),
-      lookYaw: 0,
-      lookPitch: 0,
-      turnLean: 0,
-      walkBlend: 0,
-      gaitPhase: 0,
-      lastPos: null,
-      lastHolderYaw: null,
-      phaseSeed: Math.random() * Math.PI * 2,
-      speed: 0, workK: 0, idleK: 1,
-      fingers: ['index', 'middle', 'ring', 'pinky'].flatMap(f => ['_l', '_r'].map(sd => b(f + '_02' + sd))).filter(Boolean),
-      applied: { nx: 0, ny: 0, hx: 0, hy: 0, hz: 0, sx: 0, cz: 0, pz: 0, sz: 0, fx: 0 }
-    };
-  }
-
-  function clearAppliedOffsets(rig) {
-    if (!rig || !rig.applied) return;
-    const a = rig.applied;
-    if (rig.neck) { rig.neck.rotation.x -= a.nx; rig.neck.rotation.y -= a.ny; }
-    if (rig.head) { rig.head.rotation.x -= a.hx; rig.head.rotation.y -= a.hy; rig.head.rotation.z -= a.hz; }
-    if (rig.spine3) rig.spine3.rotation.x -= a.sx;
-    if (rig.clavL) rig.clavL.rotation.z -= a.cz;
-    if (rig.clavR) rig.clavR.rotation.z += a.cz;
-    if (rig.pelvis) rig.pelvis.rotation.z -= a.pz;
-    if (rig.spine2) rig.spine2.rotation.z -= a.sz;
-    if (a.fx) for (const f of rig.fingers) f.rotation.z -= a.fx;
-    a.nx = a.ny = a.hx = a.hy = a.hz = a.pz = a.sz = a.fx = a.sx = a.cz = 0;
-  }
-
-  // ── 3. 휴머노이드 생체역학 모션 시스템 (HumanoidMotionSystem: Analytic Limb Aiming IK/FK) ──
-  const _vO = THREE.Vector3 ? new THREE.Vector3() : null, _vE = THREE.Vector3 ? new THREE.Vector3() : null, _vFrom = THREE.Vector3 ? new THREE.Vector3() : null, _vTo = THREE.Vector3 ? new THREE.Vector3() : null;
-  const _qDelta = THREE.Quaternion ? new THREE.Quaternion() : null, _qWorld = THREE.Quaternion ? new THREE.Quaternion() : null, _qParentInv = THREE.Quaternion ? new THREE.Quaternion() : null;
-
-  const _phoneTint = THREE.Color ? new THREE.Color(0xbfe3ff) : null;
-  function aimBoneCharSpace(holderYaw, joint, end, lx, ly, lz, blend = 1.0) {
-    if (!joint || !end || !_vO || !_qDelta) return;
-    joint.updateWorldMatrix(true, false);
-    end.updateWorldMatrix(true, false);
-    joint.getWorldPosition(_vO);
-    end.getWorldPosition(_vE);
-    _vFrom.subVectors(_vE, _vO).normalize();
-    const sinY = Math.sin(holderYaw), cosY = Math.cos(holderYaw);
-    _vTo.set(lx * cosY + lz * sinY, ly, -lx * sinY + lz * cosY).normalize();
-    _qDelta.setFromUnitVectors(_vFrom, _vTo);
-    joint.getWorldQuaternion(_qWorld);
-    _qDelta.multiply(_qWorld);
-    joint.parent.getWorldQuaternion(_qParentInv).invert();
-    _qParentInv.multiply(_qDelta);
-    if (blend >= 0.999) joint.quaternion.copy(_qParentInv);
-    else joint.quaternion.slerp(_qParentInv, blend);
-    joint.updateWorldMatrix(false, true);
-  }
-
-
-  // ── 보폭 보정: 클립마다 "디딤발이 지면을 뒤로 미는 속도" = 클립이 표현하는 이동 속도를 미리 잰다 → 실제 이동 속도로 재생 속도를 맞춰 발 미끄러짐 제거
-  function calibrateStrides(model, clips, rig) {
-    const out = new Map();
-    if (!rig.footL || !rig.footR) return out;
-    const mx = new THREE.AnimationMixer(model), pL = new THREE.Vector3(), pR = new THREE.Vector3(), qL = new THREE.Vector3(), qR = new THREE.Vector3();
-    const par = model.parent; if (par) par.updateMatrixWorld(true);
-    const toLocal = v => (par ? par.worldToLocal(v) : v);
-    for (const clip of clips) {
-      if (!/walk|run/i.test(clip.name)) continue;
-      const act = mx.clipAction(clip); act.play();
-      // 부모(피벗) 공간 +z = 캐릭터 정면. 디딤발(낮은 발)의 z 속도: 정상 보행이면 뒤(-z)로 흐른다.
-      //   이 GLB 들의 Walk/Run 은 시간이 거꾸로 저장돼 있어 디딤발이 앞으로 미끄러진다(문워크) → dir = -1 로 역재생
-      const N = 60, dtS = clip.duration / N, L = [], R = [], bL = new THREE.Vector3(), bR = new THREE.Vector3();
-      // 접지점 = 발목(foot)과 발볼(ball) 중 낮은 쪽 (뒤꿈치→앞꿈치로 구르는 동안 실제로 바닥에 닿은 곳)
-      for (let i = 0; i <= N; i++) {
-        mx.setTime(i * dtS); model.updateMatrixWorld(true);
-        toLocal(rig.footL.getWorldPosition(pL)); toLocal(rig.footR.getWorldPosition(pR));
-        if (rig.ballL) { toLocal(rig.ballL.getWorldPosition(bL)); if (bL.y < pL.y) pL.copy(bL); }
-        if (rig.ballR) { toLocal(rig.ballR.getWorldPosition(bR)); if (bR.y < pR.y) pR.copy(bR); }
-        L.push(pL.y, pL.z); R.push(pR.y, pR.z);
-      }
-      let minY = 1e9; for (let i = 0; i < L.length; i += 2) minY = Math.min(minY, L[i], R[i]);
-      const sp = [];
-      for (const A of [L, R]) for (let i = 2; i < A.length; i += 2) if (A[i] < minY + .015 && A[i - 2] < minY + .015) sp.push((A[i + 1] - A[i - 1]) / dtS);
-      sp.sort((x, y) => x - y);
-      const med = sp.length ? sp[(sp.length * .5) | 0] : 0, dir = med > 0 ? -1 : 1, v = Math.abs(med);
-      const e = model.matrixWorld.elements;
-      if (v > .05) out.set(clip, { v, dir, scale: Math.hypot(e[0], e[1], e[2]) });
-      act.stop(); mx.uncacheAction(clip);
-    }
-    mx.stopAllAction(); mx.setTime(0);
-    return out;
-  }
+  // ── 3. 몸 움직임: 서기 · 걷기 · 뛰기 · 자세 · 손은 npcMotion.js 가 뼈를 직접 세운다. 여기서는 나머지 클립(자기 · 깨어남 · 일어서기)만 재생한다 ──
+  const motion = THREE.Matrix4 ? createMotion({ THREE }) : null;   // 시험용 빈 THREE 에서는 만들지 않는다
   // ── 2차 움직임: 머리카락 · 리본 끈 끝이 몸의 가속에 늦게 따라오는 스프링 (뼈가 없으니 정점 셰이더에서 바인드 공간으로 흔든다 → 그 뒤 스키닝)
   function addSecondaryWobble(model) {
     const sw = { u: { uSwayT: { value: 0 }, uSway: { value: new THREE.Vector3() } }, x: 0, z: 0, vx: 0, vz: 0, lvx: 0, lvz: 0, init: false };
@@ -717,32 +609,6 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
     });
     return done.size ? sw : null;
   }
-  // 민아의 손전등 ("손전등 꺼지면 말해. 내 거 아직 남았어") — 오른손 본에 붙는 작은 펜라이트. 재질 공유
-  let torchMats = null;
-  function attachFlashlight(model, rig) {
-    if (!rig.handR) return null;
-    const mid = model.getObjectByName('middle_01_r'); if (!mid) return null;
-    torchMats ||= { body: new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: .38, metalness: .75 }), lens: new THREE.MeshStandardMaterial({ color: 0xfff2d0, emissive: 0xffe7b0, emissiveIntensity: .6, roughness: .1 }) };
-    model.updateMatrixWorld(true);
-    const hp = rig.handR.getWorldPosition(new THREE.Vector3()), mp = mid.getWorldPosition(new THREE.Vector3());
-    const ws = rig.handR.getWorldScale(new THREE.Vector3()).x || 1;
-    const g = new THREE.Group(); g.name = 'Mina_Flashlight';
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(.014, .012, .15, 12), torchMats.body);
-    const head = new THREE.Mesh(new THREE.CylinderGeometry(.019, .015, .035, 12), torchMats.body); head.position.y = .09;
-    const lens = new THREE.Mesh(new THREE.CircleGeometry(.016, 12), torchMats.lens); lens.position.y = .108; lens.rotation.x = -Math.PI / 2;
-    g.add(body, head, lens); g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    // 손 → 가운뎃손가락 방향을 따라 손바닥 안쪽에 쥔다 (손 로컬 좌표로 변환)
-    const dirW = mp.clone().sub(hp).normalize();
-    const qInv = rig.handR.getWorldQuaternion(new THREE.Quaternion()).invert();
-    const dirL = dirW.clone().applyQuaternion(qInv);
-    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dirL);
-    g.position.copy(mp.clone().sub(hp).multiplyScalar(.75)).applyQuaternion(qInv).divideScalar(ws);
-    g.scale.setScalar(1 / ws);
-    g.visible = false;
-    rig.handR.add(g);
-    return g;
-  }
-
   async function load(id, holder, options = {}) {
     if (!holder || !holder.isObject3D) throw new TypeError(id + ': 유효한 Three.js 그룹이 필요합니다');
     if (pending.has(holder)) return pending.get(holder);
@@ -802,12 +668,9 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
         holder.userData.npcAction = action;
       }
 
-      const rig = extractHumanRig(model, id);
-      const entry = { id, rig, model, strideRef: clips.length ? calibrateStrides(model, clips, rig) : null, sway: null, prop: null };
-      if (rig.thighL && rig.calfL) { model.updateMatrixWorld(true); entry.sitDrop = rig.thighL.getWorldPosition(new THREE.Vector3()).distanceTo(rig.calfL.getWorldPosition(new THREE.Vector3())) * .92; }
-      entry.baseY = model.position.y;
-      { const a0 = holder.userData.npcAction, r0 = a0 && entry.strideRef && entry.strideRef.get(a0.getClip()); if (r0) a0.timeScale = r0.dir; }
-      if (id === 'mina' || id === 'seoyeon') { entry.sway = addSecondaryWobble(model); if (id === 'mina') entry.prop = attachFlashlight(model, rig); }
+      const entry = { id, model, body: null, sway: null };
+      holder.add(pivot); try { entry.body = motion?.create(id, holder, pivot, model) || null; } catch (e) { console.warn('[npc] motion', id, e && e.message); } holder.remove(pivot);   // 뼈 길이를 재고 손에 드는 물건을 붙인다 (prepare 앞: 셰이더를 같이 데운다)
+      if (id === 'mina' || id === 'seoyeon') entry.sway = addSecondaryWobble(model);
       rigs.set(holder, entry);
 
       if (prepare) { try { await prepare(pivot); } catch (e) {} }
@@ -861,215 +724,8 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
   }
 
   const blinkers = [], talkers = new Map();   // talkers: 말할 때 움직이는 입 (Talk 모프)
-  function applyHumanBiomechanics(holder, entry, dt, tNow) {
-    const { id, rig } = entry;
-    if (!rig || holder.userData.seated) return;
-
-    const ph = tNow * 1.65 + rig.phaseSeed;
-    const breath = Math.sin(ph);
-    const sway = Math.sin(ph * 0.52);
-    const curYaw = holder.rotation?.y || 0;
-    if (rig.lastHolderYaw === null) rig.lastHolderYaw = curYaw;
-    let dYaw = curYaw - rig.lastHolderYaw;
-    dYaw = Math.atan2(Math.sin(dYaw), Math.cos(dYaw));
-    rig.lastHolderYaw = curYaw;
-    const targetLean = Math.max(-0.12, Math.min(0.12, -dYaw / Math.max(0.016, dt) * 0.025));
-    rig.turnLean += (targetLean - rig.turnLean) * Math.min(1, dt * 8);
-
-    // 실제 이동 거리 기반 보행 위상(gaitPhase) 및 보행 블렌딩(walkBlend) 계산
-    if (!rig.lastPos && holder.position?.clone) rig.lastPos = holder.position.clone();
-    if (!rig.lastPos) return;
-    const movedDist = Math.hypot(holder.position.x - rig.lastPos.x, holder.position.z - rig.lastPos.z);
-    rig.lastPos.copy(holder.position);
-    rig.speed += (Math.min(8, movedDist / Math.max(.001, dt)) - rig.speed) * Math.min(1, dt * 10);
-    const clipName = String(holder.userData.curClipName || '').toLowerCase();
-    const isWalking = clipName.includes('walk') || clipName.includes('run') || movedDist > 0.002;
-    rig.walkBlend += ((isWalking ? 1 : 0) - rig.walkBlend) * Math.min(1, dt * 9);
-    if (isWalking) {
-      const stepAdvance = movedDist > 0.0005 ? movedDist * 3.8 : dt * 5.6;
-      rig.gaitPhase = (rig.gaitPhase + stepAdvance) % (Math.PI * 2);
-    }
-
-    // ── 경비원(guard) 전용 휴머노이드 전신 모션 시스템 (좀비 걸음 완전 제거 & 자연스러운 인간 보행·순찰 포즈 합성) ──
-    if (id === 'guard' && rig.thighL && rig.calfL && rig.armL && rig.armR) {
-      const wb = rig.walkBlend;
-      const gPhi = rig.gaitPhase;
-      const sL = Math.sin(gPhi), cL = Math.cos(gPhi);
-      const sR = -sL, cR = -cL;
-
-      // ① 상체(Spine): 구부정한 좀비 허리를 곧게 펴고 호흡과 보행 카운터 트위스트 적용
-      const twistX = wb * (-sL * 0.045) + (1 - wb) * (sway * 0.015) + rig.turnLean * 0.45;
-      const leanFwd = clipName.includes('inspect') ? 0.16 : (0.03 + breath * 0.012);
-      aimBoneCharSpace(curYaw, rig.spine1, rig.spine2, twistX * 0.5, 1.0, leanFwd, 0.92);
-      aimBoneCharSpace(curYaw, rig.spine2, rig.spine3, twistX, 1.0, leanFwd * 0.8, 0.92);
-
-      // ② 다리(Legs): 4단계 인간 보행 주기 (허벅지 교차 스윙 + 스윙 구간 무릎 굽힘 + 발목 롤링)
-      const lThighZ = wb * (sL * 0.38 + 0.04) + (1 - wb) * 0.02;
-      const lKneeBend = wb * (Math.max(0, cL) * 0.48 + 0.07) + (1 - wb) * 0.04;
-      aimBoneCharSpace(curYaw, rig.thighL, rig.calfL, 0.03, -0.94, lThighZ, 0.94);
-      aimBoneCharSpace(curYaw, rig.calfL, rig.footL, 0.02, -0.94, lThighZ * 0.32 - lKneeBend, 0.94);
-      if (rig.footL && rig.ballL) aimBoneCharSpace(curYaw, rig.footL, rig.ballL, 0.02, wb * (sL * 0.08) - 0.04, 0.24, 0.90);
-
-      const rThighZ = wb * (sR * 0.38 + 0.04) + (1 - wb) * (-0.02);
-      const rKneeBend = wb * (Math.max(0, cR) * 0.48 + 0.07) + (1 - wb) * 0.04;
-      aimBoneCharSpace(curYaw, rig.thighR, rig.calfR, -0.03, -0.94, rThighZ, 0.94);
-      aimBoneCharSpace(curYaw, rig.calfR, rig.footR, -0.02, -0.94, rThighZ * 0.32 - rKneeBend, 0.94);
-      if (rig.footR && rig.ballR) aimBoneCharSpace(curYaw, rig.footR, rig.ballR, -0.02, wb * (sR * 0.08) - 0.04, 0.24, 0.90);
-
-      // ③ 양팔(Arms): 좀비처럼 앞으로 나란히 들지 않고 몸통 옆으로 자연스럽게 내려 다리와 반대 위상으로 경쾌하게 스윙!
-      if (clipName.includes('radio')) {
-        // 무전기 교신 자세: 왼손을 어깨 무전기 쪽으로 자연스럽게 올림
-        aimBoneCharSpace(curYaw, rig.armL, rig.foreL, 0.22, -0.45, 0.38, 0.92);
-        aimBoneCharSpace(curYaw, rig.foreL, rig.handL, -0.18, 0.65, 0.32, 0.92);
-      } else {
-        // 자연스러운 왼팔 진자 스윙
-        const lArmZ = wb * (-sL * 0.32) + (1 - wb) * (breath * 0.02);
-        aimBoneCharSpace(curYaw, rig.armL, rig.foreL, 0.16, -0.92, lArmZ, 0.94);
-        aimBoneCharSpace(curYaw, rig.foreL, rig.handL, 0.12, -0.84, Math.max(0.06, lArmZ + 0.22), 0.94);
-      }
-      // 오른팔: 상완은 몸통 옆에 자연스럽게 내리고, 전완은 손전등을 들고 걸음에 맞춰 부드럽게 리듬 스윙
-      const rArmZ = wb * (sL * 0.18 + 0.08) + (1 - wb) * 0.08;
-      const torchAimY = clipName.includes('inspect') ? -0.52 : -0.36;
-      aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -0.17, -0.90, rArmZ, 0.94);
-      aimBoneCharSpace(curYaw, rig.foreR, rig.handR, -0.08 + Math.sin(tNow * 1.6) * 0.06, torchAimY, 0.76, 0.94);
-    }
-
-    // ⑤ 민아 · 주인공: 콘솔 작업(앉은) 자세 · 대기 중 체중 이동과 손가락 움직임
-    if (id !== 'guard') {
-      rig.workK += ((holder.userData.workPose ? 1 : 0) - rig.workK) * Math.min(1, dt * 2.5);
-      const wk = rig.workK;
-      if (entry.model) entry.model.position.y = entry.baseY - (entry.sitDrop || 0) * wk;
-      if (wk > .005 && rig.thighL && rig.armL) {
-        const tap = Math.sin(tNow * 3.1) * .05, tap2 = Math.sin(tNow * 2.3 + 1) * .05;
-        aimBoneCharSpace(curYaw, rig.thighL, rig.calfL, .05, -.08, 1, wk);
-        aimBoneCharSpace(curYaw, rig.calfL, rig.footL, .03, -1, .12, wk);
-        aimBoneCharSpace(curYaw, rig.thighR, rig.calfR, -.05, -.08, 1, wk);
-        aimBoneCharSpace(curYaw, rig.calfR, rig.footR, -.03, -1, .12, wk);
-        aimBoneCharSpace(curYaw, rig.spine2, rig.spine3, 0, 1, .22, wk * .8);
-        aimBoneCharSpace(curYaw, rig.armL, rig.foreL, .16, -.82, .45, wk);
-        aimBoneCharSpace(curYaw, rig.foreL, rig.handL, -.18, -.2 + tap, 1, wk);
-        aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.16, -.82, .45, wk);
-        aimBoneCharSpace(curYaw, rig.foreR, rig.handR, .18, -.2 + tap2, 1, wk);
-      }
-      // 대기 행동 자세 (민아 · userData.idlePose: hug 팔짱 · phone 휴대폰 · lean 벽 기대기 · sit 쪼그려 쉬기) — 걷기 · 콘솔 자세가 우선, 부드럽게 섞는다
-      const ip = holder.userData.idlePose, pw = (1 - rig.walkBlend) * (1 - wk), kr = Math.min(1, dt * 3);
-      rig.hugK = (rig.hugK || 0) + ((ip === 'hug' ? pw : 0) - (rig.hugK || 0)) * kr;
-      rig.phoneK = (rig.phoneK || 0) + ((ip === 'phone' ? pw : 0) - (rig.phoneK || 0)) * kr;
-      rig.leanK = (rig.leanK || 0) + ((ip === 'lean' ? pw : 0) - (rig.leanK || 0)) * kr;
-      rig.sitK = (rig.sitK || 0) + ((ip === 'sit' ? pw : 0) - (rig.sitK || 0)) * Math.min(1, dt * 2);
-      rig.touchK = (rig.touchK || 0) + ((ip === 'touch' ? pw : 0) - (rig.touchK || 0)) * Math.min(1, dt * 5);
-      // 진짜 의자(chair): 콘솔 자세와 같은 다리(허벅지 수평 · 종아리 아래) · 손은 무릎 위 — 엉덩이를 앉는 높이(userData.seatH)에 맞춘다
-      rig.chairK = (rig.chairK || 0) + ((ip === 'chair' ? (holder.userData.seatK ?? 1) * (1 - wk) : 0) - (rig.chairK || 0)) * Math.min(1, dt * 6);
-      const ck = rig.chairK;
-      const hk = rig.hugK, pk = rig.phoneK, lk = rig.leanK, sk = rig.sitK, tk = rig.touchK;
-      if (entry.model && ck > .002) { const sh = Number.isFinite(holder.userData.seatH) ? holder.userData.seatH : .45; entry.model.position.y = entry.baseY - (entry.sitDrop || 0) * wk - Math.max(0, (entry.sitDrop || .45) + .45 - sh) * ck;
-        if (rig.thighL && rig.calfL && rig.thighR && rig.calfR) {
-          aimBoneCharSpace(curYaw, rig.thighL, rig.calfL, .06, -.08, 1, ck); aimBoneCharSpace(curYaw, rig.calfL, rig.footL, .03, -1, .1, ck);
-          aimBoneCharSpace(curYaw, rig.thighR, rig.calfR, -.06, -.08, 1, ck); aimBoneCharSpace(curYaw, rig.calfR, rig.footR, -.03, -1, .1, ck); }
-        if (rig.armL && rig.armR) { aimBoneCharSpace(curYaw, rig.armL, rig.foreL, .1, -.85, .25, ck); aimBoneCharSpace(curYaw, rig.foreL, rig.handL, .05, -.25, 1, ck);
-          aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.1, -.85, .25, ck); aimBoneCharSpace(curYaw, rig.foreR, rig.handR, -.05, -.25, 1, ck); } }
-      if (entry.model && sk > .002) entry.model.position.y = entry.baseY - (entry.sitDrop || 0) * wk - (entry.sitDrop || .45) * .95 * sk;
-      if (rig.armL && rig.armR) {
-        if (hk > .01) { const b2 = breath * .03;
-          aimBoneCharSpace(curYaw, rig.armL, rig.foreL, .14, -.85, .32, hk); aimBoneCharSpace(curYaw, rig.foreL, rig.handL, -1, .12 + b2, .3, hk);
-          aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.14, -.85, .36, hk); aimBoneCharSpace(curYaw, rig.foreR, rig.handR, 1, .18 + b2, .28, hk);
-          aimBoneCharSpace(curYaw, rig.spine2, rig.spine3, 0, 1, .1, hk * .6); }
-        if (tk > .01) { aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.12, -.45, .85, tk); aimBoneCharSpace(curYaw, rig.foreR, rig.handR, -.05, -.35, 1, tk); aimBoneCharSpace(curYaw, rig.spine2, rig.spine3, 0, 1, .25, tk * .7); }   // 손을 뻗어 만져 본다
-        if (pk > .01) { aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.08, -.78, .42, pk); aimBoneCharSpace(curYaw, rig.foreR, rig.handR, .3, .5, .8, pk);
-          aimBoneCharSpace(curYaw, rig.armL, rig.foreL, .06, -.8, .45, pk * .8); aimBoneCharSpace(curYaw, rig.foreL, rig.handL, -.35, .45, .8, pk * .8); }
-        if (lk > .01) { aimBoneCharSpace(curYaw, rig.spine1, rig.spine2, 0, 1, -.1, lk * .7);
-          if (rig.thighR && rig.calfR) { aimBoneCharSpace(curYaw, rig.thighR, rig.calfR, .1, -1, .1, lk * .8); aimBoneCharSpace(curYaw, rig.calfR, rig.footR, .14, -1, -.02, lk * .8); }
-          aimBoneCharSpace(curYaw, rig.armL, rig.foreL, .16, -.9, -.12, lk * .7); aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.16, -.9, -.12, lk * .7); }
-        if (sk > .01 && rig.thighL && rig.calfL && rig.thighR && rig.calfR) {
-          aimBoneCharSpace(curYaw, rig.thighL, rig.calfL, .14, .2, 1, sk); aimBoneCharSpace(curYaw, rig.calfL, rig.footL, .04, -1, -.45, sk);
-          aimBoneCharSpace(curYaw, rig.thighR, rig.calfR, -.14, .2, 1, sk); aimBoneCharSpace(curYaw, rig.calfR, rig.footR, -.04, -1, -.45, sk);
-          aimBoneCharSpace(curYaw, rig.spine2, rig.spine3, 0, 1, .4, sk * .8);
-          aimBoneCharSpace(curYaw, rig.armL, rig.foreL, .12, -.55, .7, sk); aimBoneCharSpace(curYaw, rig.foreL, rig.handL, -.2, -.35, 1, sk);
-          aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.12, -.55, .7, sk); aimBoneCharSpace(curYaw, rig.foreR, rig.handR, .2, -.35, 1, sk); }
-      }
-      // 휴대폰 화면 빛: 손 앞 작은 화면(빛 없음 — 내장 그래픽 예산) · 한 번 만들어 둔다
-      if (pk > .05 || holder.userData.phoneTip) {
-        let ph = holder.userData.phoneTip;
-        if (!ph && rig.handR) { ph = new THREE.Mesh(new THREE.PlaneGeometry(.055, .1), new THREE.MeshBasicMaterial({ color: 0xbfe3ff, toneMapped: false, side: THREE.DoubleSide }));
-          ph.name = 'minaPhone'; ph.renderOrder = 2; rig.handR.add(ph); const ws = rig.handR.getWorldScale(new THREE.Vector3()).x || 1; ph.scale.setScalar(1 / ws); ph.position.set(0, .06 / ws, .03 / ws); holder.userData.phoneTip = ph; }   // 뼈 단위(cm 등)와 상관없이 실제 크기
-        if (ph) { ph.visible = pk > .35; if (ph.visible) ph.material.color.setScalar(.75 + Math.sin(tNow * 2.1) * .05).multiply(_phoneTint); }
-      }
-      rig.idleK = (1 - rig.walkBlend) * (1 - wk) * (1 - Math.max(hk, pk, lk, sk, tk, ck) * .8);
-    }
-
-    // ④ 시선 추적 IK (Smooth Head & Neck Look-At) — userData.lookTarget(Vector3) 가 있으면 그쪽(관심 지점), 없으면 플레이어
-    let wantLookYaw = 0, wantLookPitch = 0;
-    const g = typeof window !== 'undefined' ? window.__g : null;
-    const lt = holder.userData.lookTarget || (g && g.P && id !== 'jihun' && id !== 'seoyeon' ? g.P : null);
-    if (holder.userData.workPose) wantLookPitch = .2 + Math.sin(tNow * .6) * .03;
-    else if (lt) {
-      const dx = lt.x - holder.position.x, dz = lt.z - holder.position.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist < 6.8 && dist > 0.25) {
-        const toPlayerYaw = Math.atan2(dx, dz);
-        let relYaw = toPlayerYaw - curYaw;
-        relYaw = Math.atan2(Math.sin(relYaw), Math.cos(relYaw));
-        if (Math.abs(relYaw) < 1.25) {
-          wantLookYaw = Math.max(-0.52, Math.min(0.52, relYaw * 0.65));
-          wantLookPitch = Math.max(-0.16, Math.min(0.16, Math.sin(tNow * 2.0) * 0.02));
-        if (holder.userData.lookTarget && lt.y != null) wantLookPitch = Math.max(-.3, Math.min(.3, -Math.atan2(lt.y - holder.position.y - 1.45, dist) * .8));
-        }
-      } else if (id === 'guard') {
-        wantLookYaw = Math.sin(tNow * 1.1) * 0.24;
-        wantLookPitch = Math.sin(tNow * 0.7) * 0.05;
-      }
-    }
-    rig.lookYaw += (wantLookYaw - rig.lookYaw) * Math.min(1, dt * 6.5);
-    rig.lookPitch += (wantLookPitch - rig.lookPitch) * Math.min(1, dt * 6.5);
-
-    const a = rig.applied;
-    a.nx = rig.lookPitch * 0.35 + breath * 0.008;
-    a.ny = rig.lookYaw * 0.35;
-    a.hx = rig.lookPitch * 0.65 - breath * 0.010;
-    a.hy = rig.lookYaw * 0.65;
-    a.hz = sway * 0.012;
-
-    if (rig.neck) { rig.neck.rotation.x += a.nx; rig.neck.rotation.y += a.ny; }
-    if (rig.head) { rig.head.rotation.x += a.hx; rig.head.rotation.y += a.hy; rig.head.rotation.z += a.hz; }
-    // 서 있을 때 숨쉬기: 가슴(spine_03)이 들숨에 살짝 펴지고 쇄골이 함께 오른다 (걷는 중에는 걸음이 덮으므로 줄인다)
-    if (id !== 'guard') {
-      const still = 1 - rig.walkBlend;
-      a.sx = -breath * 0.014 * still; a.cz = breath * 0.012 * still;
-      if (rig.spine3) rig.spine3.rotation.x += a.sx;
-      if (rig.clavL) rig.clavL.rotation.z += a.cz;
-      if (rig.clavR) rig.clavR.rotation.z -= a.cz;
-    }
-    if (id !== 'guard' && rig.idleK > .01) {
-      const ik = rig.idleK, ws = Math.sin(tNow * .31 + rig.phaseSeed) + .35 * Math.sin(tNow * .83 + rig.phaseSeed * 2);
-      a.pz = ws * .028 * ik; a.sz = -a.pz * .8;   // 짝다리 체중 이동 (골반 기울기 ↔ 상체 보상)
-      a.fx = (.5 + .5 * Math.sin(tNow * .7 + rig.phaseSeed)) * .14 * ik;   // 손가락이 천천히 오므려졌다 펴짐
-      if (rig.pelvis) rig.pelvis.rotation.z += a.pz;
-      if (rig.spine2) rig.spine2.rotation.z += a.sz;
-      for (const f of rig.fingers) f.rotation.z += a.fx;
-    }
-
-    if (id === 'guard' && holder.userData.torchFx && holder.userData.torchFx.visible) {
-      const sweep = Math.sin(tNow * 1.8) * 0.20;
-      holder.userData.torchFx.rotation.y = sweep;
-      holder.userData.torchFx.rotation.x = Math.sin(tNow * 1.1) * 0.06;
-    }
-    else if (holder.userData.torchFx && holder.userData.torchFx.visible) {   // 민아 등: 손전등 빛이 시선을 따라간다 (머리보다 약간 늦게 · 손떨림)
-      const tf = holder.userData.torchFx;
-      tf.rotation.y += (rig.lookYaw * 0.9 + Math.sin(tNow * 2.3) * 0.015 - tf.rotation.y) * Math.min(1, dt * 4);
-      tf.rotation.x += (-rig.lookPitch * 0.9 + Math.sin(tNow * 1.7) * 0.012 - tf.rotation.x) * Math.min(1, dt * 4);
-    }
-  }
-  // 보폭 맞춤 재생 속도 · 머리카락/리본 스프링 · 소품 표시 (프레임당 할당 없음)
+  // 머리카락/리본 스프링 (프레임당 할당 없음)
   function secondary(holder, entry, dt, tNow) {
-    const rig = entry.rig, act = holder.userData.npcAction;
-    if (entry.strideRef && act && holder.userData.autoStride !== false) {
-      const ref = entry.strideRef.get(act.getClip());
-      if (ref && rig.speed > .1) {
-        const e = entry.model.matrixWorld.elements, sc = Math.hypot(e[0], e[1], e[2]) / ref.scale;
-        const want = ref.dir * Math.max(.5, Math.min(2.6, rig.speed / (ref.v * sc)));
-        act.timeScale += (want - act.timeScale) * Math.min(1, dt * 6);
-      }
-    }
     const sw = entry.sway;
     if (sw) {
       const yaw = (holder.rotation.y || 0) + (holder.userData.characterModel ? holder.userData.characterModel.rotation.y : 0);
@@ -1084,19 +740,20 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
       sw.x = Math.max(-.05, Math.min(.05, sw.x + sw.vx * dt)); sw.z = Math.max(-.05, Math.min(.05, sw.z + sw.vz * dt));
       sw.u.uSway.value.set(sw.x + bob, 0, sw.z); sw.u.uSwayT.value = tNow;
     }
-    if (entry.prop) entry.prop.visible = !!holder.userData.showProp && !holder.userData.workPose;   // 콘솔 앞에서는 손전등을 내려놓는다
   }
-  function update(dt) {
+  // eye(카메라 자리)를 주면 먼 사람은 드물게 움직인다: 12m 밖 2프레임에 한 번 · 25m 밖 4프레임에 한 번
+  function update(dt, eye = null) {
     if (!Number.isFinite(dt) || dt <= 0) return;
     const stepDt = Math.min(.067, dt);
     const tNow = performance.now() / 1000;
     mixers.forEach((m, holder) => {
-      if (holder.visible) {
-        const entry = rigs.get(holder);
-        if (entry) clearAppliedOffsets(entry.rig);
-        m.update(stepDt);
-        if (entry) { applyHumanBiomechanics(holder, entry, stepDt, tNow); secondary(holder, entry, stepDt, tNow); }
-      }
+      if (!holder.visible) return;
+      const entry = rigs.get(holder), body = entry && entry.body, U = holder.userData, name = U.npcAction ? U.npcAction.getClip().name : '';
+      if (!body || U.seated) m.update(stepDt);
+      else { const p = holder.position, d = eye ? Math.hypot(p.x - eye.x, p.z - eye.z) : 0;
+        if (motion.before(body, name)) { m.update(stepDt); motion.after(body); }
+        motion.update(body, stepDt, U.curClipName || name, d > 25 ? 4 : d > 12 ? 2 : 1); }
+      if (entry) secondary(holder, entry, stepDt, tNow);
     });
     for (const b of blinkers) {
       if (b.holder.userData.noBlink) continue;
@@ -1122,15 +779,12 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
     const mixer = mixers.get(holder), clips = holder && holder.userData.npcClips;
     if (!mixer || !clips) return Promise.resolve(false);
     const entry = rigs.get(holder);
-    if (entry) clearAppliedOffsets(entry.rig);
     const clip = clips.find(c => c.name.toLowerCase() === String(name).toLowerCase())
       || clips.find(c => c.name.toLowerCase().includes(String(name).toLowerCase()));
     if (!clip) return Promise.resolve(false);
     const prev = holder.userData.npcAction, act = mixer.clipAction(clip);
-    const sr = entry && entry.strideRef && entry.strideRef.get(clip);
-    if (sr) speed *= sr.dir;   // 역저장 보행 클립은 거꾸로 재생
     if (prev === act && act.isRunning() && !once) {
-      if (!sr) act.timeScale = speed;
+      act.timeScale = speed;
       return Promise.resolve(true);
     }
     act.reset();
@@ -1148,5 +802,5 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
     });
   }
   const has = holder => !!(holder && holder.userData.characterModel);
-  return { load, portrait, update, setExpression, setTalking, play, has, enhanceCharacterMaterials, setQuality, warmAs, _rigs: rigs };
+  return { load, portrait, update, setExpression, setTalking, play, has, enhanceCharacterMaterials, setQuality, warmAs, motion, bodyOf: h => rigs.get(h)?.body || null, _rigs: rigs };
 }

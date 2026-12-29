@@ -606,9 +606,9 @@ export function buildMainBuilding(opt = {}) {
       if (zL < zS) { box('conc', r.x1, r.x2, y0 - S.slab, y0, zL, zS + T); box('ceil', r.x1, r.x2, y0 + S.CEIL, y0 + S.CEIL + .02, zL, zS); walk.push({ x1: r.x1, x2: r.x2, z1: zL, z2: zS, h: () => y0, f }); }
       box('ceil', r.x1, r.x2, y0 + S.CEIL, y0 + S.CEIL + .02, zN, zA); });
     // 기둥 (500×500) — 교실 경계마다 외벽 · 복도벽 라인에
-    LY.rooms.forEach(r => [r.x1, r.x2].forEach(x => [zS + T / 2, 0].forEach(z => box('conc', x - .25, x + .25, y0 + .003, top - S.slab, z - .25, z + .25, { solid: true }))));
+    LY.rooms.forEach(r => [r.x1, r.x2].forEach(x => [zS + T / 2, 0].forEach(z => box('conc', x - .25, x + .25, y0 + .001, top - S.slab + .004, z - .25, z + .25, { solid: true }))));
     // 본관: 실내로 튀어나온 기둥도 벽과 같이 미장 · 도장 (상부 아이보리 · 하부 녹색 징두리 · 걸레받이) — 노출 콘크리트 기둥이 복도 · 교실에 나무 기둥처럼 보이던 것
-    if (MAINB || CORR8) { const clad = (xa, xb, za, zb, o, WK = 'wain') => { box('wall', xa, xb, y0 + 1.2, y0 + S.CEIL, za, zb); box(WK, xa, xb, y0 + .003, y0 + 1.2, za, zb); box('skirt', xa - .015, xb + .015, y0 + .003, y0 + .12, o < 0 ? za - .015 : za, o > 0 ? zb + .015 : zb); },
+    if (MAINB || CORR8) { const clad = (xa, xb, za, zb, o, WK = 'wain') => { box('wall', xa, xb, y0 + 1.2, y0 + S.CEIL, za, zb); box(WK, xa, xb, y0 + .003, y0 + 1.2, za, zb); box('skirt', xa - .015, xb + .015, y0 + .005, y0 + .12, o < 0 ? za - .015 : za, o > 0 ? zb + .015 : zb); },
         xs = [...new Set(LY.rooms.flatMap(r => [r.x1, r.x2]))];   // 양 끝 계단실 모서리 기둥 · 현관 · 계단실 안쪽 면까지 전부 (돌 무늬 기둥이 남아 있던 것)
       const inSt = x => LY.rooms.some(r => r.kind === 'stair' && x > r.x1 - .3 && x < r.x2 + .3);   // 끝 계단실 안쪽 면은 계단실 색, 복도 쪽 면만 복도 색
       xs.forEach(x => { if (!CORR8) clad(x - .262, x + .262, -.262, -S.wall / 2, -1); else if (inSt(x - .4) === inSt(x + .4)) clad(x - .262, x + .262, -.262, -S.wall / 2, -1, inSt(x + .4) ? 'wain' : WC); else { clad(x - .262, x, -.262, -S.wall / 2, -1, inSt(x - .4) ? 'wain' : WC); clad(x, x + .262, -.262, -S.wall / 2, -1, inSt(x + .4) ? 'wain' : WC); }
@@ -646,7 +646,7 @@ export function buildMainBuilding(opt = {}) {
         segs(winsS, zS + T, zS + T + .03); segs(winsN, zN - T - .03, zN - T); if (!exitOps.length) { box('plinth', -L2 - .03, -L2, 0, .9, zN - T, zS + T); box('plinth', L2, L2 + .03, 0, .9, zN - T, zS + T); } } }
     if (exitOps.length) [-1, 1].forEach(sx => {   // 별관 양 끝 비상구: 바깥으로 열린 녹색 철문 · 비상구 유도등 · 문턱
       const xw = sx * (LY.L / 2 + T / 2);
-      box('steelG', xw - .16, xw + .16, 2.2, 2.28, zN + .25, zN + 1.65); [zN + .3, zN + 1.6].forEach(z => box('steelG', xw - .16, xw + .16, 0, 2.2, z - .04, z + .04));
+      box('steelG', xw - .16, xw + .16, 2.197, 2.28, zN + .25, zN + 1.65); [zN + .3, zN + 1.6].forEach(z => box('steelG', xw - .16, xw + .16, 0, 2.2, z - .04, z + .04));
       { const w = 1.22, hz = zN + .34;   // 문틀 기둥(±.04) 안쪽 개구부 1.22m 에 맞춘다 (예전 1.26: 기둥에 박혔다)
           // 비상구 철문 (닫힌 채 시작 · [E] 로 여닫는다 · 바깥으로 열린다)
         doors.push({ kind: 'swing', axisZ: true, mat: 'steelG', win: false, w, h: 2.196, t: .05, px: xw, py: 0, pz: hz, ox: 0, oz: w / 2, dir: sx, open: false,
@@ -663,15 +663,15 @@ export function buildMainBuilding(opt = {}) {
       for (let k = 1; k < nS; k++) { const x = w.a + k * sw; box('aluW', x - .035, x + .035, y0 + w.y1 + .06, y0 + w.y2 - .06, z - .06, z + .06); }
       for (let k = 0; k < nS; k++) { const x = w.a + (k + .5) * sw, dz = k % 2 ? .035 : -.035; box('aluW', x - .025, x + .025, y0 + w.y1 + .06, y0 + w.y2 - .06 - tH, z + dz - .02, z + dz + .02); }   // 미서기 짝 맞춤 살 (바깥 · 안 짝이 번갈아)
       if (tH) box('aluW', w.a + .05, w.b - .05, y0 + w.y2 - tH - .04, y0 + w.y2 - tH + .01, z - .065, z + .065);   // 위 고정창 가로살
-      box('glass', w.a + .05, w.b - .05, y0 + w.y1 + .06, y0 + w.y2 - .06, z - .046, z - .03); box('glass', w.a + .05, w.b - .05, y0 + w.y1 + .06, y0 + w.y2 - .06, z + .03, z + .046);   // 이중 유리 (바깥 짝 · 안 짝)
+      box('glass', w.a + .047, w.b - .047, y0 + w.y1 + .057, y0 + w.y2 - .057, z - .046, z - .03); box('glass', w.a + .047, w.b - .047, y0 + w.y1 + .057, y0 + w.y2 - .057, z + .03, z + .046);   // 유리 끝은 틀 속으로 3mm (끝면이 틀 안쪽 면과 겹쳐 깜박이지 않게)   // 이중 유리 (바깥 짝 · 안 짝)
       moonWins.push({ a: w.a + .05, b: w.b - .05, y1: y0 + w.y1 + .06, y2: y0 + w.y2 - .06, z, out: z > 0 ? 1 : -1, f, y0, nS });   // 달빛 창 기둥용 (moonShafts.js)
       // 바깥 콘크리트 창대 (물끊기) · 상인방
       const out = z > 0 ? 1 : -1, zo = z + out * (T / 2);
-      box('trim', w.a - .08, w.b + .08, y0 + w.y1 - .06, y0 + w.y1, Math.min(zo - out * .01, zo + out * .12), Math.max(zo - out * .01, zo + out * .12));
+      box('trim', w.a - .08, w.b + .08, y0 + w.y1 - .06, y0 + w.y1 + .004, Math.min(zo - out * .01, zo + out * .12), Math.max(zo - out * .01, zo + out * .12));
       const spd = MAINB && out > 0 && w.y1 > .6 && w.y1 < 1.2;   // 본관 남면: 창 밑 스팬드럴 패널 (연한 황토색 도장 판 · 위아래 줄눈) — 흰 벽면에 층마다 가로 리듬
-      if (spd) { box('spand', w.a - .08, w.b + .08, y0 + .16, y0 + w.y1 - .06, zo - .01, zo + .025); box('rubber', w.a - .08, w.b + .08, y0 + .16, y0 + .175, zo, zo + .027); }
+      if (spd) { box('spand', w.a - .08, w.b + .08, y0 + .16, y0 + w.y1 - .06, zo - .01, zo + .025); box('rubber', w.a - .082, w.b + .082, y0 + .157, y0 + .175, zo, zo + .027); }
       if (f > 0) wallDecal('streak', w.a - .05, w.b + .05, y0 + .16, y0 + w.y1 - .06, zo + (spd ? .025 : 0), out, 1.6, (w.a * .37 + f * .21) % 1);   // 창대 밑 빗물 자국 (아래 층 띠 위까지)
-      box('trim', w.a - .05, w.b + .05, y0 + w.y2, y0 + w.y2 + .12, Math.min(zo - out * .01, zo + out * .04), Math.max(zo - out * .01, zo + out * .04));
+      box('trim', w.a - .05, w.b + .05, y0 + w.y2 + .004, y0 + w.y2 + .12, Math.min(zo - out * .01, zo + out * .04), Math.max(zo - out * .01, zo + out * .04));
       if (f === 0 && w.y1 < 2) {   // 1층 방범창: 백색 철봉 (12cm 간격) + 가로 띠철 3줄 · 벽에 고정하는 귀 — 창대 위에 선다
         const g1 = zo + out * .035, g2 = zo + out * .055, za = Math.min(g1, g2), zb = Math.max(g1, g2), ya = y0 + w.y1 + .02, yb = y0 + w.y2 - .02;
         for (let x = w.a + .06; x < w.b - .03; x += .12) box('grille', x - .008, x + .008, ya, yb, za, zb);
@@ -1894,7 +1894,7 @@ export function buildMainBuilding(opt = {}) {
     // 수평 안전 난간 (층 참 끝 · 계단 구멍 쪽): 강관 동자 0.11m 간격 + 원목 손스침 1.1m + 아래 띠장 — 충돌은 한 판
     const railRun = (x1, x2, y, z) => { const RH = 1.1;
       for (let x = x1 + .06; x < x2 - .03; x += .11) box('deskLeg', x - .011, x + .011, y, y + RH - .02, z - .011, z + .011);
-      box('deskLeg', x1, x1 + .05, y, y + RH + .03, z - .025, z + .025); box('deskLeg', x2 - .05, x2, y, y + RH + .03, z - .025, z + .025);   // 엄지기둥
+      box('deskLeg', x1 - .002, x1 + .05, y, y + RH + .033, z - .025, z + .025); box('deskLeg', x2 - .05, x2 + .002, y, y + RH + .033, z - .025, z + .025);   // 엄지기둥
       box('hrail', x1, x2, y + RH - .02, y + RH + .03, z - .03, z + .03); box('deskLeg', x1, x2, y + .1, y + .13, z - .012, z + .012);
       col.push({ x1, x2, z1: z - .05, z2: z + .05, y1: y, y2: y + RH + .05 }); };
     if (f === S.floors - 1 && !roofUp) {   // 맨 위층: 아래층 1비행 위로 뚫린 곳에 안전 난간
@@ -1904,7 +1904,7 @@ export function buildMainBuilding(opt = {}) {
       box('terr', r.x1, r.x2, yr - .25, yr, zN, zA); walk.push({ x1: r.x1, x2: r.x2, z1: zN, z2: zA, h: () => yr, f: f + 1 });
       box('conc', r.x1 - .2, r.x2 + .2, yr, yr + ph, zN - .2, zN + .01, { solid: true });   /* 안쪽 면을 1cm 들여 옥상 파라펫 안쪽 면과 겹쳐 깜빡이지 않게 */ box('conc', r.x1 - .2, r.x2 + .2, yr, yr + ph, zL, zL + .2, { solid: true });
       box('conc', r.x1 - .2, r.x1, yr, yr + ph, zN + 1.55, zL, { solid: true }); box('conc', r.x1 - .2, r.x1, yr, yr + .02, zN, zN + .2, { solid: true }); box('conc', r.x1 - .2, r.x1, yr, yr + ph, zN, zN + .2, { solid: true }); box('conc', r.x1 - .2, r.x1, yr + 2.1, yr + ph, zN + .2, zN + 1.55);   // 서벽: 옥상 쪽 출입구 (z zN+.2 ~ zN+1.55)
-      box('steelG', r.x1 - .2, r.x1 - .15, yr + 2.05, yr + 2.12, zN + .15, zN + 1.6); box('steelG', r.x1 - .22, r.x1 + .02, yr, yr + 2.1, zN + .15, zN + .2); box('steelG', r.x1 - .22, r.x1 + .02, yr, yr + 2.1, zN + 1.55, zN + 1.6);   // 문틀
+      box('steelG', r.x1 - .205, r.x1 - .15, yr + 2.05, yr + 2.12, zN + .15, zN + 1.6); box('steelG', r.x1 - .22, r.x1 + .02, yr, yr + 2.1, zN + .15, zN + .2); box('steelG', r.x1 - .22, r.x1 + .02, yr, yr + 2.1, zN + 1.55, zN + 1.6);   // 문틀
       box('steelG', r.x1 - 1.3, r.x1 - .2, yr, yr + 2.05, zN + 1.55, zN + 1.6);   // 바깥으로 열어 둔 철문 짝
       walk.push({ x1: r.x1 - .3, x2: r.x1 + .1, z1: zN + .2, z2: zN + 1.55, h: () => yr, f: f + 1 });   // 출입문 문턱
       box('conc', r.x2 - .2, r.x2, yr + 1.1, yr + ph, zN, zL); box('conc', r.x2 - .2, r.x2 - .02, yr, yr + 1.1, zN, zL, { solid: true });   // 동벽: 파라펫 안쪽 (겹쳐 깜빡이지 않게)
@@ -2021,7 +2021,7 @@ export function buildMainBuilding(opt = {}) {
       wallX('wall', r.x1, r.x2, -S.wall / 2, S.wall / 2, y0, ops); finishX(lx, r.x2, -S.wall / 2, -1, y0, ops, S.CEIL, WC); finishX(r.x1, r.x2, S.wall / 2, 1, y0, ops);
       wallZ('wall', lx - S.wall / 2, lx + S.wall / 2, S.wall / 2, zS, y0); finishZ(lx + S.wall / 2, 1, 0, zS, y0); finishZ(lx - S.wall / 2, -1, S.wall / 2, zS, y0);   // 교무실 | 현관 칸막이벽
       finishZ(r.x2 - S.wall / 2, -1, 0, zS, y0); finishX(lx, r.x2, zS, -1, y0, [{ a: r.x1 + 2.7, b: r.x2 - 2.7, y1: 0, y2: 2.6 }]);
-      box('terr', lx + .1, r.x2 - .1, y0, y0 + .02, .1, zS);
+      box('terr', lx + .1, r.x2 - .1, y0, y0 + .02, .1, zS - .013);
       const HS = setOf('corehall'), hall = () => { for (const sx of [-1, 1]) { const x0 = sx < 0 ? lx + S.wall / 2 + .1 : r.x2 - .55;   // 신발장 (양 벽)
         for (let k = 0; k < 3; k++) { const z = 1.2 + k * 1.3; box(MAINB ? 'shoeSt' : 'lockerM', x0, x0 + .4, y0, y0 + 1.6, z, z + 1.2, { solid: true }); for (let j = 1; j < 5; j++) box('alu', x0 - .005, x0 + .405, y0 + j * .32, y0 + j * .32 + .015, z, z + 1.2);
           const fx = sx < 0 ? x0 + .4 : x0, d = sx < 0 ? 1 : -1;   // 칸마다 실내화 (흰 고무 + 파란 띠, 앞코가 칸 밖으로 살짝) — 몇 칸은 비었다
@@ -2473,7 +2473,7 @@ export function buildWalkway({ x1, x2, z1, z2, y = 0, sup = null }) {   // sup: 
   const add = (m, a, b, y1, y2, c, d, solid, par = root) => { const g = new THREE.Mesh(uvb(b - a, y2 - y1, d - c, m === mat.terr ? 2.4 : 2.5), m); g.position.set((a + b) / 2, (y1 + y2) / 2, (c + d) / 2); g.receiveShadow = true; g.castShadow = true; par.add(g); if (solid) col.push({ x1: a, x2: b, z1: c, z2: d, y1, y2 }); };
   mat.terr.userData.surface = 'terrazzo';   // 발소리 재질 태그
   add(mat.terr, x1, x2, y - .25, y, z1, z2); add(mat.conc, x1 - .2, x2 + .2, y + 2.9, y + 3.15, z1, z2);
-  [x1 - .1, x2].forEach(x => { add(mat.conc, x, x + .1, y, y + .6, z1, z2, true); add(mat.glass, x + .04, x + .06, y + .6, y + 2.85, z1, z2, true); const n = Math.round((z2 - z1) / 2); for (let k = 0; k <= n; k++) { const z = z1 + k * (z2 - z1) / n; add(mat.alu, x, x + .1, y + .6, y + 2.9, z - .04, z + .04); } });
+  [x1 - .1, x2].forEach(x => { add(mat.conc, x, x + .1, y, y + .6, z1, z2, true); add(mat.glass, x + .04, x + .06, y + .6, y + 2.85, z1, z2, true); const n = Math.round((z2 - z1) / 2); for (let k = 0; k <= n; k++) { const z = z1 + k * (z2 - z1) / n; add(mat.alu, x - .003, x + .103, y + .595, y + 2.9, z - .04, z + .04); } });   // 살은 허리벽보다 3mm 나온다
   for (let z = z1 + 1.5; z < z2 - 1; z += 3) { add(mat.lamp, (x1 + x2) / 2 - .6, (x1 + x2) / 2 + .6, y + 2.86, y + 2.9, z - .15, z + .15); lights.push({ x: (x1 + x2) / 2, y: y + 2.7, z, cb: [(x1 + x2) / 2 - .6, (x1 + x2) / 2 + .6, y + 2.86, y + 2.9, z - .15, z + .15] }); }
   // 구름다리 구조: 바닥 밑 보 · 기둥 (늘 보이게 따로 묶는다 — 실내 겉모습을 다른 것으로 바꿔도 남는다)
   const support = new THREE.Group(); support.name = 'REBUILD_BRIDGE_SUPPORT';

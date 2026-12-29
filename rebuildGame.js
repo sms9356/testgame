@@ -115,8 +115,9 @@ export function installRebuild({ THREE, scene, floors, world }) {
   };
   const bcSpot = (kind, label = '') => { if (kind === 'fz' && /의자에 앉기/.test(label) && bcChair < BC_CHAIR.length) { const c = BC_CHAIR[bcChair++]; bcTaken.push(c); return c; } const l = BC_SLOT[kind]; let s0 = null; if (l) { const i = bcUsed[kind] = (bcUsed[kind] ?? -1) + 1; if (i < l.length) s0 = l[i]; } const s1 = s0 || bcFreeSpot(); bcTaken.push(s1); return s1; };
   const bcItem = it => { const k = it.kind === 'note' ? it.id : it.kind, t = BC_ITEM[k] || BC_TOP.shift() || bcFreeSpot(); delete BC_ITEM[k]; bcTaken.push(t); return t; };
+  const oldLamps = new Set(((floors[2] || {}).lamps || []).map(l => l.mesh).filter(Boolean));   // 옛 천장 형광등도 dynamic 이라 함께 옮겨져 장비실 바닥에 네 개가 포개져 있었다
   const recG = new Set(world.props.filter(p => p.kind === 'tape' && p.anim && p.anim.g).map(p => p.anim.g));   // 녹음기 모형은 조사 지점과 함께 옮긴다 (relocate) — 여기서 따로 옮기면 잠긴 장비실 안에 놓인다
-  if (floors[2]) { let side = 0; for (const c of [...floors[2].interior.children]) { if (!c.userData.dynamic || recG.has(c)) continue; const w = c.getWorldPosition(new THREE.Vector3()); if (!inBC(w.x, w.z)) continue;
+  if (floors[2]) { let side = 0; for (const c of [...floors[2].interior.children]) { if (!c.userData.dynamic || recG.has(c) || oldLamps.has(c)) continue; const w = c.getWorldPosition(new THREE.Vector3()); if (!inBC(w.x, w.z)) continue;
     // 민아 본인 · 민아 바닥 소품(예전 자리 x −21.65 · z −8.45)은 장비실 벽에 기대 앉히고, 오실로스코프(x −20.45 · z −2.72)는 조정실 서쪽 낮은 장 위에,
     //   그 밖의 장비가 있으면 민아 머리 위에 겹치지 않게 장비실 가운데 바닥에 한 줄로 내려놓는다
     const near = (a, b) => Math.abs(w.x - a) < .15 && Math.abs(w.z - b) < .15, [x, z] = BC_SLOT.mina[0], sc = BC_SLOT.mspot[0]; MAIN.root.attach(c);

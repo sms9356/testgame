@@ -263,15 +263,15 @@ function room(B, r) {
   };
   side('N', r.x1, r.x2, r.z1); side('S', r.x1, r.x2, r.z2); side('W', r.z1, r.z2, r.x1); side('E', r.z1, r.z2, r.x2);
 }
-function baseb(B, dir, p, q, fixed, y0) { if (q - p < .05) return; const L = q - p, m = (p + q) / 2, o = LIN + .012, H = .12;   // 진회녹색 PVC 걸레받이 12cm (본관과 같은 재질)
+function baseb(B, dir, p, q, fixed, y0) { if (q - p < .05) return; const L = q - p - .006, m = (p + q) / 2, o = LIN + .012, H = .12;   // 진회녹색 PVC 걸레받이 12cm (본관과 같은 재질)
   if (dir === 'N') B.box(L, H, .024, 'SKIRT', m, y0 + H / 2, fixed + o); else if (dir === 'S') B.box(L, H, .024, 'SKIRT', m, y0 + H / 2, fixed - o);
   else if (dir === 'W') B.box(.024, H, L, 'SKIRT', fixed + o, y0 + H / 2, m); else B.box(.024, H, L, 'SKIRT', fixed - o, y0 + H / 2, m); }
 
 // 문틀 + 여닫는 문짝 (닫힌 채 시작 · [E] 로 연다 — 예전엔 열린 채 고정된 장식이라 닫을 수 없었다). open: 열리는 쪽(실 방향) 부호 · 0 이면 문틀만
 function doorway(B, axis, at, a, b, lvl, open = 1, leafMat = 'DARKWOOD') {
   const y0 = lvl * FH, w = b - a, m = (a + b) / 2;
-  if (axis === 'z') { B.box(.06, 2.12, .2, 'FRAME', a, y0 + 1.06, at); B.box(.06, 2.12, .2, 'FRAME', b, y0 + 1.06, at); B.box(w + .12, .08, .2, 'FRAME', m, y0 + 2.14, at); }
-  else { B.box(.2, 2.12, .06, 'FRAME', at, y0 + 1.06, a); B.box(.2, 2.12, .06, 'FRAME', at, y0 + 1.06, b); B.box(.2, .08, w + .12, 'FRAME', at, y0 + 2.14, m); }
+  if (axis === 'z') { B.box(.06, 2.12, .2, 'FRAME', a, y0 + 1.06, at); B.box(.06, 2.12, .2, 'FRAME', b, y0 + 1.06, at); B.box(w + .12, .084, .2, 'FRAME', m, y0 + 2.138, at); }
+  else { B.box(.2, 2.12, .06, 'FRAME', at, y0 + 1.06, a); B.box(.2, 2.12, .06, 'FRAME', at, y0 + 1.06, b); B.box(.2, .084, w + .12, 'FRAME', at, y0 + 2.138, m); }
   if (!open) return;
   const sgn = Math.sign(open), L = B.L[leafMat][0], lw = w - .06;
   const pivot = new THREE.Group(); pivot.userData.dynamic = true; B.g.add(pivot);
@@ -325,7 +325,7 @@ const ST_N = 18, ST_RUN = .28, ST_W = 1.3;
 function stairFlight(B, r) {
   const sx = r.x1 + .35, z1 = r.z1 + .02, z2 = z1 + ST_W, rise = FH / ST_N;
   for (let i = 0; i < ST_N; i++) { const a = sx + i * ST_RUN, h = (i + 1) * rise;
-    B.box(ST_RUN, h, ST_W, 'SLAB', a + ST_RUN / 2, h / 2, (z1 + z2) / 2); B.box(ST_RUN + .02, .025, ST_W, 'GRANITE', a + ST_RUN / 2, h + .012, (z1 + z2) / 2);
+    B.box(ST_RUN, h, ST_W, 'SLAB', a + ST_RUN / 2, h / 2, (z1 + z2) / 2); { const top = i === ST_N - 1; B.box(top ? ST_RUN - .004 : ST_RUN + .02, .025, ST_W, 'GRANITE', a + ST_RUN / 2, h + (top ? .0092 : .012), (z1 + z2) / 2); }   // 맨 윗단은 2층 바닥 · 벽 끝과 면이 겹치지 않게
     B.box(ST_RUN + .02, .012, .05, 'RUBBER', a + ST_RUN - .03, h + .028, (z1 + z2) / 2, { ry: Math.PI / 2, tile: 1 });
     B.col(a, a + ST_RUN, z1, z2, { lvl: 0, h }); }
   // 난간 (남쪽 열린 면): 동자 기둥 + 손잡이 (경사)

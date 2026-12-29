@@ -72,7 +72,7 @@ export function buildBcast(K) {
   { const a = xe + T, b = EQ.x1 + EQ.t, z = EQ.z1 - EQ.t + T, z9 = EQ.z1 + EQ.t, d1 = EQ.d1, d2 = EQ.d2;
     B('bcW', a, b, 0, hi, z, 10); C(xe, b, EQ.z1 - EQ.t, 10); B('bcW', b, d1, 0, hi, z, z9); C(b, d1, EQ.z1 - EQ.t, z9); B('bcW', d2, ca, 0, hi, z, z9); C(d2, XP - PT, EQ.z1 - EQ.t, z9); B('bcW', d1, d2, 2.10, hi, z, z9);
     clad(CTRL, 'X', EQ.z1 - EQ.t, 9.988); clad(CTRL, 'Y', a, d1 - .05); clad(CTRL, 'Y', d2 + .05, XP - PT); clad(CTRL, 'Y', d1 - .05, d2 + .05, 2.14);
-    B('steelG', d1 - .05, d1, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d2, d2 + .05, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d1 - .05, d2 + .05, 2.08, 2.14, EQ.z1 - .08, EQ.z1 + .08); }
+    B('steelG', d1 - .05, d1 + .002, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d2 - .002, d2 + .05, 0, 2.12, EQ.z1 - .08, EQ.z1 + .08); B('steelG', d1 - .05, d2 + .05, 2.08, 2.14, EQ.z1 - .08, EQ.z1 + .08); }
   // 게시판 (소파 위): 코르크 + 알루미늄 테
   { const { z1, z2, y1, y2 } = BOARD; B('cork', T, T + .018, y1, y2, z1, z2); [[y1 - .02, y1, z1 - .02, z2 + .02], [y2, y2 + .02, z1 - .02, z2 + .02], [y1, y2, z1 - .02, z1], [y1, y2, z2, z2 + .02]].forEach(([a, b, d, e]) => B('alu', T, T + .024, a, b, d, e)); }
   FRAMES.forEach(q => { const w = q.w / 2 + .024, h = q.h / 2 + .024; plate(q.s, q.u - w, q.u + w, q.y - h, q.y + h, 'bcCher', .016); });   // 상장 · 사진 액자

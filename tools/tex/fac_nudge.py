@@ -4,7 +4,8 @@ import json, os, struct
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'models', 'fac') + '/'
 # (파일, 재질, x1, x2, y1, y2, z1, z2, dx, dy, dz)
 JOBS = [('SM_FAC_GYM', 'PVC HDPE_B', -8.66, -8.58, .7, 2.84, 2.63, 2.71, .51, 0, 0), ('SM_FAC_GYM', 'PVC HDPE_B', -9.66, -9.58, .7, 2.84, -.87, -.79, .83, 0, 0),
-        ('SM_FAC_AUD', 'PVC HDPE_B', 13.3, 14.4, 1.9, 3.92, 6.90, 7.0, 0, 0, .85)]
+        ('SM_FAC_AUD', 'PVC HDPE_B', 13.3, 14.4, 1.9, 3.92, 6.90, 7.0, 0, 0, .85),
+        ('SM_FAC_B1', 'CONC', 16.7, 19.3, -.1, 3.5, -13.681, -13.679, 0, 0, .003)]   # 방폭 전실 북벽: 방공호 남벽 면(z -13.68)과 겹쳐 깜박이던 것
 for f in sorted({j[0] for j in JOBS}):
     b = bytearray(open(R + f + '.glb', 'rb').read()); n = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + n]); o = 20 + n + 8; hit = {}
     for m in J['meshes']:

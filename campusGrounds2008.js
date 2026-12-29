@@ -243,7 +243,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   { const B = { steel: [], roof: [], brick: [], plate: [] }; const bx = (k, w, h, d, x, y, z, ry = 0, rx = 0) => { const g = new THREE.BoxGeometry(w, h, d); if (rx) g.rotateX(rx); if (ry) g.rotateY(ry); g.translate(x, y, z); B[k].push(g); };
     // (a) 자전거 보관대 9.0 × 3.0 (x 53~62, z -6.6~-3.6): 외팔 각관 기둥 + 파란 FRP 골판 경사지붕 + 바닥 거치대 레일
     { const x0 = 53, x1 = 62, z0 = -6.6, z1 = -3.6; for (let x = x0 + .2; x <= x1 - .1; x += 2.2) { bx('steel', .1, 2.35, .1, x, 1.175, z0 + .25); col(x - .08, x + .08, z0 + .17, z0 + .33); bx('steel', .08, .08, 3.0, x, 2.3, (z0 + z1) / 2, 0, -.08); }
-      bx('roof', x1 - x0 + .4, .04, 3.3, (x0 + x1) / 2, 2.42, (z0 + z1) / 2, 0, -.08); bx('steel', x1 - x0, .06, .06, (x0 + x1) / 2, 2.35, z0 + .25);
+      bx('roof', x1 - x0 + .38, .04, 3.3, (x0 + x1) / 2, 2.42, (z0 + z1) / 2, 0, -.08); bx('steel', x1 - x0, .06, .06, (x0 + x1) / 2, 2.35, z0 + .25);
       for (let x = x0 + .5; x < x1 - .3; x += .6) bx('steel', .03, .35, .5, x, .18, (z0 + z1) / 2 + .3);
       bx('steel', x1 - x0 - .6, .04, .04, (x0 + x1) / 2, .34, (z0 + z1) / 2 + .3); info.bikeShed = 1; }
     // (b) 체육 창고 별동 3.2 × 2.4 (보관대 서쪽 끝 · 벽돌 + 철문 + 날짜판 '증축 2004'): 벽에 충돌

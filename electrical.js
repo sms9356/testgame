@@ -197,7 +197,7 @@ export function installElectrical(ctx) {
   function panelVisual(x, y, z, nx, nz) {   // 벽면 노출형 강판 분전반 (420 × 560 × 110)
     const g = new THREE.Group(); g.position.set(x + nx * .055, y, z + nz * .055); g.rotation.y = Math.atan2(nx, nz); g.name = 'ELEC_panel'; g.userData.dynamic = true;
     const b = new THREE.Mesh(new THREE.BoxGeometry(.42, .56, .11), boxM); g.add(b);
-    const f = new THREE.Mesh(new THREE.PlaneGeometry(.2, .25), faceM); f.position.set(0, .08, .0555); g.add(f);
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(.2, .25), faceM); f.position.set(0, .08, .0568); g.add(f);
     const h = new THREE.Mesh(new THREE.BoxGeometry(.02, .07, .02), boxM); h.position.set(.17, -.04, .06); g.add(h);
     scene.add(g); return g;
   }

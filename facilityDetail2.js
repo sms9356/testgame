@@ -36,7 +36,7 @@ function guard(G) {   // 당직실 벽 소품만 (금고 · CCTV · 문 · 무�
 function grounds(OUT) {   // 구령대 (x -11 · z 18.6 · 6 × 3 × 1.1m): 계단 미끄럼방지 노란 띠 · 앞면 화강석 띠 · 교훈 판 · 빗물 얼룩
   if (!OUT) return; const K = new Kit(OUT); const x0 = -11, z0 = 18.6, W = 6, D = 3, H = 1.1, sx = x0 + W / 2 - 1.0;
   for (let k = 0; k < 5; k++) { const h = (k + 1) * H / 5, zf = z0 + D / 2 + (4 - k) * .32; K.box('yellow', 1.6, .012, .05, sx, h + .006, zf - .04); }
-  K.box('conc', W + .04, .08, .06, x0, H - .04, z0 + D / 2 + .02); K.box('conc', W + .04, .12, .06, x0, .06, z0 + D / 2 + .02);
+  K.box('conc', W + .04, .08, .06, x0, H - .037, z0 + D / 2 + .02); K.box('conc', W + .04, .12, .06, x0, .06, z0 + D / 2 + .02);
   K.sign('성실 · 창의 · 봉사', '서린고등학교 교훈', '#2a2420', '#d8c890', 1.4, .4, x0 - 1.9, H / 2, z0 + D / 2 + .012, 0);
   for (let k = 0; k < 5; k++) K.box('stain', .3 + k * .07, .5, .004, x0 - 2.6 + k * 1.3, .45, z0 + D / 2 + .052);
   K.done();

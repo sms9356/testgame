@@ -187,9 +187,10 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
   // 야외 체육시설 철망 펜스 (아연도 기둥 + 녹색 철망 · 높이 h) — gaps: 출입구 [a, b]
   const fenceMesh = chainlinkMaterial();   // 실사 마름모 철망 (ambientCG Fence006 CC0 · 월드 좌표 UV 0.6m 한 칸) — 예전: 녹색 반투명 판
   const fenceLine = (grp, ax, az, bx, bz, h = 3.0, gaps = []) => { const alongX = Math.abs(bz - az) < 1e-6, a0 = alongX ? Math.min(ax, bx) : Math.min(az, bz), a1 = alongX ? Math.max(ax, bx) : Math.max(az, bz), postM = PM(0x8a9094, .45, .6);
+    const post = (x, z) => { const k = Math.round(x * 20) + ',' + Math.round(z * 20), S = grp.userData.fencePosts ||= new Set(); if (S.has(k)) return; S.add(k); pcyl(.04, .04, h, postM, x, h / 2, z, grp); };   // 모서리에서 만나는 두 줄이 기둥을 두 개 겹쳐 세우지 않게
     const seg = (s, e) => { if (e - s < .05) return; const m = (s + e) / 2; alongX ? pbox(e - s, h, .02, fenceMesh, m, h / 2, az, grp, { cast: false }) : pbox(.02, h, e - s, fenceMesh, ax, h / 2, m, grp, { cast: false });
       alongX ? pbox(e - s, .05, .05, postM, m, h, az, grp, { cast: false }) : pbox(.05, .05, e - s, postM, ax, h, m, grp, { cast: false });
-      for (let p = s; p <= e + .01; p += Math.max(1, (e - s) / Math.ceil((e - s) / 2.0))) alongX ? pcyl(.04, .04, h, postM, p, h / 2, az, grp) : pcyl(.04, .04, h, postM, ax, h / 2, p, grp);
+      for (let p = s; p <= e + .01; p += Math.max(1, (e - s) / Math.ceil((e - s) / 2.0))) alongX ? post(p, az) : post(ax, p);
       alongX ? addCol(s, e, az - .06, az + .06) : addCol(ax - .06, ax + .06, s, e); };
     let p = a0; [...gaps].sort((u, v) => u[0] - v[0]).forEach(([g1, g2]) => { seg(p, g1); p = g2; }); seg(p, a1); };
   const benchS = (grp, x, z, w = 1.8, alongZ = false) => { pbox(alongZ ? .45 : w, .06, alongZ ? w : .45, woodLight, x, .45, z, grp); [-1, 1].forEach(s => pbox(alongZ ? .4 : .06, .42, alongZ ? .06 : .4, darkMetal, x + (alongZ ? 0 : s * (w / 2 - .15)), .21, z + (alongZ ? s * (w / 2 - .15) : 0), grp, { cast: false })); addCol(x - (alongZ ? .25 : w / 2), x + (alongZ ? .25 : w / 2), z - (alongZ ? w / 2 : .25), z + (alongZ ? w / 2 : .25), false, .5); };
@@ -587,7 +588,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
       pbox(1.12, 4.5, 1.12, brickM, cx, 2.65, cz, g);
       pbox(1.42, .30, 1.42, stoneM, cx, 5.05, cz, g);
       pbox(.92, .82, .92, darkMetal, cx, 5.60, cz, g);
-      [[-0.56, 0, -Math.PI / 2], [0.56, 0, Math.PI / 2], [0, -0.56, Math.PI], [0, 0.56, 0]].forEach(([ox, oz, ry]) => {
+      [[-0.566, 0, -Math.PI / 2], [0.566, 0, Math.PI / 2], [0, -0.566, Math.PI], [0, 0.566, 0]].forEach(([ox, oz, ry]) => {
         pmesh(new THREE.CircleGeometry(.40, 18), lampEm, cx + ox, 4.25, cz + oz, g, { ry, cast: false });
       });
       pmesh(new THREE.SphereGeometry(.38, 16, 12), goldM, cx, 6.32, cz, g);
@@ -646,7 +647,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     [[0, 7.3], [5.3, 2.0], [0, -3.3], [-5.3, 2.0]].forEach(([bx0, bz0]) => pbox(.42, .05, .42, whiteWall, cx + bx0, .045, cz + bz0, g, { cast: false }));
     [[-9.2, Math.PI / 2], [9.2, -Math.PI / 2]].forEach(([dx, ry], di) => {
       const dg = new THREE.Group(); dg.position.set(cx + dx, 0, cz + 2.5); dg.rotation.y = ry; g.add(dg);
-      pbox(8.4, .12, 2.8, PM(0x285a3a, .85), 0, .06, 0, dg, { cast: false });
+      pbox(8.38, .12, 2.78, PM(0x285a3a, .85), 0, .06, 0, dg, { cast: false });   // 바닥 끝은 벽 바깥 면보다 1cm 안
       pbox(8.4, 2.6, .24, stoneM, 0, 1.3, -1.28, dg);
       [-4.08, 4.08].forEach(sx => pbox(.24, 2.6, 2.8, stoneM, sx, 1.3, 0, dg));
       pbox(8.8, .26, 3.2, stoneM, 0, 2.72, .1, dg);

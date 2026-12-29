@@ -84,10 +84,10 @@ export function relayCampusPaths({ world, footprints = [] }) {
   const curb = [], cw = .14, ch = .08, on = (i, k) => i >= 0 && k >= 0 && i < nx && k < nz && G[k * nx + i] > 0;
   const blocked = (i, k) => inBlock(X0 + (i + .5) * CELL, Z0 + (k + .5) * CELL);   // 건물 벽에 닿는 쪽은 연석 없음
   for (const dk of [-1, 1]) for (let k = 0; k < nz; k++) for (let i = 0; i < nx;) { if (!(on(i, k) && !on(i, k + dk) && !blocked(i, k + dk))) { i++; continue; } let j = i; while (j < nx && on(j, k) && !on(j, k + dk) && !blocked(j, k + dk)) j++;
-    const z = Z0 + (dk > 0 ? k + 1 : k) * CELL; const g = new THREE.BoxGeometry((j - i) * CELL, ch, cw); g.translate(X0 + (i + j) / 2 * CELL, ch / 2, z); curb.push(g); i = j; }
+    const z = Z0 + (dk > 0 ? k + 1 : k) * CELL; const g = new THREE.BoxGeometry((j - i) * CELL - .008, ch, cw); g.translate(X0 + (i + j) / 2 * CELL, ch / 2, z); curb.push(g); i = j; }
   for (const di of [-1, 1]) for (let i = 0; i < nx; i++) for (let k = 0; k < nz;) { if (!(on(i, k) && !on(i + di, k) && !blocked(i + di, k))) { k++; continue; } let j = k; while (j < nz && on(i, j) && !on(i + di, j) && !blocked(i + di, j)) j++;
     const x = X0 + (di > 0 ? i + 1 : i) * CELL; let a = Z0 + k * CELL; const e = Z0 + j * CELL;
-    for (const [mx, m1, m2] of [...METER.filter(m => Math.abs(m[0] - x) < .4 && m[2] > a && m[1] < e), [0, e, e]]) { if (m1 > a) { const g = new THREE.BoxGeometry(cw, ch, m1 - a); g.translate(x, ch / 2, (a + m1) / 2); curb.push(g); } a = m2; } k = j; }
+    for (const [mx, m1, m2] of [...METER.filter(m => Math.abs(m[0] - x) < .4 && m[2] > a && m[1] < e), [0, e, e]]) { if (m1 > a) { const g = new THREE.BoxGeometry(cw, ch, m1 - a - .008); g.translate(x, ch / 2, (a + m1) / 2); curb.push(g); } a = m2; } k = j; }
   if (curb.length) { const cm = new THREE.Mesh(mergeGeometries(curb), OUT.userData.curbMat || pave); cm.receiveShadow = true; root.add(cm); }
   OUT.add(root);
   return { quads: quads.length, curbs: curb.length, rects: rects.length };

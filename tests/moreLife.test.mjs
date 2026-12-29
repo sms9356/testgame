@@ -1,7 +1,8 @@
 // 학교 곳곳 손대 보기(moreLife.js · moreYard.js): 실제로 지은 학교에 붙여 자리 · 움직임 · 전기 · 저장을 본다 (게임 없이 · 글자 찾기 아님)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 const Q = []; let T = 1000; globalThis.requestAnimationFrame = f => Q.push(f); const step = (n = 1, ms = 33) => { for (let i = 0; i < n; i++) { T += ms; for (const f of Q.splice(0)) f(T); } }, quiet = async () => { const L = globalThis.__more, tick = () => new Promise(r => setImmediate(r)); await tick(); if (L) await Promise.all(L.items.map(s => s.rig)); for (let i = 0; i < 4; i++) await tick(); };
-const { liveSchool, THREE, imp } = await import('../tools/interact/world.mjs'), X = await imp('moreText.js'), ML = await imp('moreLife.js');
+const { liveSchool, THREE, imp, LATE, pause } = await import('../tools/interact/world.mjs'), X = await imp('moreText.js'), ML = await imp('moreLife.js');
+const LATER = [], put = LATE.push; LATE.push = (...a) => { LATER.push(...a); return put.apply(LATE, a); };   // 늦은 정리(옮기기 · 옛 터 · 인도)를 뒤에서 한 번 더 부르려고 적어 둔다
 const S = await liveSchool({}), { world, RBG, P, FL } = S, L = globalThis.__more, mine = new Set(L ? L.items.flatMap(s => s.props) : []), of = k => L.items.filter(s => s.kind === k);
 const mats = s => { const o = s.g || (s.im && s.im[1]); if (!o) return ''; const b = []; o.updateWorldMatrix(true, true); o.traverse(q => { if (q.isMesh) b.push(...q.matrixWorld.elements.map(v => v.toFixed(3)), q.visible ? 1 : 0, q.material.opacity.toFixed(2)); if (q.isInstancedMesh) b.push(...[...q.instanceMatrix.array].map(v => v.toFixed(3))); }); return b.join(); };
 
@@ -97,5 +98,16 @@ test('바깥 물건은 재배치 정리에 걷히지 않고, 처음 만질 때 �
 
 test('부품 나누기: 삼각형은 하나도 잃지 않고 정점은 함께 쓴다', () => {
   const g = new THREE.Group(), a = new THREE.Mesh(ML.mergeColored(THREE, [[new THREE.BoxGeometry(1, 1, 1), 0xffffff], [new THREE.BoxGeometry(.2, .2, .2).translate(2, 0, 0), 0xff0000]]), new THREE.MeshBasicMaterial()); g.add(a); const [r, p] = ML.splitGroup(THREE, g, [lo => lo[0] > 1]); assert.equal(r[0].g.index.count + p[0].g.index.count, 72); assert.equal(p[0].g.index.count, 36); assert.equal(p[0].g.attributes.position, a.geometry.attributes.position);
+});
+// 실제 게임에서는 8초 뒤 늦은 배칭이 움직이지 않는 조각을 한 메시로 묶고, 그 뒤에도 정리(4 ~ 300초)가 되풀이된다.
+//   묶음은 부모의 '남길 것' 표시 밖(OUT 바로 아래)에 붙어, 옛 자전거 보관소 자리의 새 자전거가 바퀴만 남기고 지워지고 새 대강당 · 별관 묶음의 삼각형이 잘려 나갔다
+test('늦은 배칭 뒤에 정리가 다시 돌아도 묶음이 지워지거나 옮겨지거나 잘리지 않는다', async () => {
+  const { createLateBatch } = await imp('lateBatch.js'), { cleanupCampus } = await imp('campusPaths.js'), cam = new THREE.PerspectiveCamera(); S.scene.updateMatrixWorld(true);
+  const LB = createLateBatch({ THREE, renderer: { render() {}, getRenderTarget: () => null, setRenderTarget() {} }, scene: S.scene, camera: cam, world, floors: S.floors, getRBG: () => RBG, getTargets: () => [], pass4: true, pass5: true });
+  await LB.run(1e9); const list = []; S.scene.traverse(o => { if (o.userData.lateBatch) list.push([o, o.parent, o.geometry.index ? o.geometry.index.count : 0, o.matrixWorld.elements.join()]); }); assert.ok(list.length > 200, `묶음 ${list.length}`);
+  const off = []; S.scene.traverse(o => { if (o.isMesh && o.layers.lbOff) off.push([o, o.visible, o.parent]); });
+  for (const [, f, a] of LATER.sort((p, q) => p[0] - q[0])) { try { f(...(a || [])); } catch { /* 화면이 있어야 하는 일 */ } } await pause(400); cleanupCampus({ scene: S.scene, floors: S.floors }); S.scene.updateMatrixWorld(true);
+  const bad = list.filter(([o, p, n, m]) => !o.visible || o.parent !== p || (o.geometry.index ? o.geometry.index.count : 0) !== n || o.matrixWorld.elements.join() !== m).map(([o, p, n]) => { const b = new THREE.Box3().setFromBufferAttribute(o.geometry.attributes.position); return `${o.name} ${o.visible ? '' : '숨음 '}${o.parent ? '' : '지워짐 '}삼각형 ${n / 3}→${o.geometry.index ? o.geometry.index.count / 3 : 0} (${b.min.x.toFixed(1)},${b.min.z.toFixed(1)})~(${b.max.x.toFixed(1)},${b.max.z.toFixed(1)})`; });
+  assert.equal(bad.length, 0, bad.length + '개\n' + bad.slice(0, 12).join('\n'));
 });
 process.on('exit', () => {}); test.after(() => setTimeout(() => process.exit(), 50).unref?.());

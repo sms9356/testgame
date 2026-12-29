@@ -21,6 +21,7 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
   });
   R.lifts = LIFTS;
   // 건물 밖으로 나온 승강로 탑 [x1, x2, z1, z2] — 화단 · 나무 · 길가 물건을 심지 않는다
+  for (const b of [MAIN, ANX]) if (b && b.elevX != null) for (let f = 0; f < b.spec.floors; f++) (b.root.userData.artAvoid ||= []).push({ x: b.elevX, z: b.layout.zN, y: f * b.spec.FH + 1.5, r: 1.2 });   // 복도 사진 액자(artFrames)가 부름판 · 안내 표지 위에 걸리지 않게
   R.liftTowers = LIFTS.map(E => { const w = D.SHW + D.SHT, p = [E.world(-w, 0), E.world(w, D.SHD - D.SHT)]; return [Math.min(p[0][0], p[1][0]), Math.max(p[0][0], p[1][0]), Math.min(p[0][1], p[1][1]), Math.max(p[0][1], p[1][1])]; });
   const at = (x, z, pad = 0) => { for (const E of LIFTS) { const [lx, u] = E.local(x, z); if (Math.abs(lx) < D.SHW + pad && u > D.SHD - pad && u < D.WALL + 1.2) return { E, lx, u }; } return null; };
   R.liftAt = (x, z) => { const h = at(x, z); return h && inShaft(h.lx, h.u) ? h : null; };   // 승강로 자리 안 (칸 안 포함)

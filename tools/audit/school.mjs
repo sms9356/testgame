@@ -18,7 +18,7 @@ export async function buildSchool({ log = () => {}, late = true, models = true }
   M.campusRelayout.relayoutCampus({ scene, floors, world }); if (world.OUT) world.OUT.traverse(o => { if (o.isMesh && !o.isInstancedMesh && !o.userData.dynamic) o.userData.baked = true; }); lap('재배치');   // 게임은 이때 이미 야외 메시를 굳혀(bake) 두었다 — 잔재 도려내기(carveFloating)가 그 표시를 본다
   M.facilityRebuild.installFacilityRebuild({ THREE, scene, floors, world }); lap('시설');
   const RBG = M.rebuildGame.installRebuild({ THREE, scene, floors, world }); globalThis.__rbg = env.RBG = RBG; lap('본관 · 별관');
-  try { M.campusPaths.relayCampusPaths({ world, footprints: RBG.footprints }); } catch (e) { warn.push('인도 ' + e.stack); }
+  try { M.campusPaths.relayCampusPaths({ world, footprints: [...RBG.footprints, ...(RBG.liftTowers || [])] }); } catch (e) { warn.push('인도 ' + e.stack); }
   try { M.streetV2.installStreetscape({ scene, world, floors, footprints: RBG.footprints }); } catch (e) { warn.push('가로 ' + e.stack); }
   try { M.campusGrounds2008.installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); } catch (e) { warn.push('마당 ' + e.stack); }
   const pass = (n, fn) => { try { return fn(); } catch (e) { warn.push(n + ' ' + (e.stack || e).split('\n').slice(0, 3).join(' ')); } };

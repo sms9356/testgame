@@ -618,8 +618,10 @@
   #mg.mgSide .win{display:grid;grid-template-columns:auto minmax(180px,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:14px;padding:10px 14px;text-align:left;max-width:96vw}
   #mg.mgSide #mgBody{grid-column:1;grid-row:1/-1;align-self:center}
   #mg.mgSide .win>*:not(#mgBody){grid-column:2}
+  #mg.mgSide .win>*:not(#mgBody):not(#mgKeys){zoom:var(--mgt,1)}   /* 설명이 길면 fit() 이 글자를 조금 줄인다 */
+  #mg.mgSide #mgAltBar{margin-top:2px!important;padding-top:6px!important}#mg.mgSide #mgAltBar button{padding:4px 9px!important;font-size:12px!important;word-break:keep-all}#mg.mgSide .head .x kbd{display:none}
   #mg.mgSide .head{margin:0 0 6px;padding-bottom:6px;gap:8px}#mg.mgSide .head b{font-size:14px;letter-spacing:.02em}#mg.mgSide .head .x{padding:3px 8px;white-space:nowrap}
-  #mg.mgSide #mgHint{line-height:1.5;margin-bottom:6px}#mg.mgSide #mgStatus{margin-top:2px}
+  #mg.mgSide #mgHint{line-height:1.45;margin-bottom:4px;text-wrap:wrap}#mg.mgSide #mgStatus{margin-top:2px;min-height:36px;font-size:13px;line-height:1.4}
   #mg.mgSide #mgKeys{justify-content:flex-start;gap:6px;margin-top:6px}#mg.mgSide #mgKeys button{min-width:46px;min-height:42px}
   .memGrid{display:grid;gap:8px;justify-content:center}
   .memCard{width:64px;height:78px;font-size:30px;background:linear-gradient(160deg,#2a3440,#151b22);border:1px solid #4a5662;color:#8a96a0;cursor:pointer;transition:transform .18s,background .18s}

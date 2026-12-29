@@ -17,7 +17,7 @@ class Target {
     return !e.defaultPrevented;
   }
 }
-const styleOf = () => { const s = {}; Object.defineProperty(s, 'cssText', { get: () => Object.entries(s).map(([k, v]) => `${k}:${v}`).join(';'), set(v) { for (const k of Object.keys(s)) delete s[k]; String(v).split(';').forEach(p => { const i = p.indexOf(':'); if (i > 0) s[p.slice(0, i).trim().replace(/-([a-z])/g, (m, c) => c.toUpperCase())] = p.slice(i + 1).trim(); }); }, enumerable: false }); s.setProperty = undefined; Object.defineProperty(s, 'setProperty', { value: (k, v) => { s[k] = v; }, enumerable: false }); return s; };
+const styleOf = () => { const s = {}; Object.defineProperty(s, 'cssText', { get: () => Object.entries(s).map(([k, v]) => `${k}:${v}`).join(';'), set(v) { for (const k of Object.keys(s)) delete s[k]; String(v).split(';').forEach(p => { const i = p.indexOf(':'); if (i > 0) s[p.slice(0, i).trim().replace(/-([a-z])/g, (m, c) => c.toUpperCase())] = p.slice(i + 1).trim(); }); }, enumerable: false }); s.setProperty = undefined; Object.defineProperty(s, 'setProperty', { value: (k, v) => { s[k] = v; }, enumerable: false }); Object.defineProperty(s, 'removeProperty', { value: k => { delete s[k]; }, enumerable: false }); return s; };
 
 export async function createEnv({ gl = true, seed = 1, width = 1280, height = 720, pads = null, classes = '' } = {}) {
   let now = 1000, idN = 1, rnd = seed >>> 0; const timers = new Map(), frames = new Map(), stats = { gl: 0, glMade: 0, observers: 0, warns: [], text: [], sfx: [] };
@@ -84,7 +84,7 @@ export async function createEnv({ gl = true, seed = 1, width = 1280, height = 72
   const names = Object.keys(env.globals).join(', '), src = fs.readFileSync(path.join(ROOT, 'minigames.js'), 'utf8').replace(/^import \{ sfx \}[^\n]*$/m, 'const sfx = __sfx;').replace(/^import \* as THREE[^\n]*$/m, 'const THREE = __THREE;');
   if (/^import /m.test(src)) throw new Error('minigames.js 의 import 가 바뀌었다 — fakeDom.mjs 도 고칠 것');
   const slot = '__mgEnv' + (globalThis.__mgEnvN = (globalThis.__mgEnvN || 0) + 1); globalThis[slot] = env.globals;
-  const mod = await import('data:text/javascript;base64,' + Buffer.from(`const { ${names} } = globalThis[${JSON.stringify(slot)}];\n` + src).toString('base64')); delete globalThis[slot];
+  const mod = await import('data:text/javascript;base64,' + Buffer.from(`const { ${names} } = globalThis[${JSON.stringify(slot)}];\n` + src + '\n//# sourceURL=minigames.js').toString('base64')); delete globalThis[slot];
   env.MG = mod.MG; env.run = (k, o) => { const st = { ok: null, get done() { return !mod.MG.active; } }; mod.run(k, o).then(r => { st.ok = r.ok; }); flush(); return st; };
   return env;
 }

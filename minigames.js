@@ -118,7 +118,7 @@ function open(title, hint) {
   inputBridge(); fitF = 0; fitSoon(); { const rs = () => fitSoon(); addEventListener('resize', rs); cleanups.push(() => removeEventListener('resize', rs)); }
   return new Promise(res => { finish = res; });
 }
-function showDeduce() { const b = document.getElementById('mgDeduce'); if (b && MG.active) { b.style.display = ''; b.parentNode.style.display = 'flex'; } }
+function showDeduce() { const b = document.getElementById('mgDeduce'); if (b && MG.active) { b.style.display = ''; b.parentNode.style.display = 'flex'; fitSoon(); } }
 function close(ok) {
   if (!finish) return;   // 이미 닫는 중이거나 닫힌 판
   const f = finish; finish = null;
@@ -237,14 +237,18 @@ function fitSoon() { if (fitF || !SES) return; const s = SES; fitF = 1; later(()
 function fit() {
   const m = $('mg'), win = m.querySelector('.win'), body = $('mgBody'); if (!win || !body.firstElementChild) return;
   const iw = innerWidth, ih = innerHeight, side = ih < 560 && iw / ih > 1.45; m.classList.toggle('mgSide', side);
-  body.style.zoom = ''; win.style.width = '';
+  body.style.zoom = ''; win.style.width = ''; m.style.removeProperty('--mgt');
   const ui = win.offsetWidth ? win.getBoundingClientRect().width / win.offsetWidth || 1 : 1;   // 설정의 글자 크기(--ui) 배율
   let bw = 0, top = 1e9, bot = 0; [...body.children].forEach(el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.right < 0 || getComputedStyle(el).position === 'absolute' || getComputedStyle(el).position === 'fixed') return; bw = Math.max(bw, r.width); top = Math.min(top, r.top); bot = Math.max(bot, r.bottom); });
   const bh = bot - top; if (!(bw > 0) || !(bh > 0)) return;
   const all = win.getBoundingClientRect().height, room = side ? ih - 44 * ui : ih - 26 - (all - body.getBoundingClientRect().height), wide = side ? iw * .96 - 48 * ui - 200 * ui : iw * .94 - 52 * ui;
-  const k = Math.round(clamp(Math.min(room / bh, wide / bw), .4, side ? 1 : 1.35) * 100) / 100;
-  if (Math.abs(k - 1) > .02) body.style.zoom = k;
-  win.style.width = side ? Math.min(iw * .96, bw * k + 48 * ui + 260 * ui) / ui + 'px' : k > 1 ? Math.min(iw * .94, Math.max(win.offsetWidth * ui, bw * k + 52 * ui)) / ui + 'px' : '';
+  let k = clamp(Math.min(room / bh, wide / bw), .4, side ? 1 : 1.35); const high = () => win.getBoundingClientRect().height;
+  const put = v => { k = Math.round(v * 100) / 100; body.style.zoom = Math.abs(k - 1) > .02 ? k : ''; win.style.width = side ? Math.min(iw * .96, bw * k + 48 * ui + 260 * ui) / ui + 'px' : k > 1 ? Math.min(iw * .94, Math.max(win.offsetWidth * ui, bw * k + 52 * ui)) / ui + 'px' : ''; };
+  put(k); const max = ih - 24;
+  if (!side) { if (high() > max && k > .45) put(k * clamp(1 - (high() - max) / Math.max(120, body.getBoundingClientRect().height), .5, 1)); return; }
+  // 나란히 놓기: 폭이 넓어지면 놀이도 커지므로 다시 재서 맞추고, 설명이 길면 글자를 조금씩 줄인다. 그래도 넘치면 놀이 폭을 덜어 설명 칸을 넓힌다
+  { const h = body.getBoundingClientRect().height; if (h > room) put(k * room / h); }
+  for (let n = 0; n < 4 && high() > max; n++) { if (n) put(k * .93); for (const t of [1, .92, .85, .78]) { m.style.setProperty('--mgt', t); if (high() <= max) break; } }
 }
 // 3D 기기 화면: 2D 캔버스를 실제 장비(브라운관 오실로스코프·금속 단말기·나무 게임판)의 화면 텍스처로 띄운다.
 //   원래 캔버스는 화면 밖에 숨기고(크기는 유지 — 기존 좌표 계산 그대로), 화면을 클릭/드래그/휠하면 같은 위치로 이벤트를 넘긴다.
@@ -748,7 +752,7 @@ function piano({ melody, sheet, onFail }) {
   let idx = 0, played = [];
   kb.innerHTML = NOTES.map(([n], i) => `<button data-i="${i}"><small>${i + 1}</small>${n}</button>`).join('');
   let press = i => {
-    const b = kb.children[i]; b.classList.add('down'); later(() => b.classList.remove('down'), 160);
+    if (!finish || SES.ended) return; const b = kb.children[i]; b.classList.add('down'); later(() => b.classList.remove('down'), 160);
     sfx.note(NOTES[i][1]); played.push(i); const was = idx;
     // 방금 친 음들의 끝이 악보 첫머리와 가장 길게 겹치는 만큼을 맞은 것으로 센다 (예전엔 '솔 솔 솔 라…'처럼 앞에 한 음을 더 치면 맞게 이어 쳐도 틀렸다)
     for (idx = Math.min(melody.length, played.length); idx > 0 && !played.slice(-idx).every((v, k) => v === melody[k]); idx--);
@@ -762,8 +766,8 @@ function piano({ melody, sheet, onFail }) {
   // 3D 업라이트 피아노: 검은 래커 본체 · 흰 건반 8 (누르면 내려간다) · 장식 검은 건반 · 보면대 악보 · 촛불 — 건반 클릭 또는 숫자 키
   (() => { let r; try { r = makeGL({ antialias: true }); } catch (e) { return; }
     r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(460, 280); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.domElement.className = 'mgCanvas'; r.domElement.dataset.own3d = '1'; $('mgBody').insertBefore(r.domElement, kb); kb.style.display = 'none';
-    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0b0908); const cam = new THREE.PerspectiveCamera(34, 460 / 280, .05, 20); cam.position.set(0, 1.05, 1.25); cam.lookAt(0, .82, 0);
-    sc.add(new THREE.HemisphereLight(0xffe8cc, 0x100c08, .45)); const cl = new THREE.PointLight(0xffb060, 3.5, 4); cl.position.set(-.55, 1.25, .1); sc.add(cl); const key = new THREE.SpotLight(0xfff0dc, 10, 5, .6, .5, 1.5); key.position.set(.4, 2, 1.2); sc.add(key, key.target);
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0b0908); const cam = new THREE.PerspectiveCamera(34, 460 / 280, .05, 20); cam.position.set(0, 1.2, .98); cam.lookAt(0, .875, -.02);   // 건반이 화면 폭을 채우게 다가간다 (예전엔 멀고 어두워 어느 건반이 어느 음인지 알 수 없었다)
+    sc.add(new THREE.HemisphereLight(0xffe8cc, 0x2a2018, .95)); const cl = new THREE.PointLight(0xffb060, 3.5, 4); cl.position.set(-.55, 1.25, .1); sc.add(cl); const key = new THREE.SpotLight(0xfff0dc, 13, 5, .55, .7, 1.5); key.position.set(.3, 2.1, 1.1); key.target.position.set(0, .8, 0); sc.add(key, key.target);
     const wt = (() => { const o = document.createElement('canvas'); o.width = 256; o.height = 256; const q = o.getContext('2d'); q.fillStyle = '#3a2214'; q.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y++) { const v = Math.sin(y * .21 + Math.sin(y * .05) * 3) * .5 + .5; q.fillStyle = `rgba(${90 + v * 40},${50 + v * 20},${24},${.25 + Math.random() * .1})`; q.fillRect(0, y, 256, 1); } const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; })();   // 호두나무 무늬목
     const lac = new THREE.MeshStandardMaterial({ map: wt, color: 0x6a5448, roughness: .32, metalness: .05 }), ivory = new THREE.MeshStandardMaterial({ color: 0xf0ead8, roughness: .35 }), ebony = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .3 });
     const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); sc.add(o); return o; };
@@ -776,14 +780,23 @@ function piano({ melody, sheet, onFail }) {
     const fb = add(new THREE.BoxGeometry(NOTES.length * KW + .18, .1, .02), lac, 0, .86, -.16); fb.rotation.x = -.5;
     keysM.forEach(k => { k.geometry.translate(0, 0, 0); const front = add(new THREE.BoxGeometry(KW - .005, .006, .01), new THREE.MeshStandardMaterial({ color: 0xe4dcc4, roughness: .5 }), k.position.x, .768, .175); k.userData.f = front; });
     [0, 1, 3, 4, 5].forEach(i => { if (i + 1 < NOTES.length) add(new THREE.BoxGeometry(KW * .55, .035, .17), ebony, (i + .5 - (NOTES.length - 1) / 2) * KW, .8, -.03); });
-    const sh = document.createElement('canvas'); sh.width = 256; sh.height = 160; const g2 = sh.getContext('2d'); g2.fillStyle = '#e8dcc0'; g2.fillRect(0, 0, 256, 160); g2.strokeStyle = '#444'; for (let l = 0; l < 2; l++) for (let k = 0; k < 5; k++) { g2.beginPath(); g2.moveTo(10, 40 + l * 60 + k * 7); g2.lineTo(246, 40 + l * 60 + k * 7); g2.stroke(); }
-    g2.fillStyle = '#1a1208'; g2.font = 'bold 22px sans-serif'; g2.textAlign = 'center'; g2.fillText((sheet || '악보 없음 …').replace(/<[^>]+>/g, '').slice(0, 30), 128, 26); const st = new THREE.CanvasTexture(sh); st.colorSpace = THREE.SRGBColorSpace;
-    const stand = add(new THREE.PlaneGeometry(.42, .26), new THREE.MeshBasicMaterial({ map: st, color: 0xb8ac90, toneMapped: false }), 0, 1.02, -.12); stand.rotation.x = -.25;   // 조명에 하얗게 날아가 악보 글씨가 안 보이던 문제 → 조명 영향 없는 재질
+    // 건반 이름표: 앞쪽에 음이름과 숫자 키 (그림 한 장을 여덟 칸으로 나눠 쓴다)
+    const T = v => window.__i18n ? window.__i18n.tr(v) : v, lb = document.createElement('canvas'); lb.width = 1024; lb.height = 160; const q = lb.getContext('2d'); q.textAlign = 'center';
+    NOTES.forEach(([n], i) => { const x = i * 128 + 64; q.fillStyle = '#2a2018'; q.font = 'bold 50px sans-serif'; q.fillText(T(n.replace('²', '')) + (n.endsWith('²') ? '²' : ''), x, 58, 112); q.beginPath(); q.arc(x, 112, 32, 0, 7); q.fill(); q.fillStyle = '#fff6e0'; q.font = 'bold 42px sans-serif'; q.fillText(i + 1, x, 127); });
+    const lt = new THREE.CanvasTexture(lb); lt.colorSpace = THREE.SRGBColorSpace; lt.anisotropy = 4;
+    keysM.forEach((k, i) => { const pg = new THREE.PlaneGeometry(KW - .012, (KW - .012) * 1.25), uv = pg.attributes.uv; for (let v = 0; v < 4; v++) uv.setX(v, (i + uv.getX(v)) / 8); const m = new THREE.Mesh(pg, new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, .0158, .083); k.add(m); });
+    // 보면대 악보: 진짜 오선에 음표를 그리고, 맞게 친 데까지 표시한다 (악보를 아직 못 찾았으면 빈 오선지)
+    const sh = document.createElement('canvas'); sh.width = 640; sh.height = 240; const g2 = sh.getContext('2d'), st = new THREE.CanvasTexture(sh); st.colorSpace = THREE.SRGBColorSpace; let shown = -1;
+    const score = () => { if (shown === idx) return; shown = idx; g2.fillStyle = '#efe5c8'; g2.fillRect(0, 0, 640, 240); g2.strokeStyle = '#6a5c44'; g2.lineWidth = 2; for (let k = 0; k < 5; k++) { g2.beginPath(); g2.moveTo(24, 70 + k * 20); g2.lineTo(616, 70 + k * 20); g2.stroke(); }
+      g2.textAlign = 'center'; if (!sheet) { g2.fillStyle = '#6a4a3a'; g2.font = 'bold 34px sans-serif'; g2.fillText(T('악보 없음 …'), 320, 220, 580); st.needsUpdate = true; return; }
+      const dx = 540 / melody.length; melody.forEach((n, k) => { const x = 60 + dx * (k + .5), y = 160 - n * 10, ok = k < idx; g2.fillStyle = ok ? '#1c7a44' : '#1a1208'; if (k === idx) { g2.fillStyle = 'rgba(230,170,40,.35)'; g2.fillRect(x - dx * .42, 40, dx * .84, 186); g2.fillStyle = '#1a1208'; }
+        if (n === 0) { g2.fillRect(x - 24, y - 1, 48, 3); } g2.save(); g2.translate(x, y); g2.rotate(-.35); g2.beginPath(); g2.ellipse(0, 0, 14, 10, 0, 0, 7); g2.fill(); g2.restore(); g2.fillRect(x + 10, y - 58, 4, 56); g2.font = 'bold 30px sans-serif'; g2.fillText((ok ? '✓' : '') + T(NOTES[n][0].replace('²', '')), x, 218, dx - 4); }); st.needsUpdate = true; };
+    score(); const stand = add(new THREE.PlaneGeometry(.6, .225), new THREE.MeshBasicMaterial({ map: st, color: 0xd8ccb0, toneMapped: false }), 0, 1.0, -.075); stand.rotation.x = -.28;   // 조명에 하얗게 날아가 악보가 안 보이던 문제 → 조명 영향 없는 재질
     add(new THREE.CylinderGeometry(.02, .02, .14, 12), new THREE.MeshStandardMaterial({ color: 0xf0e8d0 }), -.55, 1.16, -.06); const flame = add(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffc060 }), -.55, 1.25, -.06);
     const down = new Array(NOTES.length).fill(0), rc = new THREE.Raycaster(), mv = new THREE.Vector2();
     r.domElement.addEventListener('mousedown', e => { const b = r.domElement.getBoundingClientRect(); mv.set((e.clientX - b.left) / b.width * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); rc.setFromCamera(mv, cam); const h = rc.intersectObjects(keysM)[0]; if (h) press(h.object.userData.i); });
     const press0 = press; press = i => { down[i] = 1; keysM[i].material.color.setHex(0xffe6a0); later(() => keysM[i].material.color.setHex(0xf0ead8), 180); press0(i); };
-    loop3(fk => { keysM.forEach((k, i) => { down[i] = Math.max(0, down[i] - .12 * fk); k.position.y = .77 - down[i] * .012; k.rotation.x = down[i] * .06; }); { const t = performance.now(), w = calm() ? 0 : Math.sin(t / 90) * .5 + Math.sin(t / 37) * .5; cl.intensity = 3.3 + w * .5; flame.scale.y = 1.15 + w * .15; } r.render(sc, cam); }); })();
+    loop3(fk => { score(); keysM.forEach((k, i) => { down[i] = Math.max(0, down[i] - .12 * fk); k.position.y = .77 - down[i] * .012; k.rotation.x = down[i] * .06; }); { const t = performance.now(), w = calm() ? 0 : Math.sin(t / 90) * .5 + Math.sin(t / 37) * .5; cl.intensity = 3.3 + w * .5; flame.scale.y = 1.15 + w * .15; } r.render(sc, cam); }); })();
   return p;
 }
 
@@ -830,19 +843,28 @@ function fishing({ title = '배수구 — 갈고리 걸기', need = 1 }) {
   // 3D 배수 집수정 단면: 콘크리트 벽 · 철망 덮개 · 출렁이는 수면 · 낚싯줄과 갈고리 · 물살에 떠다니는 금빛 열쇠고리 (좌표는 2D 물리 그대로 옮김)
   const F3 = (() => { let r; try { r = makeGL({ antialias: true }); } catch (e) { return null; }
     r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.setSize(440, 300); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.domElement.className = 'mgCanvas'; r.domElement.dataset.own3d = '1'; $('mgBody').insertBefore(r.domElement, c); c.height = 40; c.style.height = 'auto';
-    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x05090b); sc.fog = new THREE.Fog(0x05090b, 3, 7); const cam = new THREE.PerspectiveCamera(42, 440 / 300, .05, 20); cam.position.set(0, -.2, 3.6); cam.lookAt(0, -.6, 0);
-    sc.add(new THREE.HemisphereLight(0x8ab0c0, 0x101010, .5)); const fl = new THREE.SpotLight(0xfff0d8, 22, 8, .5, .6, 1.4); fl.position.set(.3, 1.6, 1.8); fl.target.position.set(0, -1.2, 0); sc.add(fl, fl.target);
-    const X = x => (x - 220) / 100, Y = y => 1.3 - y / 100, conc = new THREE.MeshStandardMaterial({ color: 0x4a4e4a, roughness: .95 }), rust = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .7, metalness: .5 });
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x05090b); sc.fog = new THREE.Fog(0x05090b, 3, 7); const cam = new THREE.PerspectiveCamera(42, 440 / 300, .05, 20); cam.position.set(0, .42, 3.55); cam.lookAt(0, -.28, 0);   // 살짝 위에서: 수면이 선 하나로 보이지 않게
+    sc.add(new THREE.HemisphereLight(0xa8ccd8, 0x283034, 1.25)); const fl = new THREE.SpotLight(0xfff0d8, 34, 9, .72, .8, 1.4); fl.position.set(.3, 1.6, 1.8); fl.target.position.set(0, -1.2, 0); sc.add(fl, fl.target);
+    const X = x => (x - 220) / 100, Y = y => 1.3 - y / 100, conc = new THREE.MeshStandardMaterial({ map: (() => { const o = document.createElement('canvas'); o.width = o.height = 256; const q = o.getContext('2d'); q.fillStyle = '#7c8078'; q.fillRect(0, 0, 256, 256); for (let k = 0; k < 900; k++) { q.fillStyle = `rgba(${Math.random() < .5 ? '30,34,30' : '170,172,160'},${Math.random() * .12})`; q.fillRect(Math.random() * 256, Math.random() * 256, 2 + Math.random() * 5, 2 + Math.random() * 4); }
+      q.strokeStyle = 'rgba(20,24,22,.55)'; q.lineWidth = 2; for (let y = 0; y <= 256; y += 64) { q.beginPath(); q.moveTo(0, y); q.lineTo(256, y); q.stroke(); for (let x = (y / 64 % 2) * 32; x < 256; x += 64) { q.beginPath(); q.moveTo(x, y); q.lineTo(x, y + 64); q.stroke(); } }
+      const m = q.createLinearGradient(0, 100, 0, 256); m.addColorStop(0, 'rgba(30,60,40,0)'); m.addColorStop(1, 'rgba(24,52,36,.65)'); q.fillStyle = m; q.fillRect(0, 100, 256, 156); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; return t; })(), roughness: .95 }), rust = new THREE.MeshStandardMaterial({ color: 0x5a3a22, roughness: .7, metalness: .5 });
     [-1, 1].forEach(sd => { const w = new THREE.Mesh(new THREE.BoxGeometry(.5, 3.2, 1.6), conc); w.position.set(sd * 1.95, -.3, 0); sc.add(w); }); const back = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2), conc); back.position.set(0, -.3, -.8); sc.add(back);
     for (let x = -1.65; x < 1.7; x += .22) { const b = new THREE.Mesh(new THREE.BoxGeometry(.06, .06, 1.2), rust); b.position.set(x, 1.18, 0); sc.add(b); }
-    const wg = new THREE.PlaneGeometry(3.4, 1.4, 40, 16); wg.rotateX(-Math.PI / 2); const water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: 0x1a4a58, roughness: .12, metalness: .3, transparent: true, opacity: .82 })); water.position.y = Y(150); sc.add(water);
-    const line = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, 1, 6), new THREE.MeshStandardMaterial({ color: 0xd8d6c8, roughness: .6 })); sc.add(line);
-    const hook = new THREE.Mesh(new THREE.TorusGeometry(.06, .012, 8, 20, Math.PI * 1.4), new THREE.MeshStandardMaterial({ color: 0xc8c0a8, metalness: .9, roughness: .3 })); sc.add(hook);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.09, .018, 10, 26), new THREE.MeshStandardMaterial({ color: 0xe0b850, metalness: 1, roughness: .25, emissive: 0x302000 })); sc.add(ring);
+    const wg = new THREE.PlaneGeometry(3.4, 1.4, 40, 16); wg.rotateX(-Math.PI / 2); const water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: 0x1a4a58, roughness: .12, metalness: .3, transparent: true, opacity: .82 })); water.position.y = Y(150); water.renderOrder = 1; sc.add(water);
+    // 물속: 앞에서 본 물 덩어리(위는 맑고 아래로 갈수록 짙다) · 수면 테두리 · 떠오르는 물방울
+    const vol = (() => { const o = document.createElement('canvas'); o.width = 8; o.height = 128; const q = o.getContext('2d'), m = q.createLinearGradient(0, 0, 0, 128); m.addColorStop(0, 'rgba(150,225,235,.75)'); m.addColorStop(.04, 'rgba(50,130,150,.34)'); m.addColorStop(1, 'rgba(6,30,44,.72)'); q.fillStyle = m; q.fillRect(0, 0, 8, 128); const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.SRGBColorSpace; const v = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.75), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); v.position.set(0, Y(150) - .875, .7); v.renderOrder = 2; sc.add(v); return v; })();
+    const bub = [...Array(14)].map((_, i) => { const b = new THREE.Mesh(new THREE.SphereGeometry(.012 + (i % 4) * .005, 8, 6), new THREE.MeshBasicMaterial({ color: 0xc8f0f4, transparent: true, opacity: .55 })); b.userData = { x: (i * .37 % 3.2) - 1.6, k: i * .71 % 1.6, v: .16 + (i % 5) * .04 }; sc.add(b); return b; });
+    // 고리를 찾기 쉽게: 둘레를 도는 점선 테. 갈고리가 가까우면 굵고 밝아진다 (색 말고도 크기로 알 수 있다)
+    const halo = new THREE.Group(); for (let i = 0; i < 8; i++) { const d = new THREE.Mesh(new THREE.TorusGeometry(.2, .009, 6, 8, Math.PI / 7), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, depthTest: false, toneMapped: false })); d.rotation.z = i * Math.PI / 4; d.renderOrder = 5; halo.add(d); } sc.add(halo);
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, 1, 6), new THREE.MeshStandardMaterial({ color: 0xf0eee0, roughness: .6, emissive: 0x4a4a42 })); sc.add(line);
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(.075, .016, 8, 20, Math.PI * 1.4), new THREE.MeshStandardMaterial({ color: 0xe8e4d8, metalness: .5, roughness: .3, emissive: 0x3a3a34 })); sc.add(hook);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.09, .018, 10, 26), new THREE.MeshStandardMaterial({ color: 0xe0b850, metalness: .6, roughness: .3, emissive: 0x7a5410 })); sc.add(ring);
     const key = new THREE.Mesh(new THREE.BoxGeometry(.03, .16, .01), ring.material); sc.add(key);
     return { render(hx, hy, rx2, ry2, tt) { const pos = wg.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); pos.setY(i, Math.sin(x * 4 + tt * 2.2) * .025 + Math.cos(z * 5 + tt * 1.7) * .02); } pos.needsUpdate = true; wg.computeVertexNormals();
       const ax = X(AX), ay = Y(AY), bx = X(hx), by = Y(hy), dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy); line.scale.y = L; line.position.set((ax + bx) / 2, (ay + by) / 2, 0); line.rotation.z = Math.atan2(-dx, dy) + 0 * Math.PI;
       hook.position.set(bx + .02, by - .03, 0); ring.position.set(X(rx2), Y(ry2), .02); ring.rotation.set(Math.sin(tt) * .4, tt * .7, 0); key.position.set(X(rx2), Y(ry2) - .14, .02); key.rotation.z = Math.sin(tt * 1.3) * .3;
+      bub.forEach(b => { const u = b.userData; b.position.set(u.x + Math.sin(tt * 2 + u.k * 9) * .02, Y(320) + (u.k + tt * u.v) % 1.6, .2); });
+      const near = clamp(1 - (Math.hypot(hx - rx2, hy - ry2) - 13) / 70, 0, 1); halo.visible = !hooked; halo.position.set(X(rx2), Y(ry2), .05); halo.rotation.z = calm() ? 0 : tt * .5; halo.scale.setScalar(1.25 - near * .35); halo.children.forEach(d => { d.material.opacity = .45 + near * .55; d.material.color.setHex(near > .55 ? 0xffffff : 0xffe08a); });
       fl.position.x = .3 + Math.sin(tt * .7) * .1; r.render(sc, cam); } }; })();
   MG.fh = { get hooked() { return hooked; }, get tension() { return tension; }, get reel() { return reel; }, get s() { return { len, ang, av, rx, ry, AX, AY }; } };
   keys(e => { held[e.code] = e.type === 'keydown'; });
@@ -866,7 +888,7 @@ function fishing({ title = '배수구 — 갈고리 걸기', need = 1 }) {
     draw(); raf = frame(loop);
   };
   function draw() {
-    if (F3) { F3.render(AX + Math.sin(ang) * len, AY + Math.cos(ang) * len, rx, ry, t); g.fillStyle = '#070d10'; g.fillRect(0, 0, 440, 40); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(60, 22, 320, 10); g.fillStyle = tension > .75 ? '#e05040' : '#60e0a0'; g.fillRect(60, 22, 320 * Math.min(1, tension), 10); g.fillStyle = '#d8d0b8'; g.font = '11px sans-serif'; g.fillText('줄 장력', 62, 16); return; }
+    if (F3) { F3.render(AX + Math.sin(ang) * len, AY + Math.cos(ang) * len, rx, ry, t); g.fillStyle = '#070d10'; g.fillRect(0, 0, 440, 40); tensionBar(16); return; }
     g.fillStyle = '#070d10'; g.fillRect(0, 0, 440, 300);
     g.fillStyle = '#20282a'; g.fillRect(0, 0, 50, 300); g.fillRect(390, 0, 50, 300);   // 배수관 벽
     for (let k = 0; k < 14; k++) { g.fillStyle = `rgba(40,90,110,${.12 + .08 * Math.sin(t * 2 + k)})`; g.fillRect(50, 150 + k * 11 + Math.sin(t * 1.5 + k) * 3, 340, 5); }
@@ -875,8 +897,13 @@ function fishing({ title = '배수구 — 갈고리 걸기', need = 1 }) {
     g.strokeStyle = 'rgba(214,214,200,.85)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(AX, AY); g.lineTo(hx, hy); g.stroke();
     g.strokeStyle = '#c8c0a8'; g.lineWidth = 3; g.beginPath(); g.arc(hx + 5, hy + 4, 6, Math.PI, Math.PI * 2.5); g.stroke();
     g.strokeStyle = '#e0b850'; g.lineWidth = 4; g.beginPath(); g.arc(rx, ry, 9, 0, 7); g.stroke();   // 떠다니는 열쇠고리
-    g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(60, 280, 320, 10); g.fillStyle = tension > .75 ? '#e05040' : '#60e0a0'; g.fillRect(60, 280, 320 * Math.min(1, tension), 10);
-    g.fillStyle = '#d8d0b8'; g.font = '11px sans-serif'; g.fillText('줄 장력', 62, 275);
+    tensionBar(276);
+  }
+  // 장력 계기: 위험 구간은 빗금으로도 표시하고, 넘으면 글로도 알린다
+  function tensionBar(y) {
+    const hot = tension > .75; g.fillStyle = '#d8d0b8'; g.font = 'bold 12px sans-serif'; g.fillText('줄 장력', 12, y + 13, 54); g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(70, y + 2, 270, 14); g.fillStyle = 'rgba(224,80,64,.30)'; g.fillRect(70 + 270 * .75, y + 2, 270 * .25, 14);
+    g.fillStyle = hot ? '#ff6a50' : '#60e0a0'; g.fillRect(70, y + 2, 270 * Math.min(1, tension), 14); g.strokeStyle = '#ffb0a0'; g.lineWidth = 1; g.beginPath(); for (let x = 274; x < 338; x += 8) { g.moveTo(x, y + 16); g.lineTo(x + 6, y + 2); } g.stroke();
+    if (hooked) { g.fillStyle = hot ? '#ff9a88' : '#9ad8b8'; g.fillText(hot ? '손 떼기!' : held.Space ? '감는 중' : 'Space', 350, y + 13, 84); }
   }
   raf = frame(loop);
   return p;
@@ -1197,8 +1224,8 @@ function timing({ title = '타이밍', hint = '바늘이 <b style="color:#60e0a0
     const face = new THREE.Mesh(new THREE.CircleGeometry(R0 + .06, 48, 0, Math.PI), M(0xeee6d0, { roughness: .8 })); face.position.set(0, CY, .0); sc.add(face);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(R0 + .07, .025, 10, 48, Math.PI), M(0xb08a40, { metalness: .9, roughness: .25 })); rim.position.set(0, CY, .01); sc.add(rim);
     for (let k = 0; k <= 20; k++) { const a = ang(k / 20), len = k % 5 ? .05 : .1; const tk = new THREE.Mesh(new THREE.BoxGeometry(.008, len, .004), new THREE.MeshBasicMaterial({ color: 0x222222 })); tk.position.set(Math.cos(a) * (R0 - len / 2), CY + Math.sin(a) * (R0 - len / 2), .006); tk.rotation.z = a - Math.PI / 2; sc.add(tk); }
-    const zm = new THREE.MeshBasicMaterial({ color: 0x40c070, side: THREE.DoubleSide }); let zMesh = null;
-    const buildZone = () => { if (zMesh) { sc.remove(zMesh); zMesh.geometry.dispose(); } const a1 = ang(Math.min(1, zone + w / 2)), a0 = ang(Math.max(0, zone - w / 2)); zMesh = new THREE.Mesh(new THREE.RingGeometry(R0 - .16, R0 - .02, 32, 1, a1, a0 - a1), zm); zMesh.position.set(0, CY, .004); sc.add(zMesh); };
+    const ink = new THREE.MeshBasicMaterial({ color: 0x14100c }), zm = new THREE.MeshBasicMaterial({ color: 0x40c070, side: THREE.DoubleSide }); let zMesh = null;
+    const buildZone = () => { if (zMesh) { sc.remove(zMesh); zMesh.geometry.dispose(); } const a1 = ang(Math.min(1, zone + w / 2)), a0 = ang(Math.max(0, zone - w / 2)); zMesh = new THREE.Mesh(new THREE.RingGeometry(R0 - .16, R0 - .02, 32, 1, a1, a0 - a1), zm); zMesh.position.set(0, CY, .004); [a0, a1].forEach(a => { const e = new THREE.Mesh(new THREE.BoxGeometry(.018, .2, .004), ink); e.position.set(Math.cos(a) * (R0 - .08), Math.sin(a) * (R0 - .08), .003); e.rotation.z = a - Math.PI / 2; zMesh.add(e); }); sc.add(zMesh); };   // 양끝 검은 금: 초록을 못 가려도 구간이 보인다
     buildZone(); let lastZone = zone;
     const needle = new THREE.Group(); const nd = new THREE.Mesh(new THREE.BoxGeometry(.014, R0 - .04, .006), M(0xc02020)); nd.position.y = (R0 - .04) / 2; needle.add(nd); needle.position.set(0, CY, .02); sc.add(needle);
     const hub = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .03, 20), M(0x202020, { metalness: .6 })); hub.rotation.x = Math.PI / 2; hub.position.set(0, CY, .03); sc.add(hub);
@@ -3182,7 +3209,7 @@ function gachaCrank({ title = '급식실 캡슐 뽑기 기계 — 동전 투입 
     // 동전 투입구 (크롬 판)
     const cp = g.createLinearGradient(66, 156, 176, 236); cp.addColorStop(0, '#f4f6f8'); cp.addColorStop(1, '#8a9096'); g.fillStyle = cp; g.fillRect(66, 156, 108, 80); g.strokeStyle = coinIn ? '#58ff9a' : '#ffd068'; g.lineWidth = 2.5; g.strokeRect(66, 156, 108, 80);
     g.fillStyle = '#1a1a1a'; g.fillRect(114, 166, 6, 30); g.fillStyle = '#3a3a3a'; g.font = 'bold 9px sans-serif'; g.fillText('100', 108, 210);
-    g.fillStyle = '#1a1a1a'; g.font = 'bold 11px sans-serif'; g.fillText(coinIn ? '✓ 100원 투입됨' : '1. 100원 동전', 74, 224 - 0); g.font = '10px sans-serif'; g.fillText(coinIn ? '손잡이를 돌리자' : '투입구 [클릭]', 74, 232 + 0);
+    g.fillStyle = '#1a1a1a'; g.font = 'bold 11px sans-serif'; g.fillText(coinIn ? '✓ 100원 투입됨' : '1. 100원 동전', 74, 218, 84); g.font = '10px sans-serif'; g.fillText(coinIn ? '손잡이를 돌리자' : '투입구 [클릭]', 74, 232, 84);
     // 크롬 손잡이 (T자 그립)
     const cx = 295, cy = 195;
     const kb = g.createRadialGradient(cx - 14, cy - 14, 4, cx, cy, 52); kb.addColorStop(0, '#ffffff'); kb.addColorStop(.6, '#b8c0c6'); kb.addColorStop(1, '#5a6268'); g.fillStyle = kb; g.beginPath(); g.arc(cx, cy, 46, 0, 7); g.fill(); g.strokeStyle = '#3a4046'; g.lineWidth = 3; g.stroke();

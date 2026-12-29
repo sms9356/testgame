@@ -34,7 +34,7 @@ function injectAltBar(title) {
     bar.style.cssText = 'margin-top:10px;padding-top:9px;border-top:1px dashed rgba(210,195,155,0.28);display:flex;justify-content:center;gap:10px;flex-wrap:wrap;';
     $('mgBody').parentElement.appendChild(bar);
   }
-  bar.innerHTML = '';
+  bar.innerHTML = ''; bar.style.display = /선긋기|크로키/.test(title) ? 'none' : 'flex';   // 단추가 없는 선긋기 판에서는 빈 띠를 숨긴다
   if (!/선긋기|크로키/.test(title)) {
     const btnLine = document.createElement('button');
     btnLine.type = 'button';
@@ -47,7 +47,7 @@ function injectAltBar(title) {
   btnDeduce.type = 'button';
   btnDeduce.textContent = '💡 대안 2: 현장 단서 추리로 즉시 해독';
   btnDeduce.style.cssText = 'display:none;background:#3a2d1d;color:#ffe6a8;border:1px solid #b89248;padding:6px 13px;border-radius:4px;font-size:12.5px;font-weight:bold;cursor:pointer;';
-  btnDeduce.onclick = () => { if (!finish || SES.ended) return; sfx.unlock(); status('현장 단서로 풀어냈다', 'ok'); close(true); };
+  btnDeduce.onclick = () => { if (!finish || SES.ended) return; sfx.unlock(); endWith('현장 단서로 풀어냈다', 700); };
   bar.appendChild(btnDeduce);
 }
 /* ---------- 3D 무대: 모든 미니게임 화면을 실제 사물 위에 올린다 ----------
@@ -118,15 +118,17 @@ function open(title, hint) {
   inputBridge(); fitF = 0; fitSoon(); { const rs = () => fitSoon(); addEventListener('resize', rs); cleanups.push(() => removeEventListener('resize', rs)); }
   return new Promise(res => { finish = res; });
 }
-function showDeduce() { const b = document.getElementById('mgDeduce'); if (b && MG.active) b.style.display = ''; }
+function showDeduce() { const b = document.getElementById('mgDeduce'); if (b && MG.active) { b.style.display = ''; b.parentNode.style.display = 'flex'; } }
 function close(ok) {
   if (!finish) return;   // 이미 닫는 중이거나 닫힌 판
   const f = finish; finish = null;
   const done = () => { drop(); $('mg').classList.remove('show', 'mgOk'); MG.active = false; f({ ok }); };
-  if (ok) { $('mgStatus').textContent = '됐다!'; $('mgStatus').className = 'ok'; $('mg').classList.remove('mgBad'); $('mg').classList.add('mgOk'); later(done, 650); } else done();
+  if (ok) { if (!SES.keep) $('mgStatus').textContent = '됐다!'; $('mgStatus').className = 'ok'; $('mg').classList.remove('mgBad'); $('mg').classList.add('mgOk'); later(done, 650); } else done();
 }
 // 결과가 정해졌다: 잠깐 보여 준 뒤 닫는다. 그 사이의 클릭 · 키는 받지 않고(두 번 이기거나 이긴 뒤 지던 문제), Esc 는 정해진 결과 그대로 바로 닫는다
 const end = (ok, ms) => { if (!SES || SES.ended || !finish) return; SES.ended = ok ? 'win' : 'lose'; later(() => close(ok), ms); };
+// 알아낸 것을 한 줄로 알려 주며 이긴다: 예전엔 그 문장이 뜨자마자 '됐다!'로 덮여 읽을 수 없었다 (Esc 로 건너뛸 수 있다)
+const endWith = (msg, ms = 1500) => { if (!SES || SES.ended || !finish) return; SES.keep = true; status(msg, 'ok'); end(true, ms); };
 const cancel = () => close(!!SES && SES.ended === 'win');
 const status = (t, cls = '') => { const el = $('mgStatus'); if (el.textContent !== t) el.textContent = t; if (el.className !== cls) el.className = cls; if (cls === 'err') { if (++errN >= 2) showDeduce(); flashBad(); } };
 // 틀렸을 때 창 테두리가 한 번 붉어진다 (모든 놀이가 같은 신호를 쓴다)
@@ -180,6 +182,8 @@ function touchKeys() {
 }
 function inputBridge() {
   const s = SES, body = $('mgBody'), on = (el, t, f, o) => { el.addEventListener(t, f, o); cleanups.push(() => el.removeEventListener(t, f, o)); };
+  // 결과가 정해진 뒤의 클릭은 받지 않는다 (키는 keys() 가 막는다)
+  ['mousedown', 'pointerdown', 'click', 'contextmenu', 'wheel'].forEach(t => on(body, t, e => { if (s.ended || !finish) { e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault(); } }, { capture: true, passive: false }));
   // --- 손가락
   let tEl = null, tId = -1, holdT = 0;
   on(body, 'pointerdown', e => {
@@ -204,7 +208,7 @@ function inputBridge() {
     if (!cur) {
       cur = document.createElement('div'); cur.id = 'mgCur'; $('mg').appendChild(cur); cleanups.push(() => { held.forEach((v, k) => sendKey('keyup', k)); cur.remove(); });
       const r = body.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2;
-      const tip = document.createElement('div'); tip.id = 'mgPad'; tip.textContent = STICK_ARROWS.has(KIND) ? '🎮 왼쪽 스틱 이동 · Y 누르기 · LB · RB = Q · E · B 닫기' : '🎮 왼쪽 스틱 커서 · A 누르기 · X 반대로 · 십자키 방향키 · Y = Space · Start 확인 · B 닫기';
+      const tip = document.createElement('div'); tip.id = 'mgPad'; tip.textContent = STICK_ARROWS.has(KIND) ? '🎮 왼쪽 스틱 이동 · Y 누르기 · LB · RB = Q · E · LT = Shift · B 닫기' : '🎮 왼쪽 스틱 커서 · A 누르기 · X 반대로 · 십자키 방향키 · Y = Space · Start 확인 · B 닫기';
       $('mgHint').after(tip); cleanups.push(() => tip.remove()); fitSoon();
       prev = {}; for (let i = 0; i < 17; i++) prev[i] = b(i);   // 놀이를 연 그 A 단추가 바로 눌린 것으로 치이지 않게
     }
@@ -456,7 +460,7 @@ function lockpick({ pins, usePin, tol = 9 }) {
   });
   const loop = now => {
     const dt = Math.min(.2, (now - lastT) / 1000); lastT = now;
-    if (opened) { turn = Math.min(1, turn + dt * 2.4); draw(); if (turn >= 1) return close(true); raf = frame(loop); return; }
+    if (opened) { turn = Math.min(1, turn + dt * 2.4); draw(); raf = frame(loop); return; }
     const i = under(), bi = binding(), hard = ten > .78, weak = ten < .12; if (i !== lastI) { tip = 0; lastI = i; }
     msgT -= dt;
     // 텐션을 완전히 풀면(거의 0) 고정된 핀이 하나씩 떨어진다 — 조금 약한 정도로는 떨어지지 않는다
@@ -470,7 +474,7 @@ function lockpick({ pins, usePin, tol = 9 }) {
       if (i === bi && !weak) {
         feel = 1; if (Math.random() < dt * 6) sfx.tension(ten * .5);   // 걸린 핀: 손끝에 뻑뻑함 · 노랗게 떨림
         if (!hard && Math.abs(lift[i] - need[i]) < TP) { set[i] = true; lift[i] = need[i]; tip = need[i]; sfx.pick(); later(() => sfx.pick(), 40); status(`딸깍— ${i + 1}번 핀이 전단선에 걸렸다. 플러그가 살짝 돈다`, 'ok'); upd();
-          if (set.every(Boolean)) { opened = true; sfx.tumbler(); status('실린더가 돌아간다 — 열렸다', 'ok'); } }
+          if (set.every(Boolean)) { opened = true; sfx.tumbler(); status('실린더가 돌아간다 — 열렸다', 'ok'); end(true, 480); } }
         else if (lift[i] > need[i] + TP) {   // 과셋: 텐션이 세서 전단선을 지나쳤다 → 그 핀만 낀다. 일정 확률로 머리핀이 부러진다
           jam[i] = true; up = false; sfx.buzz(); upd();
           if (Math.random() < .3) { sfx.pinBreak(); left--; usePin(); tip = 0; for (let k = 0; k < N; k++) { set[k] = false; jam[k] = false; lift[k] = 0; } setTen(.35); status('과하게 밀었다 — 머리핀이 부러졌다! 처음부터', 'err'); upd();
@@ -803,7 +807,7 @@ function slide({ img, title = '그림 맞추기' }) {
   const move = j => {
     if (!nb(t.indexOf(N * N - 1)).includes(j)) return;
     swap(j); moves++; sfx.slide(); render();
-    if (t.every((v, i) => v === i)) { box.innerHTML = `<img src="${img}" style="width:100%;display:block">`; close(true); }
+    if (t.every((v, i) => v === i)) { box.innerHTML = `<img src="${img}" style="width:100%;display:block">`; endWith('그림이 맞춰졌다', 700); }   // 완성된 그림을 잠깐 보여 주고 닫는다
   };
   keys(e => {
     if (e.type !== 'keydown') return; const em = t.indexOf(N * N - 1);
@@ -952,7 +956,8 @@ function cardArt(g, ic) {
   if (D[ic]) D[ic](); else { g.font = '72px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#222'; g.fillText(ic, cx, cy); }
   g.restore();
 }
-function memory({ title = '짝 맞추기', icons = ['📻', '🎹', '📼', '🔔', '📕', '🗝'], maxMiss = 8 }) {
+function memory({ title = '짝 맞추기', icons = ['📻', '🎹', '📼', '🔔', '📕', '🗝'], maxMiss = icons.length + 3 }) {   // 틀려도 되는 횟수는 짝 수에 맞춘다 (예전엔 7짝도 8번이라 기억력이 좋아도 자주 졌다)
+
   const p = open(title, '카드를 클릭해 두 장씩 뒤집고 <b>같은 그림</b>을 모두 찾아라 · 틀린 횟수가 다 차면 실패 · 키보드: <b>방향키</b> + <b>Space</b>');
   const deck = [...icons, ...icons].map((ic, i) => ({ ic, id: i, open: false, done: false })).sort(() => Math.random() - .5);
   const box = document.createElement('div'); box.className = 'memGrid'; box.style.gridTemplateColumns = `repeat(${deck.length > 12 ? 5 : 4}, 64px)`; $('mgBody').appendChild(box);
@@ -1169,11 +1174,11 @@ function simon({ title = '순서 따라 하기', pads = ['도', '레', '미', '�
 function timing({ title = '타이밍', hint = '바늘이 <b style="color:#60e0a0">초록 구간</b>에 들어왔을 때 <b>Space / 클릭</b>', need = 3, tries = 5, icon = '', okText = '됐다!', missText = '빗나갔다…' }) {
   const p = open(title, hint + ` — <b>${tries}</b>번 중 <b>${need}</b>번`);
   const c = canvas(440, 140), g = c.getContext('2d');
-  let ph = 0, sp = 1.1, hits = 0, used = 0, zone = .3 + Math.random() * .4, w = .18, lastT = performance.now(), flash = 0, fc = '#60e0a0';
+  let ph = 0, sp = .95, hits = 0, used = 0, zone = .3 + Math.random() * .4, w = .22, lastT = performance.now(), flash = 0, fc = '#60e0a0';
   MG.tm = { get pos() { return (Math.sin(ph) + 1) / 2; }, get zone() { return zone; }, get w() { return w; } };   // 테스트 훅
   const act = () => {
     if (!finish) return; const pos = (Math.sin(ph) + 1) / 2; used++;
-    if (Math.abs(pos - zone) < w / 2) { hits++; flash = 1; fc = '#60e0a0'; sfx.ball ? sfx.ball() : sfx.click(); status(`${okText} (${hits}/${need})`, 'ok'); zone = .15 + Math.random() * .7; w *= .88; sp *= 1.12; }
+    if (Math.abs(pos - zone) < w / 2) { hits++; flash = 1; fc = '#60e0a0'; sfx.ball ? sfx.ball() : sfx.click(); status(`${okText} (${hits}/${need})`, 'ok'); zone = .15 + Math.random() * .7; w *= .92; sp *= 1.08; }
     else { flash = 1; fc = '#e06a5a'; sfx.buzz(); status(`${missText} (남은 기회 ${tries - used})`, 'err'); }
     if (hits >= need) end(true, 350);
     else if (tries - used < need - hits) end(false, 600);
@@ -1322,7 +1327,7 @@ function pipes({ title = '증기 배관 — 압력을 빼라', time = 120 } = {}
     // 압력계
     g.fillStyle = '#1b2228'; g.fillRect(ox, 8, C * S, 14); g.fillStyle = '#5a2020'; g.fillRect(ox + C * S * .85, 8, C * S * .15, 14);
     g.fillStyle = press > .7 ? '#ff6a4a' : '#e8c070'; g.fillRect(ox, 8, C * S * Math.min(1, press), 14);
-    g.fillStyle = '#c8c0a8'; g.font = '11px sans-serif'; g.fillText(`압력 ${Math.round(press * 100)}%  · 새는 곳 ${leak}`, ox, 32 - 2);
+    g.font = 'bold 11px sans-serif'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(`압력 ${Math.round(press * 100)}%  · 새는 곳 ${leak}`, ox + 6, 19); g.fillStyle = '#f0ead8'; g.fillText(`압력 ${Math.round(press * 100)}%  · 새는 곳 ${leak}`, ox + 6, 19);
     g.fillStyle = '#ffb070'; g.fillRect(6, oy + src * S + S / 2 - 14, 34, 28); g.fillStyle = '#000'; g.font = 'bold 11px sans-serif'; g.fillText('밸브', 10, oy + src * S + S / 2 + 4);
     outs.forEach(y => { g.fillStyle = F.on[y][C - 1] && (grid[y][C - 1] & 2) ? '#80ffb0' : '#70d8ff'; g.fillRect(ox + C * S + 6, oy + y * S + S / 2 - 14, 34, 28); g.fillStyle = '#04141c'; g.font = 'bold 11px sans-serif'; g.fillText(F.on[y][C - 1] && (grid[y][C - 1] & 2) ? '✓' : '배출', ox + C * S + 11, oy + y * S + S / 2 + 4, 26); });
     for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
@@ -1384,7 +1389,8 @@ function maze({ title = '어둠 속 — 선반 사이를 더듬어라', item = '
         if (!gh.path.length) { const f2 = free[(Math.random() * free.length) | 0]; gh.path = route([gh.x | 0, gh.y | 0], f2); }
         const n = gh.path.shift() || [gh.x | 0, gh.y | 0]; gh.tx = n[0] + .5; gh.ty = n[1] + .5; }
       const d = Math.hypot(gh.tx - gh.x, gh.ty - gh.y) || 1, gs = gh.wake > 0 ? 0 : (gh.chase > 0 ? 2.15 : 1.2) * dt; move(gh, (gh.tx - gh.x) / d * gs, (gh.ty - gh.y) / d * gs, .25);
-      if (Math.hypot(pl.x - gh.x, pl.y - gh.y) < .55) { dead = true; sfx.stinger ? sfx.stinger(.6) : sfx.buzz(); status('불빛이 얼굴을 비췄다. 들켰다', 'err'); end(false, 800); }
+      // 불을 끄고 있으면 바로 옆을 지나가도 모른다 — 이미 쫓기는 중일 때만 잡힌다 (예전엔 설명과 달리 불을 꺼도 스치면 잡혔다)
+      if (Math.hypot(pl.x - gh.x, pl.y - gh.y) < .55 && gh.wake <= 0 && (!dark || gh.chase > 0)) { dead = true; sfx.stinger ? sfx.stinger(.6) : sfx.buzz(); status('불빛이 얼굴을 비췄다. 들켰다', 'err'); end(false, 800); }
       if (Math.random() < dt * .6) sfx.step ? sfx.step() : 0;
     }
     g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
@@ -1397,7 +1403,7 @@ function maze({ title = '어둠 속 — 선반 사이를 더듬어라', item = '
         const cols = ['#6a1e1a', '#1e3a6a', '#2a5a2a', '#8a7a4a', '#4a2a4a', '#2a2a2a', '#a8a090']; let bx = X0 + 4; while (bx < X0 + S - 6) { const w = 3 + ((rnd(bx, y) * 4) | 0); q.fillStyle = cols[(rnd(bx, y + 9) * cols.length) | 0]; q.fillRect(bx, Y0 + 5, w, S - 10); q.fillStyle = 'rgba(255,255,255,.12)'; q.fillRect(bx, Y0 + 5, 1, S - 10); bx += w + 1; } } }
     g.drawImage(mzBg, 0, 0);
     if (!has) { g.font = '20px sans-serif'; g.textAlign = 'center'; g.fillText('🗝', key[0] * S + S / 2, key[1] * S + S / 2 + 7); }
-    g.fillStyle = has ? '#60ffa0' : '#2a5a3a'; g.fillRect(exit[0] * S + 6, exit[1] * S + 6, S - 12, S - 12);
+    g.fillStyle = has ? '#60ffa0' : '#2a5a3a'; g.fillRect(exit[0] * S + 4, exit[1] * S + 8, S - 8, S - 16); g.fillStyle = has ? '#04200f' : '#c8e0d0'; g.font = 'bold 11px sans-serif'; g.textAlign = 'center'; g.fillText('출구', exit[0] * S + S / 2, exit[1] * S + S / 2 + 4, S - 10);
     { const ga = Math.atan2(gh.ty - gh.y, gh.tx - gh.x) || 0; g.fillStyle = 'rgba(255,240,180,.16)'; g.beginPath(); g.moveTo(gh.x * S, gh.y * S); g.arc(gh.x * S, gh.y * S, S * 2.2, ga - .45, ga + .45); g.closePath(); g.fill(); g.fillStyle = '#34363a'; g.beginPath(); g.arc(gh.x * S, gh.y * S, 9, 0, 7); g.fill(); }
     g.fillStyle = '#ffd070'; g.beginPath(); g.arc(pl.x * S, pl.y * S, 8, 0, 7); g.fill();
     // 어둠: 손전등 반경 밖은 가린다
@@ -1546,8 +1552,7 @@ function stampApprove({ title = '야간 상황 보고서 — 고쳐 쓴 세 줄 
     if (pressPwr >= .65 && pressPwr <= .96) {
       stamped = true; mark = { sc: mgSeal('원본대조필', false, .72 + pressPwr * .25, 50), ang: sealAng * Math.PI / 180, spread: Math.max(0, (pressPwr - .8) * 18) };
       later(() => sfx.unlock(), 220);
-      status('쿵— 도장이 반듯하게 찍혔다. 보고서에 처음 적었던 세 줄이 다시 보인다', 'ok');
-      end(true, 900);
+      endWith('쿵— 도장이 반듯하게 찍혔다. 보고서에 처음 적었던 세 줄이 다시 보인다');
     } else {
       sfx.buzz(); inked = pressPwr < .65 ? inked : false;
       smudge = { sc: mgSeal('원본대조필', false, pressPwr < .65 ? pressPwr * .5 : .9, 50), spread: pressPwr < .65 ? 0 : 14, t: 1.6, x: 470 - 90 * Math.random(), ang: sealAng * Math.PI / 180 };
@@ -1651,7 +1656,7 @@ function stampApprove({ title = '야간 상황 보고서 — 고쳐 쓴 세 줄 
     g.fillStyle = 'rgba(20,14,8,.55)'; g.fillRect(382, 12, 146, 324);
     g.fillStyle = fc === 3 ? '#8cffb8' : '#ffd890'; g.font = 'bold 11.5px sans-serif'; g.fillText(`1. 되돌린 줄: ${fc} / 3`, 392, 32);
     g.fillStyle = angOk ? '#8cffb8' : '#ffb090'; g.fillText(angOk ? `2. 도장 각도: ${sealAng}° (수직)` : `2. 도장 각도: ${sealAng}°`, 392, 52);
-    [[392, '◀ 좌회전[A]'], [458, '우회전[D] ▶']].forEach(([x0, t]) => { const gr = g.createLinearGradient(0, 62, 0, 90); gr.addColorStop(0, '#d8b878'); gr.addColorStop(1, '#8a6a30'); g.fillStyle = gr; g.fillRect(x0, 62, 60, 28); g.strokeStyle = '#4a3410'; g.lineWidth = 1; g.strokeRect(x0, 62, 60, 28); g.fillStyle = '#20160a'; g.font = 'bold 10.5px sans-serif'; g.fillText(t, x0 + 4, 80); });
+    [[392, '◀ 좌회전[A]'], [458, '우회전[D] ▶']].forEach(([x0, t]) => { const gr = g.createLinearGradient(0, 62, 0, 90); gr.addColorStop(0, '#d8b878'); gr.addColorStop(1, '#8a6a30'); g.fillStyle = gr; g.fillRect(x0, 62, 60, 28); g.strokeStyle = '#4a3410'; g.lineWidth = 1; g.strokeRect(x0, 62, 60, 28); g.fillStyle = '#20160a'; g.font = 'bold 10.5px sans-serif'; g.fillText(t, x0 + 4, 80, 52); });
     // 인주함: 둥근 양철 케이스 + 붉은 스펀지
     g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
     const tin = g.createRadialGradient(448, 140, 6, 456, 150, 38); tin.addColorStop(0, '#e8e8e8'); tin.addColorStop(.7, '#8a8e92'); tin.addColorStop(1, '#3a3e42'); g.fillStyle = tin; g.beginPath(); g.arc(456, 150, 36, 0, 7); g.fill(); g.restore();
@@ -1690,7 +1695,7 @@ function omrGrade({ title = '교무실 — 2008학년도 1학기 기말고사 OM
     if (Math.abs(filmOff) > 7) { sfx.buzz(); status('먼저 투명 적색 채점 필름을 좌우 기준점(⊕ 0mm)에 정확히 정렬하세요!', 'err'); return; }
     const allOk = ans.every((a, q) => marks[q].length === 1 && marks[q][0] === a);
     if (!allOk) { sfx.buzz(); status('틀린 마킹이 남았거나 정답 칸이 비었다 — [1: 수정테이프]로 지우고 [2: 사인펜]으로 칠하자', 'err'); return; }
-    sfx.unlock(); scanY = 100;
+    sfx.unlock(); scanY = 100; SES.keep = true; end(true, 2200);
   };
   const useTool = (q, choice) => {
     cq = q; cc = choice; const has = marks[q].includes(choice), k = q + '-' + choice;
@@ -1731,7 +1736,7 @@ function omrGrade({ title = '교무실 — 2008학년도 1학기 기말고사 OM
   };
   const loop = now => {
     const dt = Math.min(.08, (now - lastT) / 1000); lastT = now; penT = Math.max(0, penT - dt * 3);
-    if (scanY >= 0) { scanY += dt * 260; if (scanY > 285 && finish) { status('삐빅— 판독 결과 100% 일치. 답안지 뒷면에 숨겨 둔 시각 기록이 드러난다', 'ok'); close(true); return; } }
+    if (scanY >= 0) { scanY += dt * 260; if (scanY > 285) { scanY = -1; status('삐빅— 판독 결과 100% 일치. 답안지 뒷면에 숨겨 둔 시각 기록이 드러난다', 'ok'); } }
     mgWood(g, 0, 0, c.width, c.height, '#3a2616');
     mgPaper(g, 12, 6, 496, 282, '#fbf3f1', 'omr');
     const PK = '#d9506e', PKL = '#e98aa0';
@@ -1849,7 +1854,7 @@ function timetableRestore({ title = '교실 게시판 — 떨어진 자석 시�
     g.fillStyle = '#ffffff'; g.font = 'bold 10.5px sans-serif'; g.fillText(allOk ? '확정[Space]' : '압정 잠금', 434, 294, 60);
   }
   const tryConfirm = () => {
-    if (slots.every(s => s.placed === s.want)) { sfx.unlock(); status('찰칵— 10월 10일 시간표가 다시 채워졌다', 'ok'); end(true, 450); }
+    if (slots.every(s => s.placed === s.want)) { sfx.unlock(); endWith('찰칵— 10월 10일 시간표가 다시 채워졌다'); }
     else { sfx.buzz(); status('아직 비었거나 잘못 붙인 교시가 있다 — 교시마다 힌트에 맞는 자석을 붙이자', 'err'); }
   };
   const place = i => {
@@ -1934,8 +1939,9 @@ function libraryCatalog({ title = '도서실 — 청구기호 순서대로 대�
     g.fillStyle = '#ffffff'; g.font = 'bold 12.5px sans-serif';
     g.fillText(allOk ? '순서와 구멍이 모두 맞았다 — [Space / 클릭] 서랍 열기' : '100→300→400→800→900 배열 + 모든 카드 구멍을 황동 고정봉에 맞추세요', 34, 310);
   }
+  MG.lc = { books };   // 테스트 훅
   const tryUnlock = () => {
-    if (books.every((b, i) => b.code === ORD[i] && b.tagLv === 1)) { sfx.unlock(); status('달칵— 카드가 고정봉에 다 꿰이고 서랍이 열렸다', 'ok'); end(true, 450); }
+    if (books.every((b, i) => b.code === ORD[i] && b.tagLv === 1)) { sfx.unlock(); endWith('달칵— 카드가 고정봉에 다 꿰이고 서랍이 열렸다'); }
     else { sfx.buzz(); status('카드 순서(100→300→400→800→900)와 카드 구멍 높이(황동 고정봉)를 모두 맞추세요!', 'err'); }
   };
   const pick = idx => {
@@ -1974,14 +1980,14 @@ function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트
   const breaks = [{ x: 118, y: 228, fixed: false, t: 0 }, { x: 205, y: 240, fixed: false, t: 0 }, { x: 292, y: 228, fixed: false, t: 0 }];
   const targetAz = .25 + Math.random() * .55;
   let az = .08, playing = false, reelAng = 0, lastT = performance.now(), dn = {}, vu = [0, 0];
+  MG.cs = { get s() { return { az, targetAz }; } };   // 테스트 훅
   const triggerPlay = () => {
     if (!breaks.every(b => b.fixed)) { sfx.buzz(); status('먼저 끊어진 마그네틱 필름 3곳을 모두 클릭해 스플라이싱 테이프로 접합하세요!', 'err'); return; }
     const sync = clamp(1 - Math.abs(az - targetAz) / .14, 0, 1);
-    if (sync < .86) { sfx.buzz(); status('헤드 방위각이 틀어져서 소리가 뭉개진다 — [A/D]로 동조율을 88% 이상 맞추자', 'err'); return; }
+    if (sync < .88) { sfx.buzz(); status('헤드 방위각이 틀어져서 소리가 뭉개진다 — [A/D]로 동조율을 88% 이상 맞추자', 'err'); return; }
     if (playing) return;
     playing = true; sfx.tape ? sfx.tape() : sfx.unlock(); later(() => sfx.unlock(), 250);
-    status('철컥, 지이잉— 방위각이 맞자 2008년 10월 12일의 원본 음성이 또렷하게 흘러나온다', 'ok');
-    end(true, 900);
+    endWith('철컥, 지이잉— 방위각이 맞자 2008년 10월 12일의 원본 음성이 또렷하게 흘러나온다');
   };
   const splice = b => { if (!b || b.fixed) return; b.fixed = true; b.t = 1; sfx.paper ? sfx.paper() : sfx.click(); later(() => sfx.click(), 180); if (breaks.every(k => k.fixed)) status('필름 3곳 접합 완료! 이제 우측 헤드 방위각(Azimuth) 나사를 조절하세요.'); };
   c.addEventListener('mousedown', e => {
@@ -2063,7 +2069,7 @@ function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트
     g.fillStyle = '#1a1a1a'; g.fillRect(-.8, -14, 1.6, 28); g.restore();
     g.save(); g.translate(433, 150); g.rotate(az * Math.PI * 4);   // 방위각 나사 (십자 머리)
     const sc2 = g.createRadialGradient(-4, -4, 1, 0, 0, 16); sc2.addColorStop(0, '#fff4c0'); sc2.addColorStop(.6, '#c89a38'); sc2.addColorStop(1, '#6a4a14'); g.fillStyle = sc2; g.beginPath(); g.arc(0, 0, 16, 0, 7); g.fill();
-    g.strokeStyle = sync >= .86 ? '#58ff9a' : '#3a2808'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#241c0c'; g.fillRect(-11, -2, 22, 4); g.fillRect(-2, -11, 4, 22); g.restore();
+    g.strokeStyle = sync >= .88 ? '#58ff9a' : '#3a2808'; g.lineWidth = 2; g.stroke(); g.fillStyle = '#241c0c'; g.fillRect(-11, -2, 22, 4); g.fillRect(-2, -11, 4, 22); g.restore();
     g.fillStyle = '#8a9aa6'; g.font = '9px sans-serif'; g.fillText('◀ 0', 372, 176); g.fillText('1 ▶', 482, 176); g.fillStyle = '#3a4650'; g.fillRect(375, 180, 120, 4); g.fillStyle = '#ffd040'; g.fillRect(375 + az * 120 - 2, 177, 4, 10);
     // VU 미터 2개 (크림색 판 · 바늘 · 붉은 +구간)
     const tgtVu = playing || allFixed ? [sync * (.75 + Math.sin(now * .013) * .12), sync * (.72 + Math.sin(now * .017 + 1) * .12)] : [0, 0];
@@ -2074,8 +2080,8 @@ function cassetteSplice({ title = '방송실 — 2008년 하교 방송 카세트
       const a = Math.PI * (1.22 + vu[i] * .56); g.strokeStyle = '#111'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx, 234); g.lineTo(cx + Math.cos(a) * 32, 234 + Math.sin(a) * 32); g.stroke();
       g.fillStyle = '#111'; g.font = 'bold 9px sans-serif'; g.fillText(lb, cx - 28, 205); g.fillText('VU', cx + 14, 205);
     });
-    g.fillStyle = sync >= .86 ? '#68ffa8' : '#e8f2f8'; g.font = 'bold 11px monospace'; g.fillText(`위상 동조율: ${Math.round(sync * 100)}%`, 370, 252);
-    const ready = allFixed && sync >= .86;
+    g.fillStyle = sync >= .88 ? '#68ffa8' : '#e8f2f8'; g.font = 'bold 11px monospace'; g.fillText(`위상 동조율: ${Math.round(sync * 100)}%`, 370, 252);
+    const ready = allFixed && sync >= .88;
     g.fillStyle = ready ? '#247a48' : '#263038'; g.fillRect(22, 272, 480, 48); g.strokeStyle = ready ? '#68ffa8' : '#586874'; g.lineWidth = 2; g.strokeRect(22, 272, 480, 48);
     g.fillStyle = '#ffffff'; g.font = 'bold 13px sans-serif';
     g.fillText(ready ? '▶ [Space / 클릭] 방위각 교정 완료 — 마스터 테이프 재생!' : `1) 필름 접합(${breaks.filter(b => b.fixed).length}/3)  +  2) 헤드 방위각 88% 이상(현재 ${Math.round(sync * 100)}%) 필요`, 40, 301);
@@ -2142,11 +2148,11 @@ function microscopeSlide({ title = '과학준비실 — 광학 현미경 프레�
       g.fillStyle = '#111'; g.font = 'bold 11px monospace'; g.fillText(m + 'x', bx + 12, by + 15);
     });
     const stageOk = posErr < 18, focusOk = Math.abs(focus - targetFocus) < 0.11, irisOk = Math.abs(iris - targetIris) < 0.14;
-    g.fillStyle = stageOk ? '#68ffa8' : '#ffd068'; g.font = 'bold 11px sans-serif'; g.fillText(`2. 스테이지 중앙 정렬 [WASD]: ${stageOk ? 'OK' : '조절필요'}`, 316, 86);
+    g.fillStyle = stageOk ? '#68ffa8' : '#ffd068'; g.font = 'bold 11px sans-serif'; g.fillText(`2. 스테이지 중앙 정렬 [WASD]: ${stageOk ? 'OK' : '조절필요'}`, 316, 86, 184);
     [['◀X', 316], ['X▶', 360], ['▲Y', 404], ['Y▼', 448]].forEach(([lb, bx]) => { g.fillStyle = '#242e36'; g.fillRect(bx, 94, 40, 22); g.strokeStyle = '#50606c'; g.lineWidth = 1; g.strokeRect(bx, 94, 40, 22); g.fillStyle = '#ffffff'; g.font = '10.5px sans-serif'; g.fillText(lb, bx + 10, 109); });
     g.fillStyle = focusOk ? '#68ffa8' : '#d8e6ee'; g.font = 'bold 11px sans-serif'; g.fillText('3. 초점 나사', 316, 136);
     knob(352, 166, 22, knobA[0], '조동', 'Q·E'); knob(430, 166, 13, knobA[1], '미동', 'R·F / 휠');
-    g.fillStyle = irisOk ? '#68ffa8' : '#d8e6ee'; g.font = 'bold 11px sans-serif'; g.fillText('4. 조리개 광량 조절 [Z / C]', 316, 226);
+    g.fillStyle = irisOk ? '#68ffa8' : '#d8e6ee'; g.font = 'bold 11px sans-serif'; g.fillText('4. 조리개 광량 조절 [Z / C]', 316, 226, 184);
     g.fillStyle = '#242e36'; g.fillRect(316, 234, 174, 14); const ig = g.createLinearGradient(316, 0, 490, 0); ig.addColorStop(0, '#2a2a20'); ig.addColorStop(1, '#fff6c8'); g.fillStyle = ig; g.fillRect(316, 236, 174 * iris, 10);
     g.fillStyle = '#ffd040'; g.fillRect(316 + 174 * iris - 2, 231, 4, 20);
     const ready = mag === 400 && stageOk && focusOk && irisOk;
@@ -2156,7 +2162,7 @@ function microscopeSlide({ title = '과학준비실 — 광학 현미경 프레�
   const confirmSlide = () => {
     const stageOk = Math.hypot(sx, sy) < 18, focusOk = Math.abs(focus - targetFocus) < 0.11, irisOk = Math.abs(iris - targetIris) < 0.14;
     if (mag !== 400 || !stageOk || !focusOk || !irisOk) { sfx.buzz(); status('배율(400x), 스테이지 중앙 정렬(WASD), 초점(Q/E), 조리개(Z/C) 4가지를 모두 녹색으로 맞추세요!', 'err'); return; }
-    sfx.unlock(); status('표본을 읽어 냈다 — 슬라이드 라벨의 실습 날짜는 10월 10일이다', 'ok'); end(true, 450);
+    sfx.unlock(); endWith('표본을 읽어 냈다 — 슬라이드 라벨의 실습 날짜는 10월 10일이다');
   };
   const turn = (d, fine) => { focus = clamp(focus + d, 0.05, 0.95); knobA[fine ? 1 : 0] += d * 30; sfx.dial(); draw(); };
   const setMag = m => { mag = m; sfx.click(); draw(); };
@@ -2213,9 +2219,10 @@ function spotdiff(opts = {}) {
 function fuse({ title = '퓨즈판 — 모든 회로를 켜라', N = Math.random() < .4 ? 5 : 4, extra = 8 } = {}) {
   const on = Array.from({ length: N }, () => Array(N).fill(true));
   const flip = (y, x) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dy, dx]) => { const a = y + dy, b = x + dx; if (a >= 0 && a < N && b >= 0 && b < N) on[a][b] = !on[a][b]; });
-  const par = 3 + ((Math.random() * 3) | 0);   // 처음 보는 사람도 되짚어 풀 수 있게 3~5번만 흐트러뜨린다 (예전 5~7번) for (let k = 0; k < par; k++) flip((Math.random() * N) | 0, (Math.random() * N) | 0);
+  const par = 3 + ((Math.random() * 3) | 0);   // 처음 보는 사람도 되짚어 풀 수 있게 3~5번만 흐트러뜨린다 (예전 5~7번)
+  for (let k = 0; k < par; k++) flip((Math.random() * N) | 0, (Math.random() * N) | 0);
   if (on.flat().every(Boolean)) flip(1, 1);
-  const max = par + extra; let used = 0, won = false; const cur = { y: 0, x: 0 };
+  const max = par + extra; let used = 0, won = false; const cur = { y: 0, x: 0 }; MG.fu = { on, N, max, cur, get used() { return used; } };   // 테스트 훅
   const p = open(title, `퓨즈를 클릭하면 <b>자기와 상하좌우</b>가 함께 뒤집힌다 — <b>${max}</b>번 안에 ${N * N}개를 모두 켜라 · 방향키 + Space 로도 조작`);
   const S = 70, c = canvas(N * S + 40, N * S + 50), g = c.getContext('2d');
   const draw = () => {
@@ -2225,7 +2232,7 @@ function fuse({ title = '퓨즈판 — 모든 회로를 켜라', N = Math.random
       g.fillRect(px + 18, py + 14, S - 36, S - 28); g.shadowBlur = 0; if (cur.y === y && cur.x === x) { g.strokeStyle = '#f0d070'; g.lineWidth = 2; g.strokeRect(px + 2, py + 2, S - 4, S - 4); } g.fillStyle = '#b8b0a0'; g.fillRect(px + 26, py + 8, S - 52, 6); g.fillRect(px + 26, py + S - 14, S - 52, 6); }
     g.fillStyle = '#c8c0a8'; g.font = '12px sans-serif'; g.fillText(`남은 조작 ${max - used}`, 20, N * S + 40);
   };
-  const doFlip = (y, x) => { if (won || !finish) return;
+  const doFlip = (y, x) => { if (won || !finish || used >= max) return;
     if (x < 0 || x >= N || y < 0 || y >= N) return; flip(y, x); used++; sfx.click(); draw(); status(`남은 조작 ${max - used}`);
     if (on.flat().every(Boolean)) { won = true; sfx.fuse ? sfx.fuse() : 0; end(true, 450); }
     else if (used >= max) { sfx.spark ? sfx.spark() : sfx.buzz(); status('퓨즈가 과열됐다 — 스파크!', 'err'); end(false, 700); } };
@@ -2366,6 +2373,7 @@ function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' 
   let ph = 4.2 + (Math.random() < .5 ? -.8 : 4.4), temp = 28, stir = 0, drops = [], lastT = performance.now();
   // BTB(브로모티몰 블루) 지시약: pH 6 이하 노랑 → 7 부근 초록 → 7.6 이상 파랑
   const btb = v => { const K = [[5.8, [232, 206, 40]], [6.6, [176, 200, 50]], [7.2, [52, 168, 92]], [7.7, [40, 120, 170]], [8.4, [36, 70, 200]]]; if (v <= K[0][0]) return K[0][1]; for (let k = 1; k < K.length; k++) if (v <= K[k][0]) { const t = (v - K[k - 1][0]) / (K[k][0] - K[k - 1][0]); return K[k - 1][1].map((c0, ci) => Math.round(c0 + (K[k][1][ci] - c0) * t)); } return K[K.length - 1][1]; };
+  MG.cx = { get s() { return { ph, temp }; } };   // 테스트 훅
   const addReagent = kind => {
     if (!finish) return;
     sfx.drip ? sfx.drip() : sfx.click();
@@ -2378,8 +2386,7 @@ function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' 
     sfx.splash ? sfx.splash() : sfx.click();
     stir = 1.0;
     if (ph >= 6.95 && ph <= 7.45 && temp <= 42) {
-      status('중화됐다 — 하얀 결정이 맺힌다', 'ok');
-      sfx.unlock(); end(true, 450);
+      sfx.unlock(); endWith('중화됐다 — 하얀 결정이 맺힌다');
     } else if (temp > 75) {
       sfx.buzz(); status('너무 뜨겁다 — 완충 냉각액(3번)으로 온도부터 낮춰야 한다', 'err');
     } else {
@@ -2518,6 +2525,7 @@ function hoopShot({ title = '체육관 코트 — 물리 궤적 자유투 (3골 
   const startCharge = () => { charging = true; chargeT0 = performance.now(); pwr = .15; };
   let aim = 0, ball = null, rimX = 392, rimY = 118, rimR = 24, boardX = 420, lastT = performance.now();
 
+  MG.hp = { get s() { return { ang, pwr, goals, ball }; } };   // 테스트 훅
   const shoot = () => {
     if (ball || !finish) return;
     if (charging) pwr = pwrAt((performance.now() - chargeT0) / 1000);
@@ -2662,7 +2670,7 @@ function filmFocus({ title = '영사기 — 듀얼 렌즈 초점 & 필름 트래
   const p = open(title, '<b>A · D(또는 마우스 좌우)</b>로 대물렌즈 초점 링 조절 · <b>W · S(또는 마우스 상하)</b>로 필름 수직 트래킹 동기화<br>화면 떨림과 초점 흐림이 사라졌을 때 <b>Space / 클릭</b>으로 프레임 고정!');
   const c = hiCanvas(460, 290), g = c.getContext('2d');
   const tf = .22 + Math.random() * .56, tt = .22 + Math.random() * .56;
-  let uf = .88, ut = .12, dn = {}, lastT = performance.now();
+  let uf = .88, ut = .12, dn = {}, lastT = performance.now(); MG.ff = { get s() { return { uf, ut, tf, tt }; } };   // 테스트 훅
   screen3D(c, { kind: 'wood', prop: 'projector', anim: () => ({ uf, ut, tf, tt }) });
   c.addEventListener('mousemove', e => {
     const r = c.getBoundingClientRect();
@@ -2734,6 +2742,7 @@ function valveBalance({ title = '기계실 — 3연동 배수 수압 밸브 동�
   const c = hiCanvas(460, 290), g = c.getContext('2d');
   let psi = [24, 72, 30], angs = [0, 0, 0], shown = [24, 72, 30], lastT = performance.now(), lever = 0;
   screen3D(c, { kind: 'metal', prop: 'valves', anim: () => ({ psi: shown, angs }), pick: (i, d) => turnValve(i, d) });
+  MG.vb = { get psi() { return psi.slice(); } };   // 테스트 훅
   const turnValve = (i, dir = 1) => {
     if (!finish) return;
     sfx.clank ? sfx.clank(.6) : sfx.click();
@@ -2745,7 +2754,7 @@ function valveBalance({ title = '기계실 — 3연동 배수 수압 밸브 동�
   };
   const pullLever = () => {
     if (!finish) return;
-    if (psi.every(v => v >= 42 && v <= 58)) { lever = 1; sfx.unlock(); sfx.splash && later(() => sfx.splash(), 200); status('쿠르릉— 세 게이지 수압이 맞았다. 배수 밸브가 열린다', 'ok'); end(true, 650); }
+    if (psi.every(v => v >= 42 && v <= 58)) { lever = 1; sfx.unlock(); sfx.splash && later(() => sfx.splash(), 200); endWith('쿠르릉— 세 게이지 수압이 맞았다. 배수 밸브가 열린다'); }
     else { lever = .4; sfx.buzz(); status('수압이 안 맞는다 — 세 게이지 모두 42~58 PSI 초록 구간에 들어와야 한다', 'err'); }
   };
   const pickAt = e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) * c.width / r.width, y = (e.clientY - r.top) * c.height / r.height; return { x, y, i: x < 160 ? 0 : x < 305 ? 1 : 2 }; };
@@ -2802,7 +2811,7 @@ function valveBalance({ title = '기계실 — 3연동 배수 수압 밸브 동�
     g.fillStyle = allOk ? '#2a7a4c' : '#2c3236'; g.fillRect(60, 242, 340, 40); g.strokeStyle = allOk ? '#70ffb0' : '#5a6468'; g.lineWidth = 2; g.strokeRect(60, 242, 340, 40);
     g.save(); g.translate(82, 262); g.rotate(-.6 + lever * 1.1); g.fillStyle = '#c8202a'; g.fillRect(-3, -18, 6, 18); g.fillStyle = '#111'; g.beginPath(); g.arc(0, -18, 5, 0, 7); g.fill(); g.restore();
     g.fillStyle = '#ffffff'; g.font = 'bold 13px sans-serif';
-    g.fillText(allOk ? '✦ 수압 동조 완료 — [Space / 클릭] 배수 개방!' : '[Space / 클릭] 메인 배수 레버 (모두 42~58 PSI 필요)', 98, 267);
+    g.fillText(allOk ? '✦ 수압 동조 완료 — [Space / 클릭] 배수 개방!' : '[Space / 클릭] 메인 배수 레버 (모두 42~58 PSI 필요)', 98, 267, 262);
   }
   const loop = now => { const dt = Math.min(.08, (now - lastT) / 1000); lastT = now; shown = shown.map((v, i) => v + (psi[i] - v) * Math.min(1, dt * 6)); lever = Math.max(0, lever - dt * .8); draw(now); raf = frame(loop); };
   raf = frame(loop);
@@ -2852,7 +2861,7 @@ function mountSketchLineCanvas() {
     userStrokes.push([{ x: p.x, y: p.y }]);
     const nextPt = pts[Math.min(pts.length - 1, curIdx + 1)];
     const curPt = pts[curIdx];
-    if (Math.hypot(p.x - nextPt.x, p.y - nextPt.y) < 38 || Math.hypot(p.x - curPt.x, p.y - curPt.y) < 38) {
+    if (Math.hypot(p.x - nextPt.x, p.y - nextPt.y) < 38 && Math.hypot(p.x - nextPt.x, p.y - nextPt.y) <= Math.hypot(p.x - curPt.x, p.y - curPt.y)) {   // 다음 점을 눌러야 이어진다 (예전엔 서 있는 점만 눌러도 선이 그어졌다)
       advancePoint();
     } else {
       draw();
@@ -2913,10 +2922,8 @@ function mountSketchLineCanvas() {
       g.strokeStyle = isNext ? 'rgba(190,50,30,.9)' : done ? 'rgba(40,40,46,.85)' : 'rgba(80,76,70,.55)'; g.lineWidth = isNext ? 2 : 1.3;
       g.beginPath(); g.ellipse(pt.x, pt.y, isNext ? 13 : 10, isNext ? 12 : 9.5, .3, 0, Math.PI * 1.92); g.stroke();
       if (done) { g.fillStyle = 'rgba(40,40,46,.75)'; g.beginPath(); g.arc(pt.x, pt.y, 3, 0, 7); g.fill(); }
-      g.fillStyle = isNext ? '#a8301a' : '#3a3630'; g.font = '16px "East Sea Dokdo", cursive, sans-serif';
-      g.fillText(String(i + 1), pt.x + 9, pt.y - 9);
-      g.font = (isNext ? 'bold ' : '') + '11px sans-serif'; g.fillStyle = isNext ? '#9e2812' : 'rgba(58,48,36,.8)';
-      g.fillText(pt.label, pt.x - 34, pt.y + (pt.y < 120 ? -18 : 26));
+      g.font = (isNext ? 'bold ' : '') + '12px sans-serif'; g.fillStyle = isNext ? '#9e2812' : 'rgba(58,48,36,.8)';
+      g.textAlign = 'center'; g.fillText(pt.label, pt.x, pt.y + (pt.y < 120 ? -20 : 26), 124); g.textAlign = 'left';   // 번호는 이름 앞의 ①②③ 으로 충분하다 (예전엔 숫자와 이름이 겹쳤다)
     });
     g.strokeStyle = '#4a3b2a'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, c.width - 3, c.height - 3);
     // 연필 커서 (노란 육각 연필 · 깎은 나무 · 흑연 심)
@@ -2948,8 +2955,9 @@ function voltageSync({ title = '분전반 — 세 상 전압 맞추고 차단기
   const p = open(title, '<b>1단계:</b> R상 · S상 · T상 <b>전압 트림 다이얼(클릭 또는 1·2·3 키)</b>을 조절해 세 변압기 전압을 모두 <b style="color:#60ffa0">215 ~ 225V 정격 구간</b>에 맞춰라<br><b>2단계:</b> 우측 <b>위상 동기경(Synchroscope) 바늘</b>이 상단 12시 초록 구간에 들어왔을 때 <b>[Space / 차단기 투입]</b>을 눌러라!');
   const c = hiCanvas(500, 310), g = c.getContext('2d');
   let volts = [190, 240, 200], syncAng = Math.PI, lastT = performance.now();
-  screen3D(c, { kind: 'metal', prop: 'breaker', anim: () => ({ volts, on: !finish }), pick: (i, d) => adjustPhase(i, d * 5) });
+  screen3D(c, { kind: 'metal', prop: 'breaker', anim: () => ({ volts, on: !!(SES && SES.ended === 'win') }), pick: (i, d) => adjustPhase(i, d * 5) });
 
+  MG.vs = { get s() { return { volts, syncAng }; } };   // 테스트 훅
   const adjustPhase = (i, dv) => {
     if (!finish) return;
     volts[i] = clamp(volts[i] + dv, 170, 260);
@@ -2964,8 +2972,7 @@ function voltageSync({ title = '분전반 — 세 상 전압 맞추고 차단기
     const diff12 = Math.min(Math.abs(normA - Math.PI * 1.5), Math.abs(normA + Math.PI * 2 - Math.PI * 1.5));
     if (diff12 <= 0.48) {
       sfx.fuse ? sfx.fuse() : sfx.unlock();
-      status('철컥— 세 상 전압과 위상이 맞았다. 차단기가 올라간다', 'ok');
-      end(true, 450);
+      endWith('철컥— 세 상 전압과 위상이 맞았다. 차단기가 올라간다');
     } else {
       sfx.spark ? sfx.spark() : sfx.buzz();
       status('파직— 위상이 안 맞았다. 오른쪽 동기경 바늘이 12시 초록 구간에 올 때 올리자', 'err');
@@ -3040,7 +3047,7 @@ function voltageSync({ title = '분전반 — 세 상 전압 맞추고 차단기
     const vOk = volts.every(v => v >= 215 && v <= 225);
     g.fillStyle = vOk ? '#2a6a44' : '#2a302c'; g.fillRect(348, 198, 126, 78); g.strokeStyle = vOk ? '#80ffb8' : '#5a6660'; g.lineWidth = 2; g.strokeRect(348, 198, 126, 78);
     g.fillStyle = '#121212'; g.fillRect(360, 208, 30, 58); g.fillStyle = '#2a2a2a'; g.fillRect(366, 212 + (finish ? 26 : 0), 18, 24); g.fillStyle = '#e8e8e0'; g.font = 'bold 7px sans-serif'; g.fillText('ON', 368, 206 + 0); g.fillText('OFF', 366, 274);
-    g.fillStyle = '#ffffff'; g.font = 'bold 11px sans-serif'; g.fillText(vOk ? '⚡ [Space / 클릭]' : '3상 220V 맞춘 후', 396, 230); g.fillText(vOk ? '12시 방향에 투입!' : '차단기 투입 가능', 396, 250);
+    g.fillStyle = '#ffffff'; g.font = 'bold 11px sans-serif'; g.fillText(vOk ? '⚡ [Space / 클릭]' : '3상 220V 맞춘 후', 396, 230, 84); g.fillText(vOk ? '12시 방향에 투입!' : '차단기 투입 가능', 396, 250, 84);
     raf = frame(loop);
   };
   raf = frame(loop); return p;
@@ -3107,7 +3114,7 @@ function gacha3D({ title = '급식실 캡슐 뽑기 기계' } = {}) {
     crank.rotation.z = -ang; shake = Math.max(0, shake - dt * 2);
     caps.forEach((c, i) => { const b = c.userData.base; c.position.set(b.x + Math.sin(now / 60 + i) * .006 * shake * 4, b.y + Math.abs(Math.sin(now / 45 + i * 1.7)) * .012 * shake * 4, b.z + Math.cos(now / 55 + i) * .006 * shake * 4); c.rotation.y += shake * dt * 3; });
     if (drop && !opened) { dropT += dt; const f = drop.userData.from; if (dropT < .5) drop.position.lerpVectors(f, new THREE.Vector3(0, .66, 0), dropT / .5); else if (dropT < 1.1) { const k = (dropT - .5) / .6; drop.position.set(0, .26 - k * .14 + Math.abs(Math.sin(k * 9)) * .04 * (1 - k), .3 + k * .22); drop.rotation.x += dt * 9; flap.rotation.x = -Math.sin(Math.min(1, k * 2) * Math.PI) * .9; } else { drop.position.y = .12 + Math.sin(now / 300) * .004; flap.rotation.x = 0; } }
-    if (opened) { openT += dt; const k = Math.min(1, openT / .6); drop.userData.top.position.y = k * .09; drop.userData.top.rotation.x = -k * 1.2; drop.userData.bot.position.y = -k * .02; drop.rotation.x = 0; cam.position.lerp(new THREE.Vector3(.1, .5, 1.1), dt * 2); cam.lookAt(drop.position); if (openT > 1.1) { r.render(sc, cam); return close(true); } }
+    if (opened) { openT += dt; end(true, 1100); const k = Math.min(1, openT / .6); drop.userData.top.position.y = k * .09; drop.userData.top.rotation.x = -k * 1.2; drop.userData.bot.position.y = -k * .02; drop.rotation.x = 0; cam.position.lerp(new THREE.Vector3(.1, .5, 1.1), dt * 2); cam.lookAt(drop.position); }
     else { cam.position.x = .55 + Math.sin(now / 2400) * .05; cam.lookAt(0, .78, 0); }
     r.render(sc, cam); raf = frame(loop); };
   raf = frame(loop); return p;
@@ -3126,8 +3133,7 @@ function gachaCrank({ title = '급식실 캡슐 뽑기 기계 — 동전 투입 
     draw();
     if (ang >= Math.PI * 2 - .08 && finish) {
       sfx.clank ? sfx.clank(.6) : sfx.unlock();
-      status('드르륵— 철컥. 배출구로 캡슐 하나가 굴러 나왔다', 'ok');
-      end(true, 450);
+      endWith('드르륵— 철컥. 배출구로 캡슐 하나가 굴러 나왔다');
     }
   };
 

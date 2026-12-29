@@ -3,8 +3,8 @@
 export const TAPES = [0, 1, 2, 3, 4].map(i => ({ id: 'abcde'[i], t: `2${2 + (i > 2)}:${20 + i * 7}`, text: `“…녹음 조각 ${i + 1}. 문은 그때 잠겨 있었습니다. 열쇠는 하나뿐입니다.”` }));
 export const KINDS = {
   lockpick: { where: '잠긴 사물함 · 문', opts: () => { let n = 5; return { pins: () => n, usePin: () => { n = Math.max(0, n - 1); return n; } }; } },
-  dial: { where: '다이얼 자물쇠', opts: () => ({ code: '1012', title: '사물함 다이얼', hint: '' }) },
-  dialSafe: { kind: 'dial', where: '금고 다이얼', opts: () => ({ code: '102045', title: '교장실 금고 다이얼', hint: '' }) },
+  dial: { where: '다이얼 자물쇠', opts: () => ({ code: '1012', title: '기구함 다이얼 자물쇠', hint: '' }) },
+  dialSafe: { kind: 'dial', where: '금고 다이얼', opts: () => ({ code: '102045', title: '약품장 다이얼 자물쇠', hint: '' }) },
   circuit: { where: '주 차단기 · 별관 분전반', opts: () => ({ title: '주 차단기 — 배선 연결' }) },
   piano: { where: '음악실 피아노', opts: () => ({ melody: [4, 4, 5, 5, 4, 4, 2], sheet: '솔 솔 라 라 솔 솔 미' }) },
   slide: { where: '별관 보안 PC', opts: () => ({ img: 'assets/img/annex_ext.webp', title: '보안 PC — 끊긴 CCTV 화면 맞추기' }) },
@@ -15,7 +15,7 @@ export const KINDS = {
   tune: { where: '어학실 라디오', opts: () => ({ title: '어학실 라디오 — 지역 뉴스 채널 맞추기', label: '…서린고 윤 모 양… 단순 가출로…' }) },
   simon: { where: '음악실 실로폰 · 동아리실 드럼', opts: () => ({ title: '실로폰 — 하늘의 연습곡' }) },
   timing: { where: '수영장 구조 튜브', opts: () => ({ title: '구조 튜브 던지기 — 2레인 부표 너머로', need: 3, tries: 5, icon: '🛟' }) },
-  ouija: { where: '테이프 판독', opts: () => ({ qs: [{ q: '너는 누구야?', a: ['ㅎ', 'ㄴ'], r: '하늘' }, { q: '거기 있어?', a: ['예'] }] }) },
+  ouija: { where: '테이프 판독', opts: () => ({ qs: [{ q: '10 / 12', a: ['예'] }] }) },
   pipes: { where: '보일러실 · 기계실 밸브', opts: () => ({ title: '보일러실 — 증기 배관 압력 빼기' }) },
   maze: { where: '4층 창고', opts: () => ({ title: '창고 — 선반 사이 찾아보기', item: '물건' }) },
   rings: { where: '단말기 · 흉상 뒤 점검함', opts: () => ({ title: '흉상 뒤 점검함 — 세 겹 문양판 맞추기' }) },

@@ -4032,7 +4032,7 @@ export function buildWorld(scene) {
     // 스탠드 계단 앞면 낙서 (매직 · 분필 — 졸업생들이 남긴 것) · 동쪽 끝 쓰레기통 2 (일반 / 재활용)
     { const tag = (txt, col2, w, x, y, z, rz) => { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const g2 = cv.getContext('2d'); g2.fillStyle = col2; g2.font = 'italic bold 54px "Nanum Pen Script", "Noto Sans KR", sans-serif'; g2.textBaseline = 'middle'; g2.fillText(txt, 12, 50);
         const t2 = new THREE.CanvasTexture(cv); t2.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 96 / 512), new THREE.MeshStandardMaterial({ map: t2, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, z); m.rotation.z = rz; OUT.add(m); };
-      tag('08 졸업 3-7 영원히!', 'rgba(30,40,90,.8)', 1.1, 8.2, .55, z0 + 1.6 + .003, .03); tag('민수 ♥ 지영', 'rgba(150,30,40,.75)', .85, 14.6, .33, z0 + 2.4 + .003, -.05); tag('서린FC 우승', 'rgba(235,235,225,.6)', 1.0, 19.4, .12, z0 + 3.2 + .003, .02); }
+      tag('08 졸업 3-4 영원히!', 'rgba(30,40,90,.8)', 1.1, 8.2, .55, z0 + 1.6 + .003, .03); tag('민수 ♥ 지영', 'rgba(150,30,40,.75)', .85, 14.6, .33, z0 + 2.4 + .003, -.05); tag('서린FC 우승', 'rgba(235,235,225,.6)', 1.0, 19.4, .12, z0 + 3.2 + .003, .02); }
     [['일반', 0x2d5568, 14.1], ['재활용', 0x2e7a4a, 14.75]].forEach(([n, c, z]) => { meshAt(merge([new THREE.CylinderGeometry(.24, .2, .7, 14, 1, true).translate(0, .35, 0), new THREE.TorusGeometry(.24, .02, 6, 16).rotateX(Math.PI / 2).translate(0, .7, 0), new THREE.CircleGeometry(.2, 14).rotateX(-Math.PI / 2).translate(0, .02, 0)]), S(null, { color: c, roughness: .55, side: THREE.DoubleSide }), x2 + .5, 0, z, 0, OUT);
       plane(OUT, new THREE.MeshStandardMaterial({ map: T.makeSign(n, '#f0f0e8', '#1a1a1a', 30), roughness: .8 }), .26, .1, x2 + .5, .5, z + .245); col(x2 + .26, x2 + .74, z - .24, z + .24); });
   }
@@ -4463,7 +4463,7 @@ export function buildWorld(scene) {
     // 교훈 표지석: 납작한 화강암 + 새긴 글씨 + 받침 화단
     const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1).scale(1.7, 1.0, .55), S(null, { color: 0x8a8478, roughness: .85 })); stone.position.set(-20, 1.0, 64); stone.rotation.y = .15; OUT.add(stone); col(-21.8, -18.2, 63.2, 64.8, true);
     OUT.add(boxMesh(-22.3, -17.7, 0, .3, 62.6, 65.4, S(null, { color: 0x6a645a, roughness: .9 })));
-    const tx = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .9), new THREE.MeshStandardMaterial({ map: T.makeSign('성실 · 창의 · 배려', '#7a7468', '#2a2620', 30), roughness: .9, transparent: true, opacity: .92 }));
+    const tx = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .9), new THREE.MeshStandardMaterial({ map: T.makeSign('성실 · 창의 · 봉사', '#7a7468', '#2a2620', 30), roughness: .9, transparent: true, opacity: .92 }));
     tx.position.set(-20, 1.25, 64.56); tx.rotation.y = .15; OUT.add(tx);
     // 조경 벤치 (캠퍼스 목재·주철 벤치 2개) — 서쪽 것은 남서 연결 인도(z 60.5~62) 한가운데를 막고 있어 인도 남쪽 가로 옮김
     [[-26, 62.85, Math.PI], [27, 60.6, Math.PI]].forEach(([x, z, r]) => model('sf_park_bench', x, 0, z, r, { out: true, col: [1.85, .64] }));

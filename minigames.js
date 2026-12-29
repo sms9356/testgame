@@ -853,7 +853,7 @@ function memory({ title = '짝 맞추기', icons = ['📻', '🎹', '📼', '�
 /* ---------- 9. 주파수 맞추기 (라디오) ---------- */
 // A · D / 마우스로 다이얼을 돌려 잡음이 사라지는 주파수를 찾고, 그 자리에서 1.5초 버티면 성공
 function tune({ title = '라디오 주파수 맞추기', label = '…이 방송을 듣는 사람에게…' }) {
-  const p = open(title, '<b>1) 주 동조 다이얼(A·D / 상단 스케일 드래그)</b>로 목표 주파수 대역을 찾고,<br><b>2) 미세 동조·안테나 게인 노브(W·S / 하단 노브 드래그)</b>를 맞춰 신호 감도 90% 이상에서 <b>[Space / 주파수 잠금]</b>을 눌러라');
+  const p = open(title, '<b>1) 주 동조 다이얼(A·D / 상단 스케일 드래그)</b>로 목표 주파수 대역을 찾고,<br><b>2) 미세 동조·안테나 게인 노브(W·S / 하단 노브 드래그)</b>를 맞춰 신호 감도 85% 이상에서 <b>[Space / 주파수 잠금]</b>을 눌러라');
   const c = canvas(480, 250), g = c.getContext('2d');
   screen3D(c, { kind: 'wood', prop: 'antenna' });
   const targetF = .22 + Math.random() * .58, targetG = .25 + Math.random() * .55;
@@ -2209,7 +2209,7 @@ function oscilloscope({ title = '오실로스코프 — 주파수·진폭·위�
 
 /* ---------- 19. 화학 시약 적정 & 중화 반응 (과학실 / 수질관리실) ---------- */
 function chemMix({ title = '실험대 — 시약 중화 적정 (목표 pH 7.2)' } = {}) {
-  const p = open(title, '<b>1번(산성 적정액)</b> · <b>2번(염기성 시약)</b> · <b>3번(완충 냉각액)</b> 버튼 클릭 또는 키 입력<br>pH를 <b>7.0 ~ 7.4</b>, 온도를 <b>40°C 이하</b>로 맞춘 뒤 <b>Space(교반 결정화)</b>를 눌러라<br>BTB 지시약 색: <b style="color:#e8ce28">노랑 = 산성</b> · <b style="color:#40c070">초록 = 중성</b> · <b style="color:#5080ff">파랑 = 염기성</b>');
+  const p = open(title, '<b>1번(산성 적정액)</b> · <b>2번(염기성 시약)</b> · <b>3번(완충 냉각액)</b> 버튼 클릭 또는 키 입력<br>pH를 <b>7.0 ~ 7.4</b>, 온도를 <b>42°C 이하</b>로 맞춘 뒤 <b>Space(교반 결정화)</b>를 눌러라<br>BTB 지시약 색: <b style="color:#e8ce28">노랑 = 산성</b> · <b style="color:#40c070">초록 = 중성</b> · <b style="color:#5080ff">파랑 = 염기성</b>');
   const c = canvas(460, 300), g = c.getContext('2d');
   let ph = 4.2 + (Math.random() < .5 ? -.8 : 4.4), temp = 28, stir = 0, drops = [], lastT = performance.now();
   // BTB(브로모티몰 블루) 지시약: pH 6 이하 노랑 → 7 부근 초록 → 7.6 이상 파랑

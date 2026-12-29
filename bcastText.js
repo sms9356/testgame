@@ -78,7 +78,7 @@ export const MSG = {
   ],
   wb: [
     ['10월 둘째 주 당번표에서 멈춰 있다. 12일 칸에 「기념방송 리허설 19:00 대강당」. 구석에 다른 글씨로 작게 「23:40」.', 'The roster stopped at the second week of October. The 12th reads "Anniversary broadcast rehearsal, 19:00, auditorium". In the corner, in another hand, a small "23:40".', '当番表は10月第2週で止まっている。12日の欄に「記念放送リハーサル 19:00 大講堂」。隅に別の字で小さく「23:40」。', '值班表停在10月第二周。12日那格写着“纪念广播彩排 19:00 大礼堂”。角落里有另一个人的小字“23:40”。'],
-    ['당번표는 10월 12일에서 멈췄다. 그 뒤로 아무도 지우지 않았다.', 'The roster stops at October 12. Nobody has wiped it since.', '当番表は10月12日で止まっている。それから誰も消していない。', '值班表停在10月12日。之后没有人擦过。'],
+    ['당번표는 10월 12일에서 멈췄다. 그 뒤로 아무도 지우지 않았다.', 'The roster stops at October 12. No one has wiped it since.', '当番表は10月12日で止まっている。それから誰も消していない。', '值班表停在10月12日。之后没有人擦过。'],
   ],
   mirror: [
     ['방송 나가기 전에 옷매무새를 보던 거울이다. 유리 아래쪽에 손자국이 남아 있다.', 'The mirror for a last look before going on air. Handprints remain low on the glass.', '放送前に身だしなみを見る鏡だ。ガラスの下のほうに手の跡が残っている。', '上播前整理仪容用的镜子。玻璃下方留着手印。'],

@@ -152,7 +152,7 @@ export function restoreState(raw) {
 const MINA_LINES = {
   scared: [['…빨리 보고 가자. 여기 오래 있기 싫어.', '…Look quick and let\'s go. I don\'t want to stay here.', '…早く見て行こう。ここに長くいたくない。', '……快看完走吧。我不想在这儿久留。'], ['손 떨려서 못 만지겠어. 네가 봐 줘.', 'My hands are shaking. You look.', '手が震えて触れない。見てくれる？', '我手在抖，你来看吧。']],
   sad: [['언니도 이런 걸 만졌겠지… 그날.', 'My sister must have touched things like this… that day.', 'お姉ちゃんもこういうのに触ったのかな…あの日。', '姐姐那天也碰过这种东西吧……'], ['괜찮아. 계속 찾아보자.', 'It\'s okay. Let\'s keep looking.', '大丈夫。探し続けよう。', '没事。继续找吧。']],
-  calm: [['이거, 단서 보드에 적어 둘게.', 'I\'ll put this on the evidence board.', 'これ、手がかりボードに書いとくね。', '这个我记到线索板上。'], ['일주일 전이랑 똑같네. 아무도 안 치웠어.', 'Same as a week ago. Nobody cleaned up.', '一週間前と同じ。誰も片付けてない。', '和一周前一模一样。没人收拾过。'], ['음… 이건 그날이랑 상관있을까?', 'Hmm… does this have to do with that night?', 'うーん…これ、あの夜と関係あるかな？', '嗯……这跟那晚有关吗？']],
+  calm: [['이거, 단서 보드에 적어 둘게.', 'I\'ll put this on the evidence board.', 'これ、手がかりボードに書いとくね。', '这个我记到线索板上。'], ['일주일 전이랑 똑같네. 아무도 안 치웠어.', 'Same as a week ago. No one cleaned up.', '一週間前と同じ。誰も片付けてない。', '和一周前一模一样。没人收拾过。'], ['음… 이건 그날이랑 상관있을까?', 'Hmm… does this have to do with that night?', 'うーん…これ、あの夜と関係あるかな？', '嗯……这跟那晚有关吗？']],
 };
 export function minaMood(m) {
   if (!m) return null; let e = m.emotion; if (e && typeof e === 'object') e = e.name || e.label || e.state || e.id || ''; e = String(e || m.state || '').toLowerCase();

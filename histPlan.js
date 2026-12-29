@@ -38,7 +38,7 @@ const K = []; const put = (m, f, x, z, ry = 0, o = {}) => { const e = { m, f, x:
 const chair = (m, f, x, z, ry, k = 0) => put(m, f, x, z, ry + ((k * 7) % 5 - 2) * .05, { c: [.2, .2, .46] });
 const W_ = r => r.x1 + INW, E_ = r => r.x2 - INW;
 // 벽에 거는 사진 액자 (.55 × .45): histBuild 가 사진을 끼운다 — [층, x, y(가운데), z, ry, 사진, 설명]
-export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap) => { PHOTOS.push([f, x, y, z, ry, art, cap]); put(F('PFRM'), f, x, z, ry, { y, t: 'photo' }); };
+export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push([f, x, y, z, ry, art, cap]); put(F('PFRM'), f, x, z, ry, { y, ...(t ? { t } : {}) }); };   // t: 줄마다 한 장에만 (조사 지점 하나)
 { // 현관 · 로비: 안내대 · 방명록 · 긴 의자 · 화분 · 전시 안내
   const r = room('lob'), w = W_(r), e = E_(r);
   put(F('INFO'), 0, e - .42, 3.42, -HP, { c: [.36, .92, 1.0], t: 'info' }); 
@@ -51,7 +51,7 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap) => { PHOTOS.push([f,
   put(F('VITA'), 0, -6.35, N0 + .40, 0, { c: [.71, .38, .95], t: 'vita' }); put(F('HCSA'), 0, -4.35, N0 + .26, 0, { c: [.90, .23, 1.0], t: 'hcsa' });
   put(F('TROF'), 0, e - .235, -3.20, -HP, { c: [.23, 1.50, 2.0], t: 'trophy' });
   put(F('TCPD'), 0, -4.75, -2.72, 0, { c: [.48, .32, .72], t: 'tcpd' }); put(F('TCAP'), 0, -4.75, -2.72, 0, { y: .72, t: 'tcap' });
-  for (const [i, a] of ['photo_grad_1989', 'photo_grad_1993', 'photo_grad_1997', 'photo_grad_2001'].entries()) hang(0, -7.10 + (i % 4) * .66, 1.62, NC, PI, a, ['1989년 졸업', '1993년 졸업', '1997년 졸업', '2001년 졸업'][i]);
+  for (const [i, a] of ['photo_grad_1989', 'photo_grad_1997', 'photo_bcast_1998', ''].entries()) hang(0, -7.16 + i * .66, 1.62, NC, PI, a, ['1989년 졸업', '1997년 졸업', '방송부 스무 돌', '방송부 2008. 10. 12'][i]);   // 끝자리는 빈 액자 (조사 east_museum: 리허설 사진만 없다)
 }
 { // 지역역사: 학교 모형 · 등사기와 탁본 진열장 · 옛 동네 자료 판 3
   const r = room('reg'), w = W_(r), e = E_(r);
@@ -74,7 +74,7 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap) => { PHOTOS.push([f,
   const r = room('sp'), w = W_(r), e = E_(r);
   for (const z of [-4.36, -3.09, -1.82]) put(F('XPNL'), 1, w + .06, z, HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, -4.10, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, -2.60, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
   put(F('VITC'), 1, -5.60, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitc' }); put(F('VITB'), 1, -3.40, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitb' }); put(F('BNCH'), 1, -4.55, -2.75, 0, { c: [.75, .17, .45], t: 'bench' });
-  for (const [i, a] of ['photo_seorinje_2007', 'photo_gym_2005', 'photo_classroom_2006'].entries()) hang(1, -6.90 + i * .70, 1.62, NC, PI, a, ['서린제 2007', '체육관 2005', '교실 2006'][i]);
+  for (const [i, a] of ['photo_seorinje_2007', 'photo_gym_2005', 'photo_classroom_2006'].entries()) hang(1, -6.90 + i * .66, 1.62, NC, PI, a, ['서린제 2007', '체육관 2005', '교실 2006'][i], i === 1 && 'photo1');
 }
 { // 기록 열람실: 열람 탁자 · 합본 받침 · 기록 서가 · 필름 보관장
   const r = room('arc'), w = W_(r), e = E_(r);
@@ -93,22 +93,25 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap) => { PHOTOS.push([f,
   put(F('STOV'), 1, 3.30, 2.05, 0, { c: [.30, .30, 1.0], t: 'stove' });
   put(F('UNIF'), 1, w + .72, 4.33, .55, { y: .18, t: 'unif' }); put(F('UPLT'), 1, w + .72, 4.33, 0, { c: [.70, .66, 1.0], t: 'uplt' });
   put(F('HCSA'), 1, w + .26, 2.35, HP, { c: [.23, .90, 1.0], t: 'hcsb' });
-  for (const [i, a] of ['photo_opening_1968', 'photo_gate_autumn_1996', 'photo_sports_1997'].entries()) hang(1, 4.10 + i * .72, 1.62, SC, 0, a, ['1968년 개교식', '1996년 가을 교문', '1997년 운동회'][i]);
+  for (const [i, a] of ['photo_opening_1968', 'photo_gate_autumn_1996', 'photo_sports_1997'].entries()) hang(1, 4.10 + i * .66, 1.62, SC, 0, a, ['1968년 개교식', '1996년 가을 교문', '1997년 운동회'][i], i === 1 && 'photo2');
 }
-for (const [i, a] of ['photo_grad_2004', 'photo_grad_2007', 'photo_library_2008', 'photo_autumn_2006'].entries()) hang(1, -6.55 + i * .72, 1.62, D.CORR - INW, PI, a, ['2004년 졸업', '2007년 졸업', '도서관 2008', '교정 2006'][i]);   // 2층 복도 남벽
+for (const [i, a] of ['photo_grad_2004', 'photo_grad_2007', 'photo_library_2008', 'photo_autumn_2006'].entries()) hang(1, -6.55 + i * .66, 1.62, D.CORR - INW, PI, a, ['2004년 졸업', '2007년 졸업', '도서관 2008', '교정 2006'][i], i === 1 && 'photo3');   // 2층 복도 남벽
+for (const x of [-3.75, -2.45]) put(F('XPNL'), 0, x, D.CORR - INW - .055, PI, { c: [.62, .05, 2.4], t: 'xpnl' });   // 1층 복도 남벽: 역대 교장 · 교가
 for (const w of WINS) { if (w.k !== 'std' || !/[NS]/.test(w.s)) continue; const r = ROOMS.find(r => r.lvl === w.l && r.n === (w.s === 'N') && w.c > r.x1 && w.c < r.x2); if (!r || !/^(ofc|arc)$/.test(r.id)) continue; for (const s of [-1, 1]) put(RM('CURT'), w.l, w.c + s * (w.w / 2 - .03), r.n ? r.z1 + .10 : r.z2 - .10, r.n ? 0 : PI, { y: .84, v: [.8, 1.03, .8] }); }
 
 // ───────── 전기 설계: 저압 3상 4선 380/220V 인입 → MP(학예실) → LP-1 · LP-2 → 분기 회로. 레일 조명은 전용 회로 P1 ─────────
 const LX = { tl: [2, 2], reg: [2, 2], ofc: [2, 2], lob: [2, 2], sto: [1, 2], sp: [2, 2], arc: [2, 2], psv: [2, 2], cls: [3, 2] };
 const BR = { tl: 'L2', reg: 'L2', ofc: 'L1', lob: 'L1', sto: 'L1', sp: 'L2', arc: 'L3', psv: 'L3', cls: 'L2' };
-export const lampsOf = r => { const [nx, nz] = LX[r.id], o = []; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) o.push([r.x1 + (r.x2 - r.x1) * (i + .5) / nx, r.z1 + (r.z2 - r.z1) * (j + .5) / nz, r.x2 - r.x1 < 4 ? 1 : 0]); return o; };
+export const lampsOf = r => { const [nx, nz] = LX[r.id], o = []; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) o.push([r.x1 + (r.x2 - r.x1) * (i + .5) / nx, r.z1 + (r.z2 - r.z1) * (j + .5) / nz, r.x2 - r.x1 < 4 || /^(tl|reg|sp|cls)$/.test(r.id) ? 1 : 0]); return o; };
 const SW = { tl: [-4.62, NC, PI], reg: [4.62, NC, PI], lob: [room('lob').x1 + INW, 1.45, HP], sp: [-4.62, NC, PI], cls: [3.22, SC, 0] };
 export const LIGHTS = [
   ...ROOMS.filter(r => LX[r.id]).map(r => ({ id: r.id, lvl: r.lvl, name: r.name, br: BR[r.id], lamps: lampsOf(r), rect: [r.x1, r.x2, r.z1, r.z2], sw: SW[r.id] || [r.door[0] + .71, r.n ? NC : SC, r.n ? PI : 0] })),
   ...[0, 1].map(l => ({ id: 'corr' + l, lvl: l, name: `${l + 1}층 복도 · 계단`, br: 'L1', lamps: [...[-5.6, 0, 5.6].map(x => [x, 0, 0]), l ? [0, -3.6, 0] : [0, -1.95, 0]].slice(0, l ? 4 : 3), rect: [-IX, IX, -D.CORR, D.CORR], rect2: [room('st0').x1, room('st0').x2, -IZ, -D.CORR], sw: [l ? 1.82 : -1.82, NB_, 0] })),
 ];
-// 레일 조명 (전시 벽 위 천장 · 갓 Ø11cm 1.6m 마다 · 백열 PAR 60W): [층, x, z, 길이, 방향(벽 쪽 ry), 등 수] — 회로 P1
-export const RAILS = [[0, -6.55, -3.09, 3.2, -HP, 3], [0, -2.75, -3.20, 3.2, HP, 3], [0, 6.55, -3.09, 3.2, HP, 3], [1, -6.55, -3.09, 3.2, -HP, 3], [1, -2.70, -3.35, 2.4, HP, 2], [1, -.10, 3.60, 2.4, -HP, 2]];
+// 레일 조명 (전시 벽 위 천장 · 갓 Ø11cm · 백열 PAR 60W · 전시실 형광등은 레일과 나란히 놓아 겹치지 않는다): [층, x, z, 길이, 방향(벽 쪽 ry), 등 수, 비추는 면까지 거리] — 회로 P1
+export const RAILS = [[0, -6.55, -3.09, 3.2, -HP, 3, .969], [0, -2.75, -3.20, 3.2, HP, 3, .60], [0, 6.55, -3.09, 3.2, HP, 3, .892], [1, -6.55, -3.09, 3.2, -HP, 3, .892], [1, -2.70, -3.35, 2.4, HP, 2, .922], [1, -.60, 3.60, 2.4, -HP, 2, .915]];
+// 레일 스위치: [회로 이름, 층, 이름, RAILS 번호들, [x, z, ry]] — 그 방 형광등 스위치 옆
+export const RAILSW = [['rail0', 0, '학교역사 전시실 레일 조명', [0, 1], [-4.80, NC, PI]], ['rail1', 0, '지역역사 전시실 레일 조명', [2], [4.80, NC, PI]], ['rail2', 1, '기획전시실 레일 조명', [3, 4], [-4.80, NC, PI]], ['rail3', 1, '옛 교실 레일 조명', [5], [3.40, SC, 0]]];
 for (const [f, x, z, L, ry, n] of RAILS) put(F(L > 3 ? 'TRKA' : 'TRKB'), f, x, z, ry, { y: D.CEIL - .001 });
 const near = (r, list, br) => list.map(([x, z, ry]) => [r.lvl, x, z, ry, br]), wx = (id, s) => s < 0 ? W_(room(id)) : E_(room(id));
 // 콘센트 (2구 접지형 · 바닥에서 .30m): [층, x, z, ry, 회로]
@@ -143,7 +146,7 @@ for (const [f, x, z, ry] of OUTLETS) put(F('WOUT'), f, x, z, ry, { y: .30 });
 for (const [f, x, z, ry, y] of FANS) put(F('VFAN'), f, x, z, ry, { y, t: 'vfan' });
 put(F('LPNO'), 1, PANEL_AT['LP-2'][0], NB_, 0, { y: 1.05, c: [.27, .10, .85], cz: .08, t: 'lpnl1' }); put(F('LPND'), 1, PANEL_AT['LP-2'][0] - .25, NB_ + .14, 0, { y: 1.05, t: 'lpnd1' });
 export const KIT = Object.freeze(K);
-// 이야기 조사 지점 (기존 증거 id 그대로): [x, z, y, 층] — 타임캡슐 받침대 앞
-export const ANCHORS = { east_museum: [-4.75, -2.00, 1.1, 0] };
+// 이야기 조사 지점 (기존 증거 id 그대로): [x, z, y, 층] — 방송부 사진(빈 액자)과 타임캡슐 받침대 사이
+export const ANCHORS = { east_museum: [-5.10, -1.80, 1.2, 0] };
 // 관람 동선 (도면): [층, 점들]
 export const ROUTE = [[0, [[0, 5.3], [0, 2.4], [-1.0, 2.3], [-1.0, .3], [-3.2, .1], [-3.2, -2.0], [-5.8, -2.1], [-5.8, -3.8], [-3.6, -3.8], [-3.1, -1.6], [-3.0, -.3], [3.1, -.3], [3.1, -2.0], [2.9, -3.8], [5.8, -3.8], [6.2, -2.3], [3.4, -1.7], [3.2, .3], [-.8, .3], [-.8, -1.2]]], [1, [[.8, -1.2], [.6, 0], [-3.1, 0], [-3.2, -2.0], [-6.2, -2.4], [-6.2, -3.8], [-3.0, -3.6], [-3.0, .2], [.6, .4], [.6, 3.0], [2.2, 4.7], [6.0, 2.9]]]];

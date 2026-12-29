@@ -4,7 +4,7 @@ import { dedupeMaterials } from './rebuild/staticBatch.js?v=572';
 import { pbr } from './tex.js?v=572';
 import { chainlinkMaterial, outTex } from './outdoorTex.js?v=572';
 import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=572';
-import { buildPond } from './pondWater.js?v=572';
+import { buildPond, pondLights } from './pondWater.js?v=572';
 import { LITE } from './decorKit.js?v=572';
 import { vegCarrier } from './vegModels.js?v=572';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
@@ -234,15 +234,15 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     // 청운호 수변공원 (34 × 20 m): 산책로 안쪽 — 물 · 둑 · 데크 전망대 · 육각 정자 · 목교 · 난간 · 등은 v573 에서 새로 지었다 (pondWater.js, 자리 pondPlan.js). 여기는 묶음 · 충돌 · 조사 지점만 둔다
     const cx = -9, cz = -86, x0 = cx - 17, x1 = cx + 17, z0 = cz - 10, z1 = cz + 10, lx0 = -21, lx1 = 3, lz0 = -92, lz1 = -80;
     const g = new THREE.Group(); g.name = 'chunk_lake'; g.userData.dynamic = true; OUT.add(g);
-    try { world.POND = buildPond({ engine, lite: LITE }); g.add(world.POND.root); } catch (e) { console.error('[pond]', e); }
+    try { world.POND = buildPond({ engine, lite: LITE }); g.add(world.POND.root); if (world.campusDesign) world.campusDesign.lights.push(...pondLights()); } catch (e) { console.error('[pond]', e); }
     // 수면 충돌 (데크 · 정자 · 목교 자리는 비운다)
     [[lx0, lx1, lz0, -91], [lx0, -4.5, -91, -88], [.5, lx1, -91, -89.5], [-15.5, -4.5, -88, -86], [.5, lx1, -87.5, -86], [-15.5, lx1, -86, -82], [lx0, lx1, -82, lz1]].forEach(([a, b, c, d]) => addCol(a, b, c, d, false));
     const dx = -19.5, dz = -85, cx2 = -2, cz2 = -88.5; addCol(dx - 4.0, dx + 4.0, dz - 3.0, dz + 3.0, false, .3);   // 데크 · 정자 바닥 · 목교 윗면
     addCol(cx2 - 2.4, cx2 + 2.4, cz2 - 2.4, cz2 + 2.4, false, .3); addCol(.4, 4.6, cz2 - 1.0, cz2 + 1.0, false, .25);
     pmesh(new THREE.PlaneGeometry(1.8, .38), new THREE.MeshBasicMaterial({ map: makeSign('호 심 정 (湖 心 亭)', '#281810', '#f2df98', 26) }), cx2 + 2.07, 2.76, cz2, g, { ry: Math.PI / 2, cast: false });   // 현판: 목교로 들어서는 동쪽 변
     for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3, px = cx2 + Math.cos(a) * 2.3, pz = cz2 + Math.sin(a) * 2.3; addCol(px - .11, px + .11, pz - .11, pz + .11, false); }   // 정자 기둥
-    const spL = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('255,210,125'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .55 }));
-    spL.scale.setScalar(4.5); spL.position.set(cx2, 2.5, cz2); g.add(spL);
+    const spL = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeGlowTex('255,210,125'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: .34 }));
+    spL.scale.setScalar(.95); spL.position.set(cx2, 2.56, cz2); g.add(spL); if (world.POND) world.POND.glow = spL;   // 정자 등갓 둘레의 옅은 빛 (예전에는 4.5 m 라 처마에 네모나게 잘려 화면처럼 보였다)
     pcyl(.65, .55, .78, stoneM, cx2, .62, cz2, g, { seg: 12 });
     pbox(.48, .22, .36, PM(0x7a5824, .45, .65), cx2, 1.12, cz2, g);
     const capLidPiv = new THREE.Group(); capLidPiv.userData.dynamic = true; capLidPiv.position.set(cx2, 1.23, cz2 - .17); g.add(capLidPiv);

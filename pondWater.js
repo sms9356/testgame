@@ -7,6 +7,7 @@ import { WY, LAKE, SITE, DECK, PAVILION, BRIDGE, ISLET, DEPTH, LAMPS, LAMP_Y, sh
 import { outTex, outMat, sharedOutMat } from './outdoorTex.js?v=572';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), rng = s => () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
+const PAV_LAMP_Y = 2.52;   // 정자 천장에서 늘어뜨린 공 등
 // ── 거리장: r 물가까지(물속 +) · g 돌 · 말뚝 곁 어둠 · b 그쪽 둑의 높이 · a 비침을 가로막는 것까지 (둑 · 데크 · 정자 바닥) ──
 export const FIELD = { x: -22, z: -93, w: 26, d: 14, nx: 208, nz: 112 };
 export function pondField() {
@@ -133,9 +134,10 @@ export function buildPond({ engine = null, lite = false } = {}) {
       for (let i = 0; i < 3; i++) { const [a] = dir(rows[i][0]), [b] = dir(rows[i + 1][0]); a.y = rows[i][1] + (i ? .02 : .08); b.y = rows[i + 1][1] + .02; U.tube(a, b, .05, .05, { seg: 6 }); } }
     U.tube(V(Q.x, 4.5, Q.z), V(Q.x, 4.72, Q.z), .17, .10, { seg: 8 }); U.tube(V(Q.x, 4.72, Q.z), V(Q.x, 4.95, Q.z), .07, .015, { seg: 8 }); G.u.length = G.u.length; const add = (A, B) => { const o = A.p.length / 3; A.p.push(...B.p); A.n.push(...B.n); A.u.push(...B.u); A.c.push(...B.c); A.i.push(...B.i.map(q => q + o)); }; add(G, U); put(G.geo(), roofM, 'SM_POND_Roof', { cast: true }); }
   put(W.geo(), wood, 'SM_POND_Wood', { cast: true });
+  let globeM = null;
   // 3) 등 (기둥 3 m · 우윳빛 공 등) — 빛은 보여 주기만 한다. 물에 비친 모습은 셰이더가 맡는다
-  { const P = new Wood(9), pm = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: .5, metalness: .5 }); pm.name = 'MI_POND_Pole'; for (const [x, z] of LAMPS) { P.tube(V(x, 0, z), V(x, .22, z), .12, .09); P.tube(V(x, .2, z), V(x, LAMP_Y - .15, z), .042, .036); P.tube(V(x, LAMP_Y - .19, z), V(x, LAMP_Y - .12, z), .05, .10); } put(P.geo(), pm, 'SM_POND_Pole', { cast: false });
-    const gm = new THREE.MeshStandardMaterial({ color: 0xfff4e0, emissive: 0xffd898, emissiveIntensity: 1.5, roughness: .4 }); gm.name = 'MI_POND_Globe'; const gg = new THREE.InstancedMesh(new THREE.SphereGeometry(.15, 18, 12), gm, LAMPS.length), m = new THREE.Matrix4(); LAMPS.forEach(([x, z], i) => gg.setMatrixAt(i, m.makeTranslation(x, LAMP_Y, z))); gg.name = 'SM_POND_Globe'; Object.assign(gg.userData, { dynamic: true, noBatch: true, noMacro: true }); root.add(gg);
+  { const P = new Wood(9), pm = new THREE.MeshStandardMaterial({ color: 0x23262a, roughness: .5, metalness: .5 }); pm.name = 'MI_POND_Pole'; for (const [x, z] of LAMPS) { P.tube(V(x, 0, z), V(x, .22, z), .12, .09); P.tube(V(x, .2, z), V(x, LAMP_Y - .15, z), .042, .036); P.tube(V(x, LAMP_Y - .19, z), V(x, LAMP_Y - .12, z), .05, .10); } P.tube(V(PAVILION.x, PAV_LAMP_Y + .11, PAVILION.z), V(PAVILION.x, 3.14, PAVILION.z), .012, .012); put(P.geo(), pm, 'SM_POND_Pole', { cast: false });
+    const gm = new THREE.MeshStandardMaterial({ color: 0xfff4e0, emissive: 0xffd898, emissiveIntensity: 1.5, roughness: .4 }); gm.name = 'MI_POND_Globe'; globeM = gm; const gg = new THREE.InstancedMesh(new THREE.SphereGeometry(.15, 18, 12), gm, LAMPS.length + 1), m = new THREE.Matrix4(); LAMPS.forEach(([x, z], i) => gg.setMatrixAt(i, m.makeTranslation(x, LAMP_Y, z))); gg.setMatrixAt(LAMPS.length, m.makeScale(.8, .8, .8).setPosition(PAVILION.x, PAV_LAMP_Y, PAVILION.z)); gg.name = 'SM_POND_Globe'; Object.assign(gg.userData, { dynamic: true, noBatch: true, noMacro: true }); root.add(gg);
     P.p.length = P.n.length = P.u.length = P.c.length = P.i.length = 0; P.tube(V(ISLET.x, .1, ISLET.z), V(ISLET.x, .52, ISLET.z), .022, .018); P.tube(V(ISLET.x, .5, ISLET.z), V(ISLET.x, .57, ISLET.z), .035, .05); const nz = new THREE.MeshStandardMaterial({ color: 0x8a7440, roughness: .38, metalness: .85 }); nz.name = 'MI_POND_Brass'; put(P.geo(), nz, 'SM_POND_Nozzle'); }
   // 4) 물
   const tl = hasDoc ? new THREE.TextureLoader() : null, tex = (url, data) => { const t = tl ? tl.load(url) : new THREE.Texture(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace; return t; };
@@ -155,8 +157,10 @@ export function buildPond({ engine = null, lite = false } = {}) {
   // o: { camera, flash(손전등), hemi, sun(달 · 해 빛), day 0~1, still, hi, near }
   api.tick = (dt, o = {}) => { if (o.near !== undefined) api.near = !!o.near; if (!api.near) return; still += ((o.still ? 1 : 0) - still) * Math.min(1, dt * 2); api.t += dt * (1 - still); const t = api.t, k = o.day || 0; U.uO.value.set(Math.sin(t * .021) * .22 + t * .0035, t * .0062, t * -.0125 + Math.sin(t * .17) * .012, Math.cos(t * .13) * .02 + t * .009);
     if (o.hi !== undefined) U.uHi.value = o.hi ? 1 : 0; if (o.camera) o.camera.getWorldDirection(U.uCamF.value); if (o.flash) U.uFlC.value.copy(o.flash.color).multiplyScalar((o.flash.visible === false ? 0 : o.flash.intensity) / Math.PI);
-    U.uSkyT.value.copy(N.t).lerp(D.t, k); U.uSkyH.value.copy(N.h).lerp(D.h, k); U.uTree.value.copy(N.tr).lerp(D.tr, k); U.uLampC.value.setHex(0xffd898).multiplyScalar(1 - .9 * k);
+    U.uSkyT.value.copy(N.t).lerp(D.t, k); U.uSkyH.value.copy(N.h).lerp(D.h, k); U.uTree.value.copy(N.tr).lerp(D.tr, k); { const on = o.lit === false ? 0 : 1; U.uLampC.value.setHex(0xffd898).multiplyScalar((1 - .9 * k) * on); if (globeM) globeM.emissiveIntensity = on ? 1.5 : .02; if (api.glow) api.glow.visible = !!on; }
     if (o.sun && o.hemi) { const d = U.uSunD.value.copy(o.sun.position).sub(o.sun.target ? o.sun.target.position : V(0, 0, 0)).normalize(); U.uSunC.value.copy(o.sun.color).multiplyScalar(o.sun.intensity / 1.6); U.uAmb.value.copy(o.hemi.color).multiplyScalar(o.hemi.intensity / Math.PI); const c = o.sun.color, q = o.sun.intensity * Math.max(0, d.y) * .8 / Math.PI; U.uAmb.value.r += c.r * q; U.uAmb.value.g += c.g * q; U.uAmb.value.b += c.b * q; } };
   return api;
 }
+// 등 풀(가까운 등 몇 칸만 실제 빛)에 얹는 자리: 산책로 가로등과 똑같이 광센서 · 외등 차단기를 따른다. 실시간 빛의 수는 늘지 않는다
+export const pondLights = () => [...LAMPS.map(([x, z]) => ({ x, y: LAMP_Y - .12, z, kind: 'street', street: true, post: true, pond: true, color: 0xffcf94 })), { x: PAVILION.x, y: PAV_LAMP_Y - .1, z: PAVILION.z, kind: 'street', street: true, pond: true, color: 0xffcf94, dist: 8 }];
 export const pondNear = (x, z, m = 30) => x > SITE.x1 - m && x < SITE.x2 + m && z > SITE.z1 - m && z < SITE.z2 + m;

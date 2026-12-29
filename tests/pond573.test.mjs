@@ -27,3 +27,7 @@ test('정자: 목교로 들어서는 어귀에 기둥이 없고, 충돌 상자�
   for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; let n = 0; for (let j = 0; j < g[0].length; j += 3) if (Math.hypot(g[0][j] - V.x - Math.cos(a) * +k[1], g[0][j + 2] - V.z - Math.sin(a) * +k[1]) < .16) n++; assert.ok(n > 8, '기둥 ' + i); }
   for (let x = V.x + 1; x < V.x + V.r + 1.5; x += .1) assert.equal(hit(x, V.z, .45), 0, '어귀가 막혔다 x ' + x);
 });
+test('연못 등은 가로등 풀에 들어가 둘레를 비추고, 외등이 꺼지면 공 등 · 물에 비친 빛도 꺼진다', async () => {
+  const W = await import('../pondWater.js'), L = W.pondLights(); assert.equal(L.length, 8); for (const l of L) assert.ok(l.street && l.pond && l.y > 2 && l.y < 3.4);
+  const P = W.buildPond({ lite: true }); P.glow = { visible: true }; const m = P.root.getObjectByName('SM_POND_Globe').material; P.tick(.1, { near: true, lit: false }); assert.ok(m.emissiveIntensity < .1); assert.equal(P.U.uLampC.value.r, 0); assert.equal(P.glow.visible, false); P.tick(.1, { near: true }); assert.ok(m.emissiveIntensity > 1 && P.U.uLampC.value.r > .5 && P.glow.visible);
+});

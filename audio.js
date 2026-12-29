@@ -341,6 +341,17 @@ export function setGhostVoice(pos, level, chase, dt) {
 // 손전등 집중 조사: 코일 과부하처럼 높아지는 고주파 윙 소리 (level 0~1)
 let coilG = null, coilO = null, coilLv = 0;
 export function setCoil(level) { /* 고주파 삐 소리(코일 발진음) 완전 제거 */ }
+// 달리는 승강기: 기계실 모터 · 레일 구르는 소리가 속도를 따라간다. v 속도(0~1) · inside 칸 안인가. 서면 스르르 멎고 노드를 거둔다
+let LH = null;
+export function liftHum(v, x = 0, y = 0, z = 0, inside = false) {
+  if (!(v > .01)) { if (LH) { LH.g.gain.setTargetAtTime(0, ac.currentTime, .12); LH.off ||= ac.currentTime; if (ac.currentTime - LH.off > .8) { LH.n.forEach(o => { try { o.stop(); } catch (e) { /* 이미 멎음 */ } }); LH.g.disconnect(); LH.p.disconnect(); LH = null; } } return; }
+  if (!ok()) return; const t = ac.currentTime;
+  if (!LH) { const g = ac.createGain(), p = panner({ x, y, z }), n = []; g.gain.value = 0; g.connect(p); p.connect(bus.sfx); const osc = (type, k) => { const o = ac.createOscillator(), e = ac.createGain(); o.type = type; e.gain.value = k; o.connect(e); e.connect(g); o.start(); n.push(o); return o; };
+    const a = osc('triangle', .10), b = osc('sine', .055), s = ac.createBufferSource(), f = ac.createBiquadFilter(), e = ac.createGain(); s.buffer = noiseBuf; s.loop = true; f.type = 'lowpass'; e.gain.value = .32; s.connect(f); f.connect(e); e.connect(g); s.start(); n.push(s); LH = { g, p, n, a, b, f, off: 0 }; }
+  LH.off = 0; const K = LH.p; if (K.positionX) { K.positionX.setTargetAtTime(x, t, .05); K.positionY.setTargetAtTime(y, t, .05); K.positionZ.setTargetAtTime(z, t, .05); } else K.setPosition(x, y, z);
+  LH.a.frequency.setTargetAtTime(34 + 30 * v, t, .06); LH.b.frequency.setTargetAtTime(92 + 74 * v, t, .06); LH.f.frequency.setTargetAtTime((inside ? 190 : 130) + 240 * v, t, .08); LH.g.gain.setTargetAtTime((inside ? .62 : .34) * (.25 + .75 * v), t, .10);
+}
+
 export function setGenHum(v, dt) { /* 저주파 엔진 험 제거. 발전기 미션 API는 유지. */ }
 
 /* ----- 음악 (메뉴 테마 · 추격) ----- */
@@ -720,6 +731,16 @@ function laterAt(s, fn) { const p = sfxPos; setTimeout(() => { sfxPos = p; try {
   crow(pan = 0) { [0, 380, 760].forEach((d, i) => setTimeout(() => { tone(620 - i * 30, .28, 'sawtooth', .05, pan, 1, 420); noiseBurst(.22, 1300, 'bandpass', .07, pan); }, d)); },
   ding() { tone(1318, 1.4, 'sine', .14); tone(2636, .6, 'sine', .03); setTimeout(() => { tone(1046, 1.8, 'sine', .12); tone(2092, .7, 'sine', .025); }, 260); },
   elevatorButton() { tone(1046.5,.09,'sine',.055);tone(1568,.055,'sine',.014); },
+  // 2000년대 초 승강기 (모두 합성). 위치 소리는 at(x, y, z) 로 부른다
+  liftBtn() { noiseBurst(.014, 3400, 'bandpass', .30); tone(1980, .07, 'sine', .030); later(70, () => noiseBurst(.010, 2100, 'bandpass', .14)); },   // 눌리는 딸깍 + 확인음
+  liftDing(down = false) { const d = () => { tone(1174.7, 1.5, 'sine', .070); tone(2349, .8, 'sine', .018); tone(3520, .35, 'sine', .006); }; d(); if (down) later(430, d); },   // 도착음: 올라가면 한 번 · 내려가면 두 번
+  liftDoor(open = true, v = 1) { const T = open ? 1.55 : 2.2;   // 문 기계: 벨트 모터 → 롤러가 레일을 구르는 소리 → 끝에서 툭
+    tone(open ? 96 : 84, T, 'sawtooth', .016 * v, 0, 1, open ? 132 : 70); noiseBurst(T, 520, 'bandpass', .15 * v); noiseBurst(T * .8, 1500, 'bandpass', .025 * v);
+    for (let i = 1; i < 6; i++) later(T * 150 * i, () => noiseBurst(.03, 760 + Math.random() * 300, 'bandpass', .05 * v)); later(T * 1000 + 60, () => { noiseBurst(.09, 230, 'lowpass', .50 * v); tone(74, .12, 'sine', .20 * v, 0, 1, 50); if (!open) noiseBurst(.035, 1500, 'bandpass', .16 * v); }); },
+  liftRelay(v = 1) { noiseBurst(.020, 1900, 'bandpass', .22 * v); later(60, () => { noiseBurst(.05, 420, 'lowpass', .34 * v); tone(58, .14, 'sine', .22 * v, 0, 1, 42); }); },   // 접촉기 딱 · 브레이크 풀림
+  liftJolt() { noiseBurst(.35, 300, 'lowpass', 1.0); tone(46, .7, 'sine', .75, 0, 1, 30); later(90, () => { noiseBurst(.5, 900, 'bandpass', .10); tone(212, .5, 'triangle', .035, 0, 1, 196); }); later(520, () => noiseBurst(.18, 500, 'lowpass', .20)); },   // 비상 제동: 쿵 · 로프 우는 소리
+  liftWarn() { [0, 190, 380].forEach(ms => later(ms, () => tone(1480, .11, 'square', .020))); },   // 문을 오래 막았을 때
+  liftIntercom() { noiseBurst(.25, 1700, 'bandpass', .10); [0, 1100].forEach(ms => later(250 + ms, () => { tone(480, .85, 'sine', .022); tone(440, .85, 'sine', .022); })); later(2500, () => noiseBurst(.6, 1700, 'bandpass', .05)); },   // 인터폰: 치직 · 신호음
   elevatorChime() { tone(1046.5,.55,'sine',.08);later(150,()=>tone(1318.5,.8,'sine',.065)); },
   elevator(d = 2) { tone(62, d, 'sawtooth', .05, 0, 1, 58); tone(124, d, 'sine', .05); noiseBurst(d, 260, 'lowpass', .22); for (let i = 1; i < d * 2; i++) setTimeout(() => noiseBurst(.06, 900, 'bandpass', .12), i * 500 + Math.random() * 200); },
   tubeBuzz(v = 1) { tone(120, .22, 'sawtooth', .012 * v, 0, 1, 118); tone(240, .18, 'sine', .006 * v); },   // 2008 자기식 안정기 형광등 웅 소리

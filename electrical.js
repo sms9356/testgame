@@ -23,7 +23,7 @@ export function installElectrical(ctx) {
   const brkOn = k => { const v = ST().brk[k.id]; return v == null ? k.def : !!v; };
   bld('main', '본관'); bld('annex', '별관'); bld('ext', '경비실 · 외등');
   // 별관도 본관처럼 늘 전원 (스위치 · 차단기로만). 예전엔 FL.anPow(제5장 분전반 퍼즐) 전까지 전원이 없어 별관 등이 아예 안 켜졌다 — 퍼즐은 보안 PC · 진열장 장치 전원만 맡는다
-  brk('main', 'B1', '지하층 전등'); brk('main', 'B1c', '지하층 복도 전등');
+  brk('main', 'B1', '지하층 전등'); brk('main', 'B1c', '지하층 복도 전등'); if (RBG && RBG.lifts) for (const E of RBG.lifts) brk(E.bid, 'EV', '승강기');   // 승강기 전용 회로: 내리면 칸 등 · 단추 · 운행이 함께 멎는다 (축전지로 가까운 층까지는 간다)
 
   // ── 회로 ──
   const circuits = [], byId = new Map();

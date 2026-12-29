@@ -5,7 +5,7 @@ import './imageDecode.js?v=572';   // 성능 2차 · 로딩: 이미지 디코드
 import './gltfSetup.js?v=572';
 import { vegCarrier } from './vegModels.js?v=572';
 import { MeshBVH } from './vendor/addons/bvh/three-mesh-bvh.module.js';
-import { createRenderer, ENGINE, isDiscreteGPU, isLowEndDiscrete, gpuName } from './engine.js?v=572';
+import { createRenderer, ENGINE, isDiscreteGPU, isLowEndDiscrete, gpuName, makePMREM } from './engine.js?v=572'; import { LIFT_NOTES } from './elevatorSys.js?v=572';
 import { perfProfInit, perfFrameBegin, perfMark, perfFrameEnd, perfNote } from './perfProfiler.js?v=572';
 import { whenIdle, idleTimeout, idleInterval, setIdleProbe, idleQueueLength } from './idleTasks.js?v=572';
 import { createFootSurface, SURFACE_FEEL } from './footSurface.js?v=572';
@@ -81,7 +81,7 @@ import './school37RoomsPatch.js?v=572';    // 본관 · 별관 37개 특별실 �
 import './new37UniquePatch.js?v=572';     // 37개 구역 신규 특수 설비 · 벽면 레일 (사용자 제공) → window.new37UniquePatch
 import './megaExpansionPatch.js?v=572';   // 메가 익스팬션 · 최적화 · 4막 사건 기록 · 수집품 · 미니게임 (사용자 제공) → window.megaSchoolPatch
 import * as POOLP from './poolPlan.js?v=572'; import { installPoolWater, poolNear } from './poolWater.js?v=572'; import { installPoolLife } from './poolLife.js?v=572';
-import { initAudio, setVoiceSpot, sfx,at, phoneSync, isCallLine, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=572'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=572'; import { installPerf, perfJump, perfTick as perfStabTick, prewarmFloors, withPerfCamera, poolLum, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook, setInstanceGate } from './perfStabilizer.js?v=572'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=572'; import { createInteriorCull } from './interiorCull.js?v=572'; import { setVegFarCap } from './vegModels.js?v=572'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=572'; import { auditTextures, summarize as texSummary, planBudget, canvasDim, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=572'; import { dropTransmission } from './rebuild/modelRetex.js?v=572'; import { addExitPanel } from './rebuild/exitPanel.js?v=572'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=572'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=572'; import { installStreetscape } from './streetV2.js?v=572'; import { installCampusGrounds } from './campusGrounds2008.js?v=572'; import { installHudV2, tickHudV2 } from './hudV2.js?v=572'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=572';
+import { initAudio, setVoiceSpot, sfx,at, phoneSync, isCallLine, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, liftHum, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=572'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=572'; import { installPerf, perfJump, perfTick as perfStabTick, prewarmFloors, withPerfCamera, poolLum, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook, setInstanceGate } from './perfStabilizer.js?v=572'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=572'; import { createInteriorCull } from './interiorCull.js?v=572'; import { setVegFarCap } from './vegModels.js?v=572'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=572'; import { auditTextures, summarize as texSummary, planBudget, canvasDim, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=572'; import { dropTransmission } from './rebuild/modelRetex.js?v=572'; import { addExitPanel } from './rebuild/exitPanel.js?v=572'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=572'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=572'; import { installStreetscape } from './streetV2.js?v=572'; import { installCampusGrounds } from './campusGrounds2008.js?v=572'; import { installHudV2, tickHudV2 } from './hudV2.js?v=572'; import { installPartnerRadio, tickPartnerRadio, callPartner, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=572';
 import { cookieMaps, fadeShadowEnd, limitShadow, stepShadowFar, SHADOW_IN, SHADOW_OUT } from './flashlight.js?v=572'; import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=572';   // 가까운 등 몇 칸을 서서히 바꿔 켜기
 import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=572'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
 import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=572';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
@@ -1946,6 +1946,7 @@ function pinWhere() { const it = world.items.filter(i => i.kind === 'hairpin' &&
 const needText = p => p.kind === 'sq' ? sqNeedText(p) : p.kind === 'lock' && p.lockType === 'pick' && !inv.hairpin ? '  — 머리핀 필요' + pinWhere() : p.kind === 'drain' && !FL.hook ? '  — 갈고리 필요' : p.kind === 'breaker' && !FL.fuse ? '  — 퓨즈 필요' : p.kind === 'console' && !power ? '  — 전원 없음' : p.kind === 'lock' && p.lockType === 'dial' && !docs.some(d => d.id === p.clue) ? '  — 번호 모름' : '';
 function findInteract() {
   if (P.inElev) return elvTarget();
+  const LA = liftAim(); if (LA && (LA.b || LA.e.inCar)) return liftTarget(LA);   // 승강기 단추를 겨눴다 · 칸 안이다
   const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
   let best = null, bs = 0;
   for (const it of world.items) {
@@ -2000,7 +2001,7 @@ function findInteract() {
     } else if (dr) best = { type: 'door', d: dr, label: dr.label + (dr.need && !FL.gatekey ? ' 🔒' : '') };
     else if (P.floor === 0 && P.z > GATE_Z - 4.2 && P.z < GATE_Z + 2.8 && Math.abs(P.x) < 2.8 && (gateClosed || FL.gatekey) && !escaped) best = { type: 'gate', label: gateClosed ? '정문 열고 기록을 밖에 알리기' : '정문으로 나가 기록을 밖에 알리기' };
   }
-  if (!best && RBG && P.floor === 0) { const e = RBG.nearElev(P.x, P.z, P.sh || 0); if (e) { const E = e.E, here = !e.inCar && Math.abs(E.y - e.rbY) < .05 && !E.moving; best = { type: 'rbelev', e, raw: true, label: E.moving ? `엘리베이터 운행 중… (${Math.round(E.y / E.b.spec.FH) + 1}층)` : e.inCar ? `E · 층 버튼 누르기  (${E.b.name} 엘리베이터 · 지금 ${e.f + 1}층)` : here ? `E · 엘리베이터 문 열기 (${E.b.name} ${e.f + 1}층)` : `E · 엘리베이터 호출 (지금 ${Math.round(E.y / E.b.spec.FH) + 1}층)` }; } }
+  if (!best && LA) best = liftTarget(LA);
   if (!best && RBG && P.floor === 0) { const d = RBG.nearDoor(P.x, P.z, P.sh || 0); if (d) best = { type: 'rbdoor', d, label: `${d.label || '문'} ${d.target > .5 ? '닫기' : '열기'}` }; }
   return best;
 }
@@ -2014,7 +2015,7 @@ function interact() {
   if (target.type === 'npc') { NPCAI.talk(target.n); return; }
   if (target.type === 'minaTalk') { minaTalk().catch(e => console.warn('[mina talk]', e)); return; }
   if (target.type === 'comp') { COMP.talk(choose).catch(e => console.warn('[companion talk]', e)); return; }   // 동행 주인공과 대화 (글로만)
-  if (target.type === 'rbelev') { rbElev(target.e, 1); return; }
+  if (target.type === 'rbelev') { if (target.b) liftPress(target.e, target.b); else rbElev(target.e, 1); return; }
   if (target.type === 'item') {
     triggerInteractAnim('low');
     const it = target.it;
@@ -2099,13 +2100,61 @@ function enrage() {
 }
 
 const STAIRS = { 0: { up: 1 }, 1: { up: 2, down: 0 }, 2: { up: 3, down: 1 }, 3: { down: 2 }, 8: { up: 9 }, 9: { up: 10, down: 8 }, 10: { down: 9 } };
+// ── 본관 · 별관 엘리베이터 (elevatorSys.js) ──
+//   단추를 눈으로 겨누고 E(게임패드 A) · 칸 안에서는 숫자 키로도 층을 누른다. 단추를 겨누지 않고 누르면 예전처럼 글로 고르는 창이 뜬다(만지는 화면 · 단추가 안 보일 때)
+const _lfO = new THREE.Vector3(), _lfD = new THREE.Vector3();
+function liftAim() {
+  if (!RBG || !RBG.elevAim || P.floor !== 0 || !RBG.nearElev(P.x, P.z, P.sh || 0)) return null;
+  if (camDistNow < .05) { camera.getWorldPosition(_lfO); camera.getWorldDirection(_lfD); } else { _lfO.set(P.x, (floors[0].y0 || 0) + 1.62 - (P.crouchK || 0) * .55 + (P.shV || 0), P.z); _lfD.set(-Math.sin(P.yaw) * Math.cos(P.pitch), Math.sin(P.pitch), -Math.cos(P.yaw) * Math.cos(P.pitch)); }
+  _lfO.y -= floors[0].y0 || 0; return RBG.elevAim(_lfO, _lfD, P);
+}
+function liftTarget({ e, b }) {
+  const E = e.E, C = E.ctl, now = C.floor() + 1, T = label => ({ type: 'rbelev', e, b, raw: true, label });
+  if (e.inCar) {
+    if (b) return T(b.id === 'f' ? (C.lit(b.f) ? `E · ${b.f + 1}층 버튼 (불이 들어와 있다)` : `E · ${b.f + 1}층 버튼 누르기`) : b.id === 'open' ? 'E · 열림 버튼 누르기' : b.id === 'close' ? 'E · 닫힘 버튼 누르기' : 'E · 비상 호출 버튼 누르기');
+    if (MINA_F.on && !MINA_F.hold && mina && mina.visible && MINA_TR.mode === 'lift') { const dx = mina.position.x - P.x, dz = mina.position.z - P.z, d = Math.hypot(dx, dz) || .01; if (d < 1.7 && (-Math.sin(P.yaw) * dx - Math.cos(P.yaw) * dz) / d > .93) return { type: 'minaTalk', label: MINA_TALK_MENU.label }; }
+    if (COMP && COMP.state.mode === 'lift') { const c = COMP.pick(-Math.sin(P.yaw), -Math.cos(P.yaw)); if (c) return { type: 'comp', label: c.label }; }
+    return T(`E · 층 버튼 누르기  (${E.b.name} 엘리베이터 · 지금 ${now}층)`);
+  }
+  if (b) return T(C.callAt(e.f, b.dir) ? `엘리베이터가 오는 중 (지금 ${now}층)` : b.dir > 0 ? `E · 올라가는 엘리베이터 부르기 (지금 ${now}층)` : `E · 내려가는 엘리베이터 부르기 (지금 ${now}층)`);
+  if (C.openAt(e.f) > .5) return T(`E · 엘리베이터 문 잡기 (${E.b.name} ${e.f + 1}층)`);
+  if (C.callAt(e.f, 1) || C.callAt(e.f, -1)) return T(`엘리베이터가 오는 중 (지금 ${now}층)`);
+  return T(e.f > 0 && e.f < e.n - 1 ? `E · 위로 부르기 / Q · 아래로 부르기 (엘리베이터 · 지금 ${now}층)` : `E · 엘리베이터 호출 (지금 ${now}층)`);
+}
+function liftPress(e, b) {
+  const E = e.E, near = !e.inCar && E.ctl.floor() === e.f, r = RBG.elevPress(e, b); if (!e.inCar || view !== 3) triggerInteractAnim('reach');
+  if (b.id === 'alarm') { sfx.alarmBell(.9); if (r === 'help') sfx.liftIntercom(); caption(r === 'help' ? '인터폰 신호음만 이어진다' : '비상벨이 짧게 울렸다'); say(r === 'help' ? '인터폰을 받는 사람이 없다. 비상등은 켜져 있다 — 곧 가까운 층에서 문이 열린다.' : '학교에 벨 소리를 들을 사람은 없는 것 같다.', 2800); return; }
+  if (r === 'dead') { sfx.click(); say('버튼에 불이 들어오지 않는다 — 승강기 전기가 끊겼다', 2200); return; }
+  sfx.liftBtn(); if (r === 'call' && !near) say('엘리베이터를 불렀다 — 칸이 오는 소리가 들린다', 1800);
+}
 async function rbElev(e, dir) {
-  if (e.inCar && RBG.elevGo) {   // 칸 안: 조작반에서 갈 층을 고른다 (본관 1~4층 · 별관 1~3층)
-    const E = e.E, nf = await choose(`${E.b.name} 엘리베이터 조작반`, `지금 <b>${e.f + 1}층</b> — 갈 층 버튼을 누른다`, Array.from({ length: e.n }, (_, k) => ({ label: `${k + 1}층${k === e.f ? ' (현재 층)' : ''}`, sub: elvFloorNote(E.b.name, k) })));
-    sfx.elevatorButton ? sfx.elevatorButton() : sfx.click(); const r = RBG.elevGo(e, nf); if (r === 'here') say('문이 다시 열린다', 1000); return; }
-  rbElevStep(e, dir); }
-function elvFloorNote(bn, k) { return bn === '본관' ? ['1학년 교실 · 교무실 · 보건실', '2학년 교실 · 교장실 · 도서실', '3학년 교실 · 진로상담실', '방송실 · 컴퓨터실 · 옥상 계단'][k] || '' : ['음악실 · 미술실 · 가정실', '과학실 · 도서실', '3학년 6~9반 · 자율학습실'][k] || ''; }
-function rbElevStep(e, dir) { if (!e.inCar && dir < 0) dir = 1; const r = RBG.elevAct ? RBG.elevAct(e, dir) : null; sfx.elevatorButton ? sfx.elevatorButton() : sfx.click(); if (r === 'end') say('더 갈 층이 없다', 1200); else if (r === 'call') say('엘리베이터를 불렀다 — 칸이 오는 소리가 들린다', 1800); }
+  if (e.inCar) {   // 글로 고르는 조작반 (본관 1~4층 · 별관 1~3층 · 문 열기 / 닫기)
+    const E = e.E, nf = await choose(`${E.b.name} 엘리베이터 조작반`, `지금 <b>${E.ctl.floor() + 1}층</b> — 갈 층 버튼을 누른다`, [...Array.from({ length: e.n }, (_, k) => ({ label: `${k + 1}층${k === E.ctl.floor() ? ' (현재 층)' : ''}`, sub: elvFloorNote(E.b.name, k) })), { label: '문 열기' }, { label: '문 닫기' }]);
+    if (nf >= 0 && RBG.inLift(P) === E) liftPress(e, nf < e.n ? { id: 'f', f: nf } : { id: nf === e.n ? 'open' : 'close' }); return; }
+  liftPress(e, { id: dir < 0 ? 'down' : 'up', dir: dir < 0 ? -1 : 1 }); }
+// 칸 안 숫자 키: 그 층 단추를 누른다 (손전등 · 건전지 · 밴드 단축키보다 먼저) — 눌렀으면 true
+function liftKey(e) { const m = /^(?:Digit|Numpad)([1-9])$/.exec(e.code), E = m && !e.repeat && state === 'playing' && RBG && RBG.inLift ? RBG.inLift(P) : null; if (!E || +m[1] > E.n) return false; e.preventDefault(); liftPress(RBG.nearElev(P.x, P.z, P.sh || 0), { id: 'f', f: +m[1] - 1 }); return true; }
+// 소리 · 안내 방송: 제어반이 알리는 일(문 · 출발 · 도착 · 정전 …)을 칸 자리에서 난 소리로. 칸 안이거나 승강장 근처일 때만
+const LIFTV = { Q: [], busy: false, AV: new Set(['open', 'close', 'up', 'down', 'floor_1', 'floor_2', 'floor_3']) };
+function liftVoice(id, first) { const L = LIFTV; if (!L.AV.has(id)) return; if (first) L.Q.length = 0; if (L.Q[L.Q.length - 1] !== id && L.Q.length < 3) L.Q.push(id);
+  if (!L.busy) (async () => { L.busy = true; try { while (L.Q.length) { const q = L.Q.shift(); if (state !== 'playing' || isSpeechBusy()) continue; try { await elvAnnounce(q); } catch (er) { /* 녹음 없음 */ } } } finally { L.busy = false; } })(); }
+function liftEvent(ev, E, near, d) {
+  if (!near || state === 'menu') return; const [x, z] = E.world(0, ev === 'open' || ev === 'close' || ev === 'reopen' || ev === 'arrive' ? .1 : -.9), y = (floors[0].y0 || 0) + E.y, S = at(x, y + 1.6, z, E.rider || E.door > 0 || ev === 'arrive' || ev === 'open' ? 0 : .5), in0 = E.rider;
+  if (ev === 'open' || ev === 'reopen') { S.liftDoor(true, ev === 'reopen' ? .8 : 1); if (d && (d.why === 'arrive' || d.why === 'hall')) liftVoice('open'); }
+  else if (ev === 'close') { S.liftDoor(false, 1); liftVoice('close'); }
+  else if (ev === 'start') { S.liftRelay(in0 ? 1 : .6); if (in0) liftVoice(d.dir > 0 ? 'up' : 'down'); }
+  else if (ev === 'arrive') { S.liftDing(d.dir < 0); if (in0) liftVoice('floor_' + (d.f + 1), true); caption('엘리베이터 도착음'); }
+  else if (ev === 'pass') { if (in0) S.tubeBuzz(.6); }
+  else if (ev === 'jolt') { S.liftJolt(); if (in0) caption('칸이 덜컹 멈췄다'); }
+  else if (ev === 'cut' || ev === 'power') { if (in0) S.liftRelay(.8); }
+  else if (ev === 'warn') { S.liftWarn(); caption('문이 닫히지 않아 경고음이 울린다'); }
+  else if (ev === 'intercom' && in0) { S.liftIntercom(); LIFTV.Q.length = 0; subtitle('승강기 안내', '정전으로 운행을 멈췄습니다. 문에 기대지 말고 잠시 기다려 주십시오.', 4.6); }
+  else if (ev === 'recover' && in0) { S.liftRelay(1); subtitle('승강기 안내', '가까운 층으로 천천히 움직입니다.', 3.4); }
+}
+// 달리는 소리 (가장 가까운 칸 하나)
+function liftSoundTick() { let b = null, bd = 13; if (RBG && RBG.lifts && P.floor === 0) for (const E of RBG.lifts) { if (!E.ctl.moving() && Math.abs(E.ctl.s.v) < .01) continue; const d = E.rider ? 0 : Math.hypot(E.center[0] - P.x, E.center[1] - P.z, E.y - (P.sh || 0)); if (d < bd) { bd = d; b = E; } }
+  if (b) liftHum(Math.min(1, Math.abs(b.ctl.s.v)), b.center[0], (floors[0].y0 || 0) + b.y + 2.4, b.center[1], b.rider); else liftHum(0); }
+function elvFloorNote(bn, k) { return (LIFT_NOTES[bn] || [])[k] || ''; }
 // 옮겨 선 자리 · 층 이름 · 첫 방문 대사 (순간이동 · 지하 방화문이 함께 쓴다)
 function arriveAt(to, label) {
   P.floor = to.floor; P.x = to.x; P.z = to.z; P.sh = to.sh ?? null; P.shV = to.sh ?? 0; P.jy = P.jyV = P.gndY = facFoot(); P.vy = 0; P.walkY = standY(); toastFloor(to.floor, label); lampTimer = 0; perfJump();
@@ -2924,6 +2973,7 @@ addEventListener('keydown', e => {
   if (CALL.ring && (e.code === K().phone || e.code === 'Backspace')) { e.preventDefault(); e.code === 'Backspace' ? callDecline(false) : callAnswer(); return; }   // 걸려 온 전화: P 받기 · Backspace 끊기
   if (e.code === K().phone) { openPhone(msgs.some(m => !m.read) ? 'msg' : phoneTab); return; }
   if (TEST && e.code === 'KeyT') { openTest(); return; }
+  if (liftKey(e)) return;
   if (e.code === 'Digit1' || e.code === K().flash) { P.light = !P.light; sfx.click(); if (P.light && P.battery <= 0) toast('배터리가 없습니다', inv.battery > 0 ? '2번 키로 건전지를 교체하세요 — 지금은 휴대폰 불빛' : '휴대폰 불빛으로 비춥니다 — 건전지를 찾으세요', 'warn'); }
   if (e.code === 'Digit2') useBattery();
   if (e.code === 'Digit3') useMedkit();
@@ -2935,7 +2985,7 @@ addEventListener('keydown', e => {
   if ((e.code === K().crouch || e.code === 'ControlLeft') && !e.repeat) { P.crouch = SET.crouchToggle === false ? true : !P.crouch; if (P.crouch) P.runOn = false; }
   if (e.code === K().jump && !e.repeat) tryJump();
   if (e.code === K().throwCan) { if (inv.shock > 0) throwShock(); else throwCan(); }   // 쇼트 폭탄이 있으면 캔 대신
-  if (target && target.type === 'rbelev' && e.code === K().down) { rbElev(target.e, -1); return; }
+  if (target && target.type === 'rbelev' && !target.e.inCar && e.code === K().down) { rbElev(target.e, -1); return; }
   if (target && target.type === 'stairs' && !P.hiding && e.code === K().down) { STH = null; changeFloor(-1); return; }   // Q 는 다른 기능이 없어 한 번 누르면 바로 내려간다
   if (target && target.type === 'stairs' && !P.hiding && e.code === K().interact) { if (!e.repeat) STH = { code: e.code, dir: 1, t: 0 }; return; }   // E 는 조사 키와 같아서 길게 눌러야 올라간다 (파밍 중 실수 방지)   // 계단: 길게 눌러야 층 이동 (파밍 중 실수 방지)
   if (e.code === K().interact) { if (P.hiding) leaveLocker(); else interact(); }
@@ -3068,6 +3118,7 @@ function saveData() {
       doors: Object.fromEntries(world.doorList.map(dd => [dd.uid, dd.target > .5 ? 1 : 0])),
     },
     ghost: { active: ghost.active, enraged: ghost.enraged, floor: ghost.floor, x: ghost.x, z: ghost.z },
+    lifts: RBG && RBG.elevSave ? RBG.elevSave() : undefined,   // 엘리베이터: 칸 높이 · 눌린 단추 (없는 옛 저장은 칸이 주인공 층으로 온다)
     npc: NPCAI ? NPCAI.serialize() : undefined,   // 방과 후 NPC: 자리 · 일정 · 기억 (자체 버전 v — 없거나 다르면 처음 일정)
   };
 }
@@ -3114,6 +3165,7 @@ function load(preferBackup) {
     if (Number.isFinite(y)) P.sh = y; else { P.x = B1_GATE.x + .75; P.z = -1.0; P.sh = 0; } }
   { const s = P.floor === 4 && b1Safe(floors[4], P.x, P.z); if (s) { [P.x, P.z] = s; P.sh = 0; } }
   { const s = P.floor === 0 && Math.abs((P.sh || 0) - BC_SITE.y0) < 1 && bcSafe(P.x, P.z); if (s) { [P.x, P.z] = s; P.sh = BC_SITE.y0; } }   // 방송실 재설계(v560) · 지하 재설계(v559) 전에 저장한 자리가 새 벽 · 설비 속이면 같은 구역의 걸을 수 있는 자리로
+  if (RBG && RBG.elevLoad) RBG.elevLoad(d.lifts, P);
   if(restoreOutsideElevatorBay(P,floors[P.floor]?.elevatorBay)){P.sh=P.shV=P.jy=P.jyV=P.vy=0;} facSettle(!!d.progress?.FL?.poolDrained); P.hiding = null; $('hide').classList.remove('show');$('peekEye').classList.remove('on');
   got.splice(0, TOTAL, ...d.progress.got.slice(0, TOTAL).map(Boolean));
   Object.assign(inv, d.inv); Object.assign(FL, d.progress.FL || {}); B1D.sync(); campusCctv?.restoreChannels(FL.guardCctvChannels||[]); if (guardRoomController) { syncGuardDevices(); guardRoomController.tick(1); } power = !!d.progress.power;
@@ -3166,6 +3218,7 @@ function start(skipIntro = false) {
     if (P3 && !ENGINE.webgpu && window.__gateDone) { setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(warmDone)), 0); } else
     (par ? [400, 6000, 15000, 30000, 50000] : [400]).forEach(ms => { const job = () => { const k = pwKey(); if (ms > 400 && k === pwSig) return; pwSig = k; perfNote('prewarm'); if (ms <= 6000) try { upgradePlainMaterials(scene); } catch (e) {} const pw = prewarmFloors(true, (fx.composer ? fx.composer.renderTarget1 : null)).catch(() => {}); if (ms === 400) Promise.resolve(pw).finally(() => requestAnimationFrame(() => requestAnimationFrame(warmDone))); }; if (ms <= 400) setTimeout(job, ms); else idleTimeout(job, ms, 60000); }); }
   if (!par) setTimeout(() => { try { upgradePlainMaterials(scene); } catch (e) {} }, 6000); }   // 늦게 들어오는 GLB(민아 · 소품)까지 시작 연출 동안 미리 컴파일   // 시작 연출 동안 나중에 생긴 재질까지 한 번 더 예열
+  if (!readingSave && RBG && RBG.elevReset) RBG.elevReset();   // 새 게임: 칸은 1층에 서 있다
   if (!readingSave) { DAY.k = .92; DAY.start = -1; DAY.done = false; delete FL.night; delete FL.story; delete FL.endV2; }
   QJ.snap = null; refreshHud(); chapterShown = objective().ch;
   if (skipIntro || TEST) { finishIntro(); return; }
@@ -4291,7 +4344,7 @@ function frameBody(now) {
   if (RBG) RBG.cull(dt, P); perfMark('rbg.cull');
   minaFollowTick(dt); perfMark('mina'); if (COMP) { COMP.tick(dt); perfMark('companion'); }   // 새 건물 실내 소품: 지금 층만 (인트로 · 메뉴 중에도)
   if (mina) npcVisuals.setTalking(mina, speakingWho().startsWith('민아')); npcVisuals.update(dt); perfMark('pre');   // 민아: 자기 대사 동안 입이 움직인다
-  if (state === 'ui') { updateSound(dt); return; }
+  if (state === 'ui') { liftHum(0); updateSound(dt); return; }
   { const ch = state === 'playing' && !document.pointerLockElement && !DEBUG && !TEST_NOLOCK && !padActive(); if (ch !== clickHintOn) { clickHintOn = ch; $('clickHint').classList.toggle('show', ch); } }   // 소지품 · 지도 · 미니게임 중에는 3D를 다시 그리지 않는다 (마지막 화면 유지)
   if (state === 'playing' || state === 'trans' || state === 'dead') {
     if (state === 'playing') { playTime += dt; statAcc += dt; if (statAcc > 30) statFlush(); }
@@ -4306,7 +4359,7 @@ function frameBody(now) {
       updatePrompt(); perfMark('prompt');
       updateEvents(dt); perfMark('events');
     }
-    updateLighting(dt); perfMark('lighting'); if (STORE) STORE.tick(dt, P); if (RBG) { RBG.tick(dt, P, sfx); if (ELEC) ELEC.tick(dt); RBG.setPower(blackout > 0, GEN.gain, power); } lampReflectTick(dt);
+    updateLighting(dt); perfMark('lighting'); if (STORE) STORE.tick(dt, P); if (RBG) { RBG.tick(dt, P, sfx); if (ELEC) ELEC.tick(dt); RBG.setPower(blackout > 0, GEN.gain, power); liftSoundTick(); } lampReflectTick(dt);
     perfMark('rbg.tick'); ghostVisual(dt, tNow); perfMark('ghostVis');
     updateCamera(dt, tNow); perfMark('camera+hud');
   } else if (state === 'intro') {
@@ -4787,15 +4840,25 @@ function _mfTry(cs, q, mx, mz, a, st) {
   for (const c of cs) if (q.x > c.x1 + .02 && q.x < c.x2 - .02 && q.z > c.z1 + .02 && q.z < c.z2 - .02) { q.x = mx; q.z = mz; break; }
   return q;
 }
+// 엘리베이터: 문 앞에서부터 타고 내릴 때까지 승강기(elevatorSys.liftRider)가 민아의 걸음을 맡는다
+const _ML = { x: 0, y: 0, z: 0, yaw: 0, y0: 0, obj: null };
+function minaLiftTick(dt) {
+  if (!RBG || !RBG.liftRider || MINA_F.naive || state === 'ui') return false; const L = (MINA_F.lift ||= RBG.liftRider('mina')); _ML.y0 = floors[0]?.y0 || 0; _ML.x = mina.position.x; _ML.y = mina.position.y - _ML.y0; _ML.z = mina.position.z; _ML.yaw = mina.rotation.y; _ML.obj = mina;
+  const r = mina.visible || L.N.st !== 'off' ? L.tick(dt, P, _ML) : null; if (!r) return false;
+  if (NPCAI) NPCAI.mina.active = false;   // 내리면 선 자리에서 길찾기가 이어받는다
+  mina.position.set(r.x, _ML.y0 + r.y, r.z); mina.rotation.y = r.yaw; mina.visible = true; MINA_TR.f = 0; MINA_TR.y = r.y; MINA_TR.on = false; MINA_TR.stair = true; MINA_TR.mode = 'lift'; MINA_F.v = r.v; MINA_F.turning = false; MINA_F.lastFloor = 0; MINA_F.stuck = 0; mina.userData.idlePose = 'none';
+  minaLookTick(dt, mina.position.y); if (r.v > .15) { minaPlay('Walk'); minaStepTick(false); } else minaPlay(E0dark() ? 'ScaredIdle' : 'Idle'); return true;
+}
+const E0dark = () => { const E = RBG.inLift(P); return !!(E && !E.ctl.s.live); };   // 불 꺼진 칸에서는 움츠린다
 function minaFollowTick(dt) {
   if (!MINA_F.on || !mina) return;
-  trailPush(MINA_TR.T, P.floor, P.x, P.z, standY());   // 플레이어 발자취 (격자 밖 따라가기용 · companion.js 와 같은 방식)
+  if (!(RBG && RBG.inLift && RBG.inLift(P))) trailPush(MINA_TR.T, P.floor, P.x, P.z, standY());   // 플레이어 발자취 (격자 밖 따라가기용 · companion.js 와 같은 방식)
   if (MINA_F.hold) { mina.userData.workPose = true; minaPlay('Idle'); MINA_TR.on = false; MINA_TR.f = P.floor; MINA_TR.y = mina.position.y - (floors[P.floor]?.y0 || 0); return; }   // 방송 중: 조정실 콘솔에 앉아 있다 (npcVisuals 절차적 착석 · 콘솔 조작 자세)
   mina.userData.workPose = false;
   if (!NPCAI || !NPCAI.mina.active) mina.userData.idlePose = 'none';
   // 새 길찾기(npcAI.js): 본관 · 별관 · 구름다리 · 현관 밖에서 격자 A* 로 따라오고 계단을 실제로 오르내린다 — 그 밖(예전 층 등)은 아래 예전 방식
-  perfMark('mina.pre'); const ai = NPCAI ? NPCAI.follow(dt, mina) : null; perfMark('npcAI');
-  if (ai) {
+  perfMark('mina.pre'); const lifted = minaLiftTick(dt), ai = !lifted && NPCAI ? NPCAI.follow(dt, mina) : null; perfMark('npcAI');
+  if (lifted) { /* 엘리베이터를 타고 내리는 중 */ } else if (ai) {
     mina.position.set(ai.x, (floors[0]?.y0 || 0) + ai.y, ai.z); mina.rotation.y = ai.yaw; MINA_TR.f = 0; MINA_TR.y = ai.y; MINA_TR.on = false; MINA_TR.stair = !!ai.stair; mina.visible = true; MINA_TR.mode = 'nav'; MINA_F.v = ai.v; MINA_F.turning = false; MINA_F.lastFloor = P.floor; MINA_F.stuck = 0;
     minaLookTick(dt, mina.position.y);
     if (ai.look) { _minaLT.set(ai.lx, mina.position.y + 1.1, ai.lz); mina.userData.lookTarget = _minaLT; }   // 단서를 알아채면 그쪽을 본다
@@ -5839,7 +5902,8 @@ const _hand = new THREE.Vector3();
 function applyThirdPerson(dt, yaw, pitch) {
   ensureModel();
   if(P.inElev)camDistNow=0;
-  const third = view === 3 && !P.inElev && !P.hiding && state !== 'dead' && state !== 'intro' && state !== 'menu';
+  const inCar = RBG && RBG.inLift && RBG.inLift(P); if (inCar) camDistNow = 0;   // 엘리베이터 칸은 좁다: 문 앞에서부터 카메라를 접어 1인칭으로 탄다
+  const third = view === 3 && !P.inElev && !inCar && !(RBG && RBG.liftNear && RBG.liftNear(P)) && !P.hiding && state !== 'dead' && state !== 'intro' && state !== 'menu';
   camDistNow = lerp(camDistNow, third ? SET.camDist : 0, Math.min(1, dt * 7));
   const F = floors[P.floor];
   if (camDistNow < .05) { pm.g.visible = false; const rk = INT_ANIM.reachK || 0; flash.position.set(.12 - rk * .03, -.08 + rk * .025, -rk * .08); fx.cone.position.set(.12 - rk * .03, -.08 + rk * .025, -.15 - rk * .08);
@@ -5977,6 +6041,7 @@ const TIPS = [
   { id: 'map', when: () => gateClosed && playTime > 20, text: '<kbd>M</kbd> 지도(★ 현재 목표) · <kbd>Tab</kbd> 소지품 · <kbd>P</kbd> 휴대폰' },
   { id: 'hide', when: () => world.lockers.some(l => l.floor === P.floor && Math.hypot(l.x - P.x, l.z - P.z) < 2.6), text: '복도와 교실의 사물함은 <kbd>E</kbd> 로 열어 볼 수 있다' },
   { id: 'safe', when: () => !!safeRoomAt(), text: '<b>쉼터</b> — 들어오면 자동 저장된다' },
+  { id: 'lift', when: () => !!(RBG && RBG.inLift && RBG.inLift(P)), text: '갈 층 버튼을 바라보고 <kbd>E</kbd> · 숫자 키로도 누를 수 있다' },
   { id: 'can', when: () => inv.can > 0, text: '<kbd>G</kbd> 빈 캔 던지기' },
   { id: 'combine', when: () => P.keys >= NEED_PIECES || (FL.mop && FL.wire), text: '<kbd>Tab</kbd> 소지품 › 아이템 선택 › <kbd>C</kbd> 조합 › 상대 아이템 선택' },
   { id: 'crouch', when: () => playTime > 30, text: '<kbd>C</kbd> 앉기 · <kbd>Space</kbd> 점프' },
@@ -9740,9 +9805,8 @@ if (RBG) lateTimer(() => { try { const n = SMART.install({ THREE, scene, world, 
   const rel = () => { const r = RBG.relocate({ world, floors }); if (r.moved || r.dropped) console.info('[rebuild] 옮김', r); const f = RBG.fixRoomRefs(world); if (f.moved || f.relabeled || f.dup) console.info('[rebuild] 방 이름 맞춤', f); const g2 = RBG.relinkGeneric(world); if (g2.n || g2.drop) console.info('[rebuild] 공용 조사 지점 다시 잇기', g2); const s3 = RBG.settleMoved(world); if (s3.n) console.info('[rebuild] 허공 물건 내려놓기', s3); nurseChairFix(); const fv = RBG.fixVisible(world); if (fv.re || fv.up) console.info('[rebuild] 안 보이던 · 묻힌 물건 바로잡기', fv); const pt = RBG.principalTidy && RBG.principalTidy(world); if (pt) console.info('[rebuild] 교장실 정리', pt); const qt = RBG.questTidy(world); if (qt) console.info('[rebuild] 의뢰 지점을 목표 문구의 자리로', qt); };
   RBG.adoptPassage(world.OUT, PASS_DOOR); if (RBG.gate) RBG.gate.closed = () => ipP.state.fireDoorClosed;   // 구름다리 방화문 연출 → 새 연결 통로
   // 새 본관 · 별관 엘리베이터: 문 여닫는 소리 · 안내 음성 (예전 건물 엘리베이터와 같은 녹음) — 칸 안이나 승강장 근처일 때만
-  { const Q = []; let busy = false; const AV = new Set(['open', 'close', 'up', 'down', 'floor_1', 'floor_2', 'floor_3']);
-    const pump = async () => { if (busy) return; busy = true; while (Q.length) { const id = Q.shift(); if (state !== 'playing' || isSpeechBusy()) continue; try { await elvAnnounce(id); } catch (e) {} } busy = false; };
-    RBG.onElev = (ev, E, near) => { if (!near) return; if (ev === 'open' || ev === 'close') sfx.doorSlide(.7); if (!AV.has(ev)) return; if (ev.startsWith('floor_')) Q.length = 0; if (Q[Q.length - 1] !== ev) Q.push(ev); pump(); }; }
+  RBG.onElev = liftEvent; RBG.elevLive = bid => blackout <= 0 && !(RBG._pk === 0) && (ELEC ? ELEC.circuitLive(bid, 'EV') : true); RBG.elevCam = camera;
+  if (!NORENDER) try { const pm = makePMREM(renderer); RBG.elevEnv(pm); pm.dispose(); } catch (e) { console.warn('[elevator env]', e); }   // 칸 · 승강장 스테인리스에 비칠 환경 두 장 (한 번만)
   try { const pr = relayCampusPaths({ world, footprints: RBG.footprints }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
   loadStoreAnchors(() => import('./storeRebuild.js?v=572')).then(A => { if (!A) return; world.props.push(...storeExamineProps(A)); STORE_AMB = createStoreAmbience(A); });   // 학우매점 조사 지점 · 주변 소리: 3D팀 STORE_ANCHORS 가 없으면 아무것도 안 함
   import('./neighborhood2008.js?v=572').then(m => console.info('[서린동 2008]', m.installNeighborhood({ scene, camera, colliders: floors[0].col }))).catch(e => console.error('[neighborhood]', e));   // 담장 밖 동네 배경 (상호작용 없음)

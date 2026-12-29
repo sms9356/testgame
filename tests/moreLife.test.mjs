@@ -31,7 +31,7 @@ test('안내 글 · 문구는 네 언어, 쓰지 않는 말이 없고 소리는 
 });
 
 test('누르면 정말 움직이고, 다시 누르면 처음 자리로 돌아온다', async () => {
-  const still = [], back = []; for (const k of L.kinds) { const s = of(k)[0]; P.x = s.wx; P.z = s.wz; P.sh = s.y0 ?? 0; const was = s.on; L.press(s); await quiet(); await s.rig; await quiet(); assert.ok(!s.dead, k + ' 부품을 만들지 못했다'); const first = s.once ? null : s.on;
+  const still = [], back = []; for (const k of L.kinds) { const s = of(k)[0]; P.x = s.wx + 2; P.z = s.wz + 2; P.sh = s.y0 ?? 0; const was = s.on; L.press(s); await quiet(); await s.rig; await quiet(); assert.ok(!s.dead, k + ' 부품을 만들지 못했다'); const first = s.once ? null : s.on;
     if (s.p) s.p.forEach((q, i) => assert.ok(q.children.length, `${k} 부품 ${i} 가 비어 있다`)); if (s.p && !['chair', 'step', 'hyd'].includes(k)) assert.ok(s.rest.children.length, k + ' 몸통이 비어 있다');
     const a = mats(s); step(3); const b = mats(s); if (a === b) still.push(k); if (s.once) { step(400); continue; } assert.notEqual(first, was, k); step(260); assert.equal(s.u, s.on ? 1 : 0, k); if (s.keep) { L.press(s); await quiet(); step(260); assert.equal(s.u, was ? 1 : 0, k + ' 되돌리기'); if (s.on !== was) back.push(k); } }
   assert.deepEqual(still, []); assert.deepEqual(back, []);

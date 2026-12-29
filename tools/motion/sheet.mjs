@@ -23,7 +23,7 @@ try {
     async function mk(opt) { const k = JSON.stringify(opt || {}); if (P[k]) return P[k]; const npc = createNPCVisuals({ THREE, GLTFLoader: L }); npc.setQuality?.('high', { fixed: true }); const h = new THREE.Group(); sc.add(h); const r = await npc.load(ID, h, { native: true, clipNames: ['idle'], ...(opt || {}) }); if (!r.ok) throw new Error(r.error); await new Promise(q => setTimeout(q, 400)); return (P[k] = { npc, h }); }
     window.sheet = async (name, V) => {
       const S = SC[name], { npc, h } = await mk(S.load), dt = 1 / 60, W = V.w || 240, H = V.h || 460, NC = 6, n = 12; for (const k in P) P[k].h.visible = P[k].h === h;
-      stage.clear(); S.stage?.(THREE, stage); npc.motion?.setGround?.(S.ground ? GROUND[S.ground] : null); npc.motion?.reset?.(h);
+      stage.clear(); S.stage?.(THREE, stage); npc.motion?.setGround?.(S.ground ? GROUND[S.ground] : null); if (npc.bodyOf?.(h)) npc.motion.reset(npc.bodyOf(h));
       const cv = document.createElement('canvas'); cv.width = W * NC; cv.height = H * 2; const c2 = cv.getContext('2d'); rn.setSize(W, H, false);
       h.userData.lookTarget = null; let clip = null, st = {}, i = 0; const step = t => { const q = S.path(t, st, h) || {}; if (q.x != null) h.position.set(q.x, q.y || 0, q.z || 0); if (q.yaw != null) h.rotation.y = q.yaw; if (q.data) Object.assign(h.userData, q.data); if (q.look) h.userData.lookTarget = new THREE.Vector3(...q.look); if (q.clip && q.clip !== clip) { clip = q.clip; npc.play(h, clip, { fade: .3 }); } now += dt * 1000; npc.update(dt); };
       const t0 = V.t0 ?? S.t0 ?? 3, ts = V.ts ?? S.ts ?? .09; let t = 0, k = 0;

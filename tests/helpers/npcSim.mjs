@@ -13,20 +13,18 @@ export async function person(id, { file, createNPCVisuals, yaw = 0, ...opt } = {
   const model = h.userData.characterModel, bone = {}; model.traverse(o => { if (o.isBone) bone[o.name] = o; });
   return { npc, h, scene, model, bone, sole: soleOf(model, bone), id };
 }
-// 신발 바닥 세 점(뒤꿈치 · 발볼 · 발끝)을 뼈 로컬 좌표로: 묶인 자세의 메시에서 찾는다
+// 신발 바닥의 실제 정점: 앞뒤 1.2cm 칸마다 가장 낮은 것 (뒤꿈치 → 발끝 차례). 보이는 살갗 그대로 재려고 뼈 무게까지 계산한 자리를 쓴다
 export function soleOf(model, bone) {
-  const out = {}, v = new THREE.Vector3();
-  for (const s of ['l', 'r']) { const F = bone['foot_' + s], B = bone['ball_' + s]; let lo = 1e9; const pts = [];
-    model.traverse(o => { if (!o.isSkinnedMesh) return; const k = o.skeleton.bones, fi = k.indexOf(F), bi = k.indexOf(B), P = o.geometry.attributes.position, SI = o.geometry.attributes.skinIndex, SW = o.geometry.attributes.skinWeight;
-      for (let i = 0; i < P.count; i++) { let b = 0; for (let q = 1; q < 4; q++) if (SW.getComponent(i, q) > SW.getComponent(i, b)) b = q; const w = SI.getComponent(i, b); if (w !== fi && w !== bi) continue; v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); pts.push([v.x, v.y, v.z, w === bi]); lo = Math.min(lo, v.y); } });
-    // 뒤꿈치 아래 · 발볼 아래 · 발끝 아래에서 가장 낮은 실제 정점 (묶인 자세는 뒤꿈치가 1~2cm 들려 있어 한 높이로 자르면 뒤꿈치를 놓친다)
-    const sk = (() => { let r; model.traverse(o => { if (!r && o.isSkinnedMesh) r = o.skeleton; }); return r; })(), inv = b => sk.boneInverses[sk.bones.indexOf(b)], jp = b => new THREE.Vector3().setFromMatrixPosition(inv(b).clone().invert()), az = jp(F).z, bz = jp(B).z;
-    const pick = (a, b, on) => { let m = null; for (const p of pts) if (p[2] > a && p[2] < b && (!m || p[1] < m[1])) m = p; return new THREE.Vector3(...m.slice(0, 3)).applyMatrix4(inv(on)); };
-    out[s] = { heel: pick(az - .075, az - .02, F), ball: pick(bz - .03, bz + .003, F), toe: pick(bz + .035, bz + .065, B), lo }; }
+  const out = {}; model.updateMatrixWorld(true);
+  for (const s of ['l', 'r']) { const bins = new Map(), v = new THREE.Vector3();
+    model.traverse(o => { if (!o.isSkinnedMesh || !/shoe|loafer|boot/i.test(o.name)) return; const B = o.skeleton.bones, ids = ['foot_', 'ball_'].map(n => B.indexOf(bone[n + s])), P = o.geometry.attributes.position, SI = o.geometry.attributes.skinIndex, SW = o.geometry.attributes.skinWeight, F = new THREE.Vector3().setFromMatrixPosition(o.skeleton.boneInverses[ids[0]].clone().invert());
+      for (let i = 0; i < P.count; i++) { let w = 0; for (let q = 0; q < 4; q++) if (ids.includes(SI.getComponent(i, q))) w += SW.getComponent(i, q); if (w < .5) continue; v.fromBufferAttribute(P, i).applyMatrix4(o.bindMatrix); const k = Math.round((v.z - F.z) / .012), b = bins.get(k); if (!b || v.y < b.y) bins.set(k, { o, i, y: v.y }); } });
+    const lo = Math.min(...[...bins.values()].map(b => b.y)); out[s] = [...bins].sort((a, b) => a[0] - b[0]).map(b => b[1]).filter(b => b.y < lo + .026); }
   return out;
 }
 export function wpos(b, out = new THREE.Vector3()) { return out.setFromMatrixPosition(b.matrixWorld); }
-export function solePts(p, s) { return { heel: p.sole[s].heel.clone().applyMatrix4(p.bone['foot_' + s].matrixWorld), ball: p.sole[s].ball.clone().applyMatrix4(p.bone['foot_' + s].matrixWorld), toe: p.sole[s].toe.clone().applyMatrix4(p.bone['ball_' + s].matrixWorld) }; }
+export function solePts(p, s) { return p.sole[s].map(q => q.o.getVertexPosition(q.i, new THREE.Vector3()).applyMatrix4(q.o.matrixWorld)); }
+export const lowest = q => q.reduce((m, v) => Math.min(m, v.y), 1e9);
 // 무릎: 굽힘 각(도 · 펴짐 0)과 굽힘 방향(양수 = 무릎이 골반 앞쪽으로 나온다)
 export function knee(p, s) { const a = wpos(p.bone['thigh_' + s]), b = wpos(p.bone['calf_' + s]), c = wpos(p.bone['foot_' + s]), u = b.clone().sub(a).normalize(), w = c.clone().sub(b).normalize(), f = wpos(p.bone.thigh_l).sub(wpos(p.bone.thigh_r)).cross(new THREE.Vector3(0, 1, 0)).normalize(), ac = c.clone().sub(a).normalize(), k = b.clone().sub(a); k.addScaledVector(ac, -k.dot(ac)); return { deg: Math.acos(Math.min(1, u.dot(w))) * 57.2958, fwd: k.dot(f) }; }
 // run(p, path, {T, dt}, cb): path(t, st) 이 { x, y, z, yaw, clip, … } 를 준다
@@ -36,10 +34,10 @@ export function run(p, path, { T = 4, dt = 1 / 60, t0 = 0 } = {}, cb = null) {
     if (q.clip && q.clip !== clip) { clip = p._clip = q.clip; p.npc.play(p.h, clip, { fade: .3 }); }
     tickClock(dt); p.npc.update(dt); p.scene.updateMatrixWorld(true); cb?.(t, i); }
 }
-// 디딤발 미끄러짐: 바닥에 닿아 있는 동안(sole 점 높이 < tol) 가장 낮은 점의 수평 이동을 걸음마다 더한다 → cm/걸음 목록
+// 디딤발 미끄러짐: 바닥에 닿은 정점(높이 < tol)이 두 프레임 사이에 수평으로 움직인 거리 가운데 가장 작은 것(닿은 자리의 진짜 이동)을 걸음마다 더한다 → cm/걸음
 export function slideMeter(p, { ground = () => 0, tol = .006 } = {}) {
-  const S = { l: null, r: null }, steps = [], gap = [];
-  return { steps, gap, tick() { for (const s of ['l', 'r']) { const q = solePts(p, s); let best = null, bh = 1e9; for (const k of ['heel', 'ball', 'toe']) { const h = q[k].y - ground(q[k].x, q[k].z); if (h < bh) { bh = h; best = k; } }
-      const st = S[s]; if (bh < tol) { if (!st) S[s] = { q, d: 0, n: 1, x0: q.ball.x, z0: q.ball.z, sink: bh }; else { let d = 1e9; for (const k of ['heel', 'ball', 'toe']) if (q[k].y - ground(q[k].x, q[k].z) < tol) d = Math.min(d, Math.hypot(q[k].x - st.q[k].x, q[k].z - st.q[k].z)); st.d += d; st.q = q; st.n++; st.sink = Math.min(st.sink, bh); } }
+  const S = { l: null, r: null }, steps = [];
+  return { steps, tick() { for (const s of ['l', 'r']) { const q = solePts(p, s), h = q.map(v => v.y - ground(v.x, v.z)), lo = Math.min(...h), st = S[s];
+      if (lo < tol) { if (!st) S[s] = { q, h, d: 0, n: 1, sink: lo }; else { let d = 1e9; for (let i = 0; i < q.length; i++) if (h[i] < tol && st.h[i] < tol) d = Math.min(d, Math.hypot(q[i].x - st.q[i].x, q[i].z - st.q[i].z)); if (d < 1e9) st.d += d; st.q = q; st.h = h; st.n++; st.sink = Math.min(st.sink, lo); } }
       else if (st) { if (st.n > 3) steps.push({ s, cm: st.d * 100, n: st.n, sink: st.sink * 100 }); S[s] = null; } } } };
 }

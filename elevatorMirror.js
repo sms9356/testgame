@@ -34,7 +34,7 @@ export function aimMirror(cam, car, e, q, far = 9) {
 }
 
 // 거울이 되쏘는 빛의 세기: 칸 등(on 0~1) + 비상등(emg 0~1) + 손전등으로 거울을 비출 때(face 0~1)
-export const bounce = (on, emg, face) => .90 * on + .08 * emg + .50 * face;
+export const bounce = (on, emg, face) => .76 * on + .07 * emg + .42 * face;
 // 빌려 올 등: 그림자 없는 점조명 가운데 p 에 가장 덜 닿는 것
 export function weakest(L, p) { let b = null, bk = 1e9; for (const l of L) { if (!l.isPointLight || l.castShadow) continue; const e = l.matrixWorld.elements, k = l.intensity / (.2 + (e[12] - p.x) ** 2 + (e[13] - p.y) ** 2 + (e[14] - p.z) ** 2); if (k < bk) { bk = k; b = l; } } return b; }
 const shownIn = (o, scene) => { for (let a = o; a; a = a.parent) { if (a === scene) return true; if (!a.visible) return false; } return false; };
@@ -59,7 +59,7 @@ export function createLiftMirror({ THREE, renderer, scene, camera, lifts, P, peo
   function draw(E, list) {
     const R = renderer, keep = { ch: scene.children, bg: scene.background, mw: scene.matrixWorldAutoUpdate, rt: R.getRenderTarget(), ac: R.autoClear, sh: R.shadowMap.autoUpdate, xr: R.xr && R.xr.enabled, ca: R.getClearAlpha() }, vis = list.map(h => h.visible), L = lampList(); if (R.shadowMap.enabled && L.some(l => l.castShadow && l.shadow && !l.shadow.map)) return false;   // 그림자 그림이 아직 없으면(첫 프레임) 다음에
     R.getClearColor(cc); let lend = null, own = null;
-    try { if (E) { const u = E.v.mirror.u; V.set(0, 1.45, MR.z - .5).applyMatrix4(E.v.car.matrixWorld); lend = weakest(L, V); if (lend) { own = { m: lend.matrixWorld.clone(), c: lend.color.getHex(), i: lend.intensity, d: lend.distance, k: lend.decay }; lend.matrixWorld.setPosition(V); lend.color.setHex(u.uL.value > 0 ? 0xfff4e2 : 0xffd9a0); lend.intensity = bounce(u.uL.value, u.uE.value, u.uFlash.value * Math.max(0, -u.uFd.value.z)); lend.distance = 5; lend.decay = 2; } }
+    try { if (E) { const u = E.v.mirror.u; V.set(0, 1.45, MR.z - .5).applyMatrix4(E.v.car.matrixWorld); lend = weakest(L, V); if (lend) { own = { m: lend.matrixWorld.clone(), c: lend.color.getHex(), i: lend.intensity, d: lend.distance, k: lend.decay }; lend.matrixWorld.setPosition(V); lend.color.setHex(u.uL.value > 0 ? 0xfff4e2 : 0xffd9a0); lend.intensity = bounce(u.uL.value, u.uE.value, u.uFlash.value * Math.max(0, -u.uFd.value.z)); lend.distance = 7; lend.decay = 1.2; } }
       for (const h of list) { h.visible = true; h.updateWorldMatrix(true, true); } scene.children = E ? [...L, occ, ...list] : [...L, ...list]; scene.background = null; scene.matrixWorldAutoUpdate = false; R.shadowMap.autoUpdate = false; if (R.xr) R.xr.enabled = false; R.autoClear = true; R.setClearColor(0, 0); R.setRenderTarget(rt); R.render(scene, cam); }
     finally { if (own) { lend.matrixWorld.copy(own.m); lend.color.setHex(own.c); lend.intensity = own.i; lend.distance = own.d; lend.decay = own.k; } scene.children = keep.ch; scene.background = keep.bg; scene.matrixWorldAutoUpdate = keep.mw; R.shadowMap.autoUpdate = keep.sh; if (R.xr) R.xr.enabled = keep.xr; R.autoClear = keep.ac; R.setClearColor(cc, keep.ca); R.setRenderTarget(keep.rt); list.forEach((h, i) => { h.visible = vis[i]; }); }
     st.draws++; return true;

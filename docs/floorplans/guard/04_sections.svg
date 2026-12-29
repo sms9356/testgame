@@ -17,11 +17,12 @@
 <path d="M383.6 208.6 L392.0 208.6 L392.0 173.6 L383.6 173.6Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M303.5 237.3 L329.3 237.3 L329.3 228.9 L303.5 228.9Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M261.88 237.3 L277.12 237.3 L277.12 224.0 L261.88 224.0Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
+<path d="M346.02 237.3 L370.78 237.3 L370.78 235.2 L346.02 235.2Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M280.7 237.3 L303.1 237.3 L303.1 235.2 L280.7 235.2Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M276.5 292.6 L318.5 292.6 L318.5 226.8 L276.5 226.8Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M182.0 110.6 L224.0 110.6 L224.0 105.7 L182.0 105.7Z" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
 <path d="M301.0 110.6 L343.0 110.6 L343.0 105.7 L301.0 105.7Z" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
-<text x="245.0" y="121.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">근무실</text>
+<text x="245.0" y="121.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">관제 · 근무실</text>
 <path d="M400.4 292.6 L512.4 292.6 L512.4 103.6 L400.4 103.6Z" fill="#f7f3e8" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M416.5 185.5 L472.5 185.5 L472.5 147.0 L416.5 147.0Z" fill="#cfe3ea" stroke="#2f7f8c" stroke-width="0.96"/>
 <path d="M403.2 292.6 L466.2 292.6 L466.2 233.1 L403.2 233.1Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
@@ -40,8 +41,6 @@
 <path d="M584.85 207.9 L645.75 207.9 L645.75 191.1 L584.85 191.1Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M589.05 240.8 L641.55 240.8 L641.55 211.4 L589.05 211.4Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M588.35 175.0 L642.25 175.0 L642.25 161.0 L588.35 161.0Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
-<path d="M520.8 245.0 L540.4 245.0 L540.4 227.5 L520.8 227.5Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
-<text x="530.6" y="236.25" font-size="7.7" fill="#222222" text-anchor="middle" dominant-baseline="central">장부</text>
 <path d="M674.8 212.8 L686.0 212.8 L686.0 169.4 L674.8 169.4Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M581.0 110.6 L623.0 110.6 L623.0 105.7 L581.0 105.7Z" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
 <text x="603.4" y="121.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">열쇠보관실</text>
@@ -75,7 +74,7 @@
 <path d="M676.9 565.6 L685.3 565.6 L685.3 558.6 L676.9 558.6Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M560.0 453.6 L602.0 453.6 L602.0 448.7 L560.0 448.7Z" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
 <path d="M441.0 453.6 L483.0 453.6 L483.0 448.7 L441.0 448.7Z" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
-<text x="539.0" y="464.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">근무실</text>
+<text x="539.0" y="464.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">관제 · 근무실</text>
 <path d="M306.6 635.6 L383.6 635.6 L383.6 446.6 L306.6 446.6Z" fill="#f7f3e8" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M307.65 635.6 L327.95 635.6 L327.95 630.7 L307.65 630.7Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <text x="345.1" y="464.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">숙직실 앞바닥</text>
@@ -118,7 +117,7 @@
 <path d="M1120.0 292.6 L1162.0 292.6 L1162.0 226.8 L1120.0 226.8Z" fill="#ffffff" stroke="#6b6b6b" stroke-width="0.80"/>
 <path d="M1120.0 110.6 L1162.0 110.6 L1162.0 105.7 L1120.0 105.7Z" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
 <path d="M1134.0 110.6 L1176.0 110.6 L1176.0 105.7 L1134.0 105.7Z" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
-<text x="1141.0" y="121.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">근무실</text>
+<text x="1141.0" y="121.8" font-size="9.1" fill="#222222" text-anchor="middle" dominant-baseline="central">관제 · 근무실</text>
 <path d="M980.0 294.0 L994.0 294.0 L994.0 103.6 L980.0 103.6Z" fill="#b9b2a4" stroke="#1c1c1c" stroke-width="1.60"/>
 <path d="M1288.0 294.0 L1302.0 294.0 L1302.0 224.0 L1288.0 224.0Z" fill="#b9b2a4" stroke="#1c1c1c" stroke-width="1.60"/>
 <path d="M1288.0 140.0 L1302.0 140.0 L1302.0 103.6 L1288.0 103.6Z" fill="#b9b2a4" stroke="#1c1c1c" stroke-width="1.60"/>

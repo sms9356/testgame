@@ -13,7 +13,7 @@ const IX1 = SITE.x1 + D.T, IX2 = SITE.x2 - D.T, IZ1 = SITE.z1 + D.T, IZ2 = SITE.
 export const LN = F({ a: 9.76, b: 11.48, c: 64.56, pit: 10.92 });   // 안벽 가운데 선: a 근무실 | 뒷방, b 탕비 | 열쇠, c 북쪽 뒷방 | 숙직실. pit = 온돌 앞 신발 벗는 자리 끝
 const room = (id, name, x1, x2, z1, z2, fin, o = {}) => F({ id, name, x1, x2, z1, z2, cx: (x1 + x2) / 2, cz: (z1 + z2) / 2, area: +((x2 - x1) * (z2 - z1)).toFixed(2), y: D.FL, ce: D.CEIL, fin, ...o });
 export const ROOMS = F([
-  room('office', '근무실', IX1, LN.a - G, IZ1, IZ2, 'lino'),
+  room('office', '관제 · 근무실', IX1, LN.a - G, IZ1, IZ2, 'lino'),
   room('nook', '탕비 · 세면', LN.a + G, LN.b - G, IZ1, LN.c - G, 'tile'),
   room('keys', '열쇠보관실', LN.b + G, IX2, IZ1, LN.c - G, 'lino'),
   room('pit', '숙직실 앞바닥', LN.a + G, LN.pit, LN.c + G, IZ2, 'tile'),
@@ -55,6 +55,7 @@ export const KIT = F([
   // 근무실: 관제 자리 (북동 구석)
   K(gd('CONS'), 8.68, 62.975, 0, 1.85, .85, .79, { id: 'console' }), K(gd('MWALL'), 8.68, 62.50, 0, 1.92, .23, 1.60, { id: 'mwall', y0: 0, y: .95, on: 'w' }), K(gd('VCRS'), 8.22, 62.93, 0, .82, .37, .19, { id: 'vcrs', y: .79, on: 'console' }),
   K(gd('CTRL'), 8.62, 63.24, .04, .36, .22, .12, { id: 'ctrl', y: .79, on: 'console' }), K(gd('RCHG'), 9.38, 62.93, 0, .34, .13, .28, { id: 'chg', y: .79, on: 'console' }), K(st('CUP'), 7.95, 63.24, 2.6, .20, .09, .19, { id: 'cup', y: .79, on: 'console' }), K(st('CLIP'), 8.27, 63.26, HP, .23, .32, .03, { id: 'clip', y: .79, on: 'console' }),
+  K('KLOG', 9.22, 63.24, .06, .34, .24, .03, { id: 'keylog', y: .79, on: 'console', nw: 'paper' }),   // 열쇠 대출 장부: 글에 적힌 대로 관제 책상 위
   K(st('CHAIR'), 8.35, 63.72, Math.PI, .60, .62, .94, { id: 'cchair', tuck: 1 }), K(gd('RKB'), 9.42, 64.84, -HP, .58, .56, 1.62, { id: 'rack' }), K(gd('RKD'), 9.15, 64.552, -HP, .58, .03, 1.55, { id: 'rackDoor', y: .05, on: 'rack', o0: 1 }),
   // 근무실: 벽에 다는 것
   K('CAL', 5.50, 62.67, HP, .30, .02, .52, { id: 'calendar', y: 1.50, on: 'w', nw: 'paper' }), K('ROSTER', 5.50, 66.475, HP, .30, .01, .42, { id: 'roster', y: 1.50, on: 'w', nw: 'paper' }), K('CONTACT', 7.585, 62.50, 0, .22, .01, .31, { id: 'contacts', y: 1.45, on: 'w', nw: 'paper' }), K('wall_clock', 7.54, 62.50, 0, .32, .05, .32, { id: 'clock', y: 2.42, on: 'w' }),
@@ -67,7 +68,7 @@ export const KIT = F([
   K('PANEL', 9.82, 62.98, HP, .40, .12, .50, { id: 'panel', y: 1.60, on: 'w', nw: 'part' }), K(gd('RULF'), 10.17, 64.50, Math.PI, .62, .02, .50, { id: 'rule', y0: -.22, y: 1.65, on: 'w' }),
   // 열쇠보관실
   K(rm('RACK'), 12.89, 62.735, 0, .98, .44, 2.00, { id: 'shelf', v: [1, 1, .72] }), K(gd('GEARA'), 12.89, 62.735, 0, .87, .33, .24, { id: 'mega', y: 1.21, on: 'shelf' }), K(gd('GEARB'), 12.89, 62.735, 0, .75, .20, .42, { id: 'gearB', y: .74, on: 'shelf' }), K(gd('GEARC'), 12.89, 62.735, 0, .77, .25, .20, { id: 'gearC', y: 1.68, on: 'shelf' }),
-  K(gd('LEDG'), 11.54, 63.10, HP, .62, .28, .25, { id: 'ledg', y0: -.15, y: .83, on: 'w' }), K('KEYCAB', 13.90, 63.50, -HP, .80, .16, .62, { id: 'keycab', y: 1.45, on: 'w', nw: 'model' }), K(gd('KPNL'), 12.80, 64.50, Math.PI, .96, .03, .62, { id: 'kpnl', y: 1.55, on: 'w' }),
+  K('KEYCAB', 13.90, 63.50, -HP, .80, .16, .62, { id: 'keycab', y: 1.45, on: 'w', nw: 'model' }), K(gd('KPNL'), 12.80, 64.50, Math.PI, .96, .03, .62, { id: 'kpnl', y: 1.55, on: 'w' }),
   K(gd('KTBL'), 12.80, 64.22, Math.PI, .90, .52, .72, { id: 'ktable', nw: 'model' }), K(gd('LOST'), 12.72, 64.20, Math.PI + .08, .60, .50, .33, { id: 'lost', y: .72, on: 'ktable' }),
   // 숙직실
   K(gd('GLKO'), 10.10, 64.875, 0, .53, .48, 1.80, { id: 'locker' }), K(gd('GLKD'), 9.837, 65.105, 0, .53, .05, 1.73, { id: 'lockerDoor', y: .065, on: 'locker', o0: 1 }), K(gd('UNIF'), 10.90, 64.62, 0, .90, .14, .84, { id: 'unif', y: 1.74, on: 'w', y0: -.80 }), K(gd('SLPR'), 10.76, 65.72, HP, .24, .29, .07, { id: 'slpr', soft: 1 }),
@@ -109,10 +110,10 @@ export const ANCHORS = F({
   // robj (guardRoom.js · game.js)
   guarddoor: A(8.425, 66.80, 1.05, 1.5, 'guardRoom', [6.975, 68.01]), guardlog: A(6.44, 64.76, .81, 2.1, 'guardRoom', [5.60, 67.14]), guard_recorder: A(6.46, 65.18, .84, 2.1, 'guardRoom', [6.45, 67.08]), guardcctv: A(6.08, 64.24, 1.06, 1.8, 'guardRoom', [5.74, 66.848]), guardlight: A(8.985, 66.66, 1.20, 1.3, 'guardRoom', [6.39, 67.70]),
   // ganx (guardAnnex.js)
-  live: A(8.90, 63.30, 1.40, 1.7, 'guardAnnex', [6.45, 63.40]), archive: A(8.10, 63.05, .92, 1.5, 'guardAnnex', [5.45, 63.45]), ledger: A(11.72, 63.10, .90, 1.4, 'guardAnnex', [7.35, 63.45]), cabinet: A(13.72, 63.50, 1.45, 1.4, 'guardAnnex', [11.15, 62.80]), lost: A(12.72, 64.14, .88, 1.5, 'guardAnnex', [9.50, 62.75]),
+  live: A(8.70, 62.90, 1.60, 1.7, 'guardAnnex', [6.45, 63.40]), archive: A(8.10, 63.05, .92, 1.5, 'guardAnnex', [5.45, 63.45]), ledger: A(9.22, 63.30, .84, 1.4, 'guardAnnex', [7.35, 63.45]), cabinet: A(13.72, 63.50, 1.45, 1.4, 'guardAnnex', [11.15, 62.80]), lost: A(12.72, 64.14, .88, 1.5, 'guardAnnex', [9.50, 62.75]),
   roster: A(5.62, 66.475, 1.50, 1.6, 'guardAnnex', [7.85, 66.30]), calendar: A(5.62, 62.67, 1.50, 1.6, 'guardAnnex', [6.00, 65.25]), glocker: A(10.10, 65.16, 1.00, 1.4, 'guardAnnex', [5.24, 65.75]), kettle: A(11.12, 62.96, .98, 1.3, 'guardAnnex', [7.76, 67.02]), contacts: A(7.585, 62.62, 1.45, 1.5, 'guardAnnex', [6.62, 65.25]),
   // game.js · fiveZonesPatch.js · campusRelayout.js
-  gradio: A(9.18, 63.24, .79, 1.5, 'game', [6.55, 64.45]), glog: A(6.52, 64.36, .79, 1.5, 'game', [6.20, 66.78]), ts_guard: A(6.06, 64.84, .79, 1.4, 'game', [5.68, 66.72]), mtape_2: A(6.55, 64.00, .81, 1.6, 'campusRelayout', [6.75, 67.05]), mailbox: A(10.05, 67.14, 1.15, 1.6, 'campusRelayout', [8.55, 68.25]),
+  gradio: A(8.93, 63.24, .79, 1.5, 'game', [6.55, 64.45]), glog: A(6.52, 64.36, .79, 1.5, 'game', [6.20, 66.78]), ts_guard: A(6.06, 64.84, .79, 1.4, 'game', [5.68, 66.72]), mtape_2: A(6.55, 64.00, .81, 1.6, 'campusRelayout', [6.75, 67.05]), mailbox: A(10.05, 67.14, 1.15, 1.6, 'campusRelayout', [8.55, 68.25]),
   guard_cctv: A(8.62, 63.28, .95, 1.6, 'fiveZonesPatch', [5.74, 66.85]), guard_gate_switch: A(7.53, 66.56, 1.35, 1.5, 'fiveZonesPatch', [7.75, 65.35]), eqKeyBox: A(9.56, 63.20, 1.45, 1.2, 'game', [5.60, 67.25]), look: A(5.62, 65.52, 1.05, 1.5, 'game', [5.60, 67.65]),
   // guardLife.js SPOTS (+ cab · fire)
   rack: A(9.02, 64.84, 1.15, 1.3, 'guardLife', [5.66, 62.86]), lamp: A(5.92, 65.22, 1.00, 1.5, 'guardLife', [6.26, 67.36]), heat: A(6.65, 66.40, .30, 1.3, 'guardLife', [7.76, 66.34]), fan: A(9.48, 63.12, 2.15, 1.8, 'guardLife', [5.75, 67.30]), fridge: A(11.12, 63.10, .45, 1.4, 'guardLife', [7.50, 67.02]), radio: A(5.84, 64.88, .95, 1.6, 'guardLife', [5.32, 67.22]),

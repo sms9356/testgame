@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sheet2d; 
 J = json.load(open(sys.argv[1], encoding='utf8')); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True); sheet2d.OUT = OUT; sheet2d.PRE = sys.argv[3] if len(sys.argv) > 3 else OUT
 S, D, R, T = J['SITE'], J['D'], J['ROOF'], J['TOP']; WALLS, KIT, ROOMS = J['WALLS'], J['KIT'], J['ROOMS']; n = lambda z: -z; FC, FL = D['FL'] + D['CEIL'], D['FL']
 WF, BR, ST, GL, FN = '#b9b2a4', '#d9a58c', '#efe9da', '#cfe3ea', {'lino': '#efe8d6', 'tile': '#e3e9ea', 'ondol': '#f0dcae'}
-NM = dict(desk='책상', console='관제 콘솔', rack='장비 함', sink='개수대', fridge='냉장고', shelf='선반', ktable='탁자', locker='사물함', tv='TV', cab='철제 캐비닛', bed='이부자리', lowt='상', keycab='열쇠보관함', mwall='모니터 9', heat='난로', acout='실외기', barr='차단대', mail='우편함', bicycle='자전거', notice='게시판', ledg='장부', brom='빗자루', panel='분전반', receiver='수신기', eqbox='열쇠함')
+NM = dict(desk='책상', console='관제 콘솔', rack='장비 함', sink='개수대', fridge='냉장고', shelf='선반', ktable='탁자', locker='사물함', tv='TV', cab='철제 캐비닛', bed='이부자리', lowt='상', keycab='열쇠보관함', mwall='모니터 9', heat='난로', acout='실외기', barr='차단대', mail='우편함', bicycle='자전거', notice='게시판', brom='빗자루', panel='분전반', receiver='수신기', eqbox='열쇠함')
 def rect(s, L, r, fill=None): s.rect(L, r['x1'], n(r['z2']), r['x2'], n(r['z1']), fill)
 def walls(s, plain=False):
     for w in WALLS:
@@ -46,7 +46,7 @@ for v in J['VIEWS']:
     s.line('DIM', (q['x'], n(q['z'])), (q['x'] + (x - q['x']) * t, n(q['z'] + (z - q['z']) * t)))
 s.dim((4.4, n(66.9)), (S['x1'], n(66.9)), -4.6, '900'); s.dim((S['x1'], n(62.3)), (S['x2'], n(62.3)), 1.5); s.dim((S['x2'], n(S['z2'])), (S['x2'], n(69.75)), 1.0); s.dim((S['x2'], n(S['z1'])), (S['x2'], n(S['z2'])), 1.0); s.save()
 # ── 2. 평면 ──
-s = Sheet('02_plan', '경비실 평면도 — 근무실 · 탕비 세면 · 열쇠보관실 · 숙직실 (바깥 치수 8,800 × 4,600 · 처마 500)', (3.4, -69.5, 16.2, -60.2), 118)
+s = Sheet('02_plan', '경비실 평면도 — 관제 · 근무실 · 탕비 세면 · 열쇠보관실 · 숙직실 (바깥 치수 8,800 × 4,600 · 처마 500)', (3.4, -69.5, 16.2, -60.2), 118)
 rect(s, 'ROAD', J['PAVE'], '#e6dfcf'); rect(s, 'EDGE', J['APRON'], '#e4e0d6'); rect(s, 'HID', R); rooms(s); kit(s); walls(s); doors(s); c = J['COUNTER']; rect(s, 'WALL', c['out'], '#a9a69c'); rect(s, 'BRICK', c['in'], '#d8b98a')
 s.text(c['out']['x1'] - .1, n(64.55), '민원 창구 돌 선반', .11, rot=90); s.text(4.05, n(66.95), '광장에서 →', .13); s.text(8.45, n(68.35), '문 950 × 2,100 (밖으로 여닫이, 동쪽 경첩)', .12)
 q = [S['x1'], 5.95, 7.35, 7.95, 8.90, 11.90, 13.20, S['x2']]; [s.dim((a, n(69.0)), (b, n(69.0)), -.0001) for a, b in zip(q, q[1:])]; s.dim((S['x1'], n(69.0)), (S['x2'], n(69.0)), -.28)

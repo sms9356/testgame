@@ -204,7 +204,7 @@ export function createMotion({ THREE }) {
     const y = clamp(L[0] + (frac(r) - .5) * .16 * still, -EY, EY) * w * .5, p = clamp(L[1] + (frac(q) - .5) * .07 * still, -EP, EP) * w * .5, sy = Math.sin(y), cy = Math.cos(y), sp = Math.sin(p), cp = Math.cos(p);
     T[0] = g.qi.x; T[1] = g.qi.y; T[2] = g.qi.z; T[3] = g.qi.w; T[4] = cy * sp; T[5] = sy * cp; T[6] = -sy * sp; T[7] = cy * cp; qmul(T, 8, T, 0, T, 4); for (let i = 0; i < 2; i++) g.bones[i].quaternion.set(T[8], T[9], T[10], T[11]);
   }
-  const dirLeg = new THREE.Vector3(), SD = new Float64Array(6);
+  const dirLeg = new THREE.Vector3(), SD = new Float64Array(6), HC = [15, 32, 49, 66].map(a => Math.cos(a * DEG)), HS = [15, 32, 49, 66].map(a => Math.sin(a * DEG));
   function swing(c, dt) {
     const K = c.skirt; if (!K) return; const { P, bone } = c, H = c.holder.position;
     // 허벅지 방향을 골반 좌표로: 뼈 로컬 회전을 그대로 읽으므로 클립을 재생할 때(앉아 자기 · 일어서기)도 맞는다
@@ -213,8 +213,9 @@ export function createMotion({ THREE }) {
     for (let i = 0; i < 2; i++) { const y = SD[i * 3 + 1], z = SD[i * 3 + 2]; SD[i * 3 + 1] = y * ct - z * st; SD[i * 3 + 2] = z * ct + y * st; }   // 두 다리가 함께 든 만큼은 치마 전체가 같이 돈다(앉기)
     const vx = (H.x - K.px) / dt, vy = (H.y - K.py) / dt, vz = (H.z - K.pz) / dt; K.px = H.x; K.py = H.y; K.pz = H.z; const ok = K.init && hyp(vx, vz) < 9, sf = Math.sin(c.face), cf = Math.cos(c.face), wz = ok ? vx * sf + vz * cf : 0, wx = ok ? vx * cf - vz * sf : 0, bob = c.amp * Math.sin(2 * c.phase * TAU) * .03 * Math.min(1, c.v / 2), n = Math.max(1, Math.ceil(dt / .02)), h = dt / n; if (!K.init) { K.b.fill(0); K.vb.fill(0); }
     for (let p = 0; p < NP; p++) { const a = p / NP * TAU, nx = Math.sin(a), nz = Math.cos(a), al = Math.atan2(K.rh[p] - K.rw[p], K.len), sit = ss(.55, 1.15, th), r0 = lerp(-K.spread * Math.abs(nx) * 1.1, -.75, sit); let need = lerp(-.2, -.75, sit);
-      // 허벅지 바깥 선 위의 세 점을 허리 고리에서 본 각 가운데 가장 큰 것
-      for (let i = 0; i < 2; i++) { const dn = nx * SD[i * 3] + nz * SD[i * 3 + 2], dd = -SD[i * 3 + 1], ho = nx * (i ? -1 : 1) * K.hipX - nz * K.zc, up = Math.sqrt(Math.max(0, 1 - dn * dn)); if (ho + dn < -.35) continue; for (let q = 0; q < 3; q++) { const l = lerp(K.S1[0], K.S1[1], q * .5), r = lerp(K.rr[0], K.rr[1], q * .5) * (1 - .14 * sit) + .02 - .015 * sit; need = Math.max(need, Math.atan2(ho + l * dn + r * up - K.rw[p], Math.max(.04, l * dd - r * dn + K.yP)) - al); } }
+      // 허벅지 바깥 선 위의 세 점을 허리 고리에서 본 각 가운데 가장 큰 것. 천은 다리와 허리 둘레를 팽팽히 잇는다 → 다리가 비껴 있는 쪽 자락은 그만큼만 밀린다 (예전에는 앞으로 든 다리 때문에 옆자락이 풍선처럼 부풀었다)
+      for (let i = 0; i < 2; i++) { const dn = nx * SD[i * 3] + nz * SD[i * 3 + 2], dd = -SD[i * 3 + 1], ho = nx * (i ? -1 : 1) * K.hipX - nz * K.zc, up = Math.sqrt(Math.max(0, 1 - dn * dn)); if (ho + dn < -.35) continue; const to = nz * (i ? -1 : 1) * K.hipX + nx * K.zc, td = nz * SD[i * 3] - nx * SD[i * 3 + 2], R0 = K.rw[p] * (1 - sit);
+        for (let q = 0; q < 3; q++) { const l = lerp(K.S1[0], K.S1[1], q * .5), r = lerp(K.rr[0], K.rr[1], q * .5) * (1 - .14 * sit) + .02 - .015 * sit, A = ho + l * dn, B = Math.max(0, Math.abs(to + l * td) - .08 * nz * nz); let e = A + r * up; for (let j = 0; j < 4; j++) e = Math.min(e, Math.max(R0, A * HC[j] - B * HS[j] + r) / HC[j]); need = Math.max(need, Math.atan2(e - K.rw[p], Math.max(.04, l * dd - r * dn + K.yP)) - al); } }
       const want = Math.max(r0, need) - (nx * wx + nz * wz) * .035 * (1 - .4 * c.run) + bob - clamp(vy, -2, 2) * .05 * (ok ? 1 : 0);
       for (let i = 0; i < n; i++) { K.vb[p] += (170 * (want - K.b[p]) - 15 * K.vb[p]) * h; K.b[p] += K.vb[p] * h; } if (!K.init) K.b[p] = Math.max(r0, need); if (K.b[p] < need) { K.b[p] = need; if (K.vb[p] < 0) K.vb[p] = 0; } if (K.b[p] > need + .5) K.b[p] = need + .5; }
     K.init = true;

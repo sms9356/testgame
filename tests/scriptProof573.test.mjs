@@ -69,6 +69,16 @@ test('녹음된 글은 그대로: 교정 목록에서 적용하지 않은 다섯
   assert.ok(MAN.v2_cf_vice.text.includes('빨간 우산을 쓰고 정문으로 나갔다고 학생이 봤어요.')); assert.ok(read('storyV2.js').includes('<u>빨간 우산을 쓰고 정문으로 나갔다</u>고 학생이 봤어요.'));
 });
 
+test('번역의 요일 = 한국어 글의 요일 (호외 · 여는 영상의 신문)', () => {
+  const D = { en: [/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat)[a-z]*\b/g, m => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(m.slice(0, 3))], ja: [/[（(][日月火水木金土][)）]|[日月火水木金土]曜/g, m => '日月火水木金土'.indexOf(m.replace(/[()（）曜]/g, ''))], zh: [/(?:周|星期)[日天一二三四五六]/g, m => '日一二三四五六'.indexOf(m.at(-1).replace('天', '日'))] };
+  let n = 0;
+  for (const l in L) for (const [k, v] of Object.entries(L[l])) {
+    const a = [...k.matchAll(/[（(]([일월화수목금토])[)）]|([일월화수목금토])요일/g)].map(m => '일월화수목금토'.indexOf(m[1] || m[2])), b = [...v.matchAll(D[l][0])].map(m => D[l][1](m[0]));
+    if (a.length && b.length) { n++; assert.deepEqual(b.sort(), a.sort(), `${l} ${k} => ${v}`); }
+  }
+  assert.ok(n > 30, '요일이 있는 글 ' + n);
+});
+
 test('새로 고친 글은 세 언어에 다 있고 영어 금지어가 없다', () => {
   const T = ['민아 선배가 1학년 1반 교실에 떨어뜨린 캠코더부터 찾자', '본관 현관으로 들어가기', '다섯 사람이 나눠 가진 원본 가운데 세 부를 모으자 ({}/{})', '소지품(Tab) › 핵심 증거 · 열쇠 탭에서 대걸레 자루와 철사를 합쳐 갈고리 장대를 만들자', '{}개 · 핵심 증거 · 열쇠', '핵심 증거 · 열쇠',
     '휴대폰(P) › 메시지 탭에서 누르면 들을 수 있다', '(📱 음성 사서함 · 어젯밤 23:12 녹음)', S.INTRO_COLD.locSchool, '학교 측 “귀가 중 연락 두절”', '서린고, “귀가 중 연락 두절” 발표 철회', '“귀가 중 연락 두절”이라는 말 위에 붉은 줄이 그어졌다.', '📱 민아 선배 · 어젯밤 남김 · {} 수신'];

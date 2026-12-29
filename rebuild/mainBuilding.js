@@ -777,11 +777,11 @@ export function buildMainBuilding(opt = {}) {
       }
     });
     // 복도: 형광등 · 감지기 · 유도등 · 소화전함 · 소화기
-    for (let x = -LY.L / 2 + 3; x < LY.L / 2 - 2; x += 4.5) { if (CORR8) C8.lamp(c8(), x, y0 + S.CEIL, zN / 2, MAINB); else fluor(x, y0 + S.CEIL - .05, zN / 2, true); }
+    for (let x0 = -LY.L / 2 + 3; x0 < LY.L / 2 - 2; x0 += 4.5) { const w = LY.rooms.map(r => r.kind === 'stair' ? (r.x1 < 0 ? r.x2 : r.x1) : 1e9).find(v => Math.abs(x0 - v) < .82), x = w == null ? x0 : w - Math.sign(w) * .82;   /* 본관 동쪽 끝: 계단실 칸막이벽 한가운데를 뚫고 지나가던 등은 복도 쪽으로 비킨다 (계단실엔 제 등이 있다) */ if (CORR8) C8.lamp(c8(), x, y0 + S.CEIL, zN / 2, MAINB); else fluor(x, y0 + S.CEIL - .05, zN / 2, true); }
     if (CORR8 && C8.northBars) LY.rooms.forEach(r => { if (r.kind === 'class') C8.northBars(c8(), r, y0); });   // 북쪽 창 가로 살 + 안전봉
     LY.rooms.filter(r => r.kind === 'class').forEach((r, i) => {
       extinguisher(r.x1 + .41, y0, -.32, Math.PI); if (i % 2 === 0) hydrant(r.x2 - .95, y0, zN, f);   // 창과 창 사이 벽(기둥 옆)에 — 창 앞에 떠 있지 않게 · x1 + .41: 기둥 미장(±.25) 밖 (예전 .35 면 기둥에 4cm)
-      detector(r.x1 + 4.5, y0 + S.CEIL, zN / 2);
+      detector(r.x1 + (Math.abs((r.x1 + 4.5 + LY.L / 2 - 3) / 4.5 % 1 - .5) > .3 ? 6.75 : 4.5), y0 + S.CEIL, zN / 2);   // 등과 등 사이 천장 (본관 동쪽 네 칸은 감지기가 형광등 속에 박혀 있었다)
       if (!CORR8) [[3, 3.3], [6, 3.3], [3, 6.8], [6, 6.8]].forEach(([dx, z]) => sprink(r.x1 + dx, y0 + S.CEIL, z));   // 교실 스프링클러 헤드 (2008 소방 보강)
     });
     if (!CORR8) for (let x = -LY.L / 2 + 5.25; x < LY.L / 2 - 2; x += 4.5) sprink(x, y0 + S.CEIL, zN / 2);   // 복도 스프링클러 헤드 — 형광등 사이 (2008 소방 보강)
@@ -1640,7 +1640,7 @@ export function buildMainBuilding(opt = {}) {
           for (let k = 0; k < 1 + (h(3) * 3 | 0); k++) { const bx = x + .25 + k * .09, bz = z - .38 + h(30 + k) * .1; cl(new THREE.CylinderGeometry(.035, .035, .12, 10), 0x5a3a1a, bx, yt + .06, bz); cl(new THREE.CylinderGeometry(.018, .022, .03, 8), 0x1a1a1a, bx, yt + .135, bz); }
           for (const sz of [-1, 1]) if (h(40 + sz) < .5) { const g = new THREE.TorusGeometry(.12, .008, 5, 10, Math.PI); g.rotateY(sz * .4); cl(g, 0xd86a2a, x + (h(42) < .5 ? -.6 : .6), yt + .02, z + sz * .35); }
           if (h(5) < .55) clBox(.18, .012, .25, shade(BOOK[(h(6) * 8) | 0], .9), x - .1 + (h(7) - .5) * .3, yt, z + (h(8) < .5 ? -.32 : .32), (h(9) - .5) * .6);
-          if (h(50) < .35) { clBox(.15, .05, .06, 0x2a2a2e, x + .05, yt, z + .3, h(51)); clBox(.13, .035, .005, 0xa8c8d0, x + .05, yt + .01, z + .27, h(51)); }
+          if (h(50) < .35) { clBox(.15, .05, .06, 0x2a2a2e, x + .05, yt, z + .3, h(51)); { const q = h(51); clBox(.13, .035, .005, 0xa8c8d0, x + .05 - Math.sin(q) * .031, yt + .0075, z + .3 - Math.cos(q) * .031, q); } }
           if (!RM3) cl(new THREE.CylinderGeometry(.025, .025, .012, 8), 0x1a1a1a, x + .05, yt + .001, z + .05); }
       }));
       // 실험 기구 · 현미경 · 분광기 (실험대 위)
@@ -2275,7 +2275,7 @@ export function buildMainBuilding(opt = {}) {
         clBox(.03, .16, .03, 0x9a9888, a - .08, y0, zw + .06); clBox(.03, .16, .03, 0x9a9888, a + n * .085, y0, zw + .06); cl(new THREE.CylinderGeometry(.03, .03, .05, 8), 0x8a2a1a, a - .08, y0 + .78, zw + .07);
         col.push({ x1: a - .1, x2: a + n * .085 + .02, z1: zN, z2: zN + .2, y1: y0, y2: y0 + .8 }); wallDeco.push({ id: 'radiator', x1: a - .1, x2: a + n * .085, y1: y0, y2: y0 + .8, z1: zN, z2: zN + .2 }); }
       if (f === 0) { const a = xm + .1, W = 1.6, D = .32, H = .95;   // 1층 신발장 (회색 철제 · 4단 × 5칸 · 칸마다 실내화 · 운동화)
-        clBox(W, .02, D, 0x8a9094, a + W / 2, y0 + H - .02, zw + D / 2); clBox(.02, H, D, 0x8a9094, a, y0, zw + D / 2); clBox(.02, H, D, 0x8a9094, a + W, y0, zw + D / 2); clBox(W, H, .02, 0x7a8084, a + W / 2, y0, zw + .01);
+        clBox(W, .02, D, 0x8a9094, a + W / 2, y0 + H - .02, zw + D / 2); clBox(.02, H, D, 0x8a9094, a, y0, zw + D / 2); clBox(.02, H, D, 0x8a9094, a + W, y0, zw + D / 2); clBox(W, H - .004, .02, 0x7a8084, a + W / 2, y0, zw + .01);
         for (let q = 0; q < 4; q++) clBox(W, .015, D, 0x8a9094, a + W / 2, y0 + .02 + q * .23, zw + D / 2);
         for (let c = 1; c < 5; c++) clBox(.012, H, D, 0x8a9094, a + c * W / 5, y0, zw + D / 2);
         for (let q = 0; q < 4; q++) for (let c = 0; c < 5; c++) { const g = h(10 + q * 5 + c); if (g < .25) continue; const sx = a + (c + .5) * W / 5, col2 = g < .7 ? 0xece8dc : [0x2a3a6a, 0x1c1c1c, 0xc8c8c8][(g * 30 | 0) % 3];
@@ -2388,7 +2388,7 @@ export function buildMainBuilding(opt = {}) {
   }
   function era08Class(name, f, x1, x2, z1, z2, y0) {
     const zc = (z1 + z2) / 2, yc = y0 + S.CEIL;
-    { const x = x1 + 1.8, z = zc + .26, y = y0 + 1.03;   // 실물화상기 (교탁 위, 접이식 팔 + 카메라 머리 + 전원 LED)
+    { const x = x1 + 1.8, z = zc + .08, y = y0 + 1.03;   // 실물화상기 (교탁 위, 접이식 팔 + 카메라 머리 + 전원 LED)
       box('white', x - .1, x + .1, y, y + .03, z - .12, z + .12); box('rubber', x - .1, x - .07, y + .03, y + .42, z - .015, z + .015); box('white', x - .1, x + .06, y + .4, y + .46, z - .04, z + .04); box('rubber', x + .02, x + .05, y + .38, y + .4, z - .025, z + .025); box('exitG', x + .07, x + .08, y + .03, y + .036, z + .08, z + .09); }
     a08('cal', .36, .495, x1 + .018, y0 + 1.25, zc + 3.35, Math.PI / 2);   // 달력: 벽면에 붙인다 (예전 5cm 떠 있었다)
     [['goal', zc - 1.15], ['praise', zc], ['read', zc + 1.15]].forEach(([k, z]) => a08(k, .42, .56, x2 - .048, y0 + 1.9, z, -Math.PI / 2));

@@ -135,3 +135,8 @@ test('(11) 이야기 단서 게시판(invAnchors.js) 자리와 1cm 넘게 떨어
     eachBay(({ w, r, f, type, first, at }) => { if (w === 'main' && f === INV_AT[id][1]) for (const o of D8.holes(type, r, first).doors.concat(D8.holes(type, r, first).wins)) assert.ok(!over([o.a - FRAME, o.b + FRAME], x), `${id} × ${at} 틀`); }); }
   assert.ok(n >= 1);
 });
+
+test('(12) 복도 형광등이 계단실 칸막이벽을 뚫고 지나가지 않는다 (본관 동쪽 끝 등이 벽 한가운데 있었다)', () => {
+  for (const w of W) for (const B of [ON[w], OFF[w]]) { const X = B.layout.rooms.filter(r => r.kind === 'stair').map(r => r.x1 < 0 ? r.x2 : r.x1), L = B.lights.filter(l => l.a && Math.abs(l.z - B.layout.zN / 2) < .01); assert.ok(L.length > 20, w);
+    for (const l of L) for (const x of X) assert.ok(Math.abs(l.x - x) > l.a + .1 + .03, `${w} 등 ${l.x} ${l.y.toFixed(1)} × 벽 ${x}`); }
+});

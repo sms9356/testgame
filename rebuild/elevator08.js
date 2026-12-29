@@ -13,7 +13,7 @@ export const DIM = Object.freeze({
   CALLX: .66, CALLY: 1.0,
 });
 const D = DIM;
-export const LAMP_I = .85;   // 칸 등(점조명) 세기 — 나머지 밝기는 칸 환경맵이 채운다 (세면 스테인리스에 하얀 점이 맺힌다)
+export const LAMP_I = .66;   // 칸 등(점조명) 세기 — 나머지 밝기는 칸 환경맵이 채운다 (세면 스테인리스에 하얀 점이 맺힌다)
 // ── 버튼 자리 (칸: x · y · u, 칸 바닥 기준 / 승강장: 층 바닥 기준). 세로 조작반은 앞벽(문 오른쪽, 안에서 문을 볼 때), 가로 조작반은 들어가며 오른쪽 옆벽
 export const PANEL = { x: -.63, y: 1.165, w: .25, h: .73 }, SIDE = { u: -.95, y: 1.005, w: .46, h: .17 };
 export function carButtons(n) {
@@ -271,7 +271,7 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
   const api = { root, car, carL, carR, lamp, landing, rings, M, n, FH, EX, zw, b, CB, HB, mirror: mir, st, dispCanvas: dc, floorMesh: cm.floor,
     // 환경맵 물리기 (렌더러가 생긴 뒤 한 번). maps = { car, hall }
     setEnv(maps) { const ry = b.root && Math.abs(Math.cos(b.root.rotation.y) + 1) < .01 ? Math.PI : 0; for (const k of ['steel', 'plate', 'rail', 'floor', 'paint', 'dec']) { M[k].envMap = maps.car; M[k].envMapRotation.set(0, ry, 0); M[k].needsUpdate = true; } for (const k of ['steelH', 'plateH']) { M[k].envMap = maps.hall; M[k].envMapRotation.set(0, ry, 0); M[k].needsUpdate = true; } api.levels(); },
-    levels() { const e = st.light + st.emg * .08; for (const [k, v] of [['steel', .92], ['plate', 1.0], ['rail', 1], ['floor', 1.05], ['paint', 1.3], ['dec', .8]]) M[k].envMapIntensity = v * e + .004; M.steelH.envMapIntensity = .9 * st.hall + .006; M.plateH.envMapIntensity = 1.05 * st.hall + .008; M.diff.emissiveIntensity = .9 * st.light; M.emg.emissiveIntensity = st.emg * 1.6; },
+    levels() { const e = st.light + st.emg * .08; for (const [k, v] of [['steel', 1.5], ['plate', 1.35], ['rail', 1.3], ['floor', 1.05], ['paint', 1.3], ['dec', .8]]) M[k].envMapIntensity = v * e + .004; M.steelH.envMapIntensity = .9 * st.hall + .006; M.plateH.envMapIntensity = 1.05 * st.hall + .008; M.diff.emissiveIntensity = .9 * st.light; M.emg.emissiveIntensity = st.emg * 1.6; },
     setRing(m, on) { const w = on ? M.ringOn : M.ring; if (m && m.material !== w) m.material = w; },
     display(o) { const k = `${o.text}|${o.arrow}|${o.arrow ? Math.floor(o.phase) % 7 : 0}|${o.on}|${o.emg}`; if (k === st.dispKey) return; st.dispKey = k; drawDisplay(dg, 136, 76, o); dt.needsUpdate = true; } };
   void CB; api.levels(); return api;
@@ -310,7 +310,7 @@ void main(){
   vec3 V = normalize(vP - uCam), wob = vec3((n1(vP.y * 2.6) - .5) * .004, (n1(vP.x * 2.2 + 4.) - .5) * .003, 0.); vec3 d = normalize(vec3(V.x, V.y, -V.z) + wob); d += step(abs(d), vec3(1e-4)) * 2e-4;
   vec3 o = vec3(vP.xy, -1.699), c = room(o, d);
   for (int i = 0; i < 2; i++) { vec4 k = who(o, d, uP[i]); c = mix(c, k.rgb * (uL * .85 + uE * vec3(.07, .054, .035) + uFlash * .05), k.a); }
-  c *= vec3(.86, .84, .79); float haze = .010 * uL + .0015; c += haze * (1. + 1.4 * smoothstep(.32, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));
+  c *= vec3(.80, .785, .745); float haze = .010 * uL + .0015; c += haze * (1. + 1.4 * smoothstep(.32, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));
   float sp = smoothstep(.80, 1., n1(vUv.x * 41. + n1(vUv.y * 23.) * 5.) * n1(vUv.y * 37. + 9.)) ; c = mix(c, vec3(.03) * (uL + .05), sp * .30 * smoothstep(.36, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));   // 가장자리 은막이 삭은 얼룩
   if (uFlash > 0.) { vec3 m = vec3(uCam.xy, 2. * -1.70 - uCam.z) - uCam; float a = max(0., dot(normalize(vP - uCam), normalize(m + vec3(.16, -.2, 0.)))); float on = max(0., dot(uFd, vec3(0., 0., -1.))); c += uFlash * on * (vec3(1., .95, .85) * (pow(a, 900.) * 3.2 + pow(a, 60.) * .35 + pow(a, 8.) * .03)); }
   gl_FragColor = vec4(c, 1.);

@@ -107,7 +107,7 @@ test('게임 배선: 접근성 설정이면 끔 · 보통↔높음도 준비 뒤
   const src = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), g = src('game.js');
   const expr = g.match(/mblur: (.+?) \}\);/)[1], on = new Function('SET', 'REDUCED', 'return ' + expr), S = { motionBlur: true };
   assert.equal(on(S, { on: false }), true); assert.equal(on(S, { on: true }), false); for (const k of ['flashReduce', 'reduceMotion']) assert.equal(on({ ...S, [k]: true }, { on: false }), false, k); assert.equal(on({ motionBlur: false }, { on: false }), false);
-  assert.match(g, /play: SET\.motionBlur && qCur !== 'low' && state === 'playing' && !P\.inElev/); assert.match(g, /self: heroCapsule\(\)/); assert.match(g, /RBG\.elevRide\(P\.x, P\.z\)/); assert.match(src('rebuildGame.js'), /R\.elevRide = /);
+  assert.match(g, /play: SET\.motionBlur && qCur !== 'low' && state === 'playing' && !P\.inElev/); assert.match(g, /self: heroCapsule\(\)/); assert.match(g, /RBG\.elevRide\(P\.x, P\.z\)/); assert.match(src('elevatorSys.js'), /R\.elevRide = /);
   const q = g.slice(g.indexOf('let qPending = null'), g.indexOf('function perfTick(dt)')); assert.ok(q.indexOf('fx.warm(f.to') > 0); assert.match(q, /lowNow === lowNext\) return void fx\.warm\(f\.to, postOpt\(f\.to\)\)/);
   const p = g.slice(g.indexOf('async function prepareWorld'), g.indexOf('window.__prepareNow')); assert.ok(p.indexOf('warmBatches(') < p.indexOf('fx.warm(qCur') && p.indexOf('fx.warm(qCur') < p.indexOf('i < 3') && p.indexOf('i < 3') < p.indexOf('prog(1, 1, 1)'));
   // 저사양(IGPU 켜짐)에서 높음으로 바꾸기 직전에도 AO 셰이더까지 준비한다 · WebGPU 는 아직 효과가 없으니 설정을 잠그고 알린다

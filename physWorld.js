@@ -14,7 +14,7 @@ const grp = (me, on) => ((me << 16) | on) >>> 0, GW = grp(1, 2 | 8 | 16), GK = g
 let ENG = null;
 // 엔진 받기: 처음 부를 때 한 번. 브라우저는 받으면서 굽고(compileStreaming), 안 되면 통째로 받아 굽는다. bytes 를 주면(시험) 그대로 쓴다
 export function loadEngine({ bytes = null } = {}) {
-  return ENG ||= (async () => { if (typeof WebAssembly !== 'object') throw Error('WebAssembly 없음'); const R = await import('./vendor/rapier/rapier_wasm3d_bg.js?v=573'), im = { './rapier_wasm3d_bg.js': R }; let I = null;
+  return ENG ||= (async () => { if (typeof WebAssembly !== 'object') throw Error('WebAssembly 없음'); const R = await import('./vendor/rapier/rapier_wasm3d_bg.js'), im = { './rapier_wasm3d_bg.js': R }; let I = null;
     if (bytes) I = (await WebAssembly.instantiate(bytes, im)).instance; else { const url = new URL('./vendor/rapier/' + WASM, import.meta.url); if (WebAssembly.instantiateStreaming) try { I = (await WebAssembly.instantiateStreaming(fetch(url), im)).instance; } catch (e) { I = null; }   // 서버가 wasm 형식으로 주지 않을 때
       if (!I) { const r = await fetch(url); if (!r.ok) throw Error('물리 엔진 파일 ' + r.status); I = (await WebAssembly.instantiate(await r.arrayBuffer(), im)).instance; } }
     R.__wbg_set_wasm(I.exports); if (I.exports.__wbindgen_start) I.exports.__wbindgen_start(); return { R, version: R.version(), memory: () => I.exports.memory.buffer.byteLength }; })().catch(e => { ENG = null; throw e; }); }

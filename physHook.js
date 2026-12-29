@@ -32,7 +32,7 @@ export function createPhysHook(g) {
   const snd = (k, x, y, z, v) => { const f = SND[k]; if (f) f(k === 'throw' || k === 'take' ? null : at(x, y, z), v); else at(x, y, z).bang(0, .3 * v); };
   const people = add => { const C = g.comp && g.comp(), m = g.mina && g.mina(), f = P.floor; if (C && C.vis && C.f === f) add(C.x, (floors[f].y0 || 0) + (C.y || 0), C.z); if (m) add(m.x, m.y, m.z); };
   function build(engine) { const { RBG, kits } = parts; return createPhysProps({ P, RBG, floors, world, scene: g.scene, index: g.index, bounds: BOUNDS, floorAt: g.floorAt, people, snd, noise: (v, x, z, f) => { P.noiseT = Math.max(P.noiseT || 0, .15 + v * .5); if (v > .35) g.lure(f, x, z); }, low: g.low, calm: g.calm, inst: im => (window.__perfInst ? window.__perfInst(im) : null), seats: () => window.__seats, seatsChanged: () => { window.__seatsVersion = (window.__seatsVersion || 0) + 1; window.dispatchEvent(new Event('seats-changed')); },
-    ...(engine ? { engine, kitRules: KIT_RULES, THREE: g.THREE, waterAt: water, ghost: g.ghost, dust: g.dust, shake: g.shake, cap: g.cap, max: 420 } : { max: 112 }) }); }
+    ...(engine ? { engine, kitRules: KIT_RULES, THREE: g.THREE, waterAt: water, ghost: g.ghost, dust: g.dust, shake: g.shake, cap: g.cap, max: 540 } : { max: 112 }) }); }
   async function install() { if (g.off || X || busy) return X && X.stats; busy = true; const rest = ms => new Promise(r => setTimeout(r, ms));
     try { await Promise.race([Promise.resolve(window.__facModels).catch(() => {}), rest(60000)]); for (let i = 0; i < 120 && window.__furn > 0; i++) await rest(500);
       const RBG = g.rbg(), kits = kitLists(world); parts = { RBG, kits }; H.fit = fitWorld(RBG, floors, kits); if (g.idle) await g.idle();

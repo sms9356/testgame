@@ -21,7 +21,7 @@ let flagTex = null; const decorTex = new Map();
 // 2008년 10월 복도 게시물 (현재 시점 — 2008 사건 증거물과 구분)
 const NOTICES = [
   { t: '가 정 통 신 문', s: '제2008-87호', b: ['10월 12일(일) 방송부 30주년', '기념방송 리허설 안내', '대강당 19:00 ~ 21:00', '', '학부모님께서는 자녀의 귀가', '시간을 확인해 주시기 바랍니다.'], c: '#f2ead2', h: '#1a1a1a' },
-  { t: '10월 급식 식단표', s: '서린고등학교 영양실', b: ['13(월) 쌀밥 · 미역국 · 제육볶음', '14(화) 카레라이스 · 깍두기', '15(수) 비빔밥 · 계란국', '16(목) 짜장면 · 단무지', '17(금) 김치볶음밥 · 어묵국'], c: '#fff8e0', h: '#2a5a2a' },
+  { t: '10월 급식 식단표', s: '서린고등학교 영양실', b: ['13(월) 쌀밥 · 육개장 · 제육볶음', '14(화) 김치볶음밥 · 어묵국', '15(수) 스파게티 · 마늘빵 · 우유', '16(목) 짜장면 · 단무지', '17(금) 카레라이스 · 깍두기'], c: '#fff8e0', h: '#2a5a2a' },
   { t: '제41회 서린제', s: '2008. 10. 15 ~ 10. 17', b: ['합창 · 연극 · 밴드 공연', '사진부 전시 (본관 4층)', '방송부 UCC 상영회', '', '※ 무기한 연기 — 교감'], c: '#e8f0ff', h: '#1a3a8a' },
   { t: '면학 분위기 조성', s: '학생부', b: ['복도에서 뛰지 맙시다', '바른 언어를 사용합시다', '쓰레기는 분리수거', '실내화 착용 철저', '', '— 선도부 —'], c: '#f4f0e0', h: '#8a1a1a' },
   { t: '수능 D-34', s: '2009학년도 대학수학능력시험', b: ['11월 13일(목)', '', '"오늘 흘린 땀방울이', '내일의 웃음이 된다"', '', '3학년부'], c: '#fff0f0', h: '#a01818', g3: true },   // 3학년 층에만 (다른 층은 끝의 대체 게시물)
@@ -2145,8 +2145,8 @@ export function buildMainBuilding(opt = {}) {
         const pl = canvasPlane(.78, .62, 390, 310, (g, W, H) => { g.fillStyle = '#f4f2ea'; g.fillRect(0, 0, W, H); g.fillStyle = '#1f4f8a'; g.fillRect(0, 0, W, 48); g.fillStyle = '#fff'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.fillText(`${bl} ${f + 1}층 안내도`, W / 2, 33);
           const n2 = names.length, w = (W - 24) / n2; g.font = '12px sans-serif';
           names.forEach((t, j) => { const px = 12 + j * w; g.fillStyle = j === i ? '#f3d9a0' : '#dfe6ee'; g.fillRect(px + 1, 70, w - 2, 110); g.strokeStyle = '#557'; g.strokeRect(px + 1, 70, w - 2, 110); g.fillStyle = '#222';
-            t.split(' · ').forEach((u, k) => u.split(' ').forEach((v, m) => g.fillText(v, px + w / 2, 104 + k * 34 + m * 15))); });
-          g.fillStyle = '#c8c4b8'; g.fillRect(12, 182, W - 24, 34); g.fillStyle = '#333'; g.font = 'bold 15px sans-serif'; g.fillText('복  도', W / 2, 204);
+            t.split(' · ').forEach((u, k) => u.replace(/([가-힣]{2})([가-힣]{3})(?=$| )/g, '$1 $2').split(' ').forEach((v, m) => g.fillText(v, px + w / 2, 104 + k * 34 + m * 15, w - 5))); });   // 다섯 글자 방 이름(진로상담실)은 두 줄로 — 옆 칸 이름과 겹쳐 읽을 수 없었다
+          g.fillStyle = '#c8c4b8'; g.fillRect(12, 182, W - 24, 34); g.fillStyle = '#333'; g.font = 'bold 15px sans-serif'; g.fillText('복  도', 12 + (i < n2 / 2 ? i + 2.5 : i - 1.5) * w, 204);   /* 현재 위치 점이 글자를 가리지 않게 옆 칸 아래에 */
           g.fillStyle = '#c82020'; g.beginPath(); g.arc(12 + (i + 1) * w, 199, 7, 0, 7); g.fill(); g.font = 'bold 14px sans-serif'; g.fillText('● 현재 위치', W / 2, 246);
           g.fillStyle = '#1a8a3a'; g.font = '13px sans-serif'; g.fillText('비상시 양 끝 계단 · 녹색 유도등을 따라 대피', W / 2, 276); g.fillStyle = '#666'; g.font = '11px sans-serif'; g.fillText('서린고등학교 행정실 · 2008. 3.', W / 2, 298); }, 'floorGuide:' + bl + f);
         pl.position.set(x, y0 + 1.5, zN + .022); root.add(pl); artAvoid.push({ x, z: zN, y: y0 + 1.5, r: .5 }); return; }

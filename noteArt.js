@@ -13,7 +13,7 @@ export const NOTE_ART = {
 };
 
 // 신문 스크랩 (월드에 놓는 읽을거리) — showNote 가 clip 이 있으면 신문 지면 모양으로 그린다
-// 사실관계는 story.js 기준: 2008.10.12(일) 23:20 정전 · 23:40 하교 방송 불발 · 학교 발표 “하교 후 실종” · 10.16 내사 종결 · 다섯 책임자
+// 사실관계는 story.js 기준: 2008.10.12(일) 23:20 정전 · 23:40 하교 방송 불발 · 학교 발표 “귀가 중 연락 두절” · 10.16 내사 종결 · 다섯 책임자
 const clip = (paper, date, head, body, photo, cap) => ({ title: paper + ' ' + date + ' 스크랩', text: body, clip: { paper, date, head, photo, cap }, year: date.slice(0, 4) });
 export const NEWS_NOTES = {
   np_9810: clip('『서린일보』', '2008.10.14', '서린고 3학년 학생 연락 두절… 학교 “귀가 중 일어난 일, 교내 이상 없음”',

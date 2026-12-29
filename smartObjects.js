@@ -46,7 +46,7 @@ export const DRAWER_POOL = [
   ['열쇠고리만 남은 열쇠 꾸러미 고리. 꼬리표 끈에 “B-0…”까지만 읽힌다.', 'An empty key ring. The tag string reads only "B-0…".', '鍵のない鍵束の輪。タグには「B-0…」までしか読めない。', '只剩钥匙圈。标签上只看得清“B-0…”。', ['b1', 'staff']],
   ['도서 대출 카드 묶음. 맨 위 카드의 “반납” 도장만 잉크 색이 다르고, 날짜는 휴교 중이다.', 'A stack of library cards. The "returned" stamp on the top one is a different ink, dated during the closure.', '図書貸出カードの束。一番上の「返却」印だけインクの色が違い、日付は休校中だ。', '一叠借书卡。只有最上面那张的“已还”章墨色不同，日期还在停课期间。', ['library', 'haneul']],
   ['건전지 하나와 고무줄, 다 쓴 볼펜 세 자루.', 'One battery, a rubber band, three dead pens.', '電池一本と輪ゴム、インク切れのボールペン三本。', '一节电池、橡皮筋、三支没水的圆珠笔。', []],
-  ['출석부 사본. 3학년 2반 윤하늘 — 10월 13일 칸을 긁어낸 자국 위에 “결석”.', 'Attendance copy. Class 3-2, Yoon Haneul — the box for Oct 13 was scraped clean, then marked "absent".', '出席簿の写し。3年2組ユン・ハヌル — 10月13日の欄は削った跡の上に「欠席」。', '点名册复印件。三年二班尹夏娜——10月13日那格刮过，上面写着“缺席”。', ['haneul', '1012']],
+  ['출석부 사본. 3학년 2반 윤하늘 — 10월 13일 칸, 수정액 자국 위에 “결석”.', 'Attendance copy. Class 3-2, Yoon Haneul — in the box for Oct 13, "absent" is written over correction fluid.', '出席簿の写し。3年2組ユン・ハヌル — 10月13日の欄、修正液の跡の上に「欠席」。', '点名册复印件。三年二班尹夏娜——10月13日那格，涂改液痕迹上写着“缺席”。', ['haneul', '1012']],
   ['교무부 회의록 한 장. “배수 펌프 교체 — 예산 없음, 반려” 줄에 형광펜.', 'A page of staff minutes. "Drain pump replacement — no budget, rejected" is highlighted.', '教務部会議録の一枚。「排水ポンプ交換 — 予算なし、却下」に蛍光ペン。', '一页教务会议记录。“更换排水泵——无预算，驳回”被荧光笔划出。', ['pump', 'vp']],
   ['경비실 무전기 충전 일지. 2008년 10월 12일 칸만 찢겨 있다.', 'A guard radio charging log. The Oct 12, 2008 row is torn out.', '警備室無線の充電日誌。2008年10月12日の欄だけ破られている。', '门卫对讲机充电日志。2008年10月12日那格被撕掉了。', ['guard', '1012']],
   ['사진부 밀착 인화지 한 장 — 방송실 창문에 비친 손전등 불빛.', 'A photo club contact sheet — a flashlight glinting in the broadcast room window.', '写真部のベタ焼き — 放送室の窓に映る懐中電灯の光。', '摄影社的印样——广播室窗上映着手电光。', ['bcast']],
@@ -152,7 +152,7 @@ export function restoreState(raw) {
 const MINA_LINES = {
   scared: [['…빨리 보고 가자. 여기 오래 있기 싫어.', '…Look quick and let\'s go. I don\'t want to stay here.', '…早く見て行こう。ここに長くいたくない。', '……快看完走吧。我不想在这儿久留。'], ['손 떨려서 못 만지겠어. 네가 봐 줘.', 'My hands are shaking. You look.', '手が震えて触れない。見てくれる？', '我手在抖，你来看吧。']],
   sad: [['언니도 이런 걸 만졌겠지… 그날.', 'My sister must have touched things like this… that day.', 'お姉ちゃんもこういうのに触ったのかな…あの日。', '姐姐那天也碰过这种东西吧……'], ['괜찮아. 계속 찾아보자.', 'It\'s okay. Let\'s keep looking.', '大丈夫。探し続けよう。', '没事。继续找吧。']],
-  calm: [['이거, 단서 보드에 적어 둘게.', 'I\'ll put this on the evidence board.', 'これ、手がかりボードに書いとくね。', '这个我记到线索板上。'], ['일주일 전이랑 똑같네. 아무도 안 치웠어.', 'Same as a week ago. Nobody cleaned up.', '一週間前と同じ。誰も片付けてない。', '和一周前一模一样。没人收拾过。'], ['음… 이건 그날이랑 상관있을까?', 'Hmm… does this have to do with that night?', 'うーん…これ、あの夜と関係あるかな？', '嗯……这跟那晚有关吗？']],
+  calm: [['이거, 단서 보드에 적어 둘게.', 'I\'ll put this on the evidence board.', 'これ、手がかりボードに書いとくね。', '这个我记到线索板上。'], ['일주일 전이랑 똑같네. 아무도 안 치웠어.', 'Same as a week ago. No one cleaned up.', '一週間前と同じ。誰も片付けてない。', '和一周前一模一样。没人收拾过。'], ['음… 이건 그날이랑 상관있을까?', 'Hmm… does this have to do with that night?', 'うーん…これ、あの夜と関係あるかな？', '嗯……这跟那晚有关吗？']],
 };
 export function minaMood(m) {
   if (!m) return null; let e = m.emotion; if (e && typeof e === 'object') e = e.name || e.label || e.state || e.id || ''; e = String(e || m.state || '').toLowerCase();

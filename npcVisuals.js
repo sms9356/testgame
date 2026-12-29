@@ -137,7 +137,14 @@ function uvPerMeter(geo) {
   return A > 1e-9 ? Math.sqrt(B / A) : 0;
 }
 
+// 머리카락 카드의 결 하이라이트: 화면에서 아주 작은 세모는 결 방향(T · B)과 법선이 서로 수직이 아니게 나와 나눗셈이 0 에 가까워지고, 어둠 속에서도 흰 점이 튄다 → 수직일 때 나올 수 있는 가장 작은 값에서 멈춘다 (멀쩡한 자리의 빛은 그대로)
+export function calmStrands(THREE) {
+  const c = THREE.ShaderChunk, k = 'lights_physical_pars_fragment', a = 'highp float v2 = dot( v, v );'; if (!c || !c[k] || !c[k].includes(a)) return false;
+  c[k] = c[k].replace(a, 'highp float v2 = max( dot( v, v ), a2 * a2 );'); return true;
+}
+
 export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof location !== 'undefined' && /[?&]nochar3\b/.test(location.search)) }) {
+  calmStrands(THREE);
   // V3 등급: on 이 false 면(처음 · 낮음 · igpu · WebGPU · ?nochar3) 셰이더 글자도 눈 그림도 예전과 똑같다.
   //   자동 품질이 낮음으로 내려갈 때: game.js 가 warmAs 로 예전 셰이더를 미리 만들어 두었으면(lowReady) 그대로 갈아끼운다.
   //   미리 만들지 못했으면 V3 셰이더를 둔 채 uCQ 만 0 으로 — 플레이 중에 셰이더를 만들며 멈추지 않는다(끼운 계산은 모두 uCQ 로 건너뛴다)
@@ -807,7 +814,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
       if (rig.thighL && rig.calfL) { model.updateMatrixWorld(true); entry.sitDrop = rig.thighL.getWorldPosition(new THREE.Vector3()).distanceTo(rig.calfL.getWorldPosition(new THREE.Vector3())) * .92; }
       entry.baseY = model.position.y;
       { const a0 = holder.userData.npcAction, r0 = a0 && entry.strideRef && entry.strideRef.get(a0.getClip()); if (r0) a0.timeScale = r0.dir; }
-      if (id === 'mina' || id === 'seoyeon') { entry.sway = addSecondaryWobble(model); if (id === 'mina') entry.prop = attachFlashlight(model, rig); }
+      if (id === 'mina' || id === 'seoyeon') { entry.sway = addSecondaryWobble(model); entry.prop = attachFlashlight(model, rig); } else if (id === 'jihun') entry.prop = attachFlashlight(model, rig);
       rigs.set(holder, entry);
 
       if (prepare) { try { await prepare(pivot); } catch (e) {} }
@@ -987,6 +994,9 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
           aimBoneCharSpace(curYaw, rig.armL, rig.foreL, .12, -.55, .7, sk); aimBoneCharSpace(curYaw, rig.foreL, rig.handL, -.2, -.35, 1, sk);
           aimBoneCharSpace(curYaw, rig.armR, rig.foreR, -.12, -.55, .7, sk); aimBoneCharSpace(curYaw, rig.foreR, rig.handR, .2, -.35, 1, sk); }
       }
+      // 거울 속 주인공: 손전등을 켜면 오른손을 앞으로 든다 (모델이 -z 를 보고 서므로 방향을 반 바퀴 돌린다)
+      rig.lightK = (rig.lightK || 0) + ((holder.userData.holdLight ? 1 : 0) - (rig.lightK || 0)) * Math.min(1, dt * 8);
+      if (rig.lightK > .01 && rig.armR) { aimBoneCharSpace(curYaw + Math.PI, rig.armR, rig.foreR, -.16, -.95, .20, rig.lightK); aimBoneCharSpace(curYaw + Math.PI, rig.foreR, rig.handR, .02, .06, 1, rig.lightK); }
       // 휴대폰 화면 빛: 손 앞 작은 화면(빛 없음 — 내장 그래픽 예산) · 한 번 만들어 둔다
       if (pk > .05 || holder.userData.phoneTip) {
         let ph = holder.userData.phoneTip;
@@ -1019,6 +1029,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
         wantLookPitch = Math.sin(tNow * 0.7) * 0.05;
       }
     }
+    if (Number.isFinite(holder.userData.headPitch)) wantLookPitch = Math.max(-.35, Math.min(.35, -holder.userData.headPitch * .7));   // 거울 속 주인공: 고개도 시선을 따라 든다
     rig.lookYaw += (wantLookYaw - rig.lookYaw) * Math.min(1, dt * 6.5);
     rig.lookPitch += (wantLookPitch - rig.lookPitch) * Math.min(1, dt * 6.5);
 
@@ -1091,7 +1102,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
     const stepDt = Math.min(.067, dt);
     const tNow = performance.now() / 1000;
     mixers.forEach((m, holder) => {
-      if (holder.visible) {
+      if (holder.visible || holder.userData.mirrorLive) {   // mirrorLive: 1인칭이라 화면에는 없지만 승강기 거울에 비치는 주인공
         const entry = rigs.get(holder);
         if (entry) clearAppliedOffsets(entry.rig);
         m.update(stepDt);

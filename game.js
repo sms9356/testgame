@@ -84,7 +84,7 @@ import * as POOLP from './poolPlan.js?v=573'; import * as YARD from './yardPlan.
 import { initAudio, setVoiceSpot, sfx,at, phoneSync, isCallLine, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, liftHum, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=573'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=573'; import { installPerf, perfJump, perfTick as perfStabTick, prewarmFloors, withPerfCamera, poolLum, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook, setInstanceGate } from './perfStabilizer.js?v=573'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=573'; import { createInteriorCull } from './interiorCull.js?v=573'; import { setVegFarCap, setShrubSink } from './vegModels.js?v=573'; import { installPlants } from './plantBeds.js?v=573';
 import { pondNear } from './pondWater.js?v=573';
 let PLANTS = null;   // 화단 · 산울타리 (v573)
-import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=573'; import { auditTextures, summarize as texSummary, planBudget, canvasDim, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=573'; import { dropTransmission } from './rebuild/modelRetex.js?v=573'; import { addExitPanel } from './rebuild/exitPanel.js?v=573'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=573'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=573'; import { installStreetscape } from './streetV2.js?v=573'; import { installCampusGrounds } from './campusGrounds2008.js?v=573'; import { installHudV2, tickHudV2 } from './hudV2.js?v=573'; import { installPartnerRadio, tickPartnerRadio, callPartner, askPartnerItem, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=573';
+import { createLiftMirror } from './elevatorMirror.js?v=573'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=573'; import { auditTextures, summarize as texSummary, planBudget, canvasDim, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=573'; import { dropTransmission } from './rebuild/modelRetex.js?v=573'; import { addExitPanel } from './rebuild/exitPanel.js?v=573'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=573'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=573'; import { installStreetscape } from './streetV2.js?v=573'; import { installCampusGrounds } from './campusGrounds2008.js?v=573'; import { installHudV2, tickHudV2 } from './hudV2.js?v=573'; import { installPartnerRadio, tickPartnerRadio, callPartner, askPartnerItem, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=573';
 import { cookieMaps, fadeShadowEnd, limitShadow, stepShadowFar, SHADOW_IN, SHADOW_OUT } from './flashlight.js?v=573'; import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=573';   // 가까운 등 몇 칸을 서서히 바꿔 켜기
 import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=573'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
 import { installGamepad, promptGlyphs, padActive } from './gamepad.js?v=573';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
@@ -4402,6 +4402,7 @@ function frameBody(now) {
   if (texWarm && !NORENDER && state === 'playing') { if (!texWarm._on) { texWarm._on = 1; texWarm.after(textureBudget.ready()); } texWarm.tick(dt); }
   if (LB) { try { LB.tick(); } catch (e) { console.warn('[late batch tick]', e); LB = null; } }   // 합친 칸 감시(움직이면 바로 풀기) · 글로우 인스턴스 갱신
   // 성능 4차: 시작 전 준비 화면(불투명 로딩 화면)이 떠 있는 동안은 장면을 그리지 않는다 — 최소 사양에서 한 프레임 0.3~0.6초짜리 전체 그리기가 준비 단계의 '한 프레임 양보'마다 끼어 준비가 2분 넘게 걸렸다
+  if (LIFTM && state !== 'intro' && state !== 'menu' && !(P4 && window.__gateProgress != null)) { try { LIFTM.tick(); } catch (e) { console.warn('[승강기 거울]', e); LIFTM.dispose(); LIFTM = null; } perfMark('liftMirror'); }
   if (!NORENDER && !(P4 && window.__gateProgress != null)) staticLOD.render(camera, now, qCur, () => fx.render(dt, { floor: P.floor, fear: P.fear || 0, flash: flash.intensity / 95, outdoors: outdoorsNow && !facHere(), floorY: floors[P.floor].y0, footY: floors[P.floor].y0 + (P.sh || 0) + (P.jy || 0), hurt: hurtFx, rain: 0, lum: envLum, day: DAY.k, yaw: P.yaw, pitch: P.pitch, now, play: SET.motionBlur && qCur !== 'low' && state === 'playing' && !P.inElev && !(P.floor === 0 && RBG && RBG.elevRide && RBG.elevRide(P.x, P.z)), self: heroCapsule(), lamps: lampsNear(dt, outdoorsNow), dof: state === 'note', sta: SET.classicBars ? 1 : (P.stamina ?? 100) / 100 }));
   perfMark('render');
   if (SHOT.req) shotGrab();   // 카메라 앨범: 방금 그린 화면
@@ -5897,6 +5898,7 @@ function buildPlayerModel(c) {
   return { g, root, hips, chest, legs, knees, arms, elbows, head, hand, torch };
 }
 let pm = null, view = SET.view === 3 ? 3 : 1, camDistNow = 0;
+let LIFTM = null; const MIRP = [], MIRME = { holder: null, self: true };   // 승강기 거울: 비칠 수 있는 사람들
 function ensureModel() { if (!pm || pm.char !== CHAR) { if (pm) scene.remove(pm.g); pm = buildPlayerModel(CHAR); pm.char = CHAR; } }
 function toggleView() {
   view = view === 3 ? 1 : 3; const t = $('viewTag'); t.textContent = view === 3 ? '3인칭 시점' : '1인칭 시점'; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 1400);
@@ -5904,28 +5906,9 @@ function toggleView() {
 // 모션 블러에서 뺄 3인칭 주인공의 몸 (카메라와 같이 움직이므로 또렷해야 한다) — 1인칭이면 null
 const HERO = { p: null, h: 1.75, r: .42 }; const heroCapsule = () => { if (!pm || !pm.g.visible) return null; HERO.p = pm.g.position; HERO.h = 1.75 - .5 * (P.crouchK || 0); return HERO; };
 const _hand = new THREE.Vector3();
-// 카메라 배치 후 호출: 3인칭이면 모델을 움직이고 카메라를 어깨 뒤로 뺀다
-function applyThirdPerson(dt, yaw, pitch) {
-  ensureModel();
-  if(P.inElev)camDistNow=0;
-  const inCar = RBG && RBG.inLift && RBG.inLift(P); if (inCar) camDistNow = 0;   // 엘리베이터 칸은 좁다: 문 앞에서부터 카메라를 접어 1인칭으로 탄다
-  const third = view === 3 && !P.inElev && !inCar && !(RBG && RBG.liftNear && RBG.liftNear(P)) && !P.hiding && state !== 'dead' && state !== 'intro' && state !== 'menu';
-  camDistNow = lerp(camDistNow, third ? SET.camDist : 0, Math.min(1, dt * 7));
-  const F = floors[P.floor];
-  if (camDistNow < .05) { pm.g.visible = false; const rk = INT_ANIM.reachK || 0; flash.position.set(.12 - rk * .03, -.08 + rk * .025, -rk * .08); fx.cone.position.set(.12 - rk * .03, -.08 + rk * .025, -.15 - rk * .08);
-    flash.target.position.set(-6 * Math.sin(MF.lagYaw), 6 * Math.sin(MF.lagPitch), -6); fx.cone.rotation.set(MF.lagPitch, MF.lagYaw, 0); return; }   // 손전등은 시선보다 살짝 늦게 따라온다 (손에 든 느낌)
-  const fx3 = -Math.sin(yaw) * Math.cos(pitch), fy3 = Math.sin(pitch), fz3 = -Math.cos(yaw) * Math.cos(pitch), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-  const pivY = F.y0 + 1.62 - (P.crouchK || 0) * .5 + (P.jy || 0) + (P.shV || 0);
-  let d = camDistNow; const side = .42 * Math.min(1, camDistNow / 1.2);
-  const ok = (x, z) => los(F.walls, P.x, P.z, x, z) && los(F.doorWalls || [], P.x, P.z, x, z);
-  let cx, cz;
-  for (; d > .3; d -= .12) { cx = P.x - fx3 * d + rx * side; cz = P.z - fz3 * d + rz * side; const ex = cx - fx3 * .25, ez = cz - fz3 * .25; if (ok(cx, cz) && ok(ex, ez)) break; }
-  if (d <= .3) { cx = P.x; cz = P.z; d = 0; }
-  let cy = pivY - fy3 * d + .18; const fh = facHere(), ceil = fh ? fh.ce : P.floor === 3 || (P.floor === 0 && isOutdoors()) ? 60 : 3.0;
-  cy = clamp(cy, F.y0 + .35 + (P.shV || 0) + (fh ? Math.min(fh.y, P.jy || 0) : 0), F.y0 + ceil - .15 + (P.shV || 0));
-  camera.position.set(cx, cy, cz);
-  // 모델 — 걷기 · 달리기 · 웅크리기 · 점프 자세
-  const g = pm.g; g.visible = d > .55; g.position.set(P.x, F.y0 + (P.jy || 0) + (P.shV || 0), P.z); g.rotation.y = yaw;
+// 주인공 몸 자세 (3인칭 화면 · 1인칭일 때 승강기 거울). own: 거울용 — 웅크리면 눈높이(카메라)와 같은 만큼 머리가 내려간다 (다리는 거울 아래라 비치지 않는다)
+function poseBody(yaw, pitch, own) {
+  const g = pm.g, F = floors[P.floor]; g.position.set(P.x, F.y0 + (P.jy || 0) + (P.shV || 0), P.z); g.rotation.y = yaw; if (own) { const k = .10 * (P.crouchK || 0); g.position.x += Math.sin(yaw) * k; g.position.z += Math.cos(yaw) * k; }
   const cr = P.crouchK || 0, air = (P.jy || 0) > .02 && !!P.vy, run = P.sprinting ? 1 : 0;
   const ph = P.bob * 1.0, amp = P.moving ? (run ? .8 : .5) * (1 - cr * .4) : 0;
   const sw = Math.sin(ph) * amp, breath = Math.sin(tNow * 1.8) * .018;
@@ -5947,9 +5930,33 @@ function applyThirdPerson(dt, yaw, pitch) {
       g.userData.curPlayerClip = wantClip;
       npcVisuals.play(g, wantClip, { fade: .2, speed: wantSpd });
     }
-    g.userData.characterModel.position.y = -cr * .34;
-    g.userData.characterModel.rotation.x = -cr * .22;
+    g.userData.characterModel.position.y = -cr * (own ? .5 : .34);
+    g.userData.characterModel.rotation.x = -cr * (own ? .12 : .22);
   }
+}
+// 카메라 배치 후 호출: 3인칭이면 모델을 움직이고 카메라를 어깨 뒤로 뺀다
+function applyThirdPerson(dt, yaw, pitch) {
+  ensureModel();
+  if(P.inElev)camDistNow=0;
+  const inCar = RBG && RBG.inLift && RBG.inLift(P); if (inCar) camDistNow = 0;   // 엘리베이터 칸은 좁다: 문 앞에서부터 카메라를 접어 1인칭으로 탄다
+  const third = view === 3 && !P.inElev && !inCar && !(RBG && RBG.liftNear && RBG.liftNear(P)) && !P.hiding && state !== 'dead' && state !== 'intro' && state !== 'menu';
+  camDistNow = lerp(camDistNow, third ? SET.camDist : 0, Math.min(1, dt * 7));
+  const F = floors[P.floor];
+  { const u = pm.g.userData, own = camDistNow < .05 && !!(LIFTM && LIFTM.near); u.mirrorLive = own; u.holdLight = u.showProp = own && P.light && P.battery > 0; u.headPitch = own ? pitch : NaN; if (own) poseBody(yaw, pitch, true); }   // 1인칭이어도 승강기 거울 앞에서는 몸이 따라 움직인다 (화면에는 없다)
+  if (camDistNow < .05) { pm.g.visible = false; const rk = INT_ANIM.reachK || 0; flash.position.set(.12 - rk * .03, -.08 + rk * .025, -rk * .08); fx.cone.position.set(.12 - rk * .03, -.08 + rk * .025, -.15 - rk * .08);
+    flash.target.position.set(-6 * Math.sin(MF.lagYaw), 6 * Math.sin(MF.lagPitch), -6); fx.cone.rotation.set(MF.lagPitch, MF.lagYaw, 0); return; }   // 손전등은 시선보다 살짝 늦게 따라온다 (손에 든 느낌)
+  const fx3 = -Math.sin(yaw) * Math.cos(pitch), fy3 = Math.sin(pitch), fz3 = -Math.cos(yaw) * Math.cos(pitch), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  const pivY = F.y0 + 1.62 - (P.crouchK || 0) * .5 + (P.jy || 0) + (P.shV || 0);
+  let d = camDistNow; const side = .42 * Math.min(1, camDistNow / 1.2);
+  const ok = (x, z) => los(F.walls, P.x, P.z, x, z) && los(F.doorWalls || [], P.x, P.z, x, z);
+  let cx, cz;
+  for (; d > .3; d -= .12) { cx = P.x - fx3 * d + rx * side; cz = P.z - fz3 * d + rz * side; const ex = cx - fx3 * .25, ez = cz - fz3 * .25; if (ok(cx, cz) && ok(ex, ez)) break; }
+  if (d <= .3) { cx = P.x; cz = P.z; d = 0; }
+  let cy = pivY - fy3 * d + .18; const fh = facHere(), ceil = fh ? fh.ce : P.floor === 3 || (P.floor === 0 && isOutdoors()) ? 60 : 3.0;
+  cy = clamp(cy, F.y0 + .35 + (P.shV || 0) + (fh ? Math.min(fh.y, P.jy || 0) : 0), F.y0 + ceil - .15 + (P.shV || 0));
+  camera.position.set(cx, cy, cz);
+  // 모델 — 걷기 · 달리기 · 웅크리기 · 점프 자세
+  const g = pm.g; g.visible = d > .55; poseBody(yaw, pitch, false);
   camera.updateMatrixWorld(); g.updateMatrixWorld(true);
   pm.hand.getWorldPosition(_hand); camera.worldToLocal(_hand);
   _hand.z -= .45; flash.position.copy(_hand); _hand.z -= .25; fx.cone.position.copy(_hand);
@@ -9816,6 +9823,9 @@ if (RBG) lateTimer(() => { try { const n = SMART.install({ THREE, scene, world, 
   // 새 본관 · 별관 엘리베이터: 문 여닫는 소리 · 안내 음성 (예전 건물 엘리베이터와 같은 녹음) — 칸 안이나 승강장 근처일 때만
   RBG.onElev = liftEvent; RBG.elevLive = bid => blackout <= 0 && !(RBG._pk === 0) && (ELEC ? ELEC.circuitLive(bid, 'EV') : true); RBG.elevCam = camera; RBG.elevCalm = () => !!(SET.flashReduce || SET.noFlicker); RBG.elevStill = () => !!SET.reduceMotion || REDUCED.on;   /* 깜빡임 · 흔들림 줄이기 */
   if (!NORENDER) try { const pm = makePMREM(renderer); RBG.elevEnv(pm); pm.dispose(); } catch (e) { console.warn('[elevator env]', e); }   // 칸 · 승강장 스테인리스에 비칠 환경 두 장 (한 번만)
+  if (!NORENDER && !ENGINE.webgpu) LIFTM = createLiftMirror({ THREE, renderer, scene, camera, lifts: RBG.lifts, P, tier: () => IGPU || SET.quality === 'igpu' ? 'igpu' : qCur, prepare: warmPrep, restore: warmRestore,   // 뒷벽 거울 속 사람 (elevatorMirror.js)
+    people: () => { MIRP.length = 0; for (const h of npcVisuals._rigs.keys()) MIRP.push(h === pm?.g ? MIRME : (h._mirP ||= { holder: h, self: false })); if (pm) MIRME.holder = pm.g; return MIRP; }, selfOn: () => !P.hiding && !['dead', 'intro', 'menu'].includes(state),
+    lens: v => { const g = pm && pm.g.userData.holdLight ? npcVisuals._rigs.get(pm.g)?.prop : null; return g ? g.children[2].getWorldPosition(v) : flash.getWorldPosition(v); } });
   try { const pr = relayCampusPaths({ world, footprints: [...RBG.footprints, ...(RBG.liftTowers || [])] }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
   try { PLANTS = installPlants({ scene, world, floors, footprints: RBG.footprints, blocks: RBG.liftTowers }); PLANTS.setQuality(IGPU ? 0 : 1); setShrubSink(PLANTS.takeShrubs); console.info('[화단 v573]', PLANTS.info); } catch (e) { console.error('[plants]', e); }
  

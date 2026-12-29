@@ -93,3 +93,9 @@ test('철거: 옛 역사관 · 천문관의 겉과 속을 짓는 코드가 남�
   const [m, f, g] = await Promise.all(['megaCampus15000.js', 'facilityRebuild.js', 'game.js'].map(read)); assert.doesNotMatch(m, /chunk_astro'|buildShell|vitrine|tallCase/); assert.doesNotMatch(f, /function (buildHistory|buildAstro|buildTwoStory)\b|FURN/);
   for (const k of ['astro_console', 'astro_orrery', 'astro_case', 'astro_scope', 'east_museum']) { assert.ok(m.includes(`'${k}'`), k); assert.ok(HP.ANCHORS[k] || AP.ANCHORS[k], k); } for (const k of ['astro_console', 'astro_scope', 'astro_case', 'east_museum']) assert.ok(g.includes(`k === '${k}'`), k);
 });
+each('겉: 입체 글자 · 현판 · 현수막이 벽 앞에 떠 있지 않게 붙고, 창 · 이웃 기둥을 가리지 않는다', ({ PLAN, BUILD }) => {
+  const { D, WINS, GX } = PLAN, src = BUILD.buildHist2 || BUILD.buildAstro2, m = /banner: \{ x: (-?[\d.]+), y: ([\d.]+), z: D2 \+ ([\d.]+), w: ([\d.]+), h: ([\d.]+)/.exec(src.toString()), t = /tw: ([\d.]+), th: ([\d.]+), ty: ([\d.]+)/.exec(src.toString()); assert.ok(m && t);
+  const [x, y, z, w, h] = m.slice(1).map(Number), a = GX.filter(g => g <= x).pop(), b = GX.find(g => g > x); assert.ok(z > .02 && z < .12, '벽에서 띄운 거리'); assert.ok(x - w / 2 > a + .15 && x + w / 2 < b - .15, '기둥 사이');
+  for (const q of WINS.filter(q => q.s === 'S')) { const y0 = q.l * D.FH + q.y0 - .06, y1 = q.l * D.FH + q.y1; assert.ok(x + w / 2 < q.c - q.w / 2 || x - w / 2 > q.c + q.w / 2 || y + h / 2 < y0 || y - h / 2 > y1, `창을 가린다 ${q.l} ${q.c}`); }
+  const [tw, th, ty] = t.slice(1).map(Number); assert.ok(tw < D.W - 2 && ty - th / 2 > D.H + .25 && ty + th / 2 < D.H + 1.0, '난간벽 안');
+});

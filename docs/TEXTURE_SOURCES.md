@@ -260,3 +260,7 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | pond_bank_{map,normal} (512) | plant_base 의 흙 · 이끼 칸 | 자체 제작 | 1.6 m 이음매 없이 엮음 | 물가 둑 `MI_POND_Bank` |
 
 연못 물결은 수영장 `pool_water_n`, 데크 · 난간 · 정자는 `timber`, 정자 지붕은 `roofmetal`, 산책로는 `masato`, 둘레는 `lawn` 을 같이 쓴다.
+
+## 손대 보는 물건 (moreLife.js · moreYard.js)
+
+새 텍스처 · 모델 파일은 없다. 이미 있는 모델에서 움직일 부품만 떼어 쓰고, 탁상 달력 · 교탁 메모 · 칠판 글씨는 실행 중 캔버스로, 자전거 · 수도꼭지 · 스위치 상자 같은 작은 물건은 코드로 만든다 (자체 제작).

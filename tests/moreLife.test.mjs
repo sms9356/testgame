@@ -25,6 +25,7 @@ test('안내 글 · 문구는 네 언어, 쓰지 않는 말이 없고 소리는 
   const all = []; for (const o of [X.MTXT, X.MMSG, X.BUDDY]) for (const k in o) for (const a of Array.isArray(o[k][0]) ? o[k] : [o[k]]) { assert.equal(a.length, 4, k); a.forEach((t, i) => { assert.ok(t && t.trim(), k); if (i) assert.ok(!/[가-힣]/.test(t), k + ' ' + t); all.push([k, t, i]); }); }
   for (const [k, t, i] of all) { assert.ok(!/1998|10년|해마다|매년|시신|주검|사체|귀신|유령/.test(t), k + ' ' + t); if (i === 1) assert.ok(!/\w*(body|bone)\w*/i.test(t), k + ' ' + t); }
   for (const s of L.items) { assert.equal(typeof s.label(), 'object', s.kind); for (const p of s.props) { assert.ok(p.label && p.label.length > 3, s.kind); assert.ok(Number.isFinite(p.x + p.y + p.z)); } }
+  for (const s of L.items) assert.ok(s.once || (s.msg[1] && s.msg[1].length === 4), s.kind + ' 되돌릴 때 문구가 없다');
   const A = fs.readFileSync(new URL('../audio.js', import.meta.url), 'utf8'), src = ['moreLife.js', 'moreYard.js'].map(f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8')).join('\n'), names = new Set(); for (const s of L.items) for (const q of s.snd) names.add(q[0]); for (const m of src.matchAll(/snd\('(\w+)'/g)) names.add(m[1]);
   for (const n of names) assert.ok(new RegExp(`^  ${n}\\(`, 'm').test(A), '없는 소리 ' + n);
 });

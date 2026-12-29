@@ -1,5 +1,5 @@
 // 뜬 물건: ① 아무것에도 2cm 안에서 닿지 않은 무리 ② 같은 모델은 다 바닥에 섰는데 혼자 2cm 넘게 뜬 것
-import { THREE } from './env.mjs'; import { worldPts, axesOf, mtd } from './objects.mjs'; import { firstHit } from './zfight.mjs';
+import { THREE } from './env.mjs'; import { worldPts, axesOf, mtd } from './objects.mjs'; import { firstHit } from './zfight.mjs'; import { boxesOf } from './penetrate.mjs';
 const UP = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 // 매듭(node) = 물건 하나, 합친 · 낱개 메시는 조각(덩어리)마다 하나
 export function nodesOf(objs) { const N = []; objs.forEach((o, oi) => { if (o.kind === 'model' || o.kind === 'inst') { N.push({ oi, L: o.parts.flatMap((p, pi) => p.info.comps.map((c, ci) => [pi, ci])), box: o.box }); return; }
@@ -7,9 +7,9 @@ export function nodesOf(objs) { const N = []; objs.forEach((o, oi) => { if (o.ki
 const q9 = new Float64Array(9), qb = new THREE.Box3(), inv = new THREE.Matrix4();
 export function touching(objs, A, B, tol = .02) {
   const oa = objs[A.oi], ob = objs[B.oi], bb = B.box;
-  for (const [pi, ci] of A.L) { const p = oa.parts[pi], c = p.info.comps[ci], W = worldPts(c, p.m), b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < W.length; i++) { const a = i % 3; if (W[i] < b[a]) b[a] = W[i]; if (W[i] > b[a + 3]) b[a + 3] = W[i]; }
+  for (const [pi, ci] of A.L) { const p = oa.parts[pi], c = p.info.comps[ci], ca = boxesOf(p), a6 = ci * 6; if (ca[a6] - tol > bb.max.x || ca[a6 + 1] - tol > bb.max.y || ca[a6 + 2] - tol > bb.max.z || ca[a6 + 3] + tol < bb.min.x || ca[a6 + 4] + tol < bb.min.y || ca[a6 + 5] + tol < bb.min.z) continue; const W = worldPts(c, p.m), b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < W.length; i++) { const a = i % 3; if (W[i] < b[a]) b[a] = W[i]; if (W[i] > b[a + 3]) b[a + 3] = W[i]; }
     if (b[0] - tol > bb.max.x || b[1] - tol > bb.max.y || b[2] - tol > bb.max.z || b[3] + tol < bb.min.x || b[4] + tol < bb.min.y || b[5] + tol < bb.min.z) continue; const ax = axesOf(p.m);
-    for (const [pj, cj] of B.L) { const r = ob.parts[pj], d = r.info.comps[cj], e = r.m.elements, { P, T } = r.info; let hit = false;
+    for (const [pj, cj] of B.L) { const r = ob.parts[pj], cb = boxesOf(r), b6 = cj * 6; if (cb[b6] - tol > b[3] || cb[b6 + 1] - tol > b[4] || cb[b6 + 2] - tol > b[5] || cb[b6 + 3] + tol < b[0] || cb[b6 + 4] + tol < b[1] || cb[b6 + 5] + tol < b[2]) continue; const d = r.info.comps[cj], e = r.m.elements, { P, T } = r.info; let hit = false;
       const tri = t => { for (let k = 0; k < 3; k++) { const i = T[t * 3 + k] * 3, x = P[i], y = P[i + 1], z = P[i + 2]; q9[k * 3] = e[0] * x + e[4] * y + e[8] * z + e[12]; q9[k * 3 + 1] = e[1] * x + e[5] * y + e[9] * z + e[13]; q9[k * 3 + 2] = e[2] * x + e[6] * y + e[10] * z + e[14]; }
         for (let a = 0; a < 3; a++) { const u = q9[a], v = q9[a + 3], w = q9[a + 6]; if (Math.min(u, v, w) > b[a + 3] + tol || Math.max(u, v, w) < b[a] - tol) return false; }
         const A1 = q9[3] - q9[0], B1 = q9[4] - q9[1], C1 = q9[5] - q9[2], D1 = q9[6] - q9[0], E1 = q9[7] - q9[1], F1 = q9[8] - q9[2], nx = B1 * F1 - C1 * E1, ny = C1 * D1 - A1 * F1, nz = A1 * E1 - B1 * D1, l = Math.hypot(nx, ny, nz) || 1; return mtd(W, q9, [[nx / l, ny / l, nz / l], ...ax, ...UP], -tol)[0] >= -tol; };
@@ -19,7 +19,7 @@ export function touching(objs, A, B, tol = .02) {
   return false; }
 export function floatClusters(objs, broad) {
   const N = nodesOf(objs), find = broad(N), par = Int32Array.from(N, (_, i) => i), root = a => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; }, bx = new THREE.Box3();
-  const ord = N.map((_, i) => i); for (const i of ord) { bx.copy(N[i].box).expandByScalar(.02); const c = []; find(bx, j => { if (j !== i) c.push(j); }); for (const j of c) { const a = root(i), b = root(j); if (a === b) continue; const small = N[i].L.length <= N[j].L.length ? [N[i], N[j]] : [N[j], N[i]]; if (touching(objs, small[0], small[1])) par[a] = b; } }
+  const ord = N.map((_, i) => i); for (const i of ord) { bx.copy(N[i].box).expandByScalar(.02); const c = []; find(bx, j => { if (j !== i && root(j) !== root(i)) c.push(j); }); if (c.length > 1) c.sort((x, y) => N[x].L.length - N[y].L.length); for (const j of c) { const a = root(i), b = root(j); if (a === b) continue; const small = N[i].L.length <= N[j].L.length ? [N[i], N[j]] : [N[j], N[i]]; if (touching(objs, small[0], small[1])) par[a] = b; } }
   const by = new Map(); ord.forEach(i => { const r = root(i); (by.get(r) || by.set(r, []).get(r)).push(i); }); const G = [...by.values()].sort((a, b) => b.length - a.length);
   return { nodes: N, main: G[0].length, list: G.slice(1).map(L => { const b = new THREE.Box3(); L.forEach(i => b.union(N[i].box)); return { L, box: b, objs: [...new Set(L.map(i => N[i].oi))] }; }) }; }
 // 모델의 밑: 가장 낮은 덩어리 점 여러 개에서 아래로 쏘아 가장 가까운 받침까지

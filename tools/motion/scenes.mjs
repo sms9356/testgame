@@ -35,9 +35,9 @@ export const SC = {
 // 자세 모음: 0.8초씩 두고 12가지를 한 장에
 const POSES = [{}, { idlePose: 'hug' }, { idlePose: 'phone' }, { idlePose: 'lean' }, { idlePose: 'sit' }, { idlePose: 'chair', seatH: .45, seatK: 1 }, { idlePose: 'cover', scared: 1 }, { idlePose: 'write' }, { workPose: true }, { idlePose: 'radio' }, { showProp: true, torchOn: true }, { pointAt: { x: .5, y: 1.2, z: 3 }, pointK: 1 }];
 SC.poses = { path: t => { const k = Math.min(11, Math.floor(t / 1.6)); return { x: 0, z: 0, yaw: 0, clip: 'Idle', data: { idlePose: 'none', scared: 0, workPose: false, showProp: false, torchOn: false, pointAt: null, ...POSES[k] } }; }, t0: 1.5, ts: 1.6 };
-// 눈: 왼쪽 → 오른쪽 → 위 → 아래를 차례로 본다 (보기 시작한 바로 뒤 — 눈이 고개보다 먼저 가 있을 때)
-const GAZE = [[1.6, 1.5, 1.2], [-1.6, 1.5, 1.2], [0, 2.6, 1.6], [0, .2, 1.4]];
-SC.gaze = { path: t => ({ x: 0, z: 0, yaw: 0, clip: 'Idle', look: GAZE[Math.floor(t / 1.2) % 4] }), t0: 4.88, ts: .4, view: { y: 1.55, span: .3, w: 300, h: 300, d: 3 } };
+// 눈: 앞 · 왼쪽 · 오른쪽 · 위 · 아래 — 보기 시작한 바로 뒤(눈이 고개보다 먼저 가 있을 때)와 고개가 따라온 뒤
+const GAZE = [[0, 1.52, 3], [1.4, 1.5, 1.4], [0, 1.52, 3], [-1.4, 1.5, 1.4], [0, 2.4, 1.6], [0, .4, 1.4]];
+SC.gaze = { path: t => ({ x: 0, z: 0, yaw: 0, clip: 'Idle', look: GAZE[Math.floor(t / 1.2) % 6] }), t0: 7.32, ts: .6, view: { y: 1.49, span: .15, w: 300, h: 180, d: 3, el: 0 } };
 const REACH = [[.15, 1.35, .5], [-.2, 1.2, .5], [.1, .95, .55], [-.3, 1.5, .45], [0, .75, .45], [-.45, 1.1, .3]];
 SC.seats = { ...SC.poses, path: t => { const k = Math.min(5, Math.floor(t / 1.6)); return { x: 0, z: 0, yaw: 0, clip: 'Idle', data: { idlePose: ['sit', 'chair', 'none', 'cover', 'radio', 'phone'][k], seatH: .45, seatK: 1, scared: k === 3 ? 1 : 0, workPose: k === 2 } }; }, ts: .8 };
 SC.reach = { path: t => { const k = Math.floor(t / 1.6) % 12, r = REACH[k % 6]; return { x: 0, z: 0, yaw: 0, clip: 'Idle', data: { reachAt: { x: r[0], y: r[1], z: r[2] }, reachK: 1, reachHand: k > 5 ? 'l' : 'r', reachGrip: k % 2 ? 'hold' : 'open' } }; }, stage: (T, g) => { for (const r of REACH) { const b = new T.Mesh(new T.SphereGeometry(.018), new T.MeshStandardMaterial({ color: 0xff5030 })); b.position.set(...r); g.add(b); } }, t0: 1.5, ts: 1.6 };

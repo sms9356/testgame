@@ -641,7 +641,7 @@ export const SIDEQUESTS = [
   { id: 'attend', title: '늘 제일 먼저 오던 아이', steps: [
     { f: 0, room: '1-1', dx: -1.65, d: 6.75, look: 'board', label: '개근 스티커판 살펴보기', doc: 'q1a', goal: '본관 1층 1학년 1반 — 교탁 옆 개근 스티커판' },
     { f: 0, room: '교무실', dx: 2.8, d: .55, look: 'book', label: '10월 13일 출석부 펼치기', doc: 'q1b', goal: '본관 1층 교무실 — 10월 13일 출석부의 “결석”',
-      choice: { title: '10월 13일 출석부', text: '3학년 2반 윤하늘 — <b>결석</b>. 새로 써서 끼운 장, 수정액 위에 눌러쓴 교감의 글씨다.', opts: [{ label: '“결석”을 지우고 “출석”이라 고쳐 쓴다', sub: '그 아이는 3년 동안 결석한 적이 없다' }, { label: '그대로 덮는다' }] },
+      choice: { title: '10월 13일 출석부', text: '3학년 2반 윤하늘 — <b>결석</b>. 새로 옮겨 쓴 장이다. 이 칸만 수정액을 바르고 눌러쓴 교감의 글씨다.', opts: [{ label: '“결석”을 지우고 “출석”이라 고쳐 쓴다', sub: '그 아이는 3년 동안 결석한 적이 없다' }, { label: '그대로 덮는다' }] },
       event: 'bell', reward: { battery: 1, medkit: 1 } }] },
   { id: 'trio', title: '세 사람의 방송', steps: [
     { f: 2, room: '3-5', dx: 1.55, d: 6.65, look: 'book', label: '교환일기 마지막 장 읽기', doc: 'q2a', goal: '본관 3층 3학년 5반 — 창가 쪽 교환일기' },

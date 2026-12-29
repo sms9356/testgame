@@ -81,6 +81,21 @@ test('번역의 요일 = 한국어 글의 요일 (호외 · 여는 영상의 신
 
 test('새로 고친 글은 세 언어에 다 있고 영어 금지어가 없다', () => {
   const T = ['민아 선배가 1학년 1반 교실에 떨어뜨린 캠코더부터 찾자', '본관 현관으로 들어가기', '다섯 사람이 나눠 가진 원본 가운데 세 부를 모으자 ({}/{})', '소지품(Tab) › 핵심 증거 · 열쇠 탭에서 대걸레 자루와 철사를 합쳐 갈고리 장대를 만들자', '{}개 · 핵심 증거 · 열쇠', '핵심 증거 · 열쇠',
-    '휴대폰(P) › 메시지 탭에서 누르면 들을 수 있다', '(📱 음성 사서함 · 어젯밤 23:12 녹음)', S.INTRO_COLD.locSchool, '학교 측 “귀가 중 연락 두절”', '서린고, “귀가 중 연락 두절” 발표 철회', '“귀가 중 연락 두절”이라는 말 위에 붉은 줄이 그어졌다.', '📱 민아 선배 · 어젯밤 남김 · {} 수신'];
+    '휴대폰(P) › 메시지 탭에서 누르면 들을 수 있다', '(📱 음성 사서함 · 어젯밤 23:12 녹음)', S.INTRO_COLD.locSchool, '학교 측 “귀가 중 연락 두절”', '서린고, “귀가 중 연락 두절” 발표 철회', '“귀가 중 연락 두절”이라는 말 위에 붉은 줄이 그어졌다.', '어젯밤 남긴 음성', '🔧 시설 기사'];
   for (const l in L) for (const k of T) { assert.ok(L[l][k], `${l} ${k}`); assert.doesNotMatch(L[l][k], /[가-힣]/); assert.doesNotMatch(L[l][k], /body|bone/i); }
+});
+
+test('번역문도 화면에 보이는 탭 이름을 그대로 쓴다 · 수색 막대의 처음 글도 사전에 있다', () => {
+  const html = read('index.html'), bar = /id="searchBar">([^<]+)</.exec(html)[1], tl = /data-p="tl"><i>[^<]*<\/i>([^<]+)</.exec(html)[1], msg = /data-p="msg"><i>[^<]*<\/i>([^<]+)</.exec(html)[1], keys = /data-tab="keys">([^<]+)</.exec(html)[1];
+  for (const l in L) {
+    const D = L[l], has = (k, w) => { assert.ok(D[k], `${l} ${k}`); assert.ok(D[k].includes(w), `${l} ${D[k]} ← ${w}`); };
+    assert.ok(D[bar], `${l} ${bar}`);
+    has('휴대폰 › 사건 탭에 여덟 가설이 기록됐다. 증언 테이프와 문서로 하나씩 검증하자.', D[tl]); has('휴대폰(P) › 메시지 탭에서 누르면 들을 수 있다', D[msg]);
+    for (const k of ['대걸레 자루 + 철사 → 갈고리 장대 (소지품 › 핵심 증거 · 열쇠 › 조합)', '소지품(Tab) › 핵심 증거 · 열쇠 탭에서 대걸레 자루와 철사를 합쳐 갈고리 장대를 만들자', '{}개 · 핵심 증거 · 열쇠']) has(k, D[keys]);
+  }
+});
+
+test('층 안내도: 현재 위치 점이 「복 도」 글자를 덮지 않는다', () => {
+  const G = sheets.filter(L => L.some(t => /^(본관 [234]|별관 [123])층 안내도$/.test(t[0])));
+  for (const L of G) { const hall = L.find(t => /^복 +도$/.test(t[0])); assert.ok(hall && Math.abs(hall[1] - 195) >= 40 && hall[1] > 40 && hall[1] < 350, String(hall)); }   // 점은 안내도 가운데(12 + 방 경계) 근처
 });

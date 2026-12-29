@@ -1335,7 +1335,7 @@ function renderPhone() {
     const fk = fakeMsgs.slice().reverse().map(m => `<div class="bubble unread" style="border-color:#a02020"><small style="color:#ff6060">${m.who} · ${m.t}</small>${m.text}</div>`).join('');
     const banner = '<div style="background:rgba(35,52,72,0.55);border:1px solid rgba(110,165,230,0.35);border-radius:6px;padding:7px 10px;margin-bottom:8px;font-size:11.5px;color:#cfe4ff;display:flex;justify-content:space-between;align-items:center;"><span>📱 <b>음성 사서함</b> (자동 재생 꺼짐 — 메시지를 클릭하면 음성이 재생됩니다)</span></div>';
     const sm = (FL.sms || []).slice().reverse().filter(m => CHAPTER_BEATS[m.n] && CHAPTER_BEATS[m.n].sms).map(m => `<div class="bubble" style="border-color:#5a6470"><small style="color:#9aa6b4">✉ ${SMS_FROM} · ${m.t}</small>${CHAPTER_BEATS[m.n].sms}</div>`).join('');
-    B.innerHTML = banner + fk + sm + (msgs.length ? msgs.slice().reverse().map(m => `<div class="bubble${m.read ? '' : ' unread'}" data-id="${m.id}" style="cursor:pointer;transition:transform .12s,border-color .15s;"><img class="av" src="assets/ui/mina_portrait.webp" alt=""><small style="display:flex;justify-content:space-between;align-items:center;"><span>📱 민아 선배 · 어젯밤 남김 · ${m.t} 수신</span><span style="background:#1e6b45;color:#fff;padding:2px 8px;border-radius:10px;font-weight:bold;font-size:10.5px;">🔊 클릭하여 음성 재생</span></small>${VO[m.id].text}</div>`).join('') : '<div class="pEmpty">수신된 음성 메시지가 없습니다.<br>신호 없음</div>');
+    B.innerHTML = banner + fk + sm + (msgs.length ? msgs.slice().reverse().map(m => `<div class="bubble${m.read ? '' : ' unread'}" data-id="${m.id}" style="cursor:pointer;transition:transform .12s,border-color .15s;"><img class="av" src="assets/ui/mina_portrait.webp" alt=""><small style="display:flex;justify-content:space-between;align-items:center;"><span>📱 민아 선배 · ${m.t}</span><span style="flex:none;white-space:nowrap;background:#1e6b45;color:#fff;padding:2px 8px;border-radius:10px;font-weight:bold;font-size:10.5px;">🔊 클릭하여 음성 재생</span></small><small>어젯밤 남긴 음성</small>${VO[m.id].text}</div>`).join('') : '<div class="pEmpty">수신된 음성 메시지가 없습니다.<br>신호 없음</div>');
     B.querySelectorAll('.bubble[data-id]').forEach(b => {
       b.onclick = () => window.__playPhoneMsg(b.dataset.id);
     });
@@ -1709,7 +1709,7 @@ function noteVoiceFor(id) {
   if (id === 'nC') return { id: 'nv_nC_' + (isJ ? 'j' : 's'), fx: 'none', who: pWho };
   if (UNVOICED_NOTES.has(id)) return { id: 'note_' + id, fx: 'none', who: '📄 문서' };
   if (id === 'n_seomun_ilbo') return { id: 'news_rep', fx: 'radio', who: NV_WHO.reporter };
-  if (NV_SPK[id]) { const spk = NV_SPK[id]; return { id: 'nv_' + id, fx: spk === 'mina' ? 'phone' : /^(n_guard_diary|n_principal_tape|n_bunker_audit|q2b)$/.test(id) ? 'radio' : 'none', who: NV_WHO[spk] || '📼 증언' }; }
+  if (NV_SPK[id]) { const spk = NV_SPK[id]; return { id: 'nv_' + id, fx: spk === 'mina' ? 'phone' : /^(n_guard_diary|n_principal_tape|n_bunker_audit|q2b)$/.test(id) ? 'radio' : 'none', who: id === 'n5' ? '🔧 시설 기사' : NV_WHO[spk] || '📼 증언' }; }   // n5 는 끝에 「시설 기사」라고 서명한 점검 기록이다
   const MAP = {
     // 경비원 박종철 아저씨 육성 (충청도 사투리 · 다급함과 걱정)
     n24:              { id: 'mtape_2',   fx: 'none',  who: '🔦 당직 경비원 · 박종철 아저씨' },
@@ -6798,7 +6798,7 @@ const XT = { search: null, para: 75 + Math.random() * 40, paraLast: [], mbox: nu
 function startSearch(p) {
   if (p.done || XT.search) return;
   XT.search = { p, t: 0, x: P.x, z: P.z, steel: steelOpen(p.floor, p.x, p.z, true) }; if (XT.search.steel || /사물함|소품장|보관장/.test(p.label)) FXS.lockerAt(p, XT.search.steel); if (XT.search.steel) sfx.lockerRattle(); else sfx.locker(); $('searchBar').classList.add('on'); $('searchBar').querySelector('b').style.width = '0%';
-  $('searchBar').firstChild.textContent = `${p.label.replace(/ (뒤지기|파밍하기|열기|확인)$/, '')} 뒤지는 중…`;
+  $('searchBar').firstChild.textContent = `${p.label.replace(/ (뒤지기|파밍하기|살펴보기|열기|확인)$/, '')} 뒤지는 중…`;
 }
 function searchTick(dt) {
   const S = XT.search; if (!S) return;

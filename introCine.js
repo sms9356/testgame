@@ -30,6 +30,7 @@
 #introCine .np .mh{position:absolute;left:4%;right:4%;top:4%;display:flex;justify-content:space-between;align-items:flex-end;color:#1c1813;font-family:'Noto Serif KR',serif}
 #introCine .np .mh b{font-size:clamp(22px,3.6vw,54px);letter-spacing:.3em;font-weight:900}#introCine .np .mh span{font-size:clamp(10px,1.1vw,16px);color:#4a3e30}
 #introCine .np h2{position:absolute;left:4%;right:4%;top:22%;margin:0;color:#14110d;font:900 clamp(18px,3vw,46px)/1.25 'Noto Serif KR',serif}
+html[lang=en] #introCine .np h2{font-size:clamp(14px,2.5vw,40px);letter-spacing:0}/* 영어 제목은 길어서 세 줄이 되면 사진을 덮는다 */
 #introCine .np h2 em{display:inline;font-style:normal;background:linear-gradient(transparent 55%,rgba(200,40,30,.35) 55%)}
 @media (prefers-reduced-motion:reduce){#introCine .sh img{transition:none!important}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

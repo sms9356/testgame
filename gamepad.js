@@ -8,8 +8,13 @@ export const PAD_BUTTONS = {
   0: 'interact', 1: 'crouch', 2: 'flash', 3: 'inv', 4: 'down', 5: 'throwCan', 6: 'scan', 7: 'run',
   8: 'map', 9: '#Escape', 10: 'jump', 11: 'view', 12: 'phone', 13: 'quest', 14: '#Digit2', 15: '#Digit3',   // 16(Home/가이드)은 OS 가 가로채 브라우저에 거의 오지 않는다 — 무전 호출은 일시정지 메뉴의 '무전 호출'로
 };
+// 버튼 번호 → 패드에 적힌 이름
+export const PAD_NAME = { 0: 'A', 1: 'B', 2: 'X', 3: 'Y', 4: 'LB', 5: 'RB', 6: 'LT', 7: 'RT', 8: 'Back', 9: 'Start', 10: 'L3', 11: 'R3', 12: '↑', 13: '↓', 14: '←', 15: '→' };
+// 글 속의 기본 키 글자 → 동작 이름. 안내 글은 늘 기본 글자로 적고, 화면에 낼 때 동작으로 찾아 바꾼다 (키를 바꿨어도 · 패드여도 맞게)
+export const KBD_ACT = { E: 'interact', Q: 'down', G: 'throwCan', F: 'flash', C: 'crouch', Space: 'jump', V: 'view', M: 'map', Tab: 'inv', P: 'phone', O: 'quest', H: 'scan', Shift: 'run', Esc: '#Escape' };
+const PAD_BY_ACT = Object.fromEntries(Object.entries(PAD_BUTTONS).map(([i, a]) => [a, PAD_NAME[i]]));
 // 프롬프트 글자: 키보드 글자 → 패드 버튼 표시
-export const PAD_GLYPH = { E: 'A', Q: 'LB', G: 'RB', F: 'X', C: 'B', Esc: 'Start' };
+export const PAD_GLYPH = Object.fromEntries(Object.entries(KBD_ACT).filter(([, a]) => PAD_BY_ACT[a]).map(([k, a]) => [k, PAD_BY_ACT[a]]));
 export const STICK_DEAD = 0.38, LOOK_DEAD = 0.14, TRIGGER_ON = 0.4;
 
 const pressed = b => !!b && (typeof b === 'object' ? (b.pressed || (b.value || 0) > TRIGGER_ON) : !!b);
@@ -34,13 +39,17 @@ export function diffHeld(prev, cur) {
 }
 // 프롬프트 HTML 의 <kbd>E</kbd> 등을 패드 버튼 글자로
 export function padGlyphHtml(html) {
-  return String(html).replace(/<kbd>([^<]{1,5})<\/kbd>/g, (m, k) => PAD_GLYPH[k] ? `<kbd class="gpGlyph">${PAD_GLYPH[k]}</kbd>` : m);
+  return String(html).replace(/<kbd>([^<]{1,5})<\/kbd>/g, (m, k) => PAD_GLYPH[k] ? `<kbd class="gpGlyph${PAD_GLYPH[k].length > 2 ? ' gpWide' : ''}">${PAD_GLYPH[k]}</kbd>` : m);
+}
+// 바꾼 키로: <kbd>E</kbd> → 지금 조사 키의 이름 (name = settings.js keyLabel)
+export function keyGlyphHtml(html, keys, name) {
+  return String(html).replace(/<kbd>([^<]{1,5})<\/kbd>/g, (m, k) => { const a = KBD_ACT[k], c = a && a[0] !== '#' && keys ? keys[a] : null; return c == null ? m : `<kbd>${name(c)}</kbd>`; });
 }
 
 const MOVE = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 let device = 'kb', installed = false;
 export const padActive = () => device === 'pad';
-export const promptGlyphs = html => device === 'pad' ? padGlyphHtml(html) : html;
+export const promptGlyphs = (html, keys, name) => device === 'pad' ? padGlyphHtml(html) : keys && name ? keyGlyphHtml(html, keys, name) : html;
 
 // ctx: { getState(): string, keys(): SET.keys, look(dx, dy, dt), skipLine?(): boolean — 이미 본 대사를 넘겼으면 true }
 export function installGamepad(ctx) {

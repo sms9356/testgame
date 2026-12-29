@@ -131,7 +131,7 @@ export function installElectrical(ctx) {
   const streets = extLights ? extLights.filter(l => l.street) : [];
   const extC = addC({ id: 'ext:street', type: 'ext', bld: 'ext', brk: extK, label: '외등 (가로등)', def: true, lamps: streets, noSwitch: true });
   const extWant = () => { const m = ST().ext || 'auto'; return m === 'on' ? true : m === 'off' ? false : ctx.dayK() < .45; };
-  function applyExt() { const lv = brkOn(extK) && extWant(); extC._lv = lv; streets.forEach(l => { l.off = !lv; }); const CD = world.campusDesign; if (CD) { CD.streetOn = lv && !blackout(); CD.onStreet?.(CD.streetOn); } }
+  function applyExt() { const lv = brkOn(extK) && extWant(); extC._lv = lv; streets.forEach(l => { l.off = !lv || (!!l.pond && world.POND?.sw === false); }); const CD = world.campusDesign; if (CD) { CD.streetOn = lv && !blackout(); CD.onStreet?.(CD.streetOn); } }
 
   // ── 배전 모델 (powerGrid.js): 층 분전반 → 회로(일반 전등 · 비상) → 부하 · 경비실 분전반 → 외등(광센서) · CCTV · 경비실 ──
   //   일반 전등 회로의 실제 점등은 위 회로(rb · lg · grp)가 맡고, 여기서는 배선 관계 · 비상 회로(축전지) · CCTV · 경비실 전원을 맡는다
@@ -308,7 +308,7 @@ export function installElectrical(ctx) {
   // 처음 설치
   scanGrp(); buildPlates(); placePanels(); facPanels(); applyAll();
   const api = {
-    grid, cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
+    grid, extLive: () => brkOn(extK) && !blackout(), cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
     circuitLive: (bid, zone) => { const B = BLD.get(bid), k = B && B.brks.get(`${bid}:${zone}`); return !k || (brkOn(k) && (!k.up || brkOn(k.up)) && B.live() && !blackout()); },   // 콘센트 · 전용 회로가 살아 있는가
     BLD, circuits, byId, toggle, setBreaker, openPanel, closePanel, tick, restore, applyAll, live, feed, swOn, brkOn, scanGrp,
     isOpen: () => !!(ov && ov.classList.contains('show')),

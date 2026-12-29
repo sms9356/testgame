@@ -6,7 +6,7 @@ import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=573'; import { ANCHOR
 import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v=573'; import { ANCHORS as POOL_AT, Y as POOL_Y, siteAt as poolAt } from './poolPlan.js?v=573';
 import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=573'; import { buildTunnel } from './tunnelBuild.js?v=573';
 import * as B1 from './b1Plan.js?v=573'; import { bakeStatic } from './bake.js?v=573';
-import { stairCols } from './b1StairGeom.js?v=573';
+import { stairCols } from './b1StairGeom.js?v=573'; import { pushShape, rayShape } from './colliders.js?v=573';
 import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=573';
 import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=573';
 import { placeGuardKit } from './guardKit.js?v=573';
@@ -4622,6 +4622,7 @@ export function buildWorld(scene) {
 export function collide(cols, p, r) {
   for (let it = 0; it < 3; it++) for (const c of cols) {
     if (c.off) continue;
+    if (c.ob || c.cir) { pushShape(c, p, r); continue; }   // 돌린 상자 · 원 (colliders.js)
     const cx = Math.max(c.x1, Math.min(p.x, c.x2)), cz = Math.max(c.z1, Math.min(p.z, c.z2));
     const dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
     if (d2 < r * r) {
@@ -4637,6 +4638,7 @@ export function los(walls, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az;
   for (const c of walls) {
     if (c.off) continue;
+    if (c.ob || c.cir) { if (rayShape(c, ax, az, dx, dz)) return false; continue; }
     let t0 = 0, t1 = 1;
     for (let k = 0; k < 2; k++) {
       const o = k ? az : ax, d = k ? dz : dx, lo = k ? c.z1 : c.x1, hi = k ? c.z2 : c.x2;

@@ -112,6 +112,8 @@ html body #prompt{-webkit-backdrop-filter:none!important;backdrop-filter:none!im
 html body #prompt kbd{min-width:26px;height:26px;padding:0 7px;margin-right:10px;border:0;border-radius:var(--ds-r-md);background:var(--ds-amber)!important;color:var(--ds-ink-inv)!important;
   font:800 var(--ds-fs-sm)/26px var(--ds-font);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 html body #prompt kbd.gpGlyph{width:26px;padding:0;border-radius:50%;background:#3f9a55!important;color:#fff!important}
+html body #prompt kbd.gpGlyph.gpWide{width:auto;padding:0 9px;border-radius:13px}
+html body #tip kbd.gpGlyph{background:#3f9a55;color:#fff;border-radius:10px}
 body.contrast #prompt{background:#000!important;border:2px solid #ffd84a!important}
 
 /* 오른쪽 알림(토스트) — 퀘스트 알림 모양은 다른 작업에서 다루므로 공통 틀만 */

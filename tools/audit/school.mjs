@@ -1,0 +1,33 @@
+// 학교 전체를 게임과 같은 순서로 짓는다 (game.js 부팅 순서: buildWorld → 야외 · 방공호 → 재배치 → 시설 → 새 본관 · 별관 → 인도 · 가로 시설 · 마당 → 매점 · 전기 → 늦은 정리)
+import fs from 'node:fs'; import { THREE, imp, pause, LATE, LOADS, PROJ, ROOT, mem } from './env.mjs';
+const GAME = fs.readFileSync(PROJ + 'game.js', 'utf8').replace(/\r/g, '');
+const cut = (a, b, from = 0) => { const i = GAME.indexOf(a, from); if (i < 0) throw Error('audit: game.js 에서 못 찾음 ' + a); const j = GAME.indexOf(b, i); if (j < 0) throw Error('audit: game.js 에서 못 찾음 ' + b); return GAME.slice(i, j); };
+// 게임 안의 짓는 토막을 그대로 돌린다: 모르는 이름은 아무 일도 하지 않는 것으로 채운다 (소리 · 화면 · 저장)
+const VOID = new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k === Symbol.iterator ? () => [][Symbol.iterator]() : k === 'then' ? undefined : VOID, set: () => true, apply: () => VOID, construct: () => VOID });
+export function runGame(src, env) { const box = new Proxy(env, { has: (t, k) => typeof k === 'string' && (k in t || !(k in globalThis)), get: (t, k) => k === Symbol.unscopables ? undefined : k in t ? t[k] : VOID, set: (t, k, v) => { t[k] = v; return true; } }); return new Function('__env', `with (__env) { return (() => { ${src}\n })(); }`)(box); }
+const settle = async () => { let q = 0; for (let i = 0; i < 4000 && q < 6; i++) { await pause(LOADS.pending ? 4 : 1); q = LOADS.pending ? 0 : q + 1; } };
+export async function buildSchool({ log = () => {}, late = true, models = true } = {}) {
+  const t0 = Date.now(), lap = n => log(`${n} ${((Date.now() - t0) / 1000).toFixed(1)}s ${mem()}MB`), warn = [], cw = console.warn, ce = console.error, ci = console.info; console.warn = (...a) => { const s = a.map(x => (x && x.stack ? x.stack.split('\n').slice(0, 3).join(' ') : String(x))).join(' '); warn.push(s); }; console.error = console.warn; console.info = () => {};
+  const TX = await imp('tex.js'); await Promise.race([TX.loadPBR(), pause(20)]);
+  const W = await imp('world.js'), scene = new THREE.Scene(), world = W.buildWorld(scene), floors = world.floors; lap('buildWorld');
+  const M = {}; for (const f of ['megaCampus15000', 'facilityRebuild', 'campusRelayout', 'rebuildGame', 'campusPaths', 'streetV2', 'campusGrounds2008', 'storeRebuild', 'outdoorModels', 'outdoorTex', 'vegModels', 'megaExpansionPatch', 'electrical', 'furnishV2', 'guideBoard', 'indoorPassagePatch', 'tunnelBuild', 'h133Alias', 'seorinDecorExpansion', 'b1Plan', 'placement', 'modelGeometry', 'rebuild/modelRetex', 'rebuild/exitPanel']) M[f] = await imp(f + '.js').catch(e => { warn.push(f + ' ' + e.message); return {}; });
+  const BGU = await import(ROOT + 'vendor/addons/utils/BufferGeometryUtils.js'), { GLTFLoader } = await import(ROOT + 'vendor/addons/loaders/GLTFLoader.js');
+  const env = { ...M.campusRelayout, ...M.facilityRebuild, ...M.campusPaths, ...M.streetV2, ...M.campusGrounds2008, ...M.outdoorModels, ...M.outdoorTex, ...M.vegModels, ...M.guideBoard, ...M.storeRebuild, ...M.megaCampus15000, ...TX, THREE, scene, world, floors, window: globalThis, console, document, location, Math, JSON, Object, Array, Map, Set, Promise, performance, mergeGeometries: BGU.mergeGeometries, GLTFLoader, MEGA: W.MEGA, FH: W.FH, GATE_Z: W.GATE_Z, WALKWAY: W.WALKWAY, ANNEX: W.ANNEX, ANNEX_S: W.ANNEX_S, LAYOUT: W.LAYOUT, LAYOUT_S: W.LAYOUT_S, SLOTS: W.SLOTS, FAC_ZONES: M.facilityRebuild.ZONES, makeGlowTex: TX.makeGlow, RBG: null, P: { x: 0, z: 60, floor: 0 }, FL: {}, S37: { rooms: [] }, N37: { rooms: [] }, setTimeout, params: new URLSearchParams(''), curLang: () => 'ko', ENGINE: { webgpu: false }, SET: { quality: 'high' }, IGPU: false, IS_AUDIT: true, makeGuide: () => null };
+  const helpers = cut('const V3 = (x, y, z)', '// 클래스가 장면에 바로 넣은 그룹');
+  try { runGame(`${helpers}\n${cut('const megaP = window.megaSchoolPatch;', 'function megaNotify(')}\nconst fzProp = (d, f, x, z, y, e = {}) => { const p = { kind: 'fz', floor: f, x, z, y, label: d.promptText.replace(/^\\[E\\]\\s*/, ''), fz: d, uid: 'fz:' + d.id, ...e }; world.props.push(p); return p; };\n${cut('{\n  const F0 = floors[0], O = world.OUT, G = MEGA.gym', '// 2008 사건 기록: 명찰')}`.replace(/\r/g, ''), env); } catch (e) { warn.push('야외 토막: ' + (e.stack || e).split('\n').slice(0, 4).join(' ')); } lap('야외');
+  M.campusRelayout.relayoutCampus({ scene, floors, world }); lap('재배치');
+  M.facilityRebuild.installFacilityRebuild({ THREE, scene, floors, world }); lap('시설');
+  const RBG = M.rebuildGame.installRebuild({ THREE, scene, floors, world }); globalThis.__rbg = env.RBG = RBG; lap('본관 · 별관');
+  try { M.campusPaths.relayCampusPaths({ world, footprints: RBG.footprints }); } catch (e) { warn.push('인도 ' + e.stack); }
+  try { M.streetV2.installStreetscape({ scene, world, floors, footprints: RBG.footprints }); } catch (e) { warn.push('가로 ' + e.stack); }
+  try { M.campusGrounds2008.installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); } catch (e) { warn.push('마당 ' + e.stack); }
+  const pass = (n, fn) => { try { return fn(); } catch (e) { warn.push(n + ' ' + (e.stack || e).split('\n').slice(0, 3).join(' ')); } };
+  if (models) pass('옛 배치 모델', () => runGame(cut('function fixTrashCan(root) {', '// 첫 화면이 늦게 뜨지 않도록') + '\nloadModels();', { ...env, ...M.placement, ...M.modelGeometry, ...M.h133Alias, ...M['rebuild/modelRetex'], ...M['rebuild/exitPanel'], textureBudget: { prepareTextures: async () => {} }, renderer: { initTexture() {} }, requestAnimationFrame: f => setTimeout(f, 0), P2: true, itemUnbury: () => {} }));
+  pass('전기', () => { globalThis.__elec = env.ELEC = M.electrical.installElectrical({ THREE, scene, world, floors, mergeGeometries: BGU.mergeGeometries, RBG, FL: {}, audit: {}, blackout: () => 0, tNow: () => 0, genGain: () => 1, power: () => true, dayK: () => 0, sfx: VOID, at: VOID, say: () => {}, noise: () => {}, enterUI: () => {}, exitUI: () => {} }); });
+  await settle(); await globalThis.__facModels; await settle(); lap('모델');
+  try { await M.furnishV2.furnishRooms({ scene, RBG, world, getP: () => ({ x: 0, z: 60, floor: 0 }) }); await settle(); } catch (e) { warn.push('가구 보강 ' + e.stack); }
+  const rel = () => { RBG.relocate({ world, floors }); RBG.fixRoomRefs(world); RBG.relinkGeneric(world); RBG.settleMoved(world); RBG.fixVisible(world); RBG.principalTidy && RBG.principalTidy(world); RBG.questTidy(world); };
+  pass('인도 정리', () => M.campusPaths.cleanupCampus({ scene, floors })); pass('옮기기', rel); lap('가구 · 옮기기');
+  if (late) { LATE.sort((a, b) => a[0] - b[0]); const L = LATE.splice(0); for (const [ms, f, a] of L) { try { f(...a); } catch (e) { warn.push('늦은 일 ' + ms + ' ' + e.message); } } await settle(); pass('옮기기 2', rel); await settle(); lap('늦은 정리 ' + L.length); }
+  console.warn = cw; console.error = ce; console.info = ci; return { scene, world, floors, RBG, warn, lap, M };
+}

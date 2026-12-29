@@ -4538,7 +4538,7 @@ export function buildWorld(scene) {
     _o.position.set(x, 0, z); _o.rotation.set(0, rnd() * 6, 0); _o.scale.setScalar(rr(.6, 1.5) * (inYardFoot(x, z, .4) ? 0 : 1)); _o.updateMatrix(); grM.push(_o.matrix.clone());
   }
   _o.scale.set(1, 1, 1);
-  inst(OUT, grassG, new THREE.MeshStandardMaterial({ map: T.makeGrass(), alphaTest: .45, side: THREE.DoubleSide, roughness: 1, color: 0xb8c8a0 }), grM);
+  OUT.userData.grass = grM; OUT.userData.grassMesh = inst(OUT, grassG, new THREE.MeshStandardMaterial({ map: T.makeGrass(), alphaTest: .45, side: THREE.DoubleSide, roughness: 1, color: 0xb8c8a0 }), grM);
 
   // 하늘: 별 + 달
   const sp = []; for (let i = 0; i < 700; i++) { const a = rnd() * 6.28, e = rr(.08, 1.4); const r = 230; sp.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r); }

@@ -26,3 +26,9 @@ test('먼 모양도 땅에 닿고, 게임은 가장 낮은 화질에서 심기�
   for (const k of ['hbox', 'hpri', 'ball', 'azalea']) for (const l of [0, 1]) { let y = 9; for (const g of Object.values(M.plantGeo(k, 0, l))) { const a = g.attributes.position.array; for (let i = 1; i < a.length; i += 3) y = Math.min(y, a[i]); } assert.ok(y < .03, k + l + ' 이 떠 있다 ' + y); }
   assert.match(readFileSync(new URL('../game.js', import.meta.url), 'utf8'), /PLANTS\.setQuality\(IGPU \|\| qCur === 'low' \? 0 : 1\)/);
 });
+test('승강로 탑 자리에는 화단이 없고, 길섶 풀은 트랙 · 길 · 탑을 비우며 옛 십자 카드를 감춘다', () => {
+  const W = world(), tower = [3.33, 5.67, -5.88, -3.9], grass = []; for (let x = -48; x < 48; x += 1.7) for (let z = -40; z < 69; z += 1.7) grass.push(new THREE.Matrix4().makeTranslation(x, 0, z)); W.OUT.userData.grass = grass; const card = W.OUT.userData.grassMesh = { visible: true, userData: {} };
+  const P = installPlants({ scene: W.OUT, world: W, floors: [{ col: [] }], footprints: [[-50, 50, -4.1, 10.5], [-32, 26, -30.5, -15.9]], blocks: [tower] });
+  for (const o of P.list) assert.ok(!(o.x > tower[0] && o.x < tower[1] && o.z > tower[2] && o.z < tower[3]), '승강로 안 ' + o.k);
+  const T = P.list.filter(o => o.k === 'tuft'); assert.ok(T.length > 300, String(T.length)); assert.equal(card.visible, false); for (const o of T) { assert.ok(!(Math.abs(o.x) < 11 && o.z > 27 && o.z < 53), '트랙 위 풀'); assert.ok(!NET.some(r => o.x > r[0] && o.x < r[1] && o.z > r[2] && o.z < r[3]), '길 위 풀'); }
+});

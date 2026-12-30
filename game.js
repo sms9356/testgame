@@ -96,7 +96,7 @@ import { installRoomLife } from './roomLife.js?v=578';   // 교실 · 특별실 
 import { SITE as BC_SITE, SPOT as BC_SPOT, LEAF as BC_LEAF, KIT as BC_KIT, safeSpot as bcSafe, roomAt as bcRoom } from './bcastPlan.js?v=578'; import { installBcastLife } from './bcastLife.js?v=578'; import { makeBC, makeBcastUI } from './bcastUI.js?v=578'; import { UI as BC_TXT } from './bcastText.js?v=578'; import { cloneModel } from './rebuild/models.js?v=578';   // 방송실: 설계 · 불빛과 상호작용 · 전관방송 장비 화면
 import { installMoreLife } from './moreLife.js?v=578'; import { installStaffLife } from './staffLife.js?v=578';   // 교무실 냉장고 · 캐비닛 · 서랍 · PC · 복합기 · 수도
 import { installInteractionsPlus } from './interactionsPlus.js?v=578';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
-import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy, isStale, speakingWho } from './voice.js?v=578';
+import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy, isStale, speakingWho, storyQueued } from './voice.js?v=578';
 import { NEED_PIECES, MAIN_TRUTHS, CHOICE_IDS, ACCUSE, ACCUSE_IDS, ADULTS, ADULT_IDS, CONFRONT_IDS, normalizeStory, migrateStory, applyChoice, applyConfront, lockedReason, offered, confidence, weakAnswers, accuseWrong, readiness, evaluateEnding, e3Strong, stallTier, lostDocs, provenTruths, broadcastTodo, CH_CLOCK, progressClock, reveal, choiceLog, chapterChoices, c3Calls, fmtClock, endingVariant, airKind, ENDING_IDS } from './storyState.js?v=578';   // 이야기 v2 판정
 import { CHOICE_TEXT, ACCUSE_TEXT, ENDING_TEXT, OUTRO_V2, AUTO_HINT, RECALL, NOTES_V2, TUTORIAL, CONFRONT, DOC_LABEL, CHOICE_NAME, READY_TEXT, TRUTH_NAME, CHOICE_RESULT, JOURNAL_CHOICE, CH_SUMMARY, CH_SELECT, C3_NG, CHAPTERS } from './storyV2.js?v=578';   // 이야기 v2 글
 import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CREDITS, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, compText, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT } from './story.js?v=578';
@@ -106,7 +106,7 @@ import { hintDirector } from './minaDirector.js?v=578';   // 민아 · 무전 ·
 import { SET, saveSET, resetSET, DIFF, keyLabel } from './settings.js?v=578';
 import { detectIntegrated, createDynRes } from './igpu.js?v=578';
 import { initI18n, setLang, lang as curLang, tr as trI18n } from './i18n.js?v=578';   // 언어 패치 (한국어 · English · 日本語 · 中文)
-import { lineId as mindLineId } from './npcMind.js?v=578';
+import { lineId as mindLineId } from './npcMind.js?v=578'; import { talkVoiceId } from './talkVoice.js?v=578';
 // 로드 시간 분해: window.__boot = [[구역, ms]] (모듈 평가가 끝난 첫 줄부터 · 측정 도구가 읽는다, 비용 없음)
 function bootMark(k) { (window.__boot ||= []).push([k, Math.round(performance.now())]); const p = BOOT_P[k]; if (p != null) window.__bootProgress = p; }
 // 로딩 분석 (성능 2차): 긴 작업(50ms+) 합 · 구간별 시간 · 자원 · 텍스처 · 모델 · 셰이더 — window.__loadReport() 로 본다 (측정 스크립트용)
@@ -118,8 +118,15 @@ const bootYield = () => new Promise(r => { const c = new MessageChannel(); c.por
 bootMark('game.js 시작 (import 평가 끝)');
 initI18n();
 // 민아 · 무전 대사 녹음(voice/mn_*.mp3): 한국어일 때 자막과 같은 줄이면 그 클립을 재생 (무전 상대는 'phone' 필터) · 없으면 자막만
-const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return; const id = mindLineId(text); if (!id) return; const k = id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id, info = lineInfo(k); if (info && !info.nofile && !isStale(k)) speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터
+const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return; const id = mindLineId(text), k = id ? (id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id) : talkVoiceId(text, spk); if (!k) return; const info = lineInfo(k); if (info && !info.nofile && !isStale(k)) speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터
 window.__mindVoice = mindVoice;   // 점검용
+// 「대화하기」 창의 답: 녹음이 있는 줄을 차례로 · 다른 것을 물으면 앞 답은 끊는다 · 이야기 대사가 나오는 중이면 글로만
+let talkSeq = 0, talkOn = false;
+async function sayTalk(lines, spk) {
+  const my = ++talkSeq; if (storyQueued()) { talkOn = false; return; } if (talkOn) { stopSpeak(); talkOn = false; } if (curLang() !== 'ko' || !VS.dub || isSpeechBusy()) return;
+  const ids = lines.map(t => talkVoiceId(t, spk)).filter(k => { const i = k && lineInfo(k); return i && !i.nofile && !isStale(k); }); if (!ids.length) return;
+  talkOn = true; try { for (const k of ids) { const sec = await speak(k, spk === 'mina' ? 'spatial' : 'none'); if (my !== talkSeq) return; await new Promise(r => setTimeout(r, (sec + .25) * 1000)); if (my !== talkSeq) return; } } catch (e) { /* 글만 */ } finally { if (my === talkSeq) talkOn = false; }
+}
 const K = () => SET.keys;
 let guardRoomController = null, guardControlProps = [], guardCctvData = null, campusCctv = null;
 // CCTV 전원: 경비실 스위치 · 정전(blackout) · 발전기 멈춤(GEN.gain) — 꺼지면 카메라 LED 와 모니터가 같이 꺼진다
@@ -2169,8 +2176,8 @@ function liftEvent(ev, E, near, d) {
   else if (ev === 'jolt') { S.liftJolt(); if (in0) caption('칸이 덜컹 멈췄다'); }
   else if (ev === 'cut' || ev === 'power') { if (in0) S.liftRelay(.8); }
   else if (ev === 'warn') { S.liftWarn(); caption('문이 닫히지 않아 경고음이 울린다'); }
-  else if (ev === 'intercom' && in0) { S.liftIntercom(); LIFTV.Q.length = 0; subtitle('승강기 안내', '정전으로 운행을 멈췄습니다. 문에 기대지 말고 잠시 기다려 주십시오.', 4.6); }
-  else if (ev === 'recover' && in0) { S.liftRelay(1); subtitle('승강기 안내', '가까운 층으로 천천히 움직입니다.', 3.4); }
+  else if (ev === 'intercom' && in0) { S.liftIntercom(); LIFTV.Q.length = 0; subtitle('승강기 안내', '정전으로 운행을 멈췄습니다. 문에 기대지 말고 잠시 기다려 주십시오.', 6.2); if (!isSpeechBusy()) speak('elv_powercut', 'pa').catch(() => {}); }
+  else if (ev === 'recover' && in0) { S.liftRelay(1); subtitle('승강기 안내', '가까운 층으로 천천히 움직입니다.', 3.4); if (!isSpeechBusy()) speak('elv_recover', 'pa').catch(() => {}); }
 }
 // 달리는 소리 (가장 가까운 칸 하나)
 function liftSoundTick() { let b = null, bd = 13; if (RBG && RBG.lifts && P.floor === 0) for (const E of RBG.lifts) { if (!E.ctl.moving() && Math.abs(E.ctl.s.v) < .01) continue; const d = E.rider ? 0 : Math.hypot(E.center[0] - P.x, E.center[1] - P.z, E.y - (P.sh || 0)); if (d < bd) { bd = d; b = E; } }
@@ -4916,7 +4923,7 @@ function minaFollowTick(dt) {
     const c = MINA_CHAT.find(q => !MINA_F.used?.[q.id] && q.when());
     if (c) { (MINA_F.used ||= {})[c.id] = true; MINA_F.chatting = true; MINA_F.talkT = 28 + Math.random() * 20;
       (async () => { try { const a1 = c.mFirst ? 'mc_' + c.id + '_m' : 'mc_' + c.id + '_' + CK(), a2 = c.mFirst ? 'mc_' + c.id + '_' + CK() : 'mc_' + c.id + '_m'; await line(a1); await wait(350); if (MINA_F.on) await line(a2); } catch (e) {} finally { MINA_F.chatting = false; } })(); }
-    else { MINA_F.talkT = 70 + Math.random() * 60; if (NPCAI && NPCAI.mina.active) NPCAI.chatter(); else subtitle('민아', MINA_TALK[(Math.random() * MINA_TALK.length) | 0], 3.4); }   // 혼잣말: 10줄 · 5분 안에 같은 줄 없음 · 말 차례 큐
+    else { MINA_F.talkT = 70 + Math.random() * 60; if (NPCAI && NPCAI.mina.active) NPCAI.chatter(); else { const t = MINA_TALK[(Math.random() * MINA_TALK.length) | 0]; subtitle('민아', t, 3.4); mindVoice(t, 'mina'); } }   // 혼잣말: 10줄 · 5분 안에 같은 줄 없음 · 말 차례 큐
   }
 }
 // ── 민아 · 격자 밖 따라가기 (예전 floors[f].col 직선 걷기 대신): 동행 주인공(companion.js)과 같은 방식 ──
@@ -4939,14 +4946,14 @@ function minaTrailTick(dt) {
   mina.position.set(mx, (floors[TR.f]?.y0 || 0) + TR.y, mz); mina.visible = TR.f === P.floor; MINA_F.lastFloor = TR.f;
   minaLookTick(dt, mina.position.y);
 }
-// 민아와 대화하기 (격자 밖): 동행 주인공과 같은 선택지 창 · 글로만 · 진행에 맞춘 줄 (companion.js minaTalkAnswer)
+// 민아와 대화하기 (격자 밖): 동행 주인공과 같은 선택지 창 · 진행에 맞춘 줄 (companion.js minaTalkAnswer) · 녹음은 sayTalk
 let minaAnkleK = 0;
 async function minaTalk() {
-  MINA_F.talking = true; let text = MINA_TALK_MENU.open;
+  MINA_F.talking = true; let text = MINA_TALK_MENU.open; sayTalk([text], 'mina');
   try { for (let g = 0; g < 20; g++) {
     const i = await choose(MINA_TALK_MENU.title, text, MINA_TALK_MENU.topics.map(t => ({ label: t.label }))), tp = MINA_TALK_MENU.topics[i]; if (!tp || tp.id === 'bye') break;
     const o = objective() || {}, lines = minaTalkAnswer(tp.id, { ch: o.ch ? hintCh(o) : 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', aired: !!FL.calm }, tp.id === 'ankle' ? minaAnkleK++ : 0);
-    MINA_F.lastAnswer = { topic: tp.id, lines }; text = lines.map(x => `<p>${x}</p>`).join(''); } }
+    MINA_F.lastAnswer = { topic: tp.id, lines }; sayTalk(lines, 'mina'); text = lines.map(x => `<p>${x}</p>`).join(''); } }
   finally { MINA_F.talking = false; }
 }
 // 점검 · 테스트: 민아가 지금 벽 · 가구 속에 있나 (동행 주인공 violation() 과 같은 판정)
@@ -8036,7 +8043,7 @@ const _plC = new THREE.Vector3();
 function odTick(dt) { const O = world.OD; if (!O) return; O.root.visible = P.floor < 4; if (P.floor > 3) return; _plC.setFromMatrixPosition(camera.matrixWorld); O.tick(dt, { x: _plC.x, z: _plC.z, day: DAY.k, live: !(blackout > 0) && (ELEC?.extLive?.() ?? true), calm: SET.flashReduce || SET.noFlicker || !!SET.reduceMotion || REDUCED.on }); }   // 동상 · 공중전화 · 시계탑 (outdoorBuild.js): 거리 단계 · 바늘 · 부스 불빛
 const odSit = s => { if (SIT.chair || P.hiding) return false; SIT.back = { x: P.x, z: P.z, yaw: P.yaw }; SIT.chair = { f: P.floor, od: true }; P.sitting = true; P.crouch = P.runOn = false; P.x = s.x; P.z = s.z; P.yaw = s.yaw; P.pitch = 0; sfx.creak(); return true; };   // 바깥 의자 (일어나면 서 있던 자리로)
 function plantTick(dt) { if (!PLANTS) return; PLANTS.root.visible = P.floor < 4; if (P.floor < 4) { PLANTS.setQuality(IGPU || qCur === 'low' ? 0 : 1); PLANTS.tick(dt, { cam: _plC.setFromMatrixPosition(camera.matrixWorld), still: !!SET.reduceMotion || REDUCED.on }); } }   // 화단 · 산울타리: 거리 단계 나누기 · 바람 (움직임 줄이기면 멎는다)
-const moreBuddy = (t, s) => { const C = COMP && COMP.state; if (!C || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 7) return; setTimeout(() => { if (state === 'playing' && !isSpeechBusy() && !subtitleBusy()) subtitle(COMP_NAME[COMP.who()], t, 2.8, COMP.who()); }, 1500); };   // 같이 다니는 친구가 종류마다 한 번만 거든다 (자막만)
+const moreBuddy = (t, s) => { const C = COMP && COMP.state; if (!C || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 7) return; setTimeout(() => { if (state === 'playing' && !isSpeechBusy() && !subtitleBusy()) { subtitle(COMP_NAME[COMP.who()], t, 2.8, COMP.who()); mindVoice(t, COMP.who()); } }, 1500); };   // 같이 다니는 친구가 종류마다 한 번만 거든다
 function pondTick(dt) { const W = world.POND; if (!W || !(P.floor < 4)) return; W.tick(dt, { near: pondNear(P.x, P.z, qCur === 'low' || IGPU ? 12 : 34), camera, flash, hemi, sun: moonLight, day: DAY.k, lit: !(world.campusDesign && world.campusDesign.streetOn === false) && W.sw !== false, still: !!SET.reduceMotion || REDUCED.on, hi: !(qCur === 'low' || IGPU) }); }   // 연못: 물결 · 비친 등과 달 · 손전등이 비춘 바닥 (멀면 셈을 멈춘다)
 function poolTick(dt) {
   const W = PL.water; if (!W || state !== 'playing') return; const S = POOLP.SITE, B = POOLP.BASIN, tgt = FL.poolDrained ? B.empty : B.full;
@@ -9708,7 +9715,7 @@ await bootYield(); bootMark('installRebuild 시작');
    fails: () => { let s = 0; for (const q of world.props) s += q.fails || 0; return s; },
    mind: () => { const o = objective(); return { ch: (o && o.ch) || 1, main: o && o.main, where: o && o.loc && o.loc.where, keys: P.keys | 0, cam: !!FL.cam, lowBattery: !!P.light && P.battery < 25, late: !!FL.night && playTime > 900 }; },   // 대사 고르기: 장 · 목표 · 소지품 · 시간
    outdoor: { gateZ: GATE_Z, door: { x: GUARD_LAYOUT.doorX, z: GUARD_LAYOUT.doorZ }, cols: () => floors[0].col } }); } catch (e) { console.warn('[npcAI]', e); NPCAI = null; }
- try { COMP = installCompanion({ THREE, scene, P, R: RBG, nav: () => NPCAI, floors, npcLoad, npcVisuals, camera, collide, char: () => CHAR, now: () => playTime, debug: DEBUG,   // 동행 주인공: 고르지 않은 쪽(서연 ↔ 지훈)이 같이 다닌다 — companion.js
+ try { COMP = installCompanion({ sayTalk, THREE, scene, P, R: RBG, nav: () => NPCAI, floors, npcLoad, npcVisuals, camera, collide, char: () => CHAR, now: () => playTime, debug: DEBUG,   // 동행 주인공: 고르지 않은 쪽(서연 ↔ 지훈)이 같이 다닌다 — companion.js
    isPlaying: () => state === 'playing', subtitle, voice: id => { if (lineInfo(id)) speak(id); }, busy: () => isSpeechBusy() || subtitleBusy() || !!MINA_F.chatting, trail: PTRAIL,
    info: (COMP_INFO => () => COMP_INFO)({ sense: compSense, active: () => (introDone || gateClosed || (P.floor === 0 && P.z < GATE_Z - 3)) && (state === 'playing' || state === 'ui') && compOn(),
      ctx: () => { const o = objective() || {}; return { ch: o.ch ? hintCh(o) : 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', where: whereText(), clues: docs.map(d => d.title).filter(Boolean), cam: !!FL.cam, minaFound: !!FL.mina, keys: P.keys | 0,

@@ -34,3 +34,7 @@ teen roles are cast from the Korean voice library instead.
 * Resume: progress lives in the scratchpad `recast/progress.json`; `rc.py next N` lists the next pending lines in
   priority order, `rc.py start id=session…` records started generations, and `ap.sh` applies finished takes
   (`tools/recast_apply.py`) — applied lines are never regenerated.
+
+## v579 (2026-12-30): 글로만 나오던 말 211줄
+* `mn_*` 민아 혼잣말 · 소지품 · 무전 잡담, `tk_*` 동행과 대화하기, `tm_*` 민아와 대화하기, `ip_*` · `pip_*` 동행이 옆에 있을 때의 말, `bd_*` 거드는 한마디, `elv_powercut` · `elv_recover` 승강기 정전 안내. 새 인물은 없어 기존 배역 그대로 (민아 84 · 서연 63 · 지훈 62 · 안내 2), eleven_v4, 한 줄에 한 번, 약 4,164 크레딧.
+* 이름이 끼어드는 틀(`{}`)이 있는 줄은 녹음하지 않고 자막만. 글 ↔ 녹음 대조는 `talkVoice.js` · `tests/talkVoice.test.mjs`.

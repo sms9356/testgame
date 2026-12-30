@@ -255,6 +255,7 @@ let speechRequest = 0, playbackDone = null;
 let protectedUntil = 0, storyTail = Promise.resolve(), storyEpoch = 0;
 let storyPending = 0;
 const pendingLines = new Map();
+export const storyQueued = () => storyPending > 0;   // 이야기 대사가 나오는 중이거나 차례를 기다리는 중
 export const isSpeechBusy = () => storyPending > 0 || isVoicePlaying() || !!(typeof window !== 'undefined' && window.speechSynthesis?.speaking);
 
 // 더빙 순번: 앞 목소리가 끝날 때까지 기다렸다가 재생한다 (예전엔 새 대사가 앞 대사를 그 자리에서 끊었다)

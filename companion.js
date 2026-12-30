@@ -4,7 +4,7 @@
 //           떨어지면 길을 다시 찾고, 그래도 안 되면 '플레이어가 보지 않을 때만' 뒤쪽으로 옮긴다 (보이는 순간이동 없음)
 //   · 행동: 주인공과 같은 걷기 · 달리기 속도(moveFeel.SPEED) · 가감속 · 회전, Walk/Run/Idle 애니메이션, 플레이어가 손전등을 켜면 같이 켠다,
 //           단서 · 문 · 플레이어 쪽을 바라본다, 플레이어가 조사(UI) 중이면 멈춰 기다린다
-//   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (글로만 — 녹음 · 새 소리 없음)
+//   · 말: 장소 · 진행 · 찾은 물건 · 시간 · 가만히 있음에 맞춘 짧은 혼잣말 (쿨다운) · [E] 대화하기 (녹음이 있는 줄은 소리도 — talkVoice.js)
 //   · 끄기: 설정 '동행 캐릭터'(SET.companion) · ?nocomp (이번 실행만) — 게임 중에 바꾸면 setEnabled 로 바로 사라지고 · 다시 켜면 보이지 않는 뒤쪽에서 나타난다
 // 앞부분(대사 고르기 · 대화 · 발자취 · 판정)은 THREE 없이 동작한다 (tests/companion.test.mjs)
 import { createNPC, stepNPC, walkableAt, nearestFree, gridLOS, followGoal, behindYaw, retarget, followStop, sideStep, unstickCell, dodgeView } from './npcAI.js?v=578';
@@ -138,7 +138,7 @@ export const TALK_TOPICS = [
   { id: 'small', label: '그냥 얘기하자' },
   { id: 'bye', label: '됐어, 가자' },
 ];
-const PLACE_TALK = {
+export const PLACE_TALK = {
   bcast: { s: '방송실이야. 우리 학교 콘솔이랑 배치가 비슷해. 장비는 내가 볼게.', j: '방송실. 우리 학교 거랑은 다르겠지만, 장비는 서연이 네가 봐 줘.' },
   office: { s: '교무실 쪽이야. 학교가 숨긴 게 있다면 서류로 남아 있을 거야.', j: '교무실 쪽이야. 학교가 뭘 숨겼다면 여기 서류에 흔적이 있을 거야.' },
   guard: { s: '경비실이야. 그날 밤 누가 드나들었는지는 여기 기록에 남았겠지.', j: '경비실. 출입 기록이랑 근무 일지가 있는 곳이야.' },
@@ -150,7 +150,7 @@ const PLACE_TALK = {
   outside: { s: '바깥이야. 정문은 잠겼고… 안으로 들어갈 길을 찾아야 해.', j: '바깥이야. 정문은 잠겼어. 들어갈 수 있는 곳부터 찾자.' },
   other: { s: '나도 처음 와 보는 곳이야. 천천히 둘러보자.', j: '나도 잘 모르는 곳이야. 천천히 둘러보고 뭐 있으면 말해 줘.' },
 };
-const MINA_TALK = [   // [조건, s, j] — 앞에서부터 처음 맞는 것 (높은 단계가 먼저)
+export const MINA_TALK = [   // [조건, s, j] — 앞에서부터 처음 맞는 것 (높은 단계가 먼저)
   [c => c.minaFound, '선배를 찾았어. 이제 남은 건, 하늘 선배 이야기를 제대로 세상에 알리는 거야.', '민아를 찾았어. 이제 하늘 선배 이름을 제대로 불러 줄 차례야.'],
   [c => c.ch >= 4, '선배가 왜 혼자 왔는지 알 것 같아. 하늘 선배랑 같이 쓰던 기사가 있었어. 그걸 끝내려던 거야.', '민아는 하늘 선배랑 쓰던 기사를 혼자서라도 끝내려 했던 것 같아. 고집은 그대로네.'],
   [c => c.ch >= 3, '회의록에 선생님 다섯 명이 나와. 민아 선배도 한 명씩 찾아가서 물어보려던 것 같아.', '회의록에 나오는 교직원이 다섯 명이야. 민아가 물어봤을 때도 다들 말을 돌렸겠지.'],
@@ -158,7 +158,7 @@ const MINA_TALK = [   // [조건, s, j] — 앞에서부터 처음 맞는 것 (�
   [c => c.cam, '선배는 혼자 그날 밤 일을 캐고 있었던 거야. 영상 속 목소리… 끝까지 들어 봐야 해.', '민아는 혼자 일주일 전 일을 쫓고 있었어. 왜 나한테 말 안 했을까.'],
   [() => true, '민아 선배는 우리 서현고 방송부 3학년이야. 어젯밤에 \'1학년 1반\'이라는 메시지 하나 남기고 연락이 끊겼어.', '민아랑은 초등학교 때부터 친구야. 어젯밤 \'1학년 1반\'이라는 메시지가 마지막이었어.'],
 ];
-const SMALL_TALK = {
+export const SMALL_TALK = {
   s: ['방송부에선 밤에 녹음한 적도 많았는데… 이렇게 무서운 적은 처음이야.', '지훈아, 이거 끝나면 떡볶이 사. 약속했다?', '중간고사 끝나자마자 이러고 있을 줄 누가 알았겠어.', '선배가 그랬어. 방송은 듣는 사람이 한 명이라도 있으면 끝까지 하는 거라고.'],
   j: ['솔직히 나도 무서워. 그래도 너 혼자 보내는 것보단 낫잖아.', '휴대폰 배터리 아껴 둬. 나중에 민아한테 연락할 때 필요할 거야.', '어릴 때 민아랑 이 학교 담 넘어서 놀던 적 있어. 그땐 이렇게 넓은 줄 몰랐는데.', '나가면 제일 먼저 뭐 할 거야? …난 그냥 잠부터 자고 싶다.'],
 };
@@ -170,8 +170,8 @@ export const TALK_SHARED = {
   cluesN: '지금까지 단서 {}개. 하나씩 이어 보면 그날 밤이 보일 거야.',
   cluesLast: '제일 최근에 찾은 건 「{}」. 그게 마음에 걸려.',
 };
-const CLUES_NONE = { s: '아직 이렇다 할 건 없어. 쪽지든 사진이든, 보이는 건 다 챙기자.', j: '아직 별거 없어. 쪽지든 사진이든 보이는 건 다 챙기자.' };
-const CLUES_CAM = { s: '선배 캠코더 영상이 제일 커. 선배는 녹화를 켜 둔 채 교무실 쪽으로 갔어.', j: '민아 캠코더 영상. 그게 지금 제일 확실한 단서야.' };
+export const CLUES_NONE = { s: '아직 이렇다 할 건 없어. 쪽지든 사진이든, 보이는 건 다 챙기자.', j: '아직 별거 없어. 쪽지든 사진이든 보이는 건 다 챙기자.' };
+export const CLUES_CAM = { s: '선배 캠코더 영상이 제일 커. 선배는 녹화를 켜 둔 채 교무실 쪽으로 갔어.', j: '민아 캠코더 영상. 그게 지금 제일 확실한 단서야.' };
 const fill = (tpl, v) => tpl.replace('{}', v);
 // 대답 (순수 함수): ctx { ch, main, where, loc, clues: [제목…], cam, minaFound } · k: 잡담 순번 → 문장 배열
 export function talkAnswer(topic, ctx, who, k = 0) {
@@ -186,12 +186,12 @@ export function talkAnswer(topic, ctx, who, k = 0) {
 // 민아와 대화하기 (격자 밖에서 민아가 발자취로 따라올 때 — game.js minaFollowTick): 같은 선택지 창 · 글로만 · 진행에 맞춘 줄
 export const MINA_TALK_MENU = { title: '민아와 대화', label: '민아와 대화하기', open: '응, 왜?',
   topics: [{ id: 'hint', label: '지금 뭘 해야 하지?' }, { id: 'night', label: '그날 밤 얘기' }, { id: 'ankle', label: '발목은 괜찮아?' }, { id: 'bye', label: '됐어, 가자' }] };
-const MINA_NIGHT = [   // [조건, 줄] — 앞에서부터 처음 맞는 것
+export const MINA_NIGHT = [   // [조건, 줄] — 앞에서부터 처음 맞는 것
   [c => c.aired, '방송… 정말 나갔어. 하늘 언니도 어디선가 들었을까.'],
   [c => c.ch >= 6, '방송실만 가면 돼. 하늘 언니가 못 한 방송, 이번엔 끝까지 하자.'],
   [() => true, '그날 밤 난 여기 없었어. 들은 건 학교 발표뿐이야. 앞뒤가 안 맞아서 직접 온 거고.'],
 ];
-const MINA_ANKLE = ['아직 좀 시큰거려. 그래도 걸을 만해. 천천히만 가 줘.', '괜찮아. 네가 와 줘서 버티는 거야.'];
+export const MINA_ANKLE = ['아직 좀 시큰거려. 그래도 걸을 만해. 천천히만 가 줘.', '괜찮아. 네가 와 줘서 버티는 거야.'];
 // 대답 (순수): ctx { ch, main, loc, aired } · k: 같은 주제 순번
 export function minaTalkAnswer(topic, ctx, k = 0) {
   if (topic === 'hint') return talkAnswer('hint', ctx, 'seoyeon');
@@ -511,13 +511,13 @@ export function installCompanion(ctx) {
   let smallK = 0;
   async function talk(choose) {
     stats.talks++; C.wait = 1e9; C.lookT = 0; if (C.mode === 'nav') { n.state = 'idle'; n.t = 1e9; n.pn = 0; }
-    const w = who(); let text = TALK_OPEN[w];
+    const w = who(); let text = TALK_OPEN[w]; ctx.sayTalk?.([text], w);
     try {
       for (let guard = 0; guard < 20; guard++) {
         const i = await choose(TALK_TITLE[w], text, TALK_TOPICS.map(t => ({ label: t.label })));
         const tp = TALK_TOPICS[i]; if (!tp || tp.id === 'bye') break;
         const c = info().ctx(); const lines = talkAnswer(tp.id, c, w, tp.id === 'small' ? smallK++ : 0);
-        C.lastAnswer = { topic: tp.id, lines }; text = lines.map(s => `<p>${s}</p>`).join('');
+        C.lastAnswer = { topic: tp.id, lines }; ctx.sayTalk?.(lines, w); text = lines.map(s => `<p>${s}</p>`).join('');
       }
     } finally { C.wait = 1.2; }
   }

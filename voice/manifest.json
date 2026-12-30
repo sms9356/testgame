@@ -14997,5 +14997,4225 @@
       "flow_session_id": "kYUEYRuqbDvfSymvkYp2",
       "review_status": "listening_required"
     }
+  },
+  "mn_mutter_0": {
+    "spk": "mina",
+    "text": "…발소리, 우리 둘 것만 맞지?",
+    "dur": 2.863,
+    "baked": true,
+    "eleven": "[whispers, uneasy] …발소리, 우리 둘 것만 맞지?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, uneasy]",
+      "input_sha256": "37934e3c84236f1b77de2c3f47003ac4906f8128a498bdba4d77cc6df4052c62",
+      "audio_sha256": "54787b7dcefea10b03bd1b6d78e00a7774a1aa1286c09b49a001623be505cf3c",
+      "generation_id": "DbD5KDKo6TJIuwtYamX5",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "m74BKKyY16UQKTKuwrxs",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_1": {
+    "spk": "mina",
+    "text": "하늘 언니랑 쓰던 기사, 첫 문장은 아직 외우고 있어.",
+    "dur": 4.509,
+    "baked": true,
+    "eleven": "[softly] 하늘 언니랑 쓰던 기사, 첫 문장은 아직 외우고 있어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "b3cee3397693bf2bc8e369aca0396b376eed9fad55dd7c51272a92b8bc01065d",
+      "audio_sha256": "9e1cf45960413c1b9680e3867c73b6af787546fbd3be86ef5c30c4f58e120b5c",
+      "generation_id": "cqCd3ZKpNxsET73Inl1J",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "XW3jjamA8ZRoSOlYS9Aj",
+      "credits": 19.49805,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_2": {
+    "spk": "mina",
+    "text": "하늘 언니가 9월에 그랬어. B1 펌프실 문은 안에서 안 열린다고.",
+    "dur": 5.76,
+    "baked": true,
+    "eleven": "[quietly, serious] 하늘 언니가 구월에 그랬어. 지하 일 층 펌프실 문은 안에서 안 열린다고.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly, serious]",
+      "input_sha256": "4f312fe7cb78735838677c9de130ffcd826daf68f88c0b5bffd36705163364b2",
+      "audio_sha256": "2b7d6250487412d7c8aeede0fb9d793af5d14b9fc3776e89ab152967d8764d39",
+      "generation_id": "5hqNEXP1JdJCxy1sCoon",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "jKZ82jCXOwMiVjV8IAb1",
+      "credits": 29.997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_3": {
+    "spk": "mina",
+    "text": "조금만 천천히 가. 숨이 차.",
+    "dur": 3.748,
+    "baked": true,
+    "eleven": "[out of breath] 조금만 천천히 가. 숨이 차.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[out of breath]",
+      "input_sha256": "e339632d1e4c76810df84a1121f5b3267666ce2c0dc1c1048a668db116776019",
+      "audio_sha256": "e9ed637f1b07f1454bda203e68591ae3e0c774929eee255bee13e4627fdd803c",
+      "generation_id": "UGP8LNh28qcsIkYgsV37",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "14ggGeuL98rbuHUbCdep",
+      "credits": 15.998400000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_4": {
+    "spk": "mina",
+    "text": "경비 아저씨한테 녹음기를 내밀었더니, 문부터 닫으시더라.",
+    "dur": 4.607,
+    "baked": true,
+    "eleven": "[softly] 경비 아저씨한테 녹음기를 내밀었더니, 문부터 닫으시더라.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "c6c8f9b8024ab86b4bb3c0dfac36e29b74bc2d36d617c300fdb8852dce72b39d",
+      "audio_sha256": "f7b62063a6d64fabc41e922be415a3a5691ea8201ab2b83df3627175deeadc6f",
+      "generation_id": "9N1Ed9X7A01fBrOms3Vr",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "u0um8Wi1P0BfwdB363VY",
+      "credits": 19.997999999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_5": {
+    "spk": "mina",
+    "text": "손전등 꺼지면 말해. 내 거 아직 남았어.",
+    "dur": 3.283,
+    "baked": true,
+    "eleven": "[softly] 손전등 꺼지면 말해. 내 거 아직 남았어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "97985cc2064275d292821dfb7869e5873217e0c19aaf2b656dc5251a50c491a4",
+      "audio_sha256": "83ae64c648b2621db9e2ae5ef44d7cbe8871970b1a7207b2bb40786d41795cd8",
+      "generation_id": "1ZiyQhCT38ZlsPLyhrKn",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "EYtc4XdD0gz8uzs89rL0",
+      "credits": 15.998400000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_6": {
+    "spk": "mina",
+    "text": "증거 다 모이면, 방송실 콘솔 내가 같이 잡아 줄게.",
+    "dur": 4.245,
+    "baked": true,
+    "eleven": "[softly] 증거 다 모이면, 방송실 콘솔 내가 같이 잡아 줄게.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "2aa9d005570dd77d726ef10d0d712676b7d92d6c3392a785ef504f523ce6f82f",
+      "audio_sha256": "715219a85e1a051c8602462161ebdab32ef5f67f4436bb68a314fb5a3c3df631",
+      "generation_id": "MVTwObzph0iCJ6kkJ6m6",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "UaYEyaICrPjUty0rzQPF",
+      "credits": 18.9981,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_7": {
+    "spk": "mina",
+    "text": "복도가 이렇게 길었나. 낮에는 몰랐어.",
+    "dur": 3.745,
+    "baked": true,
+    "eleven": "[uneasy] 복도가 이렇게 길었나. 낮에는 몰랐어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[uneasy]",
+      "input_sha256": "68f94a38012528561a0f42895615ccf3dd2869a08ee74fa57a18fab9116dd31f",
+      "audio_sha256": "b82c9a56293e8f5673553cb2beeea3391637fca641a523a31d26bad8605dfef6",
+      "generation_id": "CR5AzCl6D9e28GZjMY1C",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "sT3SVJAX23nON4AzklHZ",
+      "credits": 14.9985,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_8": {
+    "spk": "mina",
+    "text": "휴교 안내문은 반듯하게 붙여 놨네. 교실은 치우다 말았으면서.",
+    "dur": 5.168,
+    "baked": true,
+    "eleven": "[softly] 휴교 안내문은 반듯하게 붙여 놨네. 교실은 치우다 말았으면서.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "c4bc7175195875e1e03fedeb44b05c0445b41870061465d1394ede9063797664",
+      "audio_sha256": "5e5ddc46a05959a070ce848c500b03a7319582bfbc35e44938523d23980f9d1b",
+      "generation_id": "t4xyN3LZsTvoTIqcuLVP",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "OcR10g9BzF2LtIJrC6zB",
+      "credits": 21.497849999999996,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_mutter_9": {
+    "spk": "mina",
+    "text": "괜찮아. 나 아직 버틸 만해.",
+    "dur": 2.854,
+    "baked": true,
+    "eleven": "[reassuring] 괜찮아. 나 아직 버틸 만해.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[reassuring]",
+      "input_sha256": "c136e44380d0084c420b2ec4ee10904c0813744c42f5bdddf0fa658116d6407d",
+      "audio_sha256": "33be870332fe27992c7e8a03a6987a24f54fa25031916b0d5d22cfa2a994b37f",
+      "generation_id": "9oUl1nv4Ihyq51ctI852",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "SI4ISGNdTnaiZ2irikCO",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_cabinet": {
+    "spk": "mina",
+    "text": "안에 든 건 그대로네. 다들 급하게 나갔나 봐.",
+    "dur": 3.964,
+    "baked": true,
+    "eleven": "[softly] 안에 든 건 그대로네. 다들 급하게 나갔나 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "4533a07df0cb8c17797765ad9d86def8be74e9c02c96c4258683f82589ed3462",
+      "audio_sha256": "a3eb2abc4cb832f6236b59a855852b43db57bf39f6ade8b66fcdbbde24ebc4d4",
+      "generation_id": "o0WvFiTA7xo3tB5dCtph",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "uII498QuM13JznOeGQHp",
+      "credits": 17.498250000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_screen": {
+    "spk": "mina",
+    "text": "일주일 전에 맞춰 둔 그대로야. 정리할 틈도 없었나 봐.",
+    "dur": 4.548,
+    "baked": true,
+    "eleven": "[softly] 일주일 전에 맞춰 둔 그대로야. 정리할 틈도 없었나 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "049ff2c4b0c6a4efece513096d9ab90ff0bc0f90d1152967552fdc07ff07c547",
+      "audio_sha256": "01c1c1c3c8ad89ec5cd0860f9af11ce4857d8becc20f6d1260e26dad1e3d8cef",
+      "generation_id": "ONS4blGa39HDOtBJfBZt",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "3aMK6LgeZ8yptMYd3Mqj",
+      "credits": 19.997999999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_pc": {
+    "spk": "mina",
+    "text": "게시판 글은 지워도 기록은 남아. 언니가 늘 그랬어.",
+    "dur": 4.672,
+    "baked": true,
+    "eleven": "[softly] 게시판 글은 지워도 기록은 남아. 언니가 늘 그랬어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "b8d4eb6dcf2286f2c4aa50e1fe7fbba0771bf2753c3cdbb30132713125e34a0e",
+      "audio_sha256": "8cdef37df4cb05d778a2c6afd5d4fbc9f607d54ea3ff3a11927b29e2939ad579",
+      "generation_id": "yVuomS1GMNDEXHEMfJEu",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "JrVZryphst5mBVUoR8Pr",
+      "credits": 18.9981,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_phone": {
+    "spk": "mina",
+    "text": "아무도 안 받네. 그날 밤에도 그랬을까.",
+    "dur": 4.155,
+    "baked": true,
+    "eleven": "[sad] 아무도 안 받네. 그날 밤에도 그랬을까.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[sad]",
+      "input_sha256": "91880b4c8086d06e2ace7fe1818e0d545e67cc3f9123963a852a349ea13b10fc",
+      "audio_sha256": "fd0950db5f81958eac0a2cbed993727ec073c0c3aad14f31fd01b2d2e39d70f1",
+      "generation_id": "ykFJiv6BBwWnHuy1lRlC",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "1qfc6G4FkSYDhhJOfzuV",
+      "credits": 13.998600000000001,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_wall": {
+    "spk": "mina",
+    "text": "누가 남긴 글씨야? 글씨체, 어디서 본 것 같은데.",
+    "dur": 4.914,
+    "baked": true,
+    "eleven": "[curious] 누가 남긴 글씨야? 글씨체, 어디서 본 것 같은데.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[curious]",
+      "input_sha256": "aaf586e8c3f4d5b24b4b519808267d4cc1d950bac986eaaa2734c3434b701a26",
+      "audio_sha256": "8358c9dbc7a98605ac5a386c6d5541c3d6d68757cab45211ff16d2d1e9fe25fa",
+      "generation_id": "ZfY0IV9dgIXwB8SN2XYm",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "j3UZCLW78Sg7xwqviU0t",
+      "credits": 18.9981,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_any_0": {
+    "spk": "mina",
+    "text": "그거, 내가 단서 보드에 붙여 둘게.",
+    "dur": 3.024,
+    "baked": true,
+    "eleven": "[softly] 그거, 내가 단서 보드에 붙여 둘게.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "be39bd3adeb354f8190daf58b402ae9168925b28e7558505602c7b897ecbde25",
+      "audio_sha256": "e97c531f2c3a7c8fd75645eff73ffb8eb903bd373651421cfb048c0109391bd7",
+      "generation_id": "k7GdwMcOa114q5wv1OjD",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "GIzwcALt0KkvhICSRVOw",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_any_1": {
+    "spk": "mina",
+    "text": "작은 거라도 놓치지 말자. 다 이어질지도 몰라.",
+    "dur": 4.044,
+    "baked": true,
+    "eleven": "[softly] 작은 거라도 놓치지 말자. 다 이어질지도 몰라.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "4d3409a3bf8127a9278dee6af1f9a8785d7338a268fcf214d5dd594541d6f4e1",
+      "audio_sha256": "ee076866d98c59893769e8eef485bdff14c0a3b91b2b86b38fa50c04ed57d2a3",
+      "generation_id": "HzVUu6L39NUV5wXUwyUE",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "C9bpCUyTSKNHtuozFDt9",
+      "credits": 17.498250000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_any_2": {
+    "spk": "mina",
+    "text": "음… 이건 기억해 두자.",
+    "dur": 2.751,
+    "baked": true,
+    "eleven": "[softly] 음… 이건 기억해 두자.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "8c3be4bca73e8fb6aecbe6e0deab12c17660c40a121271d24ded36cc55635ba2",
+      "audio_sha256": "0765d0249157938faf2bb807abfe372d09f1c05fc6e559dd0cca336f0ffe3bc3",
+      "generation_id": "zcFKdV9TxbHBxllQ3W5m",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "D55ehcBsmniFhJRKnLGu",
+      "credits": 10.998899999999999,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_exam_event": {
+    "spk": "mina",
+    "text": "방금 그거, 저절로 그런 건 아닐 거야. 시각 적어 둘게.",
+    "dur": 4.707,
+    "baked": true,
+    "eleven": "[whispers, uneasy] 방금 그거, 저절로 그런 건 아닐 거야. 시각 적어 둘게.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, uneasy]",
+      "input_sha256": "5f31a66abc94a41cf5b93bb2b770963651bf2b382d5396dbccbcddbe6ed8d6d1",
+      "audio_sha256": "a035604f7f5c936128000b17eb4ab5f57f48fde4f67b992a125205e4d7a14aa8",
+      "generation_id": "uvFYmGvWjV48ns9ravdd",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "M2dTmeOWMIos0sfsRL0c",
+      "credits": 25.497449999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_sound_look": {
+    "spk": "mina",
+    "text": "방금 그 소리… 들었어?",
+    "dur": 2.256,
+    "baked": true,
+    "eleven": "[whispers, frightened] 방금 그 소리… 들었어?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, frightened]",
+      "input_sha256": "585988808894c4373bdfa192fbd57ed405aeedd0633b23eb9868a9203c40e822",
+      "audio_sha256": "75bee55c6e96c1ea9b3bb2d1c2fa08d0bc8b9b701c5cadb66bc4993792528203",
+      "generation_id": "wn2EK3da9yPf4y72PpQ0",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "rckTf4EQE6Ft3zANEZ6i",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_idle_sit": {
+    "spk": "mina",
+    "text": "다리 아파. 잠깐 앉아 있을게, 다 보면 불러.",
+    "dur": 4.13,
+    "baked": true,
+    "eleven": "[tired] 다리 아파. 잠깐 앉아 있을게, 다 보면 불러.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[tired]",
+      "input_sha256": "9735fa20a1e25b3f0d4c052ec64b79e5d9909673847ff4136f4ced80049a35fb",
+      "audio_sha256": "948f0c26a2b9106d341ecb4c9c5520a85e0024c3e1288f8470f7f667852f13b4",
+      "generation_id": "4KktygiINbRqMjxROeCX",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "GJ1Xcf7mlruDqE0MM7hZ",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_idle_phone": {
+    "spk": "mina",
+    "text": "…여긴 신호가 안 잡혀. 시간만 보는 거야.",
+    "dur": 3.445,
+    "baked": true,
+    "eleven": "[quietly] …여긴 신호가 안 잡혀. 시간만 보는 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "b7d96eff4309bff44c9e9d6b981cf2f23573106b0d6f3cf1de97f70ab6c01172",
+      "audio_sha256": "27cca78d9de852099bdc1c956b293534135d20fcb235e6b7869f0f3295980de2",
+      "generation_id": "lo3cSEdsTaUxe7NlJENV",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "w4XFpd2FdfjYWJ3nQeRf",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_sep_found": {
+    "spk": "mina",
+    "text": "아, 여기 있었구나. 놓친 줄 알았잖아.",
+    "dur": 3.546,
+    "baked": true,
+    "eleven": "[relieved] 아, 여기 있었구나. 놓친 줄 알았잖아.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[relieved]",
+      "input_sha256": "c20e8ed2821f60e6e93412f668fdf178b3c52362d73c5f7a884f68806180aa1b",
+      "audio_sha256": "b6ef442cec851bbf63889e568f05d9c7f9d618f7e1c1b8cfda01f69a86035f20",
+      "generation_id": "pSEt6tzmtFdFkxNTe88y",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "jNJtCQ6GlZe2Q3gg5s5y",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter0_a_j": {
+    "spk": "jihun",
+    "text": "지금 같이 있지? 안부 좀 전해 줘.",
+    "dur": 2.917,
+    "baked": true,
+    "eleven": "[caring] 지금 같이 있지? 안부 좀 전해 줘.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[caring]",
+      "input_sha256": "a83a362748e6c252ce311f9a614832194f0f735c381616aab592b752148e198e",
+      "audio_sha256": "dd663e0069a0ad361f01b825059a76b2f0bfa54c4e6b3b904f8745a31b546894",
+      "generation_id": "hhblkE0k0o9SJRflnoZI",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "e3AdoFDDmuV5kBvXJdRK",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter0_a_s": {
+    "spk": "seoyeon",
+    "text": "지금 같이 있지? 안부 좀 전해 줘.",
+    "dur": 2.931,
+    "baked": true,
+    "eleven": "[caring] 지금 같이 있지? 안부 좀 전해 줘.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[caring]",
+      "input_sha256": "a83a362748e6c252ce311f9a614832194f0f735c381616aab592b752148e198e",
+      "audio_sha256": "9162666024f52604d6c0c3cad96a78887dd1e943fc02898ba76e14803b0b0d9f",
+      "generation_id": "TPEYxj9fg0Xqt0u0rq2z",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "pv5kFu9d4qTbdTLA5qi3",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_banter0_m": {
+    "spk": "mina",
+    "text": "들려. 나 괜찮아. 걱정은 고마워.",
+    "dur": 3.476,
+    "baked": true,
+    "eleven": "[warmly] 들려. 나 괜찮아. 걱정은 고마워.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "e318d88207ea55e9764b9ff82f8d5af67be9efc6c8ff498f2f5a50ae9b287e2f",
+      "audio_sha256": "5d0ec839c1b8237a7de6b7f3a1a2c21c819d4b8f516349c2386977fa8a7cd1dd",
+      "generation_id": "rZ7Wbp5tleExqZh7SMog",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "RxfUb4uHMy7duay5j1y9",
+      "credits": 13.998600000000001,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter0_b_j": {
+    "spk": "jihun",
+    "text": "둘 다 잘 있어. 금방 끝낼게.",
+    "dur": 2.405,
+    "baked": true,
+    "eleven": "[caring] 둘 다 잘 있어. 금방 끝낼게.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[caring]",
+      "input_sha256": "da417b7fe658634678eeb6a711d0af805f73ea11d27e140c7bdca5949bca0910",
+      "audio_sha256": "229deeabb8c34c587da520977b3ec2c20e52112184696fde0e84c72f99c14de2",
+      "generation_id": "NU7NoOkpxsmrslD57blD",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "Y9rtCbOHvlp4zELLNbyH",
+      "credits": 12.9987,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter0_b_s": {
+    "spk": "seoyeon",
+    "text": "둘 다 잘 있어. 금방 끝낼게.",
+    "dur": 2.528,
+    "baked": true,
+    "eleven": "[caring] 둘 다 잘 있어. 금방 끝낼게.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[caring]",
+      "input_sha256": "da417b7fe658634678eeb6a711d0af805f73ea11d27e140c7bdca5949bca0910",
+      "audio_sha256": "dd2d9143c46e21fd09f54355a33330ad9a03d77796d8c7bd220ce46f2f91c078",
+      "generation_id": "Quf4rthXLOGwN1kn0PpW",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "YCzraDGen6tkGE2aQ84z",
+      "credits": 12.9987,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter1_a_j": {
+    "spk": "jihun",
+    "text": "거기 너무 조용하다. 둘이 싸운 거 아니지?",
+    "dur": 3.373,
+    "baked": true,
+    "eleven": "[teasing] 거기 너무 조용하다. 둘이 싸운 거 아니지?",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[teasing]",
+      "input_sha256": "605fec65ae1b51121366d087fea67dd4737396adf225a20a428aaecf6fa1a76e",
+      "audio_sha256": "1c04acdd2caee7259b563daa797e4eacacb6795e99a9a7fb4d23e097abfadb96",
+      "generation_id": "Pto67JG0iOWkEL7DJZ7t",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "vqF7k2P1ZEuFLsVPHj8i",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter1_a_s": {
+    "spk": "seoyeon",
+    "text": "거기 너무 조용하다. 둘이 싸운 거 아니지?",
+    "dur": 3.618,
+    "baked": true,
+    "eleven": "[teasing] 거기 너무 조용하다. 둘이 싸운 거 아니지?",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[teasing]",
+      "input_sha256": "605fec65ae1b51121366d087fea67dd4737396adf225a20a428aaecf6fa1a76e",
+      "audio_sha256": "74ba085894d86e6f0af13d575bbda8de264a607c8c9e916af17ddbed5b9465cc",
+      "generation_id": "4WqDjj4gHABTjlnTd3fh",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "cHWoQ9X2EVIZSe0PfMKZ",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_banter1_m": {
+    "spk": "mina",
+    "text": "싸울 기운도 없어. 발소리 듣느라 바빠.",
+    "dur": 3.2,
+    "baked": true,
+    "eleven": "[tired, wry] 싸울 기운도 없어. 발소리 듣느라 바빠.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[tired, wry]",
+      "input_sha256": "f71269cd881007eaaa68a3f7c4dc4309d2b1cfccfdf0e820c43979e15a488ef6",
+      "audio_sha256": "705e3e889a6b5b36b97d0c0ab6abd14a585c963b39eca8e92552d5b982d31d67",
+      "generation_id": "r733lm4NPAfIn3wGaswf",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "JlMtq2oPQszf6e0tn8ej",
+      "credits": 17.498250000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter1_b_j": {
+    "spk": "jihun",
+    "text": "조용한 게 나아. 들어야 할 게 많거든.",
+    "dur": 2.919,
+    "baked": true,
+    "eleven": "[quietly] 조용한 게 나아. 들어야 할 게 많거든.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "d95406fdacb879db10f926ebe34a84eddd2275bd3a38c0398390f56ed561b69a",
+      "audio_sha256": "606e3b9fac14a875b5641174381b20542b027c23916182299b6ebeb2c5babb4d",
+      "generation_id": "cNRyxZRRqiayCCdMAZrz",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "tFnYogn6jrT4F49iTasT",
+      "credits": 15.998400000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter1_b_s": {
+    "spk": "seoyeon",
+    "text": "조용한 게 나아. 들어야 할 게 많거든.",
+    "dur": 3.251,
+    "baked": true,
+    "eleven": "[quietly] 조용한 게 나아. 들어야 할 게 많거든.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "d95406fdacb879db10f926ebe34a84eddd2275bd3a38c0398390f56ed561b69a",
+      "audio_sha256": "f72da2bc9fe4cc15a510a72183c8bdbebee91f411026ac685bbbc19be14f54c4",
+      "generation_id": "mp9PNrIzUHwqIxCFxGxx",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "yC1D0byRQNVIk2sKzxPy",
+      "credits": 15.998400000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter2_a_j": {
+    "spk": "jihun",
+    "text": "끝나면 떡볶이 먹으러 가자. 셋이서.",
+    "dur": 2.624,
+    "baked": true,
+    "eleven": "[warmly] 끝나면 떡볶이 먹으러 가자. 셋이서.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "bca1096f2ef96fce2004223e356d968d0b598a1cbc41eaa8e32af59e56829352",
+      "audio_sha256": "0fde0137533c703049b2035e39341aadd2225d0c020a43b3aa4baf509929eb15",
+      "generation_id": "suaX3jXrGQh0bmzb7bAD",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "507r5yCZL21QGjcRcv6M",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter2_a_s": {
+    "spk": "seoyeon",
+    "text": "끝나면 떡볶이 먹으러 가자. 셋이서.",
+    "dur": 2.749,
+    "baked": true,
+    "eleven": "[warmly] 끝나면 떡볶이 먹으러 가자. 셋이서.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "bca1096f2ef96fce2004223e356d968d0b598a1cbc41eaa8e32af59e56829352",
+      "audio_sha256": "265744f68c2a6ceede3f045e6d05b29eae5a5d6a0846a825d81057dd9cd14e63",
+      "generation_id": "g9lL258snihiRQMN5L37",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "E1ztKYzNCxod2JMDUbLT",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_banter2_m": {
+    "spk": "mina",
+    "text": "…좋아. 언니가 자주 가는 집이 있어.",
+    "dur": 3.21,
+    "baked": true,
+    "eleven": "[warmly] …좋아. 언니가 자주 가는 집이 있어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "be2411584e61b15cf1c9a9f5b1fe84fa001b00d0cd5a57f88fcd0af4086826a7",
+      "audio_sha256": "7bb1219fae967fa93ff4c13dacdd8c2753a0f08ca4d552fb661b75d73d906650",
+      "generation_id": "8pTeCehz9gV1iXUvnSA9",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "X38o9YqLmBYKFXdZvXSs",
+      "credits": 14.9985,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter2_b_j": {
+    "spk": "jihun",
+    "text": "약속했다. 그러니까 조심해서 가자.",
+    "dur": 3.166,
+    "baked": true,
+    "eleven": "[warmly] 약속했다. 그러니까 조심해서 가자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "7cadba8df8d77f711ac62dc22ccb838a2c9712eb17ff4c61aae0c97edbc33976",
+      "audio_sha256": "42bf1c6ef828f0a06ca8a00a73a403dfad270ee543de9f9704ca1fa1eb7c6f3c",
+      "generation_id": "OESRcjLPG2DGnlo2JSmy",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "AfFz92WaG9zDBjFQL9Ol",
+      "credits": 13.998600000000001,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter2_b_s": {
+    "spk": "seoyeon",
+    "text": "약속했다. 그러니까 조심해서 가자.",
+    "dur": 3.078,
+    "baked": true,
+    "eleven": "[warmly] 약속했다. 그러니까 조심해서 가자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "7cadba8df8d77f711ac62dc22ccb838a2c9712eb17ff4c61aae0c97edbc33976",
+      "audio_sha256": "c547a6f9b8dc26ddaf15c56328ce9c84403c48d4bd43abbf6c5c83fbe6002c50",
+      "generation_id": "YQ2VLhxNwxTcJlo1028c",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "CJsciLwvnPMQxu8QhjqX",
+      "credits": 13.998600000000001,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter3_a_j": {
+    "spk": "jihun",
+    "text": "취재할 때 그려 둔 학교 약도 같은 거 없대?",
+    "dur": 3.81,
+    "baked": true,
+    "eleven": "[softly] 취재할 때 그려 둔 학교 약도 같은 거 없대?",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "9b1ddd07e9f24914755957ec3147948ee7d9413659509fbc9e5d6558a539c6f1",
+      "audio_sha256": "2a6f404294e8472cb3b8df3b62d3a2cfee8e7cb1e92a91591702955485c53f3f",
+      "generation_id": "GgrF3Ds0wNhKYfjwfo5D",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "i6uRGKOf4cCrI8BnvEmn",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter3_a_s": {
+    "spk": "seoyeon",
+    "text": "취재할 때 그려 둔 학교 약도 같은 거 없대?",
+    "dur": 3.889,
+    "baked": true,
+    "eleven": "[softly] 취재할 때 그려 둔 학교 약도 같은 거 없대?",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "9b1ddd07e9f24914755957ec3147948ee7d9413659509fbc9e5d6558a539c6f1",
+      "audio_sha256": "f6800ceec7cf3b12de3dbdc46f9a5474adbd06c47dd92f791f2ce581aaec7c18",
+      "generation_id": "D4HVyegCFxta0LPhCb3R",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "uvX0rP8m07QnPALoLmzQ",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_banter3_m": {
+    "spk": "mina",
+    "text": "있는데 1층에서 끝나. 지하는 아무도 말을 안 해 줬어.",
+    "dur": 5.364,
+    "baked": true,
+    "eleven": "[softly] 있는데 일 층에서 끝나. 지하는 아무도 말을 안 해 줬어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "c1d85463677e44935249bbebc9f8e3b74690577bda9ef9640c2d877d0dc9e371",
+      "audio_sha256": "fb042519d825d04ad30db13b50e84eebbcc18ccba45bd4660f6acf5793710641",
+      "generation_id": "9feY5vZONCEbfxFYKLRi",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "RvCqDnV4Q82VZmumVmtS",
+      "credits": 20.49795,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter3_b_j": {
+    "spk": "jihun",
+    "text": "…그럼 지하는 우리가 마저 그리자.",
+    "dur": 2.55,
+    "baked": true,
+    "eleven": "[serious, quiet] …그럼 지하는 우리가 마저 그리자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious, quiet]",
+      "input_sha256": "e6bd72bde70ac59d6f998543f3951dd267911b44612c5f568653863193a0c1aa",
+      "audio_sha256": "c928418f7b4dfa17a4489b6885890746ed3ef7b928f1ea1d8303ea2bdcab6744",
+      "generation_id": "utZCaDJZr45mxLXN4CF1",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "uj7R8i6SEUa2XCnJO8Tr",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_banter3_b_s": {
+    "spk": "seoyeon",
+    "text": "…그럼 지하는 우리가 마저 그리자.",
+    "dur": 2.611,
+    "baked": true,
+    "eleven": "[serious, quiet] …그럼 지하는 우리가 마저 그리자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious, quiet]",
+      "input_sha256": "e6bd72bde70ac59d6f998543f3951dd267911b44612c5f568653863193a0c1aa",
+      "audio_sha256": "24ecf18f5cc0ea2190aff5110b776f498a3f9b85e42a4a147edded2eb9809dcf",
+      "generation_id": "s2tMK1zyPnYXuObODWhD",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "2AL73aZUf0UoTnznvOFf",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_key_see": {
+    "spk": "mina",
+    "text": "열쇠네. 고리에 붙은 이름표부터 봐. 어디 문인지 적혀 있을 거야.",
+    "dur": 5.213,
+    "baked": true,
+    "eleven": "[softly] 열쇠네. 고리에 붙은 이름표부터 봐. 어디 문인지 적혀 있을 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "58e4cfcc7939f41d8eb4e36580c5787750918e5ef7c6e1fd0dacf62d6b462321",
+      "audio_sha256": "5ca2ab2d2cb0ec23b23174e88d7dc6a24e797b2b58a666aa4194ae3c1a232022",
+      "generation_id": "bJsyeg8bW50JCxXXWGGc",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "EdgMVc18diW0FWxfRA5y",
+      "credits": 22.997700000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_key_use": {
+    "spk": "mina",
+    "text": "이 열쇠가 맞는 문, 우리가 지나온 길에 있었던 것 같아.",
+    "dur": 4.163,
+    "baked": true,
+    "eleven": "[softly] 이 열쇠가 맞는 문, 우리가 지나온 길에 있었던 것 같아.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "3a33ed5ec8cc47dfda09480c172e68642bffddcd3a973402afade028115cb48f",
+      "audio_sha256": "1cf20ca437fdec20107ec3127a64966c22fdbfa05868357b5892e40768638229",
+      "generation_id": "AqA8LFY8yeLnvqXVzaKo",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "HHwN5H10bd62z9LRe9JQ",
+      "credits": 20.49795,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_key_how": {
+    "spk": "mina",
+    "text": "잠긴 문 앞에서 그냥 지나치지 말고, 하나씩 다 대 봐.",
+    "dur": 5.16,
+    "baked": true,
+    "eleven": "[softly] 잠긴 문 앞에서 그냥 지나치지 말고, 하나씩 다 대 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "86b4d6ddf967b15db2ff7dc590d5fc7223b2d2d10142255692ee008074e1c4c9",
+      "audio_sha256": "77609538468d8a78cf65999d8f13c540c6e5602b9c3171b9646e8bfcc3f6560c",
+      "generation_id": "sLaPHKmRZ8Tg4nj4eYhp",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "aUBBhUz7lTf1ZeOyhLiw",
+      "credits": 19.997999999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_doc_see": {
+    "spk": "mina",
+    "text": "종이 냄새… 누가 일부러 남겨 둔 기록 같아.",
+    "dur": 4.058,
+    "baked": true,
+    "eleven": "[softly] 종이 냄새… 누가 일부러 남겨 둔 기록 같아.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "01fc71ba9c2355ad2d23bd63ed2fc928b8c2675946d852a5acc00f6012c84d40",
+      "audio_sha256": "a66feebb19104c9694b3807bf04f7ff901c7eba7091f0eae317fc0f7708a1bcf",
+      "generation_id": "Bex8CWMYcMdPQck9OH6D",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "ezA2Hc5mNZWKWelA4BiC",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_doc_use": {
+    "spk": "mina",
+    "text": "여기 적힌 장소, 단서 보드에 있는 거랑 겹치지 않아?",
+    "dur": 4.29,
+    "baked": true,
+    "eleven": "[softly] 여기 적힌 장소, 단서 보드에 있는 거랑 겹치지 않아?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "fce83bd9aefb2d5af07f85adcf0299c82bffe5eb2ca8a0db629ca9c112744617",
+      "audio_sha256": "b3be5c2bf50d608ad582fe29bf0bce5d60ef45a9d4b77a35933bbbb182a43520",
+      "generation_id": "HlynrM57akoXTF7WV9Sj",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "8PhjxHU51juc0E82Aazf",
+      "credits": 19.49805,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_doc_how": {
+    "spk": "mina",
+    "text": "날짜랑 이름만 따로 떼어서 봐. 다른 기록이랑 맞춰 보면 보일 거야.",
+    "dur": 5.505,
+    "baked": true,
+    "eleven": "[softly] 날짜랑 이름만 따로 떼어서 봐. 다른 기록이랑 맞춰 보면 보일 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "fdd66f2c654a433d91768da172178ecfe4ddd2a717aeac23f5df3f309ab40f7b",
+      "audio_sha256": "fa0e5c8c756978a177ead0b3ffd77b3fba8f50ef3741819db34c8d15e10f7f18",
+      "generation_id": "nMj5MzCObH3PrxN0nYHJ",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "808p1taX1dpGaUIna35H",
+      "credits": 23.49765,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_media_see": {
+    "spk": "mina",
+    "text": "녹음에 대고도 거짓말은 해. 말 말고 뒤에 깔린 소리까지 들어 봐.",
+    "dur": 5.5,
+    "baked": true,
+    "eleven": "[softly] 녹음에 대고도 거짓말은 해. 말 말고 뒤에 깔린 소리까지 들어 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "e87f89a0b8c929269bd862c5bab7c77daf33d867723369cb1173c22bdf73d22b",
+      "audio_sha256": "288ebe8133677469730f7929e50d1485b401f41862e80f824aada26bd052cf0d",
+      "generation_id": "WHYTlMxLlVOMFz2Pcg8q",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "WERLVkv0yixGpTzSO94X",
+      "credits": 22.997700000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_media_use": {
+    "spk": "mina",
+    "text": "이건 틀 수 있는 기계가 있는 곳으로 가져가야 할 것 같아.",
+    "dur": 4.165,
+    "baked": true,
+    "eleven": "[softly] 이건 틀 수 있는 기계가 있는 곳으로 가져가야 할 것 같아.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "f55c5a66fabfd23349e78d6fd85dfb555c2123aff97de22048b5153a225591c4",
+      "audio_sha256": "765ca4bbf92ae2b98572ab2e2b8d64a4283e3bac9e14dd233c5d9aed78e014ce",
+      "generation_id": "28rJlz41XXFYzrBvJKnL",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "VvMArMex4BCOq7tCKkjS",
+      "credits": 20.9979,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_media_how": {
+    "spk": "mina",
+    "text": "방송 장비 쪽이야. 전원부터 살아 있는지 봐.",
+    "dur": 3.284,
+    "baked": true,
+    "eleven": "[softly] 방송 장비 쪽이야. 전원부터 살아 있는지 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "dbf1e5a29bf9c79e0b80ba2f2c3ebab286b9972c2f5997babae6d4a98382275b",
+      "audio_sha256": "ff81684b4bbba61b680392604b108f8805eff756ae7db7e58d476dd123c973c3",
+      "generation_id": "m8eInNWsHZICmv31R1SF",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "brCgxdDNw2yeLg0YexbP",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_power_see": {
+    "spk": "mina",
+    "text": "배터리다. 이런 건 아끼지 말고, 필요한 데 써.",
+    "dur": 4.292,
+    "baked": true,
+    "eleven": "[softly] 배터리다. 이런 건 아끼지 말고, 필요한 데 써.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "21a3557e2ea35e67c2ab574aea49a5fa02a407535a853d7c7276c4e6e4948ec0",
+      "audio_sha256": "c7294fbe5c078912f06423a626c4b31e4ab2cd0f7b15ddbd1235ccad42d70710",
+      "generation_id": "RWrX1Rc6kMIP5DG6D9Cr",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "74QAUKajWgIsRGkxpcZX",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_power_use": {
+    "spk": "mina",
+    "text": "불이 꺼진 장치가 어디 있었는지 떠올려 봐.",
+    "dur": 3.554,
+    "baked": true,
+    "eleven": "[softly] 불이 꺼진 장치가 어디 있었는지 떠올려 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "58eb66e77232024d8038833c73efe563f06ce3ae948980c75960fa8970042018",
+      "audio_sha256": "fd36d09b52f674571c3d68eb5a867a7af5b1cab28979d2daa7f4c87d40d7bfbe",
+      "generation_id": "9xcCYyWeN3LBYASVGqru",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "zUhSIR7XiUfKg0Rfi8mi",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_power_how": {
+    "spk": "mina",
+    "text": "손전등이 약하면 소지품에서 바로 합쳐도 돼.",
+    "dur": 3.785,
+    "baked": true,
+    "eleven": "[softly] 손전등이 약하면 소지품에서 바로 합쳐도 돼.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "ebd0a1235191e02a7063bf7f00b49beeead3e1cbf2cdc0e3663bbcd0cade0026",
+      "audio_sha256": "92e4978c618587455c65220da08bdc23ea4bbf3d6728ed3269a98709b6b2ba76",
+      "generation_id": "SnUXLwQmPR6XTGo7cgKK",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "vT8UIMTLBvlaRFbQ3cG7",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_care_see": {
+    "spk": "mina",
+    "text": "그건 아껴 둬. 다쳤을 때 쓰는 거야.",
+    "dur": 3.021,
+    "baked": true,
+    "eleven": "[caring] 그건 아껴 둬. 다쳤을 때 쓰는 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[caring]",
+      "input_sha256": "2013494bfef6b2a65a5ad94a5369b9e66239fc1010e1c69de008032ce201717d",
+      "audio_sha256": "b6740ebe98cda08bb4c1da05adfecd1460bfeb5431fed7e1d12f0f51c326418b",
+      "generation_id": "KDHABXuOsjIcpZP5SN8M",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "GNTXrzh5idEfAIoxUzz3",
+      "credits": 14.9985,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_care_use": {
+    "spk": "mina",
+    "text": "숨이 차거나 어지러우면 참지 말고 써. 나 기다려 줄 수 있어.",
+    "dur": 5.18,
+    "baked": true,
+    "eleven": "[caring] 숨이 차거나 어지러우면 참지 말고 써. 나 기다려 줄 수 있어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[caring]",
+      "input_sha256": "a58d5169073f877c44e5f8a25fee1af05ead1a52f9b3d53133cdf7cbbc3acdc7",
+      "audio_sha256": "8dfe3792d177dda079785c4d46045ee7de591ea682f90dea59a5816d38dc5074",
+      "generation_id": "NyvJ50uhx1ZFVJZzbIe6",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "bNwQJbYrbmY0tpz0Idwq",
+      "credits": 21.997799999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_tool_see": {
+    "spk": "mina",
+    "text": "이런 건 혼자선 쓸모없어 보여도, 뭔가랑 합치면 달라져.",
+    "dur": 5.065,
+    "baked": true,
+    "eleven": "[softly] 이런 건 혼자선 쓸모없어 보여도, 뭔가랑 합치면 달라져.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "5661231382c5fec56103b9bced8f84e5084795c9ec95a893907cb499de035132",
+      "audio_sha256": "6fbdfd8d8e7b94772f301c88a9ddf2b0771ec9b22137af744a7860452fb2418a",
+      "generation_id": "EzQNkpT1KG0ZOobhLxF6",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "xCpU5wRBlNSW3mBWqBry",
+      "credits": 19.997999999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_tool_use": {
+    "spk": "mina",
+    "text": "손이 안 닿던 데, 열리지 않던 데… 거기서 써 볼 수 있지 않을까?",
+    "dur": 5.809,
+    "baked": true,
+    "eleven": "[softly] 손이 안 닿던 데, 열리지 않던 데… 거기서 써 볼 수 있지 않을까?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "e9c1cff81cdbe684d4e92c8bcd2e148a90e5a0011030eb4b7efd1983d30d6a92",
+      "audio_sha256": "8374bc4080da190064cc96b4707f2dd0b1b187c857f2104bd6d4aef740311b68",
+      "generation_id": "0M8cDA3uQSvO8jifwBvq",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "EZI6DHPWvWFYAKYAiv3z",
+      "credits": 23.49765,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_tool_how": {
+    "spk": "mina",
+    "text": "소지품 창에서 다른 물건이랑 하나씩 맞춰 봐.",
+    "dur": 3.729,
+    "baked": true,
+    "eleven": "[softly] 소지품 창에서 다른 물건이랑 하나씩 맞춰 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "06679f956b3b394a662132710dc0f4b334b417962409ef1d04777151a10ed9ce",
+      "audio_sha256": "307f154cbcc7651d4575fdd02baf9f3a876dfe6ea19b772064b0a3b19b22798c",
+      "generation_id": "RAzYKnvCKeC7OYXvI9qV",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "Ws3sSOs6SfBYIVDi73WQ",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_story_see": {
+    "spk": "mina",
+    "text": "그거, 그날 밤이랑 이어진 물건 같아. 잘 갖고 있어.",
+    "dur": 4.967,
+    "baked": true,
+    "eleven": "[softly] 그거, 그날 밤이랑 이어진 물건 같아. 잘 갖고 있어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "3d312c8adde406f075ed3c42b73071be26775f5e33c20782e44096a6d7d77542",
+      "audio_sha256": "bddf7eb6774c04430ba95dca595d8aa5cea3e246bfddc20b0b94eb9ab3a0a62a",
+      "generation_id": "PrIZ0cy71hVEmFTPRaig",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "hduEHOACY2lQEoqUZWLv",
+      "credits": 19.49805,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_story_use": {
+    "spk": "mina",
+    "text": "언젠가 이걸 꺼내 보여 줘야 할 순간이 올 거야.",
+    "dur": 3.93,
+    "baked": true,
+    "eleven": "[softly] 언젠가 이걸 꺼내 보여 줘야 할 순간이 올 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "7698f56647fc8f6078e244665cf03647498115b7360a6ce5576157a6bb0f15bc",
+      "audio_sha256": "03dec8b2a1984c806e0b24451a364da80a13e2ee299a3d8ce1140379076cef79",
+      "generation_id": "CtvQzmK31NCeEUgtPBuo",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "x4RYMoGXbIm6W2S57At6",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_again": {
+    "spk": "mina",
+    "text": "아까 보여 준 거잖아. 잘 챙기고 있지?",
+    "dur": 3.313,
+    "baked": true,
+    "eleven": "[softly] 아까 보여 준 거잖아. 잘 챙기고 있지?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "903e35344ca1e4fde103f0add1d9663326c9b1d9647cd984d396032c689b27d3",
+      "audio_sha256": "ea85386ca0e6c9d7e90619b55ac7b4f6ec2255e36b5ac3064c2edc624ab2d66f",
+      "generation_id": "Wm9nwzldEiL5hNBSjsyT",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "8oiorhNE8tcT3Zxnq5T9",
+      "credits": 15.498449999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_necklace": {
+    "spk": "mina",
+    "text": "…내가 준 목걸이. 아직 하고 다녔구나.",
+    "dur": 3.575,
+    "baked": true,
+    "eleven": "[touched] …내가 준 목걸이. 아직 하고 다녔구나.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[touched]",
+      "input_sha256": "de0bccf9f8c02ab612252c54ff0084d3835f73e3baa51c14133e9588f1bb4a3f",
+      "audio_sha256": "c63afd1943d6e19367fdad10119d1458e0bb5dfae2d0f490bbab30c8297a6f7e",
+      "generation_id": "b5imqyF87wodf2t0kdXg",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "vNMjK4Q33Msa4XE5Tw0Z",
+      "credits": 15.998400000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_nametag": {
+    "spk": "mina",
+    "text": "하늘 언니 명찰… 이름을 제대로 불러 줄 날이 와야 해.",
+    "dur": 4.769,
+    "baked": true,
+    "eleven": "[sad] 하늘 언니 명찰… 이름을 제대로 불러 줄 날이 와야 해.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[sad]",
+      "input_sha256": "52b05a1170c54295b765a049d9bdef6d4cbe223200fc592c6aad8bb84f0ac33b",
+      "audio_sha256": "d3b9536e3643ce22a02fd402f2f8268831b31da91f07e4e2ee1aec824343e635",
+      "generation_id": "MoIGVTHDAXAI01h9d3u5",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "BJ4vGzr8qi92GkkJpefE",
+      "credits": 18.49815,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_camcorder": {
+    "spk": "mina",
+    "text": "내 캠코더… 어젯밤에 찍은 거, 너도 봤지? 끝까지 봐 줘.",
+    "dur": 5.36,
+    "baked": true,
+    "eleven": "[softly, serious] 내 캠코더… 어젯밤에 찍은 거, 너도 봤지? 끝까지 봐 줘.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly, serious]",
+      "input_sha256": "413295121ce34c1f5ccdb5c6f0830527fad94fa8c159dfe54a46f1f2d424ca1a",
+      "audio_sha256": "056182d534718304d456b9ba797354a09e78cbc48bf64b305be40098031136e7",
+      "generation_id": "sUkvgONdDuYTTJmjfsWk",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "e96yDNE4R70JCSkojxGl",
+      "credits": 25.497449999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_keypiece": {
+    "spk": "mina",
+    "text": "증거 조각이야. 모일수록 그날 밤이 이야기가 돼.",
+    "dur": 4.618,
+    "baked": true,
+    "eleven": "[softly] 증거 조각이야. 모일수록 그날 밤이 이야기가 돼.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "d88b0e7e637d0b76d69c28f27485855799bb5fb61c42f65a4089b45cdc68bc18",
+      "audio_sha256": "fba36be5645cff1bf129bd250e40051e73aa93a640b11687dbdc884c1f01da83",
+      "generation_id": "vFOwXdXnGl5mfqxjHsCS",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "StVlxhT1nIW03wp4cBOv",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_gatekey": {
+    "spk": "mina",
+    "text": "다 엮었구나… 이제 이걸로 나갈 수 있어.",
+    "dur": 3.466,
+    "baked": true,
+    "eleven": "[relieved] 다 엮었구나… 이제 이걸로 나갈 수 있어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[relieved]",
+      "input_sha256": "6c717030f62db01048b6c307287a61b67ab278a0a3af00939c481b950e87ad4d",
+      "audio_sha256": "c75701d86663dc355afcaa9478fab10dfacc5b40c7f91958fa4b71cd9d38617b",
+      "generation_id": "NKoyKTxqjHJuvMHnIIaP",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "lGyaNQNmWb1Dy6D4oCCq",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_fuse_use": {
+    "spk": "mina",
+    "text": "퓨즈는 전기실이지. 지하 어딘가에 빈 자리가 있을 거야.",
+    "dur": 4.809,
+    "baked": true,
+    "eleven": "[thoughtful] 퓨즈는 전기실이지. 지하 어딘가에 빈 자리가 있을 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "35d4f24217ad8faa830433e0b84841ccd0abc84039d239347497feda9dddc899",
+      "audio_sha256": "5a1ac67d71f45032eaa4a5a0b24f0f26b04af31c59e3b228a1132eacef0d9292",
+      "generation_id": "ylVpoRIkFReHh1TjqAOw",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "o8zODW6luYPcGbSmoSMM",
+      "credits": 21.997799999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_hook_use": {
+    "spk": "mina",
+    "text": "이거면 물 근처, 손 안 닿는 데도 건질 수 있겠다.",
+    "dur": 4.654,
+    "baked": true,
+    "eleven": "[softly] 이거면 물 근처, 손 안 닿는 데도 건질 수 있겠다.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "101bb8431c631b328d6232fe1c9cafbfdd5a6274b50c68f10c063fb5d237e306",
+      "audio_sha256": "7384f3140b478fc8d94b7d3fad888dbefe191ce01b4b48c60c3c8911dd1f5704",
+      "generation_id": "elZtMOk4Xf5QjBtRrBgG",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "Se2CkWE1j6qFEZJbpxwm",
+      "credits": 18.9981,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_mop_use": {
+    "spk": "mina",
+    "text": "자루만으론 부족해. 끝에 걸 만한 걸 찾아서 묶어 봐.",
+    "dur": 4.409,
+    "baked": true,
+    "eleven": "[softly] 자루만으론 부족해. 끝에 걸 만한 걸 찾아서 묶어 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "eb648a47ca3c32adac08b7eab210896c8b88eb1d1c483f50ce797cefb1825595",
+      "audio_sha256": "46774d1dfa990e4b6b629030203b3c37ab90b7d50d5e7052c096a8ba48f04a6a",
+      "generation_id": "jBImNjfxmXkgKvQIomlS",
+      "flow_id": "ZEJfjlT5cqJJ19EYROyo",
+      "flow_session_id": "pmVJi82E7BnoCUq6DtRh",
+      "credits": 19.49805,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_emBattery_use": {
+    "spk": "mina",
+    "text": "비상등용이네. 지하 쪽, 불이 꺼져 있던 데 기억나?",
+    "dur": 4.718,
+    "baked": true,
+    "eleven": "[softly] 비상등용이네. 지하 쪽, 불이 꺼져 있던 데 기억나?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "278293276c63c9240b94e99c4ac890da66024017696ffbb791f5088d5d33ad7c",
+      "audio_sha256": "111da0fab08160f844e81fb8984757b9942196ab41d1e1a1b65d7f4e76c6e5cf",
+      "generation_id": "GAdLlj6Hx0sopfFa7OGu",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "TnDfy8TXGzhdW5Y1b5yU",
+      "credits": 18.9981,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_tapeTrio_use": {
+    "spk": "mina",
+    "text": "반주 테이프는 방송실 데스크에서 틀어야 해.",
+    "dur": 3.586,
+    "baked": true,
+    "eleven": "[softly] 반주 테이프는 방송실 데스크에서 틀어야 해.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "80d48b583cc644d9b5841d024e390bb825413890454faa2929f30a15f47ac51b",
+      "audio_sha256": "e892ee8025ec3655f3a8c1d0df69f02f7b269d0757605f49c5978f8f030cbaca",
+      "generation_id": "bPeN4TPfFfDaaTcPC4bb",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "a1v5bBtfcACq5fOR0sIG",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_bookHome_use": {
+    "spk": "mina",
+    "text": "빌린 책은 돌려줘야지. 도서실에 반납하는 데가 있었어.",
+    "dur": 4.914,
+    "baked": true,
+    "eleven": "[softly] 빌린 책은 돌려줘야지. 도서실에 반납하는 데가 있었어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "fecf26178f301778215b259f107b10bb9ef4a3197dad5c4d18873f1ada665b0f",
+      "audio_sha256": "dfce30291d94e3bfe0d3d55ffe1e643ab80be1b64b13f2506b69161b99bae8a8",
+      "generation_id": "tW5qW1f7KtOqtrUSVeuN",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "XGMQ6m8BbEXjH8uq041o",
+      "credits": 19.49805,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_letterT_use": {
+    "spk": "mina",
+    "text": "부치지 못한 편지라… 부칠 수 있는 걸 같이 찾아보자.",
+    "dur": 4.487,
+    "baked": true,
+    "eleven": "[softly] 부치지 못한 편지라… 부칠 수 있는 걸 같이 찾아보자.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "622c304e77147d64a11e59ed4b40cb1be2880a8d07f5a964d5c6097e066aed52",
+      "audio_sha256": "92fd17aaa671ae8c64b65c98911100af3677499d9c89eac4aca24e2ba679a6d2",
+      "generation_id": "FCoSNNhZ0CAmMzllMiur",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "qpESaDkxRIQH0A9kNqvd",
+      "credits": 19.49805,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_valve_use": {
+    "spk": "mina",
+    "text": "밸브 핸들이면 물을 다루는 곳이야. 수영장 근처 기계실 같은 데.",
+    "dur": 5.459,
+    "baked": true,
+    "eleven": "[softly] 밸브 핸들이면 물을 다루는 곳이야. 수영장 근처 기계실 같은 데.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "bba6ce8c78e6b6f8a0dffe8997d32435bb4b74300729c7cc8330d06b6deeb224",
+      "audio_sha256": "54039c307166c15bc05788334de1af034522cfbec9bb6ceb410c34c2c0d2f14c",
+      "generation_id": "kdADur47pNZcNGqlRhDJ",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "UBDmdb5Jeb7Qb55WYlcG",
+      "credits": 22.49775,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_booth_use": {
+    "spk": "mina",
+    "text": "체육관 무대 옆에 방송 조정실이 있었지. 거기 문 아닐까?",
+    "dur": 4.863,
+    "baked": true,
+    "eleven": "[softly] 체육관 무대 옆에 방송 조정실이 있었지. 거기 문 아닐까?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "1e221852b6f8aec2269429916d744cacf7e48e03a8037aaca5655f378de71c3e",
+      "audio_sha256": "66f45f4852ba3e6cefbe3911cda6a662664d9b9c58c1c964c8aa59a2c0c0235a",
+      "generation_id": "pH3OeLCStCI8PVT4GMNh",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "iHblgw3sSAy840Fm2zGp",
+      "credits": 20.49795,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_eqKey_use": {
+    "spk": "mina",
+    "text": "방송실 안쪽, 장비실 문이 잠겨 있었잖아.",
+    "dur": 3.933,
+    "baked": true,
+    "eleven": "[softly] 방송실 안쪽, 장비실 문이 잠겨 있었잖아.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "09c095978571a4dd2e11387843c07ccd3b01dff27f0c93eb91a80c175d18e81d",
+      "audio_sha256": "12c1fdec069ce412c94dac47f3d922f62d0fe81583833e6942199dce66440c8b",
+      "generation_id": "I6svu973lho1bHJus9Vq",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "SHLarggZbrhJZXf5a1NK",
+      "credits": 15.998400000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_item_acid_use": {
+    "spk": "mina",
+    "text": "옥상 발전기 쪽 철문, 아직 잠겨 있지? 거기에 맞을 것 같아.",
+    "dur": 5.213,
+    "baked": true,
+    "eleven": "[softly] 옥상 발전기 쪽 철문, 아직 잠겨 있지? 거기에 맞을 것 같아.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "e475eeb259de928a76598900d139a9067d1e81f42ab790fe05f016474cbdddd4",
+      "audio_sha256": "0d5e7b6e4af2f7bdb3da89c14c3f29bd75d24f7c793123b7604b8a90fc11509b",
+      "generation_id": "qvxRm3LcSpuziW1vbSy6",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "PzJHSoYCGsM7l0GXfgwa",
+      "credits": 21.997799999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_key_j": {
+    "spk": "jihun",
+    "text": "열쇠라고? 고리에 적힌 걸 읽어 줘. 어디 문인지 같이 생각해 보자.",
+    "dur": 5.183,
+    "baked": true,
+    "eleven": "[thoughtful] 열쇠라고? 고리에 적힌 걸 읽어 줘. 어디 문인지 같이 생각해 보자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "a1135e0919f5310e9b51e1ee7e3c77afcaef7559631d739998b0295e0b611701",
+      "audio_sha256": "ba75d268debff2e10b269123a80f2d8dcaca9ac4f8ba72df1cd6ecca1fe227d9",
+      "generation_id": "Yq4yqDChmFnsBxsdy57l",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "oMpqjLY7xc6Pp0EOGJqJ",
+      "credits": 25.497449999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_key_s": {
+    "spk": "seoyeon",
+    "text": "열쇠라고? 고리에 적힌 걸 읽어 줘. 어디 문인지 같이 생각해 보자.",
+    "dur": 5.451,
+    "baked": true,
+    "eleven": "[thoughtful] 열쇠라고? 고리에 적힌 걸 읽어 줘. 어디 문인지 같이 생각해 보자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "a1135e0919f5310e9b51e1ee7e3c77afcaef7559631d739998b0295e0b611701",
+      "audio_sha256": "471de0de6f2a060000610fc042f5b23d1be74add0a39b5a66b0200aa070428b9",
+      "generation_id": "rLRSL6OlJ24gouS2K5fZ",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "T75ZOT1z1htmRQRWCyRM",
+      "credits": 25.497449999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_doc_j": {
+    "spk": "jihun",
+    "text": "기록이면 날짜부터 불러 줘. 다른 데서 본 거랑 맞을지도 몰라.",
+    "dur": 4.541,
+    "baked": true,
+    "eleven": "[thoughtful] 기록이면 날짜부터 불러 줘. 다른 데서 본 거랑 맞을지도 몰라.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "066819e62d6523698090c2ea168c9e8c64d87095b1c843866c2cf15a78090ecd",
+      "audio_sha256": "2b7b293166da05052a3db89acad66441ec6aed85df0b3ee42a15f6f82dcee611",
+      "generation_id": "zmxsYSS6A0x4kAV3sEPC",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "3fBobEqtdNKOgkD2XQix",
+      "credits": 23.9976,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_doc_s": {
+    "spk": "seoyeon",
+    "text": "기록이면 날짜부터 불러 줘. 다른 데서 본 거랑 맞을지도 몰라.",
+    "dur": 4.992,
+    "baked": true,
+    "eleven": "[thoughtful] 기록이면 날짜부터 불러 줘. 다른 데서 본 거랑 맞을지도 몰라.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "066819e62d6523698090c2ea168c9e8c64d87095b1c843866c2cf15a78090ecd",
+      "audio_sha256": "d808a4c4335f544ee702a631892259b5eaef641ea77f1e9b7bc6bf9631b8cffd",
+      "generation_id": "bwwC8j8RHbE31GsgIPSY",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "Pd4UY9380mgv9q1Wm7Bh",
+      "credits": 23.9976,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_media_j": {
+    "spk": "jihun",
+    "text": "테이프? 틀 수 있는 기계가 있는 데로 가져가 봐.",
+    "dur": 3.591,
+    "baked": true,
+    "eleven": "[thoughtful] 테이프? 틀 수 있는 기계가 있는 데로 가져가 봐.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "c1b4bc8eec27ac8cf0cf599e5b644cc35794ad06936a067faf93eb3bcf6b59ef",
+      "audio_sha256": "0120c44a067f64cee6bf75a25e4c9caaf316d7ef760b3702a9676893f8b559ba",
+      "generation_id": "xQasiNV4A9HxeE7XIYpl",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "Whsl55u5E761GXCthdwX",
+      "credits": 20.49795,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_media_s": {
+    "spk": "seoyeon",
+    "text": "테이프? 틀 수 있는 기계가 있는 데로 가져가 봐.",
+    "dur": 3.725,
+    "baked": true,
+    "eleven": "[thoughtful] 테이프? 틀 수 있는 기계가 있는 데로 가져가 봐.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "c1b4bc8eec27ac8cf0cf599e5b644cc35794ad06936a067faf93eb3bcf6b59ef",
+      "audio_sha256": "17782267c0cfdeedfef806b5e743f9c948a37bf6779ffe45accca7d368614765",
+      "generation_id": "w8abOf2Jb7mYTv1tOy0q",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "kXF3JOCTnCG3FPdMs0F2",
+      "credits": 20.49795,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_power_j": {
+    "spk": "jihun",
+    "text": "배터리 아끼지 마. 꺼진 장치 생각나는 데 없어?",
+    "dur": 3.841,
+    "baked": true,
+    "eleven": "[thoughtful] 배터리 아끼지 마. 꺼진 장치 생각나는 데 없어?",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "da9acd9637ff27b182d36615d909ff36ec18b8e3fe9e494e0654923f871a3aab",
+      "audio_sha256": "69f8f9516a45436f77ed0d21dc1d494900c99e92235db90c0cff9f6f447da1be",
+      "generation_id": "Aa3nyZ6VYY6jFi9quD3P",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "ht2dqJ49UVu4DSvJeitr",
+      "credits": 19.997999999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_power_s": {
+    "spk": "seoyeon",
+    "text": "배터리 아끼지 마. 꺼진 장치 생각나는 데 없어?",
+    "dur": 3.95,
+    "baked": true,
+    "eleven": "[thoughtful] 배터리 아끼지 마. 꺼진 장치 생각나는 데 없어?",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "da9acd9637ff27b182d36615d909ff36ec18b8e3fe9e494e0654923f871a3aab",
+      "audio_sha256": "c05b5775b3965cc761444166f7e291c03e7502f6b3f486d86961b504d0370d0d",
+      "generation_id": "c4k6FC86OxnkbduXwVHn",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "IwMbZPsYU0Gi9Cmvmylc",
+      "credits": 19.997999999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_care_j": {
+    "spk": "jihun",
+    "text": "다쳤으면 바로 써. 무리하지 말고.",
+    "dur": 3.087,
+    "baked": true,
+    "eleven": "[worried] 다쳤으면 바로 써. 무리하지 말고.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[worried]",
+      "input_sha256": "1807fc94a2ead0f6e4c995bd61341948d25baefe93629a8be7ca52c1fcd4d39c",
+      "audio_sha256": "371b4c6bfd4cdcc147fb512fa53bc82063511eefde5efd3c073640b69ddee4d9",
+      "generation_id": "D4XjYhqM2mxk2zVWGSnA",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "VXyd2xv66hW3PLXfbMi5",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_care_s": {
+    "spk": "seoyeon",
+    "text": "다쳤으면 바로 써. 무리하지 말고.",
+    "dur": 3.086,
+    "baked": true,
+    "eleven": "[worried] 다쳤으면 바로 써. 무리하지 말고.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[worried]",
+      "input_sha256": "1807fc94a2ead0f6e4c995bd61341948d25baefe93629a8be7ca52c1fcd4d39c",
+      "audio_sha256": "b2e692a558998e9fb921df8b12cf699d861be86fae08b0821a162d5062b89ba6",
+      "generation_id": "vNMHfoYnuSCgIuhMkarJ",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "k1t6DofM3AkIMF5Wr2W1",
+      "credits": 14.49855,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_tool_j": {
+    "spk": "jihun",
+    "text": "그거 하나로는 애매하네. 가진 거랑 합쳐 봐.",
+    "dur": 3.621,
+    "baked": true,
+    "eleven": "[thoughtful] 그거 하나로는 애매하네. 가진 거랑 합쳐 봐.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "3a14176c9139037138c82286bd60f2bbec7093fdcc9e26ee8cbf7b3abb36ab48",
+      "audio_sha256": "9befea8af34c8f99a29968cbced82516bcc655161de6d209ea072d84038472dc",
+      "generation_id": "PoOpG1hTgJtsJ2hbNheb",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "yd6MjLpHmDBdbbddu7d6",
+      "credits": 18.9981,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_tool_s": {
+    "spk": "seoyeon",
+    "text": "그거 하나로는 애매하네. 가진 거랑 합쳐 봐.",
+    "dur": 3.93,
+    "baked": true,
+    "eleven": "[thoughtful] 그거 하나로는 애매하네. 가진 거랑 합쳐 봐.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "3a14176c9139037138c82286bd60f2bbec7093fdcc9e26ee8cbf7b3abb36ab48",
+      "audio_sha256": "9c97a314e087b3edbeddc18c8c7df8d25e4ca169bd99dc51e39d0ee54f975bb4",
+      "generation_id": "vcg7S8M01aKmPpn728WG",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "q1Z8fAYkBpmDOWDlXYrk",
+      "credits": 18.9981,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_story_j": {
+    "spk": "jihun",
+    "text": "…그건 꼭 지켜. 나중에 꼭 필요할 거야.",
+    "dur": 3.444,
+    "baked": true,
+    "eleven": "[serious] …그건 꼭 지켜. 나중에 꼭 필요할 거야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "0c1fb9c0b2153c84966bbc1f70fa2ba1c08e2ca4463d5a8647cf97176371fdf3",
+      "audio_sha256": "33b64d1b0d062d8a7a70f1dd21a774b828102bb1b30f81c48b9fb582ae95a4f8",
+      "generation_id": "1YqGiVPadkL7LmpJsvZO",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "p67ISofmcofhFCyII7El",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_radio_item_story_s": {
+    "spk": "seoyeon",
+    "text": "…그건 꼭 지켜. 나중에 꼭 필요할 거야.",
+    "dur": 3.407,
+    "baked": true,
+    "eleven": "[serious] …그건 꼭 지켜. 나중에 꼭 필요할 거야.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "0c1fb9c0b2153c84966bbc1f70fa2ba1c08e2ca4463d5a8647cf97176371fdf3",
+      "audio_sha256": "d6a43ef99422a6b9297ec7a7bd9d9f2598e70fbbbb1f6d02a818453b03049e58",
+      "generation_id": "rMNBTizKyeBi6zKQebiw",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "OZzRGGC6LcpGjykawiOM",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_decor_trophy": {
+    "spk": "mina",
+    "text": "트로피가 잔뜩이네. 상 받은 날은 다들 웃었겠지.",
+    "dur": 4.67,
+    "baked": true,
+    "eleven": "[wistful] 트로피가 잔뜩이네. 상 받은 날은 다들 웃었겠지.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[wistful]",
+      "input_sha256": "7cb3a555d377e6fe5abbedb06dea6191b1a6b9a31a37352d79563f10e3137500",
+      "audio_sha256": "fdaba2f8fb4d450111b41b7349ff363f9bb4f500eed0852bff2726cd251abeb7",
+      "generation_id": "5M29CJXOPXv4N9jRFk5L",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "KCNUvVjE9UZnPwbgcKaQ",
+      "credits": 18.49815,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_decor_motto": {
+    "spk": "mina",
+    "text": "급훈… 성실과 책임. 우리 학교 교실에도 똑같이 걸려 있어.",
+    "dur": 5.622,
+    "baked": true,
+    "eleven": "[softly] 급훈… 성실과 책임. 우리 학교 교실에도 똑같이 걸려 있어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "5a45c18ff015c699b287ee649a54e232722ac59d72363434c6090f3ab0aa316f",
+      "audio_sha256": "62eaa2518fe76e3fd6c58e8384a135fcb84946f900c8f8fa35ebbcc7b982257f",
+      "generation_id": "oqxL5qDGRhDnMq1Ah8yU",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "s1Wev9M4gbPbHmSSSJn4",
+      "credits": 20.9979,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_decor_photo": {
+    "spk": "mina",
+    "text": "단체 사진은 다들 웃고 있네. 하늘 언니는 늘 맨 끝에 섰대.",
+    "dur": 5.281,
+    "baked": true,
+    "eleven": "[wistful] 단체 사진은 다들 웃고 있네. 하늘 언니는 늘 맨 끝에 섰대.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[wistful]",
+      "input_sha256": "cf3839b485b743562e00d3d83b1634b1435135b9a5f9275490f838cd3555096b",
+      "audio_sha256": "645763c739837ae4ba63f53bd4d598d20444da69c3a12e941c4b64169151dc90",
+      "generation_id": "RtMh0ONvwkSVL88w09XT",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "ahdTeDWFUVeR0xuPr7dw",
+      "credits": 21.997799999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_decor_timetable": {
+    "spk": "mina",
+    "text": "시간표 그대로네. 내일 수업이 있을 것처럼.",
+    "dur": 3.722,
+    "baked": true,
+    "eleven": "[softly] 시간표 그대로네. 내일 수업이 있을 것처럼.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "32de7a03f693a3260f719b1dbc4b7b3f1af9903c14b0c842fe5c986dd5ce4bf2",
+      "audio_sha256": "4934f3964f6d6e26eaccb68bdf37ac5a60066fe516994331036b214bf00b92e4",
+      "generation_id": "azNmQNtuT8gtA2y9B6Bx",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "pmLZBk0qpPY2vBoxWEiX",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_decor_broken": {
+    "spk": "mina",
+    "text": "치우다 말고 갔네. 월요일 아침에 다들 급했나 봐.",
+    "dur": 4.532,
+    "baked": true,
+    "eleven": "[softly] 치우다 말고 갔네. 월요일 아침에 다들 급했나 봐.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "78037a697bc93902e3f78f2b9deb87a9852f259acad1ec32290bd54f7a5fc60b",
+      "audio_sha256": "e5934faa2c73896f59a7e639a4b720040556062207b4a3c95d31717edf9ebd1b",
+      "generation_id": "DxAXEtegItR1mepu44Yl",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "6NZ1vNF702ka4QHFawBs",
+      "credits": 18.49815,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_decor_poster": {
+    "spk": "mina",
+    "text": "포스터에 적힌 축제 날짜가 벌써 지났어. 열리지도 않았는데.",
+    "dur": 5.215,
+    "baked": true,
+    "eleven": "[softly] 포스터에 적힌 축제 날짜가 벌써 지났어. 열리지도 않았는데.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "d25e223fc2089ba2538c34fa7bfa220b40e9d6a63980b068d14550eed3d9322e",
+      "audio_sha256": "e7bd737de98e165035941ffd3dc805c4a770be689bf4d31de38a6c545157a684",
+      "generation_id": "lDtIMgZJOT9iNQxZB8rO",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "J7mLQQwn4eayvzF8ENMu",
+      "credits": 20.9979,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_decor_flag": {
+    "spk": "mina",
+    "text": "태극기 액자가 조금 기울었어. 아무도 바로잡지 않았네.",
+    "dur": 4.887,
+    "baked": true,
+    "eleven": "[softly] 태극기 액자가 조금 기울었어. 아무도 바로잡지 않았네.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "bf250ad7d87395e9257c269a0d38d0078db6a18529bf833c0ee18c39f7c7975c",
+      "audio_sha256": "7717a0077cd21e359947a550f48c69a6f958856d59483f9691bcb294b2b5968b",
+      "generation_id": "FP4KG1o1bEdmGIn2EhRa",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "liw42X2gaD0UMq7gIf16",
+      "credits": 19.49805,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_tidy_cabinet": {
+    "spk": "mina",
+    "text": "문은 닫아 둘게. 누가 열어 본 티가 나면 안 되잖아.",
+    "dur": 3.832,
+    "baked": true,
+    "eleven": "[whispers] 문은 닫아 둘게. 누가 열어 본 티가 나면 안 되잖아.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers]",
+      "input_sha256": "b0021c25495f0eda4ca87b151b687ecf46c98d64b5645bacfb4adbd688da4b23",
+      "audio_sha256": "9e416287eb793852e7c0ceaf770898ba07c8bbf21e13fd158a77353c7e3beead",
+      "generation_id": "TU8BBte2Q7NkEqSSnUCK",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "6C3eUIyAriD7A6VMhPCN",
+      "credits": 20.49795,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_tidy_blinds": {
+    "spk": "mina",
+    "text": "밖에서 보일까 봐. 내려 둘게.",
+    "dur": 2.588,
+    "baked": true,
+    "eleven": "[whispers] 밖에서 보일까 봐. 내려 둘게.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers]",
+      "input_sha256": "b25f672c858a6f4a02636056ce4a8fabe2c1f77606a22856bc9cb2a14d7aa10f",
+      "audio_sha256": "a295fecfa4504fa8348e9b2294d070d72341505a52191061c1ce484e4ba1270d",
+      "generation_id": "miC7TGo2xontWlZK4BA5",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "GidJQdQk0yak2EbYgiYG",
+      "credits": 13.998600000000001,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_seat_sit": {
+    "spk": "mina",
+    "text": "나도 잠깐 앉을게. 다리가 후들거려.",
+    "dur": 3.627,
+    "baked": true,
+    "eleven": "[tired] 나도 잠깐 앉을게. 다리가 후들거려.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[tired]",
+      "input_sha256": "5a02db1188a1fb540d35e142e78fc2db80c6175524ac0229c9cfc9855f8dbb6f",
+      "audio_sha256": "b2717a50ac1b2abd5be9f2c7b2d4ce4f9e88b46a3e0cf72cba93ae1e9b7c515e",
+      "generation_id": "fl3LVLKRxWP7ALKcW1n2",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "35QAndjak2vpOp1gp2gU",
+      "credits": 13.998600000000001,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_seat_across": {
+    "spk": "mina",
+    "text": "마주 앉으니까 꼭 상담 시간 같다.",
+    "dur": 2.96,
+    "baked": true,
+    "eleven": "[light, wry] 마주 앉으니까 꼭 상담 시간 같다.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[light, wry]",
+      "input_sha256": "d76ee27c8da821b9f9277d4db97962ad50afe36ba3a8d2fe6f46c77f97493331",
+      "audio_sha256": "90c840fb141a53418a3725a364d3cb7e5314db91d7040d769f33efa2a7943e8d",
+      "generation_id": "S010aJneQfsVDLZIlaCC",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "IcGozeGgJtEvlL1t6nve",
+      "credits": 15.998400000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "mn_seat_up": {
+    "spk": "mina",
+    "text": "가자. 나도 일어날게.",
+    "dur": 2.079,
+    "baked": true,
+    "eleven": "[softly] 가자. 나도 일어날게.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "3363bd2d727b2ca033900f468f8ac895229d962307c89a4ee54ed3187c65c87e",
+      "audio_sha256": "f79b1090b5a0b65d5e38be03025e20f002ec9507005c857c121ccf149a19f588",
+      "generation_id": "E4aGSbRuWQWfAJGLoZJi",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "lTirAOl8eb8hkdCkj30z",
+      "credits": 10.49895,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_bcast_s": {
+    "spk": "seoyeon",
+    "text": "방송실이야. 우리 학교 콘솔이랑 배치가 비슷해. 장비는 내가 볼게.",
+    "dur": 5.583,
+    "baked": true,
+    "eleven": "[quietly] 방송실이야. 우리 학교 콘솔이랑 배치가 비슷해. 장비는 내가 볼게.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "df2f0e504bc2563e110967b58a1e315053f66bac21d7a54a40836941cbd41018",
+      "audio_sha256": "15285fea23fa0639e4ebfcd7f41d6f0bea23e9fbe1078eddd88694533b7e301f",
+      "generation_id": "ChKDEoB4lAEaBIiXZeJL",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "44LE83PFfODDjY70FEW2",
+      "credits": 23.49765,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_office_s": {
+    "spk": "seoyeon",
+    "text": "교무실 쪽이야. 학교가 숨긴 게 있다면 서류로 남아 있을 거야.",
+    "dur": 5.037,
+    "baked": true,
+    "eleven": "[quietly] 교무실 쪽이야. 학교가 숨긴 게 있다면 서류로 남아 있을 거야.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "6c4baebb0c4e66b192971a1e80d065a1821995dcac152b9f1179d6c221c7450a",
+      "audio_sha256": "7d5c1207e874e79a8cd6d3c1d44ede63983ce4bfceeeb9cc7b73a81afb6d39d3",
+      "generation_id": "kxYHc6RTQ4yr3QhSpi0k",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "omluFJy5b4zNcZfczgQc",
+      "credits": 22.49775,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_guard_s": {
+    "spk": "seoyeon",
+    "text": "경비실이야. 그날 밤 누가 드나들었는지는 여기 기록에 남았겠지.",
+    "dur": 5.634,
+    "baked": true,
+    "eleven": "[quietly] 경비실이야. 그날 밤 누가 드나들었는지는 여기 기록에 남았겠지.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "02db111ab2d909f85a35d439c08b12b9d7ebbd3d532bf8d51e056390fae0f009",
+      "audio_sha256": "205bf8b5fd05c21757133037818d42bd0b6356ea44f955e726e99f49c5a52550",
+      "generation_id": "yQwljg6G7nH22SkLsT7Y",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "N9gaKdFebrHiBIeB3Gb3",
+      "credits": 22.49775,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_basement_s": {
+    "spk": "seoyeon",
+    "text": "지하야. 학생들은 원래 못 내려오는 곳이야… 왠지 그 이유를 알 것 같아.",
+    "dur": 6.809,
+    "baked": true,
+    "eleven": "[uneasy] 지하야. 학생들은 원래 못 내려오는 곳이야… 왠지 그 이유를 알 것 같아.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[uneasy]",
+      "input_sha256": "a5afb7bbf15f8612dcea5ef7bbd8df28cd6815ecba111324617c8a24d33eb8b1",
+      "audio_sha256": "1c1a5001d8086fc3a22eb704595d988da50243bc084932f2f4026eae2bfe1fcf",
+      "generation_id": "QsutrnDgX6Knsv60hljH",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "qk6Aplw9eWAxzymlTv5l",
+      "credits": 24.997500000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_annex_s": {
+    "spk": "seoyeon",
+    "text": "별관이야. 본관보다 오래된 건물이라 옛날 자료가 많을 거야.",
+    "dur": 4.663,
+    "baked": true,
+    "eleven": "[quietly] 별관이야. 본관보다 오래된 건물이라 옛날 자료가 많을 거야.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "fd4fc14eca5900524ab896018863ffbf91c352275e2e3a40af45b9b1b95bf62a",
+      "audio_sha256": "e64e51277bef30de5694236eb012e3850c55d9d4d084ad8abed7dbd1b7811225",
+      "generation_id": "Jykerf0uk4KTEXEd9rUv",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "FBWFXqMP5jcFhdoOi4F4",
+      "credits": 21.497849999999996,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_stairs_s": {
+    "spk": "seoyeon",
+    "text": "계단이야. 층마다 구조가 조금씩 달라서 헷갈리기 쉬워.",
+    "dur": 4.836,
+    "baked": true,
+    "eleven": "[quietly] 계단이야. 층마다 구조가 조금씩 달라서 헷갈리기 쉬워.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "6e635e116094cea1d471a319af09c00b40ead5d29ae21dec85b487f592306519",
+      "audio_sha256": "c49c5889262af972dbcdc6c010a08747c23d54fd64b2f96a466cb3448b249dd8",
+      "generation_id": "HHoKA4H37FLPUlCxZuu5",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "hRilAisSeebvrwO4MZKe",
+      "credits": 19.997999999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_classroom_s": {
+    "spk": "seoyeon",
+    "text": "교실이야. 책상 서랍이나 사물함에 뭐가 남아 있을지도 몰라.",
+    "dur": 4.965,
+    "baked": true,
+    "eleven": "[quietly] 교실이야. 책상 서랍이나 사물함에 뭐가 남아 있을지도 몰라.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "0e9bdf8f7290a3c4668fbcd58448fa7866aa678d8e10a09af20e4921a1de2190",
+      "audio_sha256": "335b95fc66dfd25a12ec2ec9017bd8c44494b507da4e9e2ead75ef969e9794ab",
+      "generation_id": "kO8xpWvF2te5hx3krp6l",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "8pLdOSL08nAQvBYh4X2g",
+      "credits": 21.497849999999996,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_corridor_s": {
+    "spk": "seoyeon",
+    "text": "복도야. 여기서 길 잃으면 곤란하니까, 지도 자주 확인하자.",
+    "dur": 4.985,
+    "baked": true,
+    "eleven": "[quietly] 복도야. 여기서 길 잃으면 곤란하니까, 지도 자주 확인하자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "fa09d17b8e9b7eaf1d4e5deeec02d5eb14d2b44ce22f85943527c389aef08536",
+      "audio_sha256": "69de13d63a3ab698baf0cebe5e8b8db8591ae32769439fff510a07d4c9ce2c18",
+      "generation_id": "1ToeLIq7uY6zi7oB4bEn",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "wsnF9lWsOOOovxyE3GkO",
+      "credits": 21.497849999999996,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_outside_s": {
+    "spk": "seoyeon",
+    "text": "바깥이야. 정문은 잠겼고… 안으로 들어갈 길을 찾아야 해.",
+    "dur": 4.943,
+    "baked": true,
+    "eleven": "[quietly, serious] 바깥이야. 정문은 잠겼고… 안으로 들어갈 길을 찾아야 해.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly, serious]",
+      "input_sha256": "6f42ef4ce5a67e2d9f6c9ae6887d57ae5202dfe604d40646efa18ca4184a5a72",
+      "audio_sha256": "7bcffa07d836015b8a16787e18bcd5066274f68f6aa613a03d47eb5f06223d30",
+      "generation_id": "KV2ICqPFioNA5mXz7ZeB",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "vIeDMFH3lZT6IMJKFp7r",
+      "credits": 25.497449999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_other_s": {
+    "spk": "seoyeon",
+    "text": "나도 처음 와 보는 곳이야. 천천히 둘러보자.",
+    "dur": 3.36,
+    "baked": true,
+    "eleven": "[quietly] 나도 처음 와 보는 곳이야. 천천히 둘러보자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "4fc8077c7711bad991ba4af511c191bf55359ac353d54862e0c2d13e7a81598a",
+      "audio_sha256": "ef2e827507d2a0437f66f24976b009b67c3426b5102b5898a1a7cc2a9acfc2b0",
+      "generation_id": "kooziZoF4aW1MeVInZCY",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "NDy34Sr0mDpOXGnwrf9S",
+      "credits": 17.498250000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_0_s": {
+    "spk": "seoyeon",
+    "text": "선배를 찾았어. 이제 남은 건, 하늘 선배 이야기를 제대로 세상에 알리는 거야.",
+    "dur": 5.52,
+    "baked": true,
+    "eleven": "[determined] 선배를 찾았어. 이제 남은 건, 하늘 선배 이야기를 제대로 세상에 알리는 거야.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[determined]",
+      "input_sha256": "39d647b0809553c84f06db5d6f4d090f1b91f2145689aa31b1074a74236177cd",
+      "audio_sha256": "22b69b6bf4ea66cfa1a2b569688e0896cf689aab797c90ef64bb7662d4d9fdfd",
+      "generation_id": "hjsYvpRPEa4ksjCftkSk",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "0ujjXnEWPYTusJgRmFJm",
+      "credits": 28.497149999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_1_s": {
+    "spk": "seoyeon",
+    "text": "선배가 왜 혼자 왔는지 알 것 같아. 하늘 선배랑 같이 쓰던 기사가 있었어. 그걸 끝내려던 거야.",
+    "dur": 7.46,
+    "baked": true,
+    "eleven": "[thoughtful] 선배가 왜 혼자 왔는지 알 것 같아. 하늘 선배랑 같이 쓰던 기사가 있었어. 그걸 끝내려던 거야.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "309ba924c07afcbab3556bb22816284f2ced9c82a1f5b32c1adfaba4061abb5e",
+      "audio_sha256": "d7150ed6554efa13069ae6d62e4c02cd40c46d7577f3c054bfd15cb94b3ebc66",
+      "generation_id": "faoWNZm6dcQ4DKnapk9F",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "uoXrH1TIGPOiRQ40i1pz",
+      "credits": 33.49665,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_2_s": {
+    "spk": "seoyeon",
+    "text": "회의록에 선생님 다섯 명이 나와. 민아 선배도 한 명씩 찾아가서 물어보려던 것 같아.",
+    "dur": 6.219,
+    "baked": true,
+    "eleven": "[serious] 회의록에 선생님 다섯 명이 나와. 민아 선배도 한 명씩 찾아가서 물어보려던 것 같아.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "b4aa4aab5112e4237f264e05a1351a73db91552406b612b2591a9333313c002c",
+      "audio_sha256": "cf2fdadebf300bdfba5044854a2a2b5f3c57caf92af1cf5018e92e0e8f6ea407",
+      "generation_id": "7dSikA1gEYD42sTPkX9O",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "LD7ev0rUebUsJuItQ6Qz",
+      "credits": 28.497149999999998,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_3_s": {
+    "spk": "seoyeon",
+    "text": "2008년 10월 12일. 윤하늘 선배가 사라진 날이야. 학교는 집에 가던 길이었다고 발표했고.",
+    "dur": 7.649,
+    "baked": true,
+    "eleven": "[serious] 이천팔년 시월 십이일. 윤하늘 선배가 사라진 날이야. 학교는 집에 가던 길이었다고 발표했고.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "691c8364c729b596f104b01400bcb485089b0e95e3b1fac35240593a3caef588",
+      "audio_sha256": "1da68decc5b4c453be9dbd4d81c061f970c29279b9190f2cb6b69d5b4a028f2c",
+      "generation_id": "RGNgO1dml5PXvpkzLzU4",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "3AVr1Lcag9EFIADo7tJC",
+      "credits": 30.496949999999995,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_4_s": {
+    "spk": "seoyeon",
+    "text": "선배는 혼자 그날 밤 일을 캐고 있었던 거야. 영상 속 목소리… 끝까지 들어 봐야 해.",
+    "dur": 6.96,
+    "baked": true,
+    "eleven": "[softly, worried] 선배는 혼자 그날 밤 일을 캐고 있었던 거야. 영상 속 목소리… 끝까지 들어 봐야 해.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly, worried]",
+      "input_sha256": "92af3be9746f10668344210c2a234b32ebd42fe4f99acde45856bd580b7a37f9",
+      "audio_sha256": "15d1d32cf3c3b6ac03bbfbfb9ea0356780100154485854719acb67d71bc31aa6",
+      "generation_id": "bMP66q6KI3u7uNtQBJSg",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "7zWJyVSk8NlMfCKxq1o3",
+      "credits": 32.996700000000004,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_5_s": {
+    "spk": "seoyeon",
+    "text": "민아 선배는 우리 서현고 방송부 3학년이야. 어젯밤에 '1학년 1반'이라는 메시지 하나 남기고 연락이 끊겼어.",
+    "dur": 8.366,
+    "baked": true,
+    "eleven": "[worried] 민아 선배는 우리 서현고 방송부 3학년이야. 어젯밤에 일학년 일반이라는 메시지 하나 남기고 연락이 끊겼어.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[worried]",
+      "input_sha256": "dc442845bc48b08bd490b8eb6d004073e8acae7479df8671492f07fec7b67776",
+      "audio_sha256": "dc2c152a210fa61cf991ba55eba1d8dae0fbba8740056f04fc301fb51900d67c",
+      "generation_id": "5ADY1eM8PeSH4EszC21G",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "XnXEu1xFCLps2wXJRFXL",
+      "credits": 34.49655,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_0_s": {
+    "spk": "seoyeon",
+    "text": "방송부에선 밤에 녹음한 적도 많았는데… 이렇게 무서운 적은 처음이야.",
+    "dur": 6.025,
+    "baked": true,
+    "eleven": "[nervous] 방송부에선 밤에 녹음한 적도 많았는데… 이렇게 무서운 적은 처음이야.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[nervous]",
+      "input_sha256": "2e990d3d19d7c723571592b2dcd27ed48474dae5980244c0565dc8d97cd0a454",
+      "audio_sha256": "e16a2699a511de6fe201a385107476eb3986d3b30103f93335a19164e1a0ad79",
+      "generation_id": "gKQ9nbaXoEbPi1dEG4sJ",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "S7c9pSttm0hpPWsyHkFe",
+      "credits": 23.9976,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_1_s": {
+    "spk": "seoyeon",
+    "text": "지훈아, 이거 끝나면 떡볶이 사. 약속했다?",
+    "dur": 3.583,
+    "baked": true,
+    "eleven": "[teasing] 지훈아, 이거 끝나면 떡볶이 사. 약속했다?",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[teasing]",
+      "input_sha256": "726fc895cb025e0bbb1ae2ca207d5db603cbdd739ab101e99aac8b7a03904c9b",
+      "audio_sha256": "7336b6a50633cd8b36f742abd464b5d7b1a0f20356f555249df8d8d4ac173bf9",
+      "generation_id": "cpL8TddW3FZzI2kVPqDo",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "b6PdUOymaYEyPuYRJEF6",
+      "credits": 16.9983,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_2_s": {
+    "spk": "seoyeon",
+    "text": "중간고사 끝나자마자 이러고 있을 줄 누가 알았겠어.",
+    "dur": 4.887,
+    "baked": true,
+    "eleven": "[sighs] 중간고사 끝나자마자 이러고 있을 줄 누가 알았겠어.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[sighs]",
+      "input_sha256": "356eaeacb3557d13a66fd4290c088a37957b4f91d21bb19b23b0d48b84d7a912",
+      "audio_sha256": "0765735fc3a0460fd74e1207562865c64ac805214a2b96ab3f7e93afaf4100ef",
+      "generation_id": "KkfZjPcucbyZ1ADU6DyP",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "65sCu5CEmWQC3NFD1LQ7",
+      "credits": 17.998199999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_3_s": {
+    "spk": "seoyeon",
+    "text": "선배가 그랬어. 방송은 듣는 사람이 한 명이라도 있으면 끝까지 하는 거라고.",
+    "dur": 5.977,
+    "baked": true,
+    "eleven": "[warmly] 선배가 그랬어. 방송은 듣는 사람이 한 명이라도 있으면 끝까지 하는 거라고.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "209c6c2d103e240d3d6e329c32842724130a28887a40a39a033fb63d769b0030",
+      "audio_sha256": "5be8bf1a0ac3e115bce1143bee7a04c16d8df39aaab317320a3925c01cde1dc0",
+      "generation_id": "QiJjKe7Vhyz43VrSHD9h",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "SbCwbGfCNARAvZeVRvK5",
+      "credits": 25.497449999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_cluesNone_s": {
+    "spk": "seoyeon",
+    "text": "아직 이렇다 할 건 없어. 쪽지든 사진이든, 보이는 건 다 챙기자.",
+    "dur": 5.616,
+    "baked": true,
+    "eleven": "[thoughtful] 아직 이렇다 할 건 없어. 쪽지든 사진이든, 보이는 건 다 챙기자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "c951a2709de93812dd66f2142801e4f7f9185ebf739ca5f2a31441b99e022f24",
+      "audio_sha256": "540195893df27e40ccbb15e52bca1fd6d5ccd27c32b5dc4a0a34779e57a4d99f",
+      "generation_id": "mlzLr88reOchSFVBK5m1",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "VB7WwRXDzshEShMkbEDg",
+      "credits": 24.997500000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_cluesCam_s": {
+    "spk": "seoyeon",
+    "text": "선배 캠코더 영상이 제일 커. 선배는 녹화를 켜 둔 채 교무실 쪽으로 갔어.",
+    "dur": 6.246,
+    "baked": true,
+    "eleven": "[thoughtful] 선배 캠코더 영상이 제일 커. 선배는 녹화를 켜 둔 채 교무실 쪽으로 갔어.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "8bdf981064e6e337886307b78d3f250f400aaac95802e5ea20ecce6e44baf4d5",
+      "audio_sha256": "c1b719e979974aa5b882f6a01a41a4e8389164bf0ed465cef528441c8ca5be4a",
+      "generation_id": "wmcdyCIsTUeEEzLKoTSb",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "3WKK4z6mIJlVyynpDoIz",
+      "credits": 27.49725,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_hintNone_s": {
+    "spk": "seoyeon",
+    "text": "일단 주변부터 꼼꼼히 살펴보자.",
+    "dur": 2.94,
+    "baked": true,
+    "eleven": "[calm] 일단 주변부터 꼼꼼히 살펴보자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[calm]",
+      "input_sha256": "ee8a0475ca3e7a85c962c16d38c142912f2cf29ef602411ffe4f8753346af6f7",
+      "audio_sha256": "654af50b22bade2ebecc06ca5531127ea144c893f44ce75714d6b7eba60fbbb4",
+      "generation_id": "HlHfcJU9uipPJxGoVHGk",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "dcGVp6Ab01ETLs70HH0X",
+      "credits": 11.9988,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_open_s": {
+    "spk": "seoyeon",
+    "text": "응, 왜?",
+    "dur": 1.133,
+    "baked": true,
+    "eleven": "[casual] 응, 왜?",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[casual]",
+      "input_sha256": "c326c267bdf3061f1029b744f8eb406d73079baf5008f1008fca1feeb867906b",
+      "audio_sha256": "ecb8937a771be6bae8c6e8cdde4399732f27687acb59c566e4e0561efa987a56",
+      "generation_id": "FF3zCoBwR6ZGPpVy1GdQ",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "CqKzVh4FxG2kW71i5MnA",
+      "credits": 6.999300000000001,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_call_s": {
+    "spk": "seoyeon",
+    "text": "저기, 잠깐만.",
+    "dur": 1.745,
+    "baked": true,
+    "eleven": "[whispers] 저기, 잠깐만.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers]",
+      "input_sha256": "73371c57791300f4f79fb04eedcbc7f177cd22ba7ded5e95a2f3c6f7a698a9f0",
+      "audio_sha256": "b057207a64db46bf8ae0ff0efa2999545bd09690d9ba359a505981f396703b5a",
+      "generation_id": "DIpUkCJO8GcB6f5xnKSt",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "omjbOFv0Sq7TQsBIPEp0",
+      "credits": 9.49905,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_open2_s": {
+    "spk": "seoyeon",
+    "text": "응, 왜? 뭐 찾았어?",
+    "dur": 2.079,
+    "baked": true,
+    "eleven": "[curious] 응, 왜? 뭐 찾았어?",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[curious]",
+      "input_sha256": "45f2a7bb53f37acaab63d4819e88dd515a18880569e33e5dd54f2bb69f992d70",
+      "audio_sha256": "4371982ac5d6f7379eb2a18600bee8467813ce4375a390eb99b6e33e57919736",
+      "generation_id": "hA0NABWaehi9I6ZZIBLF",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "hNInrDmHpMd32UhcyN0r",
+      "credits": 10.998899999999999,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_stuck_s": {
+    "spk": "seoyeon",
+    "text": "우리 한참 같은 데만 맴돈 것 같아. 내가 아는 거 하나 말해 줄게.",
+    "dur": 5.675,
+    "baked": true,
+    "eleven": "[thoughtful] 우리 한참 같은 데만 맴돈 것 같아. 내가 아는 거 하나 말해 줄게.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "b65ca5d4267ac8a4b00c9280433baffb97a263992b68ccdf70d20c6fd2e26429",
+      "audio_sha256": "23bf36ed3cf20d442d3dd498734a560a8173718558c6462e241395d9236c3b1a",
+      "generation_id": "GnDkHlsHQHDGBsAzgoYh",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "5ff5S4pCmeggQGepxGwh",
+      "credits": 25.497449999999997,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_item_key_s": {
+    "spk": "seoyeon",
+    "text": "열쇠네? 고리에 적힌 거 같이 보자. 어디 문인지 같이 생각해 보자.",
+    "dur": 5.24,
+    "baked": true,
+    "eleven": "[curious] 열쇠네? 고리에 적힌 거 같이 보자. 어디 문인지 같이 생각해 보자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[curious]",
+      "input_sha256": "481efbb01201acb032a5c59d7c157bef6d896eecb16c2cd1dd1e7e65b0ad778d",
+      "audio_sha256": "a5ee1cd25a8b26f1e26c98f10045b06e11a8eec48ceaff25003365aedd0955e4",
+      "generation_id": "MCld0ayFaYd8zKhrM2s1",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "skYeoiz6dEBAkOzi2kXY",
+      "credits": 23.9976,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_item_doc_s": {
+    "spk": "seoyeon",
+    "text": "기록이면 날짜부터 보자. 다른 데서 본 거랑 맞을지도 몰라.",
+    "dur": 4.546,
+    "baked": true,
+    "eleven": "[curious] 기록이면 날짜부터 보자. 다른 데서 본 거랑 맞을지도 몰라.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[curious]",
+      "input_sha256": "7a01b2eac137b4e43c8fbd89ee8780e396c0c7b324fbc1f94308dcd348221ef6",
+      "audio_sha256": "d1ad929c8b1d57bd46a69840ace5a293a23d5f67a8e229215ea1931601e9eb2d",
+      "generation_id": "Kt9C8njrYjqhSz2iCMkr",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "JX5ZCKO2ZkGHKgGJ5TpS",
+      "credits": 21.497849999999996,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_fan_s": {
+    "spk": "seoyeon",
+    "text": "시월에 선풍기를 틀어?",
+    "dur": 2.112,
+    "baked": true,
+    "eleven": "[amused] 시월에 선풍기를 틀어?",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[amused]",
+      "input_sha256": "cd650e2820a168cc2a9e3302031019584f123878347b681d72deabaa703d4afb",
+      "audio_sha256": "b0962d501d19a6d38e29a6807f72fd62be0c49dec20d25d2e4cef1cad081c361",
+      "generation_id": "vpvnJgimOCTUnrKyCESf",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "zXo26y9rdstAc1FzglEd",
+      "credits": 10.49895,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_board_s": {
+    "spk": "seoyeon",
+    "text": "그건 월요일에 누가 지우겠지.",
+    "dur": 2.728,
+    "baked": true,
+    "eleven": "[dry] 그건 월요일에 누가 지우겠지.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[dry]",
+      "input_sha256": "3c4f5f6ed9dcd613ec87ee08d3f1d235b9c9fa3542ff4460827f5ea7b92975a2",
+      "audio_sha256": "94271637cd0cc3f589f8d349aee2ee62677813ec30d853fbc593f6750d8804d2",
+      "generation_id": "vHMikmN6NYQWv18dZsh1",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "M4w3oIWNyo0aKy91DeCR",
+      "credits": 10.998899999999999,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_esh_s": {
+    "spk": "seoyeon",
+    "text": "다 젖겠다. 얼른 잠가.",
+    "dur": 2.149,
+    "baked": true,
+    "eleven": "[urgent] 다 젖겠다. 얼른 잠가.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[urgent]",
+      "input_sha256": "9d65dd2759855741e021437719fdd97ef3fcf231f2cf33e1033cca5b36d89325",
+      "audio_sha256": "b7d83d7a9c4a57b4399c9af8fd7e6c96006fe9289e76a71b87b42d4b42d2564d",
+      "generation_id": "En4uZNXm1iL97gSej7Ao",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "a17vHGEV3qb6Jiimz655",
+      "credits": 10.998899999999999,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_bbell_s": {
+    "spk": "seoyeon",
+    "text": "쉿, 너무 크게 울리잖아.",
+    "dur": 2.486,
+    "baked": true,
+    "eleven": "[whispers, urgent] 쉿, 너무 크게 울리잖아.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, urgent]",
+      "input_sha256": "37021d1d0b80a7153b033ad534c711a5b7388225726d143ec502deecec1bde76",
+      "audio_sha256": "51d2886c3e1f5f69d5ad3278ce76975b57d22a9c51b66f71604f48b58f6c10ba",
+      "generation_id": "rpidqpKw3102sv4zJW5M",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "EvprN4wzyjrNjahTntoh",
+      "credits": 16.498350000000002,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_fnt_s": {
+    "spk": "seoyeon",
+    "text": "밤에 보니까 예쁘네.",
+    "dur": 1.945,
+    "baked": true,
+    "eleven": "[warmly] 밤에 보니까 예쁘네.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "f2ce8f2a98665b9a8c7e15cfe3519d1697a7830a62399bf618e0013a3c4a6a8a",
+      "audio_sha256": "032df3879ffa6a6dbe8872b206ef960f61fd0a38fa771e9659e79c238edd6d59",
+      "generation_id": "wRogMhwlpRTX4RblMqjE",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "ogOBnAfBVkNe2VDtucZx",
+      "credits": 9.998999999999999,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_flag_s": {
+    "spk": "seoyeon",
+    "text": "그 소리, 경비실까지 들리겠다.",
+    "dur": 2.805,
+    "baked": true,
+    "eleven": "[whispers, worried] 그 소리, 경비실까지 들리겠다.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, worried]",
+      "input_sha256": "372abcf533a14b4d688956f3e167c62f5201de4244ae9eb78f4cd31fdbd32299",
+      "audio_sha256": "5546ba68a85b1e11791fb43f3fa842682ee94664bb00bd5ae529175f85bbb4d4",
+      "generation_id": "yVInzJHdkSrnQWlQ8oig",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "OruNRbkgYSWpLDqHbsII",
+      "credits": 18.49815,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_bcast_j": {
+    "spk": "jihun",
+    "text": "방송실. 우리 학교 거랑은 다르겠지만, 장비는 서연이 네가 봐 줘.",
+    "dur": 5.223,
+    "baked": true,
+    "eleven": "[quietly] 방송실. 우리 학교 거랑은 다르겠지만, 장비는 서연이 네가 봐 줘.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "03d5a5dc15b583df45c4f6ef70590051cbb79f5766c5655df112cd5205f55bc1",
+      "audio_sha256": "f86d3a68c24d6245bc5fd33b023469a7930ad941c3470d29e001028ace57dcb6",
+      "generation_id": "N9zzpVVL20Ex4raOHcga",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "ceejjAobRqmkeunYlXzy",
+      "credits": 23.49765,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_office_j": {
+    "spk": "jihun",
+    "text": "교무실 쪽이야. 학교가 뭘 숨겼다면 여기 서류에 흔적이 있을 거야.",
+    "dur": 4.764,
+    "baked": true,
+    "eleven": "[quietly] 교무실 쪽이야. 학교가 뭘 숨겼다면 여기 서류에 흔적이 있을 거야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "bcf8a74f6a5d8ed82b14b2027e7a50d9dd28bc921c87387da18acbd9e5870b56",
+      "audio_sha256": "1bbae298caa92e9b505ed8bbe78a805b2cf9aa4eceb5d42d22aec1fae8e22fda",
+      "generation_id": "coNACXYM2QhT73dIoVxE",
+      "flow_id": "KY6FvhRoedHuCm1zld9n",
+      "flow_session_id": "iJAhYtqAdsKD1GXTD2y1",
+      "credits": 23.49765,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_guard_j": {
+    "spk": "jihun",
+    "text": "경비실. 출입 기록이랑 근무 일지가 있는 곳이야.",
+    "dur": 3.795,
+    "baked": true,
+    "eleven": "[quietly] 경비실. 출입 기록이랑 근무 일지가 있는 곳이야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "3d214093a065579cad50605b937b7326ec167878bfbad0a75e57c1fcc0b55962",
+      "audio_sha256": "c311b213df0bd860be5fd0616ebc01dfb980eb31a993c56cf77f4d26ccb24904",
+      "generation_id": "EvdjVYCDKCIes0qTD36y",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "xdGh6yTGxkw2ABhEXvfZ",
+      "credits": 18,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_basement_j": {
+    "spk": "jihun",
+    "text": "지하야. 원래 학생 출입 금지 구역이고. 발밑 조심해.",
+    "dur": 4.743,
+    "baked": true,
+    "eleven": "[uneasy] 지하야. 원래 학생 출입 금지 구역이고. 발밑 조심해.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[uneasy]",
+      "input_sha256": "e093b71d3e87d6463e837671781938f4732b83b08e78d1cb75ffc3f5d6f5a45f",
+      "audio_sha256": "48a044ce2f90a144341e9ff2afe9cd41bca78fc87f2867de120cd5124534d1cd",
+      "generation_id": "cS1kf8BtgmbOX2p713CT",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "IkhijcbEY93PFwhBeQPK",
+      "credits": 19,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_annex_j": {
+    "spk": "jihun",
+    "text": "별관. 본관보다 오래됐어. 옛날 기록은 이쪽에 몰려 있을 거야.",
+    "dur": 5.304,
+    "baked": true,
+    "eleven": "[quietly] 별관. 본관보다 오래됐어. 옛날 기록은 이쪽에 몰려 있을 거야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "6b67161a2548a8f47918194e9eb6f15cb524a446682f161e024af343e279723f",
+      "audio_sha256": "eb196a64f5715ba29b492e311253a9aca801458425b912a17f0c9fa0d76f76fc",
+      "generation_id": "sii3sqYFOpWxkzMM5CBu",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "UwAiooGnkNaEj6Ud63ZB",
+      "credits": 22,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_stairs_j": {
+    "spk": "jihun",
+    "text": "계단이야. 위아래로 소리가 잘 울리니까 조용히 다니자.",
+    "dur": 4.1,
+    "baked": true,
+    "eleven": "[quietly] 계단이야. 위아래로 소리가 잘 울리니까 조용히 다니자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "7e68a32d8b02f70681b83a3462380fa84467ecd2992df4270a82e2cc749e3801",
+      "audio_sha256": "85a581b198c34584db2b50421dc3003442e7789d7712700bc9bc18f08b9f9348",
+      "generation_id": "D0qReahAGGJWUfsb2P7A",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "ir9BgcNZjtCQHfAR33kV",
+      "credits": 20,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_classroom_j": {
+    "spk": "jihun",
+    "text": "교실이야. 서랍이랑 사물함부터 보자.",
+    "dur": 3.093,
+    "baked": true,
+    "eleven": "[quietly] 교실이야. 서랍이랑 사물함부터 보자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "e22a145599087cf841b9c9b80b8b851a827890adf0965418b7dfc82a19a00458",
+      "audio_sha256": "06652f4b88c0221220e993d18a8ba77b04a7857231765adc3d9fc0323b50b9b5",
+      "generation_id": "TipFk0HOPjqYozmswU65",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "5v5lAsVPfHW9ujv3bZtz",
+      "credits": 15,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_corridor_j": {
+    "spk": "jihun",
+    "text": "복도야. 방 번호 보면서 가면 길은 안 잃어.",
+    "dur": 3.502,
+    "baked": true,
+    "eleven": "[quietly] 복도야. 방 번호 보면서 가면 길은 안 잃어.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "f11349bfa8f2538792dbb8e75b09f591fdcc1a1fc0ea76d69a1eec5b015a32a5",
+      "audio_sha256": "512dbfe040e355410adf381bb654b822e464e510ac02a2c3b5b070a090d109cf",
+      "generation_id": "dbCA1a5aARL9bVvOEH7t",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "hkEGS5IRLbHZdFHxK5rk",
+      "credits": 17,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_outside_j": {
+    "spk": "jihun",
+    "text": "바깥이야. 정문은 잠겼어. 들어갈 수 있는 곳부터 찾자.",
+    "dur": 4.0,
+    "baked": true,
+    "eleven": "[quietly, serious] 바깥이야. 정문은 잠겼어. 들어갈 수 있는 곳부터 찾자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly, serious]",
+      "input_sha256": "4be1d3329ad237ebb852f75ecef7c8c6ff85afffc6251c1b5cdb35c20cc483a7",
+      "audio_sha256": "4c8788866d3bf55a5dc4b607d0a2c3a78937f0072fcd0d2c67fe15876392ef09",
+      "generation_id": "ayV6TB4UjfttWqhIdrSM",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "QyE2vuUcbHlmlV4lslvk",
+      "credits": 25,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_place_other_j": {
+    "spk": "jihun",
+    "text": "나도 잘 모르는 곳이야. 천천히 둘러보고 뭐 있으면 말해 줘.",
+    "dur": 4.651,
+    "baked": true,
+    "eleven": "[quietly] 나도 잘 모르는 곳이야. 천천히 둘러보고 뭐 있으면 말해 줘.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly]",
+      "input_sha256": "ecf130cd77b29801929a06c79ffaede9c6fddbc8559dc45a742e0302ca29ed87",
+      "audio_sha256": "534904d72a6971f783a8814f1fc2ca88eefc43a6c5b8a4d9a34c16126c4430d3",
+      "generation_id": "2O2gJJM5ecIBsFO4SHPK",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "nCjUbMYl7CEWYtojF1bv",
+      "credits": 22,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_0_j": {
+    "spk": "jihun",
+    "text": "민아를 찾았어. 이제 하늘 선배 이름을 제대로 불러 줄 차례야.",
+    "dur": 4.374,
+    "baked": true,
+    "eleven": "[determined] 민아를 찾았어. 이제 하늘 선배 이름을 제대로 불러 줄 차례야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[determined]",
+      "input_sha256": "4e39546763af9491657b57ab20bfd66b155e2eb34b2880d837b33b4f75295bc3",
+      "audio_sha256": "c9ad3e70937c8964a699486632b5e5ebcfc0feb083d679073fb74e723dbcc6b6",
+      "generation_id": "sYoQc12IHwetsvDljNY9",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "WQLzLce0GJNHWbok4y6o",
+      "credits": 24,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_1_j": {
+    "spk": "jihun",
+    "text": "민아는 하늘 선배랑 쓰던 기사를 혼자서라도 끝내려 했던 것 같아. 고집은 그대로네.",
+    "dur": 6.408,
+    "baked": true,
+    "eleven": "[thoughtful] 민아는 하늘 선배랑 쓰던 기사를 혼자서라도 끝내려 했던 것 같아. 고집은 그대로네.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "1bd003b2668c695462272560a7db413746ef56d82d4e6db07c77e1dce5479418",
+      "audio_sha256": "024181e2781679765e628572c46d1f756ef8547d2f3f33b30177db37e2a4811f",
+      "generation_id": "0TS3rhvnT0SA7fxaUkvk",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "hDySfsQKdXOuEwvbllzJ",
+      "credits": 29,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_2_j": {
+    "spk": "jihun",
+    "text": "회의록에 나오는 교직원이 다섯 명이야. 민아가 물어봤을 때도 다들 말을 돌렸겠지.",
+    "dur": 5.682,
+    "baked": true,
+    "eleven": "[serious] 회의록에 나오는 교직원이 다섯 명이야. 민아가 물어봤을 때도 다들 말을 돌렸겠지.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "8dc44fee0424499ccb3a8d922a474c0ead906f2db456017dc2ee66e03a465aff",
+      "audio_sha256": "ec4ef9ef1ce94ecef943b2312df0db9c629068ea80c4b3fbc12c17b10b4e2672",
+      "generation_id": "mnAG0DaGKbZlDQ6k87pb",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "Ie8iDSxgUPMBvbe47v0v",
+      "credits": 27,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_3_j": {
+    "spk": "jihun",
+    "text": "일주일 전 오늘, 윤하늘이라는 학생이 사라졌어. 경비 일지는 그날 밤만 찢겨 있고.",
+    "dur": 6.359,
+    "baked": true,
+    "eleven": "[serious] 일주일 전 오늘, 윤하늘이라는 학생이 사라졌어. 경비 일지는 그날 밤만 찢겨 있고.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "5fa9047acc825d9db91498010b6924bd9ce55b5122e963d90319f8cd995dd556",
+      "audio_sha256": "c8595015da590ba985d89bb4a701b0616e4407fe960156519fbe514c73e5ff78",
+      "generation_id": "dFvbCcRduA4tkefIuMUY",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "fXC2U6KnmeggXcsXzpNZ",
+      "credits": 28,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_4_j": {
+    "spk": "jihun",
+    "text": "민아는 혼자 일주일 전 일을 쫓고 있었어. 왜 나한테 말 안 했을까.",
+    "dur": 5.2,
+    "baked": true,
+    "eleven": "[softly, worried] 민아는 혼자 일주일 전 일을 쫓고 있었어. 왜 나한테 말 안 했을까.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly, worried]",
+      "input_sha256": "8e8650c9e78eb65eb6f2114bc71c4216c7079297098292449c20bd8cb7e2ce51",
+      "audio_sha256": "9136dbaccd398f4f5ba030136c8df110e805245b63a8466ca38c89fc37b23a46",
+      "generation_id": "OrEqOPNkE5tVrEiZjHSf",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "d2pkuge7vGz7h7sqMsRp",
+      "credits": 28,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_mina_5_j": {
+    "spk": "jihun",
+    "text": "민아랑은 초등학교 때부터 친구야. 어젯밤 '1학년 1반'이라는 메시지가 마지막이었어.",
+    "dur": 6.379,
+    "baked": true,
+    "eleven": "[worried] 민아랑은 초등학교 때부터 친구야. 어젯밤 일학년 일반이라는 메시지가 마지막이었어.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[worried]",
+      "input_sha256": "7e1c101815dc9ebdecdcc68a262e97644c47dcdf90bef83764750e0145bbcb1b",
+      "audio_sha256": "8cfbfa737fff1c686f98ee854968d4927eceda8dd6bf243a6cc31abd1d44166e",
+      "generation_id": "ciK2KGAsaYTtkQOMprvj",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "Evl0FNTI2PkHZmal88jW",
+      "credits": 27,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_0_j": {
+    "spk": "jihun",
+    "text": "솔직히 나도 무서워. 그래도 너 혼자 보내는 것보단 낫잖아.",
+    "dur": 5.435,
+    "baked": true,
+    "eleven": "[nervous] 솔직히 나도 무서워. 그래도 너 혼자 보내는 것보단 낫잖아.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[nervous]",
+      "input_sha256": "bb90781ac8c750cbbf1e34d38e6388f0bec782cef174a71902602698abe3b65a",
+      "audio_sha256": "5b38077f00cf2c26aaad9c703f85a8a010ee1755fce042ac7d4cd1afaed99b51",
+      "generation_id": "hHjVa8ymIINVYiAScv2a",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "gNY5xMEeKVMrVAgxFeBA",
+      "credits": 21,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_1_j": {
+    "spk": "jihun",
+    "text": "휴대폰 배터리 아껴 둬. 나중에 민아한테 연락할 때 필요할 거야.",
+    "dur": 4.408,
+    "baked": true,
+    "eleven": "[calm] 휴대폰 배터리 아껴 둬. 나중에 민아한테 연락할 때 필요할 거야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[calm]",
+      "input_sha256": "1b561cd68b1032645d56495f91537773971d56d0c740548c1ff2edcf1d68c9f3",
+      "audio_sha256": "0e6bf6f81a919ed52c603cb35f949414da070acc0ac5cf6c9d349bbce5737c93",
+      "generation_id": "EKc7NIlg12NZrkhqn6EK",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "dMoG7yCRklxUJfbKDtj2",
+      "credits": 21,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_2_j": {
+    "spk": "jihun",
+    "text": "어릴 때 민아랑 이 학교 담 넘어서 놀던 적 있어. 그땐 이렇게 넓은 줄 몰랐는데.",
+    "dur": 6.252,
+    "baked": true,
+    "eleven": "[wistful] 어릴 때 민아랑 이 학교 담 넘어서 놀던 적 있어. 그땐 이렇게 넓은 줄 몰랐는데.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[wistful]",
+      "input_sha256": "ff74632bf3548811126a76570f0813fa9a541cde2b7a50d4194a62fae27024a4",
+      "audio_sha256": "186a3fb635c9c6b4aeaaa0278ead0fbfdddcf69556e3f7d757eee12144d41f93",
+      "generation_id": "91CMY9LBNkKX51T2sdPn",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "HFSiM0Fl06JQ2KIUQobr",
+      "credits": 28,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_small_3_j": {
+    "spk": "jihun",
+    "text": "나가면 제일 먼저 뭐 할 거야? …난 그냥 잠부터 자고 싶다.",
+    "dur": 4.8,
+    "baked": true,
+    "eleven": "[tired, wry] 나가면 제일 먼저 뭐 할 거야? …난 그냥 잠부터 자고 싶다.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[tired, wry]",
+      "input_sha256": "263bc4647ac02963a9e1b325f92c3c3aea6f8a6e7ffb5357e893c0262a59f199",
+      "audio_sha256": "eb7307bd427d2398d11779247c0d93080003797e88985de7b4de77ebd08bb7ff",
+      "generation_id": "0j9hyim9l3iKnoZDQPkt",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "9b24WqczBkLF6zGmJ9yg",
+      "credits": 23,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_cluesNone_j": {
+    "spk": "jihun",
+    "text": "아직 별거 없어. 쪽지든 사진이든 보이는 건 다 챙기자.",
+    "dur": 4.143,
+    "baked": true,
+    "eleven": "[thoughtful] 아직 별거 없어. 쪽지든 사진이든 보이는 건 다 챙기자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "4f3d4769a37ee05c6b9a86da8af103a81ca2ca445026b3fd381aca92fa03c6ab",
+      "audio_sha256": "989b502a916d169b78bd4f7805036adbffb63781b6d29608122d78c5d31e58bc",
+      "generation_id": "dXGSDbHdGtn8Gb9pTDFW",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "0kUQxp3tgTbn0ofgo6G8",
+      "credits": 22,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_cluesCam_j": {
+    "spk": "jihun",
+    "text": "민아 캠코더 영상. 그게 지금 제일 확실한 단서야.",
+    "dur": 3.883,
+    "baked": true,
+    "eleven": "[thoughtful] 민아 캠코더 영상. 그게 지금 제일 확실한 단서야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "71605ff38d868c0aac3d1a5652f32925df0d21655ec81f54edc9ec915bfe01a1",
+      "audio_sha256": "db808aaa72d0737d2ac15ba420f459f52c99f653800878a5d084df676d5fb222",
+      "generation_id": "QbFGo2q7L1Sia8wHbmx7",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "hUsffedzBBSPdqnLIYrk",
+      "credits": 20,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_hintNone_j": {
+    "spk": "jihun",
+    "text": "일단 주변부터 꼼꼼히 살펴보자.",
+    "dur": 2.77,
+    "baked": true,
+    "eleven": "[calm] 일단 주변부터 꼼꼼히 살펴보자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[calm]",
+      "input_sha256": "ee8a0475ca3e7a85c962c16d38c142912f2cf29ef602411ffe4f8753346af6f7",
+      "audio_sha256": "22146f01db14dd1aa47b545f039c45b899a51f0703aa0a0176c6e9e4c470964f",
+      "generation_id": "lONdhKo5GrjV1wZRZFG1",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "sehp62hFbWA95Fzt9LSi",
+      "credits": 12,
+      "review_status": "listening_required"
+    }
+  },
+  "tk_open_j": {
+    "spk": "jihun",
+    "text": "응, 말해.",
+    "dur": 1.112,
+    "baked": true,
+    "eleven": "[casual] 응, 말해.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[casual]",
+      "input_sha256": "31848b53e7ea942b148e996b26563f12d82720f427034ab58d6629ca97b73fc9",
+      "audio_sha256": "c89d123b5bbf3dc6e81d167f46e5e56985ba73a9af4d96901c573056cc177687",
+      "generation_id": "VvqYUKWY1wzWtfHNwlgh",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "xx9ZXj5MBf1rwBgADW6u",
+      "credits": 7,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_call_j": {
+    "spk": "jihun",
+    "text": "저기, 잠깐만.",
+    "dur": 1.656,
+    "baked": true,
+    "eleven": "[whispers] 저기, 잠깐만.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers]",
+      "input_sha256": "73371c57791300f4f79fb04eedcbc7f177cd22ba7ded5e95a2f3c6f7a698a9f0",
+      "audio_sha256": "aeceaf7bea1631ba0a1551f1e78a5473092b41d27c99cfcf177d2434be5257e1",
+      "generation_id": "lcrdP8iMXEC00rOmGqtN",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "NViHIai1fOFrYHmjyadK",
+      "credits": 9,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_open2_j": {
+    "spk": "jihun",
+    "text": "응, 왜? 뭐 찾았어?",
+    "dur": 2.094,
+    "baked": true,
+    "eleven": "[curious] 응, 왜? 뭐 찾았어?",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[curious]",
+      "input_sha256": "45f2a7bb53f37acaab63d4819e88dd515a18880569e33e5dd54f2bb69f992d70",
+      "audio_sha256": "df832b6ad06dd10d52c055d636110ead5a44f9f24dcb6508e8f36dfc5a4d75b9",
+      "generation_id": "OA4Yc2NT2i61fyGMY2Q7",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "fn5bdAnMulupgJ1GbHpE",
+      "credits": 11,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_stuck_j": {
+    "spk": "jihun",
+    "text": "우리 한참 같은 데만 맴돈 것 같아. 내가 아는 거 하나 말해 줄게.",
+    "dur": 5.236,
+    "baked": true,
+    "eleven": "[thoughtful] 우리 한참 같은 데만 맴돈 것 같아. 내가 아는 거 하나 말해 줄게.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[thoughtful]",
+      "input_sha256": "b65ca5d4267ac8a4b00c9280433baffb97a263992b68ccdf70d20c6fd2e26429",
+      "audio_sha256": "c450505e8afca026cfe82906c742513731d6aa3d80de78068b293a1384cb4315",
+      "generation_id": "4mNxpAGEnB6INbtihq5j",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "fJlweLe1WLTvyESH1Syb",
+      "credits": 25,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_item_key_j": {
+    "spk": "jihun",
+    "text": "열쇠네? 고리에 적힌 거 같이 보자. 어디 문인지 같이 생각해 보자.",
+    "dur": 5.065,
+    "baked": true,
+    "eleven": "[curious] 열쇠네? 고리에 적힌 거 같이 보자. 어디 문인지 같이 생각해 보자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[curious]",
+      "input_sha256": "481efbb01201acb032a5c59d7c157bef6d896eecb16c2cd1dd1e7e65b0ad778d",
+      "audio_sha256": "5bb897f64b23eddbb746ee911d7bcc395b34d6315f90f0f3bfeaa34626e64061",
+      "generation_id": "vMiR0iOJbpJJOPq2iddt",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "a17rNh44Fwfi1qPqqOzv",
+      "credits": 24,
+      "review_status": "listening_required"
+    }
+  },
+  "ip_item_doc_j": {
+    "spk": "jihun",
+    "text": "기록이면 날짜부터 보자. 다른 데서 본 거랑 맞을지도 몰라.",
+    "dur": 4.393,
+    "baked": true,
+    "eleven": "[curious] 기록이면 날짜부터 보자. 다른 데서 본 거랑 맞을지도 몰라.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[curious]",
+      "input_sha256": "7a01b2eac137b4e43c8fbd89ee8780e396c0c7b324fbc1f94308dcd348221ef6",
+      "audio_sha256": "e0ad98b5c32303297b0df699a705a2b506edaaa4e3b117ea10f26da8c7e96248",
+      "generation_id": "9PVHyL6SY8l0ruVIo2NV",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "b5MtjjR2A3Ll5ONrejFk",
+      "credits": 21,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_fan_j": {
+    "spk": "jihun",
+    "text": "시월에 선풍기를 틀어?",
+    "dur": 2.116,
+    "baked": true,
+    "eleven": "[amused] 시월에 선풍기를 틀어?",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[amused]",
+      "input_sha256": "cd650e2820a168cc2a9e3302031019584f123878347b681d72deabaa703d4afb",
+      "audio_sha256": "65e22d2b0c9dd33f620df3a125170d83122bc78194742fe0f4d0f877061eb982",
+      "generation_id": "VN3OOxiioMyBzqISvhRy",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "UPLLMYfFljOWmi4D2TP8",
+      "credits": 10,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_board_j": {
+    "spk": "jihun",
+    "text": "그건 월요일에 누가 지우겠지.",
+    "dur": 2.512,
+    "baked": true,
+    "eleven": "[dry] 그건 월요일에 누가 지우겠지.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[dry]",
+      "input_sha256": "3c4f5f6ed9dcd613ec87ee08d3f1d235b9c9fa3542ff4460827f5ea7b92975a2",
+      "audio_sha256": "95a1781301045077684f90e02873d2daf6655823a7a799f2aedbe5214ceeb7a8",
+      "generation_id": "lGVrBjstOerOD11XcCl4",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "SBjB36AJOrM6EcVswb1j",
+      "credits": 11,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_esh_j": {
+    "spk": "jihun",
+    "text": "다 젖겠다. 얼른 잠가.",
+    "dur": 2.11,
+    "baked": true,
+    "eleven": "[urgent] 다 젖겠다. 얼른 잠가.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[urgent]",
+      "input_sha256": "9d65dd2759855741e021437719fdd97ef3fcf231f2cf33e1033cca5b36d89325",
+      "audio_sha256": "bf0f8ffba1e7856793e387a172115432c43fd42c81312d93efaf3cd0bf263799",
+      "generation_id": "dXoYSlyqbikhxzQ0ae1v",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "NNjP2PcmPH0rTzgifdI2",
+      "credits": 11,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_bbell_j": {
+    "spk": "jihun",
+    "text": "쉿, 너무 크게 울리잖아.",
+    "dur": 2.858,
+    "baked": true,
+    "eleven": "[whispers, urgent] 쉿, 너무 크게 울리잖아.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, urgent]",
+      "input_sha256": "37021d1d0b80a7153b033ad534c711a5b7388225726d143ec502deecec1bde76",
+      "audio_sha256": "b27a2d9d2edb2f858378df06c0b000f5503ccf721bfe0673dbd7a0413bbe343b",
+      "generation_id": "yPZTdphkHDoyBv3QT4Xc",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "BLuxRYDjk08SnGcje1sz",
+      "credits": 16,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_fnt_j": {
+    "spk": "jihun",
+    "text": "밤에 보니까 예쁘네.",
+    "dur": 2.144,
+    "baked": true,
+    "eleven": "[warmly] 밤에 보니까 예쁘네.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "f2ce8f2a98665b9a8c7e15cfe3519d1697a7830a62399bf618e0013a3c4a6a8a",
+      "audio_sha256": "967133e19f066ca4b42b3b1e8c72c045195036f64e866fd899c83bcb8729ace2",
+      "generation_id": "YK93JwK05rgjuEgdMTzR",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "AZ4xmQ6qOg1JzbI9D19L",
+      "credits": 10,
+      "review_status": "listening_required"
+    }
+  },
+  "bd_flag_j": {
+    "spk": "jihun",
+    "text": "그 소리, 경비실까지 들리겠다.",
+    "dur": 2.826,
+    "baked": true,
+    "eleven": "[whispers, worried] 그 소리, 경비실까지 들리겠다.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, worried]",
+      "input_sha256": "372abcf533a14b4d688956f3e167c62f5201de4244ae9eb78f4cd31fdbd32299",
+      "audio_sha256": "799b2fc00085d79aa50b54ab3dbec3280003ff3af6c29dd421c9ce4e66b2014d",
+      "generation_id": "x4wGpy9RRqR5AFEMLSTm",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "6SR9pt0k54IOYu9sCwYS",
+      "credits": 18,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_night_0": {
+    "spk": "mina",
+    "text": "방송… 정말 나갔어. 하늘 언니도 어디선가 들었을까.",
+    "dur": 5.442,
+    "baked": true,
+    "eleven": "[touched] 방송… 정말 나갔어. 하늘 언니도 어디선가 들었을까.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[touched]",
+      "input_sha256": "e5adfcbb0ed0076f5689cdeee8f85185a23818fcb7e50f58e350a88a2e8681c6",
+      "audio_sha256": "550d64d895ebcb8c26b27a56f665e7ff8eec75cb55217ecc813d10046bea5da2",
+      "generation_id": "8d7ogOVf4K32tREPjYHl",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "b5mTLa7YZfA9PrhcetP8",
+      "credits": 19,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_night_1": {
+    "spk": "mina",
+    "text": "방송실만 가면 돼. 하늘 언니가 못 한 방송, 이번엔 끝까지 하자.",
+    "dur": 4.768,
+    "baked": true,
+    "eleven": "[determined] 방송실만 가면 돼. 하늘 언니가 못 한 방송, 이번엔 끝까지 하자.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[determined]",
+      "input_sha256": "0cb6cc2b5e068c8daecb95439348275ba50f38a254d1653dfdb88fee9d7ed1d4",
+      "audio_sha256": "3b3b5a024bd1626527627ac7079f767a78202eda53e600d1cff4bdf5251f1a2c",
+      "generation_id": "EexxyUzhPJnebwVSlO7c",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "vgB2DaP24yTdFUvFKtPu",
+      "credits": 25,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_night_2": {
+    "spk": "mina",
+    "text": "그날 밤 난 여기 없었어. 들은 건 학교 발표뿐이야. 앞뒤가 안 맞아서 직접 온 거고.",
+    "dur": 6.64,
+    "baked": true,
+    "eleven": "[serious, quiet] 그날 밤 난 여기 없었어. 들은 건 학교 발표뿐이야. 앞뒤가 안 맞아서 직접 온 거고.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious, quiet]",
+      "input_sha256": "e882b362e7bc80b7166e5c36f0f939091ea92c114112fb01e1172d35bf0b9930",
+      "audio_sha256": "27b96a9c4f987bf2ee6f2e4cd24730801b0aa23540d6250b6776a82a32fd3a0d",
+      "generation_id": "4IxdWcGqcdvSQjizQEIF",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "q4L1MAy3lWK96ly5vLqU",
+      "credits": 32,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_ankle_0": {
+    "spk": "mina",
+    "text": "아직 좀 시큰거려. 그래도 걸을 만해. 천천히만 가 줘.",
+    "dur": 4.944,
+    "baked": true,
+    "eleven": "[softly, in slight pain] 아직 좀 시큰거려. 그래도 걸을 만해. 천천히만 가 줘.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly, in slight pain]",
+      "input_sha256": "75dfe80638b7d1fa5290879c74137bbec5192df5c33b40b2d464ee534226b544",
+      "audio_sha256": "8079ace2785b6fb5ab7b612fc41dbb0a41e15c81c8a67e199f3502d1a936067c",
+      "generation_id": "1fzmd6eO9aRI4PxfNLom",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "989vu39jnWh9L4ii9OBR",
+      "credits": 28,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_ankle_1": {
+    "spk": "mina",
+    "text": "괜찮아. 네가 와 줘서 버티는 거야.",
+    "dur": 3.322,
+    "baked": true,
+    "eleven": "[warmly] 괜찮아. 네가 와 줘서 버티는 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[warmly]",
+      "input_sha256": "272c445d44a562cc9fe5898a4704c84b2f602a155bc531622220fbdc693eae09",
+      "audio_sha256": "fe79a3524c3dcf3ccc8697ef10291b86ff9787d94b7deca23b27250ae1b0c7c8",
+      "generation_id": "02n3m7yhynvYXEaCYq3z",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "YQTBvSN8tSfUuEDOlv6K",
+      "credits": 14,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_open": {
+    "spk": "mina",
+    "text": "응, 왜?",
+    "dur": 1.361,
+    "baked": true,
+    "eleven": "[softly] 응, 왜?",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "9c63f7e13d572af111fcfd47de9de71795fe9bb84106193e38517b911706e3d8",
+      "audio_sha256": "106fea03547e7155bcb76012839c21e3c623e2a85231dbdfc23790b59499e482",
+      "generation_id": "g46FyrNjPwb9czMBFtao",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "ipmv8yi0SHTeKYZsU6vh",
+      "credits": 7,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_hintNone": {
+    "spk": "mina",
+    "text": "일단 주변부터 꼼꼼히 살펴보자.",
+    "dur": 3.131,
+    "baked": true,
+    "eleven": "[softly] 일단 주변부터 꼼꼼히 살펴보자.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[softly]",
+      "input_sha256": "895a59aea7502547f22b867e5b69abde4a9b1672b4aa19ed6bd890883a5479cf",
+      "audio_sha256": "a757a4e5545b1bee125ce5189edbb47e348191259e7ac4bfd03d2726ecdfdc6d",
+      "generation_id": "MR9uTUmoBflBRgbnIQi0",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "n8zvxPkMgjmCq96q863F",
+      "credits": 13,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_walk_0": {
+    "spk": "mina",
+    "text": "장비실 문, 저절로 잠긴 게 아니야. 밖에서 열쇠 돌리는 소리를 들었어.",
+    "dur": 5.36,
+    "baked": true,
+    "eleven": "[whispers, serious] 장비실 문, 저절로 잠긴 게 아니야. 밖에서 열쇠 돌리는 소리를 들었어.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, serious]",
+      "input_sha256": "49564e4d2dbb0521d715568d38eb41a87522a6dcdbe78e2658dcad55d49f7678",
+      "audio_sha256": "1f497800ebe32e1ed5aa8575c4d51d2343013e848114e19ac65764a8a80b0df9",
+      "generation_id": "Y7GIHQUxRaFnJNXdxS1s",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "w6B9MEZZft5vDs9KDxE5",
+      "credits": 30,
+      "review_status": "listening_required"
+    }
+  },
+  "tm_walk_2": {
+    "spk": "mina",
+    "text": "선생님들 말은 다 맞아떨어져. 너무 잘 맞아서 이상한 거야.",
+    "dur": 5.034,
+    "baked": true,
+    "eleven": "[suspicious] 선생님들 말은 다 맞아떨어져. 너무 잘 맞아서 이상한 거야.",
+    "generation": {
+      "voice_id": "5I7B1di44aCL15NkP0jn",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[suspicious]",
+      "input_sha256": "2d529d0e56206664b4a641e72a3e2b6b7f39f183b085aed2f49360bd570685d7",
+      "audio_sha256": "39406af772dac247db6dd0917ba98f317c4be06b9451487ebfb2f275c8d9501e",
+      "generation_id": "1mo0tDZSVVbgoPuCbd2Z",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "tBLcJUpue5sikhDjtTp9",
+      "credits": 23,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_start_s_0": {
+    "spk": "jihun",
+    "text": "서연아, 정문이 완전히 잠겼어. 이제 안에서 길을 찾는 수밖에 없어. 본관부터 가 보자.",
+    "dur": 5.953,
+    "baked": true,
+    "eleven": "[tense] 서연아, 정문이 완전히 잠겼어. 이제 안에서 길을 찾는 수밖에 없어. 본관부터 가 보자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[tense]",
+      "input_sha256": "407e4b0c3598f6144bc58c0bf26ba0994fcd1c3860a0040f1a430f41a9c7145a",
+      "audio_sha256": "543e4eb25c90a90bf1a0f6eaa6902b6b0a4804ef3aa5362ad214b892241790ed",
+      "generation_id": "Qcb9U9ctj4nsLiMWIVxJ",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "285QCu8VZV3JKW0716Fv",
+      "credits": 28,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_start_s_1": {
+    "spk": "seoyeon",
+    "text": "응. 지훈아… 우리 절대 떨어지지 말자.",
+    "dur": 4.156,
+    "baked": true,
+    "eleven": "[nervous] 응. 지훈아… 우리 절대 떨어지지 말자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[nervous]",
+      "input_sha256": "a620804e9418cbd4f4bb5c7205b0631234c3a6953941010dea1a592b8ba8fbbb",
+      "audio_sha256": "ffb1d2f50e719da5372c7e6052e5d2aec6b94f626e3c51d9718ce459b6c30bb9",
+      "generation_id": "VGn3EF1AVvOlhp9nFAod",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "GPDwzijjIxLw2Q3G4v0b",
+      "credits": 16,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_start_s_2": {
+    "spk": "jihun",
+    "text": "걱정 마. 바로 뒤에 붙어 있을게.",
+    "dur": 2.436,
+    "baked": true,
+    "eleven": "[reassuring] 걱정 마. 바로 뒤에 붙어 있을게.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[reassuring]",
+      "input_sha256": "6a1f53a1feed263de7778f39ccd3405c738b5ed1efad459084bafe652d30e68e",
+      "audio_sha256": "126f6ce53d12d4330832879c5e1735aa5ad2bd5ba16918a568d251581eb8a7ce",
+      "generation_id": "dPbgnTZASyb9TCrvq7eQ",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "QftVbYp1WwIYYn7DRylH",
+      "credits": 16,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_start_j_0": {
+    "spk": "seoyeon",
+    "text": "지훈아, 정문이 잠겼어. 별관 쪽 창문도 보면서 본관으로 들어가자.",
+    "dur": 5.203,
+    "baked": true,
+    "eleven": "[tense] 지훈아, 정문이 잠겼어. 별관 쪽 창문도 보면서 본관으로 들어가자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[tense]",
+      "input_sha256": "313cc529d1d79dc744b43f188f5f2410805473e906f5af87d21ab36452604ffc",
+      "audio_sha256": "056ab2ef5f72449af6429ad89acb9837b2f0ed002aec363c02cfa4687c2b1775",
+      "generation_id": "p4MAMDW9wH4xHSxH0ItL",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "VHu6LX0fEmvVVGwUjARO",
+      "credits": 22,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_start_j_1": {
+    "spk": "jihun",
+    "text": "알았어. 서연아, 무서우면 바로 말해. 혼자 버티지 말고.",
+    "dur": 4.412,
+    "baked": true,
+    "eleven": "[reassuring] 알았어. 서연아, 무서우면 바로 말해. 혼자 버티지 말고.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[reassuring]",
+      "input_sha256": "b947c440f96ea8a89b805ca05e8ae1e8c9a86b06940580fef6c69871a4249702",
+      "audio_sha256": "025e4889be70b73a6a0b35a6d5e0edaf252b3a7ce41be02d53700025bb4fc219",
+      "generation_id": "IlqvuNy9AmqsqHV38XQK",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "8V013QIK07QsYBenNUqD",
+      "credits": 22,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_inside_s_0": {
+    "spk": "seoyeon",
+    "text": "불이 하나도 안 켜져 있네… 손전등 하나로 버텨야겠어.",
+    "dur": 4.32,
+    "baked": true,
+    "eleven": "[whispers, tense] 불이 하나도 안 켜져 있네… 손전등 하나로 버텨야겠어.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, tense]",
+      "input_sha256": "697f52d68014231151a6194dcc9f88bc8788d5d28e8a08bf9a45cc44c103ce55",
+      "audio_sha256": "5f2ccbfbd839424f26360524b2d5c6466dd62f704edd439bdf7a5b7e37d1221e",
+      "generation_id": "nRAlzQFre1JZBscCIF6Z",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "PaWIeeQvBOzG3xdcqZ3r",
+      "credits": 24,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_inside_j_0": {
+    "spk": "jihun",
+    "text": "안이 완전히 깜깜해. 숨소리까지 울려.",
+    "dur": 3.532,
+    "baked": true,
+    "eleven": "[whispers, tense] 안이 완전히 깜깜해. 숨소리까지 울려.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, tense]",
+      "input_sha256": "578936fef0e536c594277642a442bcce769449c73c33f90b5735099d0311235a",
+      "audio_sha256": "1d24964b8da31e7ec0588554d2be5326cf3a32fdb7270a780f684dfa9846124e",
+      "generation_id": "4qphQjlgUm5k4No7wQk9",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "sqiBB79Sni07eHkoHNYg",
+      "credits": 19,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_inside_j_1": {
+    "spk": "seoyeon",
+    "text": "조심해… 민아 선배 마지막 메시지에 1학년 1반 얘기가 있었어. 거기부터 보자.",
+    "dur": 7.28,
+    "baked": true,
+    "eleven": "[whispers, tense] 조심해… 민아 선배 마지막 메시지에 일학년 일반 얘기가 있었어. 거기부터 보자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[whispers, tense]",
+      "input_sha256": "76f8c96f8c6ccc2734e8859434a17add1702cf6ddb06d2a079da4762c6c06a9b",
+      "audio_sha256": "41d12b5a0a375624152472a115e5a07b0d0c14795724d8b07578dd92955885cc",
+      "generation_id": "CDUxcqE0uLlAT1EEmW41",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "73hDGBnqa9NmgMZdxJim",
+      "credits": 31,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_cam_s_0": {
+    "spk": "seoyeon",
+    "text": "지훈아! 민아 선배 캠코더야. 1학년 1반 책상 밑에 떨어져 있었어.",
+    "dur": 4.702,
+    "baked": true,
+    "eleven": "[urgent] 지훈아! 민아 선배 캠코더야. 일학년 일반 책상 밑에 떨어져 있었어.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[urgent]",
+      "input_sha256": "74c7b08802b5948a13fd6b6e2404841454f481a969c8b430d4d0d6c1884beb5a",
+      "audio_sha256": "73f0c71bf96f28730a7e970f354f7e401d43ff0d7930a7fbf6f5ab91c1bf2a95",
+      "generation_id": "0bQdt5ZaurJyG2EAj0y0",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "HTUqLsNiz1jv3FqomLzR",
+      "credits": 23,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_cam_s_1": {
+    "spk": "jihun",
+    "text": "영상 남아 있어? …선배가 마지막으로 뭘 찍었는지 같이 보자.",
+    "dur": 4.816,
+    "baked": true,
+    "eleven": "[serious] 영상 남아 있어? …선배가 마지막으로 뭘 찍었는지 같이 보자.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "c3c54ca1838bab95d02f21166ba25d38165887ade9642718800817d9f984cdf1",
+      "audio_sha256": "a514a941051ae8e20fb39ef378e9c39bfce1ef5ca246a7329d49f7cf574c17f7",
+      "generation_id": "YFnwDDscshNT1TFWNdDd",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "yHOqzGvmRkb9igdAaSJq",
+      "credits": 22,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_cam_j_0": {
+    "spk": "jihun",
+    "text": "서연아, 이거 민아 캠코더야. 책상 밑에 떨어져 있었어.",
+    "dur": 4.603,
+    "baked": true,
+    "eleven": "[worried] 서연아, 이거 민아 캠코더야. 책상 밑에 떨어져 있었어.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[worried]",
+      "input_sha256": "9ba5c8ae99c0981ec57e267c641a88cba5c85a4a96c38bf70ae27741043921c0",
+      "audio_sha256": "258f241107397bc7bfd7d77303f49c45b5c21506ee3a026f08a8b77517da781d",
+      "generation_id": "EQJ8oe6Ed5iArCF9jarx",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "7PCplM1daNmNXjataxzz",
+      "credits": 20,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_cam_j_1": {
+    "spk": "seoyeon",
+    "text": "선배가 그걸 두고 갔을 리가 없어… 영상 같이 확인해 보자, 지훈아.",
+    "dur": 5.356,
+    "baked": true,
+    "eleven": "[worried] 선배가 그걸 두고 갔을 리가 없어… 영상 같이 확인해 보자, 지훈아.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[worried]",
+      "input_sha256": "13ed8aa0eb17d54eb30f32d294715159eccadbac1bd4ef4d7508000046b05bfe",
+      "audio_sha256": "eb7c6e0a47d389db9d935dad768c30bf71d1a98dc3f583354ca916ee102d7977",
+      "generation_id": "B9JNvBnmBRTIdApVww3e",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "LYEYFreFpCQSPPRZYQS3",
+      "credits": 24,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch2_s_0": {
+    "spk": "jihun",
+    "text": "서연아, 이 경비실 일지 봐. 2008년 10월 12일 밤 기록만 찢겨 나가 있어.",
+    "dur": 5.998,
+    "baked": true,
+    "eleven": "[serious] 서연아, 이 경비실 일지 봐. 이천팔년 시월 십이일 밤 기록만 찢겨 나가 있어.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "f790d5f6c9372264ac160ed5f6fd159eafaac1d2cb27b9f511e413e2fc636764",
+      "audio_sha256": "0667a8908fb52d1662a9d4f1b511c7a4daad0b5e114100545c5917d183008a83",
+      "generation_id": "j3LFGkLjYDCtQhPAj80i",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "7qDnJrghfE4p8yor7A5g",
+      "credits": 27,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch2_j_0": {
+    "spk": "seoyeon",
+    "text": "지훈아, 여기 봐. 경비실 일지에 그날 밤 기록만 없어. 누가 찢어 갔어.",
+    "dur": 5.748,
+    "baked": true,
+    "eleven": "[serious] 지훈아, 여기 봐. 경비실 일지에 그날 밤 기록만 없어. 누가 찢어 갔어.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[serious]",
+      "input_sha256": "018f00f42506540cccebcda9510ffdafeb81422b02fb3ae60073e5a4e8a8b526",
+      "audio_sha256": "219c3ded34e09bd4ab3db19b6a8c2fb027fc78798af0c9e3809adee186e9f2d9",
+      "generation_id": "QC02SNZm0sa2ZBjXqsBX",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "uVIjDv6tvBxgWX20ZvsG",
+      "credits": 25,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch4_s_0": {
+    "spk": "jihun",
+    "text": "서연아, 저기 별관 창 하나가 열려 있어. 학교 도장이 교장실에 없으면, 저쪽일 거야.",
+    "dur": 6.188,
+    "baked": true,
+    "eleven": "[quietly, tense] 서연아, 저기 별관 창 하나가 열려 있어. 학교 도장이 교장실에 없으면, 저쪽일 거야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly, tense]",
+      "input_sha256": "6f4860fbf4119fbd5f44da8153c541474822bd79dd2643cc4b0f587547183bf5",
+      "audio_sha256": "3699c2014a16e9e43ed23bb38968e43b616d6e5f2843786c262a1368efaef965",
+      "generation_id": "Tq2NoYmK7VqJz2aXY7qH",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "EQXW0tnYkkQ1W64D3gtK",
+      "credits": 32,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch4_s_1": {
+    "spk": "seoyeon",
+    "text": "같이 가 보자. 지훈아, 넌 뒤쪽 좀 살펴 줘.",
+    "dur": 3.44,
+    "baked": true,
+    "eleven": "[quietly, tense] 같이 가 보자. 지훈아, 넌 뒤쪽 좀 살펴 줘.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly, tense]",
+      "input_sha256": "0d8349967a8f0e1b816b5c2d7e865090452fdcf34aa830611b608c7d85d755b6",
+      "audio_sha256": "ba99707c06112123904601b52d8977c472c1ac87903b8a300a5826a3e49367a6",
+      "generation_id": "fDzV5jhcOWc3jqVMKkFd",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "kCSYuutlvJsBpRW1J99r",
+      "credits": 21,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch4_j_0": {
+    "spk": "seoyeon",
+    "text": "지훈아, 방금 별관 1층에 불빛이 한 번 깜빡였어. 교장실 책상부터 보고, 저쪽도 확인하자.",
+    "dur": 7.12,
+    "baked": true,
+    "eleven": "[quietly, tense] 지훈아, 방금 별관 일 층에 불빛이 한 번 깜빡였어. 교장실 책상부터 보고, 저쪽도 확인하자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly, tense]",
+      "input_sha256": "9204b7b88826ba642a9a32e1efdec8f2f285b21b4079cbcc0a4ad9e55f51d995",
+      "audio_sha256": "7e6f14b55d393e467606c7124d3e7ff5e65373a6cffc306d8ab9cfe019d3dc69",
+      "generation_id": "BoFoFBpJJMYfz7MZyHMM",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "gYWZZZMQlQrNDMbkVxFu",
+      "credits": 34,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch4_j_1": {
+    "spk": "jihun",
+    "text": "같이 가 보자. 서연아, 내 뒤에 바짝 붙어.",
+    "dur": 3.28,
+    "baked": true,
+    "eleven": "[quietly, tense] 같이 가 보자. 서연아, 내 뒤에 바짝 붙어.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[quietly, tense]",
+      "input_sha256": "5193d6be1086bd0ce94025d5cd5c58e5fd41216b515540f9e7e6f1aad7265629",
+      "audio_sha256": "7babc83a9cd8df56e754ac12f9b6686222a21ef221ad8ea0fffb10096d9519b3",
+      "generation_id": "ZAbaUacx6QBpgLP1BJT0",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "ml4YlknhgDGcWMo4Jp7z",
+      "credits": 21,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch6_s_1": {
+    "spk": "seoyeon",
+    "text": "…응. 떨리지만, 내가 할게. 지훈아, 옆에서 끝까지 들어 줘.",
+    "dur": 5.309,
+    "baked": true,
+    "eleven": "[nervous but determined] …응. 떨리지만, 내가 할게. 지훈아, 옆에서 끝까지 들어 줘.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[nervous but determined]",
+      "input_sha256": "292cc4fc74d4f5efe7202b0bd698ad1f9b4d6f6005265cd6d1998ecb690abfa2",
+      "audio_sha256": "583a95407c0afc3c1253458da0c8926b91e6d12fb9c9087260c7e35459db6b4f",
+      "generation_id": "jLsdqHiMppJNSsF1jByt",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "8l9nGklRbmj1B3pNeISO",
+      "credits": 30,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_ch6_j_0": {
+    "spk": "seoyeon",
+    "text": "지훈아, 방송실 전원 들어왔어. 원고는 내가 옆에서 불러 줄게.",
+    "dur": 4.597,
+    "baked": true,
+    "eleven": "[determined] 지훈아, 방송실 전원 들어왔어. 원고는 내가 옆에서 불러 줄게.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[determined]",
+      "input_sha256": "d7364060569f659896fd6d81ee66fc32af0c055a80376bd676e600451e453472",
+      "audio_sha256": "cdaa0de99bb0df05c090ccd96d59c7c4fc7fd76b68f3bc3557d7a0e0eddf5501",
+      "generation_id": "vE2b1CEdo0SqT8n8D80Q",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "oRJTLyuU77UQ41Rd325h",
+      "credits": 24,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_mina_s_0": {
+    "spk": "seoyeon",
+    "text": "지훈아! 민아 선배야… 숨은 쉬어. 살아 있어.",
+    "dur": 4.32,
+    "baked": true,
+    "eleven": "[urgent, relieved] 지훈아! 민아 선배야… 숨은 쉬어. 살아 있어.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[urgent, relieved]",
+      "input_sha256": "75ee5d3e0b81878224a49f0b90a5faf65a038dd4d9ae4594797eb203eb2ac83b",
+      "audio_sha256": "68651cf1a205f8848a8994c08c0a0054184ffd708ac68ca38a7def830d598020",
+      "generation_id": "JYGGhKXSD1RJZxkVxaKe",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "djSk4wGLQW6afBeYVWTz",
+      "credits": 22,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_mina_s_1": {
+    "spk": "jihun",
+    "text": "다행이다… 정말 다행이다. 선배 옆에 꼭 붙어 있자. 이제 셋이 같이 나가는 거야.",
+    "dur": 6.976,
+    "baked": true,
+    "eleven": "[deeply relieved] 다행이다… 정말 다행이다. 선배 옆에 꼭 붙어 있자. 이제 셋이 같이 나가는 거야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[deeply relieved]",
+      "input_sha256": "3331c7310188a09b33a064fef96bce67d5187febbde2a3424156d41ecc058a05",
+      "audio_sha256": "b419a4674ce5dbc0069029d6ab090f9ed1d5e49befcabdabff9347e921bda876",
+      "generation_id": "ZaN1WRltv5hVjv9TjZHF",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "hsJfHRsdMvtkV04VEIOV",
+      "credits": 32,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_mina_j_0": {
+    "spk": "jihun",
+    "text": "서연아… 민아야. 의식은 없는데, 숨은 쉬어.",
+    "dur": 4.764,
+    "baked": true,
+    "eleven": "[shaken] 서연아… 민아야. 의식은 없는데, 숨은 쉬어.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[shaken]",
+      "input_sha256": "a26a0427ac6aaf99b169fb699f3e0d34a19f50b0f453fc77ab893dd7eee1d125",
+      "audio_sha256": "f9d0cebda06d49cb9ec65d03add253125915f6a57ba573dde7342f714710f753",
+      "generation_id": "kTfHgQFybg3wZsR4vTzr",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "PC027flgeyd9H2NbhZzX",
+      "credits": 17,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_mina_j_1": {
+    "spk": "seoyeon",
+    "text": "정말…? 다행이다. 지훈아, 이제 민아 선배 절대 혼자 두지 말자.",
+    "dur": 6.101,
+    "baked": true,
+    "eleven": "[deeply relieved] 정말…? 다행이다. 지훈아, 이제 민아 선배 절대 혼자 두지 말자.",
+    "generation": {
+      "voice_id": "O2KReOFLpoR65nz6C9Se",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[deeply relieved]",
+      "input_sha256": "10adbaa8487d04e36d96dadc1648b6ace9dbb3eb4335bb9b8832a24e0b58fd9e",
+      "audio_sha256": "303c229be0461c7c7c37b62728371dc0f5ee936003984aeeb333e8a347a5e373",
+      "generation_id": "zm9ybHSF70mfRApsXYsg",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "uW1Sr8AUFZJy3r06AfE8",
+      "credits": 27,
+      "review_status": "listening_required"
+    }
+  },
+  "pip_battery_s_1": {
+    "spk": "jihun",
+    "text": "교실 사물함이나 교무실 서랍 같이 뒤져 보자. 건전지 하나쯤은 있을 거야.",
+    "dur": 4.841,
+    "baked": true,
+    "eleven": "[calm] 교실 사물함이나 교무실 서랍 같이 뒤져 보자. 건전지 하나쯤은 있을 거야.",
+    "generation": {
+      "voice_id": "HrAPO433QYkPmU4F4CHw",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "[calm]",
+      "input_sha256": "fcd28cf4aa654320a84c7dbb27b7b18f555517afc622850e179fe741b5f884bf",
+      "audio_sha256": "96ef8ed0d3a17824878e730004a69fdeb0f22ef534b261dfeddbab1c67d48720",
+      "generation_id": "cPKrBeUNt3aSViD2xb0V",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "iwm5Gx6pui9f6pYx8IZN",
+      "credits": 24,
+      "review_status": "listening_required"
+    }
+  },
+  "elv_powercut": {
+    "spk": "pa",
+    "text": "정전으로 운행을 멈췄습니다. 문에 기대지 말고 잠시 기다려 주십시오.",
+    "dur": 5.04,
+    "baked": true,
+    "eleven": "정전으로 운행을 멈췄습니다. 문에 기대지 말고 잠시 기다려 주십시오.",
+    "generation": {
+      "voice_id": "6wIijutElRjsgwLbECzl",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "",
+      "input_sha256": "b764c3b76ad32ec59dbf2dd8756ecc2bd4c674251162e226032ec7162580adc7",
+      "audio_sha256": "bd3361ceda226765d1c5114b38c656673130d75fe7d341ae23ef24d86fc8c478",
+      "generation_id": "ItlDLNVvb75qTSPelRNf",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "GeyZKOIKNur37SRVDdDU",
+      "credits": 19,
+      "review_status": "listening_required"
+    }
+  },
+  "elv_recover": {
+    "spk": "pa",
+    "text": "가까운 층으로 천천히 움직입니다.",
+    "dur": 2.641,
+    "baked": true,
+    "eleven": "가까운 층으로 천천히 움직입니다.",
+    "generation": {
+      "voice_id": "6wIijutElRjsgwLbECzl",
+      "model_id": "eleven_v4",
+      "language_code": "ko",
+      "delivery": "",
+      "input_sha256": "71a16798284d3483f42abc5803235b5f3dea503d69541888ec74879776207e48",
+      "audio_sha256": "3c5f18c25c4c50f177fe32b00766f0deb247a05f73d6b56364f5a816c6faccae",
+      "generation_id": "QNNkVvFv2HXDhgU9H0kc",
+      "flow_id": "bxbsKwS2a5p6hk1AGkkX",
+      "flow_session_id": "uGsmgUh9bDRwD3tRlUgg",
+      "credits": 9,
+      "review_status": "listening_required"
+    }
   }
 }

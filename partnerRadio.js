@@ -49,7 +49,7 @@ export const PARTNER_SCENES = {
 
 // 동행 모드(설정 '동행 캐릭터' 켬 · companion.js): 상대 주인공이 무전 너머가 아니라 바로 옆에 있다 → 같은 장면 · 같은 정보를 마주 보고 하는 말로.
 //   PARTNER_SCENES 와 줄 수 · 화자 · 순서가 같다 (대사 id pr_<장면>_<s|j>_<순번> 그대로 — 세이브의 FL.prDone 도 같은 장면 이름)
-//   원문과 글자가 같은 줄만 녹음(VO)을 무전 필터 없이 튼다 · 바뀐 줄은 글로만 (녹음과 어긋난 목소리 없음)
+//   원문과 글자가 같은 줄은 원래 녹음(pr_…), 바뀐 줄은 따로 녹음한 것(pip_…)을 무전 필터 없이 튼다
 export const PARTNER_SCENES_IP = {
   start: {
     s: [['j', '서연아, 정문이 완전히 잠겼어. 이제 안에서 길을 찾는 수밖에 없어. 본관부터 가 보자.'], ['s', '응. 지훈아… 우리 절대 떨어지지 말자.'], ['j', '걱정 마. 바로 뒤에 붙어 있을게.']],
@@ -126,8 +126,8 @@ export async function play(scene, opt = {}) {   // 점검용으로도 쓴다 · 
     if (C.state() !== 'playing' && C.state() !== 'ui') break;
     const [who, text] = lines[i], id = `pr_${scene}_${p}_${i}`, radio = !ip && who !== p, name = (who === 'j' ? '지훈' : '서연') + (radio ? ' 📻' : '');
     rec.lines.push({ who, text, radio });
-    if (ip) {   // 옆에서 하는 말: 무전 HUD · 잡음 없음 · 원문과 같은 줄만 녹음(무전 필터 없이)
-      const sec = text === orig[i][1] ? await C.speak(id, 'none', true) : 0, d = Math.max(sec || 0, textSec(text));
+    if (ip) {   // 옆에서 하는 말: 무전 HUD · 잡음 없음 · 녹음은 무전 필터 없이
+      const sec = await C.speak(text === orig[i][1] ? id : 'pip_' + id.slice(3), 'none', true), d = Math.max(sec || 0, textSec(text));
       C.subtitle(who === 'j' ? '지훈' : '서연', text, d + .3, who === 'j' ? 'jihun' : 'seoyeon'); if (who !== p && C.compFace) C.compFace(d + .6);
       await new Promise(r => setTimeout(r, (d + .5) * 1000)); continue;
     }
@@ -220,11 +220,11 @@ async function doAskItem({ id, name }) {
   } finally { C.radio && C.radio('idle'); busyUntil = performance.now() + 2500; }
   return { key: 'ri:' + id, text: line, topic: 'item' };
 }
-// 동행 모드: 같은 답(힌트 단계 · 기억 · 공용 힌트 감독 그대로)을 옆에서 — 삑 · 잡음 · 무전 HUD 없음 · 바뀐 줄은 글로만
+// 동행 모드: 같은 답(힌트 단계 · 기억 · 공용 힌트 감독 그대로)을 옆에서 — 삑 · 잡음 · 무전 HUD 없음
 async function ipAskItem({ id, name }) {
   const N = names(), line = inPersonReply({ text: RL(radioItemLine(id)) }).text, m = mem(); busyUntil = performance.now() + 12000; lastRadio = nowS(); m.told['ri:' + id] = (m.told['ri:' + id] || 0) + 1;
   try {
-    const q = name ? `${IP_LINES.call} ${name}…` : IP_LINES.call; C.subtitle(N.meN, q, 1.6, N.meCls); await wait(1500);
+    const q = name ? `${IP_LINES.call} ${name}…` : IP_LINES.call; say(N.me, IP_LINES.call, false); C.subtitle(N.meN, q, 1.6, N.meCls); await wait(1500);
     if (C.compFace) C.compFace(4.5); say(N.pa, line, false); C.subtitle(N.paN, line, 4.2, N.paCls); await wait(4300);
   } finally { busyUntil = performance.now() + 2500; }
   return { key: 'ri:' + id, text: line, topic: 'item', inPerson: true };
@@ -232,7 +232,7 @@ async function ipAskItem({ id, name }) {
 async function ipCall() {
   const N = names(), c = ctxNow(), r = inPersonReply(partnerReply(c, mem(), nowS(), HD), c.room); busyUntil = performance.now() + 15000; lastRadio = nowS();
   try {
-    C.subtitle(N.meN, IP_LINES.call, 1.6, N.meCls); await wait(1500); if (C.compFace) C.compFace(9);
+    say(N.me, IP_LINES.call, false); C.subtitle(N.meN, IP_LINES.call, 1.6, N.meCls); await wait(1500); if (C.compFace) C.compFace(9);
     if (r.intro) { say(N.pa, r.intro, false); C.subtitle(N.paN, r.intro, 3, N.paCls); await wait(3100); }
     say(N.pa, r.text, false); C.subtitle(N.paN, r.text, 5, N.paCls); await wait(5000);
   } finally { busyUntil = performance.now() + 2500; }

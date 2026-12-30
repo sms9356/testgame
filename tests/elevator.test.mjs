@@ -13,9 +13,9 @@ test('loading midway through an elevator ride cancels old floor movement and doo
  let release;const material={color:{setHex(){}}};const ctx={sfx:{elevatorButton(){}},ELV:{idle:0,moving:false,cur:0,set:[4,0,1,2],p:{px:2,pz:-7},want:1,token:0},P:{inElev:true,x:3,z:-7,floor:0},performance:{now:()=>0},setTimeout(){},say(){},elevatorLocal,elevatorRoute,elvHere:()=>({}),storySession:1,EL_BTN:{2:'3'},elvAnnounce:()=>new Promise(r=>release=r),elvDoor(){assert.fail('stale door change');}};
  vm.createContext(ctx);vm.runInContext(extract('async function elvPress(b){','// 카 안 조준:'),ctx);const pending=ctx.elvPress({a:'f',f:2,mesh:{material}});ctx.storySession++;ctx.ELV.token++;ctx.ELV.moving=false;ctx.P.inElev=false;release(false);await pending;assert.equal(ctx.P.floor,0);assert.equal(ctx.ELV.moving,false);
 });
-test('12 Korean elevator announcements have real matching audio and generation hashes',()=>{
- const manifest=JSON.parse(fs.readFileSync(new URL('../voice/manifest.json',import.meta.url))),entries=Object.entries(manifest).filter(([id])=>id.startsWith('elv_'));assert.equal(entries.length,12);
- for(const [id,v] of entries){const bytes=fs.readFileSync(new URL('../voice/'+id+'.mp3',import.meta.url));assert.ok(bytes.length>1000);assert.ok(v.dur>.3&&v.dur<6);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),v.generation.audio_sha256);assert.equal(v.nofile,undefined);}
+test('14 Korean elevator announcements have real matching audio and generation hashes',()=>{
+ const manifest=JSON.parse(fs.readFileSync(new URL('../voice/manifest.json',import.meta.url))),entries=Object.entries(manifest).filter(([id])=>id.startsWith('elv_'));assert.equal(entries.length,14);
+ for(const [id,v] of entries){const bytes=fs.readFileSync(new URL('../voice/'+id+'.mp3',import.meta.url));assert.ok(bytes.length>1000);assert.ok(v.dur>.3&&v.dur<9);assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),v.generation.audio_sha256);assert.equal(v.nofile,undefined);}
 });
 test('a destination cannot start travel while a passenger is standing in the doorway',async()=>{
  let notices=0;const ctx={ELV:{moving:false,p:{px:2,pz:-7},cur:0},P:{x:1.9,z:-7},sfx:{elevatorButton(){}},performance:{now:()=>0},setTimeout(){},elevatorLocal,say(){notices++;}};

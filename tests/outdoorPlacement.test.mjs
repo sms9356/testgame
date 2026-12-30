@@ -15,6 +15,7 @@ const src = async f => (await (process.env.OUTDOOR_SRC_DIR ? readFile(process.en
 const [mega, world, fac] = await Promise.all(['megaCampus15000.js', 'world.js', 'facilityRebuild.js'].map(src));
 const lit = (s, start, end) => { const i = s.indexOf(start); assert.ok(i >= 0, start); const a = s.indexOf(end[0], i), b = s.indexOf(end[1], a); return new Function('CAFE_SITE', 'GYM_SITE', 'POOL_SITE', 'AUD_SITE', 'return ' + s.slice(a, b + end[1].length))(SITE, GYM_SITE, POOL_SITE, AUD_SITE); };
 const ZONES = lit(fac, 'export const ZONES = {', ['{', '\n};']);
+import { ROOF as GUARD } from '../guardPlan.js';
 const num = (s, re) => { const m = s.match(re); assert.ok(m, String(re)); return +m[1]; };
 const overlap = (a, b) => a[0] < b[1] && a[1] > b[0] && a[2] < b[3] && a[3] > b[2];
 const onPath = r => NET.filter(p => overlap(r, p));
@@ -28,6 +29,7 @@ test('정문 옆 벚나무(고정 6그루)는 인도 · 시설 건물 밖에 선
   assert.equal(tpos.length, 6);
   for (const [x, z] of tpos) {
     assert.deepEqual(onPath([x - .35, x + .35, z - .35, z + .35]), [], `벚나무 (${x}, ${z}) 줄기(충돌 .35) 가 인도 위`);
+    assert.ok(Math.hypot(Math.max(GUARD.x1 - x, 0, x - GUARD.x2), Math.max(GUARD.z1 - z, 0, z - GUARD.z2)) > 3.5, `벚나무 (${x}, ${z}) 수관이 경비실 지붕을 뚫음`);
     assert.ok(!Object.values(ZONES).some(Z => Math.abs(x - Z.cx) < Z.W / 2 + 1 && Math.abs(z - Z.cz) < Z.D / 2 + 1), `벚나무 (${x}, ${z}) 가 시설 건물 속`);
   }
 });

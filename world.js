@@ -4458,7 +4458,7 @@ export function buildWorld(scene) {
   };
   const lumps = [lump(1.7, 0, 4.3, 0), lump(1.3, .9, 5.2, .4), lump(1.2, -.8, 4.9, -.5), lump(.9, .1, 5.9, -.1)], crownG = merge(lumps);
   crownG.setAttribute('color', new THREE.Float32BufferAttribute(lumps.flatMap(g => [...g.userData.cl]), 3));
-  const treeM = [], tpos = [[-6.2, 62.4, true, 1], [13.0, 54.6, true, 1], [-17.2, 58.2, true, 1], [12.0, 67.2, true, 1], [-11, 58.0, true, 1], [16.6, 54.6, true, 1]];   // 정문 옆 벚나무 (청운정 · 제1주차장을 비켜서 · -17.2 는 z 58.2: 59.2 면 운동장 남쪽 산책로 안 65cm)   // 정문 옆 벚나무
+  const treeM = [], tpos = [[-6.2, 62.4, true, 1], [13.0, 54.6, true, 1], [-17.2, 58.2, true, 1], [20.2, 54.6, true, 1], [-11, 58.0, true, 1], [16.6, 54.6, true, 1]];   // 정문 옆 벚나무 (청운정 · 제1주차장을 비켜서 · -17.2 는 z 58.2: 59.2 면 운동장 남쪽 산책로 안 65cm · 넷째는 12, 67.2 에서 옮김: 새 경비실 앞벽에 붙어 지붕을 뚫었다)
   for (let i = 0; i < 260 && tpos.length < 120; i++) {
     let x, z; const inside = tpos.length < 54;
     if (inside) {

@@ -4,12 +4,12 @@
 //   ── 상호작용 없는 배경: 충돌 상자는 담 밖 가로수뿐 · 진짜 조명 없음(가로등 · 가게 불빛은 정점에 굽는다 + 길 위 빛 웅덩이 · 젖은 길 반사) ·
 //      구역마다 몸통(props) 하나 + 가까울 때만 켜는 잔손질(detail) 하나 · 저사양(low/igpu)은 잔손질과 뒷줄 집을 끄고 컬링 거리를 줄인다.
 import * as THREE from './vendor/three.module.js';
-import { SET } from './settings.js?v=575';
-import { VegSet, installVegTick } from './vegModels.js?v=575';
-import { Geo, VIEW_BOX, TU, townMaterial, townTexture, reseed, rnd, rr, pick, mulc, WHITE, cellUV, stripV, WRAP } from './townKit.js?v=575';
-import { FRONT, BACK, POLES, CARS, TREES, APTS } from './townPlan.js?v=575';
-import { shopHouse, house, yardWall, church, redCross, resetPicks } from './townBuild.js?v=575';
-import { SODIUM, pole, wires, car, scooter, busStop, playground, apartment, skyline } from './townStreet.js?v=575';
+import { SET } from './settings.js?v=576';
+import { VegSet, installVegTick } from './vegModels.js?v=576';
+import { Geo, VIEW_BOX, TU, townMaterial, townTexture, reseed, rnd, rr, pick, mulc, WHITE, cellUV, stripV, WRAP } from './townKit.js?v=576';
+import { FRONT, BACK, POLES, CARS, TREES, APTS } from './townPlan.js?v=576';
+import { shopHouse, house, yardWall, church, redCross, resetPicks } from './townBuild.js?v=576';
+import { SODIUM, pole, wires, car, scooter, busStop, playground, apartment, skyline } from './townStreet.js?v=576';
 
 const DETAIL_FAR = 95;                          // m: 이보다 멀면 실외기 · 배관 같은 잔손질을 끈다
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

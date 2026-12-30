@@ -3,9 +3,9 @@
 //   미리 거른 아틀라스는 선형 값이라 두 장을 섞어도 정확하다. 전환이 끝나면 아무것도 그리지 않는다(비용 0).
 //   낮음 · 저사양 · WebGPU · 소프트웨어 GL · ?noenvz 는 이 파일을 쓰지 않고 예전 회색 방(surfaceDetail.setupEnv) 그대로다.
 import * as THREE from './vendor/three.module.js';
-import { makePMREM } from './engine.js?v=575';
-import { envRoom } from './surfaceDetail.js?v=575';
-import { ROOMS as UNION_ROOMS } from './unionPlan.js?v=575'; import { ROOMS as LIB_ROOMS } from './libraryPlan.js?v=575'; import { ROOMS as CAFE_ROOMS } from './cafePlan.js?v=575'; import { ROOMS as HIST_ROOMS } from './histPlan.js?v=575'; import { ROOMS as ASTRO_ROOMS } from './astroPlan.js?v=575';
+import { makePMREM } from './engine.js?v=576';
+import { envRoom } from './surfaceDetail.js?v=576';
+import { ROOMS as UNION_ROOMS } from './unionPlan.js?v=576'; import { ROOMS as LIB_ROOMS } from './libraryPlan.js?v=576'; import { ROOMS as CAFE_ROOMS } from './cafePlan.js?v=576'; import { ROOMS as HIST_ROOMS } from './histPlan.js?v=576'; import { ROOMS as ASTRO_ROOMS } from './astroPlan.js?v=576';
 
 export const ZONES = ['moon', 'dusk', 'dark', 'class', 'gym', 'hall'];
 // 맵은 모두 평균 1 로 맞춰 두었으므로 이득 = 그 구역 환경광의 평균 밝기. 회색 방 평균이 .029 이고 확산은 ×.35 라, 어두운 곳은 이득 × .35 가 .029 를 넘지 않아야 지금보다 밝아지지 않는다 (tests/envZones.test.mjs)

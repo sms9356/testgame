@@ -42,7 +42,7 @@ export function createPhysHook(g) {
     ...(engine ? { engine, kitRules: KIT_RULES, THREE: g.THREE, waterAt: water, ghost: g.ghost, dust: g.dust, shake: g.shake, cap: g.cap, max: 640 } : { max: 112 }) }); }
   async function install() { if (g.off || X || busy) return X && X.stats; busy = true; const rest = ms => new Promise(r => setTimeout(r, ms)), ms = H.ms = { cuts: 0, longest: 0 };
     // 한 번에 4ms 씩만: 고르고 놓는 일이 모두 1~2초어치라 나누어 한다
-    const sliced = async (g, name) => { let sum = 0; for (;;) { const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < 4); const d = performance.now() - t; sum += d; ms.cuts++; ms.longest = Math.max(ms.longest, d); if (r.done) { ms[name] = sum; return r.value; } await rest(0); } };
+    const sliced = async (g, name) => { let sum = 0; for (;;) { const t = performance.now(); let r; do r = g.next(); while (!r.done && performance.now() - t < 4); const d = performance.now() - t; sum += d; ms.cuts++; if (d > ms.longest) { ms.longest = d; ms.at = name; } if (r.done) { ms[name] = sum; return r.value; } await rest(0); } };
     try { await Promise.race([Promise.resolve(window.__facModels).catch(() => {}), rest(60000)]); for (let i = 0; i < 120 && window.__furn > 0; i++) await rest(500);
       const RBG = g.rbg(), kits = kitLists(world); parts = { RBG, kits }; H.fit = fitWorld(RBG, floors, kits); if (g.idle) await g.idle();
       let E = null; if (!g.noEngine && !g.low()) E = await Promise.race([loadEngine(g.bytes ? { bytes: g.bytes } : {}).catch(e => { console.warn('[phys] 엔진 없이:', e.message || e); return null; }), rest(25000).then(() => null)]); if (E && g.idle) await g.idle();
@@ -53,7 +53,7 @@ export function createPhysHook(g) {
     finally { busy = false; } }
   // 엔진이 멎었다: 옮겨진 자리를 지닌 채 작은 풀이기로 바꾼다
   function swap(e) { console.warn('[phys] 엔진이 멎어 작은 풀이기로 바꿉니다:', e); const d = X.abandon(); if (kit) kit.remove(); kit = null; X = null; try { const N = build(null); N.restore(d); N.install(propLists(parts.RBG, world, parts.kits)); X = N; H.engine = 'rigid'; } catch (err) { console.warn('[phys]', err); raw = d; } }
-  return { install, get props() { return X; }, get kit() { return kit; }, info: H,
+  return { install, get props() { return X; }, get holding() { return !!X && X.held >= 0; }, get kit() { return kit; }, info: H,
     // 다른 조사 대상이 없을 때만 부른다. 글자는 조각마다 따로 번역된다(lang/*.json)
     pick() { const t = X && X.pick(); if (!t) return null; const k = `<kbd>${g.key()}</kbd>`; return { type: 'loose', t, label: t.held ? (t.drag ? `놓기 ${k}밀기` : `내려놓기 ${k}던지기`) : `${t.label} ${t.drag ? '끌기' : '들기'} ${k}차기` }; },
     use: t => !!X && X.use(t.t), act: t => !!X && X.act(t && t.type === 'loose' ? t.t : null), up: () => !!X && X.up(), tick: dt => { if (!X) return; try { X.tick(dt); if (kit) kit.tick(dt, P); } catch (e) { if (!kit && H.engine === 'rigid') throw e; swap(e); } },

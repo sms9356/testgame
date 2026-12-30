@@ -1976,7 +1976,7 @@ const needText = p => p.kind === 'sq' ? sqNeedText(p) : p.kind === 'lock' && p.l
 function findInteract() {
   if (P.inElev) return elvTarget();
   const LA = liftAim(); if (LA && (LA.b || LA.e.inCar)) return liftTarget(LA);   // 승강기 단추를 겨눴다 · 칸 안이다
-  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), full = !!(PHYS && PHYS.holding);   // full: 손에 물건을 들었다 → 둘러보기 · 말 걸기보다 내려놓기가 먼저 (조사 지점이 촘촘한 방에서 내려놓을 수 없던 것). 단서 · 문 · 계단 · 장치는 그대로 먼저
   let best = null, bs = 0;
   for (const it of world.items) {
     if (it.taken || it.locked || it.floor !== P.floor) continue;
@@ -1996,7 +1996,7 @@ function findInteract() {
     if (f > .2 && s > bs) { bs = s; best = { type: 'idoor', d, label: (d.target > .5 ? `${d.name} 닫기` : `${d.name} 열기`) }; }
   }
   for (const p of world.props) {
-    if (p.floor !== P.floor || p.done || (p.after && !p.after.done)) continue;
+    if (p.floor !== P.floor || p.done || (p.after && !p.after.done) || (full && p.kind === 'look')) continue;
     if (p.rbY != null && Math.abs(p.rbY - (P.sh || 0)) > 1.6) continue;   // 새 건물: 다른 층
     if (p.floor === 0 && p.rbY == null && p.y != null && inTwoStory(p.x, p.z) && (p.y > 3.2) !== ((P.jy || 0) > 2.5)) continue;   // 청운학사: 2층 물건은 2층에서만 · 1층 물건은 1층에서만   /* after: 수색을 마친 뒤에야 나오는 조사 (사물함 문 여닫기) */
     let dx = p.x - P.x, dz = p.z - P.z, dd = Math.hypot(dx, dz);
@@ -2016,9 +2016,9 @@ function findInteract() {
     const f = (dx * fx + dz * fz) / Math.max(dd, .01), s = f - dd * .1 + (p.kind === 'search' ? -.05 : .1) + (p.prio || 0) - (P.floor === 0 && p.rbY == null && p.y != null && p.y < 2.6 && (P.jy || 0) < 2.5 ? Math.min(.15, Math.abs(1.55 + (P.jy || 0) + Math.tan(P.pitch || 0) * dd - p.y) * .35) : 0);   /* 높이 겨냥: 같은 자리 위아래 물건(경비실 책상 일지 ↔ 벽 열쇠함 0.1m)을 시선 높이로 가른다 */   // 수색은 숨기(사물함)보다 뒤로 — 쫓길 때 숨는 게 먼저
     if (f > (p.kind === 'search' ? .6 : dd < .8 ? .2 : .55) && s > bs) { bs = s; best = { type: 'prop', p, label: p.label + needText(p) }; }   // 그 물건을 바라볼 때만 (약 ±55°)
   }
-  if (!best && NPCAI && MINA_F.on && !MINA_F.hold && P.floor === 0) { const n = NPCAI.pick(P.x, P.z, fx, fz); if (n) best = { type: 'npc', n: n.n, label: n.label }; }
-  if (!best && MINA_F.on && !MINA_F.hold && MINA_TR.mode === 'trail' && mina && mina.visible && MINA_TR.f === P.floor) { const dx = mina.position.x - P.x, dz = mina.position.z - P.z, d = Math.hypot(dx, dz) || .01; if (d < 2.4 && Math.abs(mina.position.y - (floors[P.floor]?.y0 || 0) - standY()) < 1.2 && (dx * fx + dz * fz) / d > .55) best = { type: 'minaTalk', label: MINA_TALK_MENU.label }; }   // 격자 밖에서 따라오는 민아와 대화하기 (격자 안에선 npcAI '말 걸기')
-  if (!best && COMP) { const c = COMP.pick(fx, fz); if (c) best = { type: 'comp', label: c.label }; }   // 동행 주인공(서연 · 지훈)과 대화하기: 다른 조사 대상이 없을 때만   // 동행 민아에게 말 걸기: 다른 조사 대상이 없을 때만 (진행 대상을 가로채지 않는다)
+  if (!best && !full && NPCAI && MINA_F.on && !MINA_F.hold && P.floor === 0) { const n = NPCAI.pick(P.x, P.z, fx, fz); if (n) best = { type: 'npc', n: n.n, label: n.label }; }
+  if (!best && !full && MINA_F.on && !MINA_F.hold && MINA_TR.mode === 'trail' && mina && mina.visible && MINA_TR.f === P.floor) { const dx = mina.position.x - P.x, dz = mina.position.z - P.z, d = Math.hypot(dx, dz) || .01; if (d < 2.4 && Math.abs(mina.position.y - (floors[P.floor]?.y0 || 0) - standY()) < 1.2 && (dx * fx + dz * fz) / d > .55) best = { type: 'minaTalk', label: MINA_TALK_MENU.label }; }   // 격자 밖에서 따라오는 민아와 대화하기 (격자 안에선 npcAI '말 걸기')
+  if (!best && !full && COMP) { const c = COMP.pick(fx, fz); if (c) best = { type: 'comp', label: c.label }; }   // 동행 주인공(서연 · 지훈)과 대화하기: 다른 조사 대상이 없을 때만   // 동행 민아에게 말 걸기: 다른 조사 대상이 없을 때만 (진행 대상을 가로채지 않는다)
   if (!best) {
     const si = STAIRS[P.floor];
     const inStair = !si || (RBG && P.floor === 0) ? false : P.floor === 3 ? (Math.abs(P.x) < 4.5 && P.z < -4.35 && P.z > -9.5) : (() => { const z = floors[P.floor].stairZone || { x1: -1, x2: 4, z1: -9.3, z2: -2 }; return P.x > z.x1 && P.x < z.x2 && P.z > z.z1 && P.z < z.z2; })();

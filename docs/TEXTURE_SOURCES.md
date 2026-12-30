@@ -295,3 +295,11 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | guard_ao | 건물과 가구의 그늘을 블렌더로 구움 — tools/tex/guard_shell.py | 자체 제작 | webp 1K | SM_GRD_SHELL 둘째 UV |
 | tools/tex/src/guard/* | 이 게임을 위해 만든 구상 그림(생성 이미지)에서 물건만 잘라 냄 — tools/tex/guard_src.py | 자체 제작 | 글씨로 보일 자국 없음 | 바깥문 · 열쇠보관함 · 우편함 · 계기판 앞면 |
 | brick · fac_stucco · fac_wall | 이미 쓰던 세트 | 위 표와 CREDITS.md 의 출처 그대로 | 그대로 | SM_GRD_SHELL ex:BRICK · ex:STUCCO · in:WALL |
+
+## 바깥 동상 셋 (assets/models/outdoor · tools/tex/statue · tools/outdoor_pack.mjs)
+| 파일 | 만든 방법 | 라이선스 | 변환 | 쓰임 |
+| --- | --- | --- | --- | --- |
+| SM_OUT_SEJONG · SM_OUT_ADMIRAL · SM_OUT_GIRL (가까운 것 + _L 먼 것) | 네 쪽 도면(이 게임을 위해 만든 구상 그림)을 재어 코드로 조각하고 블렌더로 줄여 구움 — tools/tex/statue | 자체 제작 | meshopt + webp | 동상 몸 재질 MI_OUT_SEJONG · ADMIRAL · GIRL (색 · 법선 · 가림거칠기금속 1024) |
+| 얼굴 · 손의 바탕 형태 | MakeHuman 기본 인체 (CC0) 를 도면의 얼굴 자리에 맞춰 고침 — mh.py · face.py | CC0 | 형태만 | 세 동상의 머리와 손 |
+| granite · pebble 타일 | 코드로 그린 512 이어 붙는 무늬 — tools/tex/statue/tile.py | 자체 제작 | GLB 안에 넣음 | MI_OUT_Granite (.6 m) · MI_OUT_Pebble (.5 m), 빗물 자국 · 이끼 · 줄눈은 꼭짓점 색 |
+명판은 비어 있다. 글은 게임이 얇은 판에 그려 얹는다.

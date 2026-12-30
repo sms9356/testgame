@@ -54,7 +54,7 @@ class Ped:
         me = bpy.data.meshes.new(name); me.from_pydata([(x, -z, y) for x, y, z in s.V], [], s.F); u = me.uv_layers.new(name='UVMap').data; c = me.color_attributes.new('Color', 'FLOAT_COLOR', 'CORNER').data
         for l in me.loops: u[l.index].uv = s.U[l.vertex_index]; c[l.index].color = (*s.C[l.vertex_index], 1)
         o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); me.materials.append(m); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4); bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-5); bm.to_mesh(me); bm.free(); me.color_attributes.active_color_index = 0; bpy.context.view_layer.objects.active = o; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.object.shade_smooth_by_angle(angle=math.radians(50)); return o
-def prof(*p): return [(a, a, y) if len(q) == 2 else q for q in p for a, y in [(q[0], q[-1])]]
+def prof(*p): return [(q[0], q[0], q[1]) if len(q) == 2 else q for q in p]
 def dirt_granite(foot, ledges):
     def f(p, N, j):
         x, y, z = p; q = random.Random(j[1]).uniform(-1, 1); c = np.array([1., .99, .97]) * (1 + .05 * q); t = x if abs(N[2]) >= abs(N[0]) else z
@@ -73,10 +73,10 @@ if n == 'girl':
     BH = .8; gm = mat('MI_OUT_Pebble', 'pebble', TX, True)
     def dg(p, N, j):
         x, y, z = p; t = x if abs(N[2]) >= abs(N[0]) else z; c = np.array([1., .985, .95]) * (1 + .05 * nz(t * 1.3 + y, .13, 2)); lead = z > 0 and abs(N[2]) > .7 and abs(x) < .11 and y < .52
-        if N[1] < .5: s_ = max(0, nz(t, .07, 3) * .8 + nz(t, .2, 5) * .7) * SMO(-.25, .62, y - .15); c = c * (1 - .38 * s_ * np.array([1, 1.02, 1.12])); c = c * (1.18 if lead else 1)
+        if N[1] < .5: s_ = max(0, nz(t, .07, 3) * .8 + nz(t, .2, 5) * .7) * SMO(-.25, .62, y - .15); c = c * (1 - .62 * s_ * np.array([1, 1.02, 1.12])); c = c * (1.22 if lead else 1.06)
         else: c = c * (.82 + .10 * nz(x + 2 * z, .1, 6)); e = max(abs(x) - .17, 0); c = c * np.array([.93, 1.0, .82]) if nz(x * 2 + z, .09, 7) > .1 else c
         g = SMO(.16, 0, y); c = c * (1 - g * np.array([.30, .30, .46]) * (.8 + .3 * nz(t, .06, 9))); ms = max(0, nz(t, .08, 11) + .2) * SMO(.09, 0, y); c = c * (1 - ms * np.array([.36, .10, .5])); return tuple(np.clip(c, .05, 1.0))
-    q = Ped(.5, dg); hx, hz = .31, .33; e = .014; ys = [0, .08, .18, .30, .44, .58, .70, .8 - e]; J = random.Random(3); q.ring([(hx - .003 + J.uniform(-.002, .002), hz - .003 + J.uniform(-.002, .002), y) for y in ys] + [(hx - .005, hz - .005, .8 - .004), (hx - e, hz - e, .8)], cell=.11, bev=.014); q.top(hx - e, hz - e, .8, 6); ped = q.build('PED', gm); plate = dict(w=.2, h=.09, y=.565, z=hz - .003, d=.006)
+    q = Ped(.5, dg); hx, hz = .31, .33; e = .014; ys = [0, .08, .18, .30, .44, .58, .70, .8 - e]; J = random.Random(3); q.ring([(hx - .003 + J.uniform(-.002, .002), hz - .003 + J.uniform(-.002, .002), y) for y in ys] + [(hx - .005, hz - .005, .8 - .004), (hx - e, hz - e, .8)], cell=.075, bev=.014); q.top(hx - e, hz - e, .8, 6); ped = q.build('PED', gm); plate = dict(w=.2, h=.09, y=.565, z=hz - .003, d=.006)
 else:
     gm = mat('MI_OUT_Granite', 'granite', TX, True)
     if n == 'sejong':
@@ -84,9 +84,9 @@ else:
         for k, (h, y0, y1) in enumerate(st): nx = (st + [(.67, 0, 0)])[k + 1][0]; q.ring(prof((h, y0), (h, y1 - b), (h - b, y1), (nx - .01, y1)), {0: [-h / 3, h / 3], 1: [0], 2: [-h / 3, h / 3], 3: [0]} if k % 2 == 0 else {0: [0], 1: [-h / 2.6, h / 2.6], 2: [0], 3: [-h / 2.6, h / 2.6]}, cell=.55, stone=k)
         q.ring(prof((.70, .52), (.70, .600), (.692, .612), (.67, .640)), {0: [0], 1: [0], 2: [0], 3: [0]}, cell=.45, stone=4); q.ring(prof((.67, .640), (.67, .80), (.67, 1.0), (.67, 1.16), (.678, 1.172), (.70, 1.215), (.70, 1.24)), {0: [-.48, .48], 1: [-.22], 2: [-.48, .48], 3: [.22]}, cell=.33, stone=5); q.ring(prof((.722, 1.24), (.73, 1.25), (.73, 1.386), (.718, 1.4)), {0: [0], 1: [], 2: [0], 3: []}, cell=.3, stone=6); q.top(.718, .718, 1.4, 5); plate = dict(w=.62, h=.30, y=.89, z=.67, d=.018)
     else:
-        BH = 1.7; b = .008; q = Ped(.6, dirt_granite(0, [(1.5, .20), (1.70, .05), (.20, .04)])); q.ring(prof((.57, 0), (.57, .125), (.562, .134), (.50, .182), (.47, .2), (.462, .2)), {0: [.0], 1: [-.2, .2], 2: [0], 3: [-.2, .2]}, cell=.3, stone=0); n_ = 5; hh = 1.3 / n_
-        for k in range(n_): y0 = .2 + hh * k; y1 = y0 + hh; g = .0045; q.ring(prof((.454, y0), (.46, y0 + g), (.46, y0 + hh * .5), (.46, y1 - g), (.454, y1)), {s_: ([-.15 + .02 * s_] if (k + s_) % 2 else [-.29, .17]) for s_ in range(4)}, cell=.3, stone=2 + k)
-        q.ring(prof((.46, 1.5), (.476, 1.508), (.480, 1.535), (.512, 1.552), (.520, 1.575), (.552, 1.592), (.56, 1.60), (.56, 1.645), (.552, 1.653), (.47, 1.656), (.468, 1.660), (.468, 1.692), (.460, 1.70)), {0: [0], 1: [.12], 2: [0], 3: [-.12]}, cell=.36, stone=9); q.top(.46, .46, 1.7, 3); plate = dict(w=.58, h=.34, y=1.15, z=.46, d=.02)
+        BH = 1.7; b = .008; q = Ped(.6, dirt_granite(0, [(1.5, .20), (1.70, .05), (.20, .04)])); q.ring(prof((.57, 0), (.57, .125), (.562, .134), (.50, .182), (.47, .2), (.462, .2)), {0: [.0], 1: [-.2, .2], 2: [0], 3: [-.2, .2]}, cell=.6, stone=0); n_ = 5; hh = 1.3 / n_
+        for k in range(n_): y0 = .2 + hh * k; y1 = y0 + hh; g = .0045; q.ring(prof((.454, y0), (.46, y0 + g), (.46, y0 + hh * .5), (.46, y1 - g), (.454, y1)), {s_: ([-.15 + .02 * s_] if (k + s_) % 2 else [-.29, .17]) for s_ in range(4)}, cell=.62, stone=2 + k)
+        q.ring(prof((.46, 1.5), (.476, 1.508), (.480, 1.535), (.512, 1.552), (.520, 1.575), (.552, 1.592), (.56, 1.60), (.56, 1.645), (.552, 1.653), (.47, 1.656), (.468, 1.660), (.468, 1.692), (.460, 1.70)), {0: [0], 1: [.12], 2: [0], 3: [-.12]}, cell=.6, stone=9); q.top(.46, .46, 1.7, 3); plate = dict(w=.58, h=.34, y=1.15, z=.46, d=.02)
     ped = q.build('PED', gm)
 # ── 명판: 빈 판 + 테두리 (글은 게임이 얇은 판에 그려 얹는다)
 def plate_obj(p, m, uvrect=None, col=(1, 1, 1)):
@@ -100,6 +100,18 @@ def plate_obj(p, m, uvrect=None, col=(1, 1, 1)):
 pl = plate_obj(plate, mb, (.004, .004, .203, .092))
 HT = dict(sejong=1.5, admiral=1.9).get(n); SC = HT / max(v.co.z for o in low for v in o.data.vertices) if HT else 1.
 for o in low: o.data.materials.clear(); o.data.materials.append(mb); o.scale = (SC,) * 3; o.location.z = BH; o.data.uv_layers.active.name = 'UVMap'
+if n == 'sejong':   # 옷자락 · 신을 밑판에 붙인다 (틈으로 빛이 새지 않게)
+    top = max(v.co.z for o in low if o.name.startswith('L_plate') for v in o.data.vertices)
+    for o in low:
+        if o.name[2:].split('.')[0] in ('cloth', 'shoes'):
+            print('밑판', round(top, 4), o.name, round(min(v.co.z for v in o.data.vertices), 4))
+            for v in o.data.vertices: h = v.co.z - top; v.co.z -= .016 * max(0, min(1, (.06 - h) / .035)) if h > -.004 else 0
+if n == 'girl':   # 뒷목 깃 가장자리의 뜯긴 듯한 각을 고른다
+    for o in low:
+        if o.name[2:].split('.')[0] == 'cloth':
+            bm = bmesh.new(); bm.from_mesh(o.data); Q = [v for v in bm.verts if v.co.z > .742 and abs(v.co.x) < .10 and v.co.y > .085]; print('깃 점', len(Q))
+            for k_ in range(6): bmesh.ops.smooth_vert(bm, verts=Q, factor=-.52 if k_ % 2 else .5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+            bm.to_mesh(o.data); bm.free()
 def join(L, name):
     bpy.ops.object.select_all(action='DESELECT')
     for o in L: o.select_set(True)
@@ -111,7 +123,23 @@ def dec(o, cnt):
     k = len([1 for p in o.data.polygons for _ in range(len(p.vertices) - 2)]); bpy.context.view_layer.objects.active = o; m = o.modifiers.new('d', 'DECIMATE'); m.ratio = min(1, cnt / k); bpy.ops.object.modifier_apply(modifier='d')
 for o in low: 
     if not o.data.color_attributes: c = o.data.color_attributes.new('Color', 'BYTE_COLOR', 'CORNER'); c.data.foreach_set('color', np.ones(len(o.data.loops) * 4, np.float32))
-fig = join(low, 'FIG'); figL = dup(fig); dec(figL, 1900); pedL = dup(ped); dec(pedL, 330); plL = dup(pl)
+tri = lambda o: sum(len(p.vertices) - 2 for p in o.data.polygons)
+# 먼 것: 부분마다 따로 줄인다 (밑판은 그대로 · 얼굴 · 투구 꼭대기 · 칼은 덜 줄임), 받침은 잔칸 없이 새로 쌓는다
+def far_ped():
+    q = Ped(ped_.tile, ped_.dirt); z = dict(cell=99, bev=.012)
+    if n == 'girl': q.ring(prof((.308, .326, 0), (.308, .326, .16), (.308, .326, .44), (.308, .326, .79), (.297, .317, .8)), **z);q.top(.297, .317, .8, 2); return q
+    if n == 'sejong':
+        for k, (h, y0, y1, nx) in enumerate([(1.2, 0, .16, .98), (1., .16, .34, .81), (.83, .34, .52, .66)]): q.ring(prof((h, y0), (h, y1), (nx, y1)), {0: [-h / 3, h / 3], 2: [-h / 3, h / 3]} if k % 2 == 0 else {0: [0], 2: [0]}, stone=k, **z)
+        q.ring(prof((.70, .52), (.70, .605), (.67, .635), (.67, 1.17), (.70, 1.215), (.70, 1.24)), stone=4, **z); q.ring(prof((.73, 1.24), (.73, 1.39), (.718, 1.4)), {0: [0], 2: [0]}, stone=6, **z); q.top(.718, .718, 1.4, 2); return q
+    q.ring(prof((.57, 0), (.57, .13), (.50, .182), (.455, .2)), stone=0, **z); hh = .26
+    for k in range(5): q.ring(prof((.458, .2 + hh * k), (.458, .2 + hh * (k + 1))), {s_: ([-.15 + .02 * s_] if (k + s_) % 2 else [.17]) for s_ in range(4)}, stone=2 + k, **z)
+    q.ring(prof((.458, 1.5), (.48, 1.53), (.516, 1.56), (.56, 1.60), (.56, 1.65), (.468, 1.657), (.468, 1.692), (.46, 1.7)), stone=9, **z); q.top(.46, .46, 1.7, 2); return q
+ped_ = q; pedL = far_ped().build('PEDL', gm); WT = dict(plate=9, finial=2.2, wings=2., head=1.7, helmet=1.35, sword=1.4, beard=.9, handL=1.1, handR=1.1); FL = [(dup(o), WT.get(o.name[2:].split('.')[0], 1.)) for o in low]; bud = (2225 if n == 'admiral' else 2430) - tri(pedL) - tri(pl); lo, hi = 0, 1
+for _ in range(30): k = (lo + hi) / 2; lo, hi = (k, hi) if sum(min(1, k * w) * tri(o) for o, w in FL) < bud else (lo, k)
+for o, w in FL:
+    if lo * w < 1: dec(o, lo * w * tri(o))
+print('먼 받침', tri(pedL), '줄임', round(lo, 3)); figL = join([o for o, _ in FL], 'FIGL'); fig = join(low, 'FIG'); plL = dup(pl)
+for o in (figL,): print('먼 상', tri(o))
 near = join([fig, ped, pl], f'SM_OUT_{UP}'); far = join([figL, pedL, plL], f'SM_OUT_{UP}_L')
 open(f'{W}/{n}_asm.txt', 'w', encoding='utf8').write(str([(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), [round(v, 3) for v in o.dimensions]) for o in (near, far)]))
 for o in (near, far): print(o.name, sum(len(p.vertices) - 2 for p in o.data.polygons), '삼각형', [round(v, 3) for v in o.dimensions], [m.name for m in o.data.materials])

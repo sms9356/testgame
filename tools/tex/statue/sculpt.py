@@ -78,4 +78,6 @@ def load(W, n):
         if n == 'girl':   # 밝은 정수리가 배경에 묻힌 곳: 머리 윗부분은 볼록하게 채운다
             t = q[:390].astype(np.uint8); c, _ = cv2.findContours(t, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); h = cv2.convexHull(np.concatenate(c)); cv2.fillPoly(t, [h], 1); q[:390] = t > 0
         M.append(q)
+    if n == 'admiral':   # 칼과 몸 · 다리 사이로 보이는 바탕
+        g = cv2.resize(sheet, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC).astype(np.float32); bg = cv2.GaussianBlur(np.where((m > 0)[..., None], 0, g), (0, 0), 60) / np.maximum(cv2.GaussianBlur(np.where(m > 0, 0, 1).astype(np.float32), (0, 0), 60), 1e-3)[..., None]; like = (g.min(-1) > 165) & (np.abs(g - bg).max(-1) < 26) & (g.max(-1) - g.min(-1) < 14); like = cv2.morphologyEx(like.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7))) > 0; like[1290:] = False; M = [q & ~like for q in M]
     return sheet, M

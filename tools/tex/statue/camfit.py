@@ -1,6 +1,6 @@
 # 시트 카메라 다듬기: 바탕 덩어리 윤곽이 그림과 가장 많이 겹치는 자리 · 거리 · 돌린 각을 찾는다
 import sys, pickle, numpy as np, cv2, ras, sculpt
-W, n = sys.argv[1], sys.argv[2]; sheet, mask = sculpt.load(W, n); C = ras.cams(n); parts = pickle.load(open(f'{W}/{n}_parts.pkl', 'rb')); rows = dict(girl=[508, 508, 508, 514], sejong=[546, 546, 546, 548], admiral=[425, 425, 425, 425])[n]
+W, n = sys.argv[1], sys.argv[2]; sheet, mask = sculpt.load(W, n); C = ras.cams(n); parts = pickle.load(open(f'{W}/{n}_parts.pkl', 'rb')); rows = dict(girl=[508, 508, 508, 514], sejong=[546, 546, 546, 548], admiral=[437, 437, 437, 437])[n]
 P = np.concatenate([p for p, t in parts.values()]); o = 0; T = []
 for p, t in parts.values(): T.append(t + o); o += len(p)
 T = np.concatenate(T); M = [cv2.resize(m.astype(np.uint8), None, fx=2 / 3, fy=2 / 3, interpolation=cv2.INTER_NEAREST) > 0 for m in mask]

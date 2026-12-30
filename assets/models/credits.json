@@ -386,5 +386,44 @@
    1100
   ],
   "name": "Bulletin Board"
+ },
+ "SM_OUT_SEJONG": {
+  "authors": [
+   "자체 제작 (tools/tex/statue)",
+   "MakeHuman CC0 (얼굴 · 손의 바탕 형태만)"
+  ],
+  "dim_mm": [
+   2400,
+   2400,
+   2900
+  ],
+  "license": "CC0",
+  "name": "King Sejong bronze statue on granite steps"
+ },
+ "SM_OUT_ADMIRAL": {
+  "authors": [
+   "자체 제작 (tools/tex/statue)",
+   "MakeHuman CC0 (얼굴 · 손의 바탕 형태만)"
+  ],
+  "dim_mm": [
+   1140,
+   1140,
+   3600
+  ],
+  "license": "CC0",
+  "name": "Admiral Yi Sun-sin bronze statue on granite pedestal"
+ },
+ "SM_OUT_GIRL": {
+  "authors": [
+   "자체 제작 (tools/tex/statue)",
+   "MakeHuman CC0 (얼굴 · 손의 바탕 형태만)"
+  ],
+  "dim_mm": [
+   618,
+   661,
+   1799
+  ],
+  "license": "CC0",
+  "name": "Girl reading a book, cast stone statue on pebble-dash plinth"
  }
 }

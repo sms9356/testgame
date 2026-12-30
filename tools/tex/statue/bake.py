@@ -5,7 +5,7 @@ A = sys.argv[sys.argv.index('--') + 1:]; W, n, step = A[0], A[1], A[2]; t0 = tim
 CFG = dict(  # 조각마다 [삼각형 수, UV 배율]
     girl=dict(cloth=(5000, 1.), hair=(2600, 1.05), head=(1900, 1.8), handL=(640, 1.5), handR=(640, 1.5), book=(260, 1.), stool=(160, .75)),
     sejong=dict(cloth=(4250, 1.), shoes=(330, .9), belt=(260, 1.), hat=(700, 1.15), wings=(240, 1.1), beard=(330, 1.5), book=(240, 1.), throne=(1380, .72), plate=(44, .55), head=(1700, 1.9), handL=(560, 1.3), handR=(620, 1.5)),
-    admiral=dict(cloth=(3600, 1.), cape=(1300, .95), head=(1500, 1.9), beard=(420, 1.5), helmet=(1300, 1.1), handL=(620, 1.5), handR=(700, 1.5), sword=(700, 1.1), plate=(40, .7)))[n]
+    admiral=dict(cloth=(2270, .95), skirt=(1500, 1.), pauld=(800, 1.05), cape=(1000, .85), nguard=(620, 1.1), helmet=(620, 1.2), finial=(460, 1.1), beard=(340, 1.6), sword=(620, 1.), plate=(30, .6), head=(760, 2.), handL=(520, 1.4), handR=(620, 1.4)))[n]
 def mk(name, P, T, attrs={}):
     me = bpy.data.meshes.new(name); Q = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1); me.vertices.add(len(Q)); me.vertices.foreach_set('co', Q.astype(np.float32).ravel()); me.loops.add(len(T) * 3); me.loops.foreach_set('vertex_index', T.astype(np.int32).ravel()); me.polygons.add(len(T)); me.polygons.foreach_set('loop_start', np.arange(len(T), dtype=np.int32) * 3); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth', np.ones(len(T), bool))
     for k, v in attrs.items(): a = me.color_attributes.new(k, 'FLOAT_COLOR', 'POINT'); a.data.foreach_set('color', np.concatenate([v, np.ones((len(v), 1))], 1).astype(np.float32).ravel())
@@ -71,5 +71,5 @@ else:
         for i, q in enumerate(L):
             h = H[q.name[2:]]; h.data.materials.clear(); h.data.materials.append(mh); q.data.materials.clear(); q.data.materials.append(ml)
             for o in list(H.values()) + L: o.hide_render = o not in (h, q)
-            CG = .011 if q.name in ('L_hair', 'L_cloth', 'L_cape', 'L_beard') else .006; only(h, q); b.use_clear = i == 0; bpy.ops.object.bake(type=ty, use_clear=i == 0, use_selected_to_active=True, cage_extrusion=CG, max_ray_distance=CG * 2.6, margin=6)
+            CG = .011 if q.name in ('L_hair', 'L_cloth', 'L_cape', 'L_beard', 'L_skirt', 'L_pauld') else .006; only(h, q); b.use_clear = i == 0; bpy.ops.object.bake(type=ty, use_clear=i == 0, use_selected_to_active=True, cage_extrusion=CG, max_ray_distance=CG * 2.6, margin=6)
         a = np.empty(RES * RES * 4, np.float32); im.pixels.foreach_get(a); np.save(f'{W}/{n}_bk_{nm}.npy', a.reshape(RES, RES, 4)[::-1]); print(nm, time.time() - t0, flush=True)

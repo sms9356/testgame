@@ -1,7 +1,8 @@
 // 게임 쪽 승강기 배선: game.js 의 승강기 토막을 실제 건물 · 실제 승강기에 물려 돌린다 (없는 이름을 쓰면 여기서 바로 터진다)
+import { VERSION } from '../version.js';   // 게임 모듈과 같은 한 벌을 쓰도록 버전 꼬리를 맞춘다 (다르면 딴 모듈이 하나 더 생긴다)
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
 import { build } from '../tools/rooms/plan.mjs'; import * as THREE from '../vendor/three.module.js';
-import { installElevators, LIFT_NOTES } from '../elevatorSys.js?v=572'; import { validate, SCHEMA } from '../saveSystem.js?v=572';
+const { installElevators, LIFT_NOTES } = await import(`../elevatorSys.js?v=${VERSION}`); const { validate, SCHEMA } = await import(`../saveSystem.js?v=${VERSION}`);
 const src = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8'), G = src('game.js');
 const R = { lamps: [], groundAt: () => 0, blocked: () => false }; installElevators({ THREE, R, MAIN: build('main'), ANX: build('annex') });
 const a = G.indexOf('const _lfO = new THREE.Vector3()'), b = G.indexOf('// 옮겨 선 자리 · 층 이름', a); assert.ok(a > 0 && b > a);
@@ -42,7 +43,7 @@ test('화면에 뜨는 조작 안내가 통째로 번역된다 (E · Q 글쇠를
   globalThis.window ??= globalThis; globalThis.localStorage ??= { getItem: () => null, setItem() {} }; globalThis.CanvasRenderingContext2D ??= class { fillText() {} strokeText() {} measureText() {} };
   document.documentElement = { ...document.documentElement, style: { setProperty() {} } }; document.addEventListener ??= () => {};
   const f0 = globalThis.fetch; globalThis.fetch = async u => String(u).includes('manifest') ? { ok: false } : { ok: true, json: async () => JSON.parse(src(String(u).replace(/^\.?\//, '').replace(/\?.*$/, ''))) };
-  try { const I = await import('../i18n.js?v=572'), m = G.match(/target\.type === 'rbelev' \? (trI18n\(target\.label\)\.replace\([^?]*?'<kbd>\$1<\/kbd>'\))/); assert.ok(m, 'updatePrompt 가 먼저 옮긴다'); const show = Function('trI18n', 'target', `return ${m[1]};`), labels = new Set(), E = R.lifts[0], aim = () => { const A = L.liftAim(), t = A && L.liftTarget(A); if (t) labels.add(t.label); };
+  try { const I = await import(`../i18n.js?v=${VERSION}`), { promptHtml } = await import(`../promptText.js?v=${VERSION}`); assert.match(G, /promptGlyphs\(promptHtml\(target, trI18n\)\)/, 'updatePrompt 가 먼저 옮긴다'); const show = (tr, t) => promptHtml({ type: 'rbelev', ...t }, tr), labels = new Set(), E = R.lifts[0], aim = () => { const A = L.liftAim(), t = A && L.liftTarget(A); if (t) labels.add(t.label); };
     R.elevReset(); put(E, 1, .5, 1.0); for (const q of E.v.HB[1]) { look(E, q.x, q.y + P.sh, q.z); aim(); } { const A = L.liftAim(); L.liftPress(A.e, A.b); aim(); } assert.ok(run(30, () => E.ctl.openAt(1) > .95)); aim(); put(E, 1, .1, -1.05); run(.1); for (const q of E.v.CB) { look(E, q.x, q.y + P.sh, q.z); aim(); }
     assert.ok(labels.size >= 8, [...labels].join(' | ')); for (const l of ['en', 'ja', 'zh']) { await I.loadLang(l); for (const s of labels) { const o = show(I.tr, { label: s }); assert.doesNotMatch(o, /[가-힣]/, `${l}: ${s} → ${o}`); if (/^E ·/.test(s)) assert.match(o, /<kbd>E<\/kbd>/, o); } } }
   finally { globalThis.fetch = f0; } });

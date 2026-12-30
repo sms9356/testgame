@@ -1,10 +1,11 @@
+import { VERSION } from '../version.js';   // 게임 모듈과 같은 한 벌을 쓰도록 버전 꼬리를 맞춘다 (다르면 딴 모듈이 하나 더 생긴다)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { build, MB } from '../tools/rooms/plan.mjs';
 import * as THREE from '../vendor/three.module.js';
-import { installElevators } from '../elevatorSys.js?v=572';
-import { DIM as D } from '../rebuild/elevator08.js?v=572';
+const { installElevators } = await import(`../elevatorSys.js?v=${VERSION}`);
+const { DIM: D } = await import(`../rebuild/elevator08.js?v=${VERSION}`);
 void MB;
 // 실제 본관 · 별관(buildMainBuilding 의 보행면 · 충돌 상자)에 승강기를 얹고 걸어서 타 본다 — 걸음 규칙은 rebuildGame.js 의 R.step 그대로
 const SRC = fs.readFileSync(new URL('../rebuildGame.js', import.meta.url), 'utf8');

@@ -846,6 +846,7 @@ export function installFacilityRebuild(ctx) {
   window.__facModels = Promise.all([window.__facModels, ...[gymB, poolB].map(B => Promise.all([B.models.length ? placeModels(B.g, B.models, { shadows: false }) : null, B.ready]))]);
   const rt = retexture(floors[4], { F: 'F05', W: 'W04', C: 'C04' });   // 지하 B1: 새 건물 설비층 마감 (에폭시 콘크리트 바닥 · 도장 블록벽 · 노출 설비 천장)
   built.b1 = buildB1Fac(new Fac(ctx, B1_SITE, { id: 'b1', name: '본관 지하', levels: 1, H: B1_D.H }), { LITE });   // 본관 지하 1층 재설계 (v559)
+  world.facKits = Object.values(built).map(q => q && q.B).filter(B => B && B.models);   // 놓은 모형 목록 (충돌 모양 맞추기 · 구르는 물건 — colliders.js · physProps.js)
   try { installFacilityDetail2(ctx); } catch (e) { console.warn('[facility detail2]', e); }
   window.__facilityRebuild = { removed: res.removed, ext, retextured: rt, ms: Math.round(performance.now() - t0) };
   // 나중에 불러오는 모델(GLB)이 옛 터에 다시 나타나면 걷어 낸다

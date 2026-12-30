@@ -109,19 +109,19 @@
   },
   "phone2": {
     "spk": "mina",
-    "text": "지하, 지하 펌프실이야. 일주일 전에 하늘 선배가 갇혔던 곳. 거기 그날 밤 증거가 아직 남아 있어. 폴리스라인 안쪽을 봐.",
-    "dur": 8.88,
+    "text": "지하, 지하 펌프실이야. 일주일 전에 하늘 언니가 갇혔던 곳. 거기 그날 밤 증거가 아직 남아 있어. 폴리스라인 안쪽을 봐.",
+    "dur": 9.36,
     "baked": true,
-    "eleven": "[over the phone] [frightened] 지하, 지하 펌프실이야. 일주일 전에 하늘 선배가 갇혔던 곳. 거기 그날 밤 증거가 아직 남아 있어. 폴리스라인 안쪽을 봐.",
+    "eleven": "[over the phone] [frightened] 지하, 지하 펌프실이야. 일주일 전에 하늘 언니가 갇혔던 곳. 거기 그날 밤 증거가 아직 남아 있어. 폴리스라인 안쪽을 봐.",
     "generation": {
       "voice_id": "5I7B1di44aCL15NkP0jn",
       "model_id": "eleven_v4",
       "language_code": "ko",
       "delivery": "[over the phone] [frightened]",
-      "input_sha256": "41b64304bc191a1264e735a2c1e6a3f019148acc02b13d3cd4bd1b9d86c02957",
-      "audio_sha256": "5426f3ad4688cc2bb6d04339ab774e76c1ff6fa3b9b22383c79fdd862a8faba8",
-      "generation_id": "MVAsxVlAlqrHwAj8lhWd",
-      "flow_session_id": "LY4vEyTpfKsClg7fOZ8r",
+      "input_sha256": "547e3862934e073974f97df90bbb543f3907395d7b2c2b86960260597963648e",
+      "audio_sha256": "4db1f53f9a2418f89a1a8cb2d5256586650c334f583bd328655c7879b447f947",
+      "generation_id": "1MgRUD8rZhvGeI2hRtnF",
+      "flow_session_id": "otDnZxzrn3w4L3ubmY1L",
       "review_status": "listening_required"
     }
   },
@@ -4711,19 +4711,19 @@
   },
   "nv_q1b": {
     "spk": "narrator",
-    "text": "10월 13일 3학년 2반 — 윤하늘: 출석. 일주일 동안 비어 있던 칸에 처음으로 바른 글씨가 들어갔다.",
-    "dur": 8.64,
+    "text": "10월 13일 3학년 2반 — 윤하늘: 출석. 「결석」을 지운 자리에 처음으로 바른 글씨가 들어갔다.",
+    "dur": 8.48,
     "baked": true,
-    "eleven": "[low voice] 10월 13일 3학년 2반 — 윤하늘: 출석. 일주일 동안 비어 있던 칸에 처음으로 바른 글씨가 들어갔다.",
+    "eleven": "[low voice] 10월 13일 3학년 2반 — 윤하늘: 출석. '결석'을 지운 자리에 처음으로 바른 글씨가 들어갔다.",
     "generation": {
       "voice_id": "8G6jifm9f1BhHXadvwOt",
       "model_id": "eleven_v4",
       "language_code": "ko",
       "delivery": "[low voice]",
-      "input_sha256": "990c51134e45d92b1feaa9ab27425d7185c22019a4b73226807ad43f3e24b3b4",
-      "audio_sha256": "76b82df5692ff3ecaa6eeeff227669dedf455fb7ad39927b5618f52c2a6dea9b",
-      "generation_id": "GabxNfdybGAGLRch2jWU",
-      "flow_session_id": "4899uKcfNORd0UwtioiL",
+      "input_sha256": "22be3bdfba13380f371a01f9779e4fae9784ae656509c86e600430b949cc3cc2",
+      "audio_sha256": "028c3e8055448cded8ca4f60573ce03d953773b4fb4b9133b7160bc3f1122227",
+      "generation_id": "SBDPztCCEkShPDu0lNFy",
+      "flow_session_id": "piRNNneb1jMKdC2Tu4pB",
       "review_status": "listening_required"
     }
   },
@@ -5276,19 +5276,19 @@
   },
   "vo_dorm_student": {
     "spk": "friend2",
-    "text": "하늘이가 안에서 그만하라고 했는데도… 우린 웃었어요. 정전이 나니까 다 도망쳤고요. 누구라도 이걸 들으면, 그 목소리를 밖으로 꺼내 주세요.",
-    "dur": 11.964,
+    "text": "하늘이가 안에서 그만하라고 했는데도… 우린 웃었어요. 집에 가라니까 다 가 버렸고요. 누구라도 이걸 들으면, 그 목소리를 밖으로 꺼내 주세요.",
+    "dur": 12.24,
     "baked": true,
-    "eleven": "[casual] [slowly] 하늘이가 안에서 그만하라고 했는데도… 우린 웃었어요. 정전이 나니까 다 도망쳤고요. 누구라도 이걸 들으면, 그 목소리를 밖으로 꺼내 주세요.",
+    "eleven": "[casual] [slowly] 하늘이가 안에서 그만하라고 했는데도… 우린 웃었어요. 집에 가라니까 다 가 버렸고요. 누구라도 이걸 들으면, 그 목소리를 밖으로 꺼내 주세요.",
     "generation": {
       "voice_id": "j3SYRikKBpDmPJsvd1rf",
       "model_id": "eleven_v4",
       "language_code": "ko",
       "delivery": "[casual] [slowly]",
-      "input_sha256": "1028c7aba4c5c39f201c6c02b995d1ebfc4b108f760744a6626fd7ea2d91700b",
-      "audio_sha256": "12cb1054842657e731ee18ea3ebc3455e7f55dfd4f3e21ec3f0cf9cac711c49a",
-      "generation_id": "ddjkz2lz2vLycxhmMjGS",
-      "flow_session_id": null,
+      "input_sha256": "1a5ba14831a4c28435c4b50b7c960f855aecdb24b240c5f609b6ad65da293674",
+      "audio_sha256": "b7aabcb1a8f112c0441d7609270cf9927cd6c1a6d45c3acb18d4e3e898448779",
+      "generation_id": "ff8noz5a0mybF17N19V7",
+      "flow_session_id": "lloNjm1oPHteIQSyHe6D",
       "review_status": "listening_required"
     }
   },
@@ -6025,21 +6025,21 @@
   },
   "call_home_b1": {
     "spk": "mom",
-    "text": "또 너구나…… 엄마 지금 고가도로 위야. 비가 와서 차가 꼼짝도 안 해.",
-    "dur": 6.269,
+    "text": "또 너구나…… 엄마 지금 고가도로 위야. 길이 막혀서 차가 꼼짝도 안 해.",
+    "dur": 6.4,
     "baked": true,
     "generation": {
       "voice_id": "9cino9hfS3ougiPeFvp1",
       "model_id": "eleven_v4",
       "language_code": "ko",
       "delivery": "[over the phone] [worried]",
-      "input_sha256": "aca560fe250a04c2edbb1bde93c041e0fbc5b31b32a4b7095708680205695d17",
-      "audio_sha256": "39dbaf93f266f8298b4047ed3e86a74207a7bfd2d795fa183e9a2afd93d139b4",
-      "generation_id": "GJ41xrzz8eOBLqOxGZgL",
-      "flow_session_id": null,
+      "input_sha256": "1accb160652115a99b8ab6c14120c9f63eb241c47d0921c3517834abfdc9acbe",
+      "audio_sha256": "7d0d9c4c22363ba67a57c2617ab6ce50ffedeb035a1fdc95e31a465c45848490",
+      "generation_id": "ZS8magvIDmWRXnNCNity",
+      "flow_session_id": "VJXsIVNpiqVgELb0c2Wb",
       "review_status": "listening_required"
     },
-    "eleven": "[over the phone] [worried] 또 너구나…… 엄마 지금 고가도로 위야. 비가 와서 차가 꼼짝도 안 해."
+    "eleven": "[over the phone] [worried] 또 너구나…… 엄마 지금 고가도로 위야. 길이 막혀서 차가 꼼짝도 안 해."
   },
   "call_home_b2": {
     "spk": "mom",
@@ -14620,19 +14620,19 @@
   },
   "v2_cf_vice": {
     "spk": "vicePrincipal",
-    "text": "하늘이는 아홉 시에 빨간 우산을 쓰고 정문으로 나갔다고 학생이 봤어요.",
-    "dur": 5.2,
+    "text": "하늘이는 아홉 시에 빨간 우산을 쓰고 정문으로 나갔다고, 본 학생이 있소.",
+    "dur": 5.52,
     "baked": true,
-    "eleven": "[dismissive] [smooth] 하늘이는 아홉 시에 빨간 우산을 쓰고 정문으로 나갔다고 학생이 봤어요.",
+    "eleven": "[dismissive] [smooth] 하늘이는 아홉 시에 빨간 우산을 쓰고 정문으로 나갔다고, 본 학생이 있소.",
     "generation": {
       "voice_id": "sQ3a15DhENXU8pKTHlcc",
       "model_id": "eleven_v4",
       "language_code": "ko",
       "delivery": "[dismissive] [smooth]",
-      "input_sha256": "89dc19b5e877785e58aecd91ad15a0402e730038c380548293ba2482a718fc53",
-      "audio_sha256": "c4bca27df1cff09ffd11dc3fe64c74ff89e4c5720776b526bce680aa5e56a8be",
-      "generation_id": "iBQgy9ZQZtLO5ocsFRXo",
-      "flow_session_id": "mJnUOHEpyTLhHQkNRPvc",
+      "input_sha256": "367be243800e7c417701c79472e81527f1967fa88a5e0bb9a21320a8b183318e",
+      "audio_sha256": "36f47c78a41598e0253db15ba8744f86372e70a20fc201a2c70b720ee5cae3ee",
+      "generation_id": "BxMsqIRwbBva6YhnpCQL",
+      "flow_session_id": "a7P7k9Yx0dPVNKiicUWs",
       "review_status": "listening_required"
     }
   },

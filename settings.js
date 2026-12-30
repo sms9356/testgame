@@ -49,7 +49,7 @@ try { const q = localStorage.getItem('haegyo_q'); if (q && !localStorage.getItem
 export function saveSET() { try { localStorage.setItem('haegyo_set', JSON.stringify(SET)); } catch (e) { /* ignore */ } }
 export function resetSET() { Object.assign(SET, DEF, { keys: { ...DEF.keys } }); saveSET(); }
 // 키 이름 표시용
-export const keyLabel = c => !c ? '—' : String(c).replace(/^Key/, '').replace(/^Digit/, '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'R-Shift').replace('ControlLeft', 'Ctrl').replace('Space', 'Space');
+export const keyLabel = c => !c ? '—' : String(c).replace(/^Key/, '').replace(/^Digit/, '').replace('ShiftLeft', 'Shift').replace('ShiftRight', 'R-Shift').replace('ControlLeft', 'Ctrl').replace('ControlRight', 'R-Ctrl').replace('AltLeft', 'Alt').replace(/^Arrow(\w+)$/, (m, d) => ({ Up: '↑', Down: '↓', Left: '←', Right: '→' })[d] || m);
 // 난이도: 유령 속도 · 피해량 · 배터리 소모
 export const DIFF = {
   easy: { label: '쉬움', speed: .8, dmg: 25, battery: .6, hear: .65, away: 130, visit: 35, chaseMax: 8, first: 180 },

@@ -1,11 +1,12 @@
+import { VERSION } from '../version.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { build } from '../tools/rooms/plan.mjs';
 import * as THREE from '../vendor/three.module.js';
-import { installElevators } from '../elevatorSys.js?v=573';
-import { DIM as D, MIRROR as MR } from '../rebuild/elevator08.js?v=573';
-import { createLiftMirror, inView, bodyRect, unionRect, aimMirror, bounce, weakest, TIERS, FAR } from '../elevatorMirror.js?v=573';
+const { installElevators } = await import('../elevatorSys.js?v=' + VERSION);
+const { DIM: D, MIRROR: MR } = await import('../rebuild/elevator08.js?v=' + VERSION);
+const { createLiftMirror, inView, bodyRect, unionRect, aimMirror, bounce, weakest, TIERS, FAR } = await import('../elevatorMirror.js?v=' + VERSION);
 // 승강기 뒷벽 거울 속 사람: 진짜 승강기(본관 · 별관) 앞에 가짜 그리개를 두고, 누구를 어디에 어떤 순서로 그리는지 본다
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const MAIN = build('main'), ANX = build('annex'), R = { MAIN, ANX, BLD: [MAIN, ANX], lamps: [], groundAt: () => 0, blocked: () => false }; installElevators({ THREE, R, MAIN, ANX, LITE: false });

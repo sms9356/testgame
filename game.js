@@ -1975,8 +1975,8 @@ function pinWhere() { const it = world.items.filter(i => i.kind === 'hairpin' &&
 const needText = p => p.kind === 'sq' ? sqNeedText(p) : p.kind === 'lock' && p.lockType === 'pick' && !inv.hairpin ? '  — 머리핀 필요' + pinWhere() : p.kind === 'drain' && !FL.hook ? '  — 갈고리 필요' : p.kind === 'breaker' && !FL.fuse ? '  — 퓨즈 필요' : p.kind === 'console' && !power ? '  — 전원 없음' : p.kind === 'lock' && p.lockType === 'dial' && !docs.some(d => d.id === p.clue) ? '  — 번호 모름' : '';
 function findInteract() {
   if (P.inElev) return elvTarget();
-  const LA = liftAim(); if (LA && (LA.b || LA.e.inCar)) return liftTarget(LA);   // 승강기 단추를 겨눴다 · 칸 안이다
-  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw), full = !!(PHYS && PHYS.holding);   // full: 손에 물건을 들었다 → 둘러보기 · 말 걸기보다 내려놓기가 먼저 (조사 지점이 촘촘한 방에서 내려놓을 수 없던 것). 단서 · 문 · 계단 · 장치는 그대로 먼저
+  const full = !!(PHYS && PHYS.holding), LA = liftAim(); if (LA && (LA.b || (LA.e.inCar && !(full && (P.pitch || 0) < -.3)))) return liftTarget(LA);   // 승강기 단추를 겨눴다 · 칸 안이다 (물건을 든 채 칸 바닥을 내려다보면 내려놓기)
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);   // full: 손에 물건을 들었다 → 둘러보기 · 말 걸기보다 내려놓기가 먼저 (조사 지점이 촘촘한 방에서 내려놓을 수 없던 것). 단서 · 문 · 계단 · 장치는 그대로 먼저
   let best = null, bs = 0;
   for (const it of world.items) {
     if (it.taken || it.locked || it.floor !== P.floor) continue;

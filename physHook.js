@@ -3,7 +3,7 @@
 //   · ?nophys(off)면 아무것도 하지 않고 세이브의 phys 칸만 그대로 들고 있다가 돌려준다
 import { createPhysProps, CAN } from './physProps.js?v=579'; import { loadEngine } from './physWorld.js?v=579'; import { KIT_RULES, kitRooms, kitSteps } from './physKit.js?v=579';
 import { SITE as PS, BASIN as PB } from './poolPlan.js?v=579'; import { WY, LAKE, DEPTH, shoreDist, onStruct } from './pondPlan.js?v=579';
-import { fitAll, refineBlocked } from './colliders.js?v=579'; import { GUARD_KIT } from './guardKit.js?v=579';
+import { fitSteps, refineBlocked } from './colliders.js?v=579'; import { GUARD_KIT } from './guardKit.js?v=579';
 import { MODEL_BOUNDS } from './modelBounds.js?v=579';
 
 // modelBounds.js 에 없는 두 모형 (GLB 정점으로 잰 값)
@@ -11,9 +11,10 @@ export const BOUNDS = { ...MODEL_BOUNDS, sf_soccer_ball: [-.12, 0, -.12, .12, .2
 const KEYS = ['main', 'annex', 'bridge'];
 
 // 돌아간 가구의 충돌 모양 (건물 안 + 시설). 돌려주는 값 = 맞춘 개수
-export function fitWorld(RBG, floors, kits) {
-  let n = 0; if (RBG) { for (const b of RBG.BLD) if (b.col && b.models) n += fitAll(b.models, b.col, BOUNDS, { bot: c => c.y1 ?? -99, top: c => c.y2 ?? 99 }).n; refineBlocked(RBG); }
-  for (const f of [0, 4]) { const F = floors[f], Y = F && (F.y0 || 0), L = kits.filter(k => k.f === f).flatMap(k => k.list.map(m => ({ ...m, x: k.T.ox + m.x * k.T.s, z: k.T.oz + m.z * k.T.s, y: (m.y || 0) + k.dy, ry: (m.ry || 0) + (k.T.s < 0 ? Math.PI : 0) }))); if (F && L.length) n += fitAll(L, F.col, BOUNDS, { bot: c => Y + (c.y0 ?? -1), top: c => Y + (c.h ?? c.maxY ?? 3.4 + (c.y0 || 0)) }).n; }
+export function fitWorld(...a) { const g = fitWorldSteps(...a); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+export function* fitWorldSteps(RBG, floors, kits) {
+  let n = 0; if (RBG) { for (const b of RBG.BLD) if (b.col && b.models) n += (yield* fitSteps(b.models, b.col, BOUNDS, { bot: c => c.y1 ?? -99, top: c => c.y2 ?? 99 })).n; yield 'refine'; refineBlocked(RBG); }
+  for (const f of [0, 4]) { const F = floors[f], Y = F && (F.y0 || 0), L = kits.filter(k => k.f === f).flatMap(k => k.list.map(m => ({ ...m, x: k.T.ox + m.x * k.T.s, z: k.T.oz + m.z * k.T.s, y: (m.y || 0) + k.dy, ry: (m.ry || 0) + (k.T.s < 0 ? Math.PI : 0) }))); if (F && L.length) n += (yield* fitSteps(L, F.col, BOUNDS, { bot: c => Y + (c.y0 ?? -1), top: c => Y + (c.h ?? c.maxY ?? 3.4 + (c.y0 || 0)) })).n; }
   return n; }
 // 시설 가구의 꼬리표(k.t = 만지고 조사하는 것)는 그리는 목록을 만들 때 떨어져 나간다 → 배치표(B.kit)에서 다시 붙인다. 꼬리표가 있으면 물건으로 고르지 않고, 그 책상 위에도 놓지 않는다
 const spotKey = m => m.name + '|' + m.x.toFixed(3) + '|' + (m.y || 0).toFixed(3) + '|' + m.z.toFixed(3);
@@ -42,9 +43,9 @@ export function createPhysHook(g) {
     ...(engine ? { engine, kitRules: KIT_RULES, THREE: g.THREE, waterAt: water, ghost: g.ghost, dust: g.dust, shake: g.shake, cap: g.cap, max: 640 } : { max: 112 }) }); }
   async function install() { if (g.off || X || busy) return X && X.stats; busy = true; const rest = ms => new Promise(r => setTimeout(r, ms)), ms = H.ms = { cuts: 0, longest: 0 };
     // 한 번에 4ms 씩만: 고르고 놓는 일이 모두 1~2초어치라 나누어 한다
-    const sliced = async (g, name) => { let sum = 0; for (;;) { const t = performance.now(); let r, q = t, w = 0, at = ''; do { r = g.next(); const e = performance.now(); if (e - q > w) { w = e - q; at = r.value; } q = e; } while (!r.done && q - t < 4); const d = performance.now() - t; sum += d; ms.cuts++; if (d > ms.longest) { ms.longest = d; ms.at = name + (typeof at === 'string' ? ' ' + at : ''); } if (d > 20) (ms.slow ||= []).push([Math.round(d), name, typeof at === 'string' ? at : '']); if (r.done) { ms[name] = sum; return r.value; } await rest(0); } };
+    const sliced = async (g, name) => { let sum = 0; for (;;) { const t = performance.now(); let r, q = t, w = 0, at = ''; do { r = g.next(); const e = performance.now(); if (e - q > w) { w = e - q; at = r.value; } q = e; } while (!r.done && q - t < 4); const d = performance.now() - t; sum += d; ms.cuts++; if (d > ms.longest) { ms.longest = d; ms.at = name + (typeof at === 'string' ? ' ' + at : ''); } if (d > 20) (ms.slow ||= []).push([Math.round(d), name, typeof at === 'string' ? at : '', Math.round(w)]); if (r.done) { ms[name] = sum; return r.value; } await rest(0); } };
     try { await Promise.race([Promise.resolve(window.__facModels).catch(() => {}), rest(60000)]); for (let i = 0; i < 120 && window.__furn > 0; i++) await rest(500);
-      const RBG = g.rbg(), kits = kitLists(world); parts = { RBG, kits }; const tf = performance.now(); H.fit = fitWorld(RBG, floors, kits); ms.fit = performance.now() - tf; if (g.idle) await g.idle();
+      const RBG = g.rbg(), kits = kitLists(world); parts = { RBG, kits }; H.fit = await sliced(fitWorldSteps(RBG, floors, kits), 'fit'); if (g.idle) await g.idle();
       let E = null; if (!g.noEngine && !g.low()) E = await Promise.race([loadEngine(g.bytes ? { bytes: g.bytes } : {}).catch(e => { console.warn('[phys] 엔진 없이:', e.message || e); return null; }), rest(25000).then(() => null)]); if (E && g.idle) await g.idle();
       const L = propLists(RBG, world, kits); let N = null;
       if (E) try { const t = performance.now(); N = build(E); ms.build = performance.now() - t; await rest(0); await sliced(N.steps(L, true), 'pick'); const rooms = await kitRooms(RBG, floors, kits, g.store); kit = await sliced(kitSteps({ THREE: g.THREE, merge: g.merge, X: N, rooms, lists: L, bounds: BOUNDS, scene: g.scene }), 'kit'); N.stats.kit = kit.n; H.engine = 'rapier ' + E.version; } catch (e) { console.warn('[phys] 작은 풀이기로:', e); if (N) N.abandon(); if (kit) kit.remove(); N = kit = null; }

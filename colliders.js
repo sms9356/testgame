@@ -61,9 +61,11 @@ export function fitShape(c, m) {
 export const ROUND = /(^|_)CELG$/;   // 바닥 자취가 둥근 모형 (지구본)
 const off5 = y => { const a = Math.abs(((y * 180 / Math.PI) % 90 + 90) % 90), d = Math.min(a, 90 - a); return d >= 5; };
 // 모형 목록 list(건물 좌표 { name, x, y, z, ry, s | v })에서 돌아간 것을 골라 같은 자리 기록에 모양을 붙인다. top(c) · bot(c) = 기록의 높이 범위
-export function fitAll(list, cols, bounds, { bot, top }) {
+export function fitAll(...a) { const g = fitSteps(...a); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+// 같은 일을 조각내어 (놀이 중에 하면 한 번에 90ms 안팎이라 화면이 멈칫한다)
+export function* fitSteps(list, cols, bounds, { bot, top }) {
   const G = new Map(); for (const c of cols) { if (c.off || c.leaf || c.guardDoor || c.x2 - c.x1 > 3 || c.z2 - c.z1 > 3) continue; const k = Math.floor((c.x1 + c.x2) / 2) * 4096 + Math.floor((c.z1 + c.z2) / 2); (G.get(k) || G.set(k, []).get(k)).push(c); }
-  let n = 0; const got = []; for (const q of list) { const b = bounds[q.name], round = ROUND.test(q.name); if (!b || q.rx || q.rz || (!round && !off5(q.ry || 0))) continue; const v = q.v || [q.s || 1, q.s || 1, q.s || 1], m = { x: q.x, z: q.z, hx: (b[3] - b[0]) / 2 * v[0], hz: (b[5] - b[2]) / 2 * v[2], ox: (b[0] + b[3]) / 2 * v[0], oz: (b[2] + b[5]) / 2 * v[2], yaw: q.ry || 0, round }, y1 = q.y + b[1] * v[1], y2 = q.y + b[4] * v[1];
+  yield 'fit'; let n = 0, k0 = 0; const got = []; for (const q of list) { if (++k0 % 60 === 0) yield 'fit'; const b = bounds[q.name], round = ROUND.test(q.name); if (!b || q.rx || q.rz || (!round && !off5(q.ry || 0))) continue; const v = q.v || [q.s || 1, q.s || 1, q.s || 1], m = { x: q.x, z: q.z, hx: (b[3] - b[0]) / 2 * v[0], hz: (b[5] - b[2]) / 2 * v[2], ox: (b[0] + b[3]) / 2 * v[0], oz: (b[2] + b[5]) / 2 * v[2], yaw: q.ry || 0, round }, y1 = q.y + b[1] * v[1], y2 = q.y + b[4] * v[1];
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const c of G.get((Math.floor(q.x) + i) * 4096 + Math.floor(q.z) + j) || []) { if (Math.min(top(c), y2) - Math.max(bot(c), y1) < Math.min(.3, (y2 - y1) * .5) || !fitShape(c, m)) continue; n++; got.push([q.name, c]); } }
   return { n, got };
 }

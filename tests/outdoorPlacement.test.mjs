@@ -64,7 +64,7 @@ test('야구장 · 테니스장 진입로는 펜스 출입문까지 이어지고
 const rdBin = f => (process.env.OUTDOOR_SRC_DIR ? readFile(process.env.OUTDOOR_SRC_DIR + '/' + f) : readFile(new URL('../' + f, import.meta.url)));
 // GLB → 덩어리(연결 성분)별 게임 좌표 상자 (매점 원점 63.5, 0, 18 · 노드 변환 없음)
 async function glbParts(f) {
-  const b = await rdBin(f), jl = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + jl)), bin = b.subarray(20 + jl + 8), out = [];
+  const { plainGlb } = await import('../tools/glb_plain.mjs'), b = plainGlb(await rdBin(f)), jl = b.readUInt32LE(12), j = JSON.parse(b.subarray(20, 20 + jl)), bin = b.subarray(20 + jl + 8), out = [];
   const view = (i, T, n) => { const a = j.accessors[i], v = j.bufferViews[a.bufferView]; return new T(bin.buffer.slice(bin.byteOffset + (v.byteOffset || 0) + (a.byteOffset || 0), bin.byteOffset + (v.byteOffset || 0) + (a.byteOffset || 0) + a.count * n * T.BYTES_PER_ELEMENT)); };
   for (const nd of j.nodes) {
     if (nd.mesh == null) continue;

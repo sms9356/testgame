@@ -1,11 +1,11 @@
 // 시설 본체 · 문 GLB 의 면 떨림 없애기: 한 파일 안에서 같은 평면에 겹친 두 면 가운데 덧댄 쪽(몰딩 · 문틀 · 창대 · 유리)의 면을 2~4mm 바깥으로 민다. 다시 굽지 않고 꼭짓점 자리만 고친다
 //   node tools/audit/deflicker.mjs [--dry] AUD GYM …   (*_shell.py 로 본체를 다시 구웠으면 한 번 더 돌린다 — 고칠 것이 없으면 파일을 건드리지 않는다)
-import fs from 'node:fs'; import { THREE, PROJ } from './env.mjs'; import { geomInfo } from './objects.mjs'; import { zFights } from './zfight.mjs';
+import fs from 'node:fs'; import { THREE, PROJ } from './env.mjs'; import { geomInfo } from './objects.mjs'; import { zFights } from './zfight.mjs'; import { plainGlb } from '../glb_plain.mjs';   // 압축된 본체는 펴서 고친다 (끝난 뒤 tools/glb_pack.mjs 로 다시 줄인다)
 // 뒤에 있을수록 덧댄 것 (밀리는 쪽). 표에 없는 바탕면(벽 · 천장 · 바닥)은 0
 const RANK = [['PIL', 'NAVY', 'TERR', 'terr', 'STAGE', 'ROOF', 'ROOFF', 'CONC'], ['BAND', 'SKIRT', 'skirt', 'PANEL', 'SLAT'], ['GRANITE', 'trim', 'TRIM'], ['DARKWOOD', 'HOUSING', 'SASH'], ['STEEL', 'GREENSTEEL', 'FRAME'], ['NOSE', 'CHECKER', 'ALU', 'PVC', 'HDPE_B', 'BLACK', 'nonslip', 'deskLeg'], ['GFI', 'GFO', 'GLI', 'GLO', 'MI_FAC_GLASS']], rank = n => { const k = n.replace(/^(ex|in):/, ''); return RANK.findIndex(r => r.includes(k)) + 1; };
 const dry = process.argv.includes('--dry');
 for (const id of process.argv.slice(2).filter(a => !a.startsWith('--'))) { const f = `${PROJ}assets/models/fac/SM_FAC_${id}.glb`; let total = 0;
-  for (let turn = 0; turn < 4; turn++) { const b = fs.readFileSync(f), n = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + n)), o = 20 + n + 8, prims = J.meshes.flatMap(m => m.primitives), parts = [];
+  for (let turn = 0; turn < 4; turn++) { const b = plainGlb(fs.readFileSync(f)), n = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + n)), o = 20 + n + 8, prims = J.meshes.flatMap(m => m.primitives), parts = [];
     const view = a => { const A = J.accessors[a], v = J.bufferViews[A.bufferView]; return { A, at: o + (v.byteOffset || 0) + (A.byteOffset || 0), s: v.byteStride || 0 }; };
     prims.forEach((p, pi) => { const m = J.materials[p.material]; if (/GRIME|STREAK/.test(m.name)) return; const { A, at, s } = view(p.attributes.POSITION), P = new Float32Array(A.count * 3); for (let i = 0; i < A.count; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = b.readFloatLE(at + i * (s || 12) + k * 4);
       const I = view(p.indices), T = new Uint32Array(I.A.count), w = I.A.componentType === 5125 ? 4 : I.A.componentType === 5123 ? 2 : 1; for (let i = 0; i < T.length; i++) T[i] = b.readUIntLE(I.at + i * w, w);

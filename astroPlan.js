@@ -65,8 +65,9 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
 }
 { // 천체투영실: 가운데 투영기 · 둥근 두 줄 좌석 · 조작 책상 · 별자리 액자
   const r = room('pln'), cx = -5.71, cz = -4.54, w = W_(r), e = E_(r);
-  put(F('PROJ'), 0, cx, cz, 0, { c: [.34, .34, 1.3], t: 'proj' });
-  for (const [rr, n, off] of [[1.50, 7, 0], [2.42, 12, 0]]) for (let k = 0; k < n; k++) { const a = -PI * .5 - off + (k + .5) * 2 * PI / n, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; if (Math.abs(Math.atan2(Math.sin(a - .78), Math.cos(a - .78))) < (rr < 2 ? .42 : .46)) continue; put(F('PSEA'), 0, x, z, PI + a, { c: [.27, .30, .46], ...(rr < 2 ? { t: 'psea' } : {}) }); }
+  put(F('PROJ'), 0, cx, cz, 0, { c: [.34, .44, 1.3], cz: .14, t: 'proj' });
+  for (const [rr, n, off] of [[1.50, 7, 0], [2.42, 12, 0]]) for (let k = 0; k < n; k++) { const a = -PI * .5 - off + (k + .5) * 2 * PI / n, x = cx + Math.sin(a) * rr, z = cz + Math.cos(a) * rr; if ([.78, -.875].some(g => Math.abs(Math.atan2(Math.sin(a - g), Math.cos(a - g))) < (rr < 2 ? .67 : .40))) continue;   // 통로 둘: 문 쪽 · 조작 책상 쪽 (투영기 앞은 비운다)
+    const s = Math.abs(Math.sin(a)), c = Math.abs(Math.cos(a)); put(F('PSEA'), 0, x, z, PI + a, { c: [.24 * c + .40 * s, .24 * s + .40 * c, .46], cx: +(Math.sin(a) * .14).toFixed(3), cz: +(Math.cos(a) * .14).toFixed(3), ...(rr < 2 ? { t: 'psea' } : {}) }); }   // 등받이가 뒤로(바깥으로) 젖혀져 있다
   put(S('DESK'), 0, -9.05, -1.75, PI, { c: [.60, .35, .74], t: 'pctl' }); put(F('MIXR'), 0, -9.05, -1.74, PI, { y: .74, v: [.62, .7, .7] });
 }
 { // 전기 · 장비 보관실: 주분전반 · 화재 수신기 · 망원경 상자 · 접이의자 묶음 · 작은 망원경
@@ -91,10 +92,10 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
   const r = room('dome'), w = W_(r), e = E_(r), H = DK.H;
   for (let k = 0; k < DK.N - 1; k++) solid(1, DK.x1, DK.x, DK.z0 - (k + 1) * DK.RUN, DK.z0 - k * DK.RUN, (k + 1) * DK.RISE, { deck: 1 }); solid(1, DK.x1, DK.x, DK.z1, DK.zl, H, { deck: 1 }); solid(1, DK.x, DK.x2, DK.z1, DK.z2, H, { deck: 1 });
   solid(1, DK.x, DK.x + .07, DK.zl, DK.z2, 1.10, { y: H }); put(F('DRAL'), 1, DK.x + .035, (DK.zl + DK.z2) / 2, HP, { y: H, t: 'drail' }); put(F('DHRL'), 1, w, (DK.z0 + DK.zl) / 2, HP, {});   // 마루 난간 · 계단 벽 손잡이
-  put(F('TPIR'), 1, DK.cx, DK.cz, 0, { y: H, c: [.31, .31, 1.2], t: 'pier' });
+  put(F('TPIR'), 1, DK.cx, DK.cz, 0, { y: H, c: [.37, .31, 1.2], cx: .06, t: 'pier' });
   put(F('ODSK2'), 1, e - .33, -5.55, -HP, { y: H, c: [.30, .70, .74], t: 'odesk' }); put(S('PC'), 1, e - .33, -5.80, -HP, { y: H + .74, t: 'opc', v: [.92, .92, .92] }); put(F('RLMP'), 1, e - .30, -5.05, -HP, { y: H + .74, t: 'rlamp' });
   chair(F('FCHR'), 1, e - .98, -5.80, HP, 1, { y: H }); chair(F('FCHR'), 1, e - 1.02, -5.12, HP, 4, { y: H }); put(F('CABN'), 1, e - .24, -3.95, -HP, { y: H, c: [.23, .31, .9], t: 'cabn' }); put(F('STPL'), 1, DK.cx - .30, DK.cz + 1.25, .5, { y: H, c: [.20, .23, .45], t: 'stpl' });
-  put(F('DCBX'), 1, 7.55, NC, PI, { y: H + 1.25, t: 'dcbx' }); put(F('DCHN'), 1, 4.33, -6.31, .885, { y: H + 2.50, t: 'dchn' });   // 슬릿 전동 단추함 · 돔 돌리는 손사슬
+  put(F('DCBX'), 1, 7.55, NC, PI, { y: H + 1.25, t: 'dcbx' }); put(F('DCHN'), 1, 4.245, -6.379, .885, { y: H + 2.50, t: 'dchn' });   // 슬릿 전동 단추함 · 돔 돌리는 손사슬
 }
 { // 관측 준비실
   const r = room('prep'), w = W_(r), e = E_(r);

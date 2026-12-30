@@ -376,6 +376,24 @@
   "SM_FAC_HPLC",
   "SM_FAC_HPLD",
   "SM_FAC_PLTB",
-  "SM_FAC_PCOL"
+  "SM_FAC_PCOL",
+  "SM_FAC_RLMP",
+  "SM_FAC_STPL",
+  "SM_FAC_DCBX",
+  "SM_FAC_DCHN",
+  "SM_FAC_DHRL",
+  "SM_FAC_DRAL",
+  "SM_FAC_SCPM",
+  "SM_FAC_SCPR",
+  "SM_FAC_DOMB",
+  "SM_FAC_DOMS",
+  "SM_FAC_CABN",
+  "SM_FAC_SCBX",
+  "SM_FAC_ODSK2",
+  "SM_FAC_SCPT",
+  "SM_FAC_TPIR",
+  "SM_FAC_TRPS",
+  "SM_FAC_DOMR",
+  "SM_FAC_SCTB"
  ]
 }

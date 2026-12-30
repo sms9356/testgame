@@ -31,7 +31,7 @@ each('조사: 기존 증거와 모든 상호작용 자리에 손이 닿는다', 
 });
 each('배치: 벽을 뚫거나 천장에 닿지 않고, 충돌 상자가 모델과 같은 쪽을 향한다', ({ PLAN, KIT }) => {
   const bad = []; for (const k of KIT) { const b = MODEL_BOUNDS[k.m]; if (!b) { bad.push('크기 없음 ' + k.m); continue; } const m = extent(k, b), r = PLAN.ROOMS.concat(PLAN.CORRS).find(r => r.lvl === k.f && k.x >= r.x1 - .01 && k.x <= r.x2 + .01 && k.z >= r.z1 - .01 && k.z <= r.z2 + .01); if (!r) { bad.push('방 밖 ' + short(k.m) + ' ' + [k.f, k.x, k.z]); continue; }
-    const v = k.v || [1, 1, 1], top = k.y + b[4] * v[1], ce = r.ceil || PLAN.D.CEIL; if (!/_EXL[DLR]/.test(k.m) && (k.x + m[0] < r.x1 - .05 || k.x + m[1] > r.x2 + .05 || k.z + m[2] < r.z1 - .05 || k.z + m[3] > r.z2 + .05 || top > ce + .02)) bad.push(['벽', short(k.m), r.id, (k.x + m[0] - r.x1).toFixed(2), (r.x2 - k.x - m[1]).toFixed(2), (k.z + m[2] - r.z1).toFixed(2), (r.z2 - k.z - m[3]).toFixed(2), top.toFixed(2)].join(' '));
+    const v = k.v || [1, 1, 1], top = k.y + b[4] * v[1], ce = PLAN.DOME && r.id === 'dome' && Math.hypot(k.x - PLAN.DOME.cx, k.z - PLAN.DOME.cz) < PLAN.DOME.hole ? 4.4 : r.ceil || PLAN.D.CEIL; if (!/_EXL[DLR]/.test(k.m) && (k.x + m[0] < r.x1 - .05 || k.x + m[1] > r.x2 + .05 || k.z + m[2] < r.z1 - .05 || k.z + m[3] > r.z2 + .05 || top > ce + .02)) bad.push(['벽', short(k.m), r.id, (k.x + m[0] - r.x1).toFixed(2), (r.x2 - k.x - m[1]).toFixed(2), (k.z + m[2] - r.z1).toFixed(2), (r.z2 - k.z - m[3]).toFixed(2), top.toFixed(2)].join(' '));
     if (k.c) { const X = k.cx || 0, W = k.cz || 0, q = [X - k.c[0], X + k.c[0], W - k.c[1], W + k.c[1]]; if (m.some((a, i) => Math.abs(a - q[i]) > .25)) bad.push(`충돌 ${short(k.m)} ${m.map(a => a.toFixed(2))} / ${q.map(a => a.toFixed(2))}`); } }
   assert.deepEqual(bad, []);
 });

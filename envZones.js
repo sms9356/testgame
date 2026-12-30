@@ -3,9 +3,9 @@
 //   미리 거른 아틀라스는 선형 값이라 두 장을 섞어도 정확하다. 전환이 끝나면 아무것도 그리지 않는다(비용 0).
 //   낮음 · 저사양 · WebGPU · 소프트웨어 GL · ?noenvz 는 이 파일을 쓰지 않고 예전 회색 방(surfaceDetail.setupEnv) 그대로다.
 import * as THREE from './vendor/three.module.js';
-import { makePMREM } from './engine.js?v=573';
-import { envRoom } from './surfaceDetail.js?v=573';
-import { ROOMS as UNION_ROOMS } from './unionPlan.js?v=573'; import { ROOMS as LIB_ROOMS } from './libraryPlan.js?v=573'; import { ROOMS as CAFE_ROOMS } from './cafePlan.js?v=573';
+import { makePMREM } from './engine.js?v=576';
+import { envRoom } from './surfaceDetail.js?v=576';
+import { ROOMS as UNION_ROOMS } from './unionPlan.js?v=576'; import { ROOMS as LIB_ROOMS } from './libraryPlan.js?v=576'; import { ROOMS as CAFE_ROOMS } from './cafePlan.js?v=576'; import { ROOMS as HIST_ROOMS } from './histPlan.js?v=576'; import { ROOMS as ASTRO_ROOMS } from './astroPlan.js?v=576';
 
 export const ZONES = ['moon', 'dusk', 'dark', 'class', 'gym', 'hall'];
 // 맵은 모두 평균 1 로 맞춰 두었으므로 이득 = 그 구역 환경광의 평균 밝기. 회색 방 평균이 .029 이고 확산은 ×.35 라, 어두운 곳은 이득 × .35 가 .029 를 넘지 않아야 지금보다 밝아지지 않는다 (tests/envZones.test.mjs)
@@ -38,7 +38,7 @@ export function rbSpace(BLD, x, z, f) {   // 본관 · 별관 (RBG.BLD). 앞벽�
     if (Math.abs(lx) > L.L / 2 + .3 || lz < L.zN - .3 || lz > L.zS + .3) continue;
     const r = b.props.find(p => p.kind === 'room' && !p.exit && p.floor === f && p.z1 > .05 && inR(p, lx, lz)); return b.name + '|' + (r ? f + '|' + r.label : OPEN); } return '밖';
 }
-const FAC_ROOMS = { union: UNION_ROOMS, library: LIB_ROOMS, cafe: CAFE_ROOMS };   // 방마다 스위치가 따로인 시설. 나머지(기숙사 · 천문관 · 역사관)는 층 전체가 스위치 하나라 나눌 것이 없다
+const FAC_ROOMS = { union: UNION_ROOMS, library: LIB_ROOMS, cafe: CAFE_ROOMS, hist: HIST_ROOMS, astro: ASTRO_ROOMS };   // 방마다 스위치가 따로인 시설. 나머지(기숙사)는 층 전체가 스위치 하나라 나눌 것이 없다
 export function facSpace(id, Z, x, z, f) { const r = (FAC_ROOMS[id] || []).find(q => (q.lvl || 0) === f && inR(q, x - Z.cx, z - Z.cz)); return id + '|' + (r && !r.open ? r.of || r.id : OPEN); }
 // 주변 등 밝기 어림: same(등) 이 참인 등 · 등이 닿는 거리(distance) 안만. 위층 · 아래층 등은 뺀다. ky: 천장이 높은 홀은 높이를 덜 센다
 export function lumAround(lights, x, y, z, same = null, k = 1, ky = 1, up = 2.6) {

@@ -1,10 +1,10 @@
 // 신규 엔진(WebGPU) 효과: TSL 노드 후처리(블룸 · 색보정 · 렌즈 왜곡 · 색수차 · 비네팅 · 글리치 · 번개 · 그레인) + 손전등 광선 + 입자
 //   fx.js(WebGL · GLSL)와 같은 API 를 돌려준다 — 게임 코드는 엔진을 몰라도 된다.
 //   WebGPU 는 점(Points) 크기를 1px 로만 그려서, 먼지 · 꽃잎 · 불꽃 · 연기는 인스턴스 스프라이트(PointsNodeMaterial + Sprite.count)로 그린다.
-import { photoAt } from './camFx.js?v=573'; import { legacyKit, wantKit } from './fxKit.js?v=573';
+import { photoAt } from './camFx.js?v=576'; import { legacyKit, wantKit } from './fxKit.js?v=576';
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=573';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=573';
+import { ENGINE } from './engine.js?v=576';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=576';
 
 export async function createFXWebGPU(renderer, scene, camera) {
   const W = ENGINE.W, T = ENGINE.TSL;

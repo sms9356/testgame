@@ -2,7 +2,7 @@
 //   node tools/audit/deflicker.mjs [--dry] AUD GYM …   (*_shell.py 로 본체를 다시 구웠으면 한 번 더 돌린다 — 고칠 것이 없으면 파일을 건드리지 않는다)
 import fs from 'node:fs'; import { THREE, PROJ } from './env.mjs'; import { geomInfo } from './objects.mjs'; import { zFights } from './zfight.mjs';
 // 뒤에 있을수록 덧댄 것 (밀리는 쪽). 표에 없는 바탕면(벽 · 천장 · 바닥)은 0
-const RANK = [['TERR', 'terr', 'STAGE', 'ROOF', 'ROOFF', 'CONC'], ['BAND', 'SKIRT', 'skirt', 'PANEL', 'SLAT'], ['GRANITE', 'trim', 'TRIM'], ['DARKWOOD', 'HOUSING', 'SASH'], ['STEEL', 'GREENSTEEL', 'FRAME'], ['NOSE', 'CHECKER', 'ALU', 'PVC', 'HDPE_B', 'BLACK', 'nonslip', 'deskLeg'], ['GFI', 'GFO', 'GLI', 'GLO', 'MI_FAC_GLASS']], rank = n => { const k = n.replace(/^(ex|in):/, ''); return RANK.findIndex(r => r.includes(k)) + 1; };
+const RANK = [['PIL', 'NAVY', 'TERR', 'terr', 'STAGE', 'ROOF', 'ROOFF', 'CONC'], ['BAND', 'SKIRT', 'skirt', 'PANEL', 'SLAT'], ['GRANITE', 'trim', 'TRIM'], ['DARKWOOD', 'HOUSING', 'SASH'], ['STEEL', 'GREENSTEEL', 'FRAME'], ['NOSE', 'CHECKER', 'ALU', 'PVC', 'HDPE_B', 'BLACK', 'nonslip', 'deskLeg'], ['GFI', 'GFO', 'GLI', 'GLO', 'MI_FAC_GLASS']], rank = n => { const k = n.replace(/^(ex|in):/, ''); return RANK.findIndex(r => r.includes(k)) + 1; };
 const dry = process.argv.includes('--dry');
 for (const id of process.argv.slice(2).filter(a => !a.startsWith('--'))) { const f = `${PROJ}assets/models/fac/SM_FAC_${id}.glb`; let total = 0;
   for (let turn = 0; turn < 4; turn++) { const b = fs.readFileSync(f), n = b.readUInt32LE(12), J = JSON.parse(b.toString('utf8', 20, 20 + n)), o = 20 + n + 8, prims = J.meshes.flatMap(m => m.primitives), parts = [];

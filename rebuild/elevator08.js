@@ -13,6 +13,7 @@ export const DIM = Object.freeze({
   CALLX: .66, CALLY: 1.0,
 });
 const D = DIM;
+export const MIRROR = Object.freeze({ x1: -.75, x2: .75, y1: .97, y2: 1.87, z: D.D2 + .008 });   // 뒷벽 거울 유리 (칸 좌표)
 export const LAMP_I = .34, LAMP_Y = 2.23;   // 칸 등(점조명) 세기 — 나머지 밝기는 칸 환경맵이 채운다 (세면 스테인리스에 하얀 점이 맺힌다)
 // ── 버튼 자리 (칸: x · y · u, 칸 바닥 기준 / 승강장: 층 바닥 기준). 세로 조작반은 앞벽(문 오른쪽, 안에서 문을 볼 때), 가로 조작반은 들어가며 오른쪽 옆벽
 export const PANEL = { x: -.63, y: 1.165, w: .25, h: .73 }, SIDE = { u: -.95, y: 1.005, w: .46, h: .17 };
@@ -279,10 +280,10 @@ export function buildLift({ THREE, b, LITE = false, notes = [], webgpu = false }
 }
 
 // ── 거울: 네모난 칸을 셰이더에서 바로 되비춘다 (프로그램 하나 · 로딩 때 함께 준비된다) ──
-//   바랜 안전거울이라 조금 뿌옇다. 문 두 짝 · 열린 문 너머 복도 · 천장 등 · 사람 윤곽(뿌연 그림자)까지 식으로 그린다
+//   바랜 안전거울이라 조금 뿌옇다. 문 두 짝 · 열린 문 너머 복도 · 천장 등까지 식으로 그리고, 사람은 elevatorMirror.js 가 진짜 모델을 되비춰 그린 그림(tM)을 얹는다 — 그림이 없으면 아무도 비치지 않는다
 const MVS = `varying vec3 vP; varying vec2 vUv; void main(){ vP = position; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
 const MFS = `
-uniform vec3 uCam; uniform float uL, uE, uDoor, uFlash, uHall, uT; uniform vec3 uDado; uniform sampler2D tF; uniform vec3 uFd; uniform vec4 uP[2]; varying vec3 vP; varying vec2 vUv;
+uniform vec3 uCam; uniform float uL, uE, uDoor, uFlash, uHall, uT; uniform vec3 uDado; uniform sampler2D tF; uniform vec3 uFd, uLens; uniform sampler2D tM; uniform vec4 uMR; uniform float uMK; varying vec3 vP; varying vec2 vUv;
 const vec3 B1 = vec3(-.8, 0., -1.70), B2 = vec3(.8, 2.3, -.20);
 float h1(float n){ return fract(sin(n) * 43758.5453); }
 float n1(float x){ float i = floor(x), f = fract(x); return mix(h1(i), h1(i + 1.), f * f * (3. - 2. * f)); }
@@ -300,20 +301,13 @@ vec3 room(vec3 o, vec3 d){
     if (hole > .5) { vec3 q = p; float w = min((3.4 - q.z) / max(d.z, .001), 9.); vec3 r = q + d * w; float y = r.y; vec3 hc = y > 3.1 ? vec3(.10) : y < 0. ? vec3(.03) : mix(uDado, vec3(.12, .118, .10), step(1.2, y)); return hc * uHall; } }
   return c * (uL + uE * vec3(.085, .066, .042)) + c * uFlash * .34 * smoothstep(.55, 1., d.z);
 }
-// 사람: 바랜 거울 속 초점이 나간 모습 — 타원 몇 개를 넓게 흐려 섞는다. q = (x, 바라보는 각, z, 키)
-void el(vec3 o, vec3 d, vec3 c, vec3 r, vec3 col, float w, inout float A, inout vec4 C){ vec3 a = (o - c) / r, b = d / r; float t = max(0., -dot(a, b) / dot(b, b)), k = 1. - smoothstep(.48, 1.30, length(a + b * t)); A = 1. - (1. - A) * (1. - k * .97); k = k * k * w; C += vec4(col, 1.) * k; }
-vec4 who(vec3 o, vec3 d, vec4 q){ if (q.w <= 0.) return vec4(0.); vec3 c = vec3(q.x, 0., q.z), F = vec3(-sin(q.y), 0., -cos(q.y)), S = vec3(F.z, 0., -F.x); float s = q.w / 1.65, A = 0., f = smoothstep(.1, .9, -F.z); vec4 C = vec4(0.); vec3 hair = vec3(.016, .014, .013), skin = vec3(.115, .080, .062), top = vec3(.024, .026, .035), leg = vec3(.020, .020, .023);
-  el(o, d, c + vec3(0., 1.545 * s, 0.) - F * .02 * s, vec3(.098, .128, .105) * s, hair, 1., A, C); el(o, d, c + vec3(0., 1.485 * s, 0.) + F * .03 * s, vec3(.062, .080, .07) * s, skin, 2.2 * f, A, C);
-  el(o, d, c + vec3(0., 1.335 * s, 0.), vec3(.155, .105, .10) * s, top, 1., A, C); el(o, d, c + vec3(0., 1.12 * s, 0.), vec3(.205, .30, .13) * s, top, 1.4, A, C); el(o, d, c + vec3(0., .84 * s, 0.), vec3(.180, .30, .13) * s, leg, 1., A, C);
-  for (float i = -1.; i < 2.; i += 2.) { el(o, d, c + S * i * .195 * s + vec3(0., 1.06 * s, 0.), vec3(.060, .30, .07) * s, top, .7, A, C); el(o, d, c + S * i * .080 * s + vec3(0., .40 * s, 0.), vec3(.085, .52, .10) * s, leg, 1., A, C); }
-  return vec4(C.rgb / max(C.a, 1e-4), A); }
 void main(){
   vec3 V = normalize(vP - uCam), wob = vec3((n1(vP.y * 2.6) - .5) * .004, (n1(vP.x * 2.2 + 4.) - .5) * .003, 0.); vec3 d = normalize(vec3(V.x, V.y, -V.z) + wob); d += step(abs(d), vec3(1e-4)) * 2e-4;
   vec3 o = vec3(vP.xy, -1.699), c = room(o, d);
-  for (int i = 0; i < 2; i++) { vec4 k = who(o, d, uP[i]); c = mix(c, k.rgb * (uL * .85 + uE * vec3(.07, .054, .035) + uFlash * .05), k.a); }
+  if (uMK > 0.) { vec2 q = (vP.xy - uMR.xy) / (uMR.zw - uMR.xy); if (min(q.x, q.y) > 0. && max(q.x, q.y) < 1.) { vec4 k = texture2D(tM, vec2(1. - q.x, q.y)) * uMK; c = c * (1. - min(k.a, 1.)) + k.rgb; } }   // 사람 (빛은 이미 입혀져 있다 · 알파를 곱한 색)
   c *= vec3(.80, .785, .745); float haze = .010 * uL + .0015; c += haze * (1. + 1.4 * smoothstep(.32, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));
   float sp = smoothstep(.80, 1., n1(vUv.x * 41. + n1(vUv.y * 23.) * 5.) * n1(vUv.y * 37. + 9.)) ; c = mix(c, vec3(.03) * (uL + .05), sp * .30 * smoothstep(.36, .5, max(abs(vUv.x - .5), abs(vUv.y - .5))));   // 가장자리 은막이 삭은 얼룩
-  if (uFlash > 0.) { vec3 m = vec3(uCam.xy, 2. * -1.70 - uCam.z) - uCam; float a = max(0., dot(normalize(vP - uCam), normalize(m + vec3(.16, -.2, 0.)))); float on = max(0., dot(uFd, vec3(0., 0., -1.))); c += uFlash * on * (vec3(1., .95, .85) * (pow(a, 900.) * 3.2 + pow(a, 60.) * .35 + pow(a, 8.) * .03)); }
+  if (uFlash > 0.) { vec3 m = vec3(uLens.xy, 2. * -1.70 - uLens.z) - uCam; float a = max(0., dot(normalize(vP - uCam), normalize(m))); float on = max(0., dot(uFd, vec3(0., 0., -1.))); c += uFlash * on * (vec3(1., .95, .85) * (pow(a, 900.) * 3.2 + pow(a, 60.) * .22 + pow(a, 8.) * .02)); }
   gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -325,10 +319,10 @@ function frontCanvas(n) { const r = rng(91); return cvs(512, 736, (g, W, H) => {
   for (const q of carButtons(n)) if (q.face === 'front') { g.fillStyle = q.id === 'alarm' ? '#e0b030' : '#e6e6e2'; g.beginPath(); g.arc(X(q.x), Y(q.y), .02 * K, 0, 7); g.fill(); g.strokeStyle = '#5a3a36'; g.stroke(); }
   g.fillStyle = '#e8c838'; g.fillRect(X(.27), Y(1.57), .1 * K, .1 * K); g.fillRect(X(-.17), Y(1.57), .1 * K, .1 * K); }); }
 function mirror(THREE, car, { webgpu, n, M, annex }) {
-  const w = 1.50, h = .90, g = new THREE.PlaneGeometry(w, h); g.translate(0, 1.42, D.D2 + .008); let m;
+  const w = MIRROR.x2 - MIRROR.x1, h = MIRROR.y2 - MIRROR.y1, g = new THREE.PlaneGeometry(w, h); g.translate(0, (MIRROR.y1 + MIRROR.y2) / 2, MIRROR.z); let m;
   if (webgpu) m = new THREE.MeshStandardMaterial({ color: 0xb8bcbc, metalness: 1, roughness: .14 });
   else { const t = new THREE.CanvasTexture(frontCanvas(n)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; m = new THREE.ShaderMaterial({ vertexShader: MVS, fragmentShader: MFS, fog: false, uniforms: { uCam: { value: new THREE.Vector3(0, 1.6, -.6) }, uL: { value: 1 }, uE: { value: 0 }, uDoor: { value: 0 }, uFlash: { value: 0 }, uHall: { value: .5 }, uDado: { value: annex ? new THREE.Vector3(.042, .064, .078) : new THREE.Vector3(.045, .07, .055) },   // 복도 아랫벽: 본관 옥색 · 별관 하늘색
-      uT: { value: 0 }, tF: { value: t }, uFd: { value: new THREE.Vector3(0, 0, -1) }, uP: { value: [new THREE.Vector4(), new THREE.Vector4()] } } }); }
+      uT: { value: 0 }, tF: { value: t }, uFd: { value: new THREE.Vector3(0, 0, -1) }, uLens: { value: new THREE.Vector3(0, 1.4, -.6) }, tM: { value: null }, uMR: { value: new THREE.Vector4(MIRROR.x1, MIRROR.y1, MIRROR.x2, MIRROR.y2) }, uMK: { value: 0 } } }); }
   m.name = 'MI_ELEV_mirror'; m.userData.keepGloss = true; const o = new THREE.Mesh(g, m); o.name = 'elev_mirror'; o.userData.dynamic = true; o.userData.noP6 = true; car.add(o);
   // 거울 틀 (얇은 스테인리스 테)
   const L = []; for (const [x1, x2, y1, y2] of [[-w / 2 - .012, w / 2 + .012, .958, .970], [-w / 2 - .012, w / 2 + .012, 1.870, 1.882], [-w / 2 - .012, -w / 2, .970, 1.870], [w / 2, w / 2 + .012, .970, 1.870]]) { const q = new THREE.BoxGeometry(x2 - x1, y2 - y1, .014); q.translate((x1 + x2) / 2, (y1 + y2) / 2, D.D2 + .006); q.clearGroups(); L.push(q); }

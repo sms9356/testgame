@@ -36,9 +36,9 @@ test('본관 · 별관: 제 불을 켠 방과 복도는 불 켠 구역이다', (
 
 // 캠퍼스 시설: 층 등 풀은 가까운 넉 점(벽을 보지 않고 고른다)만 켠다. game.js 의 ezSpace 를 그대로 떼어 실제 설계 데이터로 돌린다
 const g = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
-test('시설(학생회관 · 도서관 · 급식실 · 체육관 · 수영장 · 대강당): 꺼진 방은 켠 옆방 때문에 밝아지지 않고, 켠 방은 밝다', async () => {
+test('시설(학생회관 · 도서관 · 급식실 · 체육관 · 수영장 · 대강당 · 역사관 · 천문관): 꺼진 방은 켠 옆방 때문에 밝아지지 않고, 켠 방은 밝다', async () => {
   const src = g.match(/function ezSpace\(x, z, f\) \{[\s\S]*?\n\}/)[0], Z0 = { cx: 0, cz: 0, W: 60, D: 60 }, out = [];
-  for (const [id, file] of [['union', 'unionPlan'], ['library', 'libraryPlan'], ['cafe', 'cafePlan'], ['gym', 'gymPlan'], ['pool', 'poolPlan'], ['aud', 'audPlan']]) { const PL = await import(`../${file}.js`), hall = /gym|pool|aud/.test(id);
+  for (const [id, file] of [['union', 'unionPlan'], ['library', 'libraryPlan'], ['cafe', 'cafePlan'], ['gym', 'gymPlan'], ['pool', 'poolPlan'], ['aud', 'audPlan'], ['hist', 'histPlan'], ['astro', 'astroPlan']]) { const PL = await import(`../${file}.js`), hall = /gym|pool|aud/.test(id);
     const sp = new Function('facHere', 'RBG', 'facZoneAt', 'facSpace', src + '; return ezSpace;')((x, z) => { const r = hall && (PL.roomAt(x, z) || PL.roomAt(x, z, .25)); return r ? { bld: id, id: r.id } : null; }, null, () => [id, Z0], facSpace);
     const L = PL.LIGHTS.flatMap(q => q.lamps.map(([x, z]) => ({ position: { x, y: (q.lvl || 0) * FH + (q.hi ? 4.6 : Math.min(q.y || 2.7, 6.9) - .55), z }, distance: 12, sp: sp(x, z, q.lvl || 0) })));
     for (const r of PL.ROOMS) { const f = r.lvl || 0, me = sp((r.x1 + r.x2) / 2, (r.z1 + r.z2) / 2, f), pts = [], big = hall && /^(hall|stg)$/.test(r.id); if (!L.some(l => l.sp === me)) continue; for (let x = r.x1 + .5; x <= r.x2 - .5; x += 1) for (let z = r.z1 + .5; z <= r.z2 - .5; z += 1) pts.push([x, z]);

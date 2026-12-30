@@ -7,9 +7,9 @@
 //   · 대사: npcMind.js — 장 · 소지품 · 시간 · 차단기 상태로 고르고, 한 말을 기억하며 힌트를 막연 → 구체로 · 사건 반응(정전 · 처음 온 방 · 증거 · 계단)
 //   · 끄기: ?nonpc (민아는 예전 따라가기로)
 // 앞부분(격자 · A* · 상태 기계)은 THREE 없이 동작한다 (tests/npcAI.test.mjs)
-import { approach, turnSpeed, createLineGate, createSpeechQueue, PRIO, hintDirector as HD, idleBehavior, occludes, canTeleportUnseen, MUTTER_IDS, EXAM_IDS } from './minaDirector.js?v=573';
-import { pickSeat, seatAcross, seatHeight, seatFront, itemComment, decorFor } from './minaInteract.js?v=573';
-import { MIND_VER, MINA_LINES, newMemory, sanitizeMemory, pickLine, reactLine, canReact, markReact, EMO_LINE, EMO_FOLLOW, emotionOf, hintLine, EMOTIONS, CH_HINT as CH_HINT_ } from './npcMind.js?v=573';
+import { approach, turnSpeed, createLineGate, createSpeechQueue, PRIO, hintDirector as HD, idleBehavior, occludes, canTeleportUnseen, MUTTER_IDS, EXAM_IDS } from './minaDirector.js?v=576';
+import { pickSeat, seatAcross, seatHeight, seatFront, itemComment, decorFor } from './minaInteract.js?v=576';
+import { MIND_VER, MINA_LINES, newMemory, sanitizeMemory, pickLine, reactLine, canReact, markReact, EMO_LINE, EMO_FOLLOW, emotionOf, hintLine, EMOTIONS, CH_HINT as CH_HINT_ } from './npcMind.js?v=576';
 
 // ───────────────────────── 1. 걷기 격자 ─────────────────────────
 export function createNavGrid({ x0, z0, x1, z1, cell = .3 }) {
@@ -622,7 +622,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
   // 혼잣말 (게임의 동행 잡담 차례에서 부른다): 10줄 중 오래 안 한 줄 · 같은 줄은 5분 안에 다시 안 한다
   function chatter() { const t = clock(), id = GATE.pick(MUTTER_IDS, t, env.rand); if (!id) return false; return say(id, ML(id), PRIO.idle, { ttl: 10 }); }
   // 매 프레임: 민아를 움직이고 자리 · 높이 · 방향 · 속도를 돌려준다. 새 길찾기를 쓸 수 없는 곳(예전 층 · 먼 바깥)이면 null → 게임의 예전 따라가기
-  const OUTV = { x: 0, y: 0, z: 0, yaw: 0, v: 0, stair: false, emotion: 'calm', look: false, lx: 0, lz: 0, pose: 'none', point: false };
+  const OUTV = { x: 0, y: 0, z: 0, yaw: 0, v: 0, stair: false, emotion: 'calm', look: false, lx: 0, lz: 0, pose: 'none', point: false, reach: false, rx: 0, ry: 0, rz: 0 };
   // 대기 행동: 민아가 멈춘 시간 · 플레이어가 가만히 있는 시간 · 감정 · 등 뒤 벽 → 둘러보기 · 휴대폰 · 팔짱 · 벽 기대기 · 쪼그려 쉬기
   const IB = { still: 0, pIdle: 0, px: 0, pz: 0, pose: 'none', t: 0, wall: false, wallYaw: 0, scan: 0 };
   function wallBehind(G) {   // 등 뒤 0.55m 가 막혀 있고 옆은 트인 방향 → 기댈 벽 (8방향 중)
@@ -651,11 +651,11 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     for (const d of [.55, .7, .85, 1.0, 1.2]) for (const sa of [0, .5, -.5, 1, -1]) { const c = Math.cos(sa), s2 = Math.sin(sa), vx = ux * c - uz * s2, vz = ux * s2 + uz * c, tx = x + vx * d, tz = z + vz * d; if (clearAt(f, tx, tz)) return { x: tx, z: tz }; }
     const c = nearestFree(G, x + ux * .55, z + uz * .55, 1.4); return c < 0 ? null : { x: cellX(G, c), z: cellZ(G, c) };
   }
-  function errand(x, z, { done = null, pose = 'touch', line = null, maxD = 10 } = {}) {
+  function errand(x, z, { done = null, pose = 'touch', line = null, maxD = 10, y = null } = {}) {   // y: 손이 닿을 높이 (npcMotion.js)
     if (!n.active || ER.on || n.state === 'stair' || n.f !== env.player.f || !isPlaying()) return false;
     const G = grids[n.f]; if (!G || Math.hypot(x - n.x, z - n.z) > maxD) return false;
     if (SE.on) return false; const sp = standPoint(n.f, x, z); if (!sp) return false;
-    ER.on = true; ER.x = sp.x; ER.z = sp.z; ER.fx = x; ER.fz = z; ER.t = 15; ER.act = 0; ER.done = done; ER.pose = pose; ER.line = line; ER.n++;
+    ER.on = true; ER.x = sp.x; ER.z = sp.z; ER.fx = x; ER.fz = z; ER.fy = y; ER.t = 15; ER.act = 0; ER.done = done; ER.pose = pose; ER.line = line; ER.n++;
     TASK.f = n.f; TASK.x = ER.x; TASK.z = ER.z; n.speed = 1.3; startTask(n, TASK, env); IB.pose = 'none'; stats.errands = (stats.errands || 0) + 1; return true;
   }
   function errandTick(dt) {
@@ -768,7 +768,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
     if ((watchT -= dt) <= 0) { watchT = .5; if (pl.on) watch(pf); }
     if (pl.on) tidyTick(Math.min(dt, .1));
     if (pl.on && !ER.on && !SE.on) { idleTick(Math.min(dt, .1), clock()); viewTick(Math.min(dt, .1)); } pumpSpeech();
-    OUTV.x = n.x; OUTV.z = n.z; OUTV.y = n.state === 'stair' && n.hop ? n.y : layerY(n.f); OUTV.yaw = n.yaw; OUTV.v = n.v; OUTV.stair = n.state === 'stair'; OUTV.emotion = EMO.cur; OUTV.pose = SE.on && SE.ph !== 'go' ? 'chair' : IB.pose; OUTV.seatH = SE.h; OUTV.seatK = SE.ph === 'sit' ? 1 : SE.ph === 'in' ? 1 - Math.max(0, SE.t) / .6 : SE.ph === 'up' ? Math.max(0, SE.t) / .7 : 0; if (LOOK.t > 0) LOOK.t -= dt; else LOOK.pt = false; OUTV.point = !!LOOK.pt && LOOK.t > 0; OUTV.look = LOOK.t > 0; OUTV.lx = LOOK.x; OUTV.lz = LOOK.z;
+    OUTV.x = n.x; OUTV.z = n.z; OUTV.y = n.state === 'stair' && n.hop ? n.y : layerY(n.f); OUTV.yaw = n.yaw; OUTV.v = n.v; OUTV.stair = n.state === 'stair'; OUTV.emotion = EMO.cur; OUTV.pose = SE.on && SE.ph !== 'go' ? 'chair' : IB.pose; OUTV.seatH = SE.h; OUTV.seatK = SE.ph === 'sit' ? 1 : SE.ph === 'in' ? 1 - Math.max(0, SE.t) / .6 : SE.ph === 'up' ? Math.max(0, SE.t) / .7 : 0; if (LOOK.t > 0) LOOK.t -= dt; else LOOK.pt = false; OUTV.reach = ER.on && ER.act > 0; if (OUTV.reach) { OUTV.rx = ER.fx; OUTV.rz = ER.fz; OUTV.ry = ER.fy ?? OUTV.y + 1.05; } OUTV.point = !!LOOK.pt && LOOK.t > 0 && !OUTV.reach; OUTV.look = LOOK.t > 0; OUTV.lx = LOOK.x; OUTV.lz = LOOK.z;
     const ms = performance.now() - t0; stats.tickMs += ms; stats.ticks++; if (ms > stats.tickMax) stats.tickMax = ms;
     return OUTV;
   }

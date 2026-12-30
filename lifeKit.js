@@ -8,13 +8,13 @@ export const localAt = (m, x, z) => { const c = Math.cos(m.ry || 0), s = Math.si
 
 export function makeLife({ THREE, scene, world, sfx = {}, lang = () => 'ko', cloneModel, raf = typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : null }) {
   const t4 = a => a[LI[lang()] ?? 0] ?? a[0], snd = (n, ...a) => { try { sfx[n] && sfx[n](...a); } catch (e) { /* 소리 없음 */ } };
-  const get = n => cloneModel ? cloneModel(n) : import('./rebuild/models.js?v=573').then(R => R.cloneModel(n));
+  const get = n => cloneModel ? cloneModel(n) : import('./rebuild/models.js?v=576').then(R => R.cloneModel(n));
   const anims = new Set(); let last = 0, running = false;
   const tick = now => { const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; for (const f of [...anims]) if (f(dt, now) === false) anims.delete(f); if (anims.size) raf(tick); else running = false; };
   const run = f => { anims.add(f); if (!running && raf) { running = true; last = 0; raf(tick); } };
   const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
   // 모델 자리에 겹쳐 놓는 그룹 (좌표 = 모델 지역 좌표)
-  const rig = (b, m, kind) => { const tw = b.local ? (p, q) => [p, q] : b.toWorld, [x, z] = tw(m.x, m.z), [fx, fz] = tw(m.x + Math.sin(m.ry || 0), m.z + Math.cos(m.ry || 0)), g = new THREE.Group(); g.position.set(x, m.y, z); g.rotation.y = Math.atan2(fx - x, fz - z); m.v ? g.scale.set(...m.v) : g.scale.setScalar(m.s || 1); g.name = 'LIFE_' + kind; g.userData.rbKeep = true; g.userData.dynamic = true; (b.host || scene).add(g); return g; };
+  const rig = (b, m, kind) => { const tw = b.local ? (p, q) => [p, q] : b.toWorld, [x, z] = tw(m.x, m.z), [fx, fz] = tw(m.x + Math.sin(m.ry || 0), m.z + Math.cos(m.ry || 0)), g = new THREE.Group(); g.position.set(x, m.y, z); g.rotation.y = Math.atan2(fx - x, fz - z); m.v ? g.scale.set(...m.v) : g.scale.setScalar(m.s || 1); g.name = 'LIFE_' + kind; g.userData.rbKeep = g.userData.relaid = true; g.userData.dynamic = true; (b.host || scene).add(g); return g; };
   // 모델 지역 좌표 → 세계 좌표와 앞쪽 방향 (rig 와 같은 셈)
   const spot = (b, m, [lx, ly, lz]) => { const tw = b.local ? (p, q) => [p, q] : b.toWorld, y = m.ry || 0, [x, z] = tw(m.x, m.z), [fx, fz] = tw(m.x + Math.sin(y), m.z + Math.cos(y)), a = Math.atan2(fx - x, fz - z), c = Math.cos(a), s = Math.sin(a), k = m.s || 1, v = new THREE.Vector3(x + (lx * c + lz * s) * k, m.y + ly * k, z + (lz * c - lx * s) * k), w = new THREE.Vector3(v.x + s, v.y, v.z + c); if (b.host) { b.host.updateWorldMatrix(true, false); b.host.localToWorld(v); b.host.localToWorld(w); } return { x: v.x, y: v.y, z: v.z, dir: [w.x - v.x, 0, w.z - v.z] }; };
   const kitOn = () => !!(lifeFx.kit && lifeFx.kit.on());

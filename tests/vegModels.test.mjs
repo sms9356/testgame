@@ -1,3 +1,4 @@
+import { VERSION } from '../version.js';   // 게임 모듈과 같은 한 벌을 쓰도록 버전 꼬리를 맞춘다 (다르면 딴 모듈이 하나 더 생긴다)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, stat } from 'node:fs/promises';
@@ -85,12 +86,9 @@ test('VegSet: 거리로 LOD0 / LOD1 / 안 그림 · 잎만 개체 색 · 원본(
   assert.equal(s2.ims.shrub_box_l0[0].count, 0, '먼 곳으로 옮겨지면 안 그림');
 });
 
-test('동네 가로수: Icosahedron 덩어리 없음 · 난수(수관 자리 · 회전 · 색) 같은 순서 · 충돌 그대로 · 모델 인스턴스', () => {
+test('동네 가로수: Icosahedron 덩어리 없음 · 배치표 자리 그대로 모델 인스턴스 (충돌은 town2008.test)', async () => {
   assert.ok(!/IcosahedronGeometry/.test(hood));
-  const t = hood.slice(hood.indexOf('  const tree = (ch, x, z, ginkgo) => {'), hood.indexOf('  const KIT = KIT_GEO'));
-  assert.match(t, /const s = rr\(\.85, 1\.2\), h = rr\(3\.0, 3\.8\) \* s, base = pick\(ginkgo \? LEAF : PLANE\);/);
-  assert.match(t, /const tc = colliders && treeCollider\(x, z\); if \(tc\) \{ colliders\.push\(tc\); treeCols\+\+; \}/);
-  assert.match(t, /const a = rnd\(\) \* 6\.28, y = h \+ \(ginkgo \? \.5 \+ k \* \.75 : \.6 \+ rnd\(\) \* \.7\) \* s, ry = rnd\(\) \* 6, col = jit\(base, \.14\);/);
+  const { TREES } = await import(`../townPlan.js?v=${VERSION}`); assert.equal(TREES.length, 88); assert.ok(TREES.every(t => t.length === 8 && t[4] > .5 && t[4] < 1.6));
   assert.match(hood, /new VegSet\(root, 'hood', \{ far: \(\) => /);
 });
 

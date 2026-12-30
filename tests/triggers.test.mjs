@@ -1,0 +1,54 @@
+// 자리 방아쇠 (triggers.js): 표가 옛 조건문과 같은 일을 같은 순서로 일으키는가 — game.js 의 진짜 ZONE_LIST 를 꺼내 같은 길을 걸려 본다
+import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs'; import { createZones, inZone } from '../triggers.js';
+const GAME = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8').replace(/\r/g, ''), cut = (a, b) => { const i = GAME.indexOf(a), j = GAME.indexOf(b, i); assert.ok(i > 0 && j > i, a); return GAME.slice(i, j); };
+const at = (x, z, o = {}) => ({ f: 0, x, y: 0, z, room: null, ...o });
+
+test('자리 모양: 상자 · 원 · 고리 · 높이 · 층 · 방 — 경계 위는 밖', () => {
+  const box = { box: [0, 2, 0, 4] }; assert.ok(inZone(box, at(1, 1))); for (const p of [[0, 1], [2, 1], [1, 0], [1, 4], [3, 1]]) assert.ok(!inZone(box, at(...p)), p.join());
+  const ring = { ring: [0, 0, 2, 5] }; assert.deepEqual([[1, 0], [2, 0], [3, 0], [0, -4.9], [5, 0]].map(p => inZone(ring, at(...p))), [false, false, true, true, false]);
+  assert.ok(inZone({ circ: [1, 1, 1] }, at(1.9, 1))); assert.ok(!inZone({ circ: [1, 1, 1] }, at(2, 1)));
+  assert.ok(inZone({ y: [3, 4] }, at(0, 0, { y: 3.6 }))); assert.ok(!inZone({ y: [3, 4] }, at(0, 0))); assert.ok(!inZone({ f: 4 }, at(0, 0)));
+  assert.ok(inZone({ room: 'boiler' }, at(0, 0, { room: { type: 'boiler' } }))); assert.ok(!inZone({ room: 'boiler' }, at(0, 0))); assert.ok(!inZone({ box: [0, 2, 0, 2], test: () => false }, at(1, 1)));
+});
+test('들어섬 · 머묾 · 나옴 · 쉬는 시간 · 멈춤', () => {
+  const log = [], me = { x: 9, z: 0 }, Z = createZones([{ id: 'a', g: 'g', box: [0, 2, -1, 1], enter: () => log.push('in'), stay: (c, dt) => log.push('stay' + dt), exit: () => log.push('out') }, { id: 'b', g: 'g', box: [0, 2, -1, 1], cd: 5, enter: () => log.push('B') }], { fill: c => Object.assign(c, me) });
+  const go = (x, dt = 1, act = true) => { me.x = x; Z.tick('g', dt, null, act); return log.splice(0).join(); };
+  assert.equal(go(9), ''); assert.equal(go(1), 'in,stay1,B'); assert.equal(go(1), 'stay1'); assert.ok(Z.inside('a')); assert.equal(go(9), 'out'); assert.equal(go(1), 'in,stay1', '5초 안에는 b 가 조용하다'); assert.equal(go(1, 1, false), 'out', '메뉴가 열리면 밖으로 본다'); assert.equal(go(9, 3), ''); assert.equal(go(1), 'in,stay1,B', '밖에 있어도 쉬는 시간은 준다'); Z.tick('없는 묶음', 1);
+});
+test('한 번만: 늦게 갖춰진 조건도 안에 있으면 일어나고, 기억은 밖에 있다', () => {
+  const done = new Set(), log = []; let ready = false; const mk = () => createZones([{ id: 'x', circ: [0, 0, 2], once: true, when: () => ready, enter: () => log.push('x') }], { fill: c => { c.x = c.z = 0; }, done: id => done.has(id), mark: id => done.add(id) });
+  let Z = mk(); Z.tick('', .2); assert.equal(log.length, 0); ready = true; Z.tick('', .2); Z.tick('', .2); assert.equal(log.length, 1); Z = mk(); Z.tick('', .2); assert.equal(log.length, 1, '불러온 뒤에도 되풀이하지 않는다'); done.clear(); Z.tick('', .2); assert.equal(log.length, 2, '새 게임이면 다시');
+  assert.throws(() => createZones([{ id: 'a' }, { id: 'a' }]));
+});
+test('걷는 동안 새 물건을 만들지 않는다', () => { const Z = createZones([{ id: 'a', box: [0, 1, 0, 1], stay() {} }, { id: 'b', ring: [0, 0, 1, 2] }], { fill: c => { c.x = Math.random() * 3; c.z = .5; } }); for (let i = 0; i < 2e4; i++) Z.tick('', .016); globalThis.gc?.(); const a = process.memoryUsage().heapUsed; for (let i = 0; i < 2e5; i++) Z.tick('', .016); assert.ok(process.memoryUsage().heapUsed - a < 8e6); });
+
+// 옛 조건문 (v573 까지 game.js 에 있던 글 그대로) — 새 표와 나란히 돌린다
+const OLD = `return {
+  go() { if (!introDone && P.floor === 0 && P.z < MAIN_ZS - .5) { introDone = true; talk('inside', 3500); refreshHud(); setTimeout(() => toast('팁', '쪽지를 읽고, 사물함을 뒤져 물건과 단서를 모으세요. (Tab 소지품 · P 휴대폰 · M 지도)', 'info'), 1500); } },
+  bc() { if (!P.bcast && ((P.floor === 2 && P.x > -35.8 && P.x < -20.2 && P.z < -2) || /방송실/.test(rbHere()))) { P.bcast = true; sfx.broadcast(); setTimeout(() => line('pa1', 'pa'), 900); setTimeout(() => talk('speakers', 3600), 8500); } },
+  msg(dt, room) { if (room && room.type === 'broadcast') evOnce('bcMsg', () => setTimeout(() => phoneMessage(2), 4000)); },
+  ev(dt, room) { const f = P.floor;
+    if (room && room.type === 'library' && f === 0 && docs.some(d => d.id === 'n4') && EV.roomT > 2) evOnce('libReturn', libraryReturn);
+    if (f === 4 && P.x > 28 && P.z > 2.1) evOnce('secretRoom', () => { storyCalm(80); caption('벽에 사진이 여러 장 붙어 있다. 전부 10월 12일 밤에 찍은 것이다'); });
+    if (f === 4 && power && room && room.type === 'boiler' && EV.roomT > 1) evOnce('boilerFire', () => { sfx.boom(.6); shake = .5; fx.dust(B1_AT.boil[0], floors[4].y0 + 2.4, B1_AT.boil[1], 40); caption('쿠르릉— 전력이 돌아오자 보일러 제어반이 깨어났다'); });
+    if (f === 0 && inGym(P.x, P.z)) evOnce('gymEcho', () => caption('체육관 — 작은 소리도 크게 울린다')); },
+  safe(dt) { const s = state === 'playing' && safeRoomAt(); safeSaveT -= dt; $('safeTag').classList.toggle('show', !!s);
+    if (s && !wasSafe) { caption('쉼터 — 숨이 고르게 돌아온다'); if (safeSaveT <= 0) { safeSaveT = 60; save(true); } } wasSafe = !!s; if (s) { P.fear = Math.max(0, P.fear - dt * .5); P.stamina = Math.min(100, P.stamina + 10 * dt); } } };`;
+const NEW = `${cut('const inSafe = c =>', 'const updateSafe').replace(/SAFE_AT/g, '({})')}\n${cut('const ZONE_LIST = [', '/* ---------- 능력 발동 피드백')}\nreturn { go: dt => ZN.tick('go', dt), bc: dt => ZN.tick('bc', dt), msg: (dt, room) => ZN.tick('msg', dt, room), ev: (dt, room) => ZN.tick('ev', dt, room), safe: dt => ZN.tick('safe', dt, null, state === 'playing') };`;
+function world(src) {   // 놀이 상태 한 벌 + 일어난 일 기록
+  const log = [], rec = k => (...a) => { log.push([k, ...a.map(v => (typeof v === 'function' ? v.name : v))].join('|')); }, cls = new Set(), W = { P: { floor: 0, x: 0, z: 60, sh: 0, bcast: false, fear: 5, stamina: 0 }, introDone: false, power: false, state: 'playing', docs: [], room: null, EV: { done: new Set(), roomT: 0 }, MAIN_ZS: 10, RBG: null, SAFE: false, shake: 0, safeSaveT: 0, wasSafe: false, floors: { 4: { y0: -4 } }, B1_AT: { boil: [1, 2] } };
+  Object.assign(W, { log, createZones, talk: rec('talk'), refreshHud: rec('hud'), toast: rec('toast'), line: rec('line'), phoneMessage: rec('msg'), storyCalm: rec('calm'), caption: rec('cap'), save: rec('save'), libraryReturn: rec('lib'), sfx: { broadcast: rec('sfx.bc'), boom: rec('sfx.boom') }, fx: { dust: rec('dust') }, setTimeout: (f, ms) => { log.push('t' + ms); f(); }, rbHere: () => W.here || '', inGym: x => x > 70, safeRoomAt: () => W.SAFE,
+    evOnce: (id, f) => { if (W.EV.done.has(id)) return false; W.EV.done.add(id); f(); return true; }, $: () => ({ classList: { toggle: (k, v) => (v ? cls.add(k) : cls.delete(k)), add: k => cls.add(k), remove: k => cls.delete(k) } }), tag: () => cls.has('show') });
+  W.run = new Function('__w', `with (__w) { ${src} }`)(W); return W; }
+test('같은 길을 걸으면 옛 조건문과 같은 일이 같은 순서로 일어난다 (무작위 60판)', () => {
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)]; let seen = 0;
+  for (let n = 0; n < 60; n++) { const A = world(OLD), B = world(NEW), both = f => { f(A); f(B); }, room = [null, { type: 'library' }, { type: 'boiler' }, { type: 'broadcast' }, { type: 'class' }];
+    for (let i = 0; i < 400; i++) { const k = rnd(); if (k < .3) { const x = rnd() * 130 - 50, z = rnd() * 90 - 20, f = pick([0, 0, 0, 2, 4]); both(w => { w.P.x = x; w.P.z = z; w.P.floor = f; }); } else if (k < .5) { const r = pick(room); both(w => { w.room = r; w.EV.roomT = 0; }); } else if (k < .54) both(w => { w.power = !w.power; }); else if (k < .57) both(w => { w.docs = [{ id: 'n4' }]; }); else if (k < .63) { const v = rnd() < .3; both(w => { w.SAFE = v; }); } else if (k < .66) { const v = pick(['playing', 'note', 'playing']); both(w => { w.state = v; }); } else if (k < .68) { const v = pick(['', '방송실', '급식실']); both(w => { w.here = v; }); } else if (k < .682) both(w => { w.EV.done.clear(); w.introDone = w.P.bcast = false; });   // 새 게임
+      const dt = rnd() < .1 ? 20 : .2; both(w => { w.EV.roomT += dt; w.run.go(dt); w.run.bc(dt); w.run.safe(dt); w.run.ev(dt, w.room); w.run.msg(dt, w.room); }); assert.deepEqual(B.log, A.log, `판 ${n} 걸음 ${i}`); assert.equal(B.tag(), A.tag()); assert.equal(B.P.fear, A.P.fear); assert.equal(B.P.stamina, A.P.stamina); }
+    seen += A.log.length; assert.deepEqual([...B.EV.done], [...A.EV.done]); }
+  assert.ok(seen > 600, '일어난 일이 충분하다 ' + seen);
+});
+test('쉼터는 새 본관의 보건실 · 상담실 안이고 복도가 아니다', () => {
+  const W = world(NEW + ''), names = { '5,5': '보건실', '25,5': '상담실', '-24,-2': '1층 복도' }; W.RBG = { inBuilding: () => true, roomAt: (x, z) => ({ name: names[x + ',' + z] }) };
+  const src = `const SAFE_AT = { x: 1e9, z: 0, y: 0, v: false };\n${cut('const inSafe = c =>', 'const updateSafe')} return inSafe;`, f = new Function('__w', `with (__w) { ${src} }`)(W); assert.deepEqual([[5, 5], [-24, -2], [25, 5]].map(([x, z]) => f({ f: 0, x, z })), [true, false, true]);
+});

@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import { makeRenderTarget, ENGINE } from './engine.js?v=573';
+import { makeRenderTarget, ENGINE } from './engine.js?v=576';
 
 const WIDTH = 256, HEIGHT = 192, MAX_RENDER_HZ = 6, NEAR_HZ = 2, READBACK_MS = 500;   // 화면을 크게 열었을 때 6장/초(채널당 2) · 책상 곁에 서 있기만 할 때 2장/초: 한 장이 학교 전체를 한 번 더 그리는 일이라, 곁에 서기만 해도 화면이 뚝뚝 끊겼다
 // 모니터 유리에 띄우는 재질: 화면과 같은 방식으로 찍은 장면(아래 screenLook)은 이미 밝기가 입혀져 있어 되돌려 읽는다 — 안 그러면 뿌옇게 뜬다

@@ -1,25 +1,25 @@
 // 휴업 중인 학교 월드 빌더 — 레퍼런스(배치도/정문/교실/소품 시트)를 기반으로 학교 전체를 절차적으로 생성한다.
 import * as THREE from './vendor/three.module.js';
-import * as T from './tex.js?v=573';
-import * as PT from './rebuild/periodTex.js?v=573';
-import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=573'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=573';
-import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v=573'; import { ANCHORS as POOL_AT, Y as POOL_Y, siteAt as poolAt } from './poolPlan.js?v=573';
-import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=573'; import { buildTunnel } from './tunnelBuild.js?v=573';
-import * as B1 from './b1Plan.js?v=573'; import { bakeStatic } from './bake.js?v=573';
-import { stairCols } from './b1StairGeom.js?v=573';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=573';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=573';
-import { placeGuardKit } from './guardKit.js?v=573';
-import { NOTES } from './story.js?v=573';
-import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=573';
-import { elevatorBay } from './elevatorLayout.js?v=573';
-import { removeDuplicateModels } from './placement.js?v=573';
-import { setSeats } from './decorKit.js?v=573';
-import { buildSafe } from './safeModel.js?v=573';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=573';
-import { buildYard } from './yardStand.js?v=573'; import { yardColliders, inYardFoot } from './yardPlan.js?v=573'; import { LITE as YARD_LITE } from './decorKit.js?v=573';
-import { NET as CAMPUS_NET } from './campusPaths.js?v=573'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=573';
-import { loadSurfaceTexture } from './materialTextures.js?v=573'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=573'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=573'; import { buildWindowFakes } from './windowInteriors.js?v=573';
+import * as T from './tex.js?v=576';
+import * as PT from './rebuild/periodTex.js?v=576';
+import { rnd, rr, pick, burnRnd, setRnd } from './tex.js?v=576'; import { ANCHORS as CAFE_AT, siteAt as cafeAt } from './cafePlan.js?v=576';
+import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v=576'; import { ANCHORS as POOL_AT, Y as POOL_Y, siteAt as poolAt } from './poolPlan.js?v=576';
+import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=576'; import { buildTunnel } from './tunnelBuild.js?v=576';
+import * as B1 from './b1Plan.js?v=576'; import { bakeStatic } from './bake.js?v=576';
+import { stairCols } from './b1StairGeom.js?v=576'; import { pushShape, rayShape } from './colliders.js?v=576';
+import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=576';
+import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=576';
+import { placeGuardKit } from './guardKit.js?v=576';
+import { NOTES } from './story.js?v=576';
+import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=576';
+import { elevatorBay } from './elevatorLayout.js?v=576';
+import { removeDuplicateModels } from './placement.js?v=576';
+import { setSeats } from './decorKit.js?v=576';
+import { buildSafe } from './safeModel.js?v=576';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=576';
+import { buildYard } from './yardStand.js?v=576'; import { yardColliders, inYardFoot } from './yardPlan.js?v=576'; import { LITE as YARD_LITE } from './decorKit.js?v=576';
+import { NET as CAMPUS_NET } from './campusPaths.js?v=576'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=576';
+import { loadSurfaceTexture } from './materialTextures.js?v=576'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=576'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=576'; import { buildWindowFakes } from './windowInteriors.js?v=576';
 
 export const FH = 4, CH = 3.6;
 export const SLOTS = [-32, -24, -16, -8, 0, 8, 16, 24, 32];
@@ -4622,6 +4622,7 @@ export function buildWorld(scene) {
 export function collide(cols, p, r) {
   for (let it = 0; it < 3; it++) for (const c of cols) {
     if (c.off) continue;
+    if (c.ob || c.cir) { pushShape(c, p, r); continue; }   // 돌린 상자 · 원 (colliders.js)
     const cx = Math.max(c.x1, Math.min(p.x, c.x2)), cz = Math.max(c.z1, Math.min(p.z, c.z2));
     const dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz;
     if (d2 < r * r) {
@@ -4637,6 +4638,7 @@ export function los(walls, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az;
   for (const c of walls) {
     if (c.off) continue;
+    if (c.ob || c.cir) { if (rayShape(c, ax, az, dx, dz)) return false; continue; }
     let t0 = 0, t1 = 1;
     for (let k = 0; k < 2; k++) {
       const o = k ? az : ax, d = k ? dz : dx, lo = k ? c.z1 : c.x1, hi = k ? c.z2 : c.x2;

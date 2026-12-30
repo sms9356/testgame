@@ -1,13 +1,13 @@
-import { FAC_MOVES } from './campusRelayout.js?v=573';
+import { FAC_MOVES } from './campusRelayout.js?v=576';
 // 캠퍼스 인도 재배치: 예전 배치(옛 시설 · 옛 본관 기준)로 깔린 보도블록이 새 건물 벽을 뚫고 지나가거나
 // 서로 겹쳐(같은 높이 → 깜빡임) 지저분했다 → 예전 보도를 모두 걷고, 같은 경로를 격자로 합친 뒤
 // 건물 바닥 사각형을 빼고, 새 현관마다 진입로를 이어 한 장의 겹침 없는 인도로 다시 깐다 (경계엔 연석).
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { ZONES } from './facilityRebuild.js?v=573';
+import { ZONES } from './facilityRebuild.js?v=576';
 
-import { NET, CROSS, TACTILE } from './streetPlan.js?v=573';
-import { sharedOutMat, outTex } from './outdoorTex.js?v=573';
+import { NET, CROSS, TACTILE } from './streetPlan.js?v=576';
+import { sharedOutMat, outTex } from './outdoorTex.js?v=576';
 export { NET };   // 길 좌표 · 종류는 streetPlan.js (설계 v3)
 
 const CELL = .2, X0 = -130, X1 = 130, Z0 = -100, Z1 = 90;
@@ -97,7 +97,7 @@ export function relayCampusPaths({ world, footprints = [] }) {
 const WALK_CARVED = new WeakSet();
 export function carveOldWalks(scene, pave, curbMat) {
   let n = 0; const v = new THREE.Vector3();
-  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || WALK_CARVED.has(o) || !o.userData.baked || !o.geometry || !o.geometry.attributes.position) return;
+  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || WALK_CARVED.has(o) || !o.userData.baked || o.userData.lateBatch || !o.geometry || !o.geometry.attributes.position) return;
     if (o.material !== pave && o.material !== curbMat) return; for (let a = o; a; a = a.parent) if (a.name === 'CAMPUS_PATHS') return;
     WALK_CARVED.add(o); o.updateMatrixWorld(); const g = o.geometry, P = g.attributes.position, idx = g.index ? Array.from(g.index.array) : [...Array(P.count).keys()], keep = [];
     const low = i => { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); return v.y > -.03 && v.y < .095 && v.x > -113.6 && v.x < 118 && v.z > -99 && v.z < 69.4; };
@@ -142,7 +142,7 @@ const CARVED = new WeakSet();
 function carveFloating(scene) {
   let n = 0; const v = new THREE.Vector3(), bb = new THREE.Box3();
   scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || CARVED.has(o) || !o.userData.baked || !o.geometry || !o.geometry.attributes.position) return;
+    if (!o.isMesh || o.isInstancedMesh || CARVED.has(o) || !o.userData.baked || o.userData.lateBatch || !o.geometry || !o.geometry.attributes.position) return;
     bb.setFromObject(o); if (!FLOAT_BOXES.some(([x1, x2, y1, y2, z1, z2]) => bb.max.x > x1 && bb.min.x < x2 && bb.max.y > y1 && bb.min.y < y2 && bb.max.z > z1 && bb.min.z < z2)) return;
     CARVED.add(o); const g = o.geometry, P = g.attributes.position, idx = g.index ? Array.from(g.index.array) : [...Array(P.count).keys()], keep = [];
     const inBox = i => { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); return FLOAT_BOXES.some(([x1, x2, y1, y2, z1, z2]) => v.x > x1 && v.x < x2 && v.y > y1 && v.y < y2 && v.z > z1 && v.z < z2); };

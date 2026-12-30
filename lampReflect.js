@@ -5,8 +5,8 @@
 //   재질에 넣는 셰이더는 surfaceMacro.js 가 바닥 재질에만 붙인다(텍스처 두 장). 낮음(화면에 바로 그리는 재질)은 TONE_MAPPING 으로 통째로 빠져 예전 그대로다.
 //   ?nolampfx 면 이 파일이 만드는 것은 하나도 쓰이지 않는다.
 import * as THREE from './vendor/three.module.js';
-import { ROOMS as UNION } from './unionPlan.js?v=573'; import { ROOMS as LIBRARY } from './libraryPlan.js?v=573'; import { ROOMS as CAFE } from './cafePlan.js?v=573'; import { ROOMS as DORM } from './dormPlan.js?v=573';
-import { ROOMS as GYM } from './gymPlan.js?v=573'; import { ROOMS as POOL } from './poolPlan.js?v=573'; import { ROOMS as AUD } from './audPlan.js?v=573';
+import { ROOMS as UNION } from './unionPlan.js?v=576'; import { ROOMS as LIBRARY } from './libraryPlan.js?v=576'; import { ROOMS as CAFE } from './cafePlan.js?v=576'; import { ROOMS as DORM } from './dormPlan.js?v=576';
+import { ROOMS as GYM } from './gymPlan.js?v=576'; import { ROOMS as POOL } from './poolPlan.js?v=576'; import { ROOMS as AUD } from './audPlan.js?v=576'; import { ROOMS as HIST } from './histPlan.js?v=576'; import { ROOMS as ASTRO } from './astroPlan.js?v=576';
 
 export const wantLampFx = search => !/[?&](nolampfx|perfbase)\b/.test(search || '');
 export const LAMPFX = { want: wantLampFx(globalThis.location?.search), on: true, floor: 12, beam: .125, halo: .026 };   // on: 점검용 — 실행 중 예전 그림과 견줄 때만 끈다. floor · beam · halo: 세기 (beam 은 화면 평균이 예전 원뿔과 같게 맞춘 값)
@@ -85,7 +85,7 @@ export function paintLamps(s, on, px, w = W, h = H) {
   return px;
 }
 
-const FAC = { union: UNION, library: LIBRARY, cafe: CAFE, dorm: DORM, gym: GYM, pool: POOL, aud: AUD };
+const FAC = { union: UNION, library: LIBRARY, cafe: CAFE, dorm: DORM, gym: GYM, pool: POOL, aud: AUD, hist: HIST, astro: ASTRO };
 const tail = (rooms, lamps) => { for (const r of rooms) { let n = 0, s = 0; for (const l of lamps) if (inBox(r, l.x, l.z)) { n++; s += l.y; } if (n) r.h = s / n - (r.y0 + (r.y || 0)); } return rooms; };   // 방마다 등 높이 = 그 방 등의 평균
 // 본관 · 별관 한 층. b.lampRooms 는 rebuildGame.js tagLampRooms 가 적어 둔 [복도, ...방] (월드 좌표)
 export function schoolSpec(b, f, lights, pk) {
@@ -96,7 +96,7 @@ export function schoolSpec(b, f, lights, pk) {
   const rooms = tail([{ x1: x0, x2: x1, z1: z0, z2: z1, id: 1, y0 }, ...boxes.map((r, i) => ({ x1: r.x1, x2: r.x2, z1: r.z1, z2: r.z2, id: r.hall === r || r.open ? 1 : i + 1, wet: r.wet, y0 }))], lamps);
   return { x0, z0, w: x1 - x0, d: z1 - z0, y0, rooms: numberRooms(rooms, lamps), lamps };
 }
-// 시설 한 층. 방 목록이 없는 곳(천문관 · 역사관)은 층 전체가 한 공간
+// 시설 한 층. 방 목록이 없는 곳은 층 전체가 한 공간
 export function facilitySpec(id, Z, lvl, lights, plan = FAC[id]) {
   const x0 = Z.cx - Z.W / 2 - .3, z0 = Z.cz - Z.D / 2 - .3, w = Z.W + .6, d = Z.D + .6, y0 = lvl * FH, R = plan ? plan.filter(r => (r.lvl || 0) === lvl) : EMPTY, one = !plan || !plan.some(r => (r.lvl || 0) > 0), ids = {};
   const lamps = lights.filter(l => l.fac && l.x > x0 && l.x < x0 + w && l.z > z0 && l.z < z0 + d && (one ? true : l.y > y0 && l.y < y0 + FH)).map(l => ({ x: l.x, z: l.z, y: l.vy ?? l.y + .1, hx: l.hx || .59, hz: l.hz || .11, on: () => l.lit ?? !l.off }));

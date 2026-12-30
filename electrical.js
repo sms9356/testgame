@@ -6,9 +6,9 @@
 //   · 외등(가로등): 경비실 분전반의 외등 회로 — 자동(광센서: 어두우면 점등) · 항상 켜짐 · 꺼짐
 //   · 점조명 개수는 바꾸지 않는다 (셰이더 재컴파일 방지): 세기 · 발광 · 덮개만 바꾼다
 //   · 상태는 FL.elec 에 남는다 (세이브 · 이어하기)
-import { SET } from './settings.js?v=573';
-import { createPowerGrid } from './powerGrid.js?v=573';
-import { lampCoverGeos, lampOffMat } from './lampCover.js?v=573';
+import { SET } from './settings.js?v=576';
+import { createPowerGrid } from './powerGrid.js?v=576';
+import { lampCoverGeos, lampOffMat } from './lampCover.js?v=576';
 
 export function installElectrical(ctx) {
   const { THREE, scene, world, floors, mergeGeometries } = ctx;
@@ -96,7 +96,7 @@ export function installElectrical(ctx) {
 
   // ── 3) 캠퍼스 시설 · 메가 캠퍼스 건물: 층 스위치 → 등기구 발광 메시 + 조명 풀 점조명 ──
   const extLights = world.campusDesign && world.campusDesign.lights;
-  const MEGA_NAMES = { chunk_library: '중앙학술정보관', chunk_dorm: '기숙사', chunk_astro: '천문관', chunk_union: '학생회관' };
+  const MEGA_NAMES = { chunk_library: '중앙학술정보관', chunk_dorm: '기숙사', chunk_union: '학생회관' };
   const lampOffM = lampOffMat(THREE);
   function addGrp(p) {
     const sw = p.sw, r = sw.rect, bid = 'fac:' + (sw.bid || sw.bName || 'x'); bld(bid, MEGA_NAMES[sw.bName] || (/^chunk_/.test(sw.bName || '') ? '캠퍼스 건물' : sw.bName) || '캠퍼스 건물');
@@ -131,7 +131,7 @@ export function installElectrical(ctx) {
   const streets = extLights ? extLights.filter(l => l.street) : [];
   const extC = addC({ id: 'ext:street', type: 'ext', bld: 'ext', brk: extK, label: '외등 (가로등)', def: true, lamps: streets, noSwitch: true });
   const extWant = () => { const m = ST().ext || 'auto'; return m === 'on' ? true : m === 'off' ? false : ctx.dayK() < .45; };
-  function applyExt() { const lv = brkOn(extK) && extWant(); extC._lv = lv; streets.forEach(l => { l.off = !lv; }); const CD = world.campusDesign; if (CD) { CD.streetOn = lv && !blackout(); CD.onStreet?.(CD.streetOn); } }
+  function applyExt() { const lv = brkOn(extK) && extWant(); extC._lv = lv; streets.forEach(l => { l.off = !lv || (!!l.pond && world.POND?.sw === false); }); const CD = world.campusDesign; if (CD) { CD.streetOn = lv && !blackout(); CD.onStreet?.(CD.streetOn); } }
 
   // ── 배전 모델 (powerGrid.js): 층 분전반 → 회로(일반 전등 · 비상) → 부하 · 경비실 분전반 → 외등(광센서) · CCTV · 경비실 ──
   //   일반 전등 회로의 실제 점등은 위 회로(rb · lg · grp)가 맡고, 여기서는 배선 관계 · 비상 회로(축전지) · CCTV · 경비실 전원을 맡는다
@@ -308,7 +308,7 @@ export function installElectrical(ctx) {
   // 처음 설치
   scanGrp(); buildPlates(); placePanels(); facPanels(); applyAll();
   const api = {
-    grid, cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
+    grid, extLive: () => brkOn(extK) && !blackout(), cctvLive: () => grid.live('ext:cctv'), guardLive: () => grid.live('ext:guard'), emergencyState: () => emState,
     circuitLive: (bid, zone) => { const B = BLD.get(bid), k = B && B.brks.get(`${bid}:${zone}`); return !k || (brkOn(k) && (!k.up || brkOn(k.up)) && B.live() && !blackout()); },   // 콘센트 · 전용 회로가 살아 있는가
     BLD, circuits, byId, toggle, setBreaker, openPanel, closePanel, tick, restore, applyAll, live, feed, swOn, brkOn, scanGrp,
     isOpen: () => !!(ov && ov.classList.contains('show')),

@@ -6,7 +6,7 @@ CU = 1 / 58.0
 def loads(J):
     o = {}
     for l in J['LIGHTS']: k = ('LP-%d' % (l['lvl'] + 1), l['br']); o[k] = o.get(k, 0) + VA_FL * len(l['lamps'])
-    for f, x, z, ry, br in J['OUTLETS']: k = ('LP-%d' % (f + 1), br); o[k] = o.get(k, 0) + VA_OUT
+    for f, br in ((q[0], q[4]) for q in J['OUTLETS']): k = ('LP-%d' % (f + 1), br); o[k] = o.get(k, 0) + VA_OUT
     P1 = (J.get('META') or {}).get('p1', [4500, 2400])   # 전용 회로 부하 (주방 · 무대 …)
     for f in (1, 2): o[('LP-%d' % f, 'P1')] = P1[f - 1]; o[('LP-%d' % f, 'EM')] = 15 * sum(1 for g in J['GUIDES'] + J['EXITS'] + J['EMLS'] if g[0] == f - 1)
     return o
@@ -23,7 +23,7 @@ def check(J, chk, walk, G, inroom):
         if r.get('stair') or r.get('stairTop'): continue
         l = next((q for q in J['LIGHTS'] if q['id'] == r['id']), None); chk(l is not None, 'light ' + r['id']); a = (r['x2'] - r['x1']) * (r['z2'] - r['z1'])
         if l:
-            chk(all(r['x1'] < x < r['x2'] and r['z1'] < z < r['z2'] for x, z, _ in l['lamps']), 'lamps inside ' + r['id']); lx = len(l['lamps']) * 2 * 2900 * .55 * .7 / a; chk(lx >= (90 if r['fin'] in ('wet', 'ind', 'gen') else 200), 'illuminance %s %.0f lx' % (r['id'], lx))
+            chk(all(r['x1'] < x < r['x2'] and r['z1'] < z < r['z2'] for x, z, _ in l['lamps']), 'lamps inside ' + r['id']); lx = len(l['lamps']) * 2 * 2900 * .55 * .7 / a; chk(lx >= (90 if r['fin'] in ('wet', 'ind', 'gen', 'dome', 'proj') else 200), 'illuminance %s %.0f lx' % (r['id'], lx))
             if r.get('door'): chk(min(abs(l['sw'][0] - x) for x in r['door']) < 1.2, 'switch beside the door ' + r['id'])
         d = [q for q in J['DETECT'] if q[0] == r['lvl'] and r['x1'] <= q[1] <= r['x2'] and r['z1'] <= q[2] <= r['z2']]; chk(d and a / len(d) <= 70, 'detector area %s %.0f m2 / %d' % (r['id'], a, len(d)))
         chk(all(math.hypot(q[1] - x, q[2] - z) > .5 for q in d for x, z, _ in (l['lamps'] if l else [])), 'detector clear of lamps ' + r['id'])

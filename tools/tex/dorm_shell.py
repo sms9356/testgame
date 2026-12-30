@@ -6,8 +6,9 @@ from mathutils import Vector, Matrix
 A = sys.argv[sys.argv.index('--') + 1:]; OUT, AOF = os.path.abspath(A[0]).replace('\\', '/') + '/', os.path.abspath(A[1]); PREV = A[2] if len(A) > 2 and A[2] != '-' else None; NOAO = 'noao' in A
 J = json.load(open(os.environ['DORM_JSON'], encoding='utf8')); CAD = os.environ['DORM_CAD'].rstrip('/') + '/'; ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')) + '/'
 D, IX, IZ, ZW, GX, RM, CO, WINS, EXT, H, ST, KIT = (J[k] for k in ('D', 'IX', 'IZ', 'ZW', 'GX', 'ROOMS', 'CORRS', 'WINS', 'EXTDOORS', 'HATCH', 'ST', 'KIT')); T, P, FH, CE, LIN = D['T'], D['P'], D['FH'], D['CEIL'], D['LIN']; W2, D2, HT = D['W'] / 2, D['D'] / 2, D['H']
-TILE = dict(F01=2.4, F02=1.8, F04=1.0, F05=2.4, W01=2.2, W01G=2.2, W03=2.2, W04=2.7, W05=1.2, C01=2.4, C03=2.4, C04=2.7, DECO=2.4, TERR=2.4, GRANITE=1.8, SLAB=2.7, ROOF=4.0, BRICK=1.4, PAINT=2.0, CONC=2.7, DARKWOOD=1.6)
+TILE = dict(F01=2.4, F02=1.8, F04=1.0, F05=2.4, W01=2.2, W01G=2.2, W03=2.2, W04=2.7, W05=1.2, C01=2.4, C03=2.4, C04=2.7, DECO=2.4, TERR=2.4, GRANITE=1.8, SLAB=2.7, ROOF=4.0, BRICK=1.4, PAINT=2.0, CONC=2.7, DARKWOOD=1.6, W06=2.2, W07=2.2, F07=2.4, F08=1.2)
 META = J.get('META') or {}; SKIN = {'PIL': 'PAINT', **(META.get('skin') or {})}; BID = META.get('id', 'dorm'); NAME = META.get('file', 'SM_FAC_DORM'); FIN = .20 if META.get('fins') else .07; MS = META.get('main', 'S')   # 건물별 설정 (unionPlan.js META) · MS = 현관이 난 벽
+HO = META.get('hole'); chi = lambda r: r.get('ceil') or CE; opn = lambda r: r.get('gap') or (r['x1'] + .12, r['x2'] - .12)   # 지붕 구멍 · 방 천장 높이 · 개방 폭
 rid = {r['id']: r for r in RM}; FACES = []   # (part:재질, 점들, uv 또는 None, AO 여부)
 def uvw(pts, m):
     n = Vector((0, 0, 0)); o = Vector(pts[0])
@@ -64,11 +65,11 @@ def liner_hidden(p, n, c):   # 벽 속을 보는 면
     y = c[1]
     for r in RM + CO:
         if r.get('stairTop') or r.get('lock') or not in_room(r, c, .001): continue
-        if not (r['lvl'] * FH - .01 <= y <= (r['lvl'] * FH + CE + .01 if not r.get('stair') else 9)): continue
+        if not (r['lvl'] * FH - .01 <= y <= (r['lvl'] * FH + chi(r) + .01 if not r.get('stair') else 9)): continue
         if n[0] > .9 and near(c[0], r['x2']) or n[0] < -.9 and near(c[0], r['x1']) or n[2] > .9 and near(c[2], r['z2']) or n[2] < -.9 and near(c[2], r['z1']): return True
-        if abs(n[1]) > .9 and (near(y % FH, 0, .02) or near(y % FH, CE, .02)): return True
+        if abs(n[1]) > .9 and (near(y % FH, 0, .02) or near(y % FH, CE, .02) or near(y, r['lvl'] * FH + chi(r), .02)): return True
     return False
-for m in [q for q in ('W01', 'W03', 'W04', 'W05') if os.path.exists(CAD + q + '.obj')]:
+for m in [q for q in ('W01', 'W03', 'W04', 'W05', 'W06', 'W07') if os.path.exists(CAD + q + '.obj')]:
     bm = cad(m)
     if m == 'W01':
         for y in (1.15, FH + 1.15): bisect(bm, (0, y, 0), (0, 1, 0))
@@ -79,8 +80,8 @@ for m in [q for q in ('W01', 'W03', 'W04', 'W05') if os.path.exists(CAD + q + '.
         fs = [f for f in bm.faces if abs(f.normal[2]) > .9 and f.calc_center_median()[2] < -IZ + .03 and abs(f.calc_center_median()[0]) < 1.6]; bisect(bm, (0, 2.95, 0), (0, 1, 0), list({e for f in fs for e in list(f.verts) + list(f.edges)}) + fs)
     for p, n, c in polys(bm):
         if not liner_hidden(p, n, c): face('in:' + ('W01G' if m == 'W01' and lower(c) else m), p, None, True)
-for m in ('TERR', 'F02', 'F04', 'F05', 'DECO'): [face('in:' + m, p, None, True) for p, n, c in polys(cad(m)) if n[1] > .9]
-for m in ('C01', 'C03', 'C04'): [face('in:' + m, p, None, True) for p, n, c in polys(cad(m)) if n[1] < -.9]
+for m in [q for q in ('TERR', 'F02', 'F04', 'F05', 'DECO', 'F07', 'F08') if os.path.exists(CAD + q + '.obj')]: [face('in:' + m, p, None, True) for p, n, c in polys(cad(m)) if n[1] > .9]
+for m in [q for q in ('C01', 'C03', 'C04') if os.path.exists(CAD + q + '.obj')]: [face('in:' + m, p, None, True) for p, n, c in polys(cad(m)) if n[1] < -.9]
 [face('in:GRANITE', p) for p, n, c in polys(cad('GRANITE')) if n[1] > .9]; [face('in:TERR', p, None, True) for p, n, c in polys(cad('STAIR')) if not (c[1] > FH - .001 and n[1] > .9 and c[2] > ST['zs'] - .05 or n[2] > .9 and near(c[2], ST['zl']) and span(p, 0) > 2 or n[1] > .9 and near(c[1], 1.8) and span(p, 2) < .3)]; face('in:TERR', ((ST['a'][1], 1.62, ST['zl']), (ST['b'][0], 1.62, ST['zl']), (ST['b'][0], 1.8, ST['zl']), (ST['a'][1], 1.8, ST['zl'])))
 [face('ex:CONC', p, None, True) for p, n, c in polys(cad('PARA')) if n[1] > -.5]
 # ── 2. 창 ──
@@ -122,7 +123,16 @@ for s, L in (('N', W2), ('S', W2), ('E', D2), ('W', D2)):   # 밑동 흙때
 for s in 'NS': [wbox('ex:PIL', s, x - .15, x + .15, .885, 6.94, 0, FIN if s == 'S' else .07, 'D', True) for x in [(-W2 + .15)] + GX[1:-1] + [W2 - .15] if not (s == 'S' and MS == 'S' and abs(x) < 2.3)];
 [wbox('ex:PIL', 'S', x - .15, x + .15, 3.2, 6.94, 0, FIN, '', True) for x in GX[1:-1] if MS == 'S' and abs(x) < 2.3]; [wbox('ex:PIL', s, z - .15, z + .15, .885, 6.94, 0, .07, 'D', True) for s in 'EW' for z in (-D2 + .15, D2 - .15)]
 for s, L in (('N', W2), ('S', W2), ('E', D2), ('W', D2)): wbox('ex:ALU', s, -L - .1, L + .1, HT + 1.0, HT + 1.05, -.17, .10)
-RT = HT + .25; rw, rd = W2 - .14, D2 - .14; face('ex:ROOF', ((-rw, RT + .004, rd), (rw, RT + .004, rd), (rw, RT + .004, -rd), (-rw, RT + .004, -rd)), None, True); [box('ex:ROOF', *q) for q in ((-rw, rw, RT, RT + .3, -rd, -rd + .014), (-rw, rw, RT, RT + .3, rd - .014, rd), (-rw, -rw + .014, RT, RT + .3, -rd, rd), (rw - .014, rw, RT, RT + .3, -rd, rd))]
+RT = HT + .25; rw, rd = W2 - .14, D2 - .14; HO or face('ex:ROOF', ((-rw, RT + .004, rd), (rw, RT + .004, rd), (rw, RT + .004, -rd), (-rw, RT + .004, -rd)), None, True); [box('ex:ROOF', *q) for q in ((-rw, rw, RT, RT + .3, -rd, -rd + .014), (-rw, rw, RT, RT + .3, rd - .014, rd), (-rw, -rw + .014, RT, RT + .3, -rd, rd), (rw - .014, rw, RT, RT + .3, -rd, rd))]
+def holed(m, x1, x2, z1, z2, y, up, n=48):   # 원형 구멍이 뚫린 네모판 (구멍 둘레 점 → 테두리로 부챗살)
+    cx, cz, r = HO['x'], HO['z'], HO['r']; A_ = sorted([2 * math.pi * i / n for i in range(n)] + [math.atan2(b - cz, a - cx) % (2 * math.pi) for a in (x1, x2) for b in (z1, z2)])
+    def rim(a): c, s = math.cos(a), math.sin(a); t = min(((x2 if c > 0 else x1) - cx) / c if abs(c) > 1e-9 else 1e9, ((z2 if s > 0 else z1) - cz) / s if abs(s) > 1e-9 else 1e9); return (cx + c * t, y, cz + s * t)
+    for a, b in zip(A_, A_[1:] + [A_[0] + 2 * math.pi]):
+        if b - a > 1e-6: q = [(cx + r * math.cos(a), y, cz + r * math.sin(a)), rim(a), rim(b), (cx + r * math.cos(b), y, cz + r * math.sin(b))]; face(m, q[::-1] if up else q, None, True)
+if HO:   # 천문 돔: 구멍 뚫린 지붕 · 노출 슬래브 밑면 · 구멍 옆면 (돔 받침 고리는 가구 모델)
+    d_ = rid['dome']; holed('ex:ROOF', -rw, rw, -rd, rd, RT + .004, True); holed('in:C04', d_['x1'], d_['x2'], d_['z1'], d_['z2'], HT, False)
+    for i in range(48): a, b = 2 * math.pi * i / 48, 2 * math.pi * (i + 1) / 48; p = lambda t, y: (HO['x'] + HO['r'] * math.cos(t), y, HO['z'] + HO['r'] * math.sin(t)); face('in:W06', (p(a, HT), p(a, RT + .01), p(b, RT + .01), p(b, HT))[::-1], None, True)
+    [box('ex:CONC', *q, 'UD') for q in ((-W2, W2, HT, RT, -D2, -D2 + .1), (-W2, W2, HT, RT, D2 - .1, D2), (-W2, -W2 + .1, HT, RT, -D2, D2), (W2 - .1, W2, HT, RT, -D2, D2))]
 def cyl(m, x, z, y1, y2, r, n=10):
     c = [(x + r * math.cos(i * 2 * math.pi / n), z + r * math.sin(i * 2 * math.pi / n)) for i in range(n)]; [face(m, ((c[i][0], y1, c[i][1]), (c[i][0], y2, c[i][1]), (c[(i + 1) % n][0], y2, c[(i + 1) % n][1]), (c[(i + 1) % n][0], y1, c[(i + 1) % n][1]))) for i in range(n)]; face(m, [(q[0], y2, q[1]) for q in c[::-1]])
 for a in (-1, 1):   # 선홈통
@@ -160,27 +170,29 @@ for r in RM + CO:
     y = r['lvl'] * FH; x1, x2, z1, z2 = r['x1'] + LIN, r['x2'] - LIN, r['z1'] + LIN, r['z2'] - LIN; cor = r['id'].startswith('corr'); C = dict(N=[], S=[], E=[], W=[])
     for o in RM:
         if o['lvl'] != r['lvl'] or not (cor or o is r): continue
-        g = [(o['x1'] + .12, o['x2'] - .12)] if o.get('open') else [(x - .51, x + .51) for x in o['door']]; C[('N' if o['n'] else 'S') if cor else ('S' if o['n'] else 'N')] += g
+        g = [tuple(opn(o))] if o.get('open') else [(x - .51, x + .51) for x in o['door']]; C[('N' if o['n'] else 'S') if cor else ('S' if o['n'] else 'N')] += g
     for d in EXT:
         if d['l'] == r['lvl'] and (cor if d['s'] in 'EW' else r.get('lobby') and d['s'] == 'S'): C[d['s']].append((d['c'] - d['w'] / 2 - .07, d['c'] + d['w'] / 2 + .07))
     za = ST['zs'] + .02 if r.get('stair') or r.get('stairTop') else z1
     for m, h1, h2, t, cut in (('in:SKIRT', .012, .11, .012, C), ('in:TRIM', CE - .035, CE, .028, None)):
-        if r['fin'] in ('wet', 'ind') and m == 'in:SKIRT' or r['fin'] == 'ind': continue
+        if r['fin'] in ('wet', 'ind') and m == 'in:SKIRT' or r['fin'] == 'ind' or r.get('ceil') and m == 'in:TRIM': continue
         c = cut or dict(N=[], S=[], E=[], W=[]); sk = 'U' if m == 'in:TRIM' else 'D'
         if za == z1: [box(m, a, b, y + h1, y + h2, z1, z1 + t, sk + 'N') for a, b in segs(x1, x2, c['N'])]
         [box(m, a, b, y + h1, y + h2, z2 - t, z2, sk + 'S') for a, b in segs(x1, x2, c['S'])]; [box(m, x1, x1 + t, y + h1, y + h2, a, b, sk + 'W') for a, b in segs(za, z2, c['W'])]; [box(m, x2 - t, x2, y + h1, y + h2, a, b, sk + 'E') for a, b in segs(za, z2, c['E'])]
 # 사감실 안내 창: 틀 · 선반 · 유리(반 열림)
-hx, a, b, y0, y1 = H['x'], H['z1'], H['z2'], H['y0'], H['y1']; t = P / 2 + LIN + .012
+hx, a, b, y0, y1 = (H['x'], H['z1'], H['z2'], H['y0'], H['y1']) if H else (0, 0, 1, 0, 1); n0_ = len(FACES); t = P / 2 + LIN + .012
 for q in ((y0, y1, a, a + .04), (y0, y1, b - .04, b), (y0, y0 + .04, a, b), (y1 - .04, y1, a, b)): box('in:SASH', hx - t, hx + t, *q)
 box('in:DARKWOOD', hx - t - .20, hx + t + .03, y0 - .035, y0 + .003, a - .08, b + .08); m_ = (a + b) / 2
 for z1_, z2_, x in ((a + .04, m_ + .02, -.02), (a + .20, m_ + .18, .02)):
     [box('in:SASH', hx + x - .01, hx + x + .01, *q) for q in ((y0 + .04, y1 - .04, z1_, z1_ + .03), (y0 + .04, y1 - .04, z2_ - .03, z2_), (y0 + .04, y0 + .07, z1_, z2_), (y1 - .07, y1 - .04, z1_, z2_))]; p = [(hx + x, y0 + .05, z2_), (hx + x, y0 + .05, z1_), (hx + x, y1 - .05, z1_), (hx + x, y1 - .05, z2_)]; face('in:GLI', p); face('in:GLI', [p[1], p[0], p[3], p[2]])
+if not H: del FACES[n0_:]   # 안내 창이 없는 건물
 # 로비 기둥 · 보, 부엌 벽타일, 복도 전선관
-c_ = META.get('col') or dict(x=GX[3], z=3.90); cx, cz = c_['x'], c_['z']; t_ = META['tile'] if 'tile' in META else dict(x=-IX + LIN, z1=1.95, z2=5.62, y1=.80, y2=1.64, s='W')
+n0_ = len(FACES); c_ = META.get('col') or dict(x=GX[3], z=3.90); cx, cz = c_['x'], c_['z']; t_ = META['tile'] if 'tile' in META else dict(x=-IX + LIN, z1=1.95, z2=5.62, y1=.80, y2=1.64, s='W')
 for m, y1_, y2_ in (('W01', 1.15, CE - .24), ('W01G', .01, 1.15)): box('in:' + m, cx - .15, cx + .15, y1_, y2_, cz - .15, cz + .15, 'UD', True)
 box('in:SKIRT', cx - .162, cx + .162, .012, .11, cz - .162, cz + .162, 'D'); box('in:W01', cx - .15, cx + .15, CE - .24, CE + .01, ZW + P / 2 + LIN, IZ - LIN, 'UNS', True)
+if 'col' in META and not META['col']: del FACES[n0_:]   # 기둥 없는 로비
 t_ and box('in:W05', t_['x'], t_['x'] + (.008 if t_['s'] == 'W' else -.008), t_['y1'], t_['y2'], t_['z1'], t_['z2'], t_['s'] + 'D', True)
-for q in META.get('boxes') or []: box(*q, '', True)   # 무대 · 배관 샤프트 · 흡음판 …
+for q in META.get('boxes') or []: box(*q[:7], q[7] if len(q) > 7 else '', True)   # 무대 · 배관 샤프트 · 흡음판 …
 for l in (0, 1): box('in:PVC', -IX + .1, IX - .1, l * FH + CE - .075, l * FH + CE - .045, ZW - P / 2 - LIN - .03, ZW - P / 2 - LIN, 'S')
 # ── 5. 계단: 논슬립 · 난간 · 계단 밑 창고 벽 ──
 a0, a1 = ST['a']; b0, b1 = ST['b']; zs, zl, RI, RU = ST['zs'], ST['zl'], ST['RISE'], ST['RUN']
@@ -199,7 +211,7 @@ face('in:W01', ((b0, 0, zl), (b0, 0, zs), (b0, 3.25, zs), (b0, 1.66, zl)), None,
 cx_ = (b0 + b1) / 2; box('in:FRAME', cx_ - .42, cx_ + .42, .01, 1.80, zs + .06, zs + .078, 'DN'); box('in:GREENSTEEL', cx_ - .38, cx_ + .38, .02, 1.76, zs + .078, zs + .096, 'DN'); box('in:CHROME', cx_ + .28, cx_ + .33, .92, .98, zs + .096, zs + .135); [box('in:FRAME', cx_ - .28, cx_ + .28, .20 + k * .03, .212 + k * .03, zs + .096, zs + .102) for k in range(6)]
 # ── 6. 블렌더 메시 ──
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.object.delete(); sc = bpy.context.scene
-MC = dict(TERR=(.42, .41, .38), F02=(.42, .24, .13), F04=(.6, .62, .6), F05=(.4, .43, .41), DECO=(.5, .47, .4), W01=(.72, .69, .6), W01G=(.36, .5, .40), W03=(.7, .62, .5), W04=(.6, .62, .6), W05=(.78, .8, .79), C01=(.75, .74, .71), C03=(.75, .77, .75), C04=(.45, .46, .45), PAINT=(.66, .6, .48), BRICK=(.36, .14, .08), BAND=(.03, .15, .24), ROOF=(.1, .3, .18), DARKWOOD=(.2, .1, .05), SKIRT=(.08, .13, .11), GLO=(.03, .06, .09), GFO=(.3, .38, .4), CURTAIN=(.5, .42, .3), VELVET=(.25, .02, .03), CORK=(.42, .28, .15), BLACK=(.01, .01, .01), GREENSTEEL=(.25, .38, .3))
+MC = dict(TERR=(.42, .41, .38), F02=(.42, .24, .13), F04=(.6, .62, .6), F05=(.4, .43, .41), DECO=(.5, .47, .4), W01=(.72, .69, .6), W01G=(.36, .5, .40), W03=(.7, .62, .5), W04=(.6, .62, .6), W05=(.78, .8, .79), C01=(.75, .74, .71), C03=(.75, .77, .75), C04=(.45, .46, .45), PAINT=(.66, .6, .48), BRICK=(.36, .14, .08), BAND=(.03, .15, .24), ROOF=(.1, .3, .18), DARKWOOD=(.2, .1, .05), SKIRT=(.08, .13, .11), GLO=(.03, .06, .09), GFO=(.3, .38, .4), CURTAIN=(.5, .42, .3), VELVET=(.25, .02, .03), CORK=(.42, .28, .15), W06=(.66, .68, .5), W07=(.05, .06, .1), F07=(.09, .2, .12), F08=(.05, .05, .09), BLACK=(.01, .01, .01), GREENSTEEL=(.25, .38, .3))
 MT = {}
 def mat(n):
     if n not in MT: m = bpy.data.materials.new(n); m.use_nodes = True; b = next(q for q in m.node_tree.nodes if q.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*MC.get(n[3:], (.55, .56, .56)), 1); b.inputs['Roughness'].default_value = .6; m.use_backface_culling = True; MT[n] = m
@@ -223,7 +235,7 @@ def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 print('SHELL', tris(big), 'DETAIL', tris(det), 'mats', len(MT))
 def sel(*os_):
     bpy.ops.object.select_all(action='DESELECT'); [o.select_set(True) for o in os_]; bpy.context.view_layer.objects.active = os_[0]
-sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.use_denoising = False
+sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('AO_SPP', 48)); sc.cycles.use_denoising = False
 if os.environ.get('KIT_GPU'): _cp = bpy.context.preferences.addons['cycles'].preferences; _cp.compute_device_type = 'CUDA'; _cp.get_devices(); [setattr(d, 'use', d.type == 'CUDA') for d in _cp.devices]; sc.cycles.device = 'GPU'; sc.cycles.samples = 96   # 그래픽 카드로 굽는다
 w = bpy.data.worlds.new('W'); sc.world = w
 if not NOAO:

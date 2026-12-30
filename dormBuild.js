@@ -3,8 +3,8 @@
 //   · 순수 배치표는 dormPlan.js 에만 있다 (좌표를 여기서 다시 적지 않는다)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import * as PLAN from './dormPlan.js?v=573';
-import { cloneModel } from './rebuild/models.js?v=573';
+import * as PLAN from './dormPlan.js?v=576';
+import { cloneModel } from './rebuild/models.js?v=576';
 const { D, IX, IZ, ZW, GX, ROOMS, room, ST, DORM_KIT, DORM_ROOMS, ANCHORS } = PLAN;
 const PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;   // FL: 마감 바닥 높이
 export const NAMES = { r101: '빈방', r102: '김정민 이상훈 박성호 최재원', r103: '빈방', r104: '정우진 한승철 오동규 윤태식', r201: '빈방', r202: '서지혜 문소라 배은지 조아영', r203: '노현주 신미경 유정화 하수빈', r204: '박다은 권나리 임혜진', r205: '빈방', r206: '송가영 민선아 고은비 장유리' };
@@ -58,18 +58,18 @@ export function planCols({ D, IX, IZ, ZW, GX, NB, ROOMS, ST, KIT, META, EXTDOORS
   C(-W2, W2, -D2, -D2 + T, { wall: 1 }); if (mainS) { C(-W2, -hw, D2 - T, D2, { wall: 1 }); C(hw, W2, D2 - T, D2, { wall: 1 }); C(-hw, hw, D2 - T, D2, { lvl: 1 }); } else C(-W2, W2, D2 - T, D2, { wall: 1 });
   for (const s of [-1, 1]) for (const l of [0, 1]) { const a = s * W2, b = s * (W2 - T), e = EXTDOORS.find(e => e.l === l && e.s === (s > 0 ? 'E' : 'W')), h = e ? e.w / 2 : 0; if (!e) C(a, b, -D2, D2, { lvl: l }); else { C(a, b, -D2, -h, { lvl: l }); C(a, b, h, D2, { lvl: l }); } }   // 비상구 · 서쪽 현관 자리만 비운다
   for (const lvl of [0, 1]) for (const n of [true, false]) { const q = n ? -1 : 1, z1 = q * (ZW - P), z2 = q * (ZW + P), rs = ROOMS.filter(r => r.lvl === lvl && r.n === n); let a = -IX;
-    for (const r of rs) { const gaps = r.open ? [[r.x1 + .12, r.x2 - .12]] : r.lock ? [] : r.door.map(x => [x - .42, x + .42]); for (const [p, e] of gaps) { C(a, p, z1, z2, { lvl }); a = e; }
+    for (const r of rs) { const gaps = r.open ? [r.gap || [r.x1 + .12, r.x2 - .12]] : r.lock ? [] : r.door.map(x => [x - .42, x + .42]); for (const [p, e] of gaps) { C(a, p, z1, z2, { lvl }); a = e; }
       if (r.b[1] < NB - 1) { const x = GX[r.b[1] + 1]; C(x - P, x + P, r.z1, r.z2, { lvl }); } }
     C(a, IX, z1, z2, { lvl }); }
-  C(META.col.x - .15, META.col.x + .15, META.col.z - .15, META.col.z + .15);   // 로비 기둥
+  if (META.col) C(META.col.x - .15, META.col.x + .15, META.col.z - .15, META.col.z + .15);   // 로비 기둥
   const h = ST.hole, F = (x1, x2, z1, z2) => C(x1, x2, z1, z2, { lvl: 1, h: 0 }); F(-IX, h.x1, -IZ, IZ); F(h.x2, IX, -IZ, IZ); F(h.x1, h.x2, h.z2, IZ);
   for (let i = 0; i < ST.N - 1; i++) { C(ST.a[0], ST.a[1], ST.zs - (i + 1) * ST.RUN, ST.zs - i * ST.RUN, { h: (i + 1) * ST.RISE }); C(ST.b[0], ST.b[1], ST.zl + i * ST.RUN, ST.zl + (i + 1) * ST.RUN, { h: ST.land + (i + 1) * ST.RISE }); }
   C(ST.x1, ST.x2, -IZ, ST.zl, { h: ST.land });
   C(ST.a[1] - .07, ST.b[0] + .07, ST.zl - .02, ST.zs, { maxY: 9 }); C(ST.x1, ST.b[0] + .07, ST.zs, ST.zs + .08, { lvl: 1 }); C(ST.a[1], ST.x2, ST.zs, ST.zs + .08, { maxY: 2 });   // 계단 사이 난간 · 2층 난간 · 계단 밑 창고 벽
-  // 서쪽 옥외 비상계단 (2층 비상구 → 지면): 참 + 19단 + 난간
-  const q = META.exst === 'E' ? -1 : 1, X = (x1, x2, z1, z2, o) => q > 0 ? C(x1, x2, z1, z2, o) : C(-x2, -x1, -z2, -z1, o);   // 동쪽이면 반 바퀴 돌려 세운다 (북쪽으로 내려간다)
+  // 서쪽 옥외 비상계단 (2층 비상구 → 지면): 참 + 19단 + 난간 — 작은 건물(역사관 · 천문관)은 옥외계단이 없다 (exst: 'none')
+  if (META.exst !== 'none') { const q = META.exst === 'E' ? -1 : 1, X = (x1, x2, z1, z2, o) => q > 0 ? C(x1, x2, z1, z2, o) : C(-x2, -x1, -z2, -z1, o);   // 동쪽이면 반 바퀴 돌려 세운다 (북쪽으로 내려간다)
   const ex = -W2 - .62; X(ex - .60, -W2, -.70, .70, { h: FH - .02 }); for (let k = 0; k < 19; k++) X(ex - .5, ex + .5, .70 + k * .255, .70 + (k + 1) * .255, { h: FH - .02 - (k + 1) * .179 });
-  X(ex - .60, ex - .52, -.70, 5.5, { maxY: 9 }); X(ex + .52, ex + .60, .62, 5.5, { maxY: 9 }); X(ex - .60, -W2, -.74, -.66, { maxY: 9 });
+  X(ex - .60, ex - .52, -.70, 5.5, { maxY: 9 }); X(ex + .52, ex + .60, .62, 5.5, { maxY: 9 }); X(ex - .60, -W2, -.74, -.66, { maxY: 9 }); }
   for (const k of KIT) if (k.c) { const x = k.x + (k.cx || 0), z = k.z + (k.cz || 0); C(x - k.c[0], x + k.c[0], z - k.c[1], z + k.c[1], { lvl: k.f, h: k.c[2] + k.y }); }
   return out;
 }
@@ -93,9 +93,9 @@ export function buildPlan(B, P, { LITE = false, rigged = null } = {}) {   // rig
   B.models.push(...items.filter(i => !(rigged && rigged.test(i.name)) && (!LITE || i.k.c || i.k.t || i.k.y)).map(({ k, ...i }) => i));
   for (const i of items) { const n = i.name; if (/_(PCHR|LCHR|WCHR|FCHR|CHAIR)$/.test(n)) B.seat(i.k.x, i.y + .46, i.k.z, i.ry + PI, 'chair'); else if (n === 'sf_sofa') { const c = Math.cos(i.ry), s = Math.sin(i.ry); for (const a of [-.6, 0, .6]) B.seat(i.k.x + a * c, i.y + .45, i.k.z - a * s, i.ry + PI, 'sofa'); } }
   const M = (name, x, y, z, ry = 0, s = 1) => B.models.push({ name, x: Z.cx + x, y, z: Z.cz + z, ry, s }), RT = HT + .254;
-  M('fac/SM_FAC_EXST', (east ? 1 : -1) * (W2 + .62), 0, 0, east ? PI : 0); for (const x of [-9.68, 9.68]) { M('sf_roof_ac', x, -.017, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
-  for (const u of [2.2, 3.6]) M('sf_roof_ac', -W2 + u, RT, -D2 + 1.6, PI); M('sf_roof_pipe', -W2 + 3, RT, -D2 + .9); [[0, -D2 + 2], [W2 - 2, D2 - 2.4], [-2.5, D2 - 2.4]].forEach(([x, z], i) => M('sf_roof_vent', x, RT, z, i * 1.3)); for (const x of [-W2 + .6, W2 - .6]) M('sf_roof_drain', x, RT, D2 - .6);
-  B.box(D.W, .25, D.D, 'SLAB', 0, HT + .125, 0);   // 지붕 슬래브 (campusGrounds2008 의 옥탑 계단실이 이 메시 높이를 읽는다)
+  if (P.META.exst !== 'none') M('fac/SM_FAC_EXST', (east ? 1 : -1) * (W2 + .62), 0, 0, east ? PI : 0); for (const x of P.META.acx || [-9.68, 9.68]) { M('sf_roof_ac', x, -.017, -D2 - .42, 0); B.col(x - .56, x + .56, -D2 - .69, -D2 - .15, { lvl: 0, h: .82 }); }
+  for (const u of [2.2, 3.6]) M('sf_roof_ac', -W2 + u, RT, -D2 + 1.6, PI); M('sf_roof_pipe', -W2 + 3, RT, -D2 + .9); (P.META.vents || [[0, -D2 + 2], [W2 - 2, D2 - 2.4], [-2.5, D2 - 2.4]]).forEach(([x, z], i) => M('sf_roof_vent', x, RT, z, i * 1.3)); for (const x of [-W2 + .6, W2 - .6]) M('sf_roof_drain', x, RT, D2 - .6);
+  if (!P.META.hole) B.box(D.W, .25, D.D, 'SLAB', 0, HT + .125, 0);   // 지붕 슬래브 (campusGrounds2008 의 옥탑 계단실이 이 메시 높이를 읽는다)
   // 문: 침실 · 화장실 · 철문 (방 안쪽으로 90°), 잠긴 방은 닫힌 문짝
   const leaf = r => 'fac/SM_FAC_' + (r.leaf === 'W' ? 'WDOR' : r.leaf === 'S' ? 'SDOR' : 'DDOR');
   for (const r of ROOMS) for (const x of r.door || []) { const z = r.n ? -ZW : ZW; if (r.lock) M(leaf(r), x - .42, r.lvl * FH + FL, z); else swingDoor(B, { hx: x - .42, hz: z, lvl: r.lvl, da: r.n ? HP : -HP, model: leaf(r), label: r.name, px: x, pz: z }); }

@@ -4,8 +4,8 @@
 //   · 바람: 정점마다 흔들리는 몫(aSway)을 갖고 셰이더가 민다. 움직임 줄이기 설정이면 잔잔히 멎는다. WebGPU 엔진에서는 onBeforeCompile 을 안 쓰므로 흔들리지 않는다
 //   · 잎 카드 법선은 덤불 바깥을 향한다 (카드 면 법선을 쓰면 뒤집힌 카드가 까맣게 죽는다)
 import * as THREE from './vendor/three.module.js';
-import { outTex } from './outdoorTex.js?v=574';
-import { ROCK } from './pondPlan.js?v=574';
+import { outTex } from './outdoorTex.js?v=575';
+import { ROCK } from './pondPlan.js?v=575';
 
 // 칸 [x, y, 너비, 높이] / 1024 (위에서부터) — tools/yard/mk_plant_tex.py 가 쓴 cells.json 과 같다 (시험이 대조)
 export const CELL = {

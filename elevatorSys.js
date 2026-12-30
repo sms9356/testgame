@@ -1,8 +1,8 @@
 // 본관 · 별관 엘리베이터를 새 건물(RBG)에 얹는다: 제어반(elevatorCtl.js) + 생김새(rebuild/elevator08.js) → 딛는 높이 · 충돌 · 버튼 조준 · 화면 갱신
 //   소리 · 안내 방송 · 이름표는 game.js 가 R.onElev 로 받아 처리한다. 저장은 R.elevSave() / R.elevLoad()
-import { createLift, doorEase } from './elevatorCtl.js?v=574';
-import { createRider, stepRider } from './elevatorNpc.js?v=574';
-import { buildLift, bakeLiftEnv, DIM as D, LAMP_I, LAMP_Y, liftFree, inShaft, inCarBox, inDoorway, aimButton } from './rebuild/elevator08.js?v=574';
+import { createLift, doorEase } from './elevatorCtl.js?v=575';
+import { createRider, stepRider } from './elevatorNpc.js?v=575';
+import { buildLift, bakeLiftEnv, DIM as D, LAMP_I, LAMP_Y, liftFree, inShaft, inCarBox, inDoorway, aimButton } from './rebuild/elevator08.js?v=575';
 
 export const LIFT_NOTES = { 본관: ['1학년 교실 · 교무실 · 보건실', '2학년 교실 · 교장실 · 도서실', '3학년 교실 · 진로상담실', '방송실 · 컴퓨터실 · 옥상 계단'], 별관: ['음악실 · 미술실 · 가정실', '과학실 · 영어전용실 · 수학교과실', '무용실 · 밴드부실 · 동아리 전시실'] };
 export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = false }) {

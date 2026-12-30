@@ -1,7 +1,7 @@
 // 대강당 재건축 설계 데이터 (v563) — 건축 · 객석 · 무대 · 전기 · 소방 · 급배수를 한 벌로 적고 CAD(tools/cad/hall_cad.py) · 블렌더(tools/tex/hall_shell.py + aud_extra.py) · 게임(hallBuild.js · audBuild.js)이 함께 쓴다
 //   34 × 24m · 정면은 동쪽(운동장 산책로). 바깥 계단으로 1.2m 올라가 로비 → 방음문 → 객석 맨 뒤로 들어가고, 객석 9단(288석)이 무대 앞 땅 높이까지 내려간다
 //   서쪽 = 무대(+0.95) · 출연자 대기실 · 조광실 · 소품실. 음향 · 조명 조정실은 객석 뒤 가운데 (이야기: 10월 12일 19시 기념방송 리허설이 열린 곳)
-import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=574';
+import { PI, HP, RY, Fa, St, Gd, Rm, site, mkRoom as R, dr, grid, kit, local } from './hallKit.js?v=575';
 export const SITE = Object.freeze({ cx: -50.7, cz: 41.7, W: 34, D: 24 });
 const S_ = site(SITE); export const inAud = S_.inside, siteAt = S_.at;
 export const D = Object.freeze({ W: 34, D: 24, T: .24, P: .12, LIN: 0, FH: 3.6, CEIL: 3.0, H: 4.8, DADO: 1.2, DOOR: .9, DOORH: 2.1, EAVE: 8.4, Y: 1.2, SH: .95, CANOPY: 3.95, PLINTH: 1.12 });

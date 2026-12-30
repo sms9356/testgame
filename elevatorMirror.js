@@ -5,8 +5,8 @@
 //   · 얼굴 빛: 칸 등은 머리 바로 위라 그대로면 얼굴이 까맣다. 진짜 칸에서는 거울과 스테인리스 벽이 빛을 되쏘므로, 그리는 동안만 가장 약한 점조명 하나를 거울 뒤로 빌려 와 그 되쏜 빛을 흉내 낸다 (정전이면 비상등만큼만)
 //   · 벽 뒤(복도)에 선 사람은 열린 문 너비로만 보이게 색 없는 가림판(앞벽 · 바닥)을 함께 그린다
 //   · 거울이 화면에 보이고 주인공이 가까울 때만 그린다. 그림 한 장을 두 건물이 같이 쓴다. WebGPU 는 예전 금속판 그대로
-import { DIM as D, MIRROR as MR } from './rebuild/elevator08.js?v=574';
-import { collectWarm, warmBatches } from './shaderWarm.js?v=574';
+import { DIM as D, MIRROR as MR } from './rebuild/elevator08.js?v=575';
+import { collectWarm, warmBatches } from './shaderWarm.js?v=575';
 
 export const FAR = 9, FADE = 1.5;   // 이보다 먼 주인공은 비추지 않는다 (마지막 1.5m 는 서서히)
 // 등급마다 그림 크기 · 계단 줄이기 · 몇 프레임에 한 번

@@ -2,10 +2,10 @@
 //   · 누르면 반드시 무엇인가 움직인다 (글만 나오는 곳은 없다). 움직이는 것이 없으면 rAF 도 돌지 않는다 · 새 조명 0 · 단서 · 퍼즐 · 저장은 건드리지 않는다
 //   · 자리는 outdoorPlan.js 에서 읽는다. 옛 이름(east_payphone · plazaboard · plazawater)의 말 · 주는 것은 game.js 에 그대로 있고, 여기서는 움직임만 얹는다
 import * as THREE from './vendor/three.module.js';
-import { makeLife } from './lifeKit.js?v=578';
-import { SEJONG, ADMIRAL, GIRL, BOOTH, CLOCK, ARBOR, ARBORS, FILL, TREES, TREE_TAGS, DONOR, TEXT } from './outdoorPlan.js?v=578';
-import { boothLit } from './outdoorBuild.js?v=578';
-import { hsh, LITE } from './decorKit.js?v=578';
+import { makeLife } from './lifeKit.js?v=579';
+import { SEJONG, ADMIRAL, GIRL, BOOTH, CLOCK, ARBOR, ARBORS, FILL, TREES, TREE_TAGS, DONOR, TEXT } from './outdoorPlan.js?v=579';
+import { boothLit } from './outdoorBuild.js?v=579';
+import { hsh, LITE } from './decorKit.js?v=579';
 
 const PI = Math.PI, HP = PI / 2, smooth = u => u * u * (3 - 2 * u), at = (S, x, z) => { const c = Math.cos(S.ry || 0), s = Math.sin(S.ry || 0); return [S.x + x * c + z * s, S.z + z * c - x * s]; };
 export const LTXT = {   // [한국어, 영어, 일본어, 중국어]

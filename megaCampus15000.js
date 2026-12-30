@@ -1,12 +1,12 @@
 // 15,000평(약 50,000㎡) 캠퍼스 3대 섹션(①학술·생활 건물 섹션 ②종합 운동·스포츠 섹션 ③제1·제2 대형 주차장 섹션) 및 10종 .glb 모델(애니메이션 5종 포함) 빌더
 import * as THREE from './vendor/three.module.js';
-import { dedupeMaterials } from './rebuild/staticBatch.js?v=578';
-import { chainlinkMaterial, outTex } from './outdoorTex.js?v=578';
-import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=578';
-import { buildPond, pondLights } from './pondWater.js?v=578';
-import { LITE } from './decorKit.js?v=578';
-import { YARD_AT } from './moreYard.js?v=578';
-import { vegCarrier } from './vegModels.js?v=578';
+import { dedupeMaterials } from './rebuild/staticBatch.js?v=579';
+import { chainlinkMaterial, outTex } from './outdoorTex.js?v=579';
+import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=579';
+import { buildPond, pondLights } from './pondWater.js?v=579';
+import { LITE } from './decorKit.js?v=579';
+import { YARD_AT } from './moreYard.js?v=579';
+import { vegCarrier } from './vegModels.js?v=579';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
 

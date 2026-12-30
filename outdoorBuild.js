@@ -4,11 +4,11 @@
 //   · 글씨는 캔버스 한 장(네 나라 말)에 그려 얇은 판에 붙인다. 언어가 바뀌면 다시 그린다. 난수는 쓰지 않는다 (hsh = 자리로 정한 값)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import { SEJONG, ADMIRAL, GIRL, BOOTH, CLOCK, ARBOR, ARBORS, FILL, TREES, TREE_TAGS, STONES, DONOR, PROPS, TEXT, POT_GAP, RACK_GAP, BIKES, outdoorColliders } from './outdoorPlan.js?v=578';
-import { out08Instances, placeMatrix } from './outdoorModels.js?v=578';
-import { vegCarrier } from './vegModels.js?v=578';
-import { hsh, LITE } from './decorKit.js?v=578';
-import { outTex } from './outdoorTex.js?v=578';
+import { SEJONG, ADMIRAL, GIRL, BOOTH, CLOCK, ARBOR, ARBORS, FILL, TREES, TREE_TAGS, STONES, DONOR, PROPS, TEXT, POT_GAP, RACK_GAP, BIKES, outdoorColliders } from './outdoorPlan.js?v=579';
+import { out08Instances, placeMatrix } from './outdoorModels.js?v=579';
+import { vegCarrier } from './vegModels.js?v=579';
+import { hsh, LITE } from './decorKit.js?v=579';
+import { outTex } from './outdoorTex.js?v=579';
 
 const PI = Math.PI, HP = PI / 2, FLAG = { rbKeep: true, facKeep: true, facNew: true, relaid: true, noBatch: true, dynamic: true, noCull: true };
 export const PIECE = { MOTTO: ['GARDA', 0], BENCH: ['GARDA', 1], POT0: ['GARDA', 2], POT1: ['GARDA', 3], POT2: ['GARDA', 4], POT3: ['GARDA', 5], POT4: ['GARDA', 6], KERB: ['GARDA', 7], BOARD: ['GARDB', 0], TAP: ['GARDB', 1], RACK: ['GARDB', 2], HOSE: ['GARDB', 3], TAG: ['GARDB', 4] };   // 소품 모음 GLB 안의 칸 (x = 4 m × 번호)
@@ -165,7 +165,7 @@ export function installOutdoor({ scene, world, floors, lite = LITE, lang = () =>
   out08Instances(site(GIRL.x, GIRL.z).g, 'bench', GIRL.benches.map(([x, z, ry]) => M4(x, 0, z, ry)), { cast: true, userData: FLAG }).name = 'OD_GIRL_bench';
   // 자전거: 거치대마다 몇 대 (경비실 옆 자전거와 같은 모형)
   { const at = BIKES; api.bikes = at;
-    if (load !== null) import('./rebuild/models.js?v=578').then(R => { for (const s of new Set(at.map(q => site(q[0], q[1])))) R.placeModels(s.g, at.filter(q => site(q[0], q[1]) === s).map(([x, z, ry]) => ({ name: 'guard/SM_GRD_BICY', x, y: slab(x, z), z, ry }))); }).catch(e => console.warn('[outdoor] 자전거', e && e.message)); }
+    if (load !== null) import('./rebuild/models.js?v=579').then(R => { for (const s of new Set(at.map(q => site(q[0], q[1])))) R.placeModels(s.g, at.filter(q => site(q[0], q[1]) === s).map(([x, z, ry]) => ({ name: 'guard/SM_GRD_BICY', x, y: slab(x, z), z, ry }))); }).catch(e => console.warn('[outdoor] 자전거', e && e.message)); }
   // 돌 재질이 오면 디딤돌에도 입힌다
   { const g = collect(null, st.map(q => { if (!q.index) q.setIndex([...Array(q.attributes.position.count).keys()]); return [q, new THREE.Matrix4(), null]; })), c = new Float32Array(g.attributes.position.count * 3).fill(.86); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); const m = tag(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8c8880, roughness: .9 })), 'OD_STEPS', false); root.add(m); api.steps = m; }
   { const s = site(DONOR.x, DONOR.z); s.list.push(['MOTTO', M4(DONOR.x, -.02, DONOR.z, 0, [.30, .30, .34])]); }

@@ -2,8 +2,8 @@
 //   모든 건물 · 바닥 · 간판이 아틀라스 한 장(assets/tex/town_atlas.webp)과 셰이더 하나를 쓴다.
 //   가로등 · 가게 불빛은 정점에 구워 두고(aGlow.rgb), 불 켠 창 · 간판은 같은 아틀라스의 밤 칸을 스스로 빛나게 읽는다(aNight + aGlow.a).
 import * as THREE from './vendor/three.module.js';
-import { ENGINE } from './engine.js?v=578';
-import { ATLAS, STRIP, CELL } from './townAtlas.js?v=578';
+import { ENGINE } from './engine.js?v=579';
+import { ATLAS, STRIP, CELL } from './townAtlas.js?v=579';
 export { STRIP, CELL };
 
 // 학교 담 안쪽 = 플레이어가 서는 곳. 여기서 뒷면만 보이는 면은 아예 만들지 않는다

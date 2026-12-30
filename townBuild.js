@@ -1,6 +1,6 @@
 // 담장 밖 동네 건물 (v574): 상가 9가지 · 주택 4가지 · 옥상 (전부 townKit 의 Geo 에 정점으로 쌓는다)
 //   B = 늘 보이는 몸통(벽 · 창 깊이 · 간판 · 난간벽 · 물탱크), D = 가까울 때만 켜는 잔손질(실외기 · 배관 · 선반 · 상자)
-import { Face, sides, faceSeen, cellUV, subUV, nightOf, stripV, stripM, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=578';
+import { Face, sides, faceSeen, cellUV, subUV, nightOf, stripV, stripM, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=579';
 
 const FH = 3, SH = 3.4;
 const C = {

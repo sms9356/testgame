@@ -1,9 +1,9 @@
 // 서린고 : 잊혀진 시간 — 글로만 나오던 말의 녹음 찾기 (v579)
 //   동행 · 민아 「대화하기」 답, 동행 모드에서 마주 보고 하는 말, 친구가 거드는 한마디 → voice/<id>.mp3
 //   글이 원본이다: 아래 표는 companion.js · partnerRadio.js · moreText.js 의 글을 그대로 읽어 id 를 붙인다 (글이 바뀌면 녹음과 어긋나므로 tests/talkVoice.test.mjs 가 잡는다)
-import { PLACE_TALK, MINA_TALK, SMALL_TALK, CLUES_NONE, CLUES_CAM, TALK_OPEN, TALK_SHARED, MINA_NIGHT, MINA_ANKLE, MINA_TALK_MENU } from './companion.js?v=578';
-import { IP_LINES } from './partnerRadio.js?v=578';
-import { BUDDY } from './moreText.js?v=578';
+import { PLACE_TALK, MINA_TALK, SMALL_TALK, CLUES_NONE, CLUES_CAM, TALK_OPEN, TALK_SHARED, MINA_NIGHT, MINA_ANKLE, MINA_TALK_MENU } from './companion.js?v=579';
+import { IP_LINES } from './partnerRadio.js?v=579';
+import { BUDDY } from './moreText.js?v=579';
 
 const WHO = { seoyeon: 's', jihun: 'j' };
 // 민아 혼잣말 가운데 npcMind.js 표에 없는 두 줄 (game.js MINA_WALK)

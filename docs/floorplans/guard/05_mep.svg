@@ -15,6 +15,7 @@
 <path d="M352.0 173.0 L544.0 173.0 L544.0 150.0 L352.0 150.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M361.0 211.5 L443.0 211.5 L443.0 174.5 L361.0 174.5Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M423.57 235.71 L460.43 235.71 L460.43 212.29 L423.57 212.29Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
+<path d="M446.0 202.0 L498.0 202.0 L498.0 178.0 L446.0 178.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M501.0 199.5 L535.0 199.5 L535.0 186.5 L501.0 186.5Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M364.11 233.01 L385.89 233.01 L385.89 214.99 L364.11 214.99Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M391.0 237.5 L423.0 237.5 L423.0 214.5 L391.0 214.5Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
@@ -62,8 +63,7 @@
 <path d="M773.0 566.0 L963.0 566.0 L963.0 478.0 L773.0 478.0Z" fill="#faf8f2" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M677.0 563.0 L737.0 563.0 L737.0 521.0 L677.0 521.0Z" fill="#faf8f2" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M966.0 484.0 L970.0 484.0 L970.0 466.0 L966.0 466.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
-<path d="M362.5 660.0 L482.5 660.0 L482.5 590.0 L362.5 590.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
-<path d="M334.5 607.0 L349.5 607.0 L349.5 590.0 L334.5 590.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
+<path d="M332.0 620.0 L352.0 620.0 L352.0 590.0 L332.0 590.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M93.0 169.5 L110.0 169.5 L110.0 154.5 L93.0 154.5Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M532.5 617.0 L637.5 617.0 L637.5 599.0 L532.5 599.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
 <path d="M107.0 566.0 L110.0 566.0 L110.0 550.0 L107.0 550.0Z" fill="none" stroke="#9a9a9a" stroke-width="0.58"/>
@@ -126,13 +126,13 @@
 <text x="852.0" y="225.0" font-size="12.0" fill="#222222" text-anchor="middle" dominant-baseline="central">L4</text>
 <circle cx="815.0" cy="465.0" r="19.00" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
 <text x="817.0" y="445.0" font-size="12.0" fill="#222222" text-anchor="middle" dominant-baseline="central">L5</text>
-<circle cx="342.0" cy="602.0" r="9.00" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
-<text x="344.0" y="582.0" font-size="12.0" fill="#222222" text-anchor="middle" dominant-baseline="central">X1</text>
+<circle cx="342.0" cy="609.0" r="9.00" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
+<text x="344.0" y="589.0" font-size="12.0" fill="#222222" text-anchor="middle" dominant-baseline="central">X1</text>
 <circle cx="98.0" cy="162.0" r="9.00" fill="#fff6c8" stroke="#2f7f8c" stroke-width="0.96"/>
 <text x="100.0" y="142.0" font-size="12.0" fill="#222222" text-anchor="middle" dominant-baseline="central">X2</text>
 <path d="M478.5 570.0 L280.0 360.0" fill="none" stroke="#b03030" stroke-width="0.58"/>
 <path d="M478.5 570.0 L450.0 340.0" fill="none" stroke="#b03030" stroke-width="0.58"/>
-<path d="M478.5 570.0 L342.0 602.0" fill="none" stroke="#b03030" stroke-width="0.58"/>
+<path d="M478.5 570.0 L342.0 609.0" fill="none" stroke="#b03030" stroke-width="0.58"/>
 <path d="M478.5 570.0 L98.0 162.0" fill="none" stroke="#b03030" stroke-width="0.58"/>
 <circle cx="478.5" cy="570.0" r="5.00" fill="#b03030" stroke="#b03030" stroke-width="0.58"/>
 <text x="488.5" y="582.0" font-size="11.0" fill="#b03030" text-anchor="start" dominant-baseline="central">SW1</text>

@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sheet2d; 
 J = json.load(open(sys.argv[1], encoding='utf8')); OUT = sys.argv[2]; os.makedirs(OUT, exist_ok=True); sheet2d.OUT = OUT; sheet2d.PRE = sys.argv[3] if len(sys.argv) > 3 else OUT
 S, D, R, T = J['SITE'], J['D'], J['ROOF'], J['TOP']; WALLS, KIT, ROOMS = J['WALLS'], J['KIT'], J['ROOMS']; n = lambda z: -z; FC, FL = D['FL'] + D['CEIL'], D['FL']
 WF, BR, ST, GL, FN = '#b9b2a4', '#d9a58c', '#efe9da', '#cfe3ea', {'lino': '#efe8d6', 'tile': '#e3e9ea', 'ondol': '#f0dcae'}
-NM = dict(desk='책상', console='관제 콘솔', rack='장비 함', sink='개수대', fridge='냉장고', shelf='선반', ktable='탁자', locker='사물함', tv='TV', cab='철제 캐비닛', bed='이부자리', lowt='상', keycab='열쇠보관함', mwall='모니터 9', heat='난로', acout='실외기', barr='차단대', mail='우편함', bicycle='자전거', notice='게시판', brom='빗자루', panel='분전반', receiver='수신기', eqbox='열쇠함')
+NM = dict(cpanel='계기판', desk='책상', console='관제 콘솔', rack='장비 함', sink='개수대', fridge='냉장고', shelf='선반', ktable='탁자', locker='사물함', tv='TV', cab='철제 캐비닛', bed='이부자리', lowt='상', keycab='열쇠보관함', mwall='모니터 9', heat='난로', acout='실외기', barr='차단대', mail='우편함', bicycle='자전거', notice='게시판', brom='빗자루', panel='분전반', receiver='수신기', eqbox='열쇠함')
 def rect(s, L, r, fill=None): s.rect(L, r['x1'], n(r['z2']), r['x2'], n(r['z1']), fill)
 def walls(s, plain=False):
     for w in WALLS:
@@ -64,7 +64,7 @@ def elev(x0, g, W, side, title):
     s.rect('EDGE', x0 - .015, y(D['BRICK']), x0 + W + .015, y(D['BRICK'] + D['BAND']), '#ffffff')
     for o in w['op']:
         a, b = sorted((U(o['a']), U(o['b'])))
-        if o['k'] == 'door': s.rect('WALL', a, y(0), b, y(o['y1']), '#8a9aa6'); s.rect('EDGE', a + .22, y(1.35), b - .22, y(1.90), GL); h = U(o['hinge']); q = b - .1 if abs(h - a) < .1 else a + .1; s.circ('WALL', q, y(1.0), .03, '#444444')
+        if o['k'] == 'door': s.rect('WALL', a, y(0), b, y(o['y1']), '#8a9aa6'); s.rect('EDGE', a + .22, y(1.35), b - .22, y(1.90), GL); h = U(o['hinge']); q = b - .1 if abs(h - a) < .1 else a + .1; s.circ('WALL', q, y(1.0), .03, '#444444'); t = J['TRANSOM']; s.rect('STEEL', a - .05, y(0), a, y(t['y1'] + .05), '#8a9aa6'); s.rect('STEEL', b, y(0), b + .05, y(t['y1'] + .05), '#8a9aa6'); s.rect('WALL', a, y(t['y0']), b, y(t['y1']), GL)   # 문 위 교창
         else:
             s.rect('WALL', a, y(o['y0']), b, y(o['y1']), GL); m = o.get('n', 1); [s.rect('STEEL', a + (b - a) * i / m, y(o['y0']), a + (b - a) * (i + 1) / m, y(o['y1'])) for i in range(m)]
             if o.get('bar'): [s.line('WALL', (a + (b - a) * i / 12, y(o['y0'] - .03)), (a + (b - a) * i / 12, y(o['y1'] + .03))) for i in range(13)]
@@ -73,13 +73,13 @@ def elev(x0, g, W, side, title):
     for k in KIT:
         f = k['fp']; e = k.get('on') == 'ext' or k.get('ext'); near = {'W': f['x2'] <= S['x1'] + .03, 'E': f['x1'] >= S['x2'] - .03, 'N': f['z2'] <= S['z1'] + .03, 'S': f['z1'] >= S['z2'] - .03}[side]
         if e and near and not k['id'].startswith('gril'):
-            a, b = sorted((U(f['x1' if X else 'z1']), U(f['x2' if X else 'z2']))); s.rect('EDGE', a, y(k['ys'][0]), b, y(k['ys'][1]), '#f4f2ec'); t = NM.get(k['id']) or {'canopy': '차양', 'lampS': '', 'lampW': '등', 'name': '현판', 'meter': '계량기'}.get(k['id'], ''); s.text((a + b) / 2, y(sum(k['ys']) / 2), t, .13, rot=90 if b - a < .3 else 0)
+            a, b = sorted((U(f['x1' if X else 'z1']), U(f['x2' if X else 'z2']))); s.rect('EDGE', a, y(k['ys'][0]), b, y(k['ys'][1]), '#f4f2ec'); t = NM.get(k['id']) or {'lampS': '', 'lampW': '등', 'name': '현판', 'meter': '계량기'}.get(k['id'], ''); s.text((a + b) / 2, y(sum(k['ys']) / 2), t, .13, rot=90 if b - a < .3 else 0)
     e = D['EAVE']; s.rect('WALL', x0 - e, y(FC), x0 + W + e, y(FC + D['SLAB']), '#ffffff'); s.rect('WALL', x0 - e, y(FC + D['SLAB']), x0 + W + e, y(T), '#ffffff'); p = x0 + W - .12 if side in 'SN' else None
     if p: s.rect('STEEL', p - .05, y(.1), p + .05, y(FC), '#d8dcdc')
     s.text(x0 + W / 2, y(T + .28), title, .24)
 elev(.6, .5, 4.6, 'W', '서쪽 — 광장 (민원 창구)'); elev(7.2, .5, 8.8, 'S', '남쪽 — 정문 · 담 (출입문)'); elev(18.0, .5, 4.6, 'E', '동쪽 — 주차장'); elev(7.2, -4.4, 8.8, 'N', '북쪽 — 운동장'); g = .5
 s.dim((5.75, g), (5.75, g + 1), -.0001); s.dim((5.75, g + 1), (5.75, g + 2.2), -.0001); s.dim((5.75, g + 2.2), (5.75, g + FC), -.0001); s.dim((6.05, g), (6.05, g + T), -.12); s.dim((16.75, g), (16.75, g + 2.1), -.0001)
-s.text(.2, -2.0, '마감', .22, 'l'); [s.text(.2, -2.35 - i * .27, t, .15, 'l') for i, t in enumerate(('벽돌 190 × 57 · 줄눈 10 (게임 재질 fac_brick)', '뿜칠 미색 (fac_stucco · 새 본관과 같은 색)', '창틀 회색 알루미늄 70 · 유리 5 · 방충망 안쪽', '문 회청색 철문 · 위 1/3 망입 유리', '빗물받이 100 각 · 물받이는 지붕판 속', '벽 아래 이끼 · 처마 밑 빗물 자국 · 창 밑 녹물'))]
+s.text(.2, -2.0, '마감', .22, 'l'); [s.text(.2, -2.35 - i * .27, t, .15, 'l') for i, t in enumerate(('벽돌 190 × 57 · 줄눈 10 (게임 재질 brick)', '뿜칠 미색 (fac_stucco · 새 본관과 같은 색)', '창틀 회색 알루미늄 70 · 유리 5 · 방충망 안쪽', '문 회청색 철문 · 위 1/3 망입 유리', '빗물받이 100 각 · 물받이는 지붕판 속', '벽 아래 이끼 · 처마 밑 빗물 자국 · 창 밑 녹물'))]
 s.save()
 # ── 4. 단면 셋 ──
 s = Sheet('04_sections', '경비실 단면도 — 바닥 +20 · 천장 2,700 · 온돌 +180', (-.6, -5.2, 21.6, 4.5), 70)

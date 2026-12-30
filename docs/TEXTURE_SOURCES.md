@@ -286,3 +286,12 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | 간판 글씨 | 지어낸 가게 이름을 PC 글꼴로 그려 그림으로 굳힘 (글꼴 파일은 넣지 않는다) | 자체 제작 | 아크릴 판 이음 · 때 | 상가 간판 · 돌출간판 · 정류장 표지 |
 
 예전에 게임이 시작할 때 캔버스로 그리던 외벽 · 간판 그림 다섯 장(약 39 MB)은 없앴다.
+
+## 경비실 새 건물
+
+| 세트 | 원본 | 라이선스 | 가공 | 쓰는 곳 |
+|---|---|---|---|---|
+| guard_trim_{map,normal,orm} | 코드로 그린 아틀라스 한 장 (장판 · 장판지 · 꽃무늬 벽지 · 천장 텍스 · 타일 · 화강석 · 새시 · 물자국) — tools/tex/guard_tex.py | 자체 제작 | webp, map 의 알파 = 물자국 | SM_GRD_SHELL ex:TRIM · in:TRIM · ex:STAIN |
+| guard_ao | 건물과 가구의 그늘을 블렌더로 구움 — tools/tex/guard_shell.py | 자체 제작 | webp 1K | SM_GRD_SHELL 둘째 UV |
+| tools/tex/src/guard/* | 이 게임을 위해 만든 구상 그림(생성 이미지)에서 물건만 잘라 냄 — tools/tex/guard_src.py | 자체 제작 | 글씨로 보일 자국 없음 | 바깥문 · 열쇠보관함 · 우편함 · 계기판 앞면 |
+| brick · fac_stucco · fac_wall | 이미 쓰던 세트 | 위 표와 CREDITS.md 의 출처 그대로 | 그대로 | SM_GRD_SHELL ex:BRICK · ex:STUCCO · in:WALL |

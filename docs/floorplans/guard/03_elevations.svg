@@ -57,6 +57,9 @@
 <path d="M689.7 270.6 L752.4 270.6 L752.4 132.0 L689.7 132.0Z" fill="#8a9aa6" stroke="#1c1c1c" stroke-width="1.60"/>
 <path d="M704.22 181.5 L737.88 181.5 L737.88 145.2 L704.22 145.2Z" fill="#cfe3ea" stroke="#6b6b6b" stroke-width="0.80"/>
 <circle cx="696.3" cy="204.6" r="1.98" fill="#444444" stroke="#1c1c1c" stroke-width="1.60"/>
+<path d="M686.4 270.6 L689.7 270.6 L689.7 103.62 L686.4 103.62Z" fill="#8a9aa6" stroke="#2f7f8c" stroke-width="0.96"/>
+<path d="M752.4 270.6 L755.7 270.6 L755.7 103.62 L752.4 103.62Z" fill="#8a9aa6" stroke="#2f7f8c" stroke-width="0.96"/>
+<path d="M689.7 128.04 L752.4 128.04 L752.4 106.92 L689.7 106.92Z" fill="#cfe3ea" stroke="#1c1c1c" stroke-width="1.60"/>
 <path d="M950.4 201.3 L1036.2 201.3 L1036.2 132.0 L950.4 132.0Z" fill="#cfe3ea" stroke="#1c1c1c" stroke-width="1.60"/>
 <path d="M950.4 201.3 L993.3 201.3 L993.3 132.0 L950.4 132.0Z" fill="none" stroke="#2f7f8c" stroke-width="0.96"/>
 <path d="M993.3 201.3 L1036.2 201.3 L1036.2 132.0 L993.3 132.0Z" fill="none" stroke="#2f7f8c" stroke-width="0.96"/>
@@ -73,10 +76,8 @@
 <path d="M1021.9 203.28 L1021.9 130.02" fill="none" stroke="#1c1c1c" stroke-width="1.60"/>
 <path d="M1029.05 203.28 L1029.05 130.02" fill="none" stroke="#1c1c1c" stroke-width="1.60"/>
 <path d="M1036.2 203.28 L1036.2 130.02" fill="none" stroke="#1c1c1c" stroke-width="1.60"/>
-<path d="M681.45 128.7 L760.65 128.7 L760.65 102.3 L681.45 102.3Z" fill="#f4f2ec" stroke="#6b6b6b" stroke-width="0.80"/>
-<text x="721.05" y="115.5" font-size="8.6" fill="#222222" text-anchor="middle" dominant-baseline="central">차양</text>
-<path d="M662.97 119.46 L672.87 119.46 L672.87 109.56 L662.97 109.56Z" fill="#f4f2ec" stroke="#6b6b6b" stroke-width="0.80"/>
-<text x="667.92" y="114.51" font-size="8.6" fill="#222222" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 667.92 114.51)"></text>
+<path d="M661.32 125.4 L674.52 125.4 L674.52 102.96 L661.32 102.96Z" fill="#f4f2ec" stroke="#6b6b6b" stroke-width="0.80"/>
+<text x="667.92" y="114.18" font-size="8.6" fill="#222222" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 667.92 114.18)"></text>
 <path d="M793.65 207.9 L862.95 207.9 L862.95 181.5 L793.65 181.5Z" fill="#f4f2ec" stroke="#6b6b6b" stroke-width="0.80"/>
 <text x="828.3" y="194.7" font-size="8.6" fill="#222222" text-anchor="middle" dominant-baseline="central">우편함</text>
 <path d="M939.84 270.6 L1046.76 270.6 L1046.76 215.16 L939.84 215.16Z" fill="#f4f2ec" stroke="#6b6b6b" stroke-width="0.80"/>
@@ -194,7 +195,7 @@
 <path d="M1149.11 136.0 L1141.11 128.0" fill="none" stroke="#b03030" stroke-width="0.58"/>
 <text x="1136.86" y="201.3" font-size="11.0" fill="#b03030" text-anchor="middle" dominant-baseline="central" transform="rotate(-90.0 1136.86 201.3)">2,100</text>
 <text x="52.8" y="435.6" font-size="14.5" fill="#222222" text-anchor="start" dominant-baseline="central">마감</text>
-<text x="52.8" y="458.7" font-size="9.9" fill="#222222" text-anchor="start" dominant-baseline="central">벽돌 190 × 57 · 줄눈 10 (게임 재질 fac_brick)</text>
+<text x="52.8" y="458.7" font-size="9.9" fill="#222222" text-anchor="start" dominant-baseline="central">벽돌 190 × 57 · 줄눈 10 (게임 재질 brick)</text>
 <text x="52.8" y="476.52" font-size="9.9" fill="#222222" text-anchor="start" dominant-baseline="central">뿜칠 미색 (fac_stucco · 새 본관과 같은 색)</text>
 <text x="52.8" y="494.34" font-size="9.9" fill="#222222" text-anchor="start" dominant-baseline="central">창틀 회색 알루미늄 70 · 유리 5 · 방충망 안쪽</text>
 <text x="52.8" y="512.16" font-size="9.9" fill="#222222" text-anchor="start" dominant-baseline="central">문 회청색 철문 · 위 1/3 망입 유리</text>

@@ -6,6 +6,7 @@
 //     · 정온식 열감지기: 화장실 천장 (수증기 때문에 연기감지기 대신)
 //     · P형 1급 화재 수신기: 경비실 근무실 남쪽 벽 (벽면 밀착)
 //   반환: { counts, guide, setEmergency({ exit, emerg }), meshes, receiver }
+import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
 const GUIDE_STEP = 10;   // 통로유도등 간격 (기준: 보행거리 20m 이하)
 
 export function buildFireLife({ THREE, group, MAIN, ANX, guard = null }) {
@@ -56,9 +57,9 @@ export function buildFireLife({ THREE, group, MAIN, ANX, guard = null }) {
   if (guard) { const g = new THREE.Group(); g.name = 'FIRE_receiver'; g.position.set(guard.x, guard.y, guard.z); g.rotation.y = guard.ry || 0; g.userData.dynamic = true;
     // 모서리를 접은 철판 함 · 도드라진 문 · 경첩 둘 · 자물쇠
     const shp = (w, h, r) => { const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
-    const plate = (w, h, z0, z1, r, m) => { const bv = .004, q = new THREE.Mesh(new THREE.ExtrudeGeometry(shp(w - bv * 2, h - bv * 2, r), { depth: z1 - z0 - bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 2, bevelOffset: 0, curveSegments: 4 }).translate(0, 0, z0), m); g.add(q); return q; };
-    const steel = new THREE.MeshStandardMaterial({ color: 0xc9c6ba, roughness: .52, metalness: .25 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a4c4e, roughness: .4, metalness: .7 }); plate(.6, .75, .004, .142, .012, steel); plate(.572, .722, .146, .1555, .008, steel);
-    for (const y of [-.26, .26]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .07, 8), dark); h.position.set(-.294, y, .150); g.add(h); } const lock = new THREE.Mesh(new THREE.CylinderGeometry(.012, .013, .008, 16).rotateX(Math.PI / 2), dark); lock.position.set(.272, 0, .160); g.add(lock);
+    const plate = (w, h, z0, z1, r, m) => { const bv = .004, q = new THREE.Mesh(new THREE.ExtrudeGeometry(shp(w - bv * 2, h - bv * 2, r), { depth: z1 - z0 - bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 2, bevelOffset: 0, curveSegments: 4 }).translate(0, 0, z0), m); return q; }, fuse = (L, m) => g.add(new THREE.Mesh(mergeGeometries(L.map(q => { const o = (q.geometry.index ? q.geometry.toNonIndexed() : q.geometry); q.updateMatrix(); return o.applyMatrix4(q.matrix); })), m));
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc9c6ba, roughness: .52, metalness: .25 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a4c4e, roughness: .4, metalness: .7 }); fuse([plate(.6, .75, .004, .142, .012, steel), plate(.572, .722, .146, .1555, .008, steel)], steel); const bits = [];
+    for (const y of [-.26, .26]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .07, 8), dark); h.position.set(-.294, y, .150); bits.push(h); } const lock = new THREE.Mesh(new THREE.CylinderGeometry(.012, .013, .008, 16).rotateX(Math.PI / 2), dark); lock.position.set(.272, 0, .160); bits.push(lock); fuse(bits, dark);
     let map = null; const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(576, 720) : typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: 576, height: 720 }) : null;   // DOM 밖 캔버스 (OffscreenCanvas) — 문서 레이아웃과 무관
     if (c && c.getContext) { const x = c.getContext('2d'); x.scale(3, 3);
       x.fillStyle = '#cfccc2'; x.fillRect(0, 0, 192, 240); x.fillStyle = '#111'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.fillText('P형 1급 수신기', 96, 22);

@@ -21,6 +21,9 @@ export const GUARD_KIT = [...own,
   ...LAMPS.filter(l => l.kind === 'tube').map(l => ({ name: g('FLUO'), x: l.x, y: 2.72, z: l.z, ry: l.ry, zone: zoneOf(l.x, l.z) })),
   { name: 'fac/SM_FAC_EXLD', ...FIRE.exit, y: FIRE.exit.y - .11, z: FIRE.exit.z - .013, id: 'exitLight', zone: 'office' }, { name: 'fac/SM_FAC_EMLT', ...FIRE.emerg, id: 'emergLight', zone: 'office' },   // 출입문 위 피난구유도등 · 비상등 (빛나는 판은 rebuild/exitPanel.js)
   { name: g('PIN'), x: SITE.cx, y: 0, z: SITE.cz, ry: 0, zone: 'office' }, { name: g('PEX'), x: SITE.cx, y: 0, z: SITE.cz, ry: 0, zone: 'ext' }];
+// 그리기 횟수 줄이기: small = 멀리서는 안 보이는 책상 위 · 벽 소품, wall = 외벽에 붙어 안에서는 안 보이는 것
+const SMALL = /_(PHONE|RDIO|CUP|CLIP|RCHG|CTRL|CPNL|VCRS|ALRM|INTP|PTCK|VSTR|GSWB|HEAT|WFANB?|EMLT|LAMP|PIN)$/, WALL = /_(GLOB|WLMP|MAIL|GRIL|BROM|BICY|PEX)$/;
+for (const m of GUARD_KIT) m.sub = m.zone === 'office' && SMALL.test(m.name) ? 'small' : m.zone === 'ext' && WALL.test(m.name) ? 'wall' : m.zone;
 // 실사 소품 (world.js model 로 놓아 조사 글 · 중복 정리가 예전처럼 따라온다)
 export const GUARD_PROPS = KIT.filter(k => GLTF.test(k.m)).map(k => row(k.m, k, { id: k.id, y: k.ext ? .285 : k.on === 'w' ? k.y : D.FL }));
 export const kit = n => GUARD_KIT.find(m => m.name === g(n)), kitId = id => GUARD_KIT.find(m => m.id === id);
@@ -29,5 +32,5 @@ export const GUARD_COLS = Object.freeze(colliders());
 export function placeGuardKit(zones, col) {
   for (const [x1, x2, z1, z2, o] of GUARD_COLS) o.wall ? col(x1, x2, z1, z2, true) : col(x1, x2, z1, z2, false, o.h);
   const lite = isLite(), flag = o => { o.userData.dynamic = true; if (o.isInstancedMesh) o.userData.facNew = o.userData.relaid = true; };
-  return Promise.all(Object.keys(zones).map(z => placeModels(zones[z], GUARD_KIT.filter(m => m.zone === z && !(lite && m.deco))).then(() => zones[z].traverse(flag))));
+  return Promise.all(Object.keys(zones).map(z => placeModels(zones[z], GUARD_KIT.filter(m => m.sub === z && !(lite && m.deco))).then(() => zones[z].traverse(flag))));
 }

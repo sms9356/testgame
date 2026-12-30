@@ -3308,7 +3308,7 @@ function introPhone(mode) {
 function introLoc(t) { const el = $('introLoc'); if (!el) return; el.classList.remove('on'); if (!t) return; el.textContent = t; void el.offsetWidth; el.classList.add('on'); }
 // 경비실: 관제대 위 2008년 무전기(교신 3개) · 창구 책상 위 근무 일지 묶음(3장) · 증언 카세트 (모형은 guardAnnex.js)
 {
-  const { led, tape } = guardDeskThings(world.OUT), at = k => ({ floor: 0, x: GUARD_AT[k].x, z: GUARD_AT[k].z, r: GUARD_AT[k].r });
+  const { led, tape } = guardDeskThings(world.guardAnnex?.zones.small || world.OUT), at = k => ({ floor: 0, x: GUARD_AT[k].x, z: GUARD_AT[k].z, r: GUARD_AT[k].r });
   world.props.push({ kind: 'gradio', ...at('gradio'), y: .89, n: 0, led, label: '경비 무전기 켜기 — 2008.10.12 교신 기록' });
   world.props.push({ kind: 'glog', ...at('glog'), y: .81, n: 0, label: '경비 근무 일지 묶음 넘기기' });
   world.props.push({ kind: 'tape', id: 'ts_guard', ...at('ts_guard'), y: .81, label: '증언 카세트 재생', mesh: tape, ...world.TAPES.ts_guard });   // 모형을 묶어 둔다 — 자리 보정이 프롬프트만 옮기고 카세트는 두고 가지 않게
@@ -3886,7 +3886,8 @@ function updateLighting(dt) {
   hemi.intensity = BRIGHT ? 1.5 : lerp(hemi.intensity - hemiBolt, (indoors ? lerp(.34, .66, dk) : lerp(.68, 1.15, dk) * (P.floor === 0 && inGym(P.x, P.z) ? .6 : 1)) * AMB_K, k) + (hemiBolt = BRIGHT ? 0 : lightFlash * (indoors ? .22 : .5));
   if (scene.environment) scene.environmentIntensity = Math.min(.3, hemi.intensity * .28);   // 반사 환경광은 밝기를 따라간다 (어두운 밤 실내는 거의 0)
   if (ENVZ) envZoneTick(dt, indoors);
-  fillLight.intensity = lerp(fillLight.intensity, indoors ? 0 : lerp(.85, .5, dk), k);
+  fillLight.intensity = lerp(fillLight.intensity, indoors ? 0 : lerp(.85, .5, dk) * (P.floor === 0 && inGuard(P.x, P.z) ? .1 : 1), k);   // 그림자 없는 보조광이 경비실 벽을 뚫고 들어오지 않게
+  if (world.guardAnnex && world.guardAnnex.day !== dk > .55) world.guardAnnex.setLights({ day: dk > .55 });   // 낮에는 바깥 등을 끈다
   scene.fog.density = lerp(scene.fog.density, (indoors ? lerp(.042, .028, dk) : lerp(.014, .0075, dk)) * (IGPU ? (indoors ? 1.1 : 1.6) : 1), k);   // 실내 밤 .05 → .042: 20m 앞이 43% · 35m 끝이 9% 남는다 (예전엔 25m 넘으면 거의 검게 뭉개짐) — 안개색이 거의 검정이라 씻겨 보이지 않는다
   if (MOONFX) { MOONFX.tick(dt, camera, dk); perfMark('L.moon'); }
   scene.fog.color.lerp(indoors ? _c1.copy(FOG_IN).lerp(FOG_IN_DAY, dk) : _c1.copy(FOG_OUT).lerp(FOG_DAY, dk), k);

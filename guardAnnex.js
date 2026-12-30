@@ -172,7 +172,7 @@ function shellMats() {
   const ao = own('guard_ao'); ao.channel = 1; const tm = own('guard_trim_map', true), tn = own('guard_trim_normal'), to = own('guard_trim_orm'), A = { aoMap: ao, aoMapIntensity: 1.1, vertexColors: true }, V = n => new THREE.Vector2(n, n);
   const wall = () => std({ map: outTex('fac_wall'), normalMap: outTex('fac_wall', 'normal'), roughnessMap: outTex('fac_wall', 'rough'), roughness: .8, lightMap: ao, lightMapIntensity: 0, ...A }), trim = o => std({ map: tm, normalMap: tn, roughnessMap: to, metalnessMap: to, roughness: 1, metalness: 1, ...A, ...o });
   const inn = z => ({ ['in:WALL' + z]: wall(), ['in:TRIM' + z]: trim({ lightMap: ao, lightMapIntensity: 0 }) });
-  return { 'ex:BRICK': std({ map: outTex('brick'), normalMap: outTex('brick', 'normal'), roughnessMap: outTex('brick', 'rough'), roughness: 1, ...A }), 'ex:STUCCO': std({ map: outTex('fac_stucco'), normalMap: outTex('fac_stucco', 'normal'), roughnessMap: outTex('fac_stucco', 'rough'), normalScale: V(1.6), ...A }), 'ex:TRIM': trim(),
+  return { 'ex:BRICK': std({ shadowSide: THREE.DoubleSide, map: outTex('brick'), normalMap: outTex('brick', 'normal'), roughnessMap: outTex('brick', 'rough'), roughness: 1, ...A }), 'ex:STUCCO': std({ shadowSide: THREE.DoubleSide, map: outTex('fac_stucco'), normalMap: outTex('fac_stucco', 'normal'), roughnessMap: outTex('fac_stucco', 'rough'), normalScale: V(1.6), ...A }), 'ex:TRIM': trim({ shadowSide: THREE.DoubleSide }),
     'ex:STAIN': std({ map: tm, roughness: .95, transparent: true, depthWrite: false, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'GLASS:G': std({ color: 0x9fb2b8, roughness: .05, metalness: .2, transparent: true, opacity: .22, depthWrite: false }), ...inn('|office'), ...inn('|back'), ...inn('|duty') };
 }
 // 안쪽 메시를 방 묶음별로 나눈다 (세모 가운데 자리로)
@@ -219,7 +219,7 @@ const loadShell = () => new Promise((ok, no) => new GLTFLoader().load(new URL('.
 export function buildGuardAnnex({ OUT, props, col, model, load = loadShell }) {
   const G = new THREE.Group(); G.name = 'GUARD_ANNEX'; const KEEP = { dynamic: true, rbKeep: true, relaid: true, facNew: true, facKeep: true }; Object.assign(G.userData, KEEP); OUT.add(G);
   const zone = (n, noBatch) => { const g = new THREE.Group(); g.name = 'GUARD_' + n; Object.assign(g.userData, KEEP, noBatch ? { noBatch: true } : {}); G.add(g); return g; };
-  const Z = { ext: zone('EXT'), office: zone('OFFICE'), back: zone('BACK'), shellIn: zone('INNER', true) }; Z.ext.userData.surface = 'concrete';
+  const Z = { ext: zone('EXT'), office: zone('OFFICE'), back: zone('BACK'), shellIn: zone('INNER', true) }; Z.small = zone('SMALL'); Z.wall = zone('WALL'); Z.ext.userData.surface = 'concrete';
   G.userData.artAvoid = ART.map(a => ({ x: a.x, z: a.z, y: a.y, r: Math.max(a.w, a.h) / 2 + .1 }));
   const doorPivot = new THREE.Group(); doorPivot.name = 'GUARD_DOOR'; doorPivot.position.set(DOOR.hx, D.FL, DOOR.hz); Object.assign(doorPivot.userData, KEEP, { noBatch: true }); G.add(doorPivot);
   const screens = buildScreens(Z.office), mats = shellMats(), lamps = buildLamps(G, Z), cab = buildKeyCabinet(Z.back); buildPapers(Z);
@@ -228,31 +228,31 @@ export function buildGuardAnnex({ OUT, props, col, model, load = loadShell }) {
   P('live', '관제실 CCTV 모니터 월 — 실시간 화면'); P('archive', '2008년 녹화 테이프 열람 (VCR 데크)'); P('ledger', '열쇠 대출 장부 읽기'); P('cabinet', '벽걸이 열쇠보관함 — 비밀번호 입력 (자동 잠금)'); P('lost', '보관실 분실물 상자 뒤지기');
   P('roster', '근무 교대표 읽기 (2008.10)'); P('calendar', '2008년 10월 달력 보기'); P('glocker', '경비원 사물함 열기'); P('kettle', '보온 주전자 만져 보기'); P('contacts', '비상연락망 읽기');
 
-  // 등불: on = 근무실 스위치(전등 · 문 위 등), live = 경비실 전기. SW2 · SW3 = 뒷방 · 숙직실, OUT = 바깥 등
+  // 등불: on = 근무실 스위치, live = 경비실 전기, day = 낮(바깥 등은 꺼진다). SW2 · SW3 = 뒷방 · 숙직실, OUT = 바깥 등
   const sw = { SW2: true, SW3: true, OUT: true }, C = v => new THREE.Color(v), OFF = C(0x868883), COOL = C(0xf4faff), RING = C(0xfff3dc); let last = '';
   let porch = null, outside = true;
-  const setLights = ({ on = true, live = true } = {}) => {
-    const a = !!(on && live), b = !!(sw.SW2 && live), c = !!(sw.SW3 && live), x = !!(sw.OUT && live), key = [a, b, c, x, outside].join(); if (key === last) return false; last = key; API.lit = { office: a, back: b, duty: c, out: x };
+  const setLights = ({ on = true, live = true, day = false } = {}) => { API.day = day;
+    const a = !!(on && live), b = !!(sw.SW2 && live), c = !!(sw.SW3 && live), x = !!(sw.OUT && live && !day), key = [a, b, c, x, outside, day].join(); if (key === last) return false; last = key; API.lit = { office: a, back: b, duty: c, out: x };
     lamps.M.office.color.copy(a ? COOL : OFF); lamps.M.back.color.copy(b ? COOL : OFF); lamps.M.duty.color.copy(c ? RING : OFF);
     lamps.lights.office.intensity = a ? (outside ? 6.4 : 4.6) : 0; porch = null; place();
     for (const [z, q, v] of [['office', a, outside ? 2.5 : 1.55], ['back', b, 1.35], ['duty', c, 1.35]]) for (const n of ['in:WALL|', 'in:TRIM|']) mats[n + z].lightMapIntensity = q ? v : 0;
-    lamps.globeM.emissiveIntensity = x ? 2.6 : 0; lamps.warm.visible = x; lamps.cool.visible = a; if (blindM) blindM.emissiveIntensity = a ? (outside ? .62 : .34) : 0; if (wlmpM) wlmpM.emissiveIntensity = x ? .5 : 0;
+    lamps.globeM.emissiveIntensity = x ? 2.6 : 0; lamps.warm.visible = x; lamps.cool.visible = a && !day; if (blindM) blindM.emissiveIntensity = a ? (outside ? .62 : .34) : 0; if (wlmpM) wlmpM.emissiveIntensity = x ? .5 : 0;
     return true;
   };
   // 밖에서 볼 때는 창 안이 더 밝다 (어두운 데서 들여다보는 눈) · 등불 둘째 자리는 하나로 나눠 쓴다: 밖에 있으면 문 위 둥근 등(벽 · 처마 · 바닥을 데운다), 안에 있으면 뒷방 · 숙직실
   const slot = LIGHT_SLOTS.find(s => s.id === 'back'), gp = lamps.globe.position;
   const place = () => { const l = lamps.lights.back, { back: b, duty: c, out: x } = API.lit; if (porch !== outside) { porch = outside; outside ? l.position.set(gp.x, gp.y - .02, gp.z + .16) : l.position.set(slot.x, slot.y, slot.z); l.color.setHex(outside ? 0xffac5e : 0xf3f0e2); l.distance = outside ? 7.5 : slot.r + 3; } l.intensity = outside ? (x ? 7.0 : 0) : b && c ? 3.6 : b || c ? 2.0 : 0; };
   let blindM = null, wlmpM = null, lastOpt = {}, cctvOn = null;
-  const glowMat = (n, col) => { let m = null; Z.ext.traverse(o => { if (!m && o.isInstancedMesh && o.name === 'RBM_guard/SM_GRD_' + n) { m = o.material = o.material.clone(); m.emissive = C(col); m.emissiveMap = m.map; m.emissiveIntensity = 0; m.name = 'guard_' + n; } }); return m; };
-  const API = { group: G, zones: Z, k3: true, screens, ...cab, doorPivot, mats, lamps, light: lamps.lights.office, panelM: lamps.M.office, duty: { light: lamps.lights.back, panelM: lamps.M.duty }, sw, lit: {},
+  const glowMat = (n, col) => { let m = null; G.traverse(o => { if (!m && o.isInstancedMesh && o.name === 'RBM_guard/SM_GRD_' + n) { m = o.material = o.material.clone(); m.emissive = C(col); m.emissiveMap = m.map; m.emissiveIntensity = 0; m.name = 'guard_' + n; } }); return m; };
+  const API = { group: G, day: false, zones: Z, k3: true, screens, ...cab, doorPivot, mats, lamps, light: lamps.lights.office, panelM: lamps.M.office, duty: { light: lamps.lights.back, panelM: lamps.M.duty }, sw, lit: {},
     setLights(o = {}) { lastOpt = { ...lastOpt, ...o }; return setLights(lastOpt); },
     toggle(k) { sw[k] = !sw[k]; setLights(lastOpt); return sw[k]; },
     // 화면 전원: 멈춘 화면 여섯은 검게, 실시간 셋은 감춘다 (모형의 어두운 유리가 남는다)
     setCctv(on) { on = !!on; if (on === cctvOn) return; cctvOn = on; screens[3].material.color.setHex(on ? 0xffffff : 0x000000); for (let i = 0; i < 3; i++) screens[i].visible = on; },
-    // 멀면 안을 그리지 않는다: 근무실 = 창으로 들여다보일 때까지, 뒷방 = 안에 들어왔거나 창 · 문 바로 앞
-    tick(x, z, y = 1.6) { const d = Math.hypot(Math.max(SITE.x1 - x, 0, x - SITE.x2), Math.max(SITE.z1 - z, 0, z - SITE.z2)), up = y > 8, inn = inGuard(x, z, .2), of = !up && d < 24, bk = !up && (inn || d < 5.5); if (outside === inn) { outside = !inn; setLights(lastOpt); } if (Z.office.visible !== of) Z.office.visible = of; if (Z.shellIn.visible !== of) Z.shellIn.visible = of; if (Z.back.visible !== bk) Z.back.visible = bk; } };
+    // 멀면 안을 그리지 않는다: 벽 · 천장 24m, 근무실 가구 14m, 작은 소품 6m, 뒷방 = 안에 들어왔거나 문 · 창 바로 앞. 안에서는 외벽에 붙은 것을 뺀다
+    tick(x, z, y = 1.6) { const d = Math.hypot(Math.max(SITE.x1 - x, 0, x - SITE.x2), Math.max(SITE.z1 - z, 0, z - SITE.z2)), up = y > 8, inn = inGuard(x, z, .2), si = !up && d < 24, of = !up && d < 14, bk = !up && (inn || d < 3), sm = !up && d < 6; if (outside === inn) { outside = !inn; setLights(lastOpt); } if (Z.office.visible !== of) Z.office.visible = of; if (Z.shellIn.visible !== si) Z.shellIn.visible = si; if (Z.small.visible !== sm) Z.small.visible = sm; if (Z.wall.visible === inn) Z.wall.visible = !inn; if (Z.back.visible !== bk) Z.back.visible = bk; } };
   setLights({ on: false, live: true });
-  API.ready = Promise.all([buildShell(Z, mats, load).catch(e => console.warn('[경비실 건물]', e && e.message)), placeGuardKit({ ext: Z.ext, office: Z.office, back: Z.back }, col), cloneModel('guard/SM_GRD_DOOR').then(m => { m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); doorPivot.add(m); }).catch(e => console.warn('[경비실 문]', e && e.message)), cab.ready.catch(e => console.warn('[열쇠보관함]', e && e.message))])
+  API.ready = Promise.all([buildShell(Z, mats, load).catch(e => console.warn('[경비실 건물]', e && e.message)), placeGuardKit({ ext: Z.ext, office: Z.office, back: Z.back, small: Z.small, wall: Z.wall }, col), cloneModel('guard/SM_GRD_DOOR').then(m => { m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); doorPivot.add(m); }).catch(e => console.warn('[경비실 문]', e && e.message)), cab.ready.catch(e => console.warn('[열쇠보관함]', e && e.message))])
     .then(() => { blindM = glowMat('BLND', 0xdfeaf0); wlmpM = glowMat('WLMP', 0xffc27a); last = ''; setLights(lastOpt); G.traverse(o => { o.userData.dynamic = true; }); return API; });
   if (model) for (const p of GUARD_PROPS) model(p.name, p.x, p.y, p.z, p.ry, p.s ? { s: p.s } : {});
   return API;

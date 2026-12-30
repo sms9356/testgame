@@ -34,7 +34,7 @@ const stepBox = k => ['in:F07', DK.x1 + INW, DK.x, D.FH + .012, D.FH + (k + 1) *
 export const META = {
   id: 'astro', file: 'SM_FAC_ASTRO', ao: 'astro_ao', name: '과학천문관', title: '서린고등학교 과학천문관 재건축', sign: '서 린 과 학 천 문 관', wains: ['lng'], p1: [900, 700], recv: [2.60, false], col: null, tile: false, fins: true, exst: 'none', hole: { x: DK.cx, z: DK.cz, r: DK.hole }, vents: [[-5.2, 5.4], [-2.5, 5.4]],
   skin: { BAND: 'NAVY' }, aok: /^(PIL|NAVY)$/,
-  own: L => { const c = (m, h, r) => { const q = m.clone(); q.color.setHex(h); if (r) q.roughness = r; return q; }; return { W01G: () => c(L.W01[0], 0x8fa9c4, .75), W06: () => c(L.W01[0], 0xc9cda6, .85), W07: () => c(L.W01[0], 0x2a3142, .95), F07: () => c(L.F05[0], 0x86bd92, .8), F08: () => c(L.CARPET[0], 0x2c3350, 1), NAVY: () => c(L.BAND[0], 0x23395c, .6) }; },   // 아래 벽 하늘색 · 돔실 연두 페인트와 초록 우레탄 바닥 · 투영실 남색
+  own: L => { const c = (m, h, r) => { const q = m.clone(); q.color.setHex(h); if (r) q.roughness = r; return q; }; return { W01G: () => c(L.W01[0], 0x8fa9c4, .75), W06: () => c(L.W01[0], 0xc9cda6, .85), W07: () => c(L.W01[0], 0x55628a, .95), F07: () => c(L.F05[0], 0x86bd92, .8), F08: () => c(L.CARPET[0], 0xc4d0ff, 1), NAVY: () => c(L.BAND[0], 0x23395c, .6) }; },   // 아래 벽 하늘색 · 돔실 연두 페인트와 초록 우레탄 바닥 · 투영실 남색
   boxes: [
     ['in:F07', DK.x, DK.x2 - INW, dy - .10, dy, DK.z1 + INW, DK.z2 - INW, 'DWNSE'], ['in:F07', DK.x1 + INW, DK.x, dy - .10, dy, DK.z1 + INW, DK.zl, 'DWNSE'],   // 관측 마루 · 계단참
     ['in:W06', DK.x - .001, DK.x + .10, D.FH + .012, dy - .10, DK.z0, DK.z2 - INW, 'DUENS'], ['in:CONC', DK.x - .02, DK.x + .10, dy - .10, dy + .012, DK.zl, DK.z2 - INW, 'ENS'],   // 마루 옆벽 · 모서리 콘크리트 턱
@@ -61,6 +61,7 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
   const r = room('exh'), w = W_(r), e = E_(r);
   put(F('PLTB'), 0, 4.10, -4.20, 0, { c: [.50, .50, .8], t: 'orrery' }); solid(0, DK.cx - .26, DK.cx + .26, DK.cz - .26, DK.cz + .26, 2.7); put(F('PCOL'), 0, DK.cx, DK.cz, 0, { t: 'pcol' });
   put(F('VTLA'), 0, 3.62, N0 + .32, 0, { c: [.61, .31, 2.1], t: 'vtla' }); put(F('VTLB'), 0, 6.64, N0 + .32, 0, { c: [.61, .31, 2.1], t: 'vtlb' }); put(F('CELG'), 0, 5.12, -7.20, .4, { c: [.33, .33, 1.1], t: 'celg' });
+  for (const [z, n] of [[-2.75, 2], [-6.00, 4], [-6.80, 5]]) hang(0, w, 1.66, z, HP, n);
   put(F('SBRD'), 0, e, -4.55, -HP, { y: 1.55, t: 'sbrd' }); put(F('XPNL'), 0, e - .06, -2.05, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, 2.31, N0 + .06, 0, { c: [.62, .05, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, e - .06, -6.90, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 0, 7.20, NC - .06, PI, { c: [.62, .05, 2.4], t: 'xpnl' }); put(F('LBCH'), 0, 8.75, -2.85, 0, { c: [.75, .19, .44], t: 'bench' });
   for (const [x, z, m, L] of [[2.70, -2.60, 'HPLA', .42], [4.90, -5.75, 'HPLB', .30], [6.10, -2.70, 'HPLC', .36], [8.20, -5.90, 'HPLD', .34], [8.55, -3.90, 'HPLC', .24]]) { HANG.push([0, x, z, m, L]); put(F(m), 0, x, z, 0, { y: D.CEIL, t: 'hpl' }); }
 }

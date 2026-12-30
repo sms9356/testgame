@@ -10,5 +10,6 @@ export function applyExteriorFloorVisibility(floors, player, mainSouthZ) {
   return insideMain;
 }
 export function shouldStreamGuardCctv(player, state, room) {
-  return state === 'playing' && player.floor === 0 && Math.hypot(player.x-room.cx,player.z-room.cz) < 3;
+  if (state !== 'playing' || player.floor !== 0) return false;
+  return room.width ? Math.abs(player.x-room.cx) < room.width / 2 + .6 && Math.abs(player.z-room.cz) < room.depth / 2 + .6 : Math.hypot(player.x-room.cx,player.z-room.cz) < 3;
 }

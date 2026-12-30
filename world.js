@@ -7,9 +7,8 @@ import { ANCHORS as GYM_AT, LN as GYM_LN, siteAt as gymAt } from './gymPlan.js?v
 import { LADDER as TUN_LAD, STAND as TUN } from './tunnelPlan.js?v=576'; import { buildTunnel } from './tunnelBuild.js?v=576';
 import * as B1 from './b1Plan.js?v=576'; import { bakeStatic } from './bake.js?v=576';
 import { stairCols } from './b1StairGeom.js?v=576'; import { pushShape, rayShape } from './colliders.js?v=576';
-import { GUARD_LAYOUT, GUARD_SPUR, GUARD_NODES, guardCollisionRects } from './guardRoomLayout.js?v=576';
-import { buildGuardAnnex, buildDutyRoom, ANNEX as GANX } from './guardAnnex.js?v=576';
-import { placeGuardKit } from './guardKit.js?v=576';
+import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=576'; import { CCTV_CAM, ANCHORS as GUARD_AT, leafRect } from './guardPlan.js?v=576';
+import { buildGuardAnnex } from './guardAnnex.js?v=576';
 import { NOTES } from './story.js?v=576';
 import { buildCampusDesign, turfMaterial } from './campusVisuals.js?v=576';
 import { elevatorBay } from './elevatorLayout.js?v=576';
@@ -4052,7 +4051,7 @@ export function buildWorld(scene) {
   const asph = sharedOutMat('asph'); flat(OUT, asph, -126, 120, 73, 82, 0.005, 8);   // 서쪽 대로와의 교차로(x -126~-115.5)까지 이 한 장이 덮는다
   // 웅덩이
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
-  [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [5, 62]].forEach(([x, z]) => {
+  [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [2.8, 61.8]].forEach(([x, z]) => {
     const geo = new THREE.CircleGeometry(1, 28), pp = geo.attributes.position; for (let i = 1; i < pp.count; i++) { const k = .7 + rnd() * .5; pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k * rr(.6, 1)); }
     const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, z > 15 && z < 59 && Math.abs(x) < 27 ? .008 : .022, z); if (!inYardFoot(x, z)) OUT.add(p); });   // 운동장 흙(0) 위 물웅덩이는 흙에 붙인다
   // 담쟁이덩굴 (본관 정면 · 담장 · 별관)
@@ -4384,34 +4383,12 @@ export function buildWorld(scene) {
   outWall(-114.5, 114.5, -108.5, -107.8, fenceH, mFence);
   // 정문 안쪽 (설계집 '서문 상세 안내도'): 경비실 · 교훈 표지석 · 조경 벤치
   {
-    // 경비실: 제공 모델 350×280×250cm, 지도에 표시된 정문 안쪽 중앙 보행로 동편 위치
-    const G = new THREE.Group(); G.name = 'GUARDROOM_FALLBACK'; G.userData.dynamic = true; OUT.add(G);
-    const holder = new THREE.Group(); holder.name = 'GUARDROOM_HOLDER'; holder.userData.dynamic = true; holder.position.set(GUARD_LAYOUT.originX, GUARD_LAYOUT.floorY, GUARD_LAYOUT.originZ); OUT.add(holder); if (!window.__oldGuard) holder.visible = false;
+    // 경비실: 한 동짜리 새 건물 (guardPlan.js) — 껍데기 · 가구 · 등불은 guardAnnex.js, 문짝 움직임은 guardRoom.js
     flat(OUT, pave, GUARD_SPUR.x1, GUARD_SPUR.x2, GUARD_SPUR.z1, GUARD_SPUR.z2, .025, 2);
-    const guardFabric = S(null, { color: 0xc9c5b9, roughness: .95 });
-    for (const n of (window.__oldGuard ? GUARD_NODES : [])) {   // (구)경비실 철거: 새 경비동 당직실이 그 자리를 대신한다
-      if (/ENTRANCE_DOOR|ENTRANCE_HANDLE/.test(n.name)) continue;
-      const mat = n.name.startsWith('SHELL_') ? (n.name === 'SHELL_FLOOR' ? mFloorTile : mFacade) : n.name.startsWith('WINDOW_') ? mWinIn : /^F01_/.test(n.name) ? mWood : /^F03_/.test(n.name) ? mMetal : /^F05_/.test(n.name) ? guardFabric : mWhite;
-      const m = boxMesh(GUARD_LAYOUT.originX + n.min[0], GUARD_LAYOUT.originX + n.max[0], GUARD_LAYOUT.floorY + n.min[2], GUARD_LAYOUT.floorY + n.max[2], GUARD_LAYOUT.originZ - n.max[1], GUARD_LAYOUT.originZ - n.min[1], mat, 2); m.name = n.name; G.add(m);
-    }
-    const furnitureColliders = [];
-    for (const c of (window.__oldGuard ? guardCollisionRects() : [])) { col(c.x1, c.x2, c.z1, c.z2, c.wall); if (!c.wall) furnitureColliders.push({id:c.id,collider:cur.col[cur.col.length-1]}); }
-    const doorPivot = new THREE.Group(); doorPivot.position.set(GUARD_LAYOUT.doorX, GUARD_LAYOUT.floorY, GUARD_LAYOUT.doorZ); doorPivot.rotation.y = -Math.PI / 2; G.add(doorPivot);
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(.85, 2.05, .05), mDoor); leaf.geometry.translate(.425, 1.025, 0); doorPivot.add(leaf);
-    const doorCollider = { x1: GUARD_LAYOUT.doorX - .025, x2: GUARD_LAYOUT.doorX + .025, z1: GUARD_LAYOUT.doorZ, z2: GUARD_LAYOUT.doorZ + .85, off: false, guardDoor: true }; cur.col.push(doorCollider);
-    if (window.__oldGuard) OUT.add(boxMesh(GUARD_LAYOUT.originX - .18, GUARD_LAYOUT.originX + 3.68, 2.52, 2.64, GUARD_LAYOUT.originZ - 2.98, GUARD_LAYOUT.originZ + .18, mFacade, 2));
-    if (window.__oldGuard) plane(OUT, new THREE.MeshBasicMaterial({ map: T.makeSign('경비실', '#1e2a2e', '#d9e4d0', 34), color: 0x9aa59a }), 1.1, .3, GUARD_LAYOUT.originX + 1.1, 2.30, GUARD_LAYOUT.originZ + .125, 0);
-    Object.assign(guardRoom, { holder, furnitureColliders, fallback: G, fallbackDoorPivot: doorPivot, doorCollider, ceilingCover: false, templates: { wall: mFacade, floor: mFloorTile, wood: mWood, metal: mMetal, fabric: guardFabric }, layout: GUARD_LAYOUT });
-    props.push({ kind: 'robj', k: 'guarddoor', t: 'guard', floor: 0, x: GUARD_LAYOUT.doorX + .425, z: GUARD_LAYOUT.doorZ, y: 1.05, r: 1.5, label: '경비실 문 닫기' });
-    props.push({ kind: 'robj', k: 'guardlog', t: 'guard', floor: 0, ...GUARD_LAYOUT.log, x: 5.6, z: 67.14, r: 2.1, label: '경비실 순찰 일지 펼쳐 보기' });
-    props.push({ kind: 'robj', k: 'guard_recorder', t: 'guard', floor: 0, x: 6.45, z: 67.08, y: 0.84, r: 2.1, label: '경비실 보이스레코더 재생하기' });
-    props.push({ kind: 'robj', k: 'guardcctv', t: 'guard', floor: 0, ...GUARD_LAYOUT.cctv, label: 'CCTV 전원 끄기' });
-    guardAnnex = buildGuardAnnex({ OUT, props, boxMesh, plane, flat, col, S, model: (n, x, y, z, ry, o = {}) => model(n, x, y, z, ry, { ...o, out: true }), makeSign: T.makeSign, mats: { facade: mFacade, wall: mWall, white: mWhite, floor: mFloorTile, wood: mWood, metal: mMetal, glass: mWinIn } });
-    col(GANX.x1 - .95, GANX.x1, GANX.doorZ1 - .02, GANX.doorZ1 + .04, true);
-    guardAnnex.duty = buildDutyRoom({ G: guardAnnex.group, props, boxMesh, plane, flat, col, S, model: (n, x, y, z, ry, o = {}) => model(n, x, y, z, ry, { ...o, out: true }), makeSign: T.makeSign, mats: { facade: mFacade, wall: mWall, white: mWhite, floor: mFloorTile, wood: mWood, metal: mMetal, glass: mWinIn } });
-    guardAnnex.group.traverse(o => { o.userData.dynamic = true; });
-    if (guardAnnex.k3) guardAnnex.ready = placeGuardKit(guardAnnex.group, col);   // 실사 장비 · 가구 (저사양은 옛 상자)
-    props.push({ kind: 'robj', k: 'guardlight', t: 'guard', floor: 0, ...GUARD_LAYOUT.lightSwitch, label: '경비실 전등 켜기' });
+    guardAnnex = buildGuardAnnex({ OUT, props, col, model: (n, x, y, z, ry, o = {}) => model(n, x, y, z, ry, { ...o, out: true }) });
+    const doorCollider = { ...leafRect(true), off: false, guardDoor: true }; cur.col.push(doorCollider);
+    Object.assign(guardRoom, { doorPivot: guardAnnex.doorPivot, doorCollider, templates: { wall: mFacade }, layout: GUARD_LAYOUT });
+    for (const [k, label] of [['guarddoor', '경비실 문 닫기'], ['guardlog', '경비실 순찰 일지 펼쳐 보기'], ['guard_recorder', '경비실 보이스레코더 재생하기'], ['guardcctv', 'CCTV 전원 끄기'], ['guardlight', '경비실 전등 켜기']]) props.push({ kind: 'robj', k, t: 'guard', floor: 0, x: GUARD_AT[k].x, z: GUARD_AT[k].z, y: GUARD_AT[k].y, r: GUARD_AT[k].r, label });
     // 교훈 표지석: 납작한 화강암 + 새긴 글씨 + 받침 화단
     const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1).scale(1.7, 1.0, .55), S(null, { color: 0x8a8478, roughness: .85 })); stone.position.set(-20, 1.0, 64); stone.rotation.y = .15; OUT.add(stone); col(-21.8, -18.2, 63.2, 64.8, true);
     OUT.add(boxMesh(-22.3, -17.7, 0, .3, 62.6, 65.4, S(null, { color: 0x6a645a, roughness: .9 })));
@@ -4468,7 +4445,7 @@ export function buildWorld(scene) {
 
 
   // 나무: 건물/길을 피해서 배치, 울퉁불퉁한 수관 + 개체별 색 변화
-  const BLOCK = [...ROAD_RECTS, [-46.2, -36.0, -9.5, 9.5], [36.0, 46.2, -9.5, 9.5], [30.2, 39.8, -53.5, -39.5], [-36.5, -28.0, -32.5, -17.0], [-54.5, -40.5, -37.5, -16.5], [GUARD_LAYOUT.originX - 1.4, GUARD_LAYOUT.originX + GUARD_LAYOUT.width + 1.4, GUARD_LAYOUT.originZ - GUARD_LAYOUT.depth - 1.4, GUARD_LAYOUT.originZ + 1.4], [GANX.x1 - 1.2, GANX.x2 + 1.8, GANX.z1 - 1.8, GANX.z2], [-22.5, -17.5, 62.2, 65.8], [-5.8, 6.8, WALKWAY.z1 - .2, -9.6], [-37.5, 37.5, -11, 11.5], [-28.5, 28.5, -32.4, WALKWAY.z1 + 1], [MEGA.gym.x - MEGA.gym.w / 2 - 1.5, MEGA.gym.x + MEGA.gym.w / 2 + 1.5, MEGA.gym.z - MEGA.gym.d / 2 - 1.5, MEGA.gym.z + MEGA.gym.d / 2 + 3.5], [MEGA.court.x - MEGA.court.w / 2 - .5, MEGA.court.x + MEGA.court.w / 2 + .5, MEGA.court.z - MEGA.court.d / 2 - .5, MEGA.court.z + MEGA.court.d / 2 + .5], [26.5, 49.5, 11, 36], [-49.5, -28.5, 11, 26.5], [-49.5, -32.5, 29.5, 52.5], [-5, 5, 60, 72], [-17, 17, 1.5, 12], [-51, 51, -4.8, 13.8], [-32.5, 26.5, -31, -15.3], [-5.6, -.4, -16, -3.6], [14, 47, 57, 68.7], [-98.5, -53.5, 61, 69.7], [-15.2, -7.8, 60, 67]];   // 새 본관 · 별관 · 구름다리 · 주차장 2곳 · 청운정
+  const BLOCK = [...ROAD_RECTS, [-46.2, -36.0, -9.5, 9.5], [36.0, 46.2, -9.5, 9.5], [30.2, 39.8, -53.5, -39.5], [-36.5, -28.0, -32.5, -17.0], [-54.5, -40.5, -37.5, -16.5], [GUARD_LAYOUT.originX - 1.4, GUARD_LAYOUT.originX + GUARD_LAYOUT.width + 1.6, GUARD_LAYOUT.originZ - GUARD_LAYOUT.depth - 1.6, GUARD_LAYOUT.originZ + 1.9], [-22.5, -17.5, 62.2, 65.8], [-5.8, 6.8, WALKWAY.z1 - .2, -9.6], [-37.5, 37.5, -11, 11.5], [-28.5, 28.5, -32.4, WALKWAY.z1 + 1], [MEGA.gym.x - MEGA.gym.w / 2 - 1.5, MEGA.gym.x + MEGA.gym.w / 2 + 1.5, MEGA.gym.z - MEGA.gym.d / 2 - 1.5, MEGA.gym.z + MEGA.gym.d / 2 + 3.5], [MEGA.court.x - MEGA.court.w / 2 - .5, MEGA.court.x + MEGA.court.w / 2 + .5, MEGA.court.z - MEGA.court.d / 2 - .5, MEGA.court.z + MEGA.court.d / 2 + .5], [26.5, 49.5, 11, 36], [-49.5, -28.5, 11, 26.5], [-49.5, -32.5, 29.5, 52.5], [-5, 5, 60, 72], [-17, 17, 1.5, 12], [-51, 51, -4.8, 13.8], [-32.5, 26.5, -31, -15.3], [-5.6, -.4, -16, -3.6], [14, 47, 57, 68.7], [-98.5, -53.5, 61, 69.7], [-15.2, -7.8, 60, 67]];   // 새 본관 · 별관 · 구름다리 · 주차장 2곳 · 청운정
   const blocked = (x, z, m = 0) => BLOCK.some(([a, b2, c, d]) => x > a - m && x < b2 + m && z > c - m && z < d + m);
   const trunkG = merge([new THREE.CylinderGeometry(.16, .3, 3.4, 7).translate(0, 1.7, 0), tube(.07, 0, 2.2, 0, .9, 3.4, .3), tube(.06, 0, 2.6, 0, -.7, 3.7, -.4)]);
   const lump = (r, x, y, z) => {
@@ -4564,8 +4541,8 @@ export function buildWorld(scene) {
   ]) { const F=floors.find(n=>n.f===p.f); cctv(p.at?p.at[0]:p.x,p.y,p.at?p.at[1]:p.z,0,{parent:p.root?scene.getObjectByName(p.root):F.interior,floor:p.f,mountY:p.y,target:p.target,label:p.label}); }
   cctv(-26.20,14.138,4.15,0,{parent:OUT,floor:3,mountY:14.138,outdoor:true,target:[0,13.7,5],label:'옥상 · 발전기/출입구'});
   for(const x of [-4.5,4.5]) cctv(x,3.388,GATE_Z-.79,0,{parent:OUT,floor:0,mountY:3.388,outdoor:true,target:[0,1.4,GATE_Z-5],label:'정문 · '+(x<0?'서쪽':'동쪽')});
-  setSeats('guard', [{ x: GUARD_LAYOUT.seat.x, y: GUARD_LAYOUT.seat.y, z: GUARD_LAYOUT.seat.z, wy: GUARD_LAYOUT.seat.y, floor: 0, yaw: Math.PI, kind: 'officeChair', building: '경비실', reserved: 'guard' }]);   // 경비 아저씨 자리 (관제 데스크 CCTV 를 본다) — reserved: 다른 인물은 비켜 앉는다
-  cctv(GUARD_LAYOUT.originX+3.21,2.30,GUARD_LAYOUT.cz,0,{parent:OUT,floor:0,mountY:2.30,wallMount:true,target:[GUARD_LAYOUT.npc.x,1.15,GUARD_LAYOUT.npc.z],label:'경비실 · 관제 데스크'});
+  setSeats('guard', [{ x: GUARD_LAYOUT.seat.x, y: GUARD_LAYOUT.seat.y, z: GUARD_LAYOUT.seat.z, wy: GUARD_LAYOUT.seat.y, floor: 0, yaw: GUARD_LAYOUT.seat.yaw, kind: 'officeChair', building: '경비실', reserved: 'guard' }]);   // 경비 아저씨 자리 (관제 데스크 CCTV 를 본다) — reserved: 다른 인물은 비켜 앉는다
+  cctv(CCTV_CAM.x,CCTV_CAM.y,CCTV_CAM.z,0,{parent:OUT,floor:0,mountY:CCTV_CAM.y,wallMount:true,target:CCTV_CAM.target,label:'경비실 · 관제 데스크'});
 
   const modelAudit = { duplicatesRemoved:removeDuplicateModels(MODELS) };
   const bookMat = new THREE.MeshStandardMaterial({ map: T.makeBookSpine(), roughness: .8 });

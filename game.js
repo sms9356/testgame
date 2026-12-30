@@ -46,7 +46,7 @@ import { boltAt, shakeAt } from './camFx.js?v=576';
 import { createCampusCctvLive, collectCampusCctvFeeds, cctvScreenMaterial } from './campusCctvLive.js?v=576';
 import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=576';
 import { GUARD_LAYOUT } from './guardRoomLayout.js?v=576';
-import { ANNEX_KEYS, CABINET_CODE } from './guardAnnex.js?v=576';
+import { ANNEX_KEYS, CABINET_CODE, guardDeskThings } from './guardAnnex.js?v=576'; import { ANCHORS as GUARD_AT, inGuard } from './guardPlan.js?v=576';
 import { installGuardRoom } from './guardRoom.js?v=576';
 import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=576';
 import { prepareModelGeometry } from './modelGeometry.js?v=576';
@@ -126,20 +126,22 @@ let guardRoomController = null, guardControlProps = [], guardCctvData = null, ca
 function cctvPowered() { return (FL.guardCctvOn ?? true) && !(blackout > 0) && !(GEN.gain < .05) && (ELEC?.cctvLive?.() ?? true); }   // 경비실 분전반 CCTV 차단기(electrical.js)까지
 // 옛 CCTV(옛 본관 · 별관 · 운동장 · 정문 · 경비실 벽)를 모두 걷어낸다 — 새 건물 · 마당 세트(rebuildGame R.cctvFeeds)로 바꿈
 function removeOldCctv() { for (const r of world.CCTV_CAMERAS || []) r.mesh?.removeFromParent(); if (world.CCTV_CAMERAS) world.CCTV_CAMERAS.length = 0; }
+// 관제 계기판 단추: 모니터 월 첫 화면에 비추는 곳을 앞뒤로 넘긴다 → 새로 비추는 곳 이름
+function guardChannel(d = 1) { const L = RBG?.cctvFeeds?.() || []; if (!campusCctv || !cctvPowered() || !L.length) return ''; const ids = (campusCctv.channels || []).slice(), n = L.length; let i = L.findIndex(f => f.id === ids[0]); do i = (i + d + n) % n; while (ids.slice(1, 3).includes(L[i].id) && n > 3); ids[0] = L[i].id; campusCctv.restoreChannels(ids); FL.guardCctvChannels = ids; return L[i].label || ''; }
 function openGuardCctv() { if(!campusCctv) return; state='cctv'; for(const k in keys) keys[k]=false; $('prompt').style.display='none'; document.exitPointerLock?.(); campusCctv.open(); }
 function closeGuardCctv() { campusCctv?.close(); if(state==='cctv') { state='playing'; for(const k in keys) keys[k]=false; refreshHud(); lock(); } }
-function guardDeviceState() { return { cctvOn: FL.guardCctvOn ?? true, lightOn: FL.guardLightOn ?? false, doorOpen: FL.guardDoorOpen ?? true }; }
+function guardDeviceState() { return { cctvOn: FL.guardCctvOn ?? true, lightOn: FL.guardLightOn ?? true, doorOpen: FL.guardDoorOpen ?? true }; }
 function syncGuardDevices(tick) {
   if (!tick) anxCabinetVisual();   // 불러오기 · 스위치 때만: 매 프레임 부르던 동안 열쇠보관함 문이 열리자마자 되돌아갔고, 소품 수천 개를 매번 훑었다
   if (typeof case5Visual === 'function') case5Visual();
-  { const du = world.guardAnnex?.duty, on = (FL.guardLightOn ?? false) && !blackout && (ELEC?.guardLive?.() ?? true); if (du) { du.light.intensity = on ? 1.1 : 0; du.panelM.color.setHex(on ? 0xfff4dc : 0x9a9890); } }
-  const q = guardDeviceState(); guardRoomController?.applyState(q);
+  world.guardAnnex?.setLights?.({ on: FL.guardLightOn ?? true, live: !(blackout > 0) && (ELEC?.guardLive?.() ?? true) });   // 전등 · 문 위 등 · 창밖으로 새는 빛 (guardAnnex.js)
+  const q = guardDeviceState(); guardRoomController?.applyState({ ...q, cctvOn: cctvPowered() });
   for (const p of guardControlProps) { if (p.k === 'guarddoor') p.label = q.doorOpen ? '경비실 문 닫기' : '경비실 문 열기'; else if (p.k === 'guardlight') p.label = q.lightOn ? '경비실 전등 끄기' : '경비실 전등 켜기'; else if (p.k === 'guardcctv' || p.fz?.id === 'guard_cctv') p.label = q.cctvOn ? 'CCTV 실시간 화면 보기' : 'CCTV 관제 화면 (전원 꺼짐)'; }
   if (guardCctvData) guardCctvData.promptText = '[E] CCTV 실시간 화면 보기';
   return q;
 }
 function toggleGuardCCTV(persist = true) { FL.guardCctvOn = !(FL.guardCctvOn ?? true); sfx.click(); syncGuardDevices(); if (persist) save(true); return FL.guardCctvOn; }
-function toggleGuardLight() { FL.guardLightOn = !(FL.guardLightOn ?? false); sfx.click(); syncGuardDevices(); say(FL.guardLightOn ? '경비실 전등을 켰다' : '경비실 전등을 껐다', 1800); save(true); return FL.guardLightOn; }
+function toggleGuardLight() { FL.guardLightOn = !(FL.guardLightOn ?? true); sfx.click(); syncGuardDevices(); say(FL.guardLightOn ? '경비실 전등을 켰다' : '경비실 전등을 껐다', 1800); save(true); return FL.guardLightOn; }
 
 import { run as runMini, MG } from './minigames.js?v=576';
 import { SCHEMA, BUILD, storageKeys, itemUid, propUid, doorUid, assignUids, readSlot, writeSlot, hasSlot, clearSlot, repairProgress } from './saveSystem.js?v=576';
@@ -2574,7 +2576,7 @@ async function useRoomObj(p) {
   if (k === 'guarddoor') {
     if ((FL.guardDoorOpen ?? true) && guardRoomController && !guardRoomController.canClose(P)) { say('문 앞에서 조금 물러나야 한다',1800); return; }
     FL.guardDoorOpen = !(FL.guardDoorOpen ?? true); syncGuardDevices(); save(true);
-    { const L = guardRoomController?.guardRoom?.layout || world.guardRoom?.layout || { doorX: 6.55, doorZ: 68.01 }, sp = at(L.doorX + .43, 1.2, L.doorZ); FL.guardDoorOpen ? (sp.doorOpen ? sp.doorOpen(.8) : sfx.doorHinge(.7)) : (sp.doorClose ? sp.doorClose(.38, .8) : sfx.doorHinge(.7)); P.noiseT = .6; }   // 다른 여닫이 문과 같은 위치 효과음 (예전엔 버튼 딸깍 소리뿐)
+    { const L = GUARD_LAYOUT, sp = at(L.doorX, 1.2, L.doorZ); FL.guardDoorOpen ? (sp.doorOpen ? sp.doorOpen(.8) : sfx.doorHinge(.7)) : (sp.doorClose ? sp.doorClose(.38, .8) : sfx.doorHinge(.7)); P.noiseT = .6; }   // 다른 여닫이 문과 같은 위치 효과음 (예전엔 버튼 딸깍 소리뿐)
     return;
   }
   if (k === 'guardlight') { toggleGuardLight(); return; }
@@ -3304,24 +3306,12 @@ function introPhone(mode) {
 }
 // 공중 전경 · 하강 동안의 장소 자막 (레터박스 아래 왼쪽)
 function introLoc(t) { const el = $('introLoc'); if (!el) return; el.classList.remove('on'); if (!t) return; el.textContent = t; void el.offsetWidth; el.classList.add('on'); }
-// 경비실 책상: 2008년 무전기(교신 3개) · 근무 일지 묶음(3장) · 2008년 증언 카세트
+// 경비실: 관제대 위 2008년 무전기(교신 3개) · 창구 책상 위 근무 일지 묶음(3장) · 증언 카세트 (모형은 guardAnnex.js)
 {
-  const M = (c, r = .6, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-  const put = (geo, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; world.OUT.add(m); return m; };
-  const rx = 6.55, rz = 64.45, dy = .79, ry0 = .79;   // 무전기: 관제실 콘솔 책상 (CCTV 모니터 앞) · 일지 · 녹음기 · 카세트: 당직실 근무 책상   // 무전기: 간이침대 머리맡 (책상 가운데 CCTV · 일지와 떨어지게)   // 책상(x 4.98~6.38 · z 66.52~67.17) 귀퉁이마다 하나씩 — 몰려 있으면 서로 가려 고를 수 없었다
-  put(new THREE.BoxGeometry(.07, .2, .045), M(0x1a1b1e, .5, .2), rx, ry0 + .1, rz, .3);
-  put(new THREE.CylinderGeometry(.008, .008, .16, 6), M(0x111111, .4), rx + .02, ry0 + .28, rz, .3);
-  const led = put(new THREE.BoxGeometry(.012, .012, .006), new THREE.MeshBasicMaterial({ color: 0x401010 }), rx - .015, ry0 + .185, rz + .024, .3);
-  const lx = 6.2, lz = 66.78;
-  put(new THREE.BoxGeometry(.22, .035, .3), M(0x6a5a3a, .9), lx, dy + .018, lz, -.15);
-  put(new THREE.BoxGeometry(.21, .006, .29), M(0xe8e0c8, .95), lx, dy + .038, lz, -.12);
-  { const vr = put(new THREE.BoxGeometry(.11, .028, .06), M(0x2c2e33, .4, .3), 6.28, dy + .014, 67.08, -.2); put(new THREE.BoxGeometry(.012, .006, .012), new THREE.MeshBasicMaterial({ color: 0xb02020 }), 6.31, dy + .03, 67.07); }   // 보이스레코더 (책상 동쪽)
-  const tx = 5.68, tz = 66.72, ty = .79;   // 증언 카세트: 책상이 꽉 차서 옆 간이침대 위에
-  const tgA = put(new THREE.BoxGeometry(.11, .018, .07), M(0x222226, .45), tx, ty + .01, tz, .5);
-  const tgB = put(new THREE.BoxGeometry(.09, .004, .05), M(0xd8c8a0, .8), tx, ty + .021, tz, .5);
-  world.props.push({ kind: 'gradio', floor: 0, x: rx, z: rz, y: ry0 + .1, r: 1.5, n: 0, led, label: '경비 무전기 켜기 — 2008.10.12 교신 기록' });
-  world.props.push({ kind: 'glog', floor: 0, x: lx, z: lz, y: dy, r: 1.5, n: 0, label: '경비 근무 일지 묶음 넘기기' });
-  world.props.push({ kind: 'tape', id: 'ts_guard', floor: 0, x: tx, z: tz, y: ty, r: 1.5, label: '증언 카세트 재생', mesh: tgA, visMesh: tgB, ...world.TAPES.ts_guard });   // 모형을 묶어 둔다 — 자리 보정이 프롬프트만 옮기고 카세트는 두고 가지 않게
+  const { led, tape } = guardDeskThings(world.OUT), at = k => ({ floor: 0, x: GUARD_AT[k].x, z: GUARD_AT[k].z, r: GUARD_AT[k].r });
+  world.props.push({ kind: 'gradio', ...at('gradio'), y: .89, n: 0, led, label: '경비 무전기 켜기 — 2008.10.12 교신 기록' });
+  world.props.push({ kind: 'glog', ...at('glog'), y: .81, n: 0, label: '경비 근무 일지 묶음 넘기기' });
+  world.props.push({ kind: 'tape', id: 'ts_guard', ...at('ts_guard'), y: .81, label: '증언 카세트 재생', mesh: tape, ...world.TAPES.ts_guard });   // 모형을 묶어 둔다 — 자리 보정이 프롬프트만 옮기고 카세트는 두고 가지 않게
 }
 function lockMainGateAuto() {
   if (gateClosed) return;
@@ -4653,7 +4643,7 @@ function anxOpen(view, title) { anxView = view; $('annexOv').classList.remove('b
 const ANX_BOX_NOTES = {
   main: 'n_box_main', gym: 'n_box_gym', base: 'n_box_base',
 };
-let GUARDLIFE = null;   // 경비동 생활 상호작용 (guardLife.js)
+let GUARDLIFE = null;   // 경비실 생활 상호작용 (guardLife.js)
 function useAnnex(p) {
   const k = p.k;
   if (k === 'live') { if (campusCctv) { openGuardCctv(); sfx.click(); } else say('모니터에는 노이즈만 흐른다', 2000); return; }
@@ -6457,22 +6447,7 @@ const sqProps = [];
       }
       return g;
     },
-    post: () => {
-      const g = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .08, 14), M(0x383a3e));
-      base.position.y = .04; g.add(base);
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.045, .045, .78, 12), M(0x26282c, { metalness: .6, roughness: .4 }));
-      pole.position.y = .42; g.add(pole);
-      const box = new THREE.Mesh(new THREE.BoxGeometry(.42, .52, .32), M(0xb8221a, { roughness: .38, metalness: .2 }));
-      box.position.y = 1.04; g.add(box);
-      const roof = new THREE.Mesh(new THREE.BoxGeometry(.46, .05, .36), M(0x8e1610, { roughness: .4 }));
-      roof.position.y = 1.31; g.add(roof);
-      const slot = new THREE.Mesh(new THREE.BoxGeometry(.26, .035, .02), M(0x111111));
-      slot.position.set(0, 1.16, .162); g.add(slot);
-      const plaque = new THREE.Mesh(new THREE.BoxGeometry(.28, .12, .01), M(0xf2ead8));
-      plaque.position.set(0, .96, .162); g.add(plaque);
-      return g;
-    },
+    post: () => new THREE.Group(),   // 우편함은 경비실 남쪽 벽에 붙은 모형(guard/SM_GRD_MAIL) — 여기는 반짝임만 얹는다
     plaque: () => {
       const g = new THREE.Group();
       const plinth = new THREE.Mesh(new THREE.BoxGeometry(.96, .14, .38), M(0x5c5852, { roughness: .85 }));
@@ -7415,18 +7390,15 @@ function fzFloor(parent, tex, x1, x2, z1, z2, y, rep, rough = .9) {
   const m = new THREE.Mesh(g, mat); m.name = 'grass-football-field'; m.position.y = .009; m.receiveShadow = true; m.userData.dynamic = true; world.OUT.add(m);
 }
 
-/* 경비실: 제공 350×280cm 내부, 기존 감시·정문 미션 보존 */
+/* 경비실: 감시 · 정문 미션 (옛 상자 모형은 숨기고 새 모델이 대신한다) */
 {
   const g = adopt(fzP.buildGuardhouseProps(V3(GUARD_LAYOUT.cx, 0, GUARD_LAYOUT.cz)), world.OUT), [desk, mon, sw] = g.children;
-  desk.visible = false; mon.visible = false;
+  desk.visible = false; mon.visible = false; sw.visible = false;   // 스위치 · 콘센트 · 개폐 조작함은 guardKit 모델
   const cctvTex = srgb(mon.material.map); guardCctvData = IA(fzP, 'guard_cctv');
-  pbox(.11, .17, .025, PM(0xc6c0b3, .7, .05), GUARD_LAYOUT.lightSwitch.x, GUARD_LAYOUT.lightSwitch.y, 67.765, g); pbox(.035, .065, .025, PM(0xeee9df, .5, 0), GUARD_LAYOUT.lightSwitch.x, GUARD_LAYOUT.lightSwitch.y, 67.742, g);   // 스위치는 남쪽 벽 마감(z 67.778)에 붙인다 (예전: 7cm 떠 있었다)
   const scan = guardCctvData.onInteract; guardCctvData.onInteract = ctx => { if (FL.guardCctvOn ?? true) scan(ctx); openGuardCctv(); };
-  sw.position.set(GUARD_LAYOUT.gateSwitch.x, GUARD_LAYOUT.gateSwitch.y, GUARD_LAYOUT.gateSwitch.z); sw.rotation.y = -Math.PI / 2;
-  if (world.guardAnnex?.k3) sw.visible = false;   // 개폐 조작함 모델(guardKit GSWB)이 대신한다
-  FZ.lamp = pmesh(new THREE.SphereGeometry(.035, 10, 8), new THREE.MeshBasicMaterial({ color: 0x601008 }), GUARD_LAYOUT.gateSwitch.x - .06, 1.62, GUARD_LAYOUT.gateSwitch.z, g, { cast: false });
-  fzProp(guardCctvData, 0, GUARD_LAYOUT.cctv.x, GUARD_LAYOUT.cctv.z, GUARD_LAYOUT.cctv.y);
-  fzProp(IA(fzP, 'guard_gate_switch'), 0, GUARD_LAYOUT.gateSwitch.x - .35, GUARD_LAYOUT.gateSwitch.z, 1.35, { r: 1.5 });
+  FZ.lamp = pmesh(new THREE.SphereGeometry(.0075, 12, 8), new THREE.MeshBasicMaterial({ color: 0x601008 }), GUARD_LAYOUT.gateSwitch.x, 1.62, GUARD_LAYOUT.gateSwitch.z - .125, g, { cast: false });
+  fzProp(guardCctvData, 0, GUARD_AT.guard_cctv.x, GUARD_AT.guard_cctv.z, GUARD_AT.guard_cctv.y);
+  fzProp(IA(fzP, 'guard_gate_switch'), 0, GUARD_AT.guard_gate_switch.x, GUARD_AT.guard_gate_switch.z, 1.35, { r: 1.5 });
   { const dup = world.props.findIndex(p => p.fz?.id === 'guard_cctv'), main = world.props.find(p => p.k === 'guardcctv'); if (dup >= 0 && main && Math.hypot(world.props[dup].x - main.x, world.props[dup].z - main.z) < .3) world.props.splice(dup, 1); }   // 같은 CCTV 가 두 번 등록돼 있었다 (하나만 고른다)
   guardControlProps = world.props.filter(p => p.k === 'guarddoor' || p.k === 'guardcctv' || p.k === 'guardlight' || p.fz?.id === 'guard_cctv');
   const feeds=[];   // 채널은 새 건물이 선 뒤 RBG.cctvFeeds() 로 채운다 (옛 카메라는 removeOldCctv 가 걷어낸다)
@@ -7437,9 +7409,9 @@ function fzFloor(parent, tex, x1, x2, z1, z2, y, rep, rough = .9) {
     visibilityForFeed:feed=>{const old=ghost.group.visible;ghost.group.visible=ghost.active&&ghost.floor===feed.floor;return()=>{ghost.group.visible=old;};}
   });
   window.__campusCctv=campusCctv; if (world.guardAnnex) world.guardAnnex.screens.slice(0, 3).forEach((m, i) => { if (campusCctv.textures[i]) m.material = cctvScreenMaterial(campusCctv.textures[i]); });
-  guardRoomController = installGuardRoom({ renderer, scene, camera, guardRoom: world.guardRoom, cctvTexture: cctvTex, textureBudget });
+  guardRoomController = installGuardRoom({ camera, guardRoom: world.guardRoom, guardAnnex: world.guardAnnex, cctvTexture: cctvTex });
   syncGuardDevices(); guardRoomController.tick(1); window.__guardRoom = guardRoomController;
-  guardRoomController.ready.then(async () => { campusCctv.setMonitors(guardRoomController.refs.screens || [guardRoomController.refs.screen].filter(Boolean)); guardRoomController.setLiveTextures(campusCctv.textures); setTimeout(() => textureBudget.prepare(scene), 500); syncGuardDevices(); if (guardRoomController.status === 'error') console.warn('[guardroom]', guardRoomController.error); });
+  guardRoomController.ready.then(async () => { campusCctv.setMonitors(guardRoomController.refs.screens); guardRoomController.setLiveTextures(campusCctv.textures); setTimeout(() => textureBudget.prepare(scene), 500); syncGuardDevices(); if (guardRoomController.status === 'error') console.warn('[guardroom]', guardRoomController.error); });
 }
 
 /* ── 7-3. 운동장: 조회대 위 마이크 스탠드 · 앰프 / 모래밭 타임캡슐 (조회대 · 나팔 스피커 · 연설대는 yardStand.js, 자리는 yardPlan.js) ── */
@@ -7592,7 +7564,7 @@ function zoneHud() {
 function zoneLabel() {
   const f = P.floor, x = P.x, z = P.z;
   if (f === 1 && inPassage()) return '2층 연결 구름다리';
-  if (f === 0 && x > GUARD_LAYOUT.originX - .9 && x < GUARD_LAYOUT.originX + GUARD_LAYOUT.width + .9 && z > GUARD_LAYOUT.originZ - GUARD_LAYOUT.depth - .8 && z < GUARD_LAYOUT.originZ + .8) return '경비실';
+  if (f === 0 && inGuard(x, z, .9)) return '경비실';
   if (f === 0 && z > MAIN_ZS + 1 && z < 62 && Math.abs(x) < 30 && !(RBG ? RBG.inBuilding(x, z) : inBldg(x, z))) return '운동장';
   if (f === 1 && x > 28.1 && x < 35.9 && z < -1.75) return '과학실';
   if (f === 10) { const r = roomAt(f, x, z); if (r && r.type === 'lab') return '과학실'; }
@@ -8161,36 +8133,11 @@ async function useBcRead() {
   if (FL.calm) { const s4 = await line('cue_done'); await wait((s4 + .5) * 1000); }
   BC.live = 0; MINA_F.hold = false; if (SIT.chair && SIT.chair.read) standUp();
 }
-// 경비실 고증 (서쪽 벽): 철제 열쇠함(고리 · 이름표 · 방송실-장비실 예비) · 순찰 시계함 · 방문객 출입 대장 — 벽 위치는 실제 모델에 광선을 쏴서 찾는다
+// 경비실 예비 열쇠함(근무실 동쪽 벽) · 방문객 출입 대장(창구 턱) 조사 지점 — 모형은 guardAnnex.js 의 종이 · 부품 상자
 function installGuardWall() {
-  if (installGuardWall.done) return; try { installGuardWall0(); } catch (e) { console.warn('[guard wall]', e); } }
-function installGuardWall0() {
-  const wx = 4.95, zK = 67.25, hit = () => wx;   // zK 67.4 → 67.25: 열린 유리문 · 출입 대장이 남쪽 벽(안쪽 면 z 67.79) 속으로 4~15cm 파묻혀 있었다   // 경비실 서쪽 벽 안쪽 면 (실측: 창 남쪽 벽 구간 z 66.9~67.9 · 북쪽 z 65.5 부근)
-  installGuardWall.done = true; const g = new THREE.Group(); g.userData.rbKeep = true; g.name = 'guardWall'; scene.add(g);
-  const mk = (c, r, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
-  const bx = (m, x, y, z, w, h, d) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.userData.gw = true; g.add(o); return o; };
-  // 열쇠함: 회색 철제 함 · 유리문 살짝 열림 · 고리 4×6 · 노란/흰 꼬리표 · 한 칸만 빈 고리
-  const KX = wx + .05, BOX = mk(0x7a8084, .5, .5), TAGY = mk(0xe8c840, .7), TAGW = mk(0xeeeae0, .8), KEY = mk(0xb8a060, .35, .8);
-  bx(BOX, KX, 1.55, zK, .08, .7, .55); bx(mk(0x30343a, .6), KX + .041, 1.55, zK, .002, .64, .5);
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { const y = 1.78 - i * .15, z = zK - .2 + j * .08; bx(KEY, KX + .055, y, z, .02, .015, .006); if (!(i === 1 && j === 3)) { bx(KEY, KX + .065, y - .04, z, .004, .05, .012); bx((i + j) % 3 ? TAGW : TAGY, KX + .066, y - .085, z, .003, .04, .022); } }
-  const door = bx(mk(0xa8c8d8, .1, .2), KX + .045 + .12, 1.55, zK + .055, .004, .64, .5);   // 남쪽 모서리 경첩(zK + .275)을 축으로 바깥(+x)으로 열린 유리문 — 예전엔 문 가운데가 경첩 자리에 있어 반쪽이 함 속 · 벽 속에 박혔다
-  door.material.transparent = true; door.material.opacity = .3; door.rotation.y = -.5;
-  // 라벨 「열쇠 관리함 · 무단 반출 금지」
-  { const c = document.createElement('canvas'); c.width = 256; c.height = 48; const q = c.getContext('2d'); q.fillStyle = '#f2eee2'; q.fillRect(0, 0, 256, 48); q.fillStyle = '#a01818'; q.font = 'bold 24px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('열쇠 관리함 · 무단 반출 금지', 128, 25, 240);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.5, .09), new THREE.MeshStandardMaterial({ map: t })); m.rotation.y = Math.PI / 2; m.position.set(KX + .045, 1.95, zK); m.userData.gw = true; g.add(m); }
-  // 순찰 시계함 (가죽 케이스 · 어깨끈) — 열쇠함 북쪽 못에 걸림
-  const zP = 65.6, px = wx + .07;   // 65.5 → 65.6: 회색 사물함(z ~65.5) 옆판에 반쯤 박혀 있었다 (창틀 65.7 전까지) bx(mk(0x3a2a1c, .7), px, 1.35, zP, .1, .2, .18); bx(mk(0x2a1e14, .8), px - .01, 1.55, zP, .01, .3, .02);
-  // 방문객 출입 대장 (클립보드 · 볼펜) — 열쇠함 남쪽
-  const zV = zK + .4, vx = wx + .03; bx(mk(0x6a4a2a, .7), vx, 1.3, zV, .01, .32, .23); bx(mk(0xf0ece0, .9), vx + .006, 1.28, zV, .002, .27, .2); bx(mk(0xb8b8b0, .3, .8), vx + .01, 1.44, zV, .012, .03, .1);
-  world.props.push({ kind: 'eqKeyBox', floor: 0, x: KX + .6, z: zK, y: 1.5, r: 1.2, label: '경비실 열쇠함 살펴보기' });
-  // 2008 고증: 열쇠함 위 '2008년 10월 경비 근무 교대표' (A4 한 장 · 압정 2) — 주 · 야간 2교대, 마지막 칸 10.12 야간은 박종철
-  { const c = document.createElement('canvas'); c.width = 192; c.height = 256; const q = c.getContext('2d'); q.fillStyle = '#f3f0e4'; q.fillRect(0, 0, 192, 256); q.fillStyle = '#1a1a1a'; q.font = 'bold 15px sans-serif'; q.textAlign = 'center'; q.fillText('2008. 10 경비 근무 교대표', 96, 24);
-    q.font = '12px sans-serif'; q.textAlign = 'left'; q.strokeStyle = '#555'; for (let i = 0; i < 12; i++) { const y = 40 + i * 17; q.strokeRect(10, y, 172, 17); q.fillText(`10.${i + 1}`, 14, y + 13); q.fillText(i === 11 ? '주 김○○ / 야 박○○' : i % 2 ? '주 박○○ / 야 김○○' : '주 김○○ / 야 박○○', 54, y + 13); }
-    q.fillStyle = '#a01818'; q.font = 'bold 11px sans-serif'; q.fillText('※ 22:30 본관 시건 확인 후 서명', 12, 250);
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(.21, .28), new THREE.MeshStandardMaterial({ map: t, roughness: .9 })); m.rotation.set(0, Math.PI / 2, .03); m.position.set(wx + .012, 2.22, zK); m.userData.gw = true; g.add(m);
-    [-.08, .08].forEach(dz => bx(mk(0xc02020, .5), wx + .016, 2.34, zK + dz, .008, .012, .012)); }
-  world.props.push({ kind: 'look', floor: 0, x: vx + .6, z: zV, y: 1.3, r: 1.0, label: '방문객 출입 대장 넘겨 보기', n: 0, fn: p => { sfx.paper(); return p.n++ % 2 ? '2008.10.13 — 09:00 “재단 이사장 외 2명 · 용무: 시설 확인”. 퇴실 11:20.' : '2008.10.19 — 마지막 줄에 낯익은 글씨: “박다은 · 동생 찾으러 옴.” 퇴실 칸은 비어 있다.'; } });
-  try { upgradePlainMaterials(g); } catch (e) {}
+  if (installGuardWall.done) return; installGuardWall.done = true; const at = k => ({ floor: 0, x: GUARD_AT[k].x, z: GUARD_AT[k].z, y: GUARD_AT[k].y, r: GUARD_AT[k].r });
+  world.props.push({ kind: 'eqKeyBox', ...at('eqKeyBox'), label: '경비실 열쇠함 살펴보기' });
+  world.props.push({ kind: 'look', ...at('look'), label: '방문객 출입 대장 넘겨 보기', n: 0, fn: p => { sfx.paper(); return p.n++ % 2 ? '2008.10.13 — 09:00 “재단 이사장 외 2명 · 용무: 시설 확인”. 퇴실 11:20.' : '2008.10.19 — 마지막 줄에 낯익은 글씨: “박다은 · 동생 찾으러 옴.” 퇴실 칸은 비어 있다.'; } });
 }
 function nurseChairFix() { if (!RBG || !RBG.nurseChairs) return; const nc = RBG.nurseChairs(); if (!nc.length) return; const chairs = world.props.filter(q => q.fz && q.fz.type === 'classroom_chair' && /보건실/.test((q.label || '') + (q.fz.label || '')));   // 옛 보건실 의자 앉기 지점: 하나는 새 보건실 책상 의자로, 나머지는 걷어 낸다 (침대 위에 떠 있던 것)
       chairs.forEach((q, i) => { const s = nc[i]; if (s) { q.x = s.x; q.z = s.z; q.rbY = s.y; q.floor = 0; q.label = '보건실 책상 의자에 앉기'; q._nurse = true; if (q.fz) q.fz.promptText = '[E] 보건실 책상 의자에 앉기'; } else { const k = world.props.indexOf(q); if (k >= 0) world.props.splice(k, 1); } });  }
@@ -9841,7 +9788,7 @@ if (RBG) lateTimer(() => { try { const n = installInteractionsPlus({ THREE, scen
 if (RBG) lateTimer(() => { try { const n = installStaffLife({ THREE, scene, world, RBG, sfx, P, power: () => power, lang: curLang }); if (n) console.info('[교무실 상호작용]', n); } catch (e) { console.warn('[staffLife]', e); } }, 5100);
 if (RBG) lateTimer(() => { try { const L = installBcastLife({ THREE, scene, world, sfx, P, power: bcPower, BC, live: bcLive, clock: clockText, lang: curLang, LITE: SET.quality === 'igpu' || params.has('igpu'), tex: f => { const t = new THREE.TextureLoader().load(new URL('./' + f + '?v=560', import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; } }); window.__bcast = L; if (L) console.info('[방송실 상호작용]', L.n); } catch (e) { console.warn('[bcastLife]', e); } }, 5250);
 if (RBG) lateTimer(() => { try { const n = installRoomLife({ THREE, scene, world, RBG, sfx, P, power: () => power, lang: curLang }); if (n) console.info('[교실 상호작용]', n); } catch (e) { console.warn('[roomLife]', e); } }, 5200);
-lateTimer(() => { try { GUARDLIFE = installGuardLife({ THREE, scene, world, sfx, P, power: () => !(blackout > 0) && (ELEC?.guardLive?.() ?? true), cctv: cctvPowered, lang: curLang }); if (GUARDLIFE) { window.__guardLife = GUARDLIFE; console.info('[경비실 상호작용]', GUARDLIFE.count); } } catch (e) { console.warn('[guardLife]', e); } }, 5150);
+lateTimer(() => { try { GUARDLIFE = installGuardLife({ THREE, scene, world, sfx, P, power: () => !(blackout > 0) && (ELEC?.guardLive?.() ?? true), cctv: cctvPowered, lang: curLang, channel: d => (typeof guardChannel === 'function' ? guardChannel(d) : '') }); if (GUARDLIFE) { window.__guardLife = GUARDLIFE; console.info('[경비실 상호작용]', GUARDLIFE.count); } } catch (e) { console.warn('[guardLife]', e); } }, 5150);
 lateTimer(() => { try { const n = installDormLife({ THREE, scene, world, Z: FAC_ZONES.dorm, sfx, P, cols: floors[0].col, power: () => !(blackout > 0) && (ELEC?.BLD?.get?.('fac:dorm')?.live?.() ?? true), lang: curLang }); if (n) console.info('[청운학사 상호작용]', n); } catch (e) { console.warn('[dormLife]', e); } }, 5300);
 lateTimer(() => { try { const n = installUnionLife({ THREE, scene, world, Z: FAC_ZONES.union, sfx, P, cols: floors[0].col, elec: z => !(blackout > 0) && (z ? ELEC?.circuitLive?.('fac:union', z) ?? true : ELEC?.BLD?.get?.('fac:union')?.live?.() ?? true), lang: curLang }); if (n) console.info('[학생회관 상호작용]', n); } catch (e) { console.warn('[unionLife]', e); } }, 5600);
 lateTimer(() => { try { const n = installLibraryLife({ THREE, scene, world, Z: FAC_ZONES.library, sfx, P, cols: floors[0].col, elec: z => !(blackout > 0) && (z ? ELEC?.circuitLive?.('fac:library', z) ?? true : ELEC?.BLD?.get?.('fac:library')?.live?.() ?? true), lang: curLang }); if (n) console.info('[도서관 상호작용]', n); } catch (e) { console.warn('[libraryLife]', e); } }, 5750);
@@ -10183,7 +10130,7 @@ const TP_OLD = [
   ['별관 1F', { floor: 8, x: 0, z: .2, yaw: -Math.PI / 2 }], ['별관 2F', { floor: 9, x: 0, z: 0, yaw: -Math.PI / 2 }],
   ['별관 3F', { floor: 10, x: 0, z: 0, yaw: -Math.PI / 2 }], ['서문 앞', { floor: 0, x: -49, z: 32, yaw: Math.PI / 2 }],
   ['1-1 교실 (캠코더)', { floor: 0, x: 8, z: -3, yaw: 0 }], ['B1 펌프실 (명찰)', { floor: 4, x: 32, z: -3, yaw: 0 }], ['방송실 장비실 (민아)', { floor: 2, x: -21.4, z: -5.0, yaw: 0 }],
-  ['구역: 경비실', { floor: 0, x: GUARD_LAYOUT.cx, z: GUARD_LAYOUT.cz + .6, yaw: 0 }], ['구역: 운동장 조회대', { floor: 0, x: YARD.PODIUM.cx, z: 23.4, yaw: 0 }], ['구역: 과학실 (본관 2층)', { floor: 1, x: 32, z: -2.6, yaw: 0 }],
+  ['구역: 경비실', { floor: 0, x: GUARD_LAYOUT.stand.x, z: GUARD_LAYOUT.stand.z, yaw: 0 }], ['구역: 운동장 조회대', { floor: 0, x: YARD.PODIUM.cx, z: 23.4, yaw: 0 }], ['구역: 과학실 (본관 2층)', { floor: 1, x: 32, z: -2.6, yaw: 0 }],
   ['구역: 급식실 조리실', { floor: 0, x: cafeAt([1.0, -6.6])[0], z: cafeAt([1.0, -6.6])[1], yaw: Math.PI / 2 }], ['구역: 옥상 발전기', { floor: 3, x: 14.5, z: 5.2, yaw: -Math.PI / 2 }], ['실내 연결복도', { floor: 0, x: 1.6, z: -11.0, yaw: 0 }], ['B1 전기실 (고압 분전반)', { floor: 4, x: -15.4, z: -3.0, yaw: 0 }], ['B1 보일러실', { floor: 4, x: -21.5, z: -2.6, yaw: 0 }], ['수영장 수조 (청록 수중등)', { floor: 0, x: poolAt([1.8, 10.2])[0], z: poolAt([1.8, 10.2])[1], yaw: 0 }], ['남/녀 탈의실·샤워실 입구', { floor: 0, x: poolAt([1.8, 16])[0], z: poolAt([1.8, 16])[1], yaw: Math.PI / 2 }], ['기계실 철문', { floor: 0, x: poolAt([-10.7, 10.7])[0], z: poolAt([-10.7, 10.7])[1], yaw: Math.PI }], ...S37_TP(),
   ['교무실 금고', { floor: 0, x: -10.4, z: -8.0, yaw: Math.PI / 2 }], ['도서실 서랍 (자물쇠 따기)', { floor: 0, x: 32.6, z: -7.4, yaw: 0 }], ['과학실 약품장 (다이얼)', { floor: 1, x: 31, z: -4.8, yaw: Math.PI / 2 }],
   ['체육관 기구함 (다이얼)', { floor: 0, x: gymAt([-12.3, 10.75])[0], z: gymAt([-12.3, 10.75])[1], yaw: Math.PI / 2 }], ['수영장 배수구 (갈고리)', { floor: 0, x: poolAt([1.0, -17.2])[0], z: poolAt([1.0, -17.2])[1], yaw: Math.PI }], ['음악실 피아노', { floor: 10, x: -6.2, z: -6.2, yaw: 0 }], ['미술실 그림 퍼즐', { floor: 10, x: -1.2, z: -4.6, yaw: 0 }], ['보건실 녹음기', { floor: 0, x: -5.6, z: 4.6, yaw: -Math.PI / 2 }], ['B1 전기실', { floor: 4, x: -16, z: -4, yaw: Math.PI / 2 }], ['3-3 교실', { floor: 2, x: -8, z: -3, yaw: 0 }], ['음악실', { floor: 10, x: -8, z: -3, yaw: 0 }],

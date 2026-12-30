@@ -4,7 +4,7 @@
 //     · 바닥 매립형 복도통로유도등 (복도 중앙선 10m 간격 · 바닥면과 같은 높이) — 비상 회로 (축전지)
 //     · 경종(벨) + 위치표시등: 옥내소화전함 바로 위 벽면에 밀착
 //     · 정온식 열감지기: 화장실 천장 (수증기 때문에 연기감지기 대신)
-//     · P형 1급 화재 수신기: 경비동 관제실 북쪽 벽 (벽면 밀착)
+//     · P형 1급 화재 수신기: 경비실 근무실 남쪽 벽 (벽면 밀착)
 //   반환: { counts, guide, setEmergency({ exit, emerg }), meshes, receiver }
 const GUIDE_STEP = 10;   // 통로유도등 간격 (기준: 보행거리 20m 이하)
 
@@ -54,17 +54,22 @@ export function buildFireLife({ THREE, group, MAIN, ANX, guard = null }) {
   // P형 1급 화재 수신기 (관제실): 벽걸이 철제 함 0.6 × 0.75 × 0.16 — 등판이 벽면
   let receiver = null;
   if (guard) { const g = new THREE.Group(); g.name = 'FIRE_receiver'; g.position.set(guard.x, guard.y, guard.z); g.rotation.y = guard.ry || 0; g.userData.dynamic = true;
-    const box = new THREE.Mesh(new THREE.BoxGeometry(.6, .75, .16), new THREE.MeshStandardMaterial({ color: 0xd9d6cc, roughness: .5, metalness: .3 })); box.position.set(0, 0, .08); g.add(box);
-    let map = null; const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(192, 240) : typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: 192, height: 240 }) : null;   // DOM 밖 캔버스 (OffscreenCanvas) — 문서 레이아웃과 무관
-    if (c && c.getContext) { const x = c.getContext('2d');
+    // 모서리를 접은 철판 함 · 도드라진 문 · 경첩 둘 · 자물쇠
+    const shp = (w, h, r) => { const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y); return s; };
+    const plate = (w, h, z0, z1, r, m) => { const bv = .004, q = new THREE.Mesh(new THREE.ExtrudeGeometry(shp(w - bv * 2, h - bv * 2, r), { depth: z1 - z0 - bv, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 2, bevelOffset: 0, curveSegments: 4 }).translate(0, 0, z0), m); g.add(q); return q; };
+    const steel = new THREE.MeshStandardMaterial({ color: 0xc9c6ba, roughness: .52, metalness: .25 }), dark = new THREE.MeshStandardMaterial({ color: 0x4a4c4e, roughness: .4, metalness: .7 }); plate(.6, .75, .004, .142, .012, steel); plate(.572, .722, .146, .1555, .008, steel);
+    for (const y of [-.26, .26]) { const h = new THREE.Mesh(new THREE.CylinderGeometry(.006, .006, .07, 8), dark); h.position.set(-.294, y, .150); g.add(h); } const lock = new THREE.Mesh(new THREE.CylinderGeometry(.012, .013, .008, 16).rotateX(Math.PI / 2), dark); lock.position.set(.272, 0, .160); g.add(lock);
+    let map = null; const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(576, 720) : typeof document !== 'undefined' ? Object.assign(document.createElement('canvas'), { width: 576, height: 720 }) : null;   // DOM 밖 캔버스 (OffscreenCanvas) — 문서 레이아웃과 무관
+    if (c && c.getContext) { const x = c.getContext('2d'); x.scale(3, 3);
       x.fillStyle = '#cfccc2'; x.fillRect(0, 0, 192, 240); x.fillStyle = '#111'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.fillText('P형 1급 수신기', 96, 22);
-      const zones = ['본관 1F', '본관 2F', '본관 3F', '별관 1F', '별관 2F', '별관 3F', '체육관', '경비동'];
+      const zones = ['본관 1F', '본관 2F', '본관 3F', '별관 1F', '별관 2F', '별관 3F', '체육관', '경비실'];
       x.font = '11px sans-serif'; x.textAlign = 'left'; zones.forEach((z, i) => { const yy = 42 + i * 18; x.fillStyle = '#5a1010'; x.beginPath(); x.arc(16, yy, 5, 0, 7); x.fill(); x.fillStyle = '#111'; x.fillText(z, 28, yy + 4); });
       x.fillStyle = '#1a8a3a'; x.beginPath(); x.arc(130, 50, 6, 0, 7); x.fill(); x.fillStyle = '#111'; x.fillText('교류전원', 142, 54);
       x.fillStyle = '#444'; x.fillText('예비전원', 142, 74); x.fillText('주경종', 142, 94); x.fillText('지구경종', 142, 114);
-      x.fillStyle = '#333'; for (let i = 0; i < 6; i++) x.fillRect(110 + (i % 3) * 26, 150 + ((i / 3) | 0) * 30, 20, 18);
+      for (let i = 0; i < 6; i++) { const X = 110 + (i % 3) * 26, Y = 150 + ((i / 3) | 0) * 30; x.fillStyle = '#8d8a80'; x.fillRect(X - 1, Y - 1, 22, 20); x.fillStyle = i === 5 ? '#7a2018' : '#34363a'; x.fillRect(X, Y, 20, 17); x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(X, Y, 20, 3); }
+      x.fillStyle = '#6a675f'; for (let j = 0; j < 7; j++) for (let k = 0; k < 9; k++) { x.beginPath(); x.arc(18 + k * 7, 192 + j * 6, 1.5, 0, 7); x.fill(); } x.strokeStyle = 'rgba(60,58,50,.45)'; x.lineWidth = 1; x.strokeRect(6, 30, 88, 150); x.strokeRect(100, 36, 86, 92); x.strokeRect(100, 138, 86, 66);
       map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; }
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(.52, .66), new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0xcfccc2, roughness: .6 })); face.position.set(0, 0, .161); g.add(face);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(.52, .66), new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0xcfccc2, roughness: .6 })); face.position.set(-.004, 0, .1605); g.add(face);
     group.add(g); receiver = g; }
 
   // 비상 회로 표시: exit = 유도등(늘 켜짐 · 축전지), emerg = 상용 전원 끊김 (수신기 '예비전원' 등 · 통로유도등 그대로)

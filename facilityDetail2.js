@@ -27,9 +27,9 @@ class Kit {
   done() { for (const [k, list] of Object.entries(this.b)) { const g = mergeGeometries(list.map(q => { const n = q.clone(); for (const a of Object.keys(n.attributes)) if (!['position', 'normal', 'uv'].includes(a)) n.deleteAttribute(a); return n; }), false); if (!g) continue; g.computeBoundingSphere();
     const m = new THREE.Mesh(g, P[k]()); m.userData.dynamic = true; m.receiveShadow = true; m.name = 'fd2_' + k; this.parent.add(m); } this.b = {}; }
 }
-function guard(G) {   // 당직실 벽 소품만 (금고 · CCTV · 문 · 무전기 · 일지 동작은 그대로): 출입문 안 매트 (동벽 열쇠함은 기존 보관함과 겹쳐 뺐다)
+function guard(G) {   // 경비실 출입문 안 매트
   if (!G) return; const K = new Kit(G);
-  K.box('grate', .78, .012, .5, 6.97, .028, 67.45);
+  K.box('grate', .78, .012, .5, 8.42, .028, 66.36);
   K.done();
 }
 

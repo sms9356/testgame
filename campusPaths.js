@@ -15,7 +15,7 @@ const CELL = .2, X0 = -130, X1 = 130, Z0 = -100, Z1 = 90;
 const KIND = { walk: 1, plaza: 2, road: 3 };
 // 길을 깔지 않는 자리: 시설 · 코트 · 경기장 · 정자 · 기념석 · 모래밭 · 운동장 잔디
 const KEEP_OUT = [[49, 65, 28, 48], [72, 96, -5, 21], [51, 65, -1.5, 13.5], [73, 95, 30, 48], [58.9, 68.1, 14.8, 21.2], [65, 66.2, -50.8, -47.2], [-20.4, -12.7, -44.2, -37.8], [-25.2, -21.8, -44.4, -39.3], [31.2, 38.8, -52, -45],
-  [-30.6, -19.4, 55.2, 60.5], [-14.3, -8.8, 60.4, 66.6], [-22.2, -17.6, 62.4, 65.7], [3.9, 11.6, 59.3, 68.2], [-27.2, 27.2, 14.9, 53.4], [50.7, 60.2, -26.2, -16.4], [53.0, 62.8, -13.2, -9.6], [-5.2, 11.2, -60.2, -44.0], [-26.6, 8.6, -96.5, -75.5]];
+  [-30.6, -19.4, 55.2, 60.5], [-14.3, -8.8, 60.4, 66.6], [-22.2, -17.6, 62.4, 65.7], [3.9, 14.7, 61.7, 68.7], [-27.2, 27.2, 14.9, 53.4], [50.7, 60.2, -26.2, -16.4], [53.0, 62.8, -13.2, -9.6], [-5.2, 11.2, -60.2, -44.0], [-26.6, 8.6, -96.5, -75.5]];
 if (typeof window !== 'undefined') window.__pathKEEP = KEEP_OUT;   // world.js 도 NET 을 읽는다 (node 시험에선 window 없음)
 const near = (a, b) => Math.abs(a - b) < .05;
 
@@ -52,7 +52,7 @@ export function relayCampusPaths({ world, footprints = [] }) {
   const nx = Math.round((X1 - X0) / CELL), nz = Math.round((Z1 - Z0) / CELL), G = new Uint8Array(nx * nz);
   const paint = (x1, x2, z1, z2, v) => { const i1 = Math.max(0, Math.round((x1 - X0) / CELL)), i2 = Math.min(nx, Math.round((x2 - X0) / CELL)), k1 = Math.max(0, Math.round((z1 - Z0) / CELL)), k2 = Math.min(nz, Math.round((z2 - Z0) / CELL)); for (let k = k1; k < k2; k++) G.fill(v, k * nx + i1, k * nx + i2); };
   rects.forEach(r => paint(r[0], r[1], r[2], r[3], KIND[r[4]]));
-  const blocks = [...Object.values(ZONES).map(Z => [Z.cx - Z.W / 2, Z.cx + Z.W / 2, Z.cz - Z.D / 2, Z.cz + Z.D / 2]), ...footprints, ...KEEP_OUT, [4.8, 11.4, 59.6, 67.9]];   // + 경비동
+  const blocks = [...Object.values(ZONES).map(Z => [Z.cx - Z.W / 2, Z.cx + Z.W / 2, Z.cz - Z.D / 2, Z.cz + Z.D / 2]), ...footprints, ...KEEP_OUT, [5.3, 14.1, 62.3, 66.9]];   // + 경비실
   const inBlock = (x, z) => blocks.some(b => x > b[0] - .1 && x < b[1] + .1 && z > b[2] - .1 && z < b[3] + .1);
   blocks.forEach(b => paint(b[0] - .05, b[1] + .05, b[2] - .05, b[3] + .05, 0));
   // 2-1) 테두리: 잔디 · 다른 포장과 맞닿은 바깥 한 칸

@@ -48,9 +48,8 @@ export function drawMap(ctx, W, H, o) {
     fillRect(-68.9, -3, -54.9, 25, '#3a3030'); box3D(-68.9, -3, -54.9, 25, 3.9, '#3a3030', '#584842', '#261e1c');   // 급식실 (운동장 서쪽)
     fillRect(41, -77, 65, -39, '#2a3a46');   box3D(41, -77, 65, -39, 7.8, '#2a3a46', '#3c586c', '#1a2630');   // 수영장 (동쪽)
     fillRect(GUARD_SPUR.x1, GUARD_SPUR.z1, GUARD_SPUR.x2, GUARD_SPUR.z2, '#55554b');
-    // 경비동: 관제실 · 열쇠보관실 (북) + 당직실 (남, 예전 경비실 자리)
-    box3D(4.8, 59.6, 11.4, 64.95, 2.8, '#4a4a40', '#6a6a5c', '#2c2c26'); box3D(GUARD_LAYOUT.originX, GUARD_LAYOUT.originZ - GUARD_LAYOUT.depth, GUARD_LAYOUT.originX + GUARD_LAYOUT.width, GUARD_LAYOUT.originZ, 2.8, '#4a4a40', '#6a6a5c', '#2c2c26');
-    strokeRect(8.0, 59.6, 8.0, 64.95, '#9a9a8a', 1);
+    // 경비실 한 동 (guardPlan.js): 근무실 | 탕비 · 열쇠보관실 / 숙직실
+    { const g = GUARD_LAYOUT, x1 = g.originX, z2 = g.originZ, x2 = x1 + g.width, z1 = z2 - g.depth; box3D(x1, z1, x2, z2, 2.9, '#4a4a40', '#6a6a5c', '#2c2c26'); strokeRect(9.76, z1, 9.76, z2, '#9a9a8a', 1); strokeRect(9.76, 64.56, x2, 64.56, '#9a9a8a', 1); }
     if (!o.rb) {   // 예전 별관 · 본관 측면 볼륨 (재건축 전 지도)
       fillRect(-20, -25 - ANNEX_DZ, 20, -13.5 - ANNEX_DZ, '#3a4248');
       strokeRect(-20, -25 - ANNEX_DZ, 20, -13.5 - ANNEX_DZ, '#8a8a80', 1.5);
@@ -79,10 +78,10 @@ export function drawMap(ctx, W, H, o) {
     box3D(-99, 35, -77, 49, 9.0, '#48342e', '#6a4c42', '#2a1e1a');     // 학생회관·동아리관 3D 볼륨 (인도 z=54~57.2 북쪽에 깔끔히 배치!)
     fillRect(-13.8, 61.2, -9.2, 65.8, '#4a3828');                                                      // 청운정(육각정)
     if (labels) {
-      // 캠퍼스 이름표는 모아 두었다가 건물을 다 그린 뒤 겹치지 않게 한 번에 (경비동 · 경비실 겹침, 건물에 가려 잘리던 이름 방지)
+      // 캠퍼스 이름표는 모아 두었다가 건물을 다 그린 뒤 겹치지 않게 한 번에 (이름 겹침, 건물에 가려 잘리던 이름 방지)
       campusLab('운동장(트랙·축구장)', X(0), Y(36)); campusLab('조회대', X(PODIUM.cx), Y(PODIUM.z1 - .6)); campusLab('스탠드', X((STAND.x1 + STAND.x2) / 2), Y(standBack - .4));
       campusLab('야외농구장', X(58), Y(7)); campusLab('체육관', X(90), Y(-30)); campusLab('급식실', X(-61.9), Y(11)); campusLab('수영장', X(53), Y(-58));
-      campusLab('경비동', X(8.1), Y(62.4)); campusLab('경비실·당직실', X(GUARD_LAYOUT.cx), Y(GUARD_LAYOUT.cz)); campusLab(o.rb ? '본관(1~4F)' : '', X(0), Y(-5.2)); campusLab(o.rb ? '별관(1~3F)' : '별관(1~3F)', X(0), Y(o.rb ? -30 : -19.25 - ANNEX_DZ));
+      campusLab('경비실', X(GUARD_LAYOUT.cx), Y(GUARD_LAYOUT.cz)); campusLab(o.rb ? '본관(1~4F)' : '', X(0), Y(-5.2)); campusLab(o.rb ? '별관(1~3F)' : '별관(1~3F)', X(0), Y(o.rb ? -30 : -19.25 - ANNEX_DZ));
       campusLab('대강당', X(-50.7), Y(41.7)); campusLab('중정', X(MEGA.court.x), Y(MEGA.court.z));
       campusLab('◀ 서문(탈출구)', X(-106), Y(55.6)); campusLab('정문', X(0), Y(GATE_Z) - 8);
       campusLab('생태온실', X(-16.5), Y(-41)); campusLab('학우매점', X(63.5), Y(18)); campusLab('야외음악당', X(35.0), Y(-48.5));

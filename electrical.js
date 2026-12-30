@@ -235,8 +235,8 @@ export function installElectrical(ctx) {
     // 본관 · 별관: 층마다 EPS 분전반(이미 있는 강판 함체) 자리에 조작 지점만
     if (RBG) for (const [bid, b] of [['main', RBG.MAIN], ['annex', RBG.ANX]]) for (const q of (b.props || [])) { if (q.kind !== 'panel') continue;
       const [x, z] = b.toWorld(q.x, q.z), [x2, z2] = b.toWorld(q.x, q.z + 1); addPanel(bid, x, q.y - .3, z, x2 - x, z2 - z, { visual: false, rbY: Math.floor(q.y / RBG.MAIN.spec.FH) * RBG.MAIN.spec.FH }); }
-    // 경비실(경비동 별관) 벽 분전반 모델: 외등 · 경비동
-    addPanel('ext', 11.4 - .15 - .02, 1.0, 60.4, -1, 0, { visual: false });
+    // 경비실 탕비 칸 벽 분전반: 외등 · CCTV · 경비실
+    addPanel('ext', 9.82, 1.3, 62.98, 1, 0, { visual: false });
   }
   function facPanels() { for (const c of circuits) { if (c.type !== 'grp' || facPanelDone.has(c.bld)) continue; const first = circuits.find(q => q.type === 'grp' && q.bld === c.bld && (q.sw.lvl || 0) === 0) || c; facPanelDone.add(c.bld); panelBeside(c.bld, first, { y0: (first.sw.lvl || 0) * 3.6 }); } }
 

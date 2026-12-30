@@ -95,7 +95,7 @@ def SINK():   # 스테인리스 개수대 .90 × .50 × .80 (수전 끝 1.02): �
     for A, B in zip(rings, rings[1:]): [bm.faces.new((A[k], A[(k + 1) % K], B[(k + 1) % K], B[k])) for k in range(K)]
     bm.faces.new(rings[-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.faces.ensure_lookup_table(); bm.normal_update(); bm.faces[0].normal.z < 0 and bmesh.ops.reverse_faces(bm, faces=bm.faces); me = bpy.data.meshes.new('b'); bm.to_mesh(me); bm.free(); add(me, inox, smooth=True)
     disc((cx, H - .1715, cz), .036, .002, kick, 'y', 16); [disc((cx + .018 * C(k * PI2 / 6), H - .170, cz + .018 * S(k * PI2 / 6)), .0035, .001, ventm, 'y', 5) for k in range(6)]
-    box(-X, X, H - .17, H, Z - .006, Z, inox, .003); [box(*sorted((q * X, q * (X - .006))), H - .17, H, -Z + .02, Z - .005, inox, .002) for q in (-1, 1)]; box(-X, X, H - .02, H + .085, -Z, -Z + .024, inox, .004); box(-X + .006, X - .006, H - .172, H - .168, -Z + .02, Z - .006, tubg)
+    box(-X, X, H - .17, H, Z - .006, Z, inox, .003); [box(*sorted((q * X, q * (X - .006))), H - .17, H, -Z + .02, Z - .005, inox, .002) for q in (-1, 1)]; box(-X, X, H - .02, H + .085, -Z, -Z + .024, inox, .004); box(-X + .006, X - .006, H - .182, H - .178, -Z + .02, Z - .006, tubg)
     for x in (-X + .025, X - .025):
         for z in (-Z + .04, Z - .03): tube([(x, .0, z), (x, H - .16, z)], .0165, tubg, 8); disc((x, 0, z), .021, .03, rubber, 'y', 8)
     box(-X + .02, X - .02, .135, .143, -Z + .03, Z - .02, inox, .002); box(-X + .02, X - .02, .115, .140, Z - .026, Z - .020, inox, .002)

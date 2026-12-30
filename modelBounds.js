@@ -2648,22 +2648,6 @@ export const MODEL_BOUNDS = {
     0.946,
     0.22
   ],
-  "guard/SM_GRD_SWF": [
-    -0.66,
-    -0.16,
-    -0.22,
-    0.66,
-    1.1,
-    0.32
-  ],
-  "guard/SM_GRD_SWS": [
-    -0.2825,
-    0,
-    -0.018,
-    0.2825,
-    1.018,
-    0.018
-  ],
   "guard/SM_GRD_GRIL": [
     -0.75,
     -0.55,
@@ -2687,14 +2671,6 @@ export const MODEL_BOUNDS = {
     0.075,
     0.0742,
     0.1717
-  ],
-  "guard/SM_GRD_LEDG": [
-    -0.31,
-    -0.15,
-    0,
-    0.31,
-    0.1,
-    0.28
   ],
   "guard/SM_GRD_FRMP": [
     -0.85,

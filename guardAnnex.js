@@ -145,11 +145,11 @@ const paperMesh = (G, geos, name) => { const m = new THREE.Mesh(fuse(geos), pape
 function buildPapers(Z) {
   const k = kitOf, mail = k('mail'), nt = k('notice'), nm = k('name'), bar = k('barr'), eq = k('eqbox'), pn = k('panel'), kl = k('keylog'), vl = k('vlog'), pt = k('patrol'), ru = k('rule'), A = ANCHORS;
   // 바깥: 현판 · 게시물 넷 · 우편함 이름 셋 · 차단대 글씨 · 창구 안내
-  paperMesh(Z.ext, [plate('plaque', .132, .53, nm.x, nm.y, nm.z, nm.ry, 0, .0318), ...[-.415, -.170, .170, .415].map((x, i) => plate('news' + i, .212, .300, nt.x - x, nt.y + [.10, -.02, .06, -.08][i], nt.z, nt.ry, [.012, -.02, .016, -.008][i], .053)),
+  paperMesh(Z.ext, [plate('plaque', .132, .53, nm.x, nm.y, nm.z, nm.ry, 0, .0318), ...[-.415, -.170, .170, .415].map((x, i) => plate('news' + i, .212, .300, nt.x - x, nt.y + [.10, -.02, .06, -.08][i], nt.z, nt.ry, [.012, -.02, .016, -.008][i], .0572)),
     ...[0, 1, 2].map(i => plate('mail' + i, .072, .0225, mail.x - .521 + 1.042 * (i / 3 + 223 / 1344), mail.y - .1046, mail.z, mail.ry, 0, .1425)), ...(isLite() ? [] : [plate('barr', .92, .20, bar.x, .73, bar.z, bar.ry, 0, .048)]), plate('window', .29, .11, 5.378, 1.25, 65.72, -HP)], 'GUARD_PAPER_ext');
   // 근무실: 달력 · 교대표 · 연락망 · 예비 열쇠 글씨 + 책상 · 관제대 위 장부
   const D79 = .79 + D.FL, pads = [['#brown', 0, 0], ['#navy', .021, .07], ['#green', .042, -.09]].map(([c, y, a]) => move(fuse([cell(slab(.21, .29, .003, .004, .001), c), move(cell(slab(.204, .284, .015, .003, .001), '#cream'), 0, .003, 0), move(cell(slab(.21, .29, .003, .004, .001), c), 0, .0178, 0)]), 0, y, 0, a));
-  paperMesh(Z.office, [plate('calendar', .32, .397, 5.512, 1.50, k('calendar').z, HP), plate('roster', .32, .411, 5.512, 1.50, k('roster').z, HP), plate('contacts', .23, .307, k('contacts').x, 1.45, 62.512, 0), plate('spare', .106, .036, eq.x, eq.y + .155, eq.z, eq.ry, 0, .1225), plate('keyLabel', .36, .052, eq.x, eq.y + .30, eq.z, eq.ry, 0, .006),
+  paperMesh(Z.office, [plate('calendar', .32, .397, 5.512, 1.50, k('calendar').z, HP), plate('roster', .32, .411, 5.512, 1.50, k('roster').z, HP), plate('contacts', .23, .307, k('contacts').x, 1.45, 62.512, 0), plate('spare', .106, .036, eq.x, eq.y + .155, eq.z, eq.ry, 0, .1250), plate('keyLabel', .36, .052, eq.x, eq.y + .30, eq.z, eq.ry, 0, .006),
     move(openBook('ledger', .33, .235, .017, '#green'), kl.x, D79, kl.z, kl.ry), move(openBook('diary', .30, .215, .015, '#navy'), A.guardlog.x, D79, A.guardlog.z, HP - .10), move(openBook('visit', .29, .122, .010, '#brown'), vl.x, 1.03, vl.z, HP),
     ...pads.map(q => move(q, A.glog.x, D79, A.glog.z, HP + .12))], 'GUARD_PAPER_office');
   // 뒷방: 순찰 약도 · 근무 수칙 · 분전반 글씨

@@ -19,7 +19,7 @@ export const GUARD_KIT = [...own,
   row(g('SASH'), SASH, { zone: 'ext' }), ...BLINDS.map(b => ({ name: g('BLND'), x: b.x, y: b.y, z: b.z, ry: b.ry, v: b.s, zone: 'ext' })),
   ...LEAVES.filter(l => l.id !== 'dMain').map(l => row(l.m, l, { zone: 'back' })), row(g('KCAB'), kitOf('keycab'), { zone: 'back' }),
   ...LAMPS.filter(l => l.kind === 'tube').map(l => ({ name: g('FLUO'), x: l.x, y: 2.72, z: l.z, ry: l.ry, zone: zoneOf(l.x, l.z) })),
-  { name: 'fac/SM_FAC_EXLD', ...FIRE.exit, y: FIRE.exit.y - .11, id: 'exitLight', zone: 'office' }, { name: 'fac/SM_FAC_EMLT', ...FIRE.emerg, id: 'emergLight', zone: 'office' },   // 출입문 위 피난구유도등 · 비상등 (빛나는 판은 rebuild/exitPanel.js)
+  { name: 'fac/SM_FAC_EXLD', ...FIRE.exit, y: FIRE.exit.y - .11, z: FIRE.exit.z - .013, id: 'exitLight', zone: 'office' }, { name: 'fac/SM_FAC_EMLT', ...FIRE.emerg, id: 'emergLight', zone: 'office' },   // 출입문 위 피난구유도등 · 비상등 (빛나는 판은 rebuild/exitPanel.js)
   { name: g('PIN'), x: SITE.cx, y: 0, z: SITE.cz, ry: 0, zone: 'office' }, { name: g('PEX'), x: SITE.cx, y: 0, z: SITE.cz, ry: 0, zone: 'ext' }];
 // 실사 소품 (world.js model 로 놓아 조사 글 · 중복 정리가 예전처럼 따라온다)
 export const GUARD_PROPS = KIT.filter(k => GLTF.test(k.m)).map(k => row(k.m, k, { id: k.id, y: k.ext ? .285 : k.on === 'w' ? k.y : D.FL }));

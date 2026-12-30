@@ -1,4 +1,4 @@
-# 경비실 (당직실 · 관제실 · 열쇠보관실) 장비 · 가구 → assets/models/guard/SM_GRD_*.glb
+# 경비실 (근무실 · 열쇠보관실 · 숙직실) 장비 · 가구 → assets/models/guard/SM_GRD_*.glb
 #   blender -b --factory-startup --python tools/tex/guard_kit.py -- <출력 폴더> [미리보기 앞이름 또는 -] [이름,이름] [fast]
 #   좌표 · 재질 규칙은 room_kit.py 와 같다 (정면 +z · 원점 = 밑면 가운데 · 벽걸이는 벽 쪽 가운데 · 문짝은 경첩 밑 · 상표 · 글씨 없음)
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -187,23 +187,12 @@ def BARR():   # 접이식 차단대 1.10 × .45 × .95 (글씨 판은 게임이 
     for q in (-1, 1): tube([(q * .52, .02, .20), (q * .50, .93, .0)], .016, whitep, 8); tube([(q * .52, .02, -.20), (q * .50, .93, .0)], .016, whitep, 8); [disc((q * .52, 0, z), .02, .025, rubber, 'y', 8) for z in (-.2, .2)]
     tube([(-.50, .93, 0), (.50, .93, 0)], .016, whitep, 8); box(-.50, .50, .60, .86, .032, .040, whitep, .003); tube([(-.51, .30, .14), (.51, .30, .14)], .011, whitep, 6)
     for k in range(6): a = -.50 + k * .1667; box(a, a + .0834, .40, .50, .108, .116, orangep, .002); box(a + .0834, a + .1667, .40, .50, .108, .116, whitep, .002)
-def SWF():   # 접수창 틀 1.20 × 1.10 (원점 = 창 아래 가운데 · 벽 가운데, 바깥 +z) : 오른쪽 고정 창 + 안팎 선반. 미닫이는 SWS
-    X, H, b = .60, 1.10, .035; [box(*sorted((q * X, q * (X - b))), 0, H, -.06, .06, alu, .002) for q in (-1, 1)]; box(-X, X, H - b, H, -.06, .06, alu, .002); box(-X, X, 0, b, -.06, .06, alu, .002); [box(-X + b, X - b, b, b + .012, z - .003, z + .003, alu) for z in (-.02, .02)]
-    for a in ((0, .030, b, H - b), (X - b - .030, X - b, b, H - b), (.030, X - b - .030, b, b + .05), (.030, X - b - .030, H - b - .04, H - b)): box(*a, .010, .030, alu, .002)
-    box(.030, X - b - .030, b + .05, H - b - .04, .018, .022, GLASS); box(-X - .06, X + .06, -.030, .0, .076, .32, steel, .004, 2); [prism([(.08, -.03), (.28, -.03), (.08, -.16)], x - .004, x + .004, steel) for x in (-.45, .45)]; box(-X, X, -.022, .0, -.22, -.06, dtop, .004, 2)
-def SWS():   # 접수창 미닫이 .565 × 1.03 (원점 = 아래 가운데)
-    X, H = .2825, 1.018
-    for a in ((-X, -X + .032, 0, H), (X - .032, X, 0, H), (-X + .032, X - .032, 0, .05), (-X + .032, X - .032, H - .04, H)): box(*a, -.010, .010, alu, .002)
-    box(-X + .032, X - .032, .05, H - .04, -.002, .002, GLASS); box(-X + .008, -X + .024, .44, .56, -.018, .018, black, .003)
 def GRIL():   # 방범창 1.50 × 1.10 (원점 = 가운데 · 벽 바깥면)
     [box(-.75, .75, y - .009, y + .009, .035, .053, wsteel, .001) for y in (-.52, 0, .52)]; [tube([(-.70 + k * .1167, -.55, .044), (-.70 + k * .1167, .55, .044)], .0085, wsteel, 7) for k in range(13)]; [box(x - .02, x + .02, y - .02, y + .02, 0, .04, wsteel, .002) for x in (-.73, .73) for y in (-.52, .52)]
 def CNPY():   # 문 위 차양 1.20 × .70 (원점 = 벽 · 아래)
     prism([(0, .10), (.70, .02), (.70, .045), (0, .125)], -.60, .60, wsteel); box(-.60, .60, .0, .045, .690, .705, silver, .002); [prism([(0, .10), (.70, .02), (.70, .012), (0, -.02)], x - .005, x + .005, wsteel) for x in (-.595, .595)]; [tube([(x, -.22, .01), (x, .035, .50)], .010, wsteel, 8) for x in (-.45, .45)]; [box(x - .03, x + .03, -.27, -.18, 0, .008, wsteel, .002) for x in (-.45, .45)]
 def WLMP():   # 외벽 등 Ø.15 × .17 (원점 = 벽 · 가운데) : 우윳빛 유리 + 철망
     disc((0, 0, 0), .075, .028, black, seg=22); n = len(PARTS); lathe([(.056, .0), (.058, .06), (.048, .105), (.025, .128), (0, .132)], (0, 0, 0), tubew, 20); [tube([(.066 * C(a), .0, .066 * S(a)), (.066 * C(a), .07, .066 * S(a)), (.045 * C(a), .125, .045 * S(a)), (0, .145, 0)], .003, black, 5) for a in [k * math.pi / 3 for k in range(6)]]; ring((0, .05, 0), .068, .003, black, 20, 'y'); shift(n, 0, 0, .024, (HP, 0, 0))
-def LEDG():   # 장부 선반 .62 × .28 (벽 · 원점 = 선반 밑) : 펼친 장부 · 볼펜
-    box(-.31, .31, 0, .020, 0, .28, dwood, .004, 2); box(-.31, .31, .020, .034, .268, .28, dwood, .002); [prism([(.0, .0), (.20, .0), (.0, -.15)], x - .008, x + .008, dwood) for x in (-.25, .25)]
-    box(-.215, .215, .021, .028, .025, .255, wine, .002); [box(*sorted((q * .004, q * .204)), .028, .037, .035, .245, paper, .002) for q in (-1, 1)]; turn(disc((.03, .0415, .12), .0042, .14, navy, 'x', 8), (0, .5, 0), (.10, .04, .12)); tube([(.285, .02, .05), (.285, .10, .05)], .012, black, 8)
 def FRMP():   # 게시판 틀 1.70 × 1.00 (원점 = 가운데 · 벽) : 코르크
     frame(1.70, 1.0, .022, .035, alu); box(-.82, .82, -.47, .47, 0, .006, cork, skip='N')
 def RCHG():   # 무전기 충전대 .34 × .13 : 무전기 3
@@ -261,5 +250,5 @@ def SLPR():   # 슬리퍼 한 켤레 .25 × .28
     for q, t in ((-1, .10), (1, -.22)):
         x = q * .062; n = len(PARTS); cushion(0, .0, 0, .100, .270, .020, black, .008, .002, 28, .75); cushion(0, .018, 0, .094, .262, .008, navy, .004, .002, 28, .75)
         grid(lambda u, v, s: (.0475 * math.cos(math.pi * (1 - u)), .012 + (.052 - .010 * v) * S(math.pi * u) + s * .002, .015 + .085 * v), 14, 4, navy, True); shift(n, x, 0, q * .012, (0, t, 0))
-KIT = dict(CONS=(CONS, 1024), MWALL=(MWALL, 1024), CTRL=(CTRL, 512), VCRS=(VCRS, 512), RKB=(RKB, 1024), RKD=(RKD, 512), GDSK=(GDSK, 1024), LAMP=(LAMP, 512), GLKO=(GLKO, 1024), GLKD=(GLKD, 512), MFB=(MFB, 512), MFD=(MFD, 512), KETL=(KETL, 512), HEAT=(HEAT, 512), WFAN=(WFAN, 512), WFANB=(WFANB, 256), UNIF=(UNIF, 1024), WSHF=(WSHF, 512), RDIO=(RDIO, 512), INTP=(INTP, 512), GSWB=(GSWB, 512), COT=(COT, 1024), LOST=(LOST, 512), KPNL=(KPNL, 1024), GEARA=(GEARA, 512), GEARB=(GEARB, 512), GEARC=(GEARC, 512), CONE=(CONE, 512), BARR=(BARR, 512), SWF=(SWF, 512), SWS=(SWS, 256), GRIL=(GRIL, 256), CNPY=(CNPY, 512), WLMP=(WLMP, 256), LEDG=(LEDG, 512), FRMP=(FRMP, 512), RCHG=(RCHG, 512), TVST=(TVST, 1024), PTCK=(PTCK, 512), ALRM=(ALRM, 256), VSTR=(VSTR, 512), NEWS=(NEWS, 512), BROM=(BROM, 512), FLUO=(FLUO, 256), RULF=(RULF, 256), OUTL=(OUTL, 256), SLPR=(SLPR, 256))
+KIT = dict(CONS=(CONS, 1024), MWALL=(MWALL, 1024), CTRL=(CTRL, 512), VCRS=(VCRS, 512), RKB=(RKB, 1024), RKD=(RKD, 512), GDSK=(GDSK, 1024), LAMP=(LAMP, 512), GLKO=(GLKO, 1024), GLKD=(GLKD, 512), MFB=(MFB, 512), MFD=(MFD, 512), KETL=(KETL, 512), HEAT=(HEAT, 512), WFAN=(WFAN, 512), WFANB=(WFANB, 256), UNIF=(UNIF, 1024), WSHF=(WSHF, 512), RDIO=(RDIO, 512), INTP=(INTP, 512), GSWB=(GSWB, 512), COT=(COT, 1024), LOST=(LOST, 512), KPNL=(KPNL, 1024), GEARA=(GEARA, 512), GEARB=(GEARB, 512), GEARC=(GEARC, 512), CONE=(CONE, 512), BARR=(BARR, 512), GRIL=(GRIL, 256), CNPY=(CNPY, 512), WLMP=(WLMP, 256), FRMP=(FRMP, 512), RCHG=(RCHG, 512), TVST=(TVST, 1024), PTCK=(PTCK, 512), ALRM=(ALRM, 256), VSTR=(VSTR, 512), NEWS=(NEWS, 512), BROM=(BROM, 512), FLUO=(FLUO, 256), RULF=(RULF, 256), OUTL=(OUTL, 256), SLPR=(SLPR, 256))
 if __name__ == '__main__': run_kit(KIT, 'GRD')

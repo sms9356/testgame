@@ -40,7 +40,7 @@ import { outTex } from './outdoorTex.js?v=578';
 import { installElectrical } from './electrical.js?v=578';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
 import { installStoreRebuild } from './storeRebuild.js?v=578';   // 학우매점 리디자인 (구역 GLB · 충돌 · 조사 기준점 · 전원)
 import { createNPCVisuals } from './npcVisuals.js?v=578';
-import { installNPCAI } from './npcAI.js?v=578'; import { installCompanion, createTrail, trailPush, createTrailFollower, trailFollowStep, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer, COMP_NAME } from './companion.js?v=578';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
+import { installNPCAI } from './npcAI.js?v=578'; import { installCompanion, createTrail, trailPush, createTrailFollower, trailFollowStep, unseenFrom, insideBoxes, MINA_TALK_MENU, minaTalkAnswer, COMP_NAME, TALK_LABEL } from './companion.js?v=578';   // 방과 후 학교의 사람들: 경비 · 당직 선생님 · 청소 · 남은 학생 (길찾기 · 일정 · 문 · 불 · 전화) — ?nonpc 로 끔
 import { invAnchor } from './invAnchors.js?v=578';
 import { boltAt, shakeAt } from './camFx.js?v=578';
 import { createCampusCctvLive, collectCampusCctvFeeds, cctvScreenMaterial } from './campusCctvLive.js?v=578';
@@ -121,6 +121,7 @@ initI18n();
 const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return 0; const id = mindLineId(text), k = id ? (id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id) : talkVoiceId(text, spk); if (!k) return 0; const info = lineInfo(k); if (!info || info.nofile || isStale(k)) return 0; speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); return VS.dub && !storyQueued() ? info.dur : 0; };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터 · 돌려주는 값: 녹음 길이(초) — 자막이 말보다 먼저 꺼지지 않게
 window.__mindVoice = mindVoice;   // 점검용
 // 「대화하기」 창의 답: 녹음이 있는 줄을 차례로 · 다른 것을 물으면 앞 답은 끊는다 · 이야기 대사 · 통화 · 무전 장면이 나오는 중이면(줄 사이 빈틈 포함) 글로만 · 창을 닫으면(빈 목록) 멈춘다
+let radioHold = 0;   // 무전 키를 누르고 있는 시간 재기 (길게 = 대화 창)
 const storyTalking = () => storyQueued() || partnerTalking() || voBusy || !!MINA_F.chatting || !!CALL.talking || !!CALL.ring;
 let talkSeq = 0, talkOn = false;
 async function sayTalk(lines, spk) {
@@ -2681,7 +2682,8 @@ function choose(title, text, opts) {
     const box = $('choiceBtns'); box.innerHTML = '';
     let settled=false;
     const done = i => { if(settled)return;settled=true; removeEventListener('keydown', kd, true); $('choice').classList.remove('show'); if (hudOn) $('hud').classList.add('show'); sfx.ui(); if (state === 'ui') { state = prev === 'ui' ? 'playing' : prev; if (state === 'playing') lock(); } res(i); };
-    const kd = e => { const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].indexOf(e.code); if (i >= 0 && i < opts.length && !opts[i].lock) { e.preventDefault(); e.stopPropagation(); done(i); } };
+    const kd = e => { if (['Escape', 'Tab', 'KeyI', 'KeyT', K().inv, K().map, K().phone].includes(e.code)) { e.preventDefault(); e.stopPropagation(); const q = opts.findIndex(o => o.esc); if (e.code === 'Escape' && q >= 0) done(q); return; }   // 창이 떠 있는 채로 게임이 풀리지 않게: Esc 는 '그만' 이 있는 창만 닫는다
+      const i = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6'].indexOf(e.code); if (i >= 0 && i < opts.length && !opts[i].lock) { e.preventDefault(); e.stopPropagation(); done(i); } };
     // lock: 잠긴 선택지 — 회색으로 보여 주고 이유를 붙인다 (고를 수 없다)
     opts.forEach((o, i) => { const b = document.createElement('button'); b.innerHTML = `${i + 1}. ${o.label}${o.lock ? `<small>${o.lock}</small>` : o.sub ? `<small>${o.sub}</small>` : ''}`; if (o.lock) { b.disabled = true; b.style.opacity = '.42'; b.style.cursor = 'not-allowed'; } else b.onclick = () => done(i); box.appendChild(b); });
     addEventListener('keydown', kd, true);
@@ -3009,7 +3011,7 @@ addEventListener('keydown', e => {
   if (e.code === K().view) toggleView();
   if (e.code === K().camera) camMode(!CAM.on);
   if (e.code === 'KeyR' && CAM.on) camShoot();
-  if (e.code === K().radio && state === 'playing' && !e.repeat && introDone) { callPartner().catch(() => {}); return; }   // 무전기 호출 (지훈 ↔ 서연)
+  if (e.code === K().radio && state === 'playing' && !e.repeat && introDone) { if (COMP && compOn()) { clearTimeout(radioHold); radioHold = setTimeout(() => { radioHold = 0; compTalk(); }, 420); } else callPartner().catch(() => {}); return; }   // 짧게: 지금 할 일을 묻는다(지훈 ↔ 서연) · 길게: 대화 창
   if ((e.code === K().crouch || e.code === 'ControlLeft') && !e.repeat) { P.crouch = SET.crouchToggle === false ? true : !P.crouch; if (P.crouch) P.runOn = false; }
   if (e.code === K().jump && !e.repeat) tryJump();
   if (e.code === K().throwCan && !(PHYS && PHYS.act(target))) { if (inv.shock > 0) throwShock(); else throwCan(); }   // 쇼트 폭탄이 있으면 캔 대신
@@ -3018,7 +3020,7 @@ addEventListener('keydown', e => {
   if (target && target.type === 'stairs' && !P.hiding && e.code === K().interact) { if (!e.repeat) STH = { code: e.code, dir: 1, t: 0 }; return; }   // E 는 조사 키와 같아서 길게 눌러야 올라간다 (파밍 중 실수 방지)   // 계단: 길게 눌러야 층 이동 (파밍 중 실수 방지)
   if (e.code === K().interact) { if (P.hiding) leaveLocker(); else interact(); }
 });
-addEventListener('keyup', e => { keys[e.code] = false; if (SET.crouchToggle === false && (e.code === K().crouch || e.code === 'ControlLeft') && !P.sitting) P.crouch = false; });
+addEventListener('keyup', e => { keys[e.code] = false; if (radioHold && e.code === K().radio) { clearTimeout(radioHold); radioHold = 0; if (state === 'playing') callPartner().catch(() => {}); } if (SET.crouchToggle === false && (e.code === K().crouch || e.code === 'ControlLeft') && !P.sitting) P.crouch = false; });
 addEventListener('mousemove', e => {
   if (state !== 'playing' && state !== 'dead') return;
   if (!document.pointerLockElement && !DEBUG) return;
@@ -3044,6 +3046,7 @@ function pauseGame() {
   $('loadBtn2').disabled = !hasSave(); $('bakBtn').disabled = !hasSave();
   $('saveInfo').textContent = lastSave ? `마지막 저장: ${fmtAgo(lastSave.savedAt)} · ${lastSave.where || ''}` : '아직 저장하지 않았습니다';
   $('radioBtn2').textContent = compOn() ? partnerAskLabel() : '무전 호출';
+  $('talkBtn2').style.display = COMP && compOn() && introDone ? '' : 'none'; if (COMP) $('talkBtn2').textContent = TALK_LABEL[COMP.who()];
   $('pause').classList.add('show');
 }
 // 소지품 · 일시정지의 '상대에게 묻기' 이름: 동행 모드면 옆에 있는 사람에게 직접 (예: '서연에게 묻기') · 끄면 예전 무전
@@ -3724,6 +3727,9 @@ $('titleBtn').addEventListener('click', () => askConfirm('타이틀로 돌아갈
 $('bakBtn').addEventListener('click', () => askConfirm('이전 저장(백업)을 불러올까요?', '저장하지 않은 진행 상황은 사라집니다.', () => { try { sessionStorage.setItem(AUTO_KEY, 'backup'); } catch (e) { /* ignore */ } location.reload(); }));
 $('loadBtn2').addEventListener('click', () => askConfirm('마지막 저장을 불러올까요?', '저장하지 않은 진행 상황은 사라집니다.', reloadToSave));
 $('resumeBtn').addEventListener('click', () => { lock(); $('pause').classList.remove('show'); state = 'playing'; });
+// 동행과 대화 창: 동행은 목소리로만 함께하므로(모습 없음) 겨눌 데가 없다 → 무전 키를 길게 · 일시정지 메뉴에서 연다
+function compTalk() { if (!COMP || !compOn() || !introDone || state !== 'playing') return; COMP.talk(choose).catch(e => console.warn('[companion talk]', e)); }
+$('talkBtn2').addEventListener('click', () => { if (!introDone) return; $('resumeBtn').click(); setTimeout(compTalk, 80); });
 $('radioBtn2').addEventListener('click', () => { if (!introDone) return; $('resumeBtn').click(); setTimeout(() => callPartner().catch(() => {}), 60); });   // 무전 호출: 패드(일시정지 메뉴) · 마우스 — 게임으로 돌아가 상대를 부른다
 $('retryBtn').addEventListener('click', () => { try { sessionStorage.setItem(AUTO_KEY, 'continue'); } catch (e) { /* ignore */ } location.reload(); });
 $('restartBtn').addEventListener('click', () => askConfirm('처음부터 다시 시작할까요?', '저장된 진행 상황이 지워집니다.', () => { try { clearSlot(localStorage, SKEYS); sessionStorage.setItem(AUTO_KEY, 'new'); } catch (e) { /* ignore */ } location.reload(); }));
@@ -4952,7 +4958,7 @@ let minaAnkleK = 0;
 async function minaTalk() {
   MINA_F.talking = true; let text = MINA_TALK_MENU.open; sayTalk([text], 'mina');
   try { for (let g = 0; g < 20; g++) {
-    const i = await choose(MINA_TALK_MENU.title, text, MINA_TALK_MENU.topics.map(t => ({ label: t.label }))), tp = MINA_TALK_MENU.topics[i]; if (!tp || tp.id === 'bye') break;
+    const i = await choose(MINA_TALK_MENU.title, text, MINA_TALK_MENU.topics.map(t => ({ label: t.label, esc: t.id === 'bye' }))), tp = MINA_TALK_MENU.topics[i]; if (!tp || tp.id === 'bye') break;
     const o = objective() || {}, lines = minaTalkAnswer(tp.id, { ch: o.ch ? hintCh(o) : 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', aired: !!FL.calm }, tp.id === 'ankle' ? minaAnkleK++ : 0);
     MINA_F.lastAnswer = { topic: tp.id, lines }; sayTalk(lines, 'mina'); text = lines.map(x => `<p>${x}</p>`).join(''); } }
   finally { MINA_F.talking = false; sayTalk([], 'mina'); }
@@ -10114,7 +10120,7 @@ function devRadio(st, who) { const w = $('dvWt'); if (!w) return; w.classList.to
 setInterval(() => { if (document.hidden || !$('hud').classList.contains('show')) return; try {
   $('dvClock').textContent = clockText(); $('dvBat').textContent = `🔋 ${Math.round(P.pbat ?? 100)}%`; $('dvPKey').textContent = (K().phone || 'KeyP').replace('Key', '');
   const sig = P.floor === 4 ? 0 : (RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)) ? 2 : 4; [...$('dvSig').children].forEach((b, i) => b.classList.toggle('on', i < sig)); } catch (e) {} }, 500);
-try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: isDialogueActive, speak, subtitle, sfx, now: () => playTime, toast: (t, ttl) => toast(ttl || '무전', t, 'info'),
+try { installPartnerRadio({ voice: mindVoice, mina: () => NPCAI, P, FL, char: () => CHAR, state: () => state, busy: () => isDialogueActive() || !!CALL.talking, speak, subtitle, sfx, now: () => playTime, toast: (t, ttl) => toast(ttl || '무전', t, 'info'),
    companion: () => !!(COMP && compOn() && COMP.enabled()), compNear: () => !!(COMP && COMP.near(8)), compFace: sec => { if (COMP) COMP.waitFor(sec); },   // 동행 모드: 무전 장면 → 옆에서 하는 말 (partnerRadio.js PARTNER_SCENES_IP)
    mind: () => { const o = objective(), c = NPCAI ? NPCAI.context() : { ch: o.ch, main: o.main, where: o.loc && o.loc.where, keys: P.keys | 0, late: !!FL.night && playTime > 900 }; c.ch = hintCh(o); c.room = rbHere(); return c; },   // 무전 상대의 답: 장 · 목표 · 소지품 · 정전 · 지금 있는 곳
    chapter: () => radioCh(objective()), introDone: () => introDone, inside: () => !!(RBG && RBG.inBuilding && RBG.inBuilding(P.x, P.z)), radio: devRadio }); if (DEBUG) window.__pr = { play: playPartnerScene, last: lastPartnerScene, compMode: partnerCompMode, call: callPartner }; } catch (e) { console.warn('[partner radio]', e); }

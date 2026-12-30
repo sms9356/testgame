@@ -514,7 +514,7 @@ export function installCompanion(ctx) {
     const w = who(); let text = TALK_OPEN[w]; ctx.sayTalk?.([text], w);
     try {
       for (let guard = 0; guard < 20; guard++) {
-        const i = await choose(TALK_TITLE[w], text, TALK_TOPICS.map(t => ({ label: t.label })));
+        const i = await choose(TALK_TITLE[w], text, TALK_TOPICS.map(t => ({ label: t.label, esc: t.id === 'bye' })));
         const tp = TALK_TOPICS[i]; if (!tp || tp.id === 'bye') break;
         const c = info().ctx(); const lines = talkAnswer(tp.id, c, w, tp.id === 'small' ? smallK++ : 0);
         C.lastAnswer = { topic: tp.id, lines }; ctx.sayTalk?.(lines, w); text = lines.map(s => `<p>${s}</p>`).join('');

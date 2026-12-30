@@ -39,3 +39,6 @@ test('마주 보고 하는 말: 자막이 녹음보다 먼저 꺼지지 않고, 
   assert.ok(r && subs.length >= 2); for (const [t, sec] of subs) assert.ok(sec > dur(t) + 6, t); assert.equal(partnerTalking(), false);
 });
 test('다른 언어: 새 녹음이 한국어로 나오지 않게 막는 자리가 있다', () => { const s = R('i18n.js'), m = /const KO_ONLY = (\/.*\/);/.exec(s), re = new Function('return ' + m[1])(); for (const id of ['pip_cam_s_0', 'elv_powercut', 'elv_recover']) assert.ok(re.test(id)); for (const id of ['pr_cam_s_0', 'elv_open', 'l_gate_s']) assert.ok(!re.test(id)); assert.match(s, /if \(!v\) return KO_ONLY\.test\(id\)/); });
+test('동행과 대화 창을 여는 길: 무전 키 길게 · 일시정지 메뉴 · Esc 는 그만 이 있는 창만 닫는다', () => {
+  const g = R('game.js'), c = R('companion.js'), h = R('index.html'); assert.match(h, /id="talkBtn2"/); assert.match(g, /\$\('talkBtn2'\)\.addEventListener\('click'/); assert.match(g, /radioHold = setTimeout\(\(\) => \{ radioHold = 0; compTalk\(\); \}, 420\)/);
+  assert.match(g, /if \(radioHold && e\.code === K\(\)\.radio\) \{ clearTimeout\(radioHold\)/); assert.match(c, /esc: t\.id === 'bye'/); assert.match(g, /e\.code === 'Escape' && q >= 0\) done\(q\); return;/); });

@@ -341,7 +341,7 @@ export function installNPCAI({ R, P, isPlaying, subtitle, objective, at, igpu, d
   const MAIN = R.MAIN, ANX = R.ANX || null, FH = MAIN.spec.FH, BLDS = [MAIN, ANX].filter(Boolean);
   const clock = now || (() => performance.now() / 1000);
   const recent = [], subtitle0 = subtitle;   // 최근 민아 대사 (자유 대화 모듈이 읽는다)
-  subtitle = (who, text, dur) => { if (text) { recent.push(text); if (recent.length > 8) recent.shift(); try { voice && voice(text, 'mina'); } catch (e) { /* 자막만 */ } } subtitle0(who, text, dur); };   // 녹음된 민아 대사면 목소리도 (한국어만 · voice/mn_*.mp3)
+  subtitle = (who, text, dur) => { if (text) { recent.push(text); if (recent.length > 8) recent.shift(); try { const s = voice && voice(text, 'mina'); if (s) dur = Math.max(dur, s + .3); } catch (e) { /* 자막만 */ } } subtitle0(who, text, dur); };   // 녹음된 민아 대사면 목소리도 (한국어만 · voice/mn_*.mp3)
   // 말 차례(우선순위 큐) · 반복 제어(줄마다 쿨다운 · 5분 안에 같은 줄 금지) — 모든 자발적 대사는 큐를 지난다
   const GATE = createLineGate({ window: 300, cd: { sound_look: 240, exam_event: 420, sep_found: 600, idle_sit: 900, idle_phone: 900 } }), Q = createSpeechQueue({ max: 6, gap: 1.4 });
   const LS = { said: 0, repeats: 0, byText: new Map() };   // 실제로 나간 민아 대사 통계 (시뮬레이션 · 디버그)

@@ -84,7 +84,7 @@ import * as POOLP from './poolPlan.js?v=578'; import * as YARD from './yardPlan.
 import { initAudio, setVoiceSpot, sfx,at, phoneSync, isCallLine, setProximity, setListener, setAmbience, setBreath, setGhostVoice, setMusic, setVolumes, getVolumes, setGenHum, setRainLevel, setCoil, setAudioHidden, liftHum, sfxCtx, setSfxBusyCheck, setSpace, tickNight } from './audio.js?v=578'; import { installSchoolDoors, updateSchoolDoors } from './schoolDoors.js?v=578'; import { installPerf, perfJump, perfTick as perfStabTick, prewarmFloors, withPerfCamera, poolLum, perfInstanceSource, perfRescanBig, setWarmTargets, installLightAddHook, setInstanceGate } from './perfStabilizer.js?v=578'; import { createLateBatch, outdoorCasts } from './lateBatch.js?v=578'; import { createInteriorCull } from './interiorCull.js?v=578'; import { setVegFarCap, setShrubSink } from './vegModels.js?v=578'; import { installPlants } from './plantBeds.js?v=578';
 import { pondNear } from './pondWater.js?v=578';
 let PLANTS = null;   // 화단 · 산울타리 (v573)
-import { createLiftMirror } from './elevatorMirror.js?v=578'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=578'; import { auditTextures, summarize as texSummary, planBudget, canvasDim, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=578'; import { dropTransmission } from './rebuild/modelRetex.js?v=578'; import { addExitPanel } from './rebuild/exitPanel.js?v=578'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=578'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=578'; import { installStreetscape } from './streetV2.js?v=578'; import { installCampusGrounds } from './campusGrounds2008.js?v=578'; import { installHudV2, tickHudV2 } from './hudV2.js?v=578'; import { installPartnerRadio, tickPartnerRadio, callPartner, askPartnerItem, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode } from './partnerRadio.js?v=578';
+import { createLiftMirror } from './elevatorMirror.js?v=578'; import { collectWarm, warmBatches, programReport, normalizeMaterials, fillWhiteMaps, variantSpread } from './shaderWarm.js?v=578'; import { auditTextures, summarize as texSummary, planBudget, canvasDim, shrinkCanvasSource, dedupeSources, canvasHasher, disposeOrphans } from './vramBudget.js?v=578'; import { dropTransmission } from './rebuild/modelRetex.js?v=578'; import { addExitPanel } from './rebuild/exitPanel.js?v=578'; window.__perfInst = perfInstanceSource; import { upgradePlainMaterials } from './plainUpgrade.js?v=578'; import { relayCampusPaths, cleanupCampus } from './campusPaths.js?v=578'; import { installStreetscape } from './streetV2.js?v=578'; import { installCampusGrounds } from './campusGrounds2008.js?v=578'; import { installHudV2, tickHudV2 } from './hudV2.js?v=578'; import { installPartnerRadio, tickPartnerRadio, callPartner, askPartnerItem, play as playPartnerScene, lastPartnerScene, companionMode as partnerCompMode, partnerTalking } from './partnerRadio.js?v=578';
 import { cookieMaps, fadeShadowEnd, limitShadow, stepShadowFar, SHADOW_IN, SHADOW_OUT } from './flashlight.js?v=578'; import { lampSlots, assignSlots, fadeSlots } from './lampSlots.js?v=578';   // 가까운 등 몇 칸을 서서히 바꿔 켜기
 import { storeExamineProps, storeExamineLine, createStoreAmbience, loadStoreAnchors } from './storeExamine.js?v=578'; let STORE_AMB = null;   // 학우매점 조사 대사 · 주변 소리
 import { installGamepad, promptGlyphs as glyphs0, padActive } from './gamepad.js?v=578'; import { promptHtml, stairsLabel } from './promptText.js?v=578';   // 게임 중 게임패드 (이동 · 시점 · 버튼 → 키 동작)
@@ -96,7 +96,7 @@ import { installRoomLife } from './roomLife.js?v=578';   // 교실 · 특별실 
 import { SITE as BC_SITE, SPOT as BC_SPOT, LEAF as BC_LEAF, KIT as BC_KIT, safeSpot as bcSafe, roomAt as bcRoom } from './bcastPlan.js?v=578'; import { installBcastLife } from './bcastLife.js?v=578'; import { makeBC, makeBcastUI } from './bcastUI.js?v=578'; import { UI as BC_TXT } from './bcastText.js?v=578'; import { cloneModel } from './rebuild/models.js?v=578';   // 방송실: 설계 · 불빛과 상호작용 · 전관방송 장비 화면
 import { installMoreLife } from './moreLife.js?v=578'; import { installStaffLife } from './staffLife.js?v=578';   // 교무실 냉장고 · 캐비닛 · 서랍 · PC · 복합기 · 수도
 import { installInteractionsPlus } from './interactionsPlus.js?v=578';   // 생활 상호작용 보강 (분리수거함 · 청소함 · 창밖 · 커튼 · 학급 게시판 · 수업 종 · 카세트 데크 · 정수기)   // 방 용도별 실사 가구 보강 (상담실 소파 · 교무실 냉온수기 · 창고 선반 …)
-import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy, isStale, speakingWho, storyQueued } from './voice.js?v=578';
+import { VS, saveVS, loadManifest, speak, stopSpeak, subtitle, line, preload, hasBrowserVoice, hasNaturalVoice, engineLabel, lineInfo, registerLines, SUBLOG, logLine, isSpeechBusy, skipSeenLine, subtitleBusy, isStale, speakingWho, storyQueued, cutShort } from './voice.js?v=578';
 import { NEED_PIECES, MAIN_TRUTHS, CHOICE_IDS, ACCUSE, ACCUSE_IDS, ADULTS, ADULT_IDS, CONFRONT_IDS, normalizeStory, migrateStory, applyChoice, applyConfront, lockedReason, offered, confidence, weakAnswers, accuseWrong, readiness, evaluateEnding, e3Strong, stallTier, lostDocs, provenTruths, broadcastTodo, CH_CLOCK, progressClock, reveal, choiceLog, chapterChoices, c3Calls, fmtClock, endingVariant, airKind, ENDING_IDS } from './storyState.js?v=578';   // 이야기 v2 판정
 import { CHOICE_TEXT, ACCUSE_TEXT, ENDING_TEXT, OUTRO_V2, AUTO_HINT, RECALL, NOTES_V2, TUTORIAL, CONFRONT, DOC_LABEL, CHOICE_NAME, READY_TEXT, TRUTH_NAME, CHOICE_RESULT, JOURNAL_CHOICE, CH_SUMMARY, CH_SELECT, C3_NG, CHAPTERS } from './storyV2.js?v=578';   // 이야기 v2 글
 import { CHARACTERS, FACE, LINES, VO, ITEMS, RECIPES, CREDITS, CLUES, CHAR_NOTE, TIMELINE, HYPOTHESES, DEATH_LOG, NOTES as STORY_NOTES, MEMORIES, OUTRO_TYPE, SIDEQUESTS, INTRO_COLD, CHAPTER_BEATS, SMS_FROM, compText, OUTRO_EXTRA_TYPE, HEADQUEST, COLLECT } from './story.js?v=578';
@@ -118,14 +118,15 @@ const bootYield = () => new Promise(r => { const c = new MessageChannel(); c.por
 bootMark('game.js 시작 (import 평가 끝)');
 initI18n();
 // 민아 · 무전 대사 녹음(voice/mn_*.mp3): 한국어일 때 자막과 같은 줄이면 그 클립을 재생 (무전 상대는 'phone' 필터) · 없으면 자막만
-const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return; const id = mindLineId(text), k = id ? (id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id) : talkVoiceId(text, spk); if (!k) return; const info = lineInfo(k); if (info && !info.nofile && !isStale(k)) speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터
+const mindVoice = (text, spk, fx = 'none') => { if (curLang() !== 'ko' || !text) return 0; const id = mindLineId(text), k = id ? (id.startsWith('radio_') ? `mn_${id}_${spk === 'jihun' ? 'j' : 's'}` : 'mn_' + id) : talkVoiceId(text, spk); if (!k) return 0; const info = lineInfo(k); if (!info || info.nofile || isStale(k)) return 0; speak(k, spk === 'mina' && fx === 'none' ? 'spatial' : fx).catch(() => {}); return VS.dub && !storyQueued() ? info.dur : 0; };   // 민아 목소리는 3D 위치(가림 · 잔향) · 무전은 2D 전화 필터 · 돌려주는 값: 녹음 길이(초) — 자막이 말보다 먼저 꺼지지 않게
 window.__mindVoice = mindVoice;   // 점검용
-// 「대화하기」 창의 답: 녹음이 있는 줄을 차례로 · 다른 것을 물으면 앞 답은 끊는다 · 이야기 대사가 나오는 중이면 글로만
+// 「대화하기」 창의 답: 녹음이 있는 줄을 차례로 · 다른 것을 물으면 앞 답은 끊는다 · 이야기 대사 · 통화 · 무전 장면이 나오는 중이면(줄 사이 빈틈 포함) 글로만 · 창을 닫으면(빈 목록) 멈춘다
+const storyTalking = () => storyQueued() || partnerTalking() || voBusy || !!MINA_F.chatting || !!CALL.talking || !!CALL.ring;
 let talkSeq = 0, talkOn = false;
 async function sayTalk(lines, spk) {
-  const my = ++talkSeq; if (storyQueued()) { talkOn = false; return; } if (talkOn) { stopSpeak(); talkOn = false; } if (curLang() !== 'ko' || !VS.dub || isSpeechBusy()) return;
+  const my = ++talkSeq; const was = talkOn; if (was) { cutShort(); talkOn = false; } if (!lines.length || curLang() !== 'ko' || !VS.dub || storyTalking() || (!was && isSpeechBusy())) return;
   const ids = lines.map(t => talkVoiceId(t, spk)).filter(k => { const i = k && lineInfo(k); return i && !i.nofile && !isStale(k); }); if (!ids.length) return;
-  talkOn = true; try { for (const k of ids) { const sec = await speak(k, spk === 'mina' ? 'spatial' : 'none'); if (my !== talkSeq) return; await new Promise(r => setTimeout(r, (sec + .25) * 1000)); if (my !== talkSeq) return; } } catch (e) { /* 글만 */ } finally { if (my === talkSeq) talkOn = false; }
+  talkOn = true; try { for (const k of ids) { const sec = await speak(k, spk === 'mina' ? 'spatial' : 'none'); if (my !== talkSeq || !sec) return; await new Promise(r => setTimeout(r, (sec + .25) * 1000)); if (my !== talkSeq || storyTalking()) return; } } catch (e) { /* 글만 */ } finally { if (my === talkSeq) talkOn = false; }
 }
 const K = () => SET.keys;
 let guardRoomController = null, guardControlProps = [], guardCctvData = null, campusCctv = null;
@@ -265,7 +266,7 @@ const FL = { cam: false, tag: false, calm: false, mina: false, gatekey: false, o
 const msgs = [], clues = [], newItems = new Set();
 let storySession = 0;
 const pendingMessages = new Map();
-function beginStorySession(){++storySession;elvReset();voBusy=false;stopSpeak();document.getElementById('memTint')?.classList.remove('on');++talkRequest;clearTimeout(talkTimer);document.getElementById('dlg')?.classList.remove('show');for(const timer of pendingMessages.values())clearTimeout(timer);pendingMessages.clear();}
+function beginStorySession(){++storySession;++talkSeq;talkOn=false;elvReset();voBusy=false;stopSpeak();document.getElementById('memTint')?.classList.remove('on');++talkRequest;clearTimeout(talkTimer);document.getElementById('dlg')?.classList.remove('show');for(const timer of pendingMessages.values())clearTimeout(timer);pendingMessages.clear();}
 let voBusy = false;   // 중요한 연출(하교 방송) 중에는 휴대폰 메시지를 미룬다
 let chapterShown = 0;
 
@@ -2176,8 +2177,8 @@ function liftEvent(ev, E, near, d) {
   else if (ev === 'jolt') { S.liftJolt(); if (in0) caption('칸이 덜컹 멈췄다'); }
   else if (ev === 'cut' || ev === 'power') { if (in0) S.liftRelay(.8); }
   else if (ev === 'warn') { S.liftWarn(); caption('문이 닫히지 않아 경고음이 울린다'); }
-  else if (ev === 'intercom' && in0) { S.liftIntercom(); LIFTV.Q.length = 0; subtitle('승강기 안내', '정전으로 운행을 멈췄습니다. 문에 기대지 말고 잠시 기다려 주십시오.', 6.2); if (!isSpeechBusy()) speak('elv_powercut', 'pa').catch(() => {}); }
-  else if (ev === 'recover' && in0) { S.liftRelay(1); subtitle('승강기 안내', '가까운 층으로 천천히 움직입니다.', 3.4); if (!isSpeechBusy()) speak('elv_recover', 'pa').catch(() => {}); }
+  else if (ev === 'intercom' && in0) { S.liftIntercom(); LIFTV.Q.length = 0; subtitle('승강기 안내', '정전으로 운행을 멈췄습니다. 문에 기대지 말고 잠시 기다려 주십시오.', 6.2); if (!isSpeechBusy() && !storyTalking()) speak('elv_powercut', 'pa').catch(() => {}); }
+  else if (ev === 'recover' && in0) { S.liftRelay(1); subtitle('승강기 안내', '가까운 층으로 천천히 움직입니다.', 3.4); if (!isSpeechBusy() && !storyTalking()) speak('elv_recover', 'pa').catch(() => {}); }
 }
 // 달리는 소리 (가장 가까운 칸 하나)
 function liftSoundTick() { let b = null, bd = 13; if (RBG && RBG.lifts && P.floor === 0) for (const E of RBG.lifts) { if (!E.ctl.moving() && Math.abs(E.ctl.s.v) < .01) continue; const d = E.rider ? 0 : Math.hypot(E.center[0] - P.x, E.center[1] - P.z, E.y - (P.sh || 0)); if (d < bd) { bd = d; b = E; } }
@@ -4919,11 +4920,11 @@ function minaFollowTick(dt) {
   } else minaTrailTick(dt);   // 격자 밖: 발자취 따라가기 (벽을 뚫지 않음 · 보이지 않을 때만 옮김)
   // 동행 대화: 상황에 맞는 주고받기(더빙)를 한 번씩 — 다 쓰면 예전처럼 짧은 혼잣말 자막
   MINA_F.idleT = Math.hypot(P.x - (MINA_F.px ?? P.x), P.z - (MINA_F.pz ?? P.z)) < .05 ? (MINA_F.idleT || 0) + dt : 0; MINA_F.px = P.x; MINA_F.pz = P.z;
-  if (state === 'playing' && !isSpeechBusy() && !MINA_F.chatting && (MINA_F.talkT -= dt) <= 0) {
+  if (state === 'playing' && !isSpeechBusy() && !storyTalking() && (MINA_F.talkT -= dt) <= 0) {
     const c = MINA_CHAT.find(q => !MINA_F.used?.[q.id] && q.when());
     if (c) { (MINA_F.used ||= {})[c.id] = true; MINA_F.chatting = true; MINA_F.talkT = 28 + Math.random() * 20;
       (async () => { try { const a1 = c.mFirst ? 'mc_' + c.id + '_m' : 'mc_' + c.id + '_' + CK(), a2 = c.mFirst ? 'mc_' + c.id + '_' + CK() : 'mc_' + c.id + '_m'; await line(a1); await wait(350); if (MINA_F.on) await line(a2); } catch (e) {} finally { MINA_F.chatting = false; } })(); }
-    else { MINA_F.talkT = 70 + Math.random() * 60; if (NPCAI && NPCAI.mina.active) NPCAI.chatter(); else { const t = MINA_TALK[(Math.random() * MINA_TALK.length) | 0]; subtitle('민아', t, 3.4); mindVoice(t, 'mina'); } }   // 혼잣말: 10줄 · 5분 안에 같은 줄 없음 · 말 차례 큐
+    else { MINA_F.talkT = 70 + Math.random() * 60; if (NPCAI && NPCAI.mina.active) NPCAI.chatter(); else { const t = MINA_TALK[(Math.random() * MINA_TALK.length) | 0]; subtitle('민아', t, Math.max(3.4, mindVoice(t, 'mina') + .3)); } }   // 혼잣말: 10줄 · 5분 안에 같은 줄 없음 · 말 차례 큐
   }
 }
 // ── 민아 · 격자 밖 따라가기 (예전 floors[f].col 직선 걷기 대신): 동행 주인공(companion.js)과 같은 방식 ──
@@ -4954,7 +4955,7 @@ async function minaTalk() {
     const i = await choose(MINA_TALK_MENU.title, text, MINA_TALK_MENU.topics.map(t => ({ label: t.label }))), tp = MINA_TALK_MENU.topics[i]; if (!tp || tp.id === 'bye') break;
     const o = objective() || {}, lines = minaTalkAnswer(tp.id, { ch: o.ch ? hintCh(o) : 1, main: o.main || '', loc: (o.loc && o.loc.where) || '', aired: !!FL.calm }, tp.id === 'ankle' ? minaAnkleK++ : 0);
     MINA_F.lastAnswer = { topic: tp.id, lines }; sayTalk(lines, 'mina'); text = lines.map(x => `<p>${x}</p>`).join(''); } }
-  finally { MINA_F.talking = false; }
+  finally { MINA_F.talking = false; sayTalk([], 'mina'); }
 }
 // 점검 · 테스트: 민아가 지금 벽 · 가구 속에 있나 (동행 주인공 violation() 과 같은 판정)
 function minaViolation() {
@@ -8043,7 +8044,7 @@ const _plC = new THREE.Vector3();
 function odTick(dt) { const O = world.OD; if (!O) return; O.root.visible = P.floor < 4; if (P.floor > 3) return; _plC.setFromMatrixPosition(camera.matrixWorld); O.tick(dt, { x: _plC.x, z: _plC.z, day: DAY.k, live: !(blackout > 0) && (ELEC?.extLive?.() ?? true), calm: SET.flashReduce || SET.noFlicker || !!SET.reduceMotion || REDUCED.on }); }   // 동상 · 공중전화 · 시계탑 (outdoorBuild.js): 거리 단계 · 바늘 · 부스 불빛
 const odSit = s => { if (SIT.chair || P.hiding) return false; SIT.back = { x: P.x, z: P.z, yaw: P.yaw }; SIT.chair = { f: P.floor, od: true }; P.sitting = true; P.crouch = P.runOn = false; P.x = s.x; P.z = s.z; P.yaw = s.yaw; P.pitch = 0; sfx.creak(); return true; };   // 바깥 의자 (일어나면 서 있던 자리로)
 function plantTick(dt) { if (!PLANTS) return; PLANTS.root.visible = P.floor < 4; if (P.floor < 4) { PLANTS.setQuality(IGPU || qCur === 'low' ? 0 : 1); PLANTS.tick(dt, { cam: _plC.setFromMatrixPosition(camera.matrixWorld), still: !!SET.reduceMotion || REDUCED.on }); } }   // 화단 · 산울타리: 거리 단계 나누기 · 바람 (움직임 줄이기면 멎는다)
-const moreBuddy = (t, s) => { const C = COMP && COMP.state; if (!C || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 7) return; setTimeout(() => { if (state === 'playing' && !isSpeechBusy() && !subtitleBusy()) { subtitle(COMP_NAME[COMP.who()], t, 2.8, COMP.who()); mindVoice(t, COMP.who()); } }, 1500); };   // 같이 다니는 친구가 종류마다 한 번만 거든다
+const moreBuddy = (t, s) => { const C = COMP && COMP.state; if (!C || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 7) return; setTimeout(() => { if (state === 'playing' && !isSpeechBusy() && !subtitleBusy() && !storyTalking()) subtitle(COMP_NAME[COMP.who()], t, Math.max(2.8, mindVoice(t, COMP.who()) + .3), COMP.who()); }, 1500); };   // 같이 다니는 친구가 종류마다 한 번만 거든다
 function pondTick(dt) { const W = world.POND; if (!W || !(P.floor < 4)) return; W.tick(dt, { near: pondNear(P.x, P.z, qCur === 'low' || IGPU ? 12 : 34), camera, flash, hemi, sun: moonLight, day: DAY.k, lit: !(world.campusDesign && world.campusDesign.streetOn === false) && W.sw !== false, still: !!SET.reduceMotion || REDUCED.on, hi: !(qCur === 'low' || IGPU) }); }   // 연못: 물결 · 비친 등과 달 · 손전등이 비춘 바닥 (멀면 셈을 멈춘다)
 function poolTick(dt) {
   const W = PL.water; if (!W || state !== 'playing') return; const S = POOLP.SITE, B = POOLP.BASIN, tgt = FL.poolDrained ? B.empty : B.full;

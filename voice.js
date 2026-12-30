@@ -260,7 +260,12 @@ export const isSpeechBusy = () => storyPending > 0 || isVoicePlaying() || !!(typ
 
 // 더빙 순번: 앞 목소리가 끝날 때까지 기다렸다가 재생한다 (예전엔 새 대사가 앞 대사를 그 자리에서 끊었다)
 //   이야기 대사는 최대 15초 기다린다 · 혼잣말 같은 짧은 대사는 2.5초 안에 차례가 안 오면 소리만 건너뛴다 (자막은 그대로)
-let gate = Promise.resolve(), gateEpoch = 0, shortReq = 0;
+let gate = Promise.resolve(), gateEpoch = 0, shortReq = 0, shortNow = false, shortCut = 0;
+// 지금 나오는(또는 받는 중인) 짧은 말만 끊는다: 차례를 기다리던 이야기 대사 · 자막은 그대로 두고 바로 이어지게 한다 (stopSpeak 는 이야기 대사까지 모두 버린다)
+export function cutShort() {
+  ++shortReq; if (!shortNow) return; shortNow = false; ++shortCut; stopVoice();
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) speechSynthesis.cancel();
+}
 export async function speak(id, fx = 'none', story = false) {
   if (!story && (storyPending || performance.now() < protectedUntil)) return 0;
   const myEpoch = gateEpoch, prev = gate, myShort = story ? 0 : ++shortReq; let release; gate = new Promise(r => { release = r; });
@@ -269,8 +274,9 @@ export async function speak(id, fx = 'none', story = false) {
   const late = await Promise.race([prev.then(() => false), new Promise(r => setTimeout(() => r(true), story ? 15000 : 10000))]);
   if (myEpoch !== gateEpoch) { release(); return 0; }
   if (!story && (late || myShort !== shortReq || storyPending > 0)) { prev.then(release); return 0; }
-  let sec = 0;
+  let sec = 0; const cut = shortCut; shortNow = !story;
   try { sec = await speakNow(id, fx); } catch (e) { release(); throw e; }
+  if (!story && cut !== shortCut) { release(); return 0; }   // 받는 사이에 끊겼다: 어림 길이만큼 자리를 차지하지 않는다
   if (!VS.dub) { release(); return sec; }
   const done = playbackDone, cap = new Promise(r => setTimeout(r, (sec || 0) * 1000 + 1200)), sk = skipSig.p;
   (done ? Promise.race([done, cap, sk]) : Promise.race([new Promise(r => setTimeout(r, (sec || 0) * 1000)), sk])).then(release);

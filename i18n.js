@@ -155,6 +155,8 @@ import { VHOOK, emoFor } from './voice.js?v=578';
 import { playVoice } from './audio.js?v=578';
 // 대사 → 번역문 (쪽지처럼 제목 · 본문 조각으로 등록된 대사는 조각별로 번역해 잇는다)
 export const voiceText = info => (info.parts ? info.parts.map(p => tr(p)).join('. ') : tr(info.text.replace(/<[^>]+>/g, ' '))).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+// v579 에 새로 녹음한 말(동행 모드 장면 · 승강기 정전 안내)은 다른 언어에서 한국어 녹음으로 대신하지 않는다 — 그 언어 목소리가 없으면 예전처럼 글로만
+const KO_ONLY = /^(pip_|elv_(powercut|recover)$)/;
 VHOOK.speak = (id, info, fx) => {
   const code = lang(); if (code === 'ko' || !dict) return null;
   const pid = vpack && (vpack[id] ? id : info.audioFile && vpack[info.audioFile] ? info.audioFile : id), pk = vpack && vpack[pid];   // intro1_j 처럼 audioId 로 같은 녹음을 쓰는 대사는 원본 id 의 팩을 쓴다
@@ -162,7 +164,7 @@ VHOOK.speak = (id, info, fx) => {
     const e = emoFor(id);
     return playVoice(`voice/${code}/${pid}.mp3`, fx, { ...e, rate: 1, pitch: 1, trem: 0, airy: 0, dry: true }).then(r => r ? r.duration : pk.dur);
   }
-  const v = voiceFor(code); if (!v) return null;
+  const v = voiceFor(code); if (!v) return KO_ONLY.test(id) ? info.dur : null;
   const text = voiceText(info).replace(/…+/g, ', ');
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = SPEECH_LANG[code];

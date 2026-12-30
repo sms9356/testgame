@@ -519,7 +519,7 @@ export function installCompanion(ctx) {
         const c = info().ctx(); const lines = talkAnswer(tp.id, c, w, tp.id === 'small' ? smallK++ : 0);
         C.lastAnswer = { topic: tp.id, lines }; ctx.sayTalk?.(lines, w); text = lines.map(s => `<p>${s}</p>`).join('');
       }
-    } finally { C.wait = 1.2; }
+    } finally { C.wait = 1.2; ctx.sayTalk?.([], w); }   // 창을 닫으면 남은 답도 멈춘다
   }
   function reset() { if (LQ.r) LQ.r.off(); C.placed = false; C.mode = 'off'; trail.pts.length = 0; trail.s = 0; TF.on = false; Object.assign(mem, newRemarkMem()); lastDocs = lastKeys = -1; lastCh = 0; SN.pend = null; SN.ghost = false; SN.dark = null; SN.ui = false; C.ghost = null; }
   const api = { voiceOnly: VOICE_ONLY, naive: false, holder, stats, tick, pick, talk, near, violation, reset, trail, follower: TF, state: C, npc: n, mem, setEnabled(v) { const was = enabled; enabled = !!v; if (!enabled) { holder.visible = false; C.vis = false; C.mode = 'off'; stats.mode = 'off'; n.state = 'idle'; n.pn = 0; } else if (!was) { C.placed = false; C.mode = 'off'; } }, enabled: () => enabled, who, waitFor(sec) { C.wait = Math.max(C.wait, sec); }, fire };

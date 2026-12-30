@@ -119,7 +119,8 @@ export const companionMode = () => !!(C && C.companion && C.companion());
 const compNear = () => !!(C.compNear && C.compNear());
 // 대사 길이로 자막 시간 (녹음을 틀지 않는 줄)
 const textSec = t => Math.min(6, Math.max(2.4, String(t).length * .085));
-export async function play(scene, opt = {}) {   // 점검용으로도 쓴다 · opt.ip: 동행 모드 강제(점검)
+export const play = (scene, opt) => run(playScene(scene, opt));
+async function playScene(scene, opt = {}) {   // 점검용으로도 쓴다 · opt.ip: 동행 모드 강제(점검)
   const p = C.char() === 'jihun' ? 'j' : 's', ip = opt.ip ?? companionMode(), lines = (ip ? PARTNER_SCENES_IP : PARTNER_SCENES)[scene][p], orig = PARTNER_SCENES[scene][p]; if (!done().includes(scene)) done().push(scene);
   busyUntil = performance.now() + 60000; const rec = lastScene = { scene, ip, lines: [] };
   for (let i = 0; i < lines.length; i++) {
@@ -144,7 +145,7 @@ let lastScene = null, sceneWait = 0;
 export const lastPartnerScene = () => lastScene;
 export function tickPartnerRadio(dt) {
   if (C && pumpPending()) return;
-  if (!C || C.state() !== 'playing' || performance.now() < busyUntil || C.busy()) return;
+  if (!C || C.state() !== 'playing' || blocked()) return;
   if ((C.t -= dt) > 0) return; C.t = .5; if ((C.pt = (C.pt || 0) - .5) <= 0) { C.pt = 5; ctxNow(); }   // 막힌 시간 추적 (5초마다)
   const { P, FL } = C, ch = C.chapter(), want = [];
   if (C.introDone()) want.push('start');
@@ -159,8 +160,8 @@ export function tickPartnerRadio(dt) {
     if (companionMode() && !compNear() && (sceneWait += .5) < 25) return;
     sceneWait = 0; play(next).catch(() => { busyUntil = 0; }); return; }
   if (companionMode()) return;   // 동행 모드: 무전 잡담 · 확인 무전 없음 (옆에 있는 동행은 companion.js 의 혼잣말로 말한다)
-  if (banterReady()) { banter().catch(() => { busyUntil = 0; }); return; }
-  checkIn().catch(() => { busyUntil = 0; });
+  if (banterReady()) { run(banter()).catch(() => { busyUntil = 0; }); return; }
+  run(checkIn()).catch(() => { busyUntil = 0; });
 }
 
 // ── 무전기 호출(B · 패드는 일시정지 메뉴 '무전 호출'): 상대가 지금 상황(장소 · 목표 · 소지품 · 정전 · 막힌 시간)에 맞춰 답하고, 힌트는 막연 → 장소 → 방법 (답은 말하지 않는다) ──
@@ -177,7 +178,13 @@ let lastRadio = -1e9;
 const names = () => { const me = C.char() === 'jihun' ? 'j' : 's', pa = me === 'j' ? 's' : 'j'; return { me, pa, meN: me === 'j' ? '지훈' : '서연', paN: pa === 'j' ? '지훈' : '서연', paCls: pa === 'j' ? 'jihun' : 'seoyeon', meCls: me === 'j' ? 'jihun' : 'seoyeon' }; };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 // 녹음된 무전 대사(한국어): 말하는 사람(j · s) 목소리로 재생 — 상대 목소리는 무전 필터 · 녹음이 없으면 자막만
-const say = (who, text, radio) => { try { C.voice && C.voice(text, who === 'j' ? 'jihun' : 'seoyeon', radio ? 'phone' : 'none'); } catch (e) { /* 자막만 */ } };
+const say = (who, text, radio) => { try { return (C.voice && C.voice(text, who === 'm' ? 'mina' : who === 'j' ? 'jihun' : 'seoyeon', radio ? 'phone' : 'none')) || 0; } catch (e) { return 0; /* 자막만 */ } };
+// 말 + 자막 + 기다림: 녹음이 자막보다 길면 녹음 길이에 맞춘다 (다음 줄 자막이 뜬 채 앞 줄 목소리가 이어지지 않게)
+const tell = (who, text, radio, name, cls, sec, ms, shown = text) => { const v = say(who, text, radio); C.subtitle(name, shown, Math.max(sec, v ? v + .1 : 0), cls); return wait(Math.max(ms, v * 1000 + 150)); };
+// 지금 두 사람이 말을 주고받는 중인가 (줄 사이 빈틈 포함) — 대화창 · 안내 방송이 끼어들지 않게
+let live = 0;
+const run = p => { live++; const end = () => { live--; }; p.then(end, end); return p; };
+export const partnerTalking = () => live > 0;
 function fx(kind) { try { if (kind === 'beep') C.sfx.beep(); else C.sfx.staticNoise ? C.sfx.staticNoise(.25) : C.sfx.beep(); } catch (e) { /* 소리 없음 */ } }
 // 상대의 답 고르기 (순수 — 테스트에서도 쓴다): 막힌 지 오래면 힌트 먼저 · 처음 온 곳이면 장소 얘기 · 그 밖엔 대사 규칙(npcMind.pickLine)
 export function partnerReply(c, m, t, hd = null) {   // hd: 공용 힌트 감독 — 민아와 같은 단계를 쓴다(겹치거나 어긋난 힌트 없음)
@@ -189,7 +196,7 @@ export function partnerReply(c, m, t, hd = null) {   // hd: 공용 힌트 감독
 // 통화 대기: 다른 무전 · 이야기 대사 · 자막이 나오는 중에 부르면 조용히 실패하지 않고 '통화 중' 을 짧게 보여 주고 줄을 세운다 — 끝나면 바로 연결 (30초 지나면 취소)
 let pend = null;
 export const radioPending = () => !!pend;
-function blocked() { return performance.now() < busyUntil || C.busy(); }
+function blocked() { return live > 0 || performance.now() < busyUntil || C.busy(); }
 function enqueue(kind, arg) {
   if (pend) return pend.p; let res; const p = new Promise(r => { res = r; }); pend = { kind, arg, res, p, until: performance.now() + 30000 };
   try { if (companionMode() && compNear()) { const N = names(); if (C.toast) C.toast(IP_LINES.busy, N.paN); else C.subtitle(N.paN, IP_LINES.busy, 1.6); } else { const t = MINA_LINES.radio_busy[0]; if (C.toast) C.toast(t); else C.subtitle('📻', t, 1.6); } } catch (e) { /* */ }
@@ -198,25 +205,25 @@ function enqueue(kind, arg) {
 function pumpPending() {
   if (!pend) return false; if (performance.now() > pend.until || (C.state() !== 'playing' && C.state() !== 'ui')) { pend.res(false); pend = null; return false; }
   if (C.state() !== 'playing' || blocked()) return true;
-  const q = pend; pend = null; (q.kind === 'item' ? doAskItem(q.arg) : doCall()).then(q.res, () => q.res(false)); return true;
+  const q = pend; pend = null; run(q.kind === 'item' ? doAskItem(q.arg) : doCall()).then(q.res, () => q.res(false)); return true;
 }
 export function callPartner() {
   if (!C || C.state() !== 'playing') return Promise.resolve(false);
   if (blocked() || pend) return enqueue('call');
-  return doCall();
+  return run(doCall());
 }
 // 소지품을 무전으로 물어보기: 카테고리 한 줄 + (막힌 지 오래면) 공용 힌트 한 단계
 export function askPartnerItem(id, name = '') {
   if (!C || C.state() !== 'playing' || !id) return Promise.resolve(false);
   if (blocked() || pend) return enqueue('item', { id, name });
-  return doAskItem({ id, name });
+  return run(doAskItem({ id, name }));
 }
 async function doAskItem({ id, name }) {
   if (companionMode() && compNear()) return ipAskItem({ id, name });   // 동행이 옆에 있으면 직접 묻고, 떨어져 있으면(다른 층 · 멀리) 그때만 무전으로
   const N = names(), line = RL(radioItemLine(id)), m = mem(); busyUntil = performance.now() + 12000; lastRadio = nowS(); m.told['ri:' + id] = (m.told['ri:' + id] || 0) + 1;
   try {
-    C.radio && C.radio('tx', N.meN); fx('beep'); const q = name ? `${RL('radio_call')} ${name}…` : RL('radio_call'); say(N.me, RL('radio_call'), false); C.subtitle(N.meN, q, 1.8, N.meCls); await wait(1700);
-    C.radio && C.radio('rx', N.paN); fx('static'); await wait(400); say(N.pa, line, true); C.subtitle(N.paN + ' 📻', line, 4.2, N.paCls); await wait(4300); fx('beep');
+    C.radio && C.radio('tx', N.meN); fx('beep'); const q = name ? `${RL('radio_call')} ${name}…` : RL('radio_call'); await tell(N.me, RL('radio_call'), false, N.meN, N.meCls, 1.8, 1700, q);
+    C.radio && C.radio('rx', N.paN); fx('static'); await wait(400); await tell(N.pa, line, true, N.paN + ' 📻', N.paCls, 4.2, 4300); fx('beep');
   } finally { C.radio && C.radio('idle'); busyUntil = performance.now() + 2500; }
   return { key: 'ri:' + id, text: line, topic: 'item' };
 }
@@ -224,17 +231,17 @@ async function doAskItem({ id, name }) {
 async function ipAskItem({ id, name }) {
   const N = names(), line = inPersonReply({ text: RL(radioItemLine(id)) }).text, m = mem(); busyUntil = performance.now() + 12000; lastRadio = nowS(); m.told['ri:' + id] = (m.told['ri:' + id] || 0) + 1;
   try {
-    const q = name ? `${IP_LINES.call} ${name}…` : IP_LINES.call; say(N.me, IP_LINES.call, false); C.subtitle(N.meN, q, 1.6, N.meCls); await wait(1500);
-    if (C.compFace) C.compFace(4.5); say(N.pa, line, false); C.subtitle(N.paN, line, 4.2, N.paCls); await wait(4300);
+    const q = name ? `${IP_LINES.call} ${name}…` : IP_LINES.call; await tell(N.me, IP_LINES.call, false, N.meN, N.meCls, 1.6, 1500, q);
+    if (C.compFace) C.compFace(5.5); await tell(N.pa, line, false, N.paN, N.paCls, 4.2, 4300);
   } finally { busyUntil = performance.now() + 2500; }
   return { key: 'ri:' + id, text: line, topic: 'item', inPerson: true };
 }
 async function ipCall() {
   const N = names(), c = ctxNow(), r = inPersonReply(partnerReply(c, mem(), nowS(), HD), c.room); busyUntil = performance.now() + 15000; lastRadio = nowS();
   try {
-    say(N.me, IP_LINES.call, false); C.subtitle(N.meN, IP_LINES.call, 1.6, N.meCls); await wait(1500); if (C.compFace) C.compFace(9);
-    if (r.intro) { say(N.pa, r.intro, false); C.subtitle(N.paN, r.intro, 3, N.paCls); await wait(3100); }
-    say(N.pa, r.text, false); C.subtitle(N.paN, r.text, 5, N.paCls); await wait(5000);
+    await tell(N.me, IP_LINES.call, false, N.meN, N.meCls, 1.6, 1500); if (C.compFace) C.compFace(9);
+    if (r.intro) await tell(N.pa, r.intro, false, N.paN, N.paCls, 3, 3100);
+    await tell(N.pa, r.text, false, N.paN, N.paCls, 5, 5000);
   } finally { busyUntil = performance.now() + 2500; }
   return { ...r, inPerson: true };
 }
@@ -242,10 +249,10 @@ async function doCall() {
   if (companionMode() && compNear()) return ipCall();
   const N = names(), c = ctxNow(), r = partnerReply(c, mem(), nowS(), HD); busyUntil = performance.now() + 15000; lastRadio = nowS();
   try {
-    C.radio && C.radio('tx', N.meN); fx('beep'); say(N.me, RL('radio_call'), false); C.subtitle(N.meN, RL('radio_call'), 1.8, N.meCls); await wait(1700);
+    C.radio && C.radio('tx', N.meN); fx('beep'); await tell(N.me, RL('radio_call'), false, N.meN, N.meCls, 1.8, 1700);
     C.radio && C.radio('rx', N.paN); fx('static'); await wait(500);
-    if (r.intro) { say(N.pa, r.intro, true); C.subtitle(N.paN + ' 📻', r.intro, 3, N.paCls); await wait(3100); }
-    say(N.pa, r.text, true); C.subtitle(N.paN + ' 📻', r.text, 5, N.paCls); await wait(5000); fx('beep');
+    if (r.intro) await tell(N.pa, r.intro, true, N.paN + ' 📻', N.paCls, 3, 3100);
+    await tell(N.pa, r.text, true, N.paN + ' 📻', N.paCls, 5, 5000); fx('beep');
   } finally { C.radio && C.radio('idle'); busyUntil = performance.now() + 2500; }
   return r;
 }
@@ -262,9 +269,9 @@ async function banter() {
   const M = C.mina(), k = banterPick(banterDone()); if (k < 0) return; banterDone().push(k); const t = nowS(); lastBanter = t; lastRadio = t;
   const N = names(), a = RL(`radio_banter${k}_a`), m = RL(`banter${k}_m`), b = RL(`radio_banter${k}_b`);
   busyUntil = performance.now() + 16000; M.queue.hold(t, 14);
-  try { C.radio && C.radio('rx', N.paN); fx('static'); await wait(400); say(N.pa, a, true); C.subtitle(N.paN + ' 📻', a, 3.2, N.paCls); await wait(3300);
-    C.radio && C.radio('idle'); if (C.state() !== 'playing') return; try { C.voice && C.voice(m, 'mina'); } catch (e) { /* 자막만 */ } C.subtitle('민아', m, 3.2); await wait(3300);
-    if (C.state() !== 'playing') return; C.radio && C.radio('tx', N.meN); say(N.me, b, false); C.subtitle(N.meN, b, 3, N.meCls); await wait(3000); fx('beep');
+  try { C.radio && C.radio('rx', N.paN); fx('static'); await wait(400); await tell(N.pa, a, true, N.paN + ' 📻', N.paCls, 3.2, 3300);
+    C.radio && C.radio('idle'); if (C.state() !== 'playing') return; await tell('m', m, false, '민아', null, 3.2, 3300);
+    if (C.state() !== 'playing') return; C.radio && C.radio('tx', N.meN); await tell(N.me, b, false, N.meN, N.meCls, 3, 3000); fx('beep');
   } finally { C.radio && C.radio('idle'); busyUntil = performance.now() + 3000; }
 }
 // 먼저 걸어오는 확인 무전: 마지막 무전 뒤 4분 이상 · 같은 대사는 기억 · 오래 막혀 있으면 힌트 한 단계 덧붙임
@@ -272,7 +279,7 @@ async function checkIn() {
   const t = nowS(), m = mem(); if (t - lastRadio < 240 || !canReact(m, 'checkin', t, 240) || Math.random() > .02) return;
   markReact(m, 'checkin', t); lastRadio = t; const N = names(), k = (m.told['r:checkin'] - 1) % 3, c = ctxNow();
   busyUntil = performance.now() + 12000;
-  try { C.radio && C.radio('rx', N.paN); fx('static'); await wait(400); say(N.pa, RL('radio_check_' + k), true); C.subtitle(N.paN + ' 📻', RL('radio_check_' + k), 3.4, N.paCls); await wait(3500);
-    if (c.stuckSec > HD.stuckAfter(300) && !HD.recently(t, 90)) { const h = HD.request('radio', RADIO_L, c, t, RL('radio_hint_main')); if (h) { say(N.pa, h.text, true); C.subtitle(N.paN + ' 📻', h.text, 5, N.paCls); await wait(5000); } } fx('beep');
+  try { C.radio && C.radio('rx', N.paN); fx('static'); await wait(400); await tell(N.pa, RL('radio_check_' + k), true, N.paN + ' 📻', N.paCls, 3.4, 3500);
+    if (c.stuckSec > HD.stuckAfter(300) && !HD.recently(t, 90)) { const h = HD.request('radio', RADIO_L, c, t, RL('radio_hint_main')); if (h) await tell(N.pa, h.text, true, N.paN + ' 📻', N.paCls, 5, 5000); } fx('beep');
   } finally { C.radio && C.radio('idle'); busyUntil = performance.now() + 3000; }
 }

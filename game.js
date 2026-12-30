@@ -2489,11 +2489,6 @@ async function useRoomObj(p) {
     say('전화기 틈에 보건실 약 봉투가 접혀 끼워져 있다. 뒷면에 볼펜 글씨 — “119 · 06:10 · 이름은 말하지 말 것”', 4400);
     return;
   }
-  if (k === 'east_incinerator') {
-    sfx.click();
-    say('소각로 안에 식은 재만 남아 있다. 종이를 한꺼번에 많이 태운 재다', 4200);
-    return;
-  }
   if (k === 'med') {
     const i = await choose('약품함', `${rn} 벽에 걸린 약품함. 안쪽 사용 장부는 10월 10일까지만 적혀 있다.`, [{ label: '진통제 먹기', sub: '한 알' }, { label: '청심환 먹기', sub: '숨을 고른다' }, { label: '응급 밴드 챙기기', sub: '한 개' }, { label: '닫는다' }]);
     if (i === 3) return;
@@ -4127,7 +4122,7 @@ const CARDS = {
   library: ['v_library', '도서실', '반납되지 않은 대출 카드 세 장'], lab: ['v_lab', '과학실', '잠긴 약품장, 지워진 사용 기록'], music: ['v_music', '음악실', '피아노 뚜껑이 열려 있다'],
   art: ['v_art', '미술실', '2009년 졸업 앨범 표지 시안이 남아 있다'], computer: ['v_computer', '컴퓨터실', '포맷된 하드디스크, 남은 로그 하나'], nurse: ['v_nurse', '보건실', '그날 밤의 보건일지가 찢겨 있다'],
   toilet: ['v_toilet', '화장실', '거울에 금이 가 있다'], stair: ['v_stairs', '중앙 계단', '지하로 내려가는 쪽 철문에 새로 채운 자물쇠'], broadcast: ['bc_main', '방송실', '마지막 방송이 끊긴 자리'],
-  roof: ['v_roof', '옥상', '난간 너머로 후문과 소각장이 보인다'], b1: ['b1_corr', '지하층 B1', '바닥에 물이 빠진 자국이 남아 있다'],
+  roof: ['v_roof', '옥상', '난간 너머로 후문이 보인다'], b1: ['b1_corr', '지하층 B1', '바닥에 물이 빠진 자국이 남아 있다'],
   gym: ['gym_full', '체육관', '빈 코트에 농구공 하나'], aud: ['aud_hall', '대강당', '그날 저녁 리허설이 열린 무대. 객석은 텅 비어 있다'], gymStage: ['gym_stage', '체육관 무대', '서린제 무대 배치도. 위에 “무기한 연기”'],
   pool: ['pool_main', '수영장', '물을 뺀 풀. 배수구 덮개만 새 나사다'], poolLocker: ['pool_locker', '탈의실', '잠긴 사물함 하나. 자물쇠가 새것이다'],
   cafe: ['cafe_hall', '급식실', '10월 10일 금요일 식단이 그대로 걸려 있다'], annex: ['annex_ext', '별관 (특별교실동)', '전기 계통이 본관과 다르다'],
@@ -5721,7 +5716,7 @@ function placeSiteTapes() {
     ['ts_lake', () => near(() => world.props.find(q => q.k === 'lake_capsule'), .7, .3)],        // 호심정
     ['ts_pool2', () => { const [x, y, z] = plAt('tapePool'); return [0, x, z, y]; }],   // 수영장 배수구 옆 북쪽 데크 (예전 z −.6 은 수조 턱 위라 물 위 허공에 떠 있었다)
     ['ts_bunker', () => near(() => world.props.find(q => q.k === 'bunker_audit'), .8, .6)],      // 방공호 서고
-    ['ts_incin', () => near(() => world.props.find(q => q.k === 'east_incinerator') || world.props.find(q => q.k === 'east_fountain'), 1.4, .3)],  // 소각로 투입구 옆 (소각장 철거 뒤: 야외 수돗가 옆 — 용역 기사가 쉬던 곳)
+    ['ts_incin', () => near(() => world.props.find(q => q.k === 'east_fountain'), 1.4, .3)],  // (소각장 철거 뒤: 야외 수돗가 옆 — 용역 기사가 쉬던 곳)
     ['ts_green', () => near(() => world.props.find(q => q.k === 'greenhouse_herb'), .6, .3)],    // 생물부 온실 약초 선반
   ];
   const mat = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: .5, metalness: .3 }), btn = new THREE.MeshStandardMaterial({ color: 0xb83228, roughness: .4 });

@@ -70,6 +70,8 @@ export function createRapier(E, { max = 256, world, awakeMax = 40 } = {}) {
   const near = (i, j, g) => { const a = i * 3, b = j * 3, d = rad[i] + rad[j] + g, x = p[a] - p[b], y = p[a + 1] - p[b + 1], z = p[a + 2] - p[b + 2]; return x * x + y * y + z * z < d * d; };
   function wakeNear(i) { for (let j = 0; j < S.n; j++) if (j !== i && st[j] === ASLEEP && near(i, j, .04)) wake(j); }
   function impulse(i, jx, jy, jz, rx = 0, ry = 0, rz = 0) { if (!wake(i)) return false; flush(i); const a = i * 3; put3(V1, jx, jy, jz); put3(V2, p[a] + rx, p[a + 1] + ry, p[a + 2] + rz); RB.rbApplyImpulseAtPoint(H[i], V1, V2, true); readV(i); return true; }
+  // 달려온 사람에게 차인 것: 속도와 회전을 바로 주고, t 초 동안은 그 사람과 부딪히지 않는다 (앞에서 밀려 다니지 않고 옆으로 넘어지게)
+  function knock(i, vx, vy, vz, wx, wy, wz, t) { if (st[i] !== AWAKE || !Number.isFinite(vx + vy + vz + wx + wy + wz)) return false; const a = i * 3; v[a] = vx; v[a + 1] = vy; v[a + 2] = vz; w[a] = wx; w[a + 1] = wy; w[a + 2] = wz; late[i] = t; slow[i] = 0; return true; }
   function pushers(n) { np = Math.max(0, Math.min(PMAX, n)); for (let e = 0; e < np * 8; e++) if (!Number.isFinite(ps[e])) ps[(e >> 3) * 8 + 7] = 0; }
   const M9 = new Float64Array(9), rotM = i => { const a = i * 4, x = q[a], y = q[a + 1], z = q[a + 2], s = q[a + 3]; M9[0] = 1 - 2 * (y * y + z * z); M9[1] = 2 * (x * y + z * s); M9[2] = 2 * (x * z - y * s); M9[3] = 2 * (x * y - z * s); M9[4] = 1 - 2 * (x * x + z * z); M9[5] = 2 * (y * z + x * s); M9[6] = 2 * (x * z + y * s); M9[7] = 2 * (y * z - x * s); M9[8] = 1 - 2 * (x * x + y * y); };
   // 방향 (x,y,z) 으로 가운데에서 얼마나 나와 있나
@@ -164,5 +166,5 @@ export function createRapier(E, { max = 256, world, awakeMax = 40 } = {}) {
   function link(b, i, x1, y1, z1, lx, ly, lz, axis, ad, world1) { const A = new Q.RawVector(x1, y1, z1), B = new Q.RawVector(lx, ly, lz), X = axis && new Q.RawVector(axis[0], axis[1], axis[2]), J = axis ? Q.RawGenericJoint.revolute(A, B, X) : Q.RawGenericJoint.spherical(A, B), o = IJ.createJoint(J, b, H[i], false); IJ.jointSetContactsEnabled(o, false); A.free(); B.free(); if (X) X.free(); J.free(); hinge[i] = 1; RB.rbSetAngularDamping(H[i], ad); RB.rbSetLinearDamping(H[i], ad); return { joint: o, base: world1 ? b : null }; }
   const chain = (i, j, ax, ay, az, bx, by, bz, ad = .6) => link(H[i], j, ax, ay, az, bx, by, bz, null, ad, false);
   function dispose() { try { for (const o of [grav, IP, ISL, BP, NP, RB, CO, SB, IJ, MJ, CCD, PIPE, V0, V1, V2, Q0, Q1]) o.free(); } catch (e) { /* 이미 멎은 엔진 */ } }
-  return { S, st, type, p, q, v, w, h, mass, rad, hmin, fr, re, slow, ps, hit, gone, wet, jam, spring: true, add, place, carry, wake, sleep, hold, drop, remove, wakeNear, impulse, pushers, step, doStep, pose, ext, near, hang, chain, dispose, memory: E.memory, stat: ST, audit };
+  return { S, st, type, p, q, v, w, h, mass, rad, hmin, fr, re, slow, ps, hit, gone, wet, jam, spring: true, add, place, carry, wake, sleep, hold, drop, remove, wakeNear, impulse, knock, pushers, step, doStep, pose, ext, near, hang, chain, dispose, memory: E.memory, stat: ST, audit };
 }

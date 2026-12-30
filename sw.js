@@ -4,8 +4,8 @@
 //   - 플레이 중인 탭에는 net.js 가 '새 버전이 있습니다 — 저장 후 새로고침' 배너를 띄우고, 저장한 뒤에만 넘겨받는다.
 //     → 한 세션 안에서 예전 모듈과 새 모듈이 섞이지 않는다. 넘겨받으면 clients.claim.
 //   - 다른 탭이 먼저 넘겨받아도, 예전 ?v=<이전 버전> 요청은 직전 버전 캐시에서 내어 준다(섞임 방지).
-// 직전 버전 캐시는 조건부 요청(ETag/Last-Modified → 304)으로
-//   바뀌지 않은 파일만 옮겨 담아 버전을 올려도 전부 다시 받지는 않는다.
+// 직전 버전 캐시에 있는 파일이 새 판에서도 같으면 받지 않고 옮겨 담는다: 배포 목록(files.txt)의 번호와 견주고(아래 reuse),
+//   그럴 수 없으면 조건부 요청(ETag/Last-Modified → 304)으로 묻는다 → 버전을 올려도 바뀐 파일만 받는다.
 // · index.html(탐색 요청)은 네트워크 우선(실패 때만 캐시) — 새 버전을 늘 먼저 본다.
 // · 그 밖의 같은 출처 GET 은 캐시 우선. 캐시 키는 쿼리를 뗀 경로: 같은 버전 안에서 a.js 와 a.js?v=<n> 은 같은 파일이다.
 // · Range 요청(음악 스트리밍)은 손대지 않는다.
@@ -42,12 +42,17 @@ async function precache() {
   }
 }
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  // 직전 버전 하나만 남겨 조건부 재검증에 쓰고, 나머지 예전 캐시는 지운다
+  // 직전 버전 하나만 남겨 다시 쓰고(reuse · 조건부 요청), 나머지 예전 캐시는 지운다.
+  // 제목 화면만 보고 나간 판이 사이에 끼면 직전 캐시가 거의 비어 있다 → 그보다 두 배 넘게 담긴 앞 캐시가 있으면 그것도 하나 남긴다(다음 판에서 정리된다)
   const names = (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE);
   const num = n => parseFloat(n.slice(PREFIX.length)) || 0;
   const older = names.filter(n => num(n) < (parseFloat(VERSION) || 0)).sort((a, b) => num(b) - num(a));
-  const keep = older[0];
-  await Promise.all(names.filter(n => n !== keep).map(n => caches.delete(n)));
+  const keep = older.slice(0, 1);
+  if (older.length > 1) try {
+    const size = await Promise.all(older.map(async n => (await (await caches.open(n)).keys()).length)), most = size.indexOf(Math.max(...size));
+    if (size[most] > size[0] * 2) keep.push(older[most]);
+  } catch (err) { /* 하나만 남긴다 */ }
+  await Promise.all(names.filter(n => !keep.includes(n)).map(n => caches.delete(n)));
   await self.clients.claim();
 })()));
 
@@ -66,24 +71,69 @@ async function net(req, n = 0) {
 }
 const keyOf = url => { const u = new URL(url); return u.origin + u.pathname; };
 
-// 직전 버전 캐시(이 버전보다 낮은 것 중 가장 높은 것) — 조건부 재검증 · 해시 에셋 재사용에 쓴다
-async function oldCache() {
+// 앞 판 캐시(이 버전보다 낮은 것 중 높은 차례로 둘까지: 직전 버전 + activate 가 남긴 하나) — 다시 쓰기 · 조건부 재검증에 쓴다
+async function oldCaches() {
   const num = n => parseFloat(n.slice(PREFIX.length)) || 0, me = parseFloat(VERSION) || 0;
   const names = (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && num(n) < me).sort((a, b) => num(b) - num(a));
-  return names.length ? caches.open(names[0]) : null;
+  return Promise.all(names.slice(0, 2).map(n => caches.open(n)));
 }
+
+// ── 바뀌지 않은 파일은 다시 받지 않는다 ──
+// 배포할 때마다 모든 파일의 날짜가 새로 찍혀 조건부 요청이 304 로 끝나지 않는다 → 바뀌지 않은 백몇십 MB 를 판마다 다시 받았다.
+// 그래서 배포 때 만든 목록(files.txt · tools/publish-list.mjs: 첫 줄은 버전, 그 뒤 git 파일 번호 앞 10자리 + 이름)의 번호와
+// 앞 판 캐시에 담긴 내용으로 셈한 번호(SHA-1 of "blob <길이>\0" + 내용)를 견주어, 같으면 요청 없이 그 내용을 쓴다. 이 기능이 없던 판이 담아 둔 캐시에도 통한다.
+// 목록이 없다 · 다른 판의 것이다 · 목록에 없는 파일이다 · 셈할 수 없는 브라우저다 · 담긴 내용이 깨졌다 · 너무 늦다 → 모두 null → 예전 방식(조건부 요청)으로 간다.
+const BASE = new URL('./', self.location.href).href, LIST = BASE + 'files.txt', LIST_WAIT = 4000, LIST_AGAIN = 30000, HASH_WAIT = 8000;
+const within = (p, ms) => Promise.race([p, wait(Math.max(0, ms)).then(() => null)]);
+const lane = n => { let on = 0; const q = []; return async f => { if (on < n) on++; else await new Promise(r => q.push(r)); try { return await f(); } finally { const next = q.shift(); if (next) next(); else on--; } }; };
+const hashing = lane(4), copying = lane(4);   // 한꺼번에 메모리에 올리는 파일 수
+let ids = null, listNow = null, listFrom = 0, listNext = 0, listTry = 0, hashLate = 0;
+function parseList(t) {
+  const L = t.split('\n'), m = new Map(); let dir = ''; if (L[0].trim() !== VERSION) return null;
+  for (let i = 1; i < L.length; i++) { const s = L[i]; if (s.endsWith('/')) dir = s === '/' ? '' : s; else if (s.length > 10) m.set(dir + s.slice(10), s.slice(0, 10)); }
+  return m.size ? m : null;
+}
+async function readList(n) {
+  const cache = await caches.open(CACHE), kept = await cache.match(LIST), k = kept && parseList(await kept.text()); if (k) return k;   // 워커가 쉬다 다시 떠도 다시 받지 않는다
+  const r = await fetch(new Request(`${LIST}?v=${VERSION}${n ? '.' + n : ''}`, { cache: 'no-store', credentials: 'same-origin' })); if (!r.ok) return null;
+  const t = await r.text(), m = parseList(t); if (m) cache.put(LIST, new Response(t)).catch(() => {}); return m;
+}
+// 목록은 한 번만 읽는다. 못 읽으면 30초 뒤부터 모두 세 번까지 다시 · 기다리는 것은 시작부터 4초까지(그 뒤에 온 요청은 기다리지 않는다)
+async function list() {
+  if (ids) return ids;
+  if (!listNow) {
+    if (listTry > 2 || Date.now() < listNext) return null;
+    listFrom = Date.now(); listNow = readList(listTry++).catch(() => null).then(m => { ids = m; listNow = null; listNext = Date.now() + LIST_AGAIN; return m; });
+  }
+  return within(listNow, listFrom + LIST_WAIT - Date.now());
+}
+async function sameBody(old, key, id) {
+  const r = await old.match(key); if (!r) return false;
+  const body = new Uint8Array(await r.arrayBuffer()), head = new TextEncoder().encode(`blob ${body.length}\0`), all = new Uint8Array(head.length + body.length); all.set(head); all.set(body, head.length);
+  return [...new Uint8Array(await self.crypto.subtle.digest('SHA-1', all), 0, 5)].map(b => b.toString(16).padStart(2, '0')).join('') === id;
+}
+async function reuse(old, key) {
+  if (hashLate > 2 || !(self.crypto && self.crypto.subtle) || !key.startsWith(BASE)) return null;
+  const m = await list(), id = m && m.get(decodeURI(key.slice(BASE.length))); if (!id) return null;
+  const same = await hashing(() => hashLate > 2 ? false : within(sameBody(old, key, id), HASH_WAIT)); if (same === null) hashLate++; if (!same) return null;   // 세 번 늦으면(디스크가 멎다시피 함) 그만둔다
+  const r = await old.match(key); if (!r) return null;
+  copying(() => within(old.match(key).then(async c => c && (await caches.open(CACHE)).put(key, c)), HASH_WAIT * 3)).catch(() => {});   // 기다리지 않는다: 못 담아도(공간 부족) 다음에 앞 캐시에서 다시 쓴다
+  return r;
+}
+
 async function fromNetwork(req, key) {
   const cache = await caches.open(CACHE);
-  // 직전 버전 캐시에 있으면 조건부 요청 — 304 면 본문을 받지 않고 옮겨 담는다
-  const prevCache = await oldCache().catch(() => null), prev = prevCache && await prevCache.match(key);
+  let old = null, prev = null; for (const c of await oldCaches().catch(() => [])) { prev = await c.match(key).catch(() => null); if (prev) { old = c; break; } }
   // 내용 해시 주소(?v=<16진 해시>)가 직전 캐시에 담긴 것과 같으면 내용도 같다 → 네트워크 없이 그대로 옮겨 담는다(버전을 올려도 큰 에셋은 요청 0)
   const want = new URL(req.url).searchParams.get('v');
-  if (prev && want && !/^\d+$/.test(want) && prev.url && new URL(prev.url).searchParams.get('v') === want) { await cache.put(key, prev.clone()); return prev; }
+  if (prev && want && !/^\d+$/.test(want) && prev.url && new URL(prev.url).searchParams.get('v') === want) { await cache.put(key, prev.clone()).catch(() => {}); return prev; }
+  const kept = prev && await reuse(old, key).catch(() => null); if (kept) return kept;
+  // 직전 버전 캐시에 있으면 조건부 요청 — 304 면 본문을 받지 않고 옮겨 담는다
   const etag = prev && prev.headers.get('ETag'), lm = prev && prev.headers.get('Last-Modified');
   if (prev && (etag || lm)) {
     const h = new Headers(); if (etag) h.set('If-None-Match', etag); if (lm) h.set('If-Modified-Since', lm);
     const r = await net(new Request(req.url, { headers: h, cache: 'no-store', credentials: 'same-origin' })).catch(() => null);
-    if (r && r.status === 304) { await cache.put(key, prev.clone()); return prev; }   // 직전 캐시는 지우지 않는다: 아직 예전 버전으로 도는 탭이 쓴다(다음 버전 활성화 때 정리)
+    if (r && r.status === 304) { await cache.put(key, prev.clone()).catch(() => {}); return prev; }   // 직전 캐시는 지우지 않는다: 아직 예전 버전으로 도는 탭이 쓴다(다음 버전 활성화 때 정리)
     if (r && r.ok) { cache.put(key, r.clone()).catch(() => {}); return r; }
   }
   // cache:'no-cache' — 브라우저 HTTP 캐시가 휴리스틱으로 들고 있는 예전 GLB · WebP · 음성을 새 버전 캐시에 담지 않도록 반드시 재검증

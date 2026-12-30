@@ -32,5 +32,7 @@ jobs:
           git rm -r -q --cached --ignore-unmatch assets/characters/Mina assets/characters/Guard assets/characters/QualityControl assets/characters/GameIntegration assets/schoolwide UnrealPort desktop
           node tools/publish-skip.mjs > "$RUNNER_TEMP/skip.txt" || echo "::warning::publish-skip 이 멈춤 — 모두 올린다"
           [ ! -s "$RUNNER_TEMP/skip.txt" ] || git --literal-pathspecs rm -r -q --cached --ignore-unmatch --pathspec-from-file="$RUNNER_TEMP/skip.txt" || echo "::warning::빼지 못한 파일이 있음 — 그대로 올린다"
+          # 올라가는 파일의 번호 목록: 다시 온 사람이 바뀐 파일만 받는다 (sw.js) — 없으면 예전처럼 모두 다시 받을 뿐이다
+          node tools/publish-list.mjs > files.txt && git add -f files.txt || echo "::warning::files.txt 를 만들지 못함 — 다시 온 사람이 모두 다시 받는다"
           git commit -q -m "gh-pages: 런타임에 안 쓰는 원본 작업 파일 제외" || true
           git push --force origin HEAD:refs/heads/gh-pages

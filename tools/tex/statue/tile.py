@@ -9,8 +9,8 @@ def out(n, col, h, rough, k):
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; N = np.stack([-gx, gy, np.ones_like(h)], -1); N /= np.linalg.norm(N, axis=-1, keepdims=True); ao = np.clip(1 - np.maximum(blur(h, 5) - h, 0) * .5, .4, 1)
     for a, s in ((col, 'BC'), (N * .5 + .5, 'N'), (np.stack([ao, rough, np.zeros_like(ao)], -1), 'ORM')): cv2.imencode('.png', (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)[..., ::-1])[1].tofile(f'{O}/{n}_{s}.png')
 # 화강석: 장석(희끗) · 석영(잿빛) · 운모(검정) 알갱이 2~5 mm, 잔다듬 거죽
-i, e, d = cells(26000); t = rs.uniform(size=26000); pal = np.array([[.80, .785, .75], [.74, .715, .68], [.63, .63, .62], [.54, .545, .545], [.22, .215, .21]]); kind = np.digitize(t, [.34, .60, .80, .92]); c = pal[kind] + rs.normal(0, .035, (26000, 1)); col = c[i]; col = blur(col, .55); col *= (1 + .035 * noise(40) + .02 * noise(9))[..., None]
-h = blur(np.where(kind[i] == 4, -.5, rs.normal(0, .35, 26000)[i]), .8) + .35 * noise(1.6) + .4 * noise(5); out('granite', col * .93, h, np.clip(.80 + .05 * noise(3) - .14 * (kind[i] == 2), .5, .95), .30)
+i, e, d = cells(40000); t = rs.uniform(size=40000); pal = np.array([[.80, .785, .75], [.74, .715, .68], [.63, .63, .62], [.54, .545, .545], [.36, .35, .34]]); kind = np.digitize(t, [.38, .66, .85, .935]); c = pal[kind] + rs.normal(0, .035, (40000, 1)); col = c[i]; col = blur(col, .55); col *= (1 + .035 * noise(40) + .02 * noise(9))[..., None]
+h = blur(np.where(kind[i] == 4, -.5, rs.normal(0, .35, 40000)[i]), .8) + .35 * noise(1.6) + .4 * noise(5); out('granite', col * .93, h, np.clip(.80 + .05 * noise(3) - .14 * (kind[i] == 2), .5, .95), .30)
 # 콩자갈: 자갈 5~14 mm 가 시멘트 위로 드러난다
 n = 1500; p = rs.uniform(0, R, (n, 2)); r = rs.gamma(3.2, .75, n) + 1.5; tr = cKDTree(p, boxsize=R); order = np.argsort(-r); ok = np.zeros(n, bool)
 for a in order:

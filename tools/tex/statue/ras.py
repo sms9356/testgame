@@ -25,5 +25,5 @@ def draw(cam, P, T, box, k=4, col=None, N=None, bg=(214, 214, 212), base=(.62, .
     c = np.array(base) if col is None else (col[t] * b[m][..., None]).sum(1); im = np.zeros((h, w, 3)); im[:] = np.array(bg) / 255; im[m] = np.clip(I[:, None] * c, 0, 1); return (np.clip(im, 0, 1) ** (1 / 1.6 if col is None else 1) * 255).astype(np.uint8), f
 CAM = {}
 def cams(n):
-    D = dict(girl=(427, 9.5, .96, 113, (171.5, 504.2, 839, 1161.1), (0, 90, 180, 31)), sejong=(270, 11, 1.0, 270, (180.5, 508.5, 829.5, 1160), (0, 90, 180, 36)), admiral=(200, 12, 1.0, 230, (167, 505, 839, 1177), (0, -90, 180, 36)))[n]
+    D = dict(girl=(427, 9.5, .96, 113, (171.5, 504.2, 839, 1161.1), (0, 90, 180, 31)), sejong=(270, 13.5, 1.3, 191, (180.4, 507.4, 830.0, 1158.5), (0, 90, 180, 27)), admiral=(200, 12, 1.0, 230, (167, 505, 839, 1177), (0, -90, 180, 36)))[n]
     return [Cam(D[5][i], D[0], D[1], D[2], D[3], D[4][i]) for i in range(4)]

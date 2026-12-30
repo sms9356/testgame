@@ -81,8 +81,8 @@ else:
     gm = mat('MI_OUT_Granite', 'granite', TX, True)
     if n == 'sejong':
         BH = 1.4; b = .010; q = Ped(.6, dirt_granite(0, [(.16, .05), (.34, .05), (.52, .05), (1.24, .22), (1.40, .06)])); st = [(1.2, 0, .16), (1.0, .16, .34), (.83, .34, .52)]
-        for k, (h, y0, y1) in enumerate(st): nx = (st + [(.67, 0, 0)])[k + 1][0]; q.ring(prof((h, y0), (h, y1 - b), (h - b, y1), (nx - .01, y1)), {0: [-h / 3, h / 3], 1: [0], 2: [-h / 3, h / 3], 3: [0]} if k % 2 == 0 else {0: [0], 1: [-h / 2.6, h / 2.6], 2: [0], 3: [-h / 2.6, h / 2.6]}, cell=.30, stone=k)
-        q.ring(prof((.70, .52), (.70, .600), (.692, .612), (.67, .640)), {0: [0], 1: [0], 2: [0], 3: [0]}, cell=.34, stone=4); q.ring(prof((.67, .640), (.67, .80), (.67, 1.0), (.67, 1.16), (.678, 1.172), (.70, 1.215), (.70, 1.24)), {0: [-.48, .48], 1: [-.22], 2: [-.48, .48], 3: [.22]}, cell=.24, stone=5); q.ring(prof((.722, 1.24), (.73, 1.25), (.73, 1.386), (.718, 1.4)), {0: [0], 1: [], 2: [0], 3: []}, cell=.3, stone=6); q.top(.718, .718, 1.4, 5); plate = dict(w=.62, h=.30, y=.89, z=.67, d=.018)
+        for k, (h, y0, y1) in enumerate(st): nx = (st + [(.67, 0, 0)])[k + 1][0]; q.ring(prof((h, y0), (h, y1 - b), (h - b, y1), (nx - .01, y1)), {0: [-h / 3, h / 3], 1: [0], 2: [-h / 3, h / 3], 3: [0]} if k % 2 == 0 else {0: [0], 1: [-h / 2.6, h / 2.6], 2: [0], 3: [-h / 2.6, h / 2.6]}, cell=.55, stone=k)
+        q.ring(prof((.70, .52), (.70, .600), (.692, .612), (.67, .640)), {0: [0], 1: [0], 2: [0], 3: [0]}, cell=.45, stone=4); q.ring(prof((.67, .640), (.67, .80), (.67, 1.0), (.67, 1.16), (.678, 1.172), (.70, 1.215), (.70, 1.24)), {0: [-.48, .48], 1: [-.22], 2: [-.48, .48], 3: [.22]}, cell=.33, stone=5); q.ring(prof((.722, 1.24), (.73, 1.25), (.73, 1.386), (.718, 1.4)), {0: [0], 1: [], 2: [0], 3: []}, cell=.3, stone=6); q.top(.718, .718, 1.4, 5); plate = dict(w=.62, h=.30, y=.89, z=.67, d=.018)
     else:
         BH = 1.7; b = .008; q = Ped(.6, dirt_granite(0, [(1.5, .20), (1.70, .05), (.20, .04)])); q.ring(prof((.57, 0), (.57, .125), (.562, .134), (.50, .182), (.47, .2), (.462, .2)), {0: [.0], 1: [-.2, .2], 2: [0], 3: [-.2, .2]}, cell=.3, stone=0); n_ = 5; hh = 1.3 / n_
         for k in range(n_): y0 = .2 + hh * k; y1 = y0 + hh; g = .0045; q.ring(prof((.454, y0), (.46, y0 + g), (.46, y0 + hh * .5), (.46, y1 - g), (.454, y1)), {s_: ([-.15 + .02 * s_] if (k + s_) % 2 else [-.29, .17]) for s_ in range(4)}, cell=.3, stone=2 + k)
@@ -98,7 +98,8 @@ def plate_obj(p, m, uvrect=None, col=(1, 1, 1)):
     for l in me.loops: x, y, _ = V[l.vertex_index]; u[l.index].uv = (r[0] + (x / w * .5 + .5) * (r[2] - r[0]), r[1] + (y / h * .5 + .5) * (r[3] - r[1])); c[l.index].color = (*col, 1)
     o = bpy.data.objects.new('PLATE', me); sc.collection.objects.link(o); me.materials.append(m); return o
 pl = plate_obj(plate, mb, (.004, .004, .203, .092))
-for o in low: o.data.materials.clear(); o.data.materials.append(mb); o.location.z = BH; o.data.uv_layers.active.name = 'UVMap'
+HT = dict(sejong=1.5, admiral=1.9).get(n); SC = HT / max(v.co.z for o in low for v in o.data.vertices) if HT else 1.
+for o in low: o.data.materials.clear(); o.data.materials.append(mb); o.scale = (SC,) * 3; o.location.z = BH; o.data.uv_layers.active.name = 'UVMap'
 def join(L, name):
     bpy.ops.object.select_all(action='DESELECT')
     for o in L: o.select_set(True)

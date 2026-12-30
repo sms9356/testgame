@@ -15,7 +15,8 @@ sym = [names.index(k) for k in names if n == 'girl' or k in ('throne', 'plate', 
 acc = np.zeros((len(P), 3)); wt = np.zeros(len(P)); base = np.median(I.reshape(-1, 3)[mask[0][::3, ::3].ravel()[:len(I.reshape(-1, 3))]], 0)
 def take(v, cam, uvs, ok, nv, gate):
     global acc, wt
-    M = cv2.erode(mask[v][1::3, 1::3].astype(np.uint8), np.ones((3, 3))).astype(np.float32); inm = sculpt.samp(M, uvs, cv2.INTER_LINEAR); w = ok * S(.18, .75, nv) ** 1.5 * (inm > .95) * gate * S(.08, .28, A); m = w > .02; L = np.log(np.maximum(sculpt.samp(I, uvs), .004)); vn = cam.view(Ns); x, y, z = vn.T
+    M0 = mask[v][1::3, 1::3].astype(np.uint8); g_ = I[M0 == 0]; bg = np.median(g_[::7], 0); like = (np.abs(I - bg).max(-1) < .16) & (I.max(-1) - I.min(-1) < .05); edge = (cv2.erode(M0, np.ones((15, 15))) == 0); M0[cv2.dilate((like & edge).astype(np.uint8), np.ones((3, 3))) > 0] = 0   # 가장자리에 묻은 바탕색은 버린다
+    M = cv2.erode(M0, np.ones((3, 3))).astype(np.float32); inm = sculpt.samp(M, uvs, cv2.INTER_LINEAR); w = ok * S(.18, .75, nv) ** 1.5 * (inm > .95) * gate * S(.08, .28, A) * (1 if stone else P[:, 1] > .036); m = w > .02; L = np.log(np.maximum(sculpt.samp(I, uvs), .004)); vn = cam.view(Ns); x, y, z = vn.T
     H = np.stack([np.ones(len(P)), x, y, z, x * y, x * z, y * z, x * x - z * z, 3 * y * y - 1, np.log(np.maximum(A, .05)), np.log(np.maximum(A, .05)) ** 2], 1); lum = L.mean(1); ii = np.nonzero(m)[0]; ii = ii[:: max(1, len(ii) // 60000)]
     for _ in range(3):   # 밝기 = 방향 + 가림 (얼룩은 남긴다: 벗어난 점은 덜 믿는다)
         q = H[ii]; r = lum[ii] - (q @ co if _ else np.median(lum[ii])); s_ = np.median(np.abs(r)) * 2 + .05; ww = w[ii] / (1 + (r / s_) ** 2); co = np.linalg.solve((q * ww[:, None]).T @ q + np.eye(11) * 1e-2 * ww.sum() / 100, (q * ww[:, None]).T @ lum[ii])
@@ -33,4 +34,5 @@ if stone:   # 펼친 책장: 비춘 그림에 남은 그림자를 지우고 고�
     b = lab == names.index('book'); m_ = np.median(col[have], 0); up = S(.2, .7, N[:, 1]) * b; col = col * (1 - .85 * up)[:, None] + (m_ * 1.04) * (.85 * up)[:, None]
 lu = col @ [.3, .5, .2]; lo_, hi_ = np.percentile(lu[have], [2, 97.5]); col = col * (np.clip(lu, lo_, hi_) / np.maximum(lu, 1e-5))[:, None]
 print('그림에서 온 겉면 %', (have.mean() * 100).round(1), '가운데 색', np.median(col, 0).round(3))
-np.savez(f'{W}/{n}_col.npz', col=col.astype(np.float32), ao=A.astype(np.float32), have=have); np.savez(f'{W}/{n}_view.npz', P=P, T=T, col=np.clip(col, 0, 1) * (1 if stone else 1)); print(time.time() - t0)
+rm = None if stone else np.stack([.72 - .20 * S(.45, .95, A) - .10 * np.isin(lab, [names.index(k) for k in ('head', 'handL', 'handR', 'hat', 'helmet', 'sword') if k in names]) * S(.5, .9, A), np.full(len(P), .45) * S(.15, .6, A)], 1).astype(np.float32)
+np.savez(f'{W}/{n}_col.npz', col=col.astype(np.float32), ao=A.astype(np.float32), have=have, **({} if rm is None else dict(rm=rm))); np.savez(f'{W}/{n}_view.npz', P=P, T=T, col=np.clip(col, 0, 1) * (1 if stone else 1)); print(time.time() - t0)

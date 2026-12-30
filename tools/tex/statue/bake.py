@@ -4,7 +4,7 @@ import bpy, sys, os, json, numpy as np, time
 A = sys.argv[sys.argv.index('--') + 1:]; W, n, step = A[0], A[1], A[2]; t0 = time.time(); RES = 1024; VOX = {'girl': .0013, 'sejong': .0013, 'admiral': .0016}[n]
 CFG = dict(  # 조각마다 [삼각형 수, UV 배율]
     girl=dict(cloth=(5000, 1.), hair=(2600, 1.05), head=(1900, 1.8), handL=(640, 1.5), handR=(640, 1.5), book=(260, 1.), stool=(160, .75)),
-    sejong=dict(cloth=(5000, 1.), head=(1900, 1.9), beard=(420, 1.5), hat=(760, 1.15), handL=(620, 1.4), handR=(700, 1.5), book=(300, 1.), throne=(1500, .7), belt=(300, 1.)),
+    sejong=dict(cloth=(4250, 1.), shoes=(330, .9), belt=(260, 1.), hat=(700, 1.15), wings=(240, 1.1), beard=(330, 1.5), book=(240, 1.), throne=(1380, .72), plate=(44, .55), head=(1700, 1.9), handL=(560, 1.3), handR=(620, 1.5)),
     admiral=dict(cloth=(3600, 1.), cape=(1300, .95), head=(1500, 1.9), beard=(420, 1.5), helmet=(1300, 1.1), handL=(620, 1.5), handR=(700, 1.5), sword=(700, 1.1), plate=(40, .7)))[n]
 def mk(name, P, T, attrs={}):
     me = bpy.data.meshes.new(name); Q = np.stack([P[:, 0], -P[:, 2], P[:, 1]], 1); me.vertices.add(len(Q)); me.vertices.foreach_set('co', Q.astype(np.float32).ravel()); me.loops.add(len(T) * 3); me.loops.foreach_set('vertex_index', T.astype(np.int32).ravel()); me.polygons.add(len(T)); me.polygons.foreach_set('loop_start', np.arange(len(T), dtype=np.int32) * 3); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth', np.ones(len(T), bool))
@@ -29,7 +29,7 @@ if step == 'low':
         if k == 'head':   # 입술 틈 · 속살을 메운 뒤 줄인다
             import bmesh; from mathutils import kdtree
             z = np.load(f'{W}/{n}_high.npz', allow_pickle=True); lab = z['lab'] == list(z['names']).index('head'); T_ = z['T'][lab[z['T'][:, 0]]]; u_ = np.unique(T_); r_ = -np.ones(len(z['P']), int); r_[u_] = np.arange(len(u_)); q.data = mk('t', z['P'][u_], r_[T_]).data; bpy.data.objects.remove(bpy.data.objects['t']); only(q)
-            bm = bmesh.new(); bm.from_mesh(q.data); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=0); bm.to_mesh(q.data); bm.free(); m = q.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = VOX; bpy.ops.object.modifier_apply(modifier='r'); a_ = np.load(f'{W}/{n}_col.npz')['ao'][u_]; kd = kdtree.KDTree(len(u_)); Q_ = z['P'][u_]
+            bm = bmesh.new(); bm.from_mesh(q.data); bm.to_mesh(q.data); bm.free(); m = q.modifiers.new('s', 'SOLIDIFY'); m.thickness = .005; m.offset = -1; m.use_rim = True; bpy.ops.object.modifier_apply(modifier='s'); m = q.modifiers.new('r', 'REMESH'); m.mode = 'VOXEL'; m.voxel_size = VOX; bpy.ops.object.modifier_apply(modifier='r'); a_ = np.load(f'{W}/{n}_col.npz')['ao'][u_]; kd = kdtree.KDTree(len(u_)); Q_ = z['P'][u_]
             for i in range(len(u_)): kd.insert((Q_[i, 0], -Q_[i, 2], Q_[i, 1]), i)
             kd.balance(); bm = bmesh.new(); bm.from_mesh(q.data); bad = [v for v in bm.verts if max(a_[j[1]] for j in kd.find_n(v.co, 6)) < .012]; bmesh.ops.delete(bm, geom=bad, context='VERTS'); seen = set(); best = []
             for v in bm.verts:   # 가장 큰 껍질만
@@ -42,7 +42,11 @@ if step == 'low':
                         if b_ not in seen: seen.add(b_); st.append(b_)
                 best.append(g)
             best.sort(key=len, reverse=True); bmesh.ops.delete(bm, geom=[v for g in best[1:] for v in g], context='VERTS'); bm.to_mesh(q.data); bm.free()
-        d = q.modifiers.new('d', 'DECIMATE'); nt = sum(len(p.vertices) - 2 for p in q.data.polygons); d.ratio = min(1, cnt / nt); d.use_symmetry = False; bpy.ops.object.modifier_apply(modifier='d'); bpy.ops.object.shade_smooth()
+        if k == 'plate':   # 청동 깔판: 모서리만 깎은 판
+            co = [v.co.copy() for v in q.data.vertices]; mn = [min(c[i] for c in co) for i in range(3)]; mx = [max(c[i] for c in co) for i in range(3)]; import bmesh; bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.)
+            for v in bm.verts: v.co = [mn[i] + (v.co[i] + .5) * (mx[i] - mn[i]) for i in range(3)]
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.normal.z < -.9], context='FACES_ONLY'); bmesh.ops.bevel(bm, geom=[e for e in bm.edges if not e.is_boundary], offset=.005, segments=1, affect='EDGES'); bmesh.ops.triangulate(bm, faces=bm.faces); bm.to_mesh(q.data); bm.free()
+        d = q.modifiers.new('d', 'DECIMATE'); nt = sum(len(p.vertices) - 2 for p in q.data.polygons); d.ratio = min(1, cnt / nt); d.use_symmetry = False; bpy.ops.object.modifier_apply(modifier='d'); bpy.ops.object.shade_smooth_by_angle(angle=np.radians(45)) if k in ('plate', 'throne', 'stool', 'book') else bpy.ops.object.shade_smooth()
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.delete_loose(); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=np.radians(62), island_margin=0., area_weight=.3); bpy.ops.object.mode_set(mode='OBJECT')
         print(k, nt, '→', len(q.data.polygons)); L.append(q)
     for o in H.values(): bpy.data.objects.remove(o)

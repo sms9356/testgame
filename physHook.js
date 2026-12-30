@@ -50,7 +50,7 @@ export function createPhysHook(g) {
       const L = propLists(RBG, world, kits); let N = null;
       if (E) try { const t = performance.now(); N = build(E); ms.build = performance.now() - t; await rest(0); await sliced(N.steps(L, true), 'pick'); const rooms = await kitRooms(RBG, floors, kits, g.store); kit = await sliced(kitSteps({ THREE: g.THREE, merge: g.merge, X: N, rooms, lists: L, bounds: BOUNDS, scene: g.scene }), 'kit'); N.stats.kit = kit.n; H.engine = 'rapier ' + E.version; } catch (e) { console.warn('[phys] 작은 풀이기로:', e); if (N) N.abandon(); if (kit) kit.remove(); N = kit = null; }
       if (!N) { N = build(null); N.install(L, true); H.engine = 'rigid'; }
-      N.restore(raw); raw = null; N.finish(); X = N; for (const ms of [8000, 30000, 90000]) setTimeout(() => { try { const t = performance.now(); X.rebind(); ms.rebind = Math.max(ms.rebind || 0, performance.now() - t); } catch (e) { console.warn('[phys]', e); } }, ms); return { ...N.stats, fit: H.fit }; }
+      N.restore(raw); raw = null; N.finish(); X = N; for (const wait of [8000, 30000, 90000]) setTimeout(() => { try { const t = performance.now(); X.rebind(); ms.rebind = Math.max(ms.rebind || 0, performance.now() - t); } catch (e) { console.warn('[phys]', e); } }, wait); return { ...N.stats, fit: H.fit }; }
     finally { busy = false; } }
   // 엔진이 멎었다: 옮겨진 자리를 지닌 채 작은 풀이기로 바꾼다
   function swap(e) { console.warn('[phys] 엔진이 멎어 작은 풀이기로 바꿉니다:', e); const d = X.abandon(); if (kit) kit.remove(); kit = null; X = null; try { const N = build(null); N.restore(d); N.install(propLists(parts.RBG, world, parts.kits)); X = N; H.engine = 'rigid'; } catch (err) { console.warn('[phys]', err); raw = d; } }

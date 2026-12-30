@@ -43,8 +43,8 @@ def vinyl(h, w, p):   # 미색 장판: 450 각 무늬 넷 × 넷, 조각 끝(1.8
     jt = 1 - smooth(.4, 1.5, d); c = mix(c, hexc(98, 86, 68), .62 * jt); y, x = np.mgrid[0:h, 0:w]; e = np.minimum(np.minimum(x + .5, w - x - .5), np.minimum(y + .5, h - y - .5)); seam = 1 - smooth(.8, 2.6, e); c = mix(c, hexc(62, 52, 42), .75 * seam); c = mix(c, hexc(120, 106, 84), .30 * (1 - smooth(2, 26, e)))
     ro = .46 + .07 * noise(h, w, 1.5, 2, 60) + .10 * sc; return c, ro, .00012 * fine - .0005 * jt - .0012 * seam - .0002 * sc
 def ondol(h, w, p):   # 콩기름 먹인 장판지: 90 각 두 장이 겹쳐 붙은 이음 · 얼룩 · 접힌 자국
-    d, i, j = grid(h, w, 2, 1); y, x = np.mgrid[0:h, 0:w].astype(np.float32); u = (x % (w / 2)) / p; v = y / p; c = flat(h, w, hexc(204, 156, 78)); f = noise(h, w, 1.1, 10, 300); big = noise(h, w, 2.1, 1, 14)
-    c = c * (1 + .045 * big + .030 * f + .05 * (i == 1) * .6)[..., None]; c = mix(c, hexc(166, 114, 46), .30 * smooth(.3, 2.2, noise(h, w, 1.8, 2, 40))); c = mix(c, hexc(222, 184, 110), .40 * smooth(.8, 2.4, noise(h, w, 1.7, 3, 30, (1, .5))))
+    d, i, j = grid(h, w, 2, 1); y, x = np.mgrid[0:h, 0:w].astype(np.float32); u = (x % (w / 2)) / p; v = y / p; c = flat(h, w, hexc(214, 170, 96)); f = noise(h, w, 1.1, 10, 300); big = noise(h, w, 2.1, 1, 14)
+    c = c * (1 + .045 * big + .030 * f + .05 * (i == 1) * .6)[..., None]; c = mix(c, hexc(178, 128, 62), .24 * smooth(.3, 2.2, noise(h, w, 1.8, 2, 40))); c = mix(c, hexc(222, 184, 110), .40 * smooth(.8, 2.4, noise(h, w, 1.7, 3, 30, (1, .5))))
     lap = np.exp(-((u - .030) / .010) ** 2) + np.exp(-((v - .030) / .010) ** 2); c = mix(c, hexc(150, 98, 38), np.clip(.26 * lap, 0, 1)); ed = (1 - smooth(.6, 2.2, np.minimum(u, v) * p)); c = mix(c, hexc(112, 72, 32), .60 * ed)
     c = mix(c, hexc(228, 192, 122), .35 * (np.abs(u - .47) < .0022)); sc = scratches(h, w, 26, 10, 70, 1.); c = mix(c, hexc(110, 68, 26), .45 * sc); c = mix(c, hexc(84, 50, 22), .6 * specks(h, w, 22, .8, 2.4))
     hh = .0007 * (1 - smooth(.0, .035, np.minimum(u, v))) * (1 - ed) + .0004 * noise(h, w, 2.2, 2, 20) + .00003 * f - .0002 * sc; return c, .30 + .06 * big + .08 * smooth(.4, 2, noise(h, w, 1.6, 3, 50)), hh
@@ -93,10 +93,10 @@ def ceil(h, w, p):   # 석고 텍스 300 × 600 (벽돌처럼 엇갈림) : 벌�
     c = mix(c, hexc(128, 120, 104), .70 * (1 - g)); c = mix(c, hexc(186, 166, 126), .26 * smooth(1.1, 2.4, noise(h, w, 2, 1, 8))); return c, .93, .0012 * smooth(0, 3.5, d) - .0004 * pit + .00015 * f
 def conc(h, w, p):   # 흰 수성 칠 콘크리트 (띠 · 밑단 · 지붕판): 거푸집 결 · 붓 자국 · 실금 · 벗겨짐
     f = noise(h, w, .9, 8, 400); big = noise(h, w, 1.9, 1, 16); br = noise(h, w, 1.0, 6, 300, (6, 1)); c = flat(h, w, hexc(214, 210, 199)) * (1 + .022 * f + .032 * big + .015 * br)[..., None]; c = mix(c, hexc(158, 150, 132), .34 * smooth(.5, 2.2, noise(h, w, 1.7, 2, 30)))
-    ch = smooth(2.15, 2.5, noise(h, w, 1.25, 5, 120)); c = mix(c, hexc(146, 142, 132), .80 * ch); cr = np.abs(noise(h, w, 1.9, 2, 40)); cr = (1 - smooth(.006, .026, cr)) * smooth(.7, 1.5, noise(h, w, 2, 1, 6)); c = mix(c, hexc(112, 104, 90), .55 * cr); hole = specks(h, w, 60, .8, 2.2); c = mix(c, hexc(120, 113, 100), .6 * hole)
+    ch = smooth(2.75, 3.1, noise(h, w, 1.05, 7, 140)); c = mix(c, hexc(146, 142, 132), .80 * ch); cr = np.abs(noise(h, w, 1.9, 2, 40)); cr = (1 - smooth(.006, .026, cr)) * smooth(.7, 1.5, noise(h, w, 2, 1, 6)); c = mix(c, hexc(112, 104, 90), .55 * cr); hole = specks(h, w, 60, .8, 2.2); c = mix(c, hexc(120, 113, 100), .6 * hole)
     return c, .82 + .04 * f, .0004 * f + .0003 * br - .0009 * ch - .0008 * cr - .0012 * hole
 def rooft(h, w, p):   # 옥상 회녹색 도막 방수 · 먼지
-    f = noise(h, w, 1., 6); c = flat(h, w, hexc(104, 112, 104)) * (1 + .05 * f)[..., None]; return mix(c, hexc(134, 126, 108), .6 * smooth(-.3, 1.8, noise(h, w, 1.8, 1, 20))), .85, .0006 * f
+    f = noise(h, w, 1., 6); c = flat(h, w, hexc(104, 112, 104)) * (1 + .05 * f)[..., None]; return mix(c, hexc(134, 126, 108), .30 * smooth(-.6, 1.8, noise(h, w, 1.0, 5, 60))), .85, .0006 * f
 # ── 막대 재질 (가로 = 길이 방향) ──
 def granite(h, w, p):   # 회갈색 화강석 선반
     a, b, c3 = noise(h, w, .25, 60), noise(h, w, .35, 50), noise(h, w, .6, 25, 200); c = flat(h, w, hexc(148, 140, 131)) * (1 + .10 * c3)[..., None]; c = mix(c, hexc(62, 58, 56), .72 * smooth(.75, 1.5, a)); c = mix(c, hexc(198, 190, 180), .62 * smooth(.8, 1.6, b)); c = mix(c, hexc(170, 134, 116), .30 * smooth(1.0, 1.9, noise(h, w, .4, 40))); return mix(c, hexc(92, 86, 76), .28 * smooth(.4, 2, noise(h, w, 1.8, 2, 12))), .56 + .07 * c3, .00015 * a
@@ -130,7 +130,7 @@ def screen(h, w, p):   # 방충망 (멀리서는 옅은 회색 막)
 
 add('VINYL', 1.8, 1.8, 480, vinyl); add('ONDOL', 1.8, .9, 480, ondol); add('PAPER', 1.06, 1.06, 600, paper); add('CEIL', 1.2, 1.2, 400, ceil); add('FTILE', .8, .8, 560, ftile); add('WTILE', .8, .8, 560, wtile)
 add('CONC', 1.6, .8, 400, conc); add('GRAN', 1.2, .3, 480, granite); add('WOOD', 1.2, .2, 640, wood); add('ALU', .6, .12, 800, alu); add('SKIRT', 1.2, .1, 640, skirt); add('STEEL', .6, .2, 640, steel); add('PVC', .6, .2, 480, pvc); add('ROOF', .8, .8, 240, rooft); add('FROST', .2, .2, 480, frost); add('DARK', .1, .1, 480, dark)
-add('RAIN1', 1.2, .9, 220, streaks(hexc(112, 100, 78), 11, .25, .95, .012, .055, .40, 3)); add('RAIN2', 1.2, .9, 220, streaks(hexc(120, 108, 84), 6, .2, .9, .014, .08, .26, 9)); add('RUST', .9, .6, 260, streaks(hexc(128, 74, 34), 12, .25, .9, .006, .024, .66, 21, True)); add('FASC', 1.6, .42, 240, streaks(hexc(84, 80, 70), 26, .12, .8, .004, .022, .46, 5)); add('BASE', 1.6, .4, 240, basegr); add('RING', 1.2, .45, 240, ringst); add('SCREEN', .2, .2, 480, screen)
+add('RAIN1', 1.2, .9, 220, streaks(hexc(112, 100, 78), 11, .25, .95, .012, .055, .30, 3)); add('RAIN2', 1.2, .9, 220, streaks(hexc(120, 108, 84), 6, .2, .9, .014, .08, .20, 9)); add('RUST', .9, .6, 260, streaks(hexc(128, 74, 34), 12, .25, .9, .006, .024, .66, 21, True)); add('FASC', 1.6, .42, 240, streaks(hexc(84, 80, 70), 22, .12, .8, .004, .022, .36, 5)); add('BASE', 1.6, .4, 240, basegr); add('RING', 1.2, .45, 240, ringst); add('SCREEN', .2, .2, 480, screen)
 
 # ── 한 장에 담기 (키 순서로 줄 채우기 → 빈자리에 작은 것) ──
 free = [(0, 0, S, S)]; atlas = {k: np.zeros((S, S, n), np.float32) for k, n in (('c', 3), ('n', 3), ('o', 3), ('a', 1))}; atlas['n'][:] = (.5, .5, 1); atlas['o'][:] = (1, .8, 0); atlas['c'][:] = .5; atlas['a'][:] = 1; J = {}

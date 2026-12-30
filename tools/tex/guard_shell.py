@@ -107,7 +107,7 @@ def jamb(m, w, u, s, d1, d2, y1, y2, **k):   # 개구부 옆면 (s = 보는 쪽)
 def soff(m, w, y, f, u1, u2, d1, d2, **k): e = face_at(w); a, b = sorted((e + w['out'] * d1, e + w['out'] * d2)); rect(m, 'h', y, f, *((a, b, u1, u2) if w['ax'] == 'z' else (u1, u2, a, b)), **k)
 
 # ── 색: 때 · 허리벽 ──
-def cst(x, y, z): k = 1 - .10 * blot(x, y, z) - .16 * max(0, 1 - (CE - y) / .35) * (.5 + .5 * blot(x * 3, 0, z * 3)) - .08 * max(0, 1 - (y - 1.08) / .4); return (.72 * k, .665 * k * .995, .535 * k * .97)   # 미색 뿜칠 (본관 0xd9d2c0 보다 조금 누렇다: 구상 그림)
+def cst(x, y, z): k = 1 - .10 * blot(x, y, z) - .16 * max(0, 1 - (CE - y) / .35) * (.5 + .5 * blot(x * 3, 0, z * 3)) - .08 * max(0, 1 - (y - 1.08) / .4); return (.80 * k, .745 * k * .995, .612 * k * .97)   # 미색 뿜칠 (본관 0xd9d2c0 보다 조금 누렇다: 구상 그림)
 def cbr(x, y, z): k = 1 - .16 * blot(x, y * .4, z, 2.4) - .30 * max(0, 1 - (y - .10) / .30); return (k * .98, k * .90, k * .88)
 CREAM, GREEN = rgb(222, 216, 197), rgb(168, 194, 180)
 def cwl(x, y, z, low):   # 실내 벽: 아래 1.1m 옅은 초록 · 모서리와 천장 밑이 그을음
@@ -116,7 +116,7 @@ def wallrect(ax, at, f, a, b, y0, y1, holes=(), ao=True):   # 허리선에서 �
     if y0 < D['DADO']: rect('in:WALL', ax, at, f, a, b, y0, min(y1, D['DADO']), holes, .62, lambda *p: cwl(*p, True), ao)
     if y1 > D['DADO']: rect('in:WALL', ax, at, f, a, b, max(y0, D['DADO']), y1, holes, .62, lambda *p: cwl(*p, False), ao)
 cfl = lambda x, y, z: (lambda k: (k, k * .985, k * .96))(1 - .16 * blot(x, 0, z, 1.3) - (.22 * max(0, 1 - math.hypot(x - DOOR['x'], (z - 66.4) * .8) / .9)))
-cconc = lambda x, y, z: (lambda k: (k, k * .99, k * .965))(.98 - .16 * blot(x, y, z, 2.2) - .22 * max(0, 1 - max(0, y) / .10))
+cconc = lambda x, y, z: (lambda k: (k, k * .99, k * .965))(1.08 - .14 * blot(x, y, z, 2.2) - .22 * max(0, 1 - max(0, y) / .10))
 
 # ── 1. 바깥 벽: 밑단 · 벽돌 · 흰 띠 · 뿜칠 ──
 W, S_, N_, E = (OUTW[k] for k in 'WSNE'); BR, BT = D['BRICK'], D['BRICK'] + D['BAND']; dm = next(o for o in S_['op'] if o['id'] == 'dMain'); co = CO['out']
@@ -177,7 +177,7 @@ bar('ex:TRIM:GRAN', x1, x2, -.05, FL, zi - .008, zo + .045, .006, 'WED', (.86, .
 # ── 4. 지붕: 처마 밑면 · 물끊기 홈 · 판 옆 · 난간 · 방수 바닥 · 홈통 ──
 ev, tp = D['EAVE'], J['TOP']; deck = CE + D['SLAB']; ip = ev - D['PAR'] * .4   # 난간 두께 120
 ip = ev - .12; prof = [(-.002, CE), (ev - .075, CE), (ev - .075, CE + .012), (ev - .060, CE + .012), (ev - .060, CE), (ev - .026, CE), (ev - .020, CE + .006), (ev - .020, tp - .072), (ev, tp - .066), (ev, tp - .012), (ev - .012, tp), (ip + .004, tp - .006), (ip - .008, tp - .016), (ip - .008, tp - .05), (ip, tp - .055), (ip, deck + .06), (ip - .05, deck + .010)]
-def croof(x, y, z): k = 1 - .10 * blot(x, y, z, 2.0) - (.10 if y < CE + .02 else 0) - .05 * max(0, 1 - (y - CE) / .06); return (k, k * .985, k * .945)
+def croof(x, y, z): k = 1 - .10 * blot(x, y, z, 2.0) - (.10 if y < CE + .02 else 0) - .05 * max(0, 1 - (y - CE) / .06); return (1.10 * k, 1.09 * k, 1.06 * k)
 for w in (W, S_, N_, E): sweep('ex:TRIM:CONC', w['ax'], face_at(w), w['out'], w['a'], w['b'], prof, 1, 1, croof, sub=.8)
 q = ip - .05; rect('ex:TRIM:ROOF', 'h', deck + .010, 1, X1 - q, X2 + q, Z1 - q, Z2 + q, sub=None, col=lambda x, y, z: (lambda k: (k, k, k * .97))(1 - .25 * blot(x, 0, z, 1.1)))
 pv = 'ex:TRIM:PVC'

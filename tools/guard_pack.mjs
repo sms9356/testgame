@@ -5,7 +5,7 @@ const R = createRequire(path.join(process.env.GLTF_LIB || '.', 'x.js')), { NodeI
 const SRC = process.argv[2], OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '../assets/models/guard'), only = process.argv[3]?.split(','); await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); let sum = 0;
 for (const f of fs.readdirSync(SRC).filter(f => /^SM_GRD_\w+\.glb$/.test(f) && (!only || only.includes(f.slice(7, -4))))) {
-  const d = await io.read(path.join(SRC, f)); await d.transform(weld(), dedup(), prune({ keepAttributes: true, keepExtras: false })); let tri = 0;
+  const d = await io.read(path.join(SRC, f)); await d.transform(weld(), dedup({ propertyTypes: ['Accessor', 'Texture'] }), prune({ keepAttributes: true, keepExtras: false })); let tri = 0;
   for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) { tri += p.getIndices().getCount() / 3;
     const conv = (sem, A, k) => { const a = p.getAttribute(sem); if (!a || a.getArray() instanceof A) return; const v = a.getArray(); if (sem !== 'NORMAL' && (Math.min(...v) < 0 || Math.max(...v) > 1)) return; a.setArray(A.from(v, x => Math.round(Math.max(-1, Math.min(1, x)) * k))).setNormalized(true); };
     conv('NORMAL', Int8Array, 127); conv('TEXCOORD_0', Uint16Array, 65535); conv('TEXCOORD_1', Uint16Array, 65535); }

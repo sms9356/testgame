@@ -25,9 +25,12 @@ jobs:
       - name: Push main to gh-pages (런타임에 안 쓰는 원본 작업 파일은 빼고)
         # 캐릭터 원본(.blend/.fbx/.obj · LOD 실험) · schoolwide 원본 · 언리얼 포트 · 데스크톱 패키지 소스는 게임이 한 번도 요청하지 않는다
         # (tools/stage-desktop.mjs 와 같은 목록 + UnrealPort · desktop). 사이트 용량만 줄이고 main 은 그대로 둔다 — docs/TRAFFIC_2008.md
+        # 개발용 폴더와 틀 수 없는 녹음은 tools/publish-skip.mjs 가 고른다. 고르지 못하면 알림만 남기고 모두 올린다(배포는 막지 않는다)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git rm -r -q --cached --ignore-unmatch assets/characters/Mina assets/characters/Guard assets/characters/QualityControl assets/characters/GameIntegration assets/schoolwide UnrealPort desktop
+          node tools/publish-skip.mjs > "$RUNNER_TEMP/skip.txt" || echo "::warning::publish-skip 이 멈춤 — 모두 올린다"
+          [ ! -s "$RUNNER_TEMP/skip.txt" ] || git --literal-pathspecs rm -r -q --cached --ignore-unmatch --pathspec-from-file="$RUNNER_TEMP/skip.txt" || echo "::warning::빼지 못한 파일이 있음 — 그대로 올린다"
           git commit -q -m "gh-pages: 런타임에 안 쓰는 원본 작업 파일 제외" || true
           git push --force origin HEAD:refs/heads/gh-pages

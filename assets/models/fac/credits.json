@@ -367,6 +367,15 @@
   "SM_FAC_STOL",
   "SM_FAC_ODSK",
   "SM_FAC_STOV",
-  "SM_FAC_UNIF"
+  "SM_FAC_UNIF",
+  "SM_FAC_LBCH",
+  "SM_FAC_CFRM",
+  "SM_FAC_SBRD",
+  "SM_FAC_HPLA",
+  "SM_FAC_HPLB",
+  "SM_FAC_HPLC",
+  "SM_FAC_HPLD",
+  "SM_FAC_PLTB",
+  "SM_FAC_PCOL"
  ]
 }

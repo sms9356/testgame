@@ -6,6 +6,7 @@ import { ZONES as FZ } from './facilityRebuild.js?v=577';
 import { CAMPUS_LAMPS } from './campusVisuals.js?v=577';
 import { swapInstanced, out08Mat } from './outdoorModels.js?v=577';
 import { LAMPS, DOOR_FRONT } from './streetPlan.js?v=577';
+import { inOutdoorFoot } from './outdoorPlan.js?v=577';
 import { placeModels } from './rebuild/models.js?v=577';
 
 const S = (c, r = .6, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
@@ -33,7 +34,7 @@ export function installStreetscape({ scene, world, floors, footprints = [] }) {
   const inCampus = (x, z) => x > -112 && x < 112 && z > -98 && z < 68.8;
   const used = [];   // 이미 선 캠퍼스 가로등(campusVisuals CAMPUS_LAMPS — 굽기 뒤라 장면에서 찾을 수 없다)도 자리 잡은 것으로 — 휴지통이 가로등 받침에 박혀 있었다 (-4.3, 58.5)
   for (const [x, z] of CAMPUS_LAMPS) used.push([x, z, .45]);
-  const free = (x, z, r = .5) => inCampus(x, z) && !onPath(x, z, .05) && !inBlock(x, z) && !hitCol(x, z, r) && !nearDoor(x, z) && !used.some(([ux, uz, ur]) => Math.hypot(ux - x, uz - z) < ur + r);
+  const free = (x, z, r = .5) => inCampus(x, z) && !inOutdoorFoot(x, z, .3) && !onPath(x, z, .05) && !inBlock(x, z) && !hitCol(x, z, r) && !nearDoor(x, z) && !used.some(([ux, uz, ur]) => Math.hypot(ux - x, uz - z) < ur + r);
   const take = (x, z, r) => used.push([x, z, r]);
 
   // ── 모양 (한 벌씩) ──

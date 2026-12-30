@@ -47,8 +47,7 @@ test('구관 종각 · 시계탑 기단이 인도를 막지 않는다', () => {
   const bx = num(mega, /const bxB = ([\d.]+), bzB = -8\.5;/), half = 1.35;
   assert.deepEqual(onPath([bx - half, bx + half, -8.5 - half, -8.5 + half]), [], '종각이 동편 대로 위 (예전 x 72)');
   assert.ok(bx + half < 69.3 || bx - half > 71.7, '종각 ↔ 동편 대로');
-  const cx = num(mega, /const cx = ([\d.]+), cz = -1\.6;/);
-  assert.deepEqual(onPath([cx - 1.2, cx + 1.2, -2.8, -.4]), [], '시계탑 기단이 농구장 진입로 끝 위 (예전 x 67.0)');
+  const r = CLOCK.ring.r; assert.deepEqual(onPath([CLOCK.x - r, CLOCK.x + r, CLOCK.z - r, CLOCK.z + r]), [], '새 시계탑의 둥근 턱 (outdoorPlan.js)'); assert.doesNotMatch(mega, /chunk_parking2|east_incinerator|cz = -1\.6/);
 });
 
 test('야구장 · 테니스장 진입로는 펜스 출입문까지 이어지고 문 없는 펜스에서 끝나지 않는다', () => {

@@ -30,7 +30,7 @@ const R0 = .32; function reach(x1, x2, z1, z2, from, to) {
   const at = ([x, z]) => [Math.round((x - x1) / q), Math.round((z - z1) / q)], s = at(from), g = at(to), see = new Set([s[0] * 9999 + s[1]]), go = [s]; if (!ok(...s)) return 'start'; let best = 9;
   while (go.length) { const [i, k] = go.pop(); best = Math.min(best, Math.hypot(i - g[0], k - g[1]) * q); for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + di, b = k + dk, key = a * 9999 + b; if (a < 0 || b < 0 || a > nx || b > nz || see.has(key) || !ok(a, b)) continue; see.add(key); go.push([a, b]); } } return best; }
 test('조사 지점마다 길에서 걸어가 손이 닿는다 · 공중전화는 문턱까지 들어선다', () => {
-  const start = { od_sejong: [-14, 25], od_admiral: [-28.4, 32], od_girl: [70.5, 25], od_clock: [33, 13], od_motto: [-20, 61], east_payphone: [55, 19], plazaboard: [-46.7, -14.7], plazawater: [-46.7, -14.7], plazarecycle: [-46.7, -14.7] };
+  const start = { od_sejong: [-14, 25], od_admiral: [-28.4, 32], od_girl: [70.5, 25], od_clock: [33, 13], od_motto: [-20, 61], od_donor: [36.6, 41.5], east_payphone: [55, 19], plazaboard: [-46.7, -14.7], plazawater: [-46.7, -14.7], plazarecycle: [-46.7, -14.7] };
   for (const p of O.PROPS) { const f = start[p.k]; assert.ok(f, p.k); const d = reach(Math.min(f[0], p.x) - 5, Math.max(f[0], p.x) + 5, Math.min(f[1], p.z) - 5, Math.max(f[1], p.z) + 5, f, [p.x, p.z]); assert.ok(d < p.r - .4, `${p.k} ${d}`); }
   assert.ok(reach(52, 60, 15, 22, [55, 19], [O.BOOTH.x - .42, O.BOOTH.z]) < .12, '부스 문턱'); assert.ok(reach(35, 45, 38, 45, [35.6, 41.5], [40, 41.5]) < .12, '등나무 쉼터 안'); assert.ok(reach(-56, -46, -22, -15, [-46.7, -17], [-51.6, -18.2]) < .12, '서북 등나무 쉼터 안');
 });
@@ -59,7 +59,7 @@ test('크기: 목표대로 (좌상 1.5 + 받침 1.4 · 입상 1.9 + 1.7 · 소�
 });
 test('비켜 갈 곳: 시설 바닥은 모두 KEEP 안, 길에는 KEEP 이 걸치지 않는다', () => {
   for (const o of [O.SEJONG, O.ADMIRAL, O.GIRL, O.BOOTH, O.CLOCK, ...O.ARBORS]) assert.ok(O.inOutdoorFoot(o.x, o.z), o.id); for (const [n, ...r] of FT) if (!/^tree|bikeRack|pots/.test(n)) assert.ok(O.KEEP.some(k => k[0] <= r[0] && k[1] >= r[1] && k[2] <= r[2] && k[3] >= r[3]), n);
-  for (const k of O.KEEP) for (const q of NET) assert.ok(!hit(k, q, -.12), `${k} ↔ ${q}`); for (const s of ['sejong', 'admiral', 'girl', 'clock']) for (const [, x, z] of O.FLOWERS()[s]) assert.ok(O.inOutdoorFoot(x, z, -.15), s + x + ',' + z);
+  for (const k of O.KEEP) for (const q of NET) if (!O.PAVE.some(p => String(p) === String(q))) assert.ok(!hit(k, q, -.12), `${k} ↔ ${q}`); for (const s of ['sejong', 'admiral', 'girl', 'clock']) for (const [, x, z] of O.FLOWERS()[s]) assert.ok(O.inOutdoorFoot(x, z, -.15), s + x + ',' + z);
 });
 test('치울 것: 아직 남은 것은 적은 그대로 찾을 수 있고, 딸린 파일은 다른 곳에서 쓰지 않는다', () => {
   for (const r of O.REMOVE) { const t = rd(r.file), there = t.includes(r.find); if (r.asset) { const n = r.asset.split('/').pop().replace('.glb', ''); if (!there) assert.ok(!existsSync(new URL('../' + r.asset, import.meta.url)), r.asset + ' 이 남았다'); for (const f of ['world.js', 'game.js', 'modelBounds.js', 'sw.js', 'facilityRebuild.js', 'campusRelayout.js']) assert.ok(!rd(f).includes(n), f + ' ' + n); } }

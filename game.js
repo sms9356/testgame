@@ -35,7 +35,7 @@ import { maskSpoilers, normalizeQuestPrefs, togglePin, markSeen, pickTracked, un
 import { settleStoryGhost } from './storyGhost.js?v=577';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import { out08Instances, out08Mat, texBoxes, placeMatrix, acrylicBoard } from './outdoorModels.js?v=577';
+import { out08Instances, out08Mat, texBoxes, placeMatrix, acrylicBoard } from './outdoorModels.js?v=577'; import { installOutdoor } from './outdoorBuild.js?v=577'; import { installOutdoorLife } from './outdoorLife.js?v=577';   // 동상 셋 · 공중전화 · 시계탑 · 등나무 쉼터 · 화분 (자리표 outdoorPlan.js)
 import { outTex } from './outdoorTex.js?v=577';
 import { installElectrical } from './electrical.js?v=577';   // 전기 배선: 스위치 → 회로 → 등기구 · 건물별 분전반 · 외등 광센서
 import { installStoreRebuild } from './storeRebuild.js?v=577';   // 학우매점 리디자인 (구역 GLB · 충돌 · 조사 기준점 · 전원)
@@ -2452,6 +2452,7 @@ function elvTick(dt){
 // 방마다 고유 오브젝트 — 선택 화면(1·2·3 키)으로 조작하고, 보급 · 안정 · 기록 · 공포 효과가 있다
 const calmDown = (sec, msg) => { storyCalm(sec); P.fear = Math.max(0, P.fear - .4); setFace('relief', 3); if (msg) caption(msg); };
 async function useRoomObj(p) {
+  { const t = world.OD?.use?.(p); if (t != null) { if (t) say(t, 4400); return; } }   // 야외 시설: 수화기 · 게시판 유리 · 수도꼭지가 움직인다 (outdoorLife.js). 옛 지점은 아래 말 · 주는 것이 이어진다
   const k = p.k, room = roomAt(p.floor, p.x, p.z - .6) || roomAt(p.floor, p.x, p.z + .6), rn = room ? room.name : '';
   if (p.storeKey) { const L = storeExamineLine(p.storeKey, p.seenN = (p.seenN ?? -1) + 1); if (L) { if (L.sound) at(p.x, (floors[p.floor]?.y0 || 0) + (p.y ?? 1), p.z)[L.sound](); say(L.text, 3400); } return; }   // 학우매점 조사 대사 (storeExamine.js)
   if (k === 'east_fountain') {
@@ -5706,7 +5707,7 @@ function placeSiteTapes() {
   const near = (pick, dx, dz) => { const q = pick(); return q && [q.floor, (q.x ?? q.pos.x) + dx, (q.z ?? q.pos.z) + dz]; };
   const spots = [
     ['ts_snack2', () => [0, 66.4, 19.75]],   // 학우매점 계산대: 외상 장부 옆에서 장부 테이프 (매점 리디자인 S4 — 예전엔 두 테이프 자리가 엇갈려 있었다)
-    ['ts_snack', () => [0, 67.6, 15.6]],     // 컵라면 코너(동쪽 벽 · 공중전화 쪽): 셔터 너머 공중전화 통화 테이프
+    ['ts_snack', () => [0, 67.6, 15.6]],     // 컵라면 코너(동쪽 벽 쪽): 셔터 너머 공중전화 통화 테이프
     ['ts_dorm', () => near(() => world.props.find(q => q.k === 'dorm_log'), -.55, .1)],   // 청운학사 사감실 책상
     ['ts_music', () => near(() => world.props.find(q => q.kind === 'piano'), -.6, .35)],   // 음악실 피아노 옆
     ['ts_art', () => near(() => world.props.find(q => q.kind === 'easel'), .55, .2)],     // 미술실 이젤 옆
@@ -8037,6 +8038,8 @@ function poolStep() {
   return 'wet';
 }
 const _plC = new THREE.Vector3();
+function odTick(dt) { const O = world.OD; if (!O) return; O.root.visible = P.floor < 4; if (P.floor > 3) return; _plC.setFromMatrixPosition(camera.matrixWorld); O.tick(dt, { x: _plC.x, z: _plC.z, day: DAY.k, live: !(blackout > 0) && (ELEC?.extLive?.() ?? true), calm: SET.flashReduce || SET.noFlicker || !!SET.reduceMotion || REDUCED.on }); }   // 동상 · 공중전화 · 시계탑 (outdoorBuild.js): 거리 단계 · 바늘 · 부스 불빛
+const odSit = s => { if (SIT.chair || P.hiding) return false; SIT.back = { x: P.x, z: P.z, yaw: P.yaw }; SIT.chair = { f: P.floor, od: true }; P.sitting = true; P.crouch = P.runOn = false; P.x = s.x; P.z = s.z; P.yaw = s.yaw; P.pitch = 0; sfx.creak(); return true; };   // 바깥 의자 (일어나면 서 있던 자리로)
 function plantTick(dt) { if (!PLANTS) return; PLANTS.root.visible = P.floor < 4; if (P.floor < 4) { PLANTS.setQuality(IGPU || qCur === 'low' ? 0 : 1); PLANTS.tick(dt, { cam: _plC.setFromMatrixPosition(camera.matrixWorld), still: !!SET.reduceMotion || REDUCED.on }); } }   // 화단 · 산울타리: 거리 단계 나누기 · 바람 (움직임 줄이기면 멎는다)
 const moreBuddy = (t, s) => { const C = COMP && COMP.state; if (!C || !C.vis || Math.hypot(P.x - C.x, P.z - C.z) > 7) return; setTimeout(() => { if (state === 'playing' && !isSpeechBusy() && !subtitleBusy()) subtitle(COMP_NAME[COMP.who()], t, 2.8, COMP.who()); }, 1500); };   // 같이 다니는 친구가 종류마다 한 번만 거든다 (자막만)
 function pondTick(dt) { const W = world.POND; if (!W || !(P.floor < 4)) return; W.tick(dt, { near: pondNear(P.x, P.z, qCur === 'low' || IGPU ? 12 : 34), camera, flash, hemi, sun: moonLight, day: DAY.k, lit: !(world.campusDesign && world.campusDesign.streetOn === false) && W.sw !== false, still: !!SET.reduceMotion || REDUCED.on, hi: !(qCur === 'low' || IGPU) }); }   // 연못: 물결 · 비친 등과 달 · 손전등이 비춘 바닥 (멀면 셈을 멈춘다)
@@ -9105,53 +9108,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
     // 7) 서북 광장 소품군 — 별관 뒤쪽 보행로(z=-35.2~-32.4), 서관 아케이드 인도(x=-39.6~-37.0), 필로티 인도(z=-16.8~-13.6)와
     //    겹침이 0.0mm가 되도록 서관 아케이드 인도 서쪽의 넓은 잔디 광장(x = -52.0 ~ -43.5)에 정연하게 재배치!
     {
-      const woodP = PM(0x5c3e26, .78), roofDark = PM(0x28323a, .65, .35), tileBlue = PM(0x4a7898, .45, .1),
-        tileWhite = PM(0xd8ddd8, .5), greenFence = PM(0x285838, .6, .3), redBin = PM(0xb82c28, .55),
-        blueBin = PM(0x2458a8, .55), yelBin = PM(0xc89620, .55), grnBin = PM(0x287848, .55);
-
-      // (A) 화강암 면학 흉상(독서하는 학생상) 화단 (x = -43.5, z = -30.0 — 북부 보행로 z=-32.4 남쪽 여유 잔디밭)
-      const sxA = -43.5, szA = -30.0;
-      pbox(2.2, .38, 2.2, baseM, sxA, .19, szA, O);
-      pbox(1.9, .12, 1.9, PM(0x364a2e, .95), sxA, .40, szA, O);
-      pbox(.72, 1.25, .72, trimM, sxA, 1.0, szA, O);
-      pcyl(.22, .26, .55, PM(0x3a4640, .4, .65), sxA, 1.9, szA, O);
-      pmesh(new THREE.SphereGeometry(.19, 14, 12), PM(0x3a4640, .4, .65), sxA, 2.32, szA, O);
-      pmesh(new THREE.PlaneGeometry(.68, .28), new THREE.MeshBasicMaterial({ map: makeSign('오늘의 땀방울이 내일의 별이 된다', '#222628', '#e8dec0', 18) }), sxA, 1.12, szA + .38, O, { cast: false });
-      F0.col.push({ x1: sxA - 1.1, x2: sxA + 1.1, z1: szA - 1.1, z2: szA + 1.1 });
-
-      // 캠퍼스 방향 안내 키오스크 (x = -41.5, z = -36.5 — 북부 보행로 z=-35.2 북쪽 바깥)
-      const kxK = -41.5, kzK = -36.5;
-      pbox(.36, 2.45, .16, frameM, kxK, 1.225, kzK, O);
-      pbox(1.85, .92, .12, frameM, kxK, 1.95, kzK, O);
-      pmesh(new THREE.PlaneGeometry(1.72, .80), new THREE.MeshBasicMaterial({ map: makeSign('▲ 대강당 · 실내체육관  |  ▶ 중앙 중정 · 본관', '#162836', '#eaf0e6', 22) }), kxK, 1.95, kzK + .07, O, { cast: false });
-      F0.col.push({ x1: kxK - .9, x2: kxK + .9, z1: kzK - .15, z2: kzK + .15 });
-
-      // (B) 지붕 달린 학교 야외 종합 게시판 (x = -43.5, z = -25.2)
-      const bxB = -43.5, bzB = -25.2;
-      O.add(texBoxes([[.14, 2.55, .14, bxB - 1.45, 1.275, bzB], [.14, 2.55, .14, bxB + 1.45, 1.275, bzB], [2.9, 1.35, .12, bxB, 1.65, bzB]], out08Mat('wood'), { grain: true, name: 'plaza-board-wood' }));   // (8차) 결 있는 원목
-      pbox(3.3, .18, .85, roofDark, bxB, 2.60, bzB, O);
-      pbox(2.74, 1.18, .04, PM(0x8c6d46, .9), bxB, 1.65, bzB + .05, O);
-      pmesh(new THREE.PlaneGeometry(2.65, .28), new THREE.MeshBasicMaterial({ map: makeSign('서린고 학사 공지 · 제41회 서린제 무기한 연기', '#1b3228', '#f2ead2', 22) }), bxB, 2.12, bzB + .08, O, { cast: false });
-      [[-0.90, 1.62, '서린제 합창 연습 안내', '#f4eed8', '#222'], [-0.28, 1.66, '야간 자율학습 수칙', '#dcecf4', '#182838'], [0.32, 1.60, '방송부원 모집 공고', '#f8e0dc', '#481818'], [0.92, 1.64, '수영장 휴장 안내', '#e2f2e4', '#183820']].forEach(([ox, oy, txt, bg, fg]) => {
-        pmesh(new THREE.PlaneGeometry(.52, .68), new THREE.MeshBasicMaterial({ map: makeSign(txt, bg, fg, 18) }), bxB + ox, oy, bzB + .085, O, { cast: false });
-      });
-      F0.col.push({ x1: bxB - 1.55, x2: bxB + 1.55, z1: bzB - .25, z2: bzB + .25 });
-      world.props.push({ kind: 'robj', k: 'plazaboard', t: 'plaza', floor: 0, x: bxB, z: bzB + .85, y: 1.5, r: 2.0, label: '야외 학사 게시판 대자보 읽기' });
-
-      // (C) 서편 야외 타일 수돗가 · 음수대 (x = -43.5, z = -20.5)
-      const wx = -43.5, wz = -20.5;
-      pbox(3.2, .82, .58, tileBlue, wx, .41, wz, O);
-      pbox(3.26, .08, .64, tileWhite, wx, .84, wz, O);
-      pbox(3.2, .12, .95, trimM, wx, .06, wz + .48, O);
-      pbox(3.2, 1.35, .16, tileBlue, wx, .675, wz - .26, O);
-      pmesh(new THREE.PlaneGeometry(2.2, .26), new THREE.MeshBasicMaterial({ map: makeSign('수돗물 아껴 쓰기 · 음용수 적합', '#18364a', '#e8f4fa', 22) }), wx, 1.18, wz - .17, O, { cast: false });
-      for (let f = -1.1; f <= 1.1; f += .55) {
-        pcyl(.022, .022, .18, chromeM, wx + f, .98, wz - .10, O, { rx: Math.PI / 2 });
-        pcyl(.018, .018, .08, chromeM, wx + f, .92, wz - .02, O);
-      }
-      F0.col.push({ x1: wx - 1.65, x2: wx + 1.65, z1: wz - .38, z2: wz + .38 });
-      world.props.push({ kind: 'robj', k: 'plazawater', t: 'plaza', floor: 0, x: wx, z: wz + .95, y: 1.0, r: 2.0, label: '야외 수돗가 수도꼭지 틀기' });
-
+      // 흉상 · 안내 키오스크 · 게시판 · 수돗가 · 그늘막은 없앴다 → outdoorBuild.js (v578: 게시판 · 수돗가 · 등나무 쉼터 · 거치대)
       // (D) 서편 학생 자전거 보관소 (x = -51.5, z = -28.5 — 서관 아케이드 인도 x=-39.6 에서 10m 이격!)
       const kx = -51.5, kz = -28.5;
       pbox(4.0, .08, 2.2, trimM, kx, .04, kz, O, { cast: false });
@@ -9159,18 +9116,7 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
       O.add(texBoxes([[-1.85, -.95], [-1.85, .95], [1.85, -.95], [1.85, .95]].map(([dx, dz]) => [.09, 2.292, .09, kx + dx, 1.146, kz + dz]).concat([[4.2, .1, .08, kx, 2.24, kz - 1.16], [4.2, .1, .08, kx, 2.24, kz + 1.16], [.08, .1, 2.4, kx - 2.06, 2.24, kz], [.08, .1, 2.4, kx + 2.06, 2.24, kz], [4.1, .06, .06, kx, 2.25, kz]]), out08Mat('grey'), { name: 'plaza-shelter-frame' }));
       { const sn = outTex('shutter', 'normal', [2.4, 1]); pmesh(new THREE.BoxGeometry(4.2, .03, 2.4), new THREE.MeshStandardMaterial({ color: 0x5a8a90, roughness: .22, metalness: .1, normalMap: sn, normalScale: new THREE.Vector2(1.6, 1.6), transparent: true, opacity: .55, side: THREE.DoubleSide, depthWrite: false }), kx, 2.305, kz, O, { cast: false }); }
       pmesh(new THREE.PlaneGeometry(2.4, .30), new THREE.MeshBasicMaterial({ map: makeSign('학생 자전거 보관소 — 잠금장치 확인', '#1c2e3a', '#e6f0f4', 22) }), kx, 2.12, kz + 1.22, O, { cast: false });
-      for (let b = 0; b < 5; b++) {
-        const bx0 = kx - 1.3 + b * .65, bCol = PM([0x982828, 0x244888, 0x286840, 0xd0a028, 0x383c42][b], .4, .6);
-        const bg = new THREE.Group(); bg.position.set(bx0, .08, kz); if (b === 4) { bg.rotation.z = 1.25; bg.position.y = .20; } bg.userData.dynamic = true; O.add(bg);
-        [-.42, .42].forEach(wz2 => {
-          const wh = new THREE.Mesh(new THREE.TorusGeometry(.28, .025, 8, 18), frameM);
-          wh.rotation.y = Math.PI / 2; wh.position.set(0, .30, wz2); bg.add(wh);
-        });
-        pbox(.04, .48, .82, bCol, 0, .48, 0, bg);
-        pbox(.42, .03, .03, chromeM, 0, .82, .36, bg); pbox(.03, .14, .03, chromeM, 0, .76, .36, bg);   // 핸들 기둥
-        pbox(.14, .06, .24, PM(0x1e1c1a, .8), 0, .74, -.22, bg);
-      }
-      F0.col.push({ x1: kx - 2.0, x2: kx + 2.0, z1: kz - 1.1, z2: kz + 1.1 });
+      for (const dx of [-1.85, 1.85]) for (const dz of [-.95, .95]) F0.col.push({ x1: kx + dx - .06, x2: kx + dx + .06, z1: kz + dz - .06, z2: kz + dz + .06 });   // 기둥만 막는다 (거치대 충돌은 outdoorPlan.js)
 
       // (E) 서편 분리수거 보관함 (x = -51.5, z = -23.0)
       const rx = -51.5, rz = -23.0;
@@ -9179,15 +9125,6 @@ function megaNotify(m) { const t = String(m).split('\n')[0]; say(t, Math.min(110
       F0.col.push({ x1: rx - 1.6, x2: rx + 1.6, z1: rz - .6, z2: rz + .3 });
       world.props.push({ kind: 'robj', k: 'plazarecycle', t: 'plaza', floor: 0, x: rx, z: rz + .85, y: .8, r: 2.0, label: '분리수거함 살펴보기' });
 
-      // (F) 등나무 파고라(Pergola) 야외 휴게 정자 & 목재 평상 (x = -51.5, z = -17.5 — 필로티 보행로와 겹침 0건!)
-      const px = -51.5, pz = -17.5;
-      // (8차) 결 있는 원목 기둥 · 보 · 살대 · 평상 + 살대 위 등나무 덩굴 묶음 6 (out08 vine)
-      { const WB = []; [-1.35, 1.35].forEach(dx => [-1.05, 1.05].forEach(dz => WB.push([.15, 2.55, .15, px + dx, 1.275, pz + dz])));
-        WB.push([3.1, .14, .16, px, 2.55, pz - .98], [3.1, .14, .16, px, 2.55, pz + .98]);
-        for (let sx = -1.35; sx <= 1.35; sx += .45) WB.push([.08, .10, 2.4, px + sx, 2.66, pz]);
-        WB.push([2.1, .44, 1.4, px, .22, pz]); O.add(texBoxes(WB, out08Mat('wood'), { grain: true, name: 'plaza-pergola-wood' }));
-        out08Instances(O, 'vine', [[-.9, -.55], [0, -.6], [.9, -.5], [-.85, .55], [.05, .6], [.9, .5]].map(([dx, dz], i) => placeMatrix(px + dx, 2.74, pz + dz, i * 1.3, [.85, .6, .85]))); }
-      F0.col.push({ x1: px - 1.1, x2: px + 1.1, z1: pz - .75, z2: pz + .75 });
     }
     // 8) [캠퍼스 빈 공간 대규모 확장] ①1층 필로티 중앙광장 ②생물부 유리온실 & 기상관측소 ③학교 야외 매점 & 파라솔 테라스 ④야외 원형 음악당 ⑤교직원 주차장 & 육각정 쉼터
     {
@@ -9562,7 +9499,7 @@ function featTick(dt) {
   if (STH) { if (!keys[STH.code] || !target || target.type !== 'stairs' || state !== 'playing') STH = null; else if ((STH.t += dt) > .18) { const d = STH.dir; STH = null; changeFloor(d); } }
   { const pr = $('prompt'), k = STH ? Math.min(1, STH.t / .18) : 0; pr.style.backgroundImage = k > 0 ? `linear-gradient(90deg, rgba(232,200,112,.45) ${k * 100}%, transparent ${k * 100}%)` : ''; }   // 계단 길게 누르기 진행 표시
   for (const p of world.props) if (p.kind === 'pick' && p.done && p.mesh.visible) p.mesh.visible = false;
-  micTick(dt); storyTick(dt); eqDoorTick(dt); camTick(dt); trapTick(dt); breakerTick(dt); patchTick(dt); if (P.floor === 4) basementTick(dt); if (P.floor === 0 || PL.near) poolTick(dt); plantTick(dt); pondTick(dt); sitTick(); lieTick(dt); zoomTick(dt); callTick(dt); sgTick(dt); s37Tick(); elvTick(dt); updateSchoolDoors(world); doorTick(dt); n37.update(dt); megaTick(dt); if ((P.stamInfT || 0) > 0) { P.stamInfT -= dt; if (P.stamInfT < 0) P.stamInfT = 0; P.stamina = 100; P.tired = false; } }
+  micTick(dt); storyTick(dt); eqDoorTick(dt); camTick(dt); trapTick(dt); breakerTick(dt); patchTick(dt); if (P.floor === 4) basementTick(dt); if (P.floor === 0 || PL.near) poolTick(dt); plantTick(dt); odTick(dt); pondTick(dt); sitTick(); lieTick(dt); zoomTick(dt); callTick(dt); sgTick(dt); s37Tick(); elvTick(dt); updateSchoolDoors(world); doorTick(dt); n37.update(dt); megaTick(dt); if ((P.stamInfT || 0) > 0) { P.stamInfT -= dt; if (P.stamInfT < 0) P.stamInfT = 0; P.stamina = 100; P.tired = false; } }
 
 function extrasTick(dt) {
   searchTick(dt); tmpTick(dt); ambientTick(dt); featTick(dt);
@@ -9813,7 +9750,7 @@ if (RBG) lateTimer(() => { try { const n = SMART.install({ THREE, scene, world, 
   if (!NORENDER && !ENGINE.webgpu) LIFTM = createLiftMirror({ THREE, renderer, scene, camera, lifts: RBG.lifts, P, tier: () => IGPU || SET.quality === 'igpu' ? 'igpu' : qCur, prepare: warmPrep, restore: warmRestore,   // 뒷벽 거울 속 사람 (elevatorMirror.js)
     people: () => { MIRP.length = 0; for (const h of npcVisuals._rigs.keys()) MIRP.push(h === pm?.g ? MIRME : (h._mirP ||= { holder: h, self: false })); if (pm) MIRME.holder = pm.g; return MIRP; }, selfOn: () => !P.hiding && !['dead', 'intro', 'menu'].includes(state),
     lens: v => { const b = pm && npcVisuals.bodyOf?.(pm.g); return b && b.init && P.light ? npcVisuals.motion.handPoint(b, 1, v, true) : flash.getWorldPosition(v); } });
-  try { const pr = relayCampusPaths({ world, footprints: [...RBG.footprints, ...(RBG.liftTowers || [])] }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
+  try { const pr = relayCampusPaths({ world, footprints: [...RBG.footprints, ...(RBG.liftTowers || [])] }); console.info('[인도 재배치]', pr); } catch (e) { console.error('[campus paths]', e); } try { const od = installOutdoor({ scene, world, floors, lite: IGPU || LITE, lang: curLang, clock: gameMin }), L = installOutdoorLife({ scene, world, sfx, P, lang: curLang, sit: odSit }); console.info('[야외 시설]', od.sites.length, L && L.props.length); } catch (e) { console.error('[outdoor]', e); } try { const sv = installStreetscape({ scene, world, floors, footprints: RBG.footprints }); console.info('[가로 시설 v2]', sv); } catch (e) { console.error('[streetscape]', e); } try { const cg = installCampusGrounds({ scene, world, floors, footprints: RBG.footprints }); console.info('[캠퍼스 마당 2008]', cg); } catch (e) { console.error('[grounds08]', e); }
   try { PLANTS = installPlants({ scene, world, floors, footprints: RBG.footprints, blocks: RBG.liftTowers }); PLANTS.setQuality(IGPU ? 0 : 1); setShrubSink(PLANTS.takeShrubs); console.info('[화단 v573]', PLANTS.info); } catch (e) { console.error('[plants]', e); }
  
   loadStoreAnchors(() => import('./storeRebuild.js?v=577')).then(A => { if (!A) return; world.props.push(...storeExamineProps(A)); STORE_AMB = createStoreAmbience(A); });   // 학우매점 조사 지점 · 주변 소리: 3D팀 STORE_ANCHORS 가 없으면 아무것도 안 함

@@ -17,6 +17,7 @@ import { setSeats } from './decorKit.js?v=577';
 import { buildSafe } from './safeModel.js?v=577';
 import { vegFromInstanced, installVegTick } from './vegModels.js?v=577';
 import { buildYard } from './yardStand.js?v=577'; import { yardColliders, inYardFoot } from './yardPlan.js?v=577'; import { LITE as YARD_LITE } from './decorKit.js?v=577';
+import { inOutdoorFoot } from './outdoorPlan.js?v=577';
 import { NET as CAMPUS_NET } from './campusPaths.js?v=577'; import { ZONES as FAC_ZONES } from './facilityRebuild.js?v=577';
 import { loadSurfaceTexture } from './materialTextures.js?v=577'; import { sharedOutMat, outMat, outTex, chainlinkMaterial } from './outdoorTex.js?v=577'; import { out08Mat, out08Mesh } from './outdoorModels.js?v=577'; import { buildWindowFakes } from './windowInteriors.js?v=577';
 
@@ -4053,7 +4054,7 @@ export function buildWorld(scene) {
   const puddle = new THREE.MeshStandardMaterial({ color: 0x2a3640, roughness: .12, metalness: 0, transparent: true, opacity: .55, depthWrite: false, userData: { surface: 'puddle' } });
   [[0, 12.5], [-2, 30], [1.5, 50], [-20, 40], [14, 30], [-9, 46], [22, 44], [-26, 26], [8, 20], [27, 52], [-14, 18], [2.8, 61.8]].forEach(([x, z]) => {
     const geo = new THREE.CircleGeometry(1, 28), pp = geo.attributes.position; for (let i = 1; i < pp.count; i++) { const k = .7 + rnd() * .5; pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k * rr(.6, 1)); }
-    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, z > 15 && z < 59 && Math.abs(x) < 27 ? .008 : .022, z); if (!inYardFoot(x, z)) OUT.add(p); });   // 운동장 흙(0) 위 물웅덩이는 흙에 붙인다
+    const p = new THREE.Mesh(geo, puddle); p.rotation.x = -Math.PI / 2; p.rotation.z = rnd() * 6; p.scale.setScalar(rr(.9, 2.3)); p.position.set(x, z > 15 && z < 59 && Math.abs(x) < 27 ? .008 : .022, z); if (!inYardFoot(x, z) && !inOutdoorFoot(x, z, .3)) OUT.add(p); });   // 운동장 흙(0) 위 물웅덩이는 흙에 붙인다
   // 담쟁이덩굴 (본관 정면 · 담장 · 별관)
   { const ivyM = new THREE.MeshStandardMaterial({ map: T.makeIvy(), alphaTest: .45, side: THREE.DoubleSide, roughness: .75 });
     const ivy = (x, z, w, h, ry, y0 = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ivyM); m.position.set(x, y0 + h / 2, z); m.rotation.y = ry; OUT.add(m); };
@@ -4365,15 +4366,7 @@ export function buildWorld(scene) {
     for (let x = -20; x <= 20; x += 8) if (x !== 0) af.push(bx(.4, 12.4, .2, x, 6.2, -13.4 - ANNEX_DZ, 3));
     // (예전 별관 현관 캐노피 + 기둥 2개는 연결 통로 안에 겹쳐 서 있어 제거 — 연결 통로 지붕이 현관을 덮는다)
     OUT.add(new THREE.Mesh(merge(af), mFacadeTrim));
-    // 체육관 · 수영장 · 급식실 외관: 기단 · 수직 리브 · 처마 홈통
-    const gf = [];
-    for (let z = 13.5; z <= 33.5; z += 4) { gf.push(bx(.24, 8, .3, 27.88, 4, z, 3), bx(.24, 8, .3, 48.12, 4, z, 3)); }
-    [12.5, 34.5].forEach(z => gf.push(bx(20.4, .5, .2, 38, .25, z + (z > 20 ? .1 : -.1), 3)));
-    gf.push(bx(.2, .5, 22, 27.9, .25, 23.5, 3), bx(.2, .5, 22, 48.1, .25, 23.5, 3));
-    [15.5, 19.5, 23.5, 27.5, 31.5].forEach(z => { gf.push(bx(.16, .1, 2.7, 27.9, 4.2, z, 3), bx(.16, .1, 2.7, 48.1, 4.2, z, 3)); });
-    gf.push(bx(18.4, .4, .2, -39, .2, 25.1, 3), bx(.2, .4, 12.5, -29.9, .2, 18.75, 3));
-    OUT.add(new THREE.Mesh(merge(gf), mFacadeTrim));
-    [15.5, 19.5, 23.5, 27.5, 31.5].forEach(z => { plane(OUT, pickWin(), 2.4, 1.8, 27.98, 5.2, z, -Math.PI / 2); plane(OUT, pickWin(), 2.4, 1.8, 48.02, 5.2, z, Math.PI / 2); });
+    for (let i = 0; i < 10; i++) pickWin();   // 헐린 옛 체육관의 창 열 장 — 물건은 없앴고(v578) 난수 차례만 지킨다
     // 예전 식당 서쪽 창 평면: 새 식당 건물(buildShellOnly)이 자기 창을 그리므로 제거
   }
   // 15,000평(230m × 180m) 메가 캠퍼스 통합 외곽 대경계 담장 (캠퍼스 중간을 가로막던 구 내곽 담장은 철거하고 외곽 경계와 서문 x=-114, z=55.6 으로 통합!)
@@ -4389,11 +4382,7 @@ export function buildWorld(scene) {
     const doorCollider = { ...leafRect(true), off: false, guardDoor: true }; cur.col.push(doorCollider);
     Object.assign(guardRoom, { doorPivot: guardAnnex.doorPivot, doorCollider, templates: { wall: mFacade }, layout: GUARD_LAYOUT });
     for (const [k, label] of [['guarddoor', '경비실 문 닫기'], ['guardlog', '경비실 순찰 일지 펼쳐 보기'], ['guard_recorder', '경비실 보이스레코더 재생하기'], ['guardcctv', 'CCTV 전원 끄기'], ['guardlight', '경비실 전등 켜기']]) props.push({ kind: 'robj', k, t: 'guard', floor: 0, x: GUARD_AT[k].x, z: GUARD_AT[k].z, y: GUARD_AT[k].y, r: GUARD_AT[k].r, label });
-    // 교훈 표지석: 납작한 화강암 + 새긴 글씨 + 받침 화단
-    const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 1).scale(1.7, 1.0, .55), S(null, { color: 0x8a8478, roughness: .85 })); stone.position.set(-20, 1.0, 64); stone.rotation.y = .15; OUT.add(stone); col(-21.8, -18.2, 63.2, 64.8, true);
-    OUT.add(boxMesh(-22.3, -17.7, 0, .3, 62.6, 65.4, S(null, { color: 0x6a645a, roughness: .9 })));
-    const tx = new THREE.Mesh(new THREE.PlaneGeometry(2.4, .9), new THREE.MeshStandardMaterial({ map: T.makeSign('성실 · 창의 · 봉사', '#7a7468', '#2a2620', 30), roughness: .9, transparent: true, opacity: .92 }));
-    tx.position.set(-20, 1.25, 64.56); tx.rotation.y = .15; OUT.add(tx);
+    // 교훈석은 outdoorBuild.js (v578)
     // 조경 벤치 (캠퍼스 목재·주철 벤치 2개) — 서쪽 것은 남서 연결 인도(z 60.5~62) 한가운데를 막고 있어 인도 남쪽 가로 옮김
     [[-26, 62.85, Math.PI], [27, 60.6, Math.PI]].forEach(([x, z, r]) => model('sf_park_bench', x, 0, z, r, { out: true, col: [1.85, .64] }));
   }
@@ -4513,7 +4502,7 @@ export function buildWorld(scene) {
   for (let i = 0; i < 4000 && grM.length < 1800; i++) {
     const x = rr(-49, 49), z = rr(NORTH_Z + 1, 69.5);
     if (blocked(x, z, .3) || (z > 9.5 && z < 15.4) || (x > 0 && x < 8.5 && z > 64.5 && z < 70.5) || (Math.abs(x) < 3.6 && z > 1.5) || (x > -27 && x < 27 && z > 15 && z < 59 && rnd() < .9) || (x > 28.5 && x < 43.5 && z > 38 && z < 54)) continue;
-    _o.position.set(x, 0, z); _o.rotation.set(0, rnd() * 6, 0); _o.scale.setScalar(rr(.6, 1.5) * (inYardFoot(x, z, .4) ? 0 : 1)); _o.updateMatrix(); grM.push(_o.matrix.clone());
+    _o.position.set(x, 0, z); _o.rotation.set(0, rnd() * 6, 0); _o.scale.setScalar(rr(.6, 1.5) * (inYardFoot(x, z, .4) || inOutdoorFoot(x, z, .1) ? 0 : 1)); _o.updateMatrix(); grM.push(_o.matrix.clone());
   }
   _o.scale.set(1, 1, 1);
   // 담 · 화단 · 계단 · 테니스장 울타리에 박힌 포기는 심지 않는다 (난수 호출은 그대로)

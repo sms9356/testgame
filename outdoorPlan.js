@@ -70,15 +70,16 @@ export const DONOR = F({ x: 36.6, z: 39.2 });   // 기증 표석
 
 // ── 조사 지점 ── old: true = 옛 이름 그대로(이야기 · 저장에 쓰인다). 새 이름은 od_ 로 시작한다
 export const PROPS = F([
-  { k: 'east_payphone', t: 'mega15k', old: true, x: 57.6, z: 18.92, y: 1.25, r: 1.9, label: '매점 옆 공중전화 살펴보기' },
+  { k: 'east_payphone', t: 'mega15k', old: true, x: 57.9, z: 18.9, y: 1.25, r: 1.9, label: '매점 옆 공중전화 살펴보기' },
   { k: 'plazaboard', t: 'plaza', old: true, x: -43.5, z: -24.35, y: 1.5, r: 2.0, label: '야외 학사 게시판 대자보 읽기' },
   { k: 'plazawater', t: 'plaza', old: true, x: -43.5, z: -19.55, y: 1.0, r: 2.0, label: '야외 수돗가 수도꼭지 틀기' },
   { k: 'plazarecycle', t: 'plaza', old: true, keep: true, x: -51.5, z: -22.15, y: .8, r: 2.0, label: '분리수거함 살펴보기' },
   { k: 'od_sejong', t: 'od', x: -14, z: 18.9, y: 1.0, r: 2.3, label: '세종대왕상 명판 읽기', text: 'sejong' },
   { k: 'od_admiral', t: 'od', x: -30.6, z: 32, y: 1.15, r: 1.9, label: '이순신 장군상 명판 읽기', text: 'admiral' },
-  { k: 'od_girl', t: 'od', x: 75.35, z: 25.2, y: .7, r: 1.9, label: '책 읽는 소녀상 명판 읽기', text: 'girl' },
+  { k: 'od_girl', t: 'od', x: 75.35, z: 25.45, y: .7, r: 1.9, label: '책 읽는 소녀상 명판 읽기', text: 'girl' },
   { k: 'od_clock', t: 'od', x: 33, z: 14.3, y: .8, r: 1.9, label: '시계탑 명판 읽기', text: 'clock' },
   { k: 'od_motto', t: 'od', x: -20, z: 62.7, y: .9, r: 2.0, label: '교훈석 읽기', text: 'motto' },
+  { k: 'od_donor', t: 'od', x: 36.6, z: 39.5, y: .4, r: 1.7, label: '기증 표석 읽기', text: 'donor' },
 ].map(p => F({ kind: 'robj', floor: 0, ...p })));
 
 // ── 새긴 글 ── [한국어, 영어, 일본어, 중국어] — plate: 명판에 그리는 줄 · say: 읽었을 때 나오는 말
@@ -86,13 +87,15 @@ export const TEXT = F({
   sejong: { plate: [['세종대왕', '1397 – 1450', '1980. 10. 9. 제10회 졸업생 일동 세움'], ['King Sejong the Great', '1397 – 1450', 'Erected Oct. 9, 1980 by the 10th graduating class'], ['世宗大王', '1397 – 1450', '1980. 10. 9. 第10回卒業生一同 建立'], ['世宗大王', '1397 – 1450', '1980. 10. 9. 第10届毕业生 敬立']],
     say: ['「세종대왕. 훈민정음을 만든 임금.」 청동 책장 사이에 빗물이 고였다.', '"King Sejong the Great, who created the Korean alphabet." Rainwater has pooled between the bronze pages.', '「世宗大王。訓民正音を作った王。」青銅のページのあいだに雨水がたまっている。', '“世宗大王，创制训民正音的君主。”青铜书页之间积着雨水。'] },
   admiral: { plate: [['충무공 이순신', '1545 – 1598', '신에게는 아직 열두 척의 배가 있습니다'], ['Admiral Yi Sun-sin', '1545 – 1598', 'I still have twelve ships'], ['忠武公 李舜臣', '1545 – 1598', '臣にはまだ十二隻の船があります'], ['忠武公 李舜臣', '1545 – 1598', '臣尚有战船十二艘']],
-    say: ['「신에게는 아직 열두 척의 배가 있습니다.」 칼집 끝에 누가 동전 하나를 올려 두었다.', '"I still have twelve ships." Someone has left a single coin by the tip of the scabbard.', '「臣にはまだ十二隻の船があります。」鞘の先に、誰かが硬貨を一枚置いていった。', '“臣尚有战船十二艘。”有人在刀鞘末端放了一枚硬币。'] },
+    say: ['「신에게는 아직 열두 척의 배가 있습니다.」 받침돌 턱에 누가 동전 하나를 올려 두었다.', '"I still have twelve ships." Someone has left a single coin on the ledge of the pedestal.', '「臣にはまだ十二隻の船があります。」台座の段に、誰かが硬貨を一枚置いていった。', '“臣尚有战船十二艘。”有人在底座的台阶上放了一枚硬币。'] },
   girl: { plate: [['책 읽는 소녀', '1979. 5.'], ['Girl Reading', 'May 1979'], ['本を読む少女', '1979. 5.'], ['读书少女', '1979. 5.']],
     say: ['「책 읽는 소녀, 1979. 5.」 무릎 위 돌 책에 젖은 느티나무 잎이 붙어 있다.', '"Girl Reading, May 1979." Wet zelkova leaves cling to the stone book in her lap.', '「本を読む少女、1979. 5.」膝の上の石の本に、ぬれたケヤキの葉が張りついている。', '“读书少女，1979. 5.”膝上的石书贴着湿漉漉的榉树叶。'] },
   clock: { plate: [['개교 40주년 기념 시계탑', '1968 – 2008'], ['40th Anniversary Clock Tower', '1968 – 2008'], ['開校40周年記念時計塔', '1968 – 2008'], ['建校40周年纪念钟楼', '1968 – 2008']],   // 북쪽 한가운데는 비운다 (명판을 가리지 않게)
     say: ['「개교 40주년 기념 시계탑, 1968 – 2008.」 네 면의 바늘이 모두 같은 시각을 가리킨다.', '"40th Anniversary Clock Tower, 1968 – 2008." The hands on all four faces show the same time.', '「開校40周年記念 時計塔、1968 – 2008。」四面の針がすべて同じ時刻を指している。', '“建校40周年纪念钟楼，1968 – 2008。”四面的指针都指着同一时刻。'] },
   motto: { plate: [['성실 · 창의 · 봉사'], ['Sincerity · Creativity · Service'], ['誠実 · 創意 · 奉仕'], ['诚实 · 创意 · 奉献']],
     say: ['「성실 · 창의 · 봉사.」 돌에 새긴 글씨 홈에 이끼가 끼었다.', '"Sincerity · Creativity · Service." Moss has filled the carved letters.', '「誠実 · 創意 · 奉仕。」彫られた文字の溝に苔がついている。', '“诚实 · 创意 · 奉献。”石刻字的凹槽里长了青苔。'] },
+  donor: { plate: [['등나무 쉼터', '제20회 졸업생 일동 기증'], ['Wisteria Arbour', 'Gift of the 20th graduating class'], ['藤棚', '第20回卒業生一同 寄贈'], ['紫藤花架', '第20届毕业生 敬赠']],
+    say: ['「등나무 쉼터. 제20회 졸업생 일동 기증.」 돌 아래쪽에 사탕 껍질 하나가 끼워져 있다.', '"Wisteria Arbour. Gift of the 20th graduating class." A candy wrapper is tucked under the stone.', '「藤棚。第20回卒業生一同 寄贈。」石の下に、飴の包み紙が挟まっている。', '“紫藤花架。第20届毕业生敬赠。”石头底下塞着一张糖纸。'] },
   name: { plate: [['서린고등학교', '誠實 · 創意 · 奉仕'], ['Seorin High School', '誠實 · 創意 · 奉仕'], ['ソリン高等学校', '誠實 · 創意 · 奉仕'], ['瑞林高中', '誠實 · 創意 · 奉仕']] },
   tag_zelkova: { plate: [['느티나무'], ['Zelkova'], ['ケヤキ'], ['榉树']] }, tag_ginkgo: { plate: [['은행나무'], ['Ginkgo'], ['イチョウ'], ['银杏']] }, tag_cherry: { plate: [['벚나무'], ['Cherry'], ['サクラ'], ['樱花树']] },
 });

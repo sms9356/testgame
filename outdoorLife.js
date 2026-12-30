@@ -1,0 +1,101 @@
+// 야외 시설 손대 보기 (v578): 공중전화 수화기 · 동전 반환구 · 전화번호부, 명판 여섯, 소녀상의 책, 게시판 유리, 수도꼭지, 나무 이름표, 시계탑 바늘, 등나무 덩굴, 의자
+//   · 누르면 반드시 무엇인가 움직인다 (글만 나오는 곳은 없다). 움직이는 것이 없으면 rAF 도 돌지 않는다 · 새 조명 0 · 단서 · 퍼즐 · 저장은 건드리지 않는다
+//   · 자리는 outdoorPlan.js 에서 읽는다. 옛 이름(east_payphone · plazaboard · plazawater)의 말 · 주는 것은 game.js 에 그대로 있고, 여기서는 움직임만 얹는다
+import * as THREE from './vendor/three.module.js';
+import { makeLife } from './lifeKit.js?v=577';
+import { SEJONG, ADMIRAL, GIRL, BOOTH, CLOCK, ARBOR, ARBORS, FILL, TREES, TREE_TAGS, DONOR, TEXT } from './outdoorPlan.js?v=577';
+import { hsh } from './decorKit.js?v=577';
+
+const PI = Math.PI, HP = PI / 2, smooth = u => u * u * (3 - 2 * u), at = (S, x, z) => { const c = Math.cos(S.ry || 0), s = Math.sin(S.ry || 0); return [S.x + x * c + z * s, S.z + z * c - x * s]; };
+export const LTXT = {   // [한국어, 영어, 일본어, 중국어]
+  hang: ['수화기 내려놓기', 'Hang up the handset', '受話器を戻す', '挂上听筒'],
+  coin: ['동전 반환구 열어 보기', 'Check the coin return', '硬貨返却口を開ける', '查看退币口'], book: ['전화번호부 넘기기', 'Leaf through the phone book', '電話帳をめくる', '翻阅电话簿'],
+  girlbook: ['소녀상의 돌 책 만지기', 'Touch the stone book', '少女像の石の本に触れる', '触摸少女像的石书'], tag: ['나무 이름표 읽기', 'Read the tree label', '樹名札を読む', '看树木名牌'],
+  tick: ['시계탑 올려다보기', 'Look up at the clock tower', '時計塔を見上げる', '仰望钟楼'], vine: ['등나무 덩굴 흔들기', 'Shake the wisteria vines', '藤のつるを揺らす', '摇晃紫藤藤蔓'], sit: ['의자에 앉기', 'Sit on the bench', 'ベンチに座る', '坐到长椅上'],
+};
+export const LMSG = {
+  hang: [['수화기를 걸었다. 걸쇠가 내려가는 소리가 유리 안에서 유난히 크다.', 'You hang up. The click of the hook sounds too loud inside the glass.', '受話器を戻した。フックの音がガラスの中でやけに大きい。', '挂上了听筒。挂钩的咔哒声在玻璃里格外响。']],
+  coin: [['덮개 안에 10원짜리 하나가 걸려 있다. 누가 전화를 걸려다 그냥 갔다.', 'A single ten-won coin is caught behind the flap. Someone started to call, then left.', 'ふたの奥に十ウォン硬貨が一枚引っかかっている。誰かがかけようとして、そのまま行った。', '挡板后面卡着一枚十韩元硬币。有人想打电话，却又走了。'], ['동전은 제자리에 두었다. 급한 사람이 쓸지도 모른다.', 'You leave the coin where it is. Someone may need it in a hurry.', '硬貨はそのままにした。急ぐ人が使うかもしれない。', '硬币还留在原处。也许有人急着要用。']],
+  book: [['지역 번호부. 「학교」 쪽 모서리만 까맣게 손때가 탔다.', 'A local directory. Only the corner of the "Schools" page is black with fingerprints.', '地域の電話帳。「学校」のページの角だけが手あかで黒い。', '本地电话簿。只有“学校”那一页的边角被摸得发黑。'], ['「서린고등학교」 줄 옆에 볼펜으로 그은 자국이 두 번 겹쳐 있다. 종이가 거의 뚫렸다.', 'Beside "Seorin High School" a pen has gone over the same line twice, almost through the paper.', '「ソリン高等学校」の行の横に、ペンの跡が二度重なっている。紙が破れかけている。', '“瑞林高中”那一行旁边，圆珠笔划了两遍，纸都快破了。']],
+  girlbook: [['비가 온 다음 날이면 책장이 한 장 넘어가 있다는 소문이 있다. 손끝에 닿는 돌은 차갑고, 글씨는 다 닳았다.', 'They say that after rain the book has turned a page. The stone is cold, and every letter is worn away.', '雨の翌日にはページが一枚めくれている、という噂がある。石は冷たく、文字はすっかり磨り減っている。', '传说下过雨的第二天，书就会翻过一页。石头冰凉，字早已磨平。'], ['도서부 아이들이 물으면 선생님들은 꼭 다른 이야기를 꺼냈다고 한다. 소문은 그래서 더 오래 남았다.', 'Whenever the library club asked, the teachers changed the subject. That is why the rumour lasted.', '図書部の子が尋ねると、先生たちは決まって話をそらしたという。だから噂は長く残った。', '图书社的学生一问，老师们总会岔开话题。所以传闻才流传了这么久。'], ['책 아래쪽 돌에 연필로 쓴 작은 글씨. 「읽은 사람은 말해 줘」 — 누가 지우려다 만 자국이 있다.', 'Small pencil letters under the book: "If you have read it, tell someone." Someone began to rub them out.', '本の下の石に鉛筆の小さな字。「読んだ人は話して」――誰かが消しかけた跡がある。', '书下面的石头上有铅笔小字：“读过的人，请说出来。”有人擦到一半又停了。']],
+  tick: [['분침이 한 칸 떨다가 제자리로 돌아온다. 톱니가 헛물리는 소리가 난다.', 'The minute hand trembles one mark forward and falls back. A gear is slipping.', '分針が一目盛り震え、元の位置へ戻る。歯車が空回りする音がする。', '分针颤动了一格，又退回原位。里面传来齿轮打滑的声音。'], ['네 면의 바늘이 함께 떤다. 바람 때문만은 아닌 것 같다.', 'The hands on all four faces tremble together. It does not seem to be only the wind.', '四面の針がいっせいに震える。風のせいだけではなさそうだ。', '四面的指针一起颤动。似乎不只是因为风。']],
+  vine: [['마른 등나무 잎이 우수수 떨어진다. 젖은 꼬투리 냄새가 난다.', 'Dry wisteria leaves come rustling down. The air smells of wet seed pods.', '乾いた藤の葉がばらばらと落ちてくる。ぬれた莢の匂いがする。', '干枯的紫藤叶簌簌落下，散发着湿豆荚的气味。']],
+  tag_zelkova: [['느티나무. 잎이 톱니 모양이다. 가지를 건드리자 젖은 잎이 떨어진다.', 'Zelkova. The leaves have toothed edges. A touch on the branch brings wet ones down.', 'ケヤキ。葉のふちがぎざぎざだ。枝に触れると、ぬれた葉が落ちてくる。', '榉树。叶子边缘呈锯齿状。碰一下树枝，湿叶便落了下来。']],
+  tag_ginkgo: [['은행나무. 노란 잎이 빙글빙글 돌며 떨어진다.', 'Ginkgo. Yellow leaves come spinning down.', 'イチョウ。黄色い葉がくるくる回りながら落ちてくる。', '银杏。黄叶打着旋儿飘落下来。']],
+  tag_cherry: [['벚나무. 붉게 물든 잎 몇 장이 머리 위로 떨어진다.', 'Cherry. A few reddened leaves drift down overhead.', 'サクラ。赤く色づいた葉が数枚、頭の上に落ちてくる。', '樱花树。几片染红的叶子飘落到头顶。']],
+  sit: [['차가운 의자에 앉았다. 숨이 조금 고르다.  (Space · W 일어나기)', 'You sit on the cold bench and catch your breath.  (Space · W to stand)', '冷たいベンチに座り、少し息を整えた。  （Space · W 立ち上がる）', '坐到冰凉的长椅上，气息平稳了些。  （Space · W 起身）'], ['앉으니 운동장 바람 소리가 먼저 들린다.  (Space · W 일어나기)', 'Sitting still, you hear the wind over the field first.  (Space · W to stand)', '座ると、まず校庭の風の音が聞こえる。  （Space · W 立ち上がる）', '坐下来，最先听见的是操场上的风声。  （Space · W 起身）']],
+};
+// 앉는 곳 [x, z, 바라보는 방향 ry, 앉는 자리 앞뒤 치우침] — 화단 곁 돌 의자 · 소녀상 앞 · 등나무 쉼터
+export const SEATS = () => [...SEJONG.benches, ...GIRL.benches, ...ARBORS.flatMap(A => ARBOR.benches.map(([x, z, ry]) => [A.x + x, A.z + z, ry])), ...FILL.filter(f => f[0] === 'stoneBench').map(([, x, z, ry]) => [x, z, ry])];
+
+export function installOutdoorLife({ scene, world, sfx = {}, P, lang = () => 'ko', sit = () => false, raf } = {}) {
+  const OD = world.OD; if (!OD) return null;
+  const K = makeLife({ THREE, scene, world, sfx, lang, raf }), { t4, snd, run } = K, W = { root: OD.root, toWorld: (x, z) => [x, z], fl: 0 }, acts = {}, life = { kinds: [], props: [], acts, K }, FL = { rbKeep: true, facKeep: true, facNew: true, relaid: true, noBatch: true, dynamic: true, noCull: true };
+  const root = new THREE.Group(); root.name = 'OUTDOOR_LIFE'; Object.assign(root.userData, FL); OD.root.add(root); const tag = (o, n) => { o.name = 'ODL_' + n; Object.assign(o.userData, FL); return o; }, away = (x, z, r) => !!P && Math.hypot(P.x - x, P.z - z) > r;
+  const std = (k, o) => K.mat(k, () => Object.assign(new THREE.MeshStandardMaterial(o), { userData: { noMacro: true, detailed: true } }));
+  // 한 번 움직이기: u 0 → 1. 도는 중에 또 누르면 처음부터가 아니라 그대로 끝낸다
+  const once = (id, sec, f, end) => { if (acts[id]) return false; acts[id] = 1; let t = 0; run(dt => { t += dt; const u = Math.min(1, t / sec); f(u, dt, t); if (u < 1) return true; delete acts[id]; end && end(); return false; }); return true; };
+  const add = (kind, x, z, y, r, fn, msg = LMSG[kind], label = () => LTXT[kind]) => { let n = 0; const p = K.add(W, { lx: x, lz: z, y0: 0, h: y, r, kind: 'od_' + kind }, { label }, q => { const s = fn(q, n); return s === false || s === '' ? '' : t4(s || msg[n++ % msg.length]); }); p.rbY = null; p.facKeep = true; life.props.push(p); if (!life.kinds.includes(kind)) life.kinds.push(kind); return p; };
+
+  // ── 명판에 손전등 빛이 스친다 (물기가 옆으로 밀려난다) ──
+  const glint = K.mat('odGlint', () => new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, color: 0xcfd8d2, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, map: typeof document === 'undefined' ? null : K.canvas(128, 32, (q, w, h) => { const g = q.createLinearGradient(0, 0, w, 0); for (const [a, c] of [[0, '#000'], [.34, '#000'], [.47, '#777'], [.5, '#fff'], [.53, '#777'], [.66, '#000'], [1, '#000']]) g.addColorStop(a, c); q.fillStyle = g; q.fillRect(0, 0, w, h); }) }));
+  const sweep = id => { const m = OD.parts['OD_TEXT_' + id]; if (!m) return; let q = m.userData.glint; if (!q) { const s = m.geometry.parameters; q = m.userData.glint = tag(new THREE.Mesh(new THREE.PlaneGeometry(s.width, s.height), glint.clone()), 'glint'); if (q.material.map) q.material.map = glint.map.clone(); q.position.z = .001; q.renderOrder = 3; m.add(q); }
+    q.visible = true; once('g_' + id, 1.5, u => { if (q.material.map) q.material.map.offset.x = .5 - u; q.material.opacity = Math.sin(u * PI) * .75; }, () => { q.visible = false; }); };
+
+  // ── 떨어지는 잎 ── [느티 · 은행 · 벚 · 등나무] 색
+  const COL = { zelkova: [0x9a6a30, 0x7e5426, 0xa8803c], ginkgo: [0xd0a52e, 0xe0bc48, 0xb8922c], cherry: [0x9a4228, 0xb0602e, 0x7e3a26], vine: [0xa8924e, 0x8e7a3e, 0xb8a460] };
+  const leafG = () => { const s = new THREE.Shape(); s.moveTo(0, -.5); s.quadraticCurveTo(.42, -.12, .26, .16); s.quadraticCurveTo(.12, .40, 0, .5); s.quadraticCurveTo(-.12, .40, -.26, .16); s.quadraticCurveTo(-.42, -.12, 0, -.5); const g = new THREE.ShapeGeometry(s, 4), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.abs(p.getX(i)) * .35 - p.getY(i) ** 2 * .25); g.computeVertexNormals(); return g; };
+  let LG = null; const E = new THREE.Euler(), Q4 = new THREE.Quaternion(), V = new THREE.Vector3(), S3 = new THREE.Vector3(), M = new THREE.Matrix4(), falls = new Map();
+  const fall = (id, kind, x, z, top, rx, rz, n = 16) => { LG ||= leafG(); let im = falls.get(id); if (!im) { im = tag(new THREE.InstancedMesh(LG, std('odLeaf', { color: 0xffffff, roughness: .7, side: THREE.DoubleSide }), n), 'leaf_' + id); im.frustumCulled = false; const c = new THREE.Color(); for (let i = 0; i < n; i++) im.setColorAt(i, c.setHex(COL[kind][i % 3])); root.add(im); falls.set(id, im); }
+    im.visible = true; const sec = 5.2, sz = kind === 'zelkova' || kind === 'ginkgo' ? .062 : .055; snd('paper');
+    once('f_' + id, sec, (u, dt, t) => { for (let i = 0; i < n; i++) { const d = hsh(i, x, 1) * 1.1, a = Math.max(0, t - d), h0 = top + hsh(i, z, 2) * .7, v = .75 + hsh(i, x, 3) * .5, y = Math.max(.075, h0 - v * a), on = y > .08, w = on ? a : (h0 - .075) / v, ph = hsh(i, z, 5) * 6.28; V.set(x + (hsh(i, x, 6) - .5) * rx + Math.sin(w * 2.3 + ph) * .16, y, z + (hsh(i, z, 7) - .5) * rz + Math.cos(w * 1.9 + ph) * .14); E.set(on ? -HP + Math.sin(w * 4 + ph) * .9 : -HP + .08, ph + w * 1.6, on ? Math.cos(w * 3.1 + ph) * .7 : 0, 'YXZ'); S3.setScalar(sz * (.8 + hsh(i, 9) * .5) * (t < d ? 0 : 1)); im.setMatrixAt(i, M.compose(V, Q4.setFromEuler(E), S3)); } im.instanceMatrix.needsUpdate = true; }); };   // 다 떨어진 잎은 바닥에 그대로 남는다
+
+  // ── 공중전화 ──
+  { const ph = OD.phone, hs = OD.handset, rest = hs.position.clone(), A = new THREE.Vector3(-.145, .060, .095), end = new THREE.Vector3(), mid = new THREE.Vector3(), cm = std('odCord', { color: 0x9aa0a2, roughness: .34, metalness: .85 }); if (cm.map === null && typeof document !== 'undefined') { const c = K.canvas(16, 16, (q, w, h) => { q.fillStyle = '#e8ecec'; q.fillRect(0, 0, w, h); q.fillStyle = '#3c4042'; q.fillRect(0, 0, 5, h); }); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.repeat.set(90, 1); cm.map = c; }
+    const cord = tag(new THREE.Mesh(new THREE.BufferGeometry(), cm), 'cord'); cord.castShadow = false; ph.add(cord);
+    const bend = () => { end.set(0, -.120, .018).applyEuler(hs.rotation).add(hs.position); const d = end.distanceTo(A), sag = Math.max(.05, (.62 - d) * .62); mid.addVectors(A, end).multiplyScalar(.5); mid.y -= sag; mid.z += .03; const c = new THREE.CatmullRomCurve3([A, new THREE.Vector3(A.x - .002, A.y - .045, A.z + .008), new THREE.Vector3(A.x * .6 + mid.x * .4, mid.y + sag * .20, mid.z), new THREE.Vector3(mid.x * .5 + end.x * .5, mid.y + sag * .30, mid.z + .005), new THREE.Vector3(end.x, end.y - .040, end.z), end.clone()], false, 'centripetal'); cord.geometry.dispose(); cord.geometry = new THREE.TubeGeometry(c, 40, .0042, 6, false); };
+    bend(); const pose = (u, t) => { const k = smooth(u), sw = OD.lifted ? Math.sin(t * 1.7) * .035 * k : 0; hs.position.set(rest.x - .02 * k, rest.y + (.05 * Math.sin(u * PI) + .015 * k), rest.z + .15 * k); hs.rotation.set(.10 * k + sw, -.55 * k, .62 * k + sw * .7, 'YXZ'); bend(); }; let u = 0, t = 0, on = false, tone = 0;
+    const loop = () => { if (on) return; on = true; run(dt => { t += dt; const to = OD.lifted ? 1 : 0; u = to > u ? Math.min(1, u + dt / .55) : Math.max(0, u - dt / .42); pose(u, t); if (OD.lifted) { tone -= dt; if (tone <= 0) { tone = 4; snd('busy', 2); } if (away(BOOTH.x, BOOTH.z, 3.2)) hang(); } if (u === 0 && !OD.lifted) { on = false; return false; } return true; }); };
+    const prop = world.props.find(p => p.k === 'east_payphone'), L0 = prop && prop.label, hang = () => { OD.lifted = false; OD.lcd(false); snd('hangClick'); if (prop) prop.label = L0; loop(); };
+    life.phone = { lift() { OD.lifted = true; OD.lcd(true); snd('pickupClick'); snd('dialTone', 5); tone = 6.5; if (prop) prop.label = LTXT.hang[0]; loop(); }, hang, get u() { return u; } };
+    // 동전 반환구: 덮개가 젖혀지고 동전이 굴러 나온다
+    const fl = tag(new THREE.Mesh(new THREE.BoxGeometry(.050, .036, .0025).translate(0, -.018, 0), std('odSteel', { color: 0xa8acae, roughness: .32, metalness: .85 })), 'flap'); fl.position.set(.074, .081, .1925); ph.add(fl); const cg = new THREE.CylinderGeometry(.0115, .0115, .0014, 22).rotateX(HP), coin = tag(new THREE.Mesh(cg, std('odCoin', { color: 0xb87848, roughness: .36, metalness: .8 })), 'coin'); coin.visible = false; ph.add(coin);
+    const [cx, cz] = [BOOTH.x - .08, BOOTH.z + .39]; add('coin', cx, cz, 1.05, 1.5, () => { if (!once('coin', 3.2, k => { const o = Math.min(1, k / .10), c = Math.max(0, (k - .86) / .14); fl.rotation.x = -(o - c) * 1.15; coin.visible = true; const d = Math.min(1, Math.max(0, (k - .10) / .16)), b = Math.abs(Math.cos(d * 7)) * (1 - d) * .012; coin.position.set(.074 + (1 - d) * -.012, .058 + b, .180 + d * .020); coin.rotation.set(-HP * d * .82, 0, d * 6.2); if (k > .86) coin.position.z = .200 - c * .020; }, () => { coin.visible = false; fl.rotation.x = 0; })) return false; snd('clank', .35); setTimeout(() => snd('ding'), 420); });
+    // 전화번호부: 펼쳐지며 책장이 넘어간다
+    { const g = tag(new THREE.Group(), 'pages'), pm = std('odPage', { color: 0xc9bd98, roughness: .92, side: THREE.DoubleSide }); g.position.set(.22, .647, -.232); OD.booth.add(g); g.visible = false; const pg = [0, 1, 2, 3, 4].map(i => { const h = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(.17, .23, 5, 1).rotateX(-HP).translate(.085, 0, 0), pm); h.position.set(-.085, i * .0008, 0); h.add(m); g.add(h); return h; });
+      add('book', BOOTH.x + .15, BOOTH.z - .24, .7, 1.5, () => { g.visible = true; if (!once('book', 2.6, k => pg.forEach((h, i) => { const q = Math.min(1, Math.max(0, k * 1.5 - i * .11) / .42), b = q < 1 ? q : 1; h.rotation.z = Math.min(b, 1) * 2.7 * (k > .82 ? 1 - (k - .82) / .18 : 1); h.scale.y = 1; }), () => { g.visible = false; })) return false; snd('paper'); setTimeout(() => snd('paper'), 520); }); } }
+
+  // ── 소녀상의 책: 젖은 잎이 미끄러져 떨어진다 (다음에 만지면 다른 자리에 붙어 있다) ──
+  { const g = tag(new THREE.Group(), 'girlbook'); g.position.set(GIRL.x, 0, GIRL.z); g.rotation.y = GIRL.ry; root.add(g); LG ||= leafG(); const L = [[.075, 1.292, .125, .5, 0x7e5426], [-.085, 1.292, .105, 2.1, 0x8e6630], [.030, 1.268, .165, 4.0, 0x6e4a24]].map(([x, y, z, r, c], i) => { const h = new THREE.Group(), m = tag(new THREE.Mesh(LG, std('odWet' + i, { color: c, roughness: .22, side: THREE.DoubleSide })), 'wetleaf'); m.rotation.x = -HP; m.scale.setScalar(.052); h.add(m); h.position.set(x, y, z); h.rotation.set(.16, r, 0, 'YXZ'); h.userData.p0 = h.position.clone(); g.add(h); return h; }); let k = 0; life.wet = L;
+    const [x, z] = at(GIRL, -.34, .24); add('girlbook', x, z, 1.27, 1.7, () => { const h = L[k % 3], p = h.userData.p0; if (!once('girlbook', 2.4, (u, dt, t) => { const a = Math.min(1, u / .42), b = Math.max(0, (u - .42) / .58); h.position.set(p.x + Math.sin(b * 7) * .05, p.y - a * .012 - b * (p.y - .20), p.z + smooth(a) * (.235 - p.z) + b * .16); h.rotation.x = .16 + a * .25 + Math.sin(b * 9) * .8 * (1 - b); if (b >= 1) h.rotation.x = 0; }, () => { setTimeout(() => { h.position.copy(p); h.rotation.x = .16; }, 9000); })) return false; k++; snd('paper'); }); }
+
+  // ── 장군상 받침 턱의 동전 ──
+  { const c = tag(new THREE.Mesh(new THREE.CylinderGeometry(.0128, .0128, .0018, 24), std('odCoin2', { color: 0xaeb0b0, roughness: .3, metalness: .85 })), 'offering'), [x, z] = at(ADMIRAL, .20, .512); c.position.set(x, .2012, z); root.add(c); life.offering = c;
+    life.spin = () => once('offer', 1.6, u => { const w = 1 - u; c.rotation.set(Math.cos(u * 26) * .5 * w, u * 5, Math.sin(u * 26) * .5 * w); c.position.y = .2012 + .010 * w; }); }
+
+  // ── 시계탑: 올려다보면 분침이 떤다 ──
+  { const [x, z] = at(CLOCK, .3, -1.75); add('tick', x, z, 1.4, 1.7, () => { if (!once('tick', 2.6, u => { OD.shiver = u < .72 ? (u < .5 ? Math.min(1, u * 14) : 1 - (u - .5) / .22) + Math.sin(u * 150) * .22 * (1 - u) : 0; OD.setHands(true); }, () => { OD.shiver = 0; OD.setHands(true); })) return false; snd('tick'); setTimeout(() => snd('tick'), 700); setTimeout(() => snd('clank', .25), 1300); }); }
+
+  // ── 등나무 쉼터 · 나무 이름표: 잎이 떨어진다 ──
+  ARBORS.forEach((A, i) => add('vine', A.x - .55 * (i ? -1 : 1), A.z + 1.1, 2, 1.7, () => { if (acts['f_vine' + i]) return false; fall('vine' + i, 'vine', A.x, A.z + .2, 2.35, 3.6, 2.2, 22); }));
+  TREE_TAGS.forEach(([x, z, , k], i) => { const kd = k.slice(4), T = TREES.filter(t => t[0] === kd).sort((a, b) => Math.hypot(a[1] - x, a[2] - z) - Math.hypot(b[1] - x, b[2] - z))[0]; add('tag', x, z, .5, 1.6, () => { if (acts['f_tag' + i]) return false; fall('tag' + i, kd, (T[1] + x) / 2, (T[2] + z) / 2, 2.6, 2.4, 2.4, 14); }, LMSG[k]); });
+
+  // ── 게시판: 유리문이 밀리고 종이가 바람에 들린다 ──
+  { const g = OD.board, gm = K.mat('odPane', () => new THREE.MeshPhysicalMaterial({ color: 0xdfeae8, roughness: .08, metalness: 0, transparent: true, opacity: .13, depthWrite: false, envMapIntensity: 1.6 })), fm = std('odAlu', { color: 0x9aa09e, roughness: .4, metalness: .7 }); gm.userData.noMacro = true; const mk = (x, z) => { const p = tag(new THREE.Group(), 'pane'), q = new THREE.Mesh(new THREE.PlaneGeometry(1.42, 1.0), gm); q.renderOrder = 4; p.add(q); for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.022, 1.0, .012), fm); b.position.x = s * .70; p.add(b); } const h = new THREE.Mesh(new THREE.BoxGeometry(.014, .10, .014), fm); h.position.set(-.64, -.05, .010); p.add(h); p.position.set(x, 1.585, z); g.add(p); return p; };
+    const l = mk(-.70, .040), r = mk(.70, .058); life.panes = [l, r];
+    life.board = () => once('board', 6.5, (u, dt, t) => { const o = smooth(Math.min(1, u / .14)), c = smooth(Math.max(0, (u - .84) / .16)); r.position.x = .70 - 1.34 * (o - c); OD.papers.forEach((m, i) => { if (!i) return; const w = o - c; m.rotation.x = -Math.max(0, Math.sin(t * 5.2 + i * 1.7)) * .20 * w * (m.position.x > -.3 ? 1 : .15); }); }); }
+
+  // ── 수돗가: 가운데 꼭지에서 물이 나온다 ──
+  { const f = FILL.find(q => q[0] === 'tap'), wm = K.mat('odWater', () => new THREE.MeshStandardMaterial({ color: 0xc4d8de, roughness: .06, transparent: true, opacity: .5, depthWrite: false })), st = tag(new THREE.Mesh(new THREE.CylinderGeometry(.0085, .006, 1, 9, 1, true).translate(0, -.5, 0), wm), 'stream'), rg = [0, 1, 2].map(() => { const m = tag(new THREE.Mesh(new THREE.RingGeometry(.82, 1, 26).rotateX(-HP), wm), 'ripple'); m.visible = false; root.add(m); return m; }), [x, z] = at({ x: f[1], z: f[2], ry: f[3] }, 0, -.090); st.position.set(x, .735, z); st.visible = false; root.add(st); life.stream = st; let sp = null;
+    life.tap = () => once('tap', 5.5, (u, dt, t) => { const on = u < .84, end = Math.max(0, (u - .84) / .16); st.visible = u < .92; const w = on ? 1 : 1 - end; st.scale.set(w * (1 + Math.sin(t * 31) * .10), .300 * Math.min(1, t * 6), w); rg.forEach((m, i) => { const q = (t * 1.5 + i / 3) % 1; m.visible = on; m.position.set(x, .434 + i * .001, z); m.scale.setScalar(.015 + q * .11); }); if (on && !sp && t > .2) sp = K.flow(W, { x, y: 0, z, ry: 0 }, [0, .44, 0], 'tapSplash', { rate: 16, sec: 9e3, box: [.05, .004, .05] }); if (!on && sp) { sp.stop(); sp = null; } }, () => { st.visible = false; rg.forEach(m => m.visible = false); snd('drip'); }); }
+
+  // ── 앉기 ──
+  SEATS().forEach(([x, z, ry]) => { add('sit', x, z, .5, 1.5, () => { if (!sit({ x: x + Math.sin(ry) * .04, z: z + Math.cos(ry) * .04, yaw: ry + PI })) return false; }); });
+
+  // game.js useRoomObj 가 먼저 묻는다. 글을 돌려주면 그 글만 띄우고 끝(od_ 새 지점), null 이면 옛 처리로 이어진다. '' = 이미 처리함
+  OD.use = p => {
+    if (p.t === 'od' && TEXT[p.text]) { sweep(p.text); if (p.text === 'admiral') life.spin(); if (p.text === 'clock') OD.setHands(true); snd('click'); return t4(TEXT[p.text].say); }
+    if (p.k === 'east_payphone') { if (OD.lifted) { life.phone.hang(); return t4(LMSG.hang[0]); } life.phone.lift(); return null; }
+    if (p.k === 'plazaboard') { life.board(); snd('slide'); return null; } if (p.k === 'plazawater') { life.tap(); snd('faucet', 4.4); return null; } return null; };
+  OD.life = life; OD.lcd(false); return life;
+}

@@ -2,6 +2,7 @@ import { GUARD_LAYOUT, GUARD_SPUR } from './guardRoomLayout.js?v=577';
 import { ROOMS as B1_ROOMS, STAIR as B1_STAIR } from './b1Plan.js?v=577'; import { T as TUN } from './tunnelPlan.js?v=577'; import { PODIUM, STAND, stairRun, standBack } from './yardPlan.js?v=577';
 // 미니맵 / 전체 지도 렌더러
 import { SLOTS, LAYOUT, GATE_Z, ANNEX, LAYOUT_S, ANNEX_S, MAIN_ZS, WALKWAY, NORTH_Z, ANNEX_DZ, MEGA } from './world.js?v=577';
+import { LABELS } from './outdoorPlan.js?v=577';
 
 const COL = { tech: '#3a4a3a', fusion: '#2c3f55', lang: '#2c3f4a', smart: '#2c3a55', club: '#3a4a2c', cooking: '#3a4a4a', craft: '#4a3f2f', broadcast: '#4a2a2a', boiler: '#4a3a2a', electric: '#4a4a2a', storage: '#3a3a30', records: '#3a4030', cleaning: '#2f3f4a', generator: '#4a2f2f', pump: '#2a3f4a', exit: '#5a2a2a', class: '#27384a', office: '#4a3a28', nurse: '#2f4a46', counsel: '#3f3a4f', library: '#3a4a2c', lab: '#2c4a3a', computer: '#2c3f55', music: '#4a2f3a', art: '#4a432c', toilet: '#38334d', stair: '#5a5a58' };
 
@@ -89,6 +90,7 @@ export function drawMap(ctx, W, H, o) {
       campusLab('청운학사(2F기숙사)', X(-86), Y(-42)); campusLab('청운호·호심정', X(-9), Y(-86));
       campusLab('과학천문관', X(-88), Y(14)); campusLab('서린고역사관', X(-88), Y(-16)); campusLab('수돗가', X(58), Y(-10)); campusLab('씨름장', X(55.5), Y(-21.5)); campusLab('중앙도서관', X(84), Y(39));
       campusLab('테니스·양궁장', X(57), Y(38)); campusLab('야구스타디움', X(84), Y(8)); campusLab('학생회관', X(-88), Y(42));
+      for (const [n, x, z] of LABELS) campusLab(n, X(x), Y(z));   // 동상 · 시계탑 · 공중전화 · 등나무 쉼터
     }
   }
   if (floor === 3) {

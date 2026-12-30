@@ -1,4 +1,4 @@
-// 2008년 10월 밤 · 캠퍼스 바깥마당 마감 (외부 팀): 흙 운동장 트랙 · 붉은 벽돌 담장 + 철망 · 교명석 · 현수막 · 등하교 안전 표지 ·
+// 2008년 10월 밤 · 캠퍼스 바깥마당 마감 (외부 팀): 흙 운동장 트랙 · 붉은 벽돌 담장 + 철망 · 현수막 · 등하교 안전 표지 ·
 //   교직원 주차장(2008년식 무상표 박스형 승용차 · 승합차) · 은행나무(10월 노란 잎) · 향나무 · 낙엽 · 분리수거장.
 //   ── 모두 InstancedMesh / 합친 메시 · 공용 재질 · 그림자 드리우는 조명 없음. 인도(window.__pathNET) · 금지 구역 · 충돌 상자 · 조사 지점은 피한다.
 import * as THREE from './vendor/three.module.js';
@@ -7,14 +7,14 @@ import * as PT from './rebuild/periodTex.js?v=577';
 import { outTex, OUT_TILE } from './outdoorTex.js?v=577';
 import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.js?v=577';
 import { clutterKit } from './decorKit.js?v=577';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
-import { out08Instances, out08Mat, texBoxes, placeMatrix } from './outdoorModels.js?v=577';
+import { out08Mat } from './outdoorModels.js?v=577';
 import { LAMPS } from './streetPlan.js?v=577';
 import { vegFromInstanced, installVegTick } from './vegModels.js?v=577';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
 // 옛 체육관(x 27.4~48.6, z 11.8~37.2) · 옛 야외농구장(z 37.6~54.2) 터: 건물 · 코트를 옮긴 뒤 인도 연석에 둘러싸인 빈 잔디만 남았다
-//   → 2008년 학교 숲 쉼터: 국화 화단 2 · 등나무 그늘막(퍼걸러) + 마주 보는 벤치 2 · 디딤돌 · 기증 표석 · 둘레 은행나무 · 향나무
+//   → 2008년 학교 숲 쉼터: 국화 화단 2 · (등나무 쉼터 · 디딤돌 · 기증 표석은 outdoorBuild.js) 둘레 은행나무 · 향나무
 //   (메시 하나 · 정점 색 · 그림자 없음 — clutterKit, 나무는 기존 은행나무/향나무 인스턴스에 더한다)
 export const LAWN_GARDEN = { bedA: [40, 22.6], bedB: [40, 30.0], perg: [40, 41.5] };
 export const LAWN_TREES = [[34.0, 17.5], [46.5, 17.5], [34.0, 34.5], [46.5, 34.5], [34.5, 49.5], [43.5, 49.5]];
@@ -75,15 +75,9 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     add(mergeGeometries(ivy), mIvy);
   }
 
-  // ── 3) 교명석 (정문 안 서쪽) · 향나무 2 · 정문 바깥 등하교 안전 표지 ──
+  // ── 3) 정문 바깥 등하교 안전 표지 ──
   const mStone = S(0x8a8478, .85), mDark = S(0x2a2c2e, .6, .3);
-  { const x = -9.2, z = 68.3; if (!hitCol(x, z, .2)) {
-      const base = new THREE.BoxGeometry(3.2, .35, 1.2).translate(x, .175, z), rock = new THREE.DodecahedronGeometry(1, 0).scale(1.45, .78, .42).translate(x, 1.05, z);
-      add(mergeGeometries([base.toNonIndexed(), rock.index ? rock.toNonIndexed() : rock]), mStone, true);   // 정십이면체(Polyhedron)는 이미 non-indexed — toNonIndexed() 경고 방지
-      const t = signTex((g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = '#1a1612'; g.font = 'bold 96px "Noto Serif KR", serif'; g.textAlign = 'center'; g.fillText('서린고등학교', w / 2, 120); g.font = '40px "Noto Serif KR", serif'; g.fillText('誠實 · 勤勉 · 創意', w / 2, 190); }, 1024, 224);
-      const p = add(new THREE.PlaneGeometry(2.2, .48), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: .9, polygonOffset: true, polygonOffsetFactor: -2 }));
-      p.position.set(x, 1.12, z - .395); p.rotation.y = Math.PI;
-      col(x - 1.6, x + 1.6, z - .6, z + .6); used.push([x, z, 1.8]); info.nameStone = true; } }
+  used.push([-9.2, 68.3, 1.8]); info.nameStone = true;   // 돌은 outdoorBuild.js (v578) — 나무가 그 자리에 서지 않게만 맡아 둔다
   // 등하교 안전 표지 (정문 바깥 · 인도 쪽): 원형 '30' 서행 + 등하교 안전 지도 판
   { const x = 6.4, z = 71.4; const pole = new THREE.CylinderGeometry(.04, .04, 2.6, 8).translate(x, 1.3, z);
     add(pole, mDark); col(x - .1, x + .1, z - .1, z + .1);
@@ -159,7 +153,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   // ── 5b) 학교 숲 쉼터 (옛 체육관 · 농구장 터): 나무보다 먼저 자리를 잡는다 ──
   { const K = clutterKit('grounds08_garden'); let parts = 0;
     if (!K.lite) {
-      const brick = 0x8a4a38, cap = 0xa8a294, soil = 0x2e2218, wood = 0x7a5232, steel = 0x4a5056, stone = 0x8c887e, leaf = 0x2f4a26;
+      const brick = 0x8a4a38, cap = 0xa8a294, soil = 0x2e2218, wood = 0x7a5232, steel = 0x4a5056, leaf = 0x2f4a26;
       // (1) 국화 화단 2: 붉은 벽돌 테두리(높이 .38) + 갓돌 + 흙 — 꽃은 plantBeds.js 가 심는다 (v573: 공 모양 국화를 실물 모형으로)
       const bed = (cx, cz, W, D) => { if (!free(cx, cz, 1.2)) return;
         K.box(W, .38, .2, brick, cx, 0, cz - D / 2 + .1); K.box(W, .38, .2, brick, cx, 0, cz + D / 2 - .1); K.box(.2, .38, D - .4, brick, cx - W / 2 + .1, 0, cz); K.box(.2, .38, D - .4, brick, cx + W / 2 - .1, 0, cz);
@@ -167,26 +161,8 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
         K.box(W - .4, .3, D - .4, soil, cx, 0, cz);
         col(cx - W / 2, cx + W / 2, cz - D / 2, cz + D / 2, .45); used.push([cx, cz, Math.max(W, D) / 2 + .6]); parts++; };
       bed(LAWN_GARDEN.bedA[0], LAWN_GARDEN.bedA[1], 7.0, 2.2); bed(LAWN_GARDEN.bedB[0], LAWN_GARDEN.bedB[1], 5.0, 2.0);
-      // (2) 등나무 그늘막 5 × 3m: 각관 기둥 6 · 보 · 나무 살대 · 살대 위 마른 등나무 덩굴 · 아래 마주 보는 벤치 2 (가운데 통로 1.3m)
-      { const [cx, cz] = LAWN_GARDEN.perg, W = 5, D = 3, H = 2.5;
-        if (free(cx, cz, 2.4)) {
-          // (8차) 목재 = rough_wood 결 텍스처 (보 · 살대 · 벤치), 철 기둥 = 녹 흐른 초록 도장, 덩굴 = 등나무 잎 카드 묶음 (out08 vine · 예전 공 덩어리 자리 그대로)
-          const WB = [], ST = [], VN = [];
-          for (const dx of [-W / 2, 0, W / 2]) for (const dz of [-D / 2, D / 2]) { ST.push([.12, H, .12, cx + dx, H / 2, cz + dz]); col(cx + dx - .08, cx + dx + .08, cz + dz - .08, cz + dz + .08); }
-          for (const dz of [-D / 2, D / 2]) WB.push([W + .3, .14, .1, cx, H + .07, cz + dz]);
-          for (let x = -W / 2; x <= W / 2 + .01; x += .42) WB.push([.07, .09, D + .5, cx + x, H + .185, cz]);
-          for (let k = 0; k < 26; k++) { const r = .22 + rnd() * .16, x = cx + (rnd() - .5) * W, z = cz + (rnd() - .5) * D; VN.push(placeMatrix(x, H + .23, z, k * 1.7, [.62 + r, .42 + r, .62 + r])); }   // 덩굴 묶음 (늘어짐 .65 ~ .8m)
-          for (const s of [-1, 1]) { const bz = cz + s * .85;   // 벤치: 좌판 · 등받이(바깥쪽) · 다리
-            WB.push([3.2, .05, .42, cx, .445, bz], [3.2, .32, .05, cx, .628, bz + s * .19]);
-            for (const lx of [-1.4, 0, 1.4]) ST.push([.06, .42, .38, cx + lx, .21, bz]);
-            col(cx - 1.6, cx + 1.6, bz - .25, bz + .25, .8); }
-          root.add(texBoxes(WB, out08Mat('wood'), { grain: true, name: 'pergola-wood' }), texBoxes(ST, out08Mat('paint'), { name: 'pergola-steel' }));
-          out08Instances(root, 'vine', VN);
-          // 디딤돌: 서쪽 산책로(x 30) → 그늘막 (나무가 디딤돌 위에 서지 않게 자리 잡아 둔다)
-          for (let x = 30.6; x < cx - W / 2 - .2; x += .75) { K.box(.55, .05, .45, stone, x, 0, cz + (rnd() - .5) * .12, rnd() * .3); used.push([x, cz, .4]); }
-          // 기증 표석 (화강석 · 글씨는 멀리서 안 보이니 판석만)
-          K.box(.9, .5, .3, stone, cx - W / 2 - .9, 0, cz - D / 2 - .4, .15); col(cx - W / 2 - 1.35, cx - W / 2 - .45, cz - D / 2 - .6, cz - D / 2 - .2, .5);
-          used.push([cx, cz, 3.2]); parts++; } }
+      // (2) 등나무 쉼터 · 디딤돌 · 기증 표석은 outdoorBuild.js (v578). 뒤에 오는 담쟁이 · 낙엽이 같은 난수를 이어 쓰므로 96 번(덩굴 26 × 3 + 디딤돌 9 × 2)은 그대로 뽑고 자리도 맡아 둔다
+      { const [cx, cz] = LAWN_GARDEN.perg; for (let k = 0; k < 96; k++) rnd(); for (let x = 30.6; x < cx - 2.7; x += .75) used.push([x, cz, .4]); used.push([cx, cz, 3.2]); parts++; }
       if (parts) K.finish(root);
     }
     info.lawnGarden = parts; }

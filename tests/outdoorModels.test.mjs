@@ -6,7 +6,7 @@ import { OUT08_PARTS, OUT08_URL, LAMP_LENS, placeMatrix, texBoxes } from '../out
 
 // 바깥 소품 모델 (5차 · 8차 감사 후속): Blender 라이브 창 GLB 한 벌 + CC0 텍스처 재질 · 모델 × 재질 InstancedMesh · 자리 그대로
 const rd = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
-const [om, sv2, vis, grounds, game, mega, world, hood, doc] = await Promise.all(['outdoorModels.js', 'streetV2.js', 'campusVisuals.js', 'campusGrounds2008.js', 'game.js', 'megaCampus15000.js', 'world.js', 'neighborhood2008.js', 'docs/TEXTURE_SOURCES.md'].map(rd));
+const [build, om, sv2, vis, grounds, game, mega, world, hood, doc] = await Promise.all(['outdoorBuild.js', 'outdoorModels.js', 'streetV2.js', 'campusVisuals.js', 'campusGrounds2008.js', 'game.js', 'megaCampus15000.js', 'world.js', 'neighborhood2008.js', 'docs/TEXTURE_SOURCES.md'].map(rd));
 const TEX = { timber: ['map', 'normal'], paintmetal: ['map', 'normal'], greymetal: ['map'], shutter: ['map', 'normal'], vine_leaf: ['map'], books: ['map'], signs08: ['map', 'em'] };
 
 test('out08.glb: 모델 7종 · 재질 이름 순서가 OUT08_PARTS 와 같다 · 이미지 없음 · 작다', async () => {
@@ -47,10 +47,9 @@ test('캠퍼스 가로등 14: 같은 자리 · 팔은 보도 쪽 · 빛은 렌�
 });
 
 test('파고라 · 서편 광장 · 자판기 · 도서관 · 농구장 · 정문 · 상가 간판', () => {
-  // 파고라: 덩굴은 예전 공 덩어리 26개 자리 (rnd() 3번씩 그대로 소비 → 뒤따르는 나무 · 디딤돌 자리 불변)
-  assert.match(grounds, /for \(let k = 0; k < 26; k\+\+\) \{ const r = \.22 \+ rnd\(\) \* \.16, x = cx \+ \(rnd\(\) - \.5\) \* W, z = cz \+ \(rnd\(\) - \.5\) \* D;/);
-  assert.match(grounds, /texBoxes\(WB, out08Mat\('wood'\), \{ grain: true/);
-  assert.match(grounds, /out08Instances\(root, 'vine', VN\)/);
+  // 등나무 쉼터는 새 모형(outdoorBuild.js) + 잎은 있는 덩굴 모형. campusGrounds2008 은 같은 개수(96)만큼 난수를 뽑아 뒤따르는 담쟁이 · 낙엽 자리가 바뀌지 않는다
+  assert.match(grounds, /for \(let k = 0; k < 96; k\+\+\) rnd\(\);/); assert.doesNotMatch(grounds, /pergola-wood/);
+  assert.match(build, /out08Instances\(s\.g, 'vine'/);
   assert.match(game, /out08Instances\(O, 'recycle_station', \[placeMatrix\(rx, 0, rz, 0\)\]/);
   assert.match(game, /F0\.col\.push\(\{ x1: rx - 1\.6, x2: rx \+ 1\.6, z1: rz - \.6, z2: rz \+ \.3 \}\)/);
   assert.match(game, /if \(name === 'sf_basketball_hoop'\) parts\.forEach\(p => \{ if \(p\.material && p\.material\.name === 'aiStandardSurface1'\) p\.material = acrylicBoard\(p\.material\)/);

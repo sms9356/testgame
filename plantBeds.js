@@ -7,6 +7,7 @@ import { BEDS, HEDGES, MOUNDS, CLUMPS, HEDGE_H } from './plantPlan.js?v=577';
 import { NET, LAMPS, TACTILE, DOOR_FRONT } from './streetPlan.js?v=577';
 import { rocks, planting } from './pondPlan.js?v=577';
 import { inYardFoot } from './yardPlan.js?v=577';
+import { inOutdoorFoot, sejongHedge, FLOWERS, FILL, GIRL, SEJONG, POT_GAP } from './outdoorPlan.js?v=577';
 import { hsh, LITE } from './decorKit.js?v=577';
 
 export function installPlants({ scene, world, floors, footprints = [], doors = [], blocks = [], lite = LITE, pond = true }) {
@@ -21,7 +22,7 @@ export function installPlants({ scene, world, floors, footprints = [], doors = [
   const inside = (x, z, m) => footprints.some(b => x > b[0] + m && x < b[1] - m && z > b[2] + m && z < b[3] - m);
   const onField = (x, z) => { const dx = Math.max(0, Math.abs(x) - 11), dz = z - 40; return dx * dx + dz * dz < 13.6 * 13.6; };   // 트랙 바깥선 안쪽 (world.js PG)
   // 심어도 되는 자리인가 (rx · rz = 포기 반 너비). pass = 길에서 띄우는 여유
-  const ok = (x, z, rx, rz, pass = .08) => !onPath(x, z, rx + pass, rz + pass) && !hitCol(x, z, rx + .06, rz + .06) && !inside(x, z, .2) && !keep.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]) && !inYardFoot(x, z, .35) && !spots.some(([a, b]) => Math.hypot(a - x, b - z) < 1.5) && !gates.some(([a, b]) => Math.hypot(a - x, b - z) < 2.0) && !LAMPS.some(l => l[4] !== 'canopy' && Math.abs(l[0] - x) < rx + .25 && Math.abs(l[1] - z) < rz + .25) && !own.some(o => x > o[0] - rx && x < o[1] + rx && z > o[2] - rz && z < o[3] + rz);
+  const ok = (x, z, rx, rz, pass = .08) => !onPath(x, z, rx + pass, rz + pass) && !hitCol(x, z, rx + .06, rz + .06) && !inside(x, z, .2) && !keep.some(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]) && !inYardFoot(x, z, .35) && !inOutdoorFoot(x, z, .3) && !spots.some(([a, b]) => Math.hypot(a - x, b - z) < 1.5) && !gates.some(([a, b]) => Math.hypot(a - x, b - z) < 2.0) && !LAMPS.some(l => l[4] !== 'canopy' && Math.abs(l[0] - x) < rx + .25 && Math.abs(l[1] - z) < rz + .25) && !own.some(o => x > o[0] - rx && x < o[1] + rx && z > o[2] - rz && z < o[3] + rz);
   const jit = (x, z, k, a = .88, b = 1.08) => { const v = a + (b - a) * hsh(x, z, k), w = (hsh(x, z, k + 9) - .5) * .12; return [v * (1 + w), v, v * (1 - w * .6)]; };
   const col = (x1, x2, z1, z2, h) => { C.push({ x1, x2, z1, z2, h, plant573: true, facKeep: true }); };
 
@@ -63,9 +64,18 @@ export function installPlants({ scene, world, floors, footprints = [], doors = [
   for (const [cx, cz, R, n] of CLUMPS) for (let i = 0; i < n; i++) { const a = i * 2.39996, r = R * Math.sqrt((i + .3) / n); shrub(hsh(cx + i, cz, 3) > .72 ? 'ball' : 'azalea', cx + Math.cos(a) * r, cz + Math.sin(a) * r); }
   flushSoil('SHRUBS');
   // ── 길섶 · 담 밑 풀포기: world.js 가 뽑아 둔 자리(OUT.userData.grass)에 풀잎 모형을 심고, 검게 보이던 옛 십자 카드는 감춘다. 트랙 · 경기장 · 길 · 건물 안은 비운다 ──
-  { const G = OUT.userData && OUT.userData.grass, card = OUT.userData && OUT.userData.grassMesh; info.tuft = 0; if (G) { for (const m of G) { const a = m.elements, s = Math.hypot(a[0], a[1], a[2]), x = a[12], z = a[14]; if (s < .05 || onField(x, z) || onPath(x, z, .1, .1) || inside(x, z, -.05) || inYardFoot(x, z, .2) || hitCol(x, z, .05, .05) || own.some(o => x > o[0] - .1 && x < o[1] + .1 && z > o[2] - .1 && z < o[3] + .1)) continue;
+  { const G = OUT.userData && OUT.userData.grass, card = OUT.userData && OUT.userData.grassMesh; info.tuft = 0; if (G) { for (const m of G) { const a = m.elements, s = Math.hypot(a[0], a[1], a[2]), x = a[12], z = a[14]; if (s < .05 || onField(x, z) || onPath(x, z, .1, .1) || inside(x, z, -.05) || inYardFoot(x, z, .2) || inOutdoorFoot(x, z, .05) || hitCol(x, z, .05, .05) || own.some(o => x > o[0] - .1 && x < o[1] + .1 && z > o[2] - .1 && z < o[3] + .1)) continue;
       const g = .74 + .3 * hsh(x, z, 2), dry = hsh(x, z, 3); P.add('tuft', (hsh(x, z, 1) * 3) | 0, x, 0, z, hsh(x, z, 4) * 6.283, .9 + s * .55, dry > .6 ? [g * 1.12, g, g * .72] : [g * .9, g, g * .8]); info.tuft++; } if (card && info.tuft) { card.visible = false; card.userData.replaced573 = true; } } }
   // ── 연못 (pondPlan.js): 호안 돌 · 수련 · 창포 · 뜬 낙엽 · 물가 덤불. 난간 안쪽이라 길 · 조사 지점을 가리지 않는다 (물 충돌 상자가 덮는다) ──
   if (pond) { for (const [x, y, z, ry, s, v] of rocks()) { const t = .82 + .3 * hsh(x, z, 1); P.add('rock', v, x, y, z, ry, s, [t * (1 + .05 * hsh(x, z, 2)), t, t * (.93 + .09 * hsh(x, z, 3))]); } for (const [k, v, x, y, z, ry, s] of planting()) P.add(k, v, x, y, z, ry, s, k === 'litter' ? null : jit(x, z, 4, .86, 1.08)); info.pond = true; }
+  // ── 야외 시설 둘레 (outdoorPlan.js): 세종상 회양목 울타리 · 둥근 향나무, 동상 · 시계탑 화단의 꽃, 소녀상 벽돌 턱, 새 화단 · 화분 (흙 · 화강석 턱 · 충돌은 outdoorBuild.js) ──
+  { let n = 0; const put = (k, x, y, z, s = 1, q = 7) => { P.add(k, (hsh(x, z, 1) * 4) | 0, x, y, z, hsh(x, z, 5) * 6.283, s, jit(x, z, q)); n++; };
+    for (const [x, z, ry, l] of sejongHedge()) { P.add('hbox', (hsh(x, z, 1) * 3) | 0, x, .08, z, ry + (hsh(x, z, 2) > .5 ? Math.PI : 0), [l, .62 + .05 * hsh(x, z, 3), .78], jit(x, z, 4, .9, 1.06)); n++; }
+    for (const [x, z, r] of SEJONG.junipers) P.add('ball', 1, x, .08, z, hsh(x, z) * 6, [r / .45, r / .45 * 1.12, r / .45], [.62, .74, .60]);
+    const F = FLOWERS(), Y = { sejong: .10, admiral: .13, girl: .10, clock: .385 }; for (const id in F) for (const [k, x, z] of F[id]) put(k, x, Y[id], z, k === 'cosmos' ? .85 : k === 'azalea' ? .62 : 1);
+    { const B = GIRL.bed, L = EDGE.len, run = (a, b, f) => { const m = Math.max(1, Math.round((b - a) / L)), l = (b - a) / m; for (let q = 0; q < m; q++) f(a + (q + .5) * l, l / L); }, e = (x, z, ry, s) => P.add('edge', (hsh(x, z, 1) * 3) | 0, x, 0, z, ry, [s, 1.05, 1], jit(x, z, 2, .85, 1.1)); run(B.x1, B.x2, (x, s) => { e(x, B.z2 - .02, 0, s); e(x, B.z1 + .02, Math.PI, s); }); run(B.z1, B.z2, (z, s) => { e(B.x2 - .02, z, Math.PI / 2, s); e(B.x1 + .02, z, -Math.PI / 2, s); }); }
+    FILL.forEach(([k, x, z, ry, q], i) => { if (k === 'kerbBed') { const [w, d] = q, c = Math.max(1, Math.round(w / 1.3)); for (let a = 0; a < c; a++) put(['azalea', 'ball', 'azalea'][(a + i) % 3], x - w / 2 + (a + .5) * w / c, .09, z - d * .12, .86); for (let a = 0; a < w * 3.4; a++) { const u = x - w / 2 + .3 + (w - .6) * hsh(a, i, 1), v = z + d / 2 - .34 + .12 * hsh(a, i, 2); put(['mum', 'mum', 'marigold', 'salvia'][(a + i) % 4], u, .10, v, .92); } put('litter', x + w * .2, .15, z + d * .2, .8); }
+      if (k === 'pots') for (let a = 0; a < q; a++) { const dd = (a - (q - 1) / 2) * POT_GAP, v = (a * 3 + (x > -50 ? 0 : 2)) % 5, y = [.33, .335, .21, .25, .235][v]; put(['mum', 'azalea', 'mum', 'marigold', 'withered'][(a + i) % 5], x + dd * Math.cos(ry), y, z - dd * Math.sin(ry), (a + i) % 5 === 1 ? .34 : .86); } });
+    info.outdoor = n; }
   P.ready(); OUT.add(P.root); info.plants = P.list.length; P.info = info; P.ok = ok; P.soil = GR; return P;
 }

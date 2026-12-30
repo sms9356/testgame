@@ -426,7 +426,9 @@ function fixTrashCan(root) {
 }
 function loadModels() {
   world.modelAudit.duplicatesRemoved += removeDuplicateModels(world.MODELS);
-  const byName = {}; world.MODELS.forEach(m => (byName[m.model] = byName[m.model] || []).push(m));
+  // 용량: 화면에 남지 않는 자리의 모형은 받지 않는다 — 영구히 숨긴 옛 층(rebuildGame oldFloors)과, 새 본관 · 별관이 선 옛 건물 자리(rebuildGame hideIn 이 들어오는 대로 걷어 냈다)
+  const byName = {}, unseen = m => !!RBG && (typeof m.f === 'number' && m.f !== 0 ? RBG.oldFloors.has(floors.find(F => F.f === m.f)) : RBG.inside(m.x, m.z) && (m.y || 0) > -.5);
+  world.MODELS.forEach(m => { if (!unseen(m)) (byName[m.model] = byName[m.model] || []).push(m); });
   const loader = new GLTFLoader(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
   // 끊김 방지 (게임 시작 직후 버벅임): 예전엔 모든 모델이 다 오면 텍스처 업로드 + 장면 전체 셰이더 컴파일을 한 프레임에 동기로 했다 →
   //   모델을 한 프레임에 하나씩 처리하고, 새 메시는 텍스처를 먼저 올리고 셰이더를 비동기(병렬) 컴파일한 뒤에 장면에 넣는다

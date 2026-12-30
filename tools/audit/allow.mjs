@@ -16,6 +16,7 @@ export const ALLOW = [
   A('pen', 'roof_mast|roof_pipe|_ORRB', 'RB_lamp|roof_drain|^Mesh', .08, '항공등 · 배수 깔때기 · 태양 구슬은 기둥에 꽂혀 있다'),
   A('pen', 'OD_GARD[AB]_', '^Mesh', .045, '화단 턱과 이름표 말뚝은 땅에 심는다'),
   A('pen', '_PEX$', 'GUARD_SHELL_ex_TRIM', .036, '경비실 계량기 함: 전선관 끝이 함 속으로 꽂힌다'),
+  A('pen', '^(sf_soccer_goal|sf_park_bench|exterior_aircon_unit)$', '^(Mesh:merged|inst:inst|GUARD_SHELL_ex_TRIM)$', .19, '바깥 모형: 골대 가로대는 흰 기둥에 물리고, 풀 포기는 그물 · 벤치 널 사이로 자라고, 냉매 배관은 실외기에 꽂힌다'),
   A('pen', '^Mesh', 'out08-paint', .15, '교문 문짝의 경첩은 문기둥에 박혀 있다'),
   A('pen', '^Mesh', '^Mesh', .036, '지하 2층 비상등: 등갓을 두른 보호망'),
   A('pen', 'b1st_dark', 'b1_in_FRAME', .031, '계단실 문 뒤 어둠 상자는 문틀 안쪽에 물린다'),

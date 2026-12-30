@@ -1,7 +1,7 @@
 // 경비실 조종기: 출입문 여닫이 · 창구 책상 모니터(실시간 화면) · 보이기. 건물 · 가구 · 등불은 guardAnnex.js 가 세운다
 import * as THREE from './vendor/three.module.js';
-import { cctvScreenMaterial } from './campusCctvLive.js?v=576';
-import { DOOR, D, leafRect, doorSweep, kitOf } from './guardPlan.js?v=576';
+import { cctvScreenMaterial } from './campusCctvLive.js?v=577';
+import { DOOR, D, leafRect, doorSweep, kitOf } from './guardPlan.js?v=577';
 
 /** ready 는 성공해도 실패해도 이 조종기로 풀린다 (status · error 로 가린다)
  *  guardRoom = { layout, doorPivot, doorCollider, state } (world.js) · guardAnnex = buildGuardAnnex 의 반환값 */

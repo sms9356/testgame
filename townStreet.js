@@ -1,7 +1,7 @@
 // 담장 밖 동네 길바닥 · 전봇대 · 세워 둔 차 · 먼 아파트 · 스카이라인 (v574)
 import * as THREE from './vendor/three.module.js';
-import { carParts } from './carKit.js?v=576';
-import { Face, sides, faceSeen, cellUV, subUV, nightOf, stripV, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=576';
+import { carParts } from './carKit.js?v=577';
+import { Face, sides, faceSeen, cellUV, subUV, nightOf, stripV, WRAP, rnd, rr, pick, hex, jit, mulc, WHITE } from './townKit.js?v=577';
 
 export const SODIUM = [1, .35, .05];
 const C = { conc: hex(0xb0aca2), arm: hex(0x46474a), trans: hex(0x8d9294), steel: hex(0x4a5054), tire: hex(0x161616), glass: hex(0x1a2128), chrome: hex(0xa8acb0), head: hex(0xc8ccd0), tail: hex(0x6a1010), yellow: hex(0xd8aa30), curb: [1, 1, 1] };

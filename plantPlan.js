@@ -2,8 +2,8 @@
 //   · 2008년 10월 학교: 건물 앞 · 길가는 다듬은 회양목 낮은 울타리와 붉게 물드는 철쭉, 길 바깥 경계는 쥐똥나무 울타리, 볕 드는 곳은 벽돌 톱니 화단에 코스모스 · 국화 · 샐비어 · 메리골드
 //   · 여기 적은 줄은 "심고 싶은 줄"이다. 심을 때 한 칸(1 m)마다 길 · 문 · 조사 지점 · 충돌 상자 · 가로등을 살펴 걸리는 칸은 비운다 → 문 앞과 드나드는 틈은 저절로 열린다
 //   단위 m · x = 동 · z = 남
-import { PODIUM, STAND, standBack, stairRun } from './yardPlan.js?v=576';
-import { LAWN_GARDEN } from './campusGrounds2008.js?v=576';
+import { PODIUM, STAND, standBack, stairRun } from './yardPlan.js?v=577';
+import { LAWN_GARDEN } from './campusGrounds2008.js?v=577';
 const F = Object.freeze, AF = a => F(a.map(q => (Array.isArray(q) ? AF(q) : q)));
 
 // 화단 [이름, x1, x2, z1, z2, 앞쪽(보는 쪽), 섞기, 바닥 높이, 벽돌 테두리] — 뒤에서 앞으로 키가 낮아진다. 섞기: 'full' 코스모스부터, 'low' 국화부터

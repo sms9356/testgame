@@ -2,12 +2,12 @@
 //   · 골조 · 문 · 계단 · 충돌 = dormBuild.js buildPlan, 회로 · 스위치 · 문짝 = unionBuild.js 공용 함수. 이 파일: 도는 돔 · 적도의 망원경 · 투영실 돔 · 태양계 모형 · 그림 · 표지
 //   · 좌표는 astroPlan.js 에만 있다. 상호작용은 astroLife.js, 하늘 그림은 astroSky.js
 import * as THREE from './vendor/three.module.js';
-import * as PLAN from './astroPlan.js?v=576';
-import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=576';
-import { fitLights, rigDoor } from './unionBuild.js?v=576';
-import { cloneModel } from './rebuild/models.js?v=576';
-import { artQuads, frontSet } from './facExhibit.js?v=576';
-import { poster, board, whiteNote, chalkNote, planNote, domeSky, mountOf, TARGETS } from './astroSky.js?v=576';
+import * as PLAN from './astroPlan.js?v=577';
+import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=577';
+import { fitLights, rigDoor } from './unionBuild.js?v=577';
+import { cloneModel } from './rebuild/models.js?v=577';
+import { artQuads, frontSet } from './facExhibit.js?v=577';
+import { poster, board, whiteNote, chalkNote, planNote, domeSky, mountOf, TARGETS } from './astroSky.js?v=577';
 const { D, IX, IZ, ZW, ROOMS, room, KIT, ANCHORS, PANEL_AT, META, CHARTS, DOME } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;
 export const astroCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝

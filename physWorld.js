@@ -103,11 +103,13 @@ export function createRapier(E, { max = 256, world, awakeMax = 40 } = {}) {
 
   // ── 사람 대리: 힘에 한도가 있는 원기둥. 물건만 밀고, 막히면 뒤처졌다가 따라 붙는다 ──
   // 사람은 옷처럼 미끄럽게(작은 쪽 마찰): 밀린 상자가 몸에 붙어 떠 있지 않게
-  const MAN = []; function man(k) { while (MAN.length <= k) { const b = body(T_DYN, 0, -300 - MAN.length * 5, 0, 0, 0, 0, 1, { gs: 0, spin: false, sleep: false }), c = collider(Q.RawShape.roundCylinder(.75, .24, .03), b, GM, 9, .04, 0, 0, 0, 0, null, 1); MAN.push({ b, c, x: 0, y: -300, z: 0, on: false, hh: .78 }); } return MAN[k]; }
+  const MAN = []; function man(k) { while (MAN.length <= k) { const b = body(T_DYN, 0, -300 - MAN.length * 5, 0, 0, 0, 0, 1, { gs: 0, spin: false, sleep: false }), c = collider(Q.RawShape.roundCylinder(.75, .24, .03), b, GM, 9, .04, 0, 0, 0, 0, null, 1); MAN.push({ b, c, x: 0, z: 0, t: 0, on: false, hh: .78 }); } return MAN[k]; }
   function drive() { for (let k = 0; k < Math.max(np, MAN.length); k++) { const m = man(k), o = k * 8, on = k < np && ps[o + 7] > 0; if (!on) { if (m.on) { m.on = false; RB.rbSetTranslation(m.b, 0, -300 - k * 5, 0, true); RB.rbSetLinvel(m.b, put3(V1, 0, 0, 0), true); } continue; }
       const hh = Math.max(.2, ps[o + 4] / 2 - .01), x = ps[o], y = ps[o + 1] + .02 + hh, z = ps[o + 2]; if (Math.abs(hh - m.hh) > .04) { m.hh = hh; CO.coSetHalfHeight(m.c, hh - .03); } RB.rbTranslation(m.b, b4); const dx = x - b4[0], dy = y - b4[1], dz = z - b4[2], d = Math.sqrt(dx * dx + dz * dz);
       if (!m.on || d > .42 || Math.abs(dy) > .5) { m.on = true; RB.rbSetTranslation(m.b, x, y, z, true); RB.rbSetLinvel(m.b, put3(V1, ps[o + 5], 0, ps[o + 6]), true); continue; }
-      const f = Math.min(1 / DT, d > 1e-5 ? 7 / d : 60); RB.rbSetLinvel(m.b, put3(V1, dx * f, Math.max(-2, Math.min(2, dy / DT)), dz * f), true); } }
+      // 가만히 선 사람은 책상과 몸 사이에 낀 의자를 계속 밀어붙이지 않는다 (끝없이 떨지 않고 멎어서 잠들게)
+      if (Math.abs(x - m.x) + Math.abs(z - m.z) > .01) { m.x = x; m.z = z; m.t = 0; } else m.t += DT;
+      const f = m.t > .4 ? 0 : Math.min(1 / DT, d > 1e-5 ? 7 / d : 60); RB.rbSetLinvel(m.b, put3(V1, dx * f, Math.max(-2, Math.min(2, dy / DT)), dz * f), true); } }
 
   // ── 한 걸음 ──
   const flush = i => { const a = i * 3, s = i * 6; if (!Number.isFinite(v[a] + v[a + 1] + v[a + 2] + w[a] + w[a + 1] + w[a + 2])) for (let e = 0; e < 3; e++) { v[a + e] = sv[s + e]; w[a + e] = sv[s + 3 + e]; } if (v[a] !== sv[s] || v[a + 1] !== sv[s + 1] || v[a + 2] !== sv[s + 2]) RB.rbSetLinvel(H[i], put3(V1, sv[s] = v[a], sv[s + 1] = v[a + 1], sv[s + 2] = v[a + 2]), true); if (w[a] !== sv[s + 3] || w[a + 1] !== sv[s + 4] || w[a + 2] !== sv[s + 5]) RB.rbSetAngvel(H[i], put3(V1, sv[s + 3] = w[a], sv[s + 4] = w[a + 1], sv[s + 5] = w[a + 2]), true); };   // 밖에서 v · w 칸을 고쳤으면 엔진에 알린다

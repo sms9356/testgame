@@ -160,7 +160,7 @@ for w in (W, S_, N_):
 # 민원 창구: 돌 선반 두 장 (가운데 이음) · 안쪽 나무 턱
 y = co['y']; mid = (co['z1'] + co['z2']) / 2; ws = W['op'][0]
 for z1, z2 in ((co['z1'], mid - .001), (mid + .001, co['z2'])): bar('ex:TRIM:GRAN', co['x1'], co['x2'] + .001, y - co['t'], y, z1, z2, .006, 'E', ao=False)
-soff('ex:TRIM:GRAN', W, y, 1, ws['a'], ws['b'], 0, -DD, ao=True, swap=True); [bar('ex:TRIM:CONC', co['x1'] + .05, X1, y - co['t'] - .10, y - co['t'], z - .04, z + .04, .008, 'EU', (.86, .85, .82)) for z in (co['z1'] + .35, mid, co['z2'] - .35)]
+soff('ex:TRIM:GRAN', W, y - .0008, 1, ws['a'], ws['b'], .014, -DD, ao=True, swap=True); [bar('ex:TRIM:CONC', co['x1'] + .05, X1, y - co['t'] - .10, y - co['t'], z - .04, z + .04, .008, 'EU', (.86, .85, .82)) for z in (co['z1'] + .35, mid, co['z2'] - .35)]
 ci = CO['in']; bar('in:TRIM:WOOD', X1 + DD + DP - .002, ci['x2'], y - ci['t'], y, ws['a'], ws['b'], .007, 'W'); [bar('in:TRIM:WOOD', X1 + T, X1 + T + .10, y - ci['t'] - .07, y - ci['t'], z - .012, z + .012, .003, 'WU') for z in (63.4, 64.55, 65.7)]
 bar('in:TRIM:WOOD', X1 + T, X1 + T + .018, y - ci['t'] - .055, y - ci['t'], ws['a'], ws['b'], .004, 'WU')
 
@@ -183,7 +183,7 @@ q = ip - .05; rect('ex:TRIM:ROOF', 'h', deck + .010, 1, X1 - q, X2 + q, Z1 - q, 
 pv = 'ex:TRIM:PVC'
 for d in J['DRAINS']:
     x, s, z = d['x'], d['out'], d['z'] + d['out'] * .075; bar(pv, x - .085, x + .085, CE - .20, CE + .001, *sorted((d['z'], d['z'] + s * .165)), .006, 'NU' if s > 0 else 'SU'); bar(pv, x - .062, x + .062, CE - .26, CE - .20, *sorted((d['z'] + s * .010, d['z'] + s * .14)), .006, 'U')
-    pipe(pv, [(x, CE - .25, z), (x, .16, z), (x, .115, z + s * .012), (x, .075, z + s * .05), (x, .055, z + s * .12)], .045, 12); [bar('ex:TRIM:ALU', x - .055, x + .055, v, v + .022, *sorted((d['z'], z + s * .052)), .003, 'N' if s > 0 else 'S') for v in (.55, 1.40, 2.15)]
+    pipe(pv, [(x, CE - .25, z), (x, .16, z), (x, .115, z + s * .012), (x, .075, z + s * .05), (x, .055, z + s * .12)], .045, 9); [bar('ex:TRIM:ALU', x - .055, x + .055, v, v + .022, *sorted((d['z'], z + s * .052)), .003, 'N' if s > 0 else 'S') for v in (.55, 1.40, 2.15)]
     zz = d['z'] - s * 0 + s * (ip - .12); bar('ex:TRIM:DARK', x - .06, x + .06, deck + .008, deck + .030, zz - .06, zz + .06, .006, 'D')   # 옥상 물받이 망
 # 실외기 배관(흰 테이프) · 계량기 전선관
 pipe(pv, [(11.95, .42, Z2 + .20), (11.72, .44, Z2 + .10), (11.72, .60, Z2 + .034), (11.72, 2.40, Z2 + .034), (11.72, 2.47, Z2 + .02), (11.72, 2.47, Z2 - .02)], .024, 8, (1.5, 1.45, 1.32)); [bar('ex:TRIM:ALU', 11.68, 11.76, v, v + .02, Z2, Z2 + .062, .003, 'N') for v in (1.2, 1.9)]
@@ -285,7 +285,7 @@ if not NOAO:
     sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get('AO_SPP', 40)); sc.cycles.use_denoising = False; sc.render.threads_mode = 'FIXED'; sc.render.threads = 6; w = bpy.data.worlds.new('W'); sc.world = w; w.light_settings.distance = 1.0; furn, cache = [], {}
     gone = [f for f in det.data.polygons if det.data.materials[f.material_index].name in ('GLASS:G', 'ex:STAIN')]; occ = det.copy(); occ.data = det.data.copy(); sc.collection.objects.link(occ); bm = bmesh.new(); bm.from_mesh(occ.data); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[f.index] for f in gone], context='FACES'); bm.to_mesh(occ.data); bm.free(); det.hide_render = True
     for k in J['KIT']:   # 큰 가구 그늘도 함께 굽는다
-        n = k['m']; f = ROOT + 'assets/models/' + (n + '.glb' if '/' in n else '%s/%s.gltf' % (n, n))
+        n = k['m']; f = ROOT + 'assets/models/' + (n + '.glb' if '/' in n else '%s/%s.gltf' % (n, n)); f = OUT + os.path.basename(f) if os.path.exists(OUT + os.path.basename(f)) else f   # meshopt 로 싸기 전 원본을 읽는다
         if k.get('soft') or k['h'] < .3 or not os.path.exists(f) or os.path.getsize(f) > 1.3e6: continue
         if n not in cache:
             b4 = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f); new = [o for o in bpy.data.objects if o not in b4]; bpy.context.view_layer.update(); cache[n] = [(o.data, o.matrix_world.copy()) for o in new if o.type == 'MESH']; [bpy.data.objects.remove(o) for o in new]

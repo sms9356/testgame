@@ -61,7 +61,7 @@ export const KIT = F([
   K(gd('HEAT'), 6.65, 66.56, Math.PI, .40, .20, .58, { id: 'heat' }),
   // 근무실: 관제 자리 (북동 구석)
   K(gd('CONS'), 8.68, 62.975, 0, 1.85, .85, .79, { id: 'console' }), K(gd('MWALL'), 8.68, 62.50, 0, 1.92, .23, 1.60, { id: 'mwall', y0: 0, y: .95, on: 'w' }), K(gd('VCRS'), 8.22, 62.93, 0, .82, .37, .19, { id: 'vcrs', y: .79, on: 'console' }),
-  K(gd('CTRL'), 8.62, 63.24, .04, .36, .22, .12, { id: 'ctrl', y: .79, on: 'console' }), K(gd('RCHG'), 9.38, 62.93, 0, .34, .13, .28, { id: 'chg', y: .79, on: 'console' }), K(st('CUP'), 7.95, 63.24, 2.6, .20, .09, .19, { id: 'cup', y: .79, on: 'console' }), K(st('CLIP'), 8.27, 63.26, HP, .23, .32, .03, { id: 'clip', y: .79, on: 'console' }),
+  K(gd('CTRL'), 8.62, 63.24, .04, .36, .22, .12, { id: 'ctrl', y: .79, on: 'console' }), K(gd('CPNL'), 8.92, 62.90, 0, .52, .24, .27, { id: 'cpanel', y: .79, on: 'console', nw: 'model' }), K(gd('RCHG'), 9.38, 62.93, 0, .34, .13, .28, { id: 'chg', y: .79, on: 'console' }), K(st('CUP'), 7.95, 63.24, 2.6, .20, .09, .19, { id: 'cup', y: .79, on: 'console' }), K(st('CLIP'), 8.27, 63.26, HP, .23, .32, .03, { id: 'clip', y: .79, on: 'console' }),
   K('KLOG', 9.22, 63.24, .06, .34, .24, .03, { id: 'keylog', y: .79, on: 'console', nw: 'paper' }),   // 열쇠 대출 장부: 글에 적힌 대로 관제 책상 위
   K(st('CHAIR'), 8.35, 63.72, Math.PI, .60, .62, .94, { id: 'cchair', tuck: 1 }), K(gd('RKB'), 9.42, 64.84, -HP, .58, .56, 1.62, { id: 'rack' }), K(gd('RKD'), 9.15, 64.552, -HP, .58, .03, 1.55, { id: 'rackDoor', y: .05, on: 'rack', o0: 1 }),
   // 근무실: 벽에 다는 것
@@ -71,7 +71,7 @@ export const KIT = F([
   K(gd('PTCK'), 9.70, 66.35, -HP, .34, .08, .36, { id: 'ptck', y0: -.33, y: 1.62, on: 'w' }), K('EQBOX', 9.70, 63.18, -HP, .40, .12, .50, { id: 'eqbox', y: 1.45, on: 'w', nw: 'part' }), K(gd('WFAN'), 9.70, 63.12, -HP, .41, .27, .60, { id: 'fan', y0: -.47, y: 2.25, on: 'w' }), K(rm('AC'), 9.70, 64.85, -HP, .90, .22, .30, { id: 'ac', y: 2.28, on: 'w', y0: 0 }),
   K(gd('VSTR'), 5.57, 66.02, HP, .36, .12, .10, { id: 'vstr', y: 1.0, on: 'sill' }), K('VLOG', 5.57, 65.52, HP, .30, .13, .03, { id: 'vlog', y: 1.0, on: 'sill', nw: 'paper' }),
   // 탕비 · 세면
-  K(gd('SINK'), 10.31, 62.77, 0, .90, .50, .85, { id: 'sink', nw: 'model' }), K(gd('MFB'), 11.12, 62.80, 0, .55, .51, .80, { id: 'fridge' }), K(gd('KETL'), 11.12, 62.78, 0, .46, .30, .29, { id: 'kettle', y: .80, on: 'fridge' }), K(gd('WSHF'), 11.42, 63.10, -HP, .62, .29, .41, { id: 'wshf', y0: -.13, y: 1.70, on: 'w' }),
+  K(gd('SINK'), 10.31, 62.77, 0, .90, .50, 1.02, { id: 'sink', nw: 'model' }), K(gd('MFB'), 11.12, 62.80, 0, .55, .51, .80, { id: 'fridge' }), K(gd('KETL'), 11.12, 62.78, 0, .46, .30, .29, { id: 'kettle', y: .80, on: 'fridge' }), K(gd('WSHF'), 11.42, 63.10, -HP, .62, .29, .41, { id: 'wshf', y0: -.13, y: 1.70, on: 'w' }),
   K('PANEL', 9.82, 62.98, HP, .40, .12, .50, { id: 'panel', y: 1.60, on: 'w', nw: 'part' }), K(gd('RULF'), 10.17, 64.50, Math.PI, .62, .02, .50, { id: 'rule', y0: -.22, y: 1.65, on: 'w' }),
   // 열쇠보관실
   K(rm('RACK'), 12.89, 62.735, 0, .98, .44, 2.00, { id: 'shelf', v: [1, 1, .72] }), K(gd('GEARA'), 12.89, 62.735, 0, .87, .33, .24, { id: 'mega', y: 1.21, on: 'shelf' }), K(gd('GEARB'), 12.89, 62.735, 0, .75, .20, .42, { id: 'gearB', y: .74, on: 'shelf' }), K(gd('GEARC'), 12.89, 62.735, 0, .77, .25, .20, { id: 'gearC', y: 1.68, on: 'shelf' }),

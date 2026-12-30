@@ -236,7 +236,7 @@ export function buildGuardAnnex({ OUT, props, col, model, load = loadShell }) {
     lamps.M.office.color.copy(a ? COOL : OFF); lamps.M.back.color.copy(b ? COOL : OFF); lamps.M.duty.color.copy(c ? RING : OFF);
     lamps.lights.office.intensity = a ? (outside ? 6.4 : 4.6) : 0; porch = null; place();
     for (const [z, q, v] of [['office', a, outside ? 2.5 : 1.55], ['back', b, 1.35], ['duty', c, 1.35]]) for (const n of ['in:WALL|', 'in:TRIM|']) mats[n + z].lightMapIntensity = q ? v : 0;
-    lamps.globeM.emissiveIntensity = x ? 2.6 : 0; lamps.warm.visible = x; lamps.cool.visible = a && !day; if (blindM) blindM.emissiveIntensity = a ? (outside ? .62 : .34) : 0; if (wlmpM) wlmpM.emissiveIntensity = x ? .5 : 0; if (rackM) rackM.emissiveIntensity = a ? .9 : 0;
+    lamps.globeM.emissiveIntensity = x ? 2.6 : 0; lamps.warm.visible = x; lamps.cool.visible = a && !day; if (blindM) blindM.emissiveIntensity = a ? (outside ? .62 : .34) : 0; if (wlmpM) wlmpM.emissiveIntensity = x ? .5 : 0; if (rackM) rackM.emissiveIntensity = a ? .014 : 0;
     return true;
   };
   // 밖에서 볼 때는 창 안이 더 밝다 (어두운 데서 들여다보는 눈) · 등불 둘째 자리는 하나로 나눠 쓴다: 밖에 있으면 문 위 둥근 등(벽 · 처마 · 바닥을 데운다), 안에 있으면 뒷방 · 숙직실
@@ -253,7 +253,7 @@ export function buildGuardAnnex({ OUT, props, col, model, load = loadShell }) {
     tick(x, z, y = 1.6) { const d = Math.hypot(Math.max(SITE.x1 - x, 0, x - SITE.x2), Math.max(SITE.z1 - z, 0, z - SITE.z2)), up = y > 8, inn = inGuard(x, z, .2), si = !up && d < 24, of = !up && d < 14, bk = !up && (inn || d < 3), sm = !up && d < 6; const dt = inn && x > LN.a && z > LN.c; if (outside === inn) { outside = !inn; inDuty = dt; setLights(lastOpt); } else if (dt !== inDuty) { inDuty = dt; place(); } if (Z.office.visible !== of) Z.office.visible = of; if (Z.shellIn.visible !== si) Z.shellIn.visible = si; if (Z.small.visible !== sm) Z.small.visible = sm; if (Z.wall.visible === inn) Z.wall.visible = !inn; if (Z.back.visible !== bk) Z.back.visible = bk; } };
   setLights({ on: false, live: true });
   API.ready = Promise.all([buildShell(Z, mats, load).catch(e => console.warn('[경비실 건물]', e && e.message)), placeGuardKit({ ext: Z.ext, office: Z.office, back: Z.back, small: Z.small, wall: Z.wall }, col), cloneModel('guard/SM_GRD_DOOR').then(m => { m.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); doorPivot.add(m); }).catch(e => console.warn('[경비실 문]', e && e.message)), cab.ready.catch(e => console.warn('[열쇠보관함]', e && e.message))])
-    .then(() => { rackM = glowMat('RKB', 0xe4ecee); if (rackM) rackM.color.setScalar(3);   // 녹화기 장의 검은 옆판이 그늘에서 새까만 판으로만 보였다 → 방 안에서 되비친 빛만큼
+    .then(() => { rackM = glowMat('RKB', 0xe4ecee); if (rackM) rackM.emissiveMap = null;   // 녹화기 장의 검은 옆판이 그늘에서 새까만 판으로만 보였다 → 방 안에서 되비친 빛만큼
       blindM = glowMat('BLND', 0xdfeaf0); wlmpM = glowMat('WLMP', 0xffc27a); last = ''; setLights(lastOpt); G.traverse(o => { o.userData.dynamic = true; }); return API; });
   if (model) for (const p of GUARD_PROPS) model(p.name, p.x, p.y, p.z, p.ry, p.s ? { s: p.s } : {});
   return API;

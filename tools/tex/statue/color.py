@@ -15,11 +15,11 @@ sym = [names.index(k) for k in names if n == 'girl' or k in ('throne', 'plate', 
 acc = np.zeros((len(P), 3)); wt = np.zeros(len(P)); base = np.median(I.reshape(-1, 3)[mask[0][::3, ::3].ravel()[:len(I.reshape(-1, 3))]], 0)
 def take(v, cam, uvs, ok, nv, gate):
     global acc, wt
-    M = cv2.erode(mask[v][1::3, 1::3].astype(np.uint8), np.ones((3, 3))).astype(np.float32); inm = sculpt.samp(M, uvs, cv2.INTER_LINEAR); w = ok * S(.18, .75, nv) ** 1.5 * (inm > .95) * gate; m = w > .02; L = np.log(np.maximum(sculpt.samp(I, uvs), .004)); vn = cam.view(Ns); x, y, z = vn.T
+    M = cv2.erode(mask[v][1::3, 1::3].astype(np.uint8), np.ones((3, 3))).astype(np.float32); inm = sculpt.samp(M, uvs, cv2.INTER_LINEAR); w = ok * S(.18, .75, nv) ** 1.5 * (inm > .95) * gate * S(.08, .28, A); m = w > .02; L = np.log(np.maximum(sculpt.samp(I, uvs), .004)); vn = cam.view(Ns); x, y, z = vn.T
     H = np.stack([np.ones(len(P)), x, y, z, x * y, x * z, y * z, x * x - z * z, 3 * y * y - 1, np.log(np.maximum(A, .05)), np.log(np.maximum(A, .05)) ** 2], 1); lum = L.mean(1); ii = np.nonzero(m)[0]; ii = ii[:: max(1, len(ii) // 60000)]
     for _ in range(3):   # 밝기 = 방향 + 가림 (얼룩은 남긴다: 벗어난 점은 덜 믿는다)
         q = H[ii]; r = lum[ii] - (q @ co if _ else np.median(lum[ii])); s_ = np.median(np.abs(r)) * 2 + .05; ww = w[ii] / (1 + (r / s_) ** 2); co = np.linalg.solve((q * ww[:, None]).T @ q + np.eye(11) * 1e-2 * ww.sum() / 100, (q * ww[:, None]).T @ lum[ii])
-    sh = H @ co; mid = np.median(sh[m]); k = .82 if stone else .72; Ld = L - k * np.clip(sh - mid, -1.8, 1.8)[:, None]; acc += np.exp(Ld) * w[:, None]; wt += w; print(v, '덜어낸 명암', np.std(sh[m]).round(3), '남은', np.std(Ld[m].mean(1)).round(3), m.mean().round(3))
+    sh = H @ co; mid = np.median(sh[m]); k = .82 if stone else .72; Ld = L - k * np.clip(sh - mid, -1.0, .9)[:, None]; acc += np.exp(Ld) * w[:, None]; wt += w; print(v, '덜어낸 명암', np.std(sh[m]).round(3), '남은', np.std(Ld[m].mean(1)).round(3), m.mean().round(3))
 for v in range(4):
     uv, ok, nv = G.vis(v, .008); take(v, C[v], uv, ok, nv, (1. if v != 3 else .30))
 # 못 본 옆면: 대칭인 곳은 반대쪽 옆 그림을 뒤집어 쓴다
@@ -29,5 +29,8 @@ from scipy.spatial import cKDTree
 if (~have).any():   # 어느 그림에도 없는 곳: 가까운 색을 섞고 얼룩을 얹는다
     b = np.nonzero(~have)[0]; g = np.nonzero(have)[0]; g = g[:: max(1, len(g) // 150000)]; X = np.hstack([P, N * .03]); d, j = cKDTree(X[g]).query(X[b], k=24, workers=4); w = 1 / (d + .004); fill = (col[g][j] * w[..., None]).sum(1) / w.sum(1, keepdims=True); rs = np.random.RandomState(4); pk = rs.randint(0, 24, len(b)); far = S(.01, .06, d[:, 0]); col[b] = fill
     s = np.clip(wt[b] / .06, 0, 1)[:, None]; col[b] = col[b] * (1 - s) + np.where(wt[b, None] > 1e-3, acc[b] / np.maximum(wt[b], 1e-6)[:, None], fill) * s
+if stone:   # 펼친 책장: 비춘 그림에 남은 그림자를 지우고 고른 돌빛으로
+    b = lab == names.index('book'); m_ = np.median(col[have], 0); up = S(.2, .7, N[:, 1]) * b; col = col * (1 - .85 * up)[:, None] + (m_ * 1.04) * (.85 * up)[:, None]
+lu = col @ [.3, .5, .2]; lo_, hi_ = np.percentile(lu[have], [2, 97.5]); col = col * (np.clip(lu, lo_, hi_) / np.maximum(lu, 1e-5))[:, None]
 print('그림에서 온 겉면 %', (have.mean() * 100).round(1), '가운데 색', np.median(col, 0).round(3))
 np.savez(f'{W}/{n}_col.npz', col=col.astype(np.float32), ao=A.astype(np.float32), have=have); np.savez(f'{W}/{n}_view.npz', P=P, T=T, col=np.clip(col, 0, 1) * (1 if stone else 1)); print(time.time() - t0)

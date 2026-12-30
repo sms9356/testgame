@@ -39,8 +39,8 @@ test('누르면 정말 움직이고, 다시 누르면 처음 자리로 돌아온
 });
 
 test('전기가 끊기면 켜지지 않고, 켜 둔 것도 멎는다', async () => {
-  const E = S.env; for (const k of ['ac', 'hood', 'heat', 'amp']) { const s = of(k)[0]; if (s.on) { L.press(s); await quiet(); step(200); } E.power = false; const m = L.press(s); assert.equal(s.on, false, k); assert.ok(/전기/.test(m), k + ' ' + m); E.power = true; L.press(s); await quiet(); step(80); assert.equal(s.on, true, k); }
-  const fan = of('fan')[0]; if (!fan.on) L.press(fan); await quiet(); P.x = fan.wx; P.z = fan.wz; P.sh = fan.y0; step(120); assert.ok(fan.w > .9, '돈다'); E.power = false; step(300); assert.equal(fan.w, 0, '정전이면 멎는다'); assert.equal(fan.on, true, '줄은 당겨 둔 그대로'); E.power = true; step(120); assert.ok(fan.w > .9, '전기가 돌아오면 다시 돈다'); L.press(fan); await quiet(); step(300); assert.equal(fan.w, 0);
+  const E = S.env; for (const k of ['ac', 'hood', 'heat', 'amp']) { const s = of(k)[0]; if (s.on) { L.press(s); await quiet(); step(200); } E.blackout = 1; const m = L.press(s); assert.equal(s.on, false, k); assert.ok(/전기/.test(m), k + ' ' + m); E.blackout = 0; L.press(s); await quiet(); step(80); assert.equal(s.on, true, k); }
+  const fan = of('fan')[0]; if (!fan.on) L.press(fan); await quiet(); P.x = fan.wx; P.z = fan.wz; P.sh = fan.y0; step(120); assert.ok(fan.w > .9, '돈다'); E.blackout = 1; step(300); assert.equal(fan.w, 0, '정전이면 멎는다'); assert.equal(fan.on, true, '줄은 당겨 둔 그대로'); E.blackout = 0; step(120); assert.ok(fan.w > .9, '전기가 돌아오면 다시 돈다'); E.power = false; step(300); assert.ok(fan.w > .9, '이야기 속 주전원을 아직 못 살렸어도 전등이 켜져 있으면 선풍기도 돈다'); E.power = true; L.press(fan); await quiet(); step(300); assert.equal(fan.w, 0);
 });
 
 test('운동장 마이크는 앰프를 켜고 전기가 있을 때만 소리가 난다', () => {
@@ -73,7 +73,7 @@ test('보면대를 올려도 기둥이 끊어지지 않는다', async () => {
 });
 
 test('전기 없이 선풍기 줄을 당기면 돈다고 말하지 않는다', async () => {
-  const s = of('fan')[1]; if (s.on) { L.press(s); await quiet(); } S.env.power = false; const m = L.press(s); assert.equal(m, X.MMSG.fanNo[0]); S.env.power = true; await quiet(); L.press(s); await quiet(); step(200);
+  const s = of('fan')[1]; if (s.on) { L.press(s); await quiet(); } S.env.blackout = 1; const m = L.press(s); assert.equal(m, X.MMSG.fanNo[0]); S.env.blackout = 0; await quiet(); L.press(s); await quiet(); step(200);
 });
 
 test('거리 컬링으로 앞에 몰린 인스턴스에서도 제 것만 움직인다', async () => {

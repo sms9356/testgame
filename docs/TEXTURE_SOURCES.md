@@ -77,9 +77,9 @@ facilityRebuild.js 복도 인조석 `TERR` 도 terrazzo_* 실사 세트로 바�
 | bench — 주철 다리 목재 벤치 (좌판 살 4 · 등받이 살 3 · 팔걸이) | 588 | iron · wood | streetV2 벤치 (좌판 · 등받이 · 다리 상자) |
 | bin — 원통 도장 철판 휴지통 (돔 뚜껑 · 투입구 · 띠) | 504 | paint · iron | streetV2 휴지통 (원통 · 뚜껑) |
 | recycle_station — 분리수거장 (초록 철판 가림막 · 현판 · 뚜껑 달린 분류함 4 · 라벨) | 796 | paint · signs · iron | game.js 서편 광장 (E) 분리수거함 (상자 · 판) |
-| vending — 2008 음료 자판기 (진열창 발광) | 168 | grey · iron · signs | megaCampus15000.js 발광 자판기 GLB 3곳 (sf_anim_vending_arcade) |
+| vending — 2008 음료 자판기 (진열창 발광) | 168 | grey · iron · signs | megaCampus15000.js 발광 자판기 GLB 3곳 (옛 모형은 v578 에서 지움) |
 | gate_leaf — 정문 철문 한 짝 (창날 창살 19 · 고리 띠 · 아래 철판) | 1278 | paint | world.js 정문 철문 두 짝 (막대 상자) |
-| vine — 등나무 덩굴 묶음 (세로 카드 3 + 시렁 위 카드) | 8 | leaf | campusGrounds2008 파고라 (예전 공 덩어리 26 자리) · game.js 서편 광장 파고라 (F) 6 |
+| vine — 등나무 덩굴 묶음 (세로 카드 3 + 시렁 위 카드) | 8 | leaf | game.js 서편 광장 파고라 (F) 6 (등나무 쉼터 둘은 v578 부터 outdoorBuild.js 의 줄기 · 잎 모종) |
 
 같은 차수에 재질만 바꾼 것: 농구장 펜스 = 초록 피복 철망 (chainlink_map · 월드 UV), 코트 = 닳은 콘크리트(curb) 위 도장, 기둥 · 틀 = paint, 백보드 = 투명 아크릴 (흰 바탕만 비침 · 선은 불투명),
 본관 정면 층 띠 · 캐노피 = 노출 콘크리트(curb) + 알루미늄 앞판 · 교명판 = 화강석 위 청동 글씨 (2048 캔버스), 동네 상가 간판 아틀라스 2배 (2048 · 라이트박스 · 알루미늄 새시 · 셔터).
@@ -303,3 +303,11 @@ surfaceMacro: 천장의 요철은 끄고 벽은 .3 배로 줄였다 (손전등 �
 | 얼굴 · 손의 바탕 형태 | MakeHuman 기본 인체 (CC0) 를 도면의 얼굴 자리에 맞춰 고침 — mh.py · face.py | CC0 | 형태만 | 세 동상의 머리와 손 |
 | granite · pebble 타일 | 코드로 그린 512 이어 붙는 무늬 — tools/tex/statue/tile.py | 자체 제작 | GLB 안에 넣음 | MI_OUT_Granite (.6 m) · MI_OUT_Pebble (.5 m), 빗물 자국 · 이끼 · 줄눈은 꼭짓점 색 |
 명판은 비어 있다. 글은 게임이 얇은 판에 그려 얹는다.
+
+## 바깥 시설 (assets/models/outdoor · tools/tex/outdoor_kit.py · clock_kit.py · outdoor_src.py)
+| 파일 | 만든 방법 | 라이선스 | 변환 | 쓰임 |
+| --- | --- | --- | --- | --- |
+| SM_OUT_BOOTH · PHONE · HANDSET | 블렌더 스크립트로 모형, 앞면 그림은 이 게임을 위해 만든 구상 그림에서 물건만 잘라 글자 자국을 지움 | 자체 제작 | meshopt + webp | 공중전화 부스 · 전화기 · 수화기(따로 움직임). 글자는 게임이 그린다 |
+| SM_OUT_CLOCK | 블렌더 스크립트 (기둥 · 문자판 · 시침 · 분침 따로) | 자체 제작 | 위와 같음 | 동편 시계탑. 문자판은 스스로 빛나는 재질 |
+| SM_OUT_ARBOR · GARDA · GARDB | 블렌더 스크립트 + 이미 쓰던 돌 · 나무 결 | 자체 제작 | 위와 같음 | 등나무 쉼터 둘 · 돌 의자 · 화분 · 이름표 같은 작은 것 |
+| assets/tex/od_glass.webp | 코드로 그린 긁힘 · 먼지 · 물 얼룩 | 자체 제작 | webp | 부스 유리 (왼쪽 반 = 위 칸, 오른쪽 반 = 아래 칸) |

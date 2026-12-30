@@ -13,7 +13,7 @@ const NAME_RULES = [
   [/^RB_(dk)?wood\b|_F02$|_LPM$|_WOOD$|AgedOak|Walnut/i, 'wood'], [/_F03$/, 'wood'], [/_DARKWOOD$/, 'stage'], [/_CARPET$/, 'carpet'], [/^RB_rubber\b|_RUBBER$/, 'rubber'],
   [/^RB_conc\b|_F05$|_CONC$/, 'concrete'], [/^RB_roofCoat\b/, 'roofpaint'], [/_TERR$/, 'terrazzo'], [/_F01$/, 'tile'], [/_GRANITE$/, 'stone'],
   [/_CHECKER$|_STEEL$|^RB_(steelG|grille|frp)\b/, 'metal'], [/track/i, 'track'], [/grounds08_leaves|leaves|낙엽/i, 'leaves'],
-  [/^chunk_(sports|lake)/, 'grass'], [/^chunk_tennis/, 'asphalt'], [/^chunk_(east_plaza|parking)/, 'paver'], [/^chunk_library/, 'wood'], [/^hood_.*_props$/, 'asphalt'],
+  [/^chunk_(sports|lake)/, 'grass'], [/^chunk_tennis/, 'asphalt'], [/^chunk_east_plaza/, 'paver'], [/^OD_BOOTH/, 'metal'], [/^chunk_library/, 'wood'], [/^hood_.*_props$/, 'asphalt'],
   [/grass|lawn|잔디/i, 'grass'], [/CAMPUS_PATHS/, 'paver'], [/GUARD/, 'tile'],
 ];
 // 텍스처 파일 이름 (실사 PBR · 시설 텍스처)

@@ -9,7 +9,7 @@ import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.j
 import { clutterKit } from './decorKit.js?v=577';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
 import { out08Mat } from './outdoorModels.js?v=577';
 import { LAMPS } from './streetPlan.js?v=577';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=577';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=577'; import { BOOTH } from './outdoorPlan.js?v=577';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -191,13 +191,13 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     if (gCrown) { vegFromInstanced(root, gCrown, 'grounds', { species: () => 'ginkgo', scale: { ginkgo: 1 }, hideWith: [gTrunk].filter(Boolean), color: new THREE.Color(0x8a6420) }); installVegTick(scene); }   // 잎 색: 짙은 금빛 (수관 원본엔 개체 색이 없다)
     inst(juniper, S(0x1f3a24, .9, 0, { flatShading: true, map: PT.shared('needleFoliage', PT.needleFoliage) }), jun, true, null, .8);
     // 낙엽: 은행잎 · 마른 잎 — 나무 밑에 많이, 인도 위로도 조금 날린다 (평평한 작은 판 한 벌)
-    const leafG = new THREE.PlaneGeometry(.11, .09).rotateX(-Math.PI / 2); const leaves = [];
+    const leafG = new THREE.ShapeGeometry(new THREE.Shape([[.003, -.056], [.006, -.016], [.046, .012], [.041, .030], [.022, .041], [.004, .026], [-.018, .043], [-.040, .031], [-.047, .012], [-.005, -.018], [-.003, -.056]].map(p => new THREE.Vector2(...p)))).rotateX(-Math.PI / 2); const leaves = [];   // 네모 종이처럼 보이던 낙엽 → 잎 모양
     for (const [x, z] of ginkgo) for (let k = 0; k < 90; k++) { const a = rnd() * 6.28, r = Math.pow(rnd(), .7) * 3.4; leaves.push([x + Math.cos(a) * r, z + Math.sin(a) * r, 1]); }
     for (let k = 0; k < 900; k++) { const r = NET[(rnd() * NET.length) | 0]; if (!r) break; leaves.push([r[0] + rnd() * (r[1] - r[0]), r[2] + rnd() * (r[3] - r[2]), 0]); }
     if (leaves.length) { const im = new THREE.InstancedMesh(leafG, S(0xffffff, .9, 0, { side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), leaves.length); im.receiveShadow = true; im.name = 'grounds08_leaves';
       leaves.forEach(([x, z, g], i) => { Q.setFromAxisAngle(Yv, rnd() * 6.28); P.set(x, (onPath(x, z, .1) ? .02 : -.012) + rnd() * .006, z);   // 잔디(-0.02) 위 낙엽은 잔디에 붙인다 — 예전엔 인도 높이(.02)로 깔려 잔디 위 4cm 에 떠 있었다
-        const s = .7 + (i * .618 % 1) * .7; Sc.set(s, 1, s); M.compose(P, Q, Sc); im.setMatrixAt(i, M);   // 이 줄이 위 주석에 먹혀 낙엽이 한 장도 안 깔렸다 (크기는 난수열을 건드리지 않게 순번으로)
-        im.setColorAt(i, g && rnd() < .8 ? cc.setHSL(.12 + rnd() * .03, .78, .45 + rnd() * .1) : cc.setHSL(.07 + rnd() * .04, .5, .22 + rnd() * .1)); });
+        const s = Math.abs(x - BOOTH.x) < .5 && Math.abs(z - BOOTH.z) < .5 ? 0 : .7 + (i * .618 % 1) * .7; Sc.set(s, 1, s); M.compose(P, Q, Sc); im.setMatrixAt(i, M);   // 이 줄이 위 주석에 먹혀 낙엽이 한 장도 안 깔렸다 (크기는 난수열을 건드리지 않게 순번으로)
+        im.setColorAt(i, g && rnd() < .8 ? cc.setHSL(.115 + rnd() * .03, .74, .34 + rnd() * .1) : cc.setHSL(.07 + rnd() * .04, .5, .22 + rnd() * .1)); });
       im.computeBoundingSphere(); root.add(im); }
     // 원래 캠퍼스 나무(world: 120그루 한 벌)의 수관 색 — 정문 옆 벚나무가 10월에 분홍 꽃빛(H .9~.95)이라 안개 속에서 보랏빛 회색으로 보였다
     //   → 벚나무는 붉은 단풍, 나머지는 은행 · 느티 가을빛(호박색 · 마른 올리브)으로. 개체 색만 바꾼다 (형상 · 충돌 그대로)

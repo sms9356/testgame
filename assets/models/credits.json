@@ -425,5 +425,89 @@
   ],
   "license": "CC0",
   "name": "Girl reading a book, cast stone statue on pebble-dash plinth"
+ },
+ "SM_OUT_BOOTH": {
+  "authors": [
+   "자체 제작 (tools/tex/outdoor_kit.py · clock_kit.py)"
+  ],
+  "dim_mm": [
+   1080,
+   2374,
+   1090
+  ],
+  "license": "CC0",
+  "name": "Aluminium public phone booth"
+ },
+ "SM_OUT_PHONE": {
+  "authors": [
+   "자체 제작 (tools/tex/outdoor_kit.py · clock_kit.py)"
+  ],
+  "dim_mm": [
+   290,
+   467,
+   192
+  ],
+  "license": "CC0",
+  "name": "Card and coin payphone"
+ },
+ "SM_OUT_HANDSET": {
+  "authors": [
+   "자체 제작 (tools/tex/outdoor_kit.py · clock_kit.py)"
+  ],
+  "dim_mm": [
+   54,
+   241,
+   51
+  ],
+  "license": "CC0",
+  "name": "Payphone handset"
+ },
+ "SM_OUT_CLOCK": {
+  "authors": [
+   "자체 제작 (tools/tex/outdoor_kit.py · clock_kit.py)"
+  ],
+  "dim_mm": [
+   3940,
+   6720,
+   3940
+  ],
+  "license": "CC0",
+  "name": "Four-faced schoolyard clock tower with hands"
+ },
+ "SM_OUT_ARBOR": {
+  "authors": [
+   "자체 제작 (tools/tex/outdoor_kit.py · clock_kit.py)"
+  ],
+  "dim_mm": [
+   6125,
+   3041,
+   3902
+  ],
+  "license": "CC0",
+  "name": "Wisteria arbour with brick-red columns"
+ },
+ "SM_OUT_GARDA": {
+  "authors": [
+   "자체 제작 (tools/tex/outdoor_kit.py · clock_kit.py)"
+  ],
+  "dim_mm": [
+   30362,
+   1826,
+   1489
+  ],
+  "license": "CC0",
+  "name": "Schoolyard garden pieces A"
+ },
+ "SM_OUT_GARDB": {
+  "authors": [
+   "자체 제작 (tools/tex/outdoor_kit.py · clock_kit.py)"
+  ],
+  "dim_mm": [
+   17650,
+   2272,
+   1000
+  ],
+  "license": "CC0",
+  "name": "Schoolyard garden pieces B"
  }
 }

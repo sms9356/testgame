@@ -6,6 +6,7 @@ import { readFile } from 'node:fs/promises';
 
 import { NET, LAMPS as LP } from '../streetPlan.js';
 import { SITE } from '../cafePlan.js';
+import { CLOCK } from '../outdoorPlan.js';
 import { SITE as GYM_SITE } from '../gymPlan.js';
 import { SITE as POOL_SITE } from '../poolPlan.js';
 import { SITE as AUD_SITE } from '../audPlan.js';

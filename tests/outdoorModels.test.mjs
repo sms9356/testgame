@@ -49,7 +49,7 @@ test('캠퍼스 가로등 14: 같은 자리 · 팔은 보도 쪽 · 빛은 렌�
 test('파고라 · 서편 광장 · 자판기 · 도서관 · 농구장 · 정문 · 상가 간판', () => {
   // 등나무 쉼터는 새 모형(outdoorBuild.js) + 잎은 있는 덩굴 모형. campusGrounds2008 은 같은 개수(96)만큼 난수를 뽑아 뒤따르는 담쟁이 · 낙엽 자리가 바뀌지 않는다
   assert.match(grounds, /for \(let k = 0; k < 96; k\+\+\) rnd\(\);/); assert.doesNotMatch(grounds, /pergola-wood/);
-  assert.match(build, /out08Instances\(s\.g, 'vine'/);
+  assert.match(build, /vines\(Q,/);   // 등나무 덩굴 = 줄기 + 잎 모종 (OD_ARBOR_twig · OD_ARBOR_leaf)
   assert.match(game, /out08Instances\(O, 'recycle_station', \[placeMatrix\(rx, 0, rz, 0\)\]/);
   assert.match(game, /F0\.col\.push\(\{ x1: rx - 1\.6, x2: rx \+ 1\.6, z1: rz - \.6, z2: rz \+ \.3 \}\)/);
   assert.match(game, /if \(name === 'sf_basketball_hoop'\) parts\.forEach\(p => \{ if \(p\.material && p\.material\.name === 'aiStandardSurface1'\) p\.material = acrylicBoard\(p\.material\)/);

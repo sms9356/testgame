@@ -136,7 +136,8 @@ const mums = (cx, cz, n, rx, rz, skip) => { const L = []; for (let i = 0; i < n;
 export const FLOWERS = () => ({
   sejong: [-1, 1].flatMap(s => mums(SEJONG.x + s * 2.05, 17.75, 16, .75, 1.0, (x, z) => Math.abs(x - SEJONG.x) < 1.3)),
   admiral: mums(ADMIRAL.x, ADMIRAL.z, 34, 1.22, 1.5, (x, z) => Math.abs(x - ADMIRAL.x) < .82 && Math.abs(z - ADMIRAL.z) < .82),
-  girl: [...[0, 1, 2, 3, 4, 5, 6].map(i => ['cosmos', r3(77.2 + i * .37), 24.05]), ...mums(77.3, 26.2, 12, 1.5, .35, () => false)],
+  // 소녀상: 왼쪽 코스모스 두 줄 · 앞 턱을 따라 메리골드(명판 앞은 비운다) · 뒤 철쭉 · 오른쪽 국화
+  girl: [...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => ['cosmos', r3(75.95 + i * .42), i % 2 ? 24.0 : 24.38]), ...[23.98, 24.3, 24.6, 25.82, 26.12, 26.42].map((z, i) => [i % 3 === 1 ? 'salvia' : 'marigold', i % 2 ? 75.62 : 75.5, z]), ['azalea', 77.35, 25.1], ['azalea', 77.75, 25.75], ...[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [i % 4 === 3 ? 'marigold' : 'mum', r3(76.1 + i * .4), i % 2 ? 26.42 : 26.0])],
   clock: [...[0, 1, 2, 3, 5].map(i => ['azalea', r3(CLOCK.x + Math.cos(i * PI / 3 + PI / 6) * 1.32), r3(CLOCK.z + Math.sin(i * PI / 3 + PI / 6) * 1.32)]), ...[0, 2, 3, 5].map(i => ['mum', r3(CLOCK.x + Math.cos(i * PI / 3) * 1.4), r3(CLOCK.z + Math.sin(i * PI / 3) * 1.4)])],   // 북쪽 한가운데는 비운다 (명판을 가리지 않게)
 });
 
@@ -181,7 +182,7 @@ export const REMOVE = F([
   { id: 'plazaboard', file: 'game.js', find: 'plaza-board-wood', at: [-45.2, -41.8, -25.7, -24.7], what: '화면에는 없고 조사 지점만 떠 있는 나무 게시판', keepProp: 'plazaboard' },
   { id: 'plazawater', file: 'game.js', find: '서편 야외 타일 수돗가', at: [-45.2, -41.8, -21, -20], what: '화면에는 없고 조사 지점만 떠 있는 수돗가', keepProp: 'plazawater' },
   { id: 'plazapergola', file: 'game.js', find: 'plaza-pergola-wood', at: [-53.1, -49.9, -18.7, -16.3], what: '어른 어깨너비 네 기둥의 나무 그늘막 → 등나무 쉼터' },
-  { id: 'plazabikes', file: 'game.js', find: '서편 학생 자전거 보관소', at: [-53.6, -49.4, -29.7, -27.3], what: '상자로 만든 자전거 다섯 대 (지붕 · 기둥은 둔다)' },
+  { id: 'plazabikes', file: 'game.js', find: 'bx0 = kx - 1.3 + b * .65', at: [-53.6, -49.4, -29.7, -27.3], what: '상자로 만든 자전거 다섯 대 (지붕 · 기둥은 둔다)' },
   { id: 'pergola', file: 'campusGrounds2008.js', find: 'pergola-wood', at: [37, 43, 39.7, 43.4], what: '각목 그늘막 → 등나무 쉼터' },
   { id: 'nameStone', file: 'campusGrounds2008.js', find: '誠實 · 勤勉 · 創意', at: [-10.8, -7.6, 67.7, 68.9], what: '다면체 교명석 — 교훈도 다른 곳(성실 · 창의 · 봉사)과 달랐다' },
   { id: 'mottoStone', file: 'world.js', find: '// 교훈 표지석: 납작한 화강암', at: [-22.3, -17.7, 62.6, 65.4], what: '다면체 교훈석 — 글씨가 담장 쪽을 보고 있었다' },

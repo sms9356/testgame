@@ -1,6 +1,6 @@
 // 렌더링 효과: 후처리(블룸·색보정·그레인·비네팅·색수차·글리치), 손전등 광선, 먼지, 비, 번개, 전기 불꽃
-import { photoAt } from './camFx.js?v=579';
-import { createKit, wantKit } from './fxKit.js?v=579';
+import { photoAt } from './camFx.js?v=580';
+import { createKit, wantKit } from './fxKit.js?v=580';
 import * as THREE from './vendor/three.module.js';
 import { EffectComposer } from './vendor/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from './vendor/addons/postprocessing/RenderPass.js';
@@ -8,8 +8,8 @@ import { ShaderPass } from './vendor/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
 import { FullScreenQuad } from './vendor/addons/postprocessing/Pass.js';
-import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=579';
-import { wantPass7, resolveMaterials, resolveKey, finalMaterial, aoSnap, createMotion, setHero, setLamps, BLUR_TAPS } from './postChain.js?v=579'; import { LAMPFX } from './lampReflect.js?v=579'; import { ROOF as GUARD_ROOF } from './guardPlan.js?v=579';
+import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=580';
+import { wantPass7, resolveMaterials, resolveKey, finalMaterial, aoSnap, createMotion, setHero, setLamps, BLUR_TAPS } from './postChain.js?v=580'; import { LAMPFX } from './lampReflect.js?v=580'; import { ROOF as GUARD_ROOF } from './guardPlan.js?v=580';
 
 // 눈의 적응 목표 노출: .8 ~ 1.2 (v569 전 1.35, ?nopass7 이면 그대로 1.35) — 어두운 곳이 떠 보이지 않게. lum 은 game.js envLum
 export const expMax = search => /[?&](nopass7|perfbase)\b/.test(search || '') ? 1.35 : 1.2, EXP_MAX = expMax(globalThis.location?.search);

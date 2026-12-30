@@ -1,7 +1,7 @@
 // 물리 엔진용 작은 물건 묶음 (v574): 농구공 · 배구공 · 골판지 상자 · 책 · 머그잔 · 유리병 · 접시 · 화분 · 양동이 · 대걸레 · 빗자루 · 생수병 · 형광등 · 우산 · 식판 · 냄비 · 허들 · 샌드백 · 갓등 · 매단 안내판 · 열쇠 꾸러미
 //   · 엔진(physWorld.js)이 있을 때만 놓는다. 모양은 여기서 만들고(파일 없음) 종류마다 InstancedMesh 하나 — 이름을 RBM_kit/… 로 해서 physProps.js 의 bindAll 이 다른 모형과 똑같이 잇는다
 //   · 자리는 방 자료에서 정해진 순서로 고른다(난수표 고정): 벽에 닿는 자리 · 책상 위. 조사 지점 · 문간 · 다른 가구와 겹치면 physProps 의 거르기가 버리고 다음 자리를 본다. 3학년 2반 · 경비실에는 놓지 않는다
-import { SPHERE, BOX, CYL } from './rigid.js?v=579'; import { COMP } from './physWorld.js?v=579';
+import { SPHERE, BOX, CYL } from './rigid.js?v=580'; import { COMP } from './physWorld.js?v=580';
 const PL = { fr: .45, re: .25, snd: 'plastic' }, WD = { fr: .5, re: .12, snd: 'wood' }, MT = { fr: .4, re: .18, snd: 'metal' }, PP = { fr: .6, re: .04, snd: 'paper' }, GLS = { fr: .35, re: .1, snd: 'glass' };
 const cyl = (r, h) => () => ({ type: CYL, hx: r, hy: h / 2, hz: r, c: [0, h / 2, 0], bot: 0 }), box = (x, y, z) => () => ({ type: BOX, hx: x / 2, hy: y / 2, hz: z / 2, c: [0, y / 2, 0], bot: 0 }), ball = r => () => ({ type: SPHERE, hx: r, hy: r, hz: r, c: [0, r, 0], bot: 0 });
 // 여러 조각: 부피로 무게 중심을 구해 그 자리를 몸 원점으로 옮긴다 (w = 조각 무게 비율)
@@ -70,7 +70,7 @@ export const PER = { storage: [['kit/carton', 6, 'stack'], ['kit/crate', 2, 'wal
 const CLASS = [['kit/broom', 1, 'lean'], ['kit/basketball', 1, 'wall'], ['kit/pot', 1, 'wall'], ['kit/umbrella', 1, 'lean'], ['kit/book', 3, 'stack'], ['kit/pet', 1, 'wall'], ['kit/volleyball', 1, 'wall'], ['kit/bucket', 1, 'wall'], ['kit/carton', 1, 'wall']];
 // 위가 평평한 탁자 (모형 이름 → 윗면 높이는 크기표에서)
 const TABLE = /SM_STF_DESK$|SM_RM_(TDESK|OTBL|CTBL)$|SCI-001$|ART-002$|SM_FAC_(KTBL|CTAB|CFTB)$|CLS-003$|OFF-001$/;
-const PLAN = { gym: () => import('./gymPlan.js?v=579'), cafe: () => import('./cafePlan.js?v=579'), union: () => import('./unionPlan.js?v=579'), b1: () => import('./b1Plan.js?v=579'), aud: () => import('./audPlan.js?v=579'), pool: () => import('./poolPlan.js?v=579'), library: () => import('./libraryPlan.js?v=579'), hist: () => import('./histPlan.js?v=579'), astro: () => import('./astroPlan.js?v=579') };
+const PLAN = { gym: () => import('./gymPlan.js?v=580'), cafe: () => import('./cafePlan.js?v=580'), union: () => import('./unionPlan.js?v=580'), b1: () => import('./b1Plan.js?v=580'), aud: () => import('./audPlan.js?v=580'), pool: () => import('./poolPlan.js?v=580'), library: () => import('./libraryPlan.js?v=580'), hist: () => import('./histPlan.js?v=580'), astro: () => import('./astroPlan.js?v=580') };
 // 시설 방의 x · z 는 그 건물 한가운데 기준이다 → 건물 자리(Z)를 더해야 진짜 자리가 된다 (빠뜨리면 체육관 공이 본관에 놓인다)
 // 방 목록: { key, type, name, T(건물 → 월드), f, y, ce, x1, x2, z1, z2 }
 export async function kitRooms(RBG, floors, kits, store) { const out = []; if (RBG) RBG.BLD.forEach((b, i) => { const [ox, oz] = b.toWorld(0, 0), [ax] = b.toWorld(1, 0), T = { ox, oz, s: ax < ox ? -1 : 1 }; for (const r of b.props || []) if (r.kind === 'room' && r.type && r.x1 != null) out.push({ key: `${i ? 'annex' : 'main'}${r.floor}.${Math.round(r.x1)}`, type: r.type, name: r.label || '', T, f: 0, y: r.y ?? r.floor * 3.6, ce: 3.1, x1: r.x1, x2: r.x2, z1: r.z1, z2: r.z2, L: b }); });

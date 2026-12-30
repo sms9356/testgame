@@ -3,8 +3,8 @@
 //   · 사람은 막히지 않는다: 처음 움직이는 순간 그 물건의 충돌 상자를 끄고(c.off), 제자리로 돌아오면 다시 켠다
 //   · ctx.engine 이 있으면 진짜 엔진(physWorld.js)이 풀고 물건 종류가 늘어난다(physRules.js): 매달린 것 · 깨지는 것 · 끄는 것 · 물에 뜨는 것. 없으면 예전 그대로 rigid.js
 //   · 고르는 것은 규칙(RULES) + 거르기(조사 지점 · 단서 곁 · 문간 · 3학년 2반 · 바닥에 서 있지 않은 것). 자리표(id) = 건물 · 모형 · 처음 자리라서 방이 바뀌어도 모르는 id 는 그냥 버린다
-import { createRigid, SPHERE, BOX, CYL, AWAKE, ASLEEP, HELD, FREE } from './rigid.js?v=579';
-import { createRapier, HULL, COMP } from './physWorld.js?v=579'; import { createStatics } from './physStatics.js?v=579'; import { RULES3 } from './physRules.js?v=579'; import { createDebris } from './physDebris.js?v=579';
+import { createRigid, SPHERE, BOX, CYL, AWAKE, ASLEEP, HELD, FREE } from './rigid.js?v=580';
+import { createRapier, HULL, COMP } from './physWorld.js?v=580'; import { createStatics } from './physStatics.js?v=580'; import { RULES3 } from './physRules.js?v=580'; import { createDebris } from './physDebris.js?v=580';
 
 const PL = { fr: .45, re: .25, snd: 'plastic' };
 // lim = 한 층에 몇 개까지 · row = 이만큼(m) 안에 줄지어 선 것은 하나만 · seat = 앉을 자리 목록에서 잠깐 뺀다

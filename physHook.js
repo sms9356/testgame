@@ -1,10 +1,10 @@
 // 게임과 구르는 물건을 잇는 곳 (v573 · physProps.js · colliders.js). game.js 에는 부르는 줄만 둔다
 //   · 모형이 다 놓인 뒤(늦은 설치) 한 번: 돌아간 가구의 충돌 모양을 맞추고 → 물건을 고르고 → 그림(InstancedMesh)과 잇는다
 //   · ?nophys(off)면 아무것도 하지 않고 세이브의 phys 칸만 그대로 들고 있다가 돌려준다
-import { createPhysProps, CAN } from './physProps.js?v=579'; import { loadEngine } from './physWorld.js?v=579'; import { KIT_RULES, kitRooms, kitSteps } from './physKit.js?v=579';
-import { SITE as PS, BASIN as PB } from './poolPlan.js?v=579'; import { WY, LAKE, DEPTH, shoreDist, onStruct } from './pondPlan.js?v=579';
-import { fitSteps, refineBlocked } from './colliders.js?v=579'; import { GUARD_KIT } from './guardKit.js?v=579';
-import { MODEL_BOUNDS } from './modelBounds.js?v=579';
+import { createPhysProps, CAN } from './physProps.js?v=580'; import { loadEngine } from './physWorld.js?v=580'; import { KIT_RULES, kitRooms, kitSteps } from './physKit.js?v=580';
+import { SITE as PS, BASIN as PB } from './poolPlan.js?v=580'; import { WY, LAKE, DEPTH, shoreDist, onStruct } from './pondPlan.js?v=580';
+import { fitSteps, refineBlocked } from './colliders.js?v=580'; import { GUARD_KIT } from './guardKit.js?v=580';
+import { MODEL_BOUNDS } from './modelBounds.js?v=580';
 
 // modelBounds.js 에 없는 두 모형 (GLB 정점으로 잰 값)
 export const BOUNDS = { ...MODEL_BOUNDS, sf_soccer_ball: [-.12, 0, -.12, .12, .24, .12], sf_traffic_cone: [-.17, 0, -.17, .17, .48, .17] };

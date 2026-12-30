@@ -1,5 +1,5 @@
 // 서린고 : 잊혀진 시간 — 초실사 캐릭터 피부 모공·홍채·직물 탄젠트 노멀맵(NormalMap) + 생체역학 본 IK 엔진 (v144)
-import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=573';
+import { genNormalMaps, NORMAL_MAP_SPECS } from './normalMapGen.js?v=575';
 // ── 인물 셰이더 V3 (v569): 피부 산란 · 두 겹 광택 / 눈 각막 반사 / 교복 능직 결 — WebGL 전용, ?nochar3 로 모두 끈다 ──
 //   규칙: ① 더하는 빛은 모두 directLight.color 에 비례한다(빛 0 → 정확히 0, 스스로 빛나지 않는다) ② 등급은 uCQ(0 낮음 · 1 보통 · 2 높음) 유니폼 하나
 //   ③ 끼운 이름은 npc 로 시작하고 main 안의 임시 변수는 { } 로 감싼다 ④ 끼울 자리(#include)가 하나라도 없으면 그 재질은 원래 셰이더 그대로 둔다
@@ -183,7 +183,7 @@ export function createNPCVisuals({ THREE, GLTFLoader, prepare, char3 = !(typeof 
   let preMaps = null;
   try {
     if (typeof Worker !== 'undefined') {
-      const w = new Worker(new URL('./normalMapWorker.js?v=573', import.meta.url), { type: 'module' });
+      const w = new Worker(new URL('./normalMapWorker.js?v=575', import.meta.url), { type: 'module' });
       w.onmessage = e => { if (e.data && e.data.ok && !normalMaps) preMaps = e.data.maps; w.terminate(); };
       w.onerror = () => w.terminate();
       w.postMessage(0);

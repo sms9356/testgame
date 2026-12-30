@@ -7,7 +7,7 @@ import { ISLET } from './pondPlan.js?v=577';
 const HP = Math.PI / 2;
 export const YARD_AT = {   // 자리 [x, z, ry] — 시험(tests/moreLife.test.mjs)이 길 · 벽 · 다른 물건과 겹치지 않는지 본다
   flag: [0, 16.1, Math.PI], amp: [-2.7, 18.21, 0], psw: [6.2, -77.8, 0], fnt: [-9.35, -79.25, 0], bikes: [[55.6, -3.93, 0], [57.4, -3.93, 0]], gtap: [-12.36, -42.75, HP], arrow: [50.37, 33.24, HP], crank: [56.5, 40.31, Math.PI], ghd: [-12.72, -41.0, 0],
-  vend: [[57.76, 20.8, 0], [-74.53, -36.5, HP], [-76.53, 36.5, HP]],
+  vend: [[58.22, 20.8, -HP], [-74.53, -36.5, HP], [-76.53, 36.5, HP]],
 };
 
 export function yardKinds({ THREE, scene, world, K, add, clear, loop, move, ensure, far, std, soft, water, P, power, street, outdoor, snd, run, t4, X4 }) {

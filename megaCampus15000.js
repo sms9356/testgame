@@ -5,6 +5,7 @@ import { chainlinkMaterial, outTex } from './outdoorTex.js?v=577';
 import { out08Instances, out08Mat, placeMatrix } from './outdoorModels.js?v=577';
 import { buildPond, pondLights } from './pondWater.js?v=577';
 import { LITE } from './decorKit.js?v=577';
+import { YARD_AT } from './moreYard.js?v=577';
 import { vegCarrier } from './vegModels.js?v=577';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
@@ -59,22 +60,6 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     pbox(1.2, 1.9, .03, PM(0x7a7e82, .5, .4), x, .95, z + d / 2 + .02, grp, { cast: false }); addCol(x - w / 2, x + w / 2, z - d / 2, z + d / 2);
     if (label) pmesh(new THREE.PlaneGeometry(1.4, .24), new THREE.MeshBasicMaterial({ map: makeSign(label, '#1c2a24', '#e8f0e8', 18) }), x, 2.0, z + d / 2 + .04, grp, { cast: false }); };
   const lightPole = (grp, x, z, h = 6.0) => { pcyl(.08, .12, h, PM(0x8a9094, .45, .6), x, h / 2, z, grp); pbox(.9, .3, .25, lampEm, x, h + .1, z, grp, { cast: false }); };
-
-  // ── 섹션 게이트 아치 현판 (동쪽 둘은 v562 에서 뺐다: 수영장 앞길 · 테니스장 자리) ──
-  [
-    [-52, -33.8, Math.PI / 2, '◀ 청운학사 · 역사관 · 과학천문관'],
-    [-9, -64, 0, '▲ 호수 공원 · 호심정'],
-  ].forEach(([gx, gz, ry, title]) => {
-    const ag = new THREE.Group(); ag.position.set(gx, 0, gz); ag.rotation.y = ry; ag.userData.dynamic = true; OUT.add(ag);
-    [-3.2, 3.2].forEach(ox => {
-      pbox(.42, 3.45, .42, stoneM, ox, 1.725, 0, ag);
-      pbox(.56, .32, .56, darkMetal, ox, .16, 0, ag);
-    });
-    pbox(7.8, .42, .65, stoneM, 0, 3.45, 0, ag);
-    pbox(6.4, .56, .14, darkMetal, 0, 3.85, 0, ag, { cast: false });
-    pmesh(new THREE.PlaneGeometry(6.2, .48), new THREE.MeshBasicMaterial({ map: makeSign(title, '#162834', '#f2ead2', 20), side: THREE.DoubleSide }), 0, 3.85, .08, ag, { cast: false });
-    pmesh(new THREE.PlaneGeometry(6.2, .48), new THREE.MeshBasicMaterial({ map: makeSign(title, '#162834', '#f2ead2', 20), side: THREE.DoubleSide }), 0, 3.85, -.08, ag, { ry: Math.PI, cast: false });
-  });
 
   // ① 청운학사: 옛 건물(chunk_dorm · sf_pro_dorm_* 6종)은 v555 에서 철거 — 새 건물은 dormPlan.js · dormBuild.js. 여기는 조사 지점 3곳만 등록하고 자리는 facilityRebuild.js 가 새 방으로 옮긴다
   for (const [k, x, z, y, label] of [['dorm_log', -80.2, -38.6, .95, '사감실 점호 일지 읽기'], ['dorm_locker', -87.8, -36.25, 4.7, '204호 사물함 열어 보기'], ['dorm_study', -81.8, -38.8, 4.6, '2층 정독실 자석 시간표 살펴보기']])
@@ -461,9 +446,8 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     placeGlb('assets/models/sf/sf_anim_weather_radar.glb', [
       [-23.5, 0, -43.7, 0, 1, 1, 1, true]
     ]);
-    // (8차) 발광 자판기 → 2008 음료 자판기 모델 (out08 vending · 진열창 캔 3단 6열 발광 · 동전부 · 꺼내는 곳) — 같은 세 자리 · 같은 방향 (재질 3 InstancedMesh)
-    out08Instances(OUT, 'vending', [[57.76, 0, 20.8, 0], [-74.53, 0, -36.5, Math.PI / 2], [-76.53, 0, 36.5, Math.PI / 2]]
-      .filter(([px, , pz]) => !REBUILT.some(([x1, x2, z1, z2]) => px > x1 && px < x2 && pz > z1 && pz < z2)).map(([x, y, z, ry]) => placeMatrix(x, y, z, ry)), { cast: true, userData: { facNew: true, facKeep: true } });   // 기숙사 · 학생회관 앞 두 대가 옛 터 정리에 지워지던 것 → 남기고, 벽에 붙인다
+    // (8차) 발광 자판기 → 2008 음료 자판기 모델 (out08 vending · 진열창 캔 3단 6열 발광 · 동전부 · 꺼내는 곳) — 자리는 moreYard.js YARD_AT.vend 한 곳 (재질 3 InstancedMesh) · v578: 매점 앞 것은 벽을 등지고 길(서쪽)을 본다 — 예전에는 옆구리가 길 쪽이라 검은 상자로 보였다. 몸이 뚫고 지나가던 것도 막았다
+    out08Instances(OUT, 'vending', YARD_AT.vend.filter(([px, pz]) => !REBUILT.some(([x1, x2, z1, z2]) => px > x1 && px < x2 && pz > z1 && pz < z2)).map(([x, z, ry]) => { addCol(x - .40, x + .40, z - .56, z + .56, false); return placeMatrix(x, 0, z, ry); }), { cast: true, userData: { facNew: true, facKeep: true } });   // 기숙사 · 학생회관 앞 두 대가 옛 터 정리에 지워지던 것 → 남기고, 벽에 붙인다
     // (버스정류장 쉘터 2곳 철거 — 교내에 어울리지 않음 · 급식실 옆 자리와 겹쳤다)
 
     // 5) 노후 외관 설비

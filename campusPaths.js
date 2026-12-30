@@ -97,7 +97,7 @@ export function relayCampusPaths({ world, footprints = [] }) {
 const WALK_CARVED = new WeakSet();
 export function carveOldWalks(scene, pave, curbMat) {
   let n = 0; const v = new THREE.Vector3();
-  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || WALK_CARVED.has(o) || !o.userData.baked || !o.geometry || !o.geometry.attributes.position) return;
+  scene.traverse(o => { if (!o.isMesh || o.isInstancedMesh || WALK_CARVED.has(o) || !o.userData.baked || o.userData.lateBatch || !o.geometry || !o.geometry.attributes.position) return;
     if (o.material !== pave && o.material !== curbMat) return; for (let a = o; a; a = a.parent) if (a.name === 'CAMPUS_PATHS') return;
     WALK_CARVED.add(o); o.updateMatrixWorld(); const g = o.geometry, P = g.attributes.position, idx = g.index ? Array.from(g.index.array) : [...Array(P.count).keys()], keep = [];
     const low = i => { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); return v.y > -.03 && v.y < .095 && v.x > -113.6 && v.x < 118 && v.z > -99 && v.z < 69.4; };
@@ -142,7 +142,7 @@ const CARVED = new WeakSet();
 function carveFloating(scene) {
   let n = 0; const v = new THREE.Vector3(), bb = new THREE.Box3();
   scene.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || CARVED.has(o) || !o.userData.baked || !o.geometry || !o.geometry.attributes.position) return;
+    if (!o.isMesh || o.isInstancedMesh || CARVED.has(o) || !o.userData.baked || o.userData.lateBatch || !o.geometry || !o.geometry.attributes.position) return;
     bb.setFromObject(o); if (!FLOAT_BOXES.some(([x1, x2, y1, y2, z1, z2]) => bb.max.x > x1 && bb.min.x < x2 && bb.max.y > y1 && bb.min.y < y2 && bb.max.z > z1 && bb.min.z < z2)) return;
     CARVED.add(o); const g = o.geometry, P = g.attributes.position, idx = g.index ? Array.from(g.index.array) : [...Array(P.count).keys()], keep = [];
     const inBox = i => { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); return FLOAT_BOXES.some(([x1, x2, y1, y2, z1, z2]) => v.x > x1 && v.x < x2 && v.y > y1 && v.y < y2 && v.z > z1 && v.z < z2); };

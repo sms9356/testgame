@@ -307,6 +307,8 @@ export function createLateBatch(ctx) {
     mesh.name = 'LB_' + (cont.name || 'g'); mesh.matrixAutoUpdate = false; mesh.castShadow = cell.cast; mesh.receiveShadow = cell.recv; mesh.frustumCulled = cell.fc; mesh.renderOrder = cell.ro;
     if (cell.cdm) mesh.customDepthMaterial = cell.cdm; if (cell.cdd) mesh.customDistanceMaterial = cell.cdd;
     mesh.userData.baked = true; mesh.userData.lateBatch = true; mesh.userData.keepShadow = true; mesh.raycast = () => {};
+    // 옛 건물 · 옛 소품 청소(campusPaths · campusRelayout · facilityRebuild)는 부모의 '남길 것' 표시를 보는데, 묶음은 그 부모 밖(OUT 바로 아래)에 붙어 표시를 잃는다 → 새 자전거 두 대가 놀다 보면 바퀴만 남고 사라졌다. 청소는 원본을 보고 한다 (원본이 숨으면 감시가 묶음을 푼다)
+    for (const k of ['rbKeep', 'facKeep', 'facNew', 'relaid']) mesh.userData[k] = true;
     if (cell.gi) gate(mesh).ig = cell.gi;
     if (cell.small) mesh.userData.lbSmall = true;
     // 정점 배열은 남겨 둔다: 다른 코드(surfaceDetail 의 UV 길이 계산 등)가 장면 메시의 속성을 읽는다 (측정 중 [cleanup] getX(null) 오류로 확인)

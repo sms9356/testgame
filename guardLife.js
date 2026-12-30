@@ -178,7 +178,7 @@ export function installGuardLife({ THREE, scene, world, sfx = {}, P, power = () 
     cab(s) { s.label = () => s.open ? TXT.cabC : TXT.cab; const go = () => run(dt => { const to = s.open ? 1.6 : 0; s.a = ease(s.a || 0, to, dt, s.open ? 5 : 8); if (s.L) { s.L.rotation.y = -Math.max(0, s.a * 1.12 - .19); s.R.rotation.y = s.a; } return s.a !== to; }), st = n => K.get('staff/SM_STF_' + n);
       return () => { s.open = !s.open; snd(s.open ? 'locker' : 'lockerShut', .6); if (!s.rig) { s.rig = true; Promise.all([st('CABO'), st('CABL'), st('CABR')]).then(([o, L, R]) => { const g = rig(b, s.m, 'cab'); L.position.set(-.399, 0, .207); R.position.set(.399, 0, .207); g.add(o, L, R); s.L = L; s.R = R; hide(b, s.m); go(); }).catch(e => K.fail('cab', e)); } else go(); return s.open ? cycle(s, MSG.cab) : ''; }; },
   };
-  const HALF = Math.PI / 2, reg = (kind, m, x, z, h, r) => { const s = { m, kind }, fn = KIND[kind](s), p = K.add(b, { kind, m, lx: x, lz: z, h, r, y0: 0 }, s, fn); p.rbY = null; return s; };   // rbY 없음 = 바깥 0층 규칙(높이까지 겨눠 고른다)
+  const HALF = Math.PI / 2, reg = (kind, m, x, z, h, r) => { const s = { m, kind }, fn = KIND[kind](s), p = K.add(b, { kind, m, lx: x, lz: z, h, r, y0: 0 }, s, fn); p.rbY = null; if (kind === 'radio') p.prio = .05; return s; };   // rbY 없음 = 바깥 0층 규칙(높이까지 겨눠 고른다)
   let count = 0; for (const [kind, [n, x, z, h, r]] of Object.entries(SPOTS)) { reg(kind, kit(n), x, z, h, r); count++; }
   for (const [kind, [n, x, z, h, r]] of Object.entries(MORE)) { const m = n === null ? { name: '', x, y: h, z: z + .08, ry: Math.PI } : kitId(n) || kit(n); if (m.deco && isLite()) continue; reg(kind, m, x, z, h, r); count++; }
   { const A = ANCHORS.cab, F = ANCHORS.fire, f = FIRE.receiver; reg('cab', kitId('cab'), A.x, A.z, A.y, A.r);

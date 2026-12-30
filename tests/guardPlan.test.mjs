@@ -71,3 +71,6 @@ test('멀리 있을 때 도는 정리 작업이 경비실을 빈 곳으로 보�
   for (const n of ['fixPhantoms', 'fixWallMounts', 'declutterInteractables']) assert.match(cut(n), /inGuard\(/, n);
   assert.match(cut('settleFloating'), /guardAnnex\?\.zones/);
 });
+test('모형이 늦게 붙는 빈 묶음은 정리(bake.js)에 걷히지 않게 표시한다 (열쇠보관함 왼쪽 문짝)', async () => {
+  const a = await src('guardAnnex.js'); assert.match(a, /'GUARD_' \+ n; p\.userData\.dynamic = true; R\.add\(p\)/); assert.match(a, /doorPivot\.userData, KEEP/); assert.match(await src('bake.js'), /!o\.children\.length && !o\.userData\.dynamic/);
+});

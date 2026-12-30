@@ -43,7 +43,7 @@ export function createCampusCctvLive({ renderer, scene, feeds = [], floorRoots =
       restoreFloor = floorVisibility(feed);
       restoreEntities = visibilityForFeed?.(feed) || (() => {});
       renderer.xr && (renderer.xr.enabled = false); if (renderer.shadowMap) renderer.shadowMap.autoUpdate = false;
-      renderer.setRenderTarget(targets[index]); renderer.setViewport(0, 0, WIDTH, HEIGHT); renderer.setScissorTest(false); renderer.autoClear = true; renderer.clear?.(); if(renderCapture)renderCapture(camera,feed);else renderer.render(scene, camera); renderCount++;
+      renderer.setRenderTarget(targets[index]); /* 보는 창은 타깃 것을 그대로 쓴다: setViewport 는 화면 배율(보통 .75)을 곱해 그림이 화면 왼쪽 아래 3/4 에만 찍혔다 */ renderer.setScissorTest(false); renderer.autoClear = true; renderer.clear?.(); if(renderCapture)renderCapture(camera,feed);else renderer.render(scene, camera); renderCount++;
     } finally {
       restoreEntities(); restoreFloor(); for (const [m, v] of vis) if (m) m.visible = v;
       renderer.setRenderTarget(oldTarget); if (vp) renderer.setViewport(vp); if (sc) renderer.setScissor(sc); renderer.setScissorTest(st); renderer.autoClear = ac;

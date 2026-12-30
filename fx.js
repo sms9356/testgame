@@ -9,7 +9,7 @@ import { UnrealBloomPass } from './vendor/addons/postprocessing/UnrealBloomPass.
 import { OutputPass } from './vendor/addons/postprocessing/OutputPass.js';
 import { FullScreenQuad } from './vendor/addons/postprocessing/Pass.js';
 import { areaOf, blendGrade, newGrade } from './colorGrade.js?v=576';
-import { wantPass7, resolveMaterials, resolveKey, finalMaterial, aoSnap, createMotion, setHero, setLamps, BLUR_TAPS } from './postChain.js?v=576'; import { LAMPFX } from './lampReflect.js?v=576';
+import { wantPass7, resolveMaterials, resolveKey, finalMaterial, aoSnap, createMotion, setHero, setLamps, BLUR_TAPS } from './postChain.js?v=576'; import { LAMPFX } from './lampReflect.js?v=576'; import { ROOF as GUARD_ROOF } from './guardPlan.js?v=576';
 
 // 눈의 적응 목표 노출: .8 ~ 1.2 (v569 전 1.35, ?nopass7 이면 그대로 1.35) — 어두운 곳이 떠 보이지 않게. lum 은 game.js envLum
 export const expMax = search => /[?&](nopass7|perfbase)\b/.test(search || '') ? 1.35 : 1.2, EXP_MAX = expMax(globalThis.location?.search);
@@ -228,10 +228,12 @@ export function createFX(renderer, scene, camera, o7 = {}) {
   const petM = new THREE.ShaderMaterial({
     uniforms: { uTime: { value: 0 }, uA: { value: 0 }, uL: { value: .3 } },
     vertexShader: `attribute float seed; uniform float uTime; varying float vS; varying vec2 vR;
+      const vec4 GR = vec4(${[GUARD_ROOF.x1, GUARD_ROOF.x2, GUARD_ROOF.z1, GUARD_ROOF.z2].map(v => v.toFixed(2)).join(', ')});   // 경비실 지붕 밑: 잎이 방 안에 떨어지지 않게 뺀다
       void main(){ vec3 p = position; float t = uTime * (.25 + seed * .2);
         p.y = mod(p.y - t * 1.4, 9.0); vR = vec2(t * 3.1 + seed * 40.0, t * 5.3 + seed * 90.0); p.x += sin(t * 2.0 + seed * 30.0) * 1.2 + t * .4; p.z += cos(t * 1.3 + seed * 20.0) * .8;
         p.x = mod(p.x + 22.0, 44.0) - 22.0; vS = seed;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(95.0 / max(.3, -mv.z), 1.5, 26.0); }`,
+        vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(95.0 / max(.3, -mv.z), 1.5, 26.0);
+        if (p.x > GR.x && p.x < GR.y && p.z > GR.z && p.z < GR.w && p.y < 3.3) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`,
     // 은행잎 = 부채꼴 + 가운데 홈 + 잎자루, 마른 잎 = 뾰족한 타원. 뒤집힐수록(cos) 얇아 보인다
     fragmentShader: `uniform float uA, uL; varying float vS; varying vec2 vR; void main(){ vec2 c = gl_PointCoord - .5; float s = sin(vR.x), k = cos(vR.x), f = cos(vR.y); c = mat2(k, -s, s, k) * c; c.x /= max(.18, abs(f));
       float gk = step(vS, .68), r = length(c + vec2(0.0, .34)), a = abs(atan(c.x, c.y + .34)); float fan = step(r, .72) * step(a, .82) * step(.12, r) * (1.0 - step(a, .06) * step(.52, r)); float stem = step(abs(c.x), .022) * step(c.y, -.2) * step(-.48, c.y);

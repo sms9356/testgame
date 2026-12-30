@@ -89,7 +89,7 @@ export const TEXT = F({
     say: ['「신에게는 아직 열두 척의 배가 있습니다.」 칼집 끝에 누가 동전 하나를 올려 두었다.', '"I still have twelve ships." Someone has left a single coin by the tip of the scabbard.', '「臣にはまだ十二隻の船があります。」鞘の先に、誰かが硬貨を一枚置いていった。', '“臣尚有战船十二艘。”有人在刀鞘末端放了一枚硬币。'] },
   girl: { plate: [['책 읽는 소녀', '1979. 5.'], ['Girl Reading', 'May 1979'], ['本を読む少女', '1979. 5.'], ['读书少女', '1979. 5.']],
     say: ['「책 읽는 소녀, 1979. 5.」 무릎 위 돌 책에 젖은 느티나무 잎이 붙어 있다.', '"Girl Reading, May 1979." Wet zelkova leaves cling to the stone book in her lap.', '「本を読む少女、1979. 5.」膝の上の石の本に、ぬれたケヤキの葉が張りついている。', '“读书少女，1979. 5.”膝上的石书贴着湿漉漉的榉树叶。'] },
-  clock: { plate: [['개교 40주년 기념 시계탑', '1968 – 2008'], ['40th Anniversary Clock Tower', '1968 – 2008'], ['開校40周年記念時計塔', '1968 – 2008'], ['建校40周年纪念钟楼', '1968 – 2008']],
+  clock: { plate: [['개교 40주년 기념 시계탑', '1968 – 2008'], ['40th Anniversary Clock Tower', '1968 – 2008'], ['開校40周年記念時計塔', '1968 – 2008'], ['建校40周年纪念钟楼', '1968 – 2008']],   // 북쪽 한가운데는 비운다 (명판을 가리지 않게)
     say: ['「개교 40주년 기념 시계탑, 1968 – 2008.」 네 면의 바늘이 모두 같은 시각을 가리킨다.', '"40th Anniversary Clock Tower, 1968 – 2008." The hands on all four faces show the same time.', '「開校40周年記念 時計塔、1968 – 2008。」四面の針がすべて同じ時刻を指している。', '“建校40周年纪念钟楼，1968 – 2008。”四面的指针都指着同一时刻。'] },
   motto: { plate: [['성실 · 창의 · 봉사'], ['Sincerity · Creativity · Service'], ['誠実 · 創意 · 奉仕'], ['诚实 · 创意 · 奉献']],
     say: ['「성실 · 창의 · 봉사.」 돌에 새긴 글씨 홈에 이끼가 끼었다.', '"Sincerity · Creativity · Service." Moss has filled the carved letters.', '「誠実 · 創意 · 奉仕。」彫られた文字の溝に苔がついている。', '“诚实 · 创意 · 奉献。”石刻字的凹槽里长了青苔。'] },
@@ -134,7 +134,7 @@ export const FLOWERS = () => ({
   sejong: [-1, 1].flatMap(s => mums(SEJONG.x + s * 2.05, 17.75, 16, .75, 1.0, (x, z) => Math.abs(x - SEJONG.x) < 1.3)),
   admiral: mums(ADMIRAL.x, ADMIRAL.z, 34, 1.22, 1.5, (x, z) => Math.abs(x - ADMIRAL.x) < .82 && Math.abs(z - ADMIRAL.z) < .82),
   girl: [...[0, 1, 2, 3, 4, 5, 6].map(i => ['cosmos', r3(77.2 + i * .37), 24.05]), ...mums(77.3, 26.2, 12, 1.5, .35, () => false)],
-  clock: [...[0, 1, 2, 3, 4, 5].map(i => ['azalea', r3(CLOCK.x + Math.cos(i * PI / 3 + PI / 6) * 1.32), r3(CLOCK.z + Math.sin(i * PI / 3 + PI / 6) * 1.32)]), ...[0, 2, 3, 5].map(i => ['mum', r3(CLOCK.x + Math.cos(i * PI / 3) * 1.4), r3(CLOCK.z + Math.sin(i * PI / 3) * 1.4)])],
+  clock: [...[0, 1, 2, 3, 5].map(i => ['azalea', r3(CLOCK.x + Math.cos(i * PI / 3 + PI / 6) * 1.32), r3(CLOCK.z + Math.sin(i * PI / 3 + PI / 6) * 1.32)]), ...[0, 2, 3, 5].map(i => ['mum', r3(CLOCK.x + Math.cos(i * PI / 3) * 1.4), r3(CLOCK.z + Math.sin(i * PI / 3) * 1.4)])],   // 북쪽 한가운데는 비운다 (명판을 가리지 않게)
 });
 
 // ── 충돌 상자 ── { x1, x2, z1, z2, h: 윗면 | null = 벽처럼 막음 }. 턱 · 의자는 걸어 오르는 한계(.34)보다 높게 적어 밟고 지나가지 않는다 (yardPlan.js 와 같은 규칙)

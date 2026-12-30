@@ -86,7 +86,7 @@ export const KIT = F([
   K(gd('MAIL'), 10.05, 66.90, 0, 1.05, .18, .40, { id: 'mail', y: 1.15, on: 'ext', nw: 'model', wallx: 1 }), K('NAMEPL', 5.30, 66.58, -HP, .16, .03, .60, { id: 'name', y: 1.65, on: 'ext', nw: 'part', wallx: 1 }), K('NOTICE', 8.60, 62.30, Math.PI, 1.20, .08, .80, { id: 'notice', y: 1.55, on: 'ext', nw: 'part', wallx: 1 }),
   K(gd('GRIL'), 12.55, 66.90, 0, 1.50, .05, 1.10, { id: 'grilS', y: 1.575, on: 'ext', wallx: 1 }), K(gd('GRIL'), 12.00, 62.30, Math.PI, .75, .05, .60, { id: 'grilN', y: 1.825, on: 'ext', v: [.5, .55, 1], wallx: 1 }),
   K('exterior_aircon_unit', 12.55, 67.12, 0, 1.62, .33, .84, { id: 'acout', ext: 1, s: .9 }), K(gd('BARR'), 6.55, 67.17, 0, 1.08, .44, .95, { id: 'barr', ext: 1 }), K(gd('CONE'), 5.60, 67.16, .2, .36, .36, .84, { id: 'cone1', ext: 1 }), K(gd('CONE'), 5.02, 62.22, .5, .36, .36, .84, { id: 'cone2', ext: 1 }),
-  K(gd('BROM'), 11.20, 62.30, Math.PI, .77, .28, 1.39, { id: 'brom', ext: 1, back: 1 }), K(gd('BICY'), 14.42, 63.50, -HP, 1.70, .50, 1.05, { id: 'bicycle', ext: 1, nw: 'model' }), K('METER', 14.10, 65.60, HP, .30, .16, .42, { id: 'meter', y: 1.50, on: 'ext', nw: 'part', wallx: 1 }),
+  K(gd('BROM'), 11.20, 62.30, Math.PI, .77, .28, 1.39, { id: 'brom', ext: 1, back: 1 }), K(gd('BICY'), 14.42, 63.50, -HP, 1.70, .50, 1.05, { id: 'bicycle', y: -.018, ext: 1, nw: 'model' }), K('METER', 14.10, 65.60, HP, .30, .16, .42, { id: 'meter', y: 1.50, on: 'ext', nw: 'part', wallx: 1 }),
 ]);
 export const kitOf = id => KIT.find(k => k.id === id);
 // 물건이 차지하는 바닥 네모 (벽걸이 · back 은 등이 z 0 에 있다)

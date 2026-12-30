@@ -104,7 +104,12 @@ export const LABELS = AF([['세종대왕상', -14, 17.4], ['이순신 장군상'
 
 // ── 채우는 물건 크기 [동서, 남북, 높이] (ry 0 일 때) · 충돌 높이 ──
 export const SIZE = F({ motto: F([2.7, 1.5, 1.75]), name: F([2.2, 1.2, 1.4]), board: F([3.1, .5, 2.3]), tap: F([3.3, .76, 1.05]), stoneBench: F([1.5, .42, .42]), pots: F([.42, .42, .75]), bikeRack: F([.55, 1.1, .5]), hose: F([.6, .4, .8]), kerbBed: F([3, 1.8, .18]) });
+// 향나무 (가이즈카 전정): 잎 뭉치 [x, y, z, 반지름] — 먼 모습은 campusGrounds2008.js 의 덩어리, 가까이서는 plantBeds.js 가 같은 자리에 잎을 덧심는다
+export const JUNIPER = AF([[0, .585, 0, .60], [.30, .86, .12, .42], [-.28, .98, -.16, .42], [.04, 1.30, .24, .42], [.10, 1.58, -.18, .42], [-.14, 1.94, .06, .38], [.10, 2.28, .04, .32], [-.02, 2.62, -.03, .26], [.02, 2.94, 0, .17]]);
 export const POT_GAP = .46, RACK_GAP = .55;
+// 세워 둔 자전거 [x, z, ry]: 앞바퀴를 거치대 살 사이(칸 가운데에서 3 cm)에 밀어 넣는다. 앞 = -z, 길이 1.70. 칸마다 있거나 비어 있다
+const hs = (x, z, k) => { const v = Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+export const BIKES = AF(FILL.filter(f => f[0] === 'bikeRack').flatMap(([, x, z, , q]) => Array.from({ length: q }, (_, i) => i).filter(i => hs(x + i, z, 7) > .42).map(i => [r3(x + (i - (q - 1) / 2) * RACK_GAP + .0325), r3(z + .41 + hs(i, x, 2) * .05), PI / 2 + (hs(i, z, 5) - .5) * .02])));
 const turned = ry => Math.abs(Math.sin(ry)) > .7;
 export function fillRect([k, x, z, ry, q]) {   // 채우는 물건이 차지하는 바닥 [x1, x2, z1, z2]
   let [w, d] = SIZE[k]; if (k === 'kerbBed') [w, d] = q; else if (k === 'pots') w = (q - 1) * POT_GAP + w; else if (k === 'bikeRack') w = q * RACK_GAP;
@@ -156,6 +161,7 @@ export function outdoorColliders() {
   // 시계탑: 둥근 턱을 상자 셋으로
   const K = CLOCK, R = K.ring.r; for (const [p, q] of [[1, .42], [.82, .72], [.52, .98]]) a([K.x - R * p, K.x + R * p, K.z - R * q, K.z + R * q].map(r3), .5); a(sq(K.x, K.z, K.foot.bot));
   for (const { x, z } of ARBORS) { for (const px of ARB.px) for (const pz of ARB.pz) a(sq(x + px, z + pz, ARB.r * 2)); a(sq(x + ARB.table.x, z + ARB.table.z, ARB.table.r * 1.8), ARB.table.h); for (const [sx, sz] of ARB.stools) a(sq(x + sx, z + sz, ARB.stoolR * 2), .44); for (const [bx, bz] of ARB.benches) a(sq(x + bx, z + bz, ...BN), .8); for (const [vx, vz] of ARB.vines) a(sq(x + vx, z + vz, .3)); }
+  for (const [x, z] of BIKES) a([x - .20, x + .20, z - .82, z + .82].map(r3), .9);
   for (const f of FILL) { const k = f[0]; a(fillRect(f), k === 'board' || k === 'motto' || k === 'name' ? null : Math.max(.45, SIZE[k][2])); }
   for (const [, x, z] of TREES) a(sq(x, z, TRUNK * 2)); a(sq(DONOR.x, DONOR.z, .9, .4), .5);
   return C;

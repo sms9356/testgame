@@ -4,7 +4,7 @@
 //   · 글씨는 캔버스 한 장(네 나라 말)에 그려 얇은 판에 붙인다. 언어가 바뀌면 다시 그린다. 난수는 쓰지 않는다 (hsh = 자리로 정한 값)
 import * as THREE from './vendor/three.module.js';
 import { GLTFLoader } from './vendor/addons/loaders/GLTFLoader.js';
-import { SEJONG, ADMIRAL, GIRL, BOOTH, CLOCK, ARBOR, ARBORS, FILL, TREES, TREE_TAGS, STONES, DONOR, PROPS, TEXT, POT_GAP, RACK_GAP, outdoorColliders } from './outdoorPlan.js?v=577';
+import { SEJONG, ADMIRAL, GIRL, BOOTH, CLOCK, ARBOR, ARBORS, FILL, TREES, TREE_TAGS, STONES, DONOR, PROPS, TEXT, POT_GAP, RACK_GAP, BIKES, outdoorColliders } from './outdoorPlan.js?v=577';
 import { out08Instances, placeMatrix } from './outdoorModels.js?v=577';
 import { vegCarrier } from './vegModels.js?v=577';
 import { hsh, LITE } from './decorKit.js?v=577';
@@ -158,8 +158,8 @@ export function installOutdoor({ scene, world, floors, lite = LITE, lang = () =>
   job('ARBOR', src => { const o = parts(src)[0], mt = matOf(o.material); for (const Q of ARBORS) { const m = tag(new THREE.Mesh(o.geometry, mt), 'OD_ARBOR'); m.position.set(Q.x, 0, Q.z); site(Q.x, Q.z, 8).g.add(m); } });
   out08Instances(site(GIRL.x, GIRL.z).g, 'bench', GIRL.benches.map(([x, z, ry]) => M4(x, 0, z, ry)), { cast: true, userData: FLAG }).name = 'OD_GIRL_bench';
   // 자전거: 거치대마다 몇 대 (경비실 옆 자전거와 같은 모형)
-  { const at = []; for (const [k, x, z, ry, q] of FILL) if (k === 'bikeRack') for (let i = 0; i < q; i++) if (hsh(x + i, z, 7) > .42) at.push([x + (i - (q - 1) / 2) * RACK_GAP + .02, z + .30 + hsh(i, x, 2) * .08, PI + (hsh(i, z, 5) - .5) * .10, (hsh(i, x, 9) - .5) * .10]); api.bikes = at;
-    if (load !== null) import('./rebuild/models.js?v=577').then(R => { for (const s of new Set(at.map(q => site(q[0], q[1])))) R.placeModels(s.g, at.filter(q => site(q[0], q[1]) === s).map(([x, z, ry, rz]) => ({ name: 'guard/SM_GRD_BICY', x, y: slab(x, z), z, ry, rz }))); }).catch(e => console.warn('[outdoor] 자전거', e && e.message)); }
+  { const at = BIKES; api.bikes = at;
+    if (load !== null) import('./rebuild/models.js?v=577').then(R => { for (const s of new Set(at.map(q => site(q[0], q[1])))) R.placeModels(s.g, at.filter(q => site(q[0], q[1]) === s).map(([x, z, ry]) => ({ name: 'guard/SM_GRD_BICY', x, y: slab(x, z), z, ry }))); }).catch(e => console.warn('[outdoor] 자전거', e && e.message)); }
   // 돌 재질이 오면 디딤돌에도 입힌다
   { const g = collect(null, st.map(q => { if (!q.index) q.setIndex([...Array(q.attributes.position.count).keys()]); return [q, new THREE.Matrix4(), null]; })), c = new Float32Array(g.attributes.position.count * 3).fill(.86); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); const m = tag(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x8c8880, roughness: .9 })), 'OD_STEPS', false); root.add(m); api.steps = m; }
   { const s = site(DONOR.x, DONOR.z); s.list.push(['MOTTO', M4(DONOR.x, -.02, DONOR.z, 0, [.30, .30, .34])]); }

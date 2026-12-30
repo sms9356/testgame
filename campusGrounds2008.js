@@ -9,7 +9,7 @@ import { carParts, carPaintUV, carMaterials, plateGeometryFor } from './carKit.j
 import { clutterKit } from './decorKit.js?v=577';   // 소품 사실감: 은행잎 · 나무껍질 · 향나무 · 차 도장 텍스처 (모듈 캐시 한 벌)
 import { out08Mat } from './outdoorModels.js?v=577';
 import { LAMPS } from './streetPlan.js?v=577';
-import { vegFromInstanced, installVegTick } from './vegModels.js?v=577'; import { BOOTH } from './outdoorPlan.js?v=577';
+import { vegFromInstanced, installVegTick } from './vegModels.js?v=577'; import { BOOTH, JUNIPER } from './outdoorPlan.js?v=577';
 
 const S = (c, r = .7, m = 0, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...(e || {}) });
 const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
@@ -170,7 +170,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
   // ── 6) 은행나무(노랗게 물든 10월) · 향나무 · 낙엽 ──
   { const trunkG = new THREE.CylinderGeometry(.13, .2, 3.2, 7).translate(0, 1.6, 0);
     const crown = mergeGeometries([new THREE.IcosahedronGeometry(1.5, 1).scale(1, 1.5, 1).translate(0, 4.6, 0), new THREE.IcosahedronGeometry(1.1, 1).translate(.5, 3.6, .3), new THREE.IcosahedronGeometry(1.0, 1).translate(-.5, 6.0, -.2)]);
-    const juniper = mergeGeometries([new THREE.ConeGeometry(.75, 1.6, 8).translate(0, 1.1, 0), new THREE.ConeGeometry(.6, 1.4, 8).translate(0, 2.0, 0), new THREE.ConeGeometry(.42, 1.1, 8).translate(0, 2.8, 0)].map(g => g.toNonIndexed()));
+    const juniper = mergeGeometries([new THREE.CylinderGeometry(.07, .11, .6, 7).translate(0, .27, 0).toNonIndexed(), ...JUNIPER.map(([x, y, z, r], i) => { const q = new THREE.IcosahedronGeometry(r * .84, 2), p = q.attributes.position; for (let k = 0; k < p.count; k++) { const a = p.getX(k) / r, b = p.getY(k) / r, c = p.getZ(k) / r, w = 1 + .07 * Math.sin(a * 7 + i) * Math.cos(c * 6 - i) + .05 * Math.sin(b * 11 + i * 2); p.setXYZ(k, p.getX(k) * w, p.getY(k) * w * 1.12, p.getZ(k) * w); } return q.translate(x, y, z); })]);   // 향나무: 잎 뭉치 아홉을 쌓은 전정 모양 (예전 원뿔 셋은 땅에서 30cm 떠 있었다)
     const cands = []; // 담장 밑 · 운동장 가장자리 · 본관 앞 광장 둘레 (인도 바깥)
     for (let x = -108; x <= 108; x += 7.5) cands.push([x + rnd() * 2, 68.0]);
     for (let z = 18; z <= 54; z += 6) { cands.push([-31.2, z]); cands.push([31.6, z]); }
@@ -189,7 +189,7 @@ export function installCampusGrounds({ scene, world, floors, footprints = [] }) 
     const gTrunk = inst(trunkG, S(0xa89e90, .95, 0, { map: outTex('bark'), normalMap: outTex('bark', 'normal') }), ginkgo, true, null, 1.2);   /* 실사 줄기 (tree_bark_03 CC0, 1.2m 한 칸) */ const gCrown = inst(crown, mCrown, ginkgo, true, null, 1.6);
     // 실물 은행 모델 (veg09): 위 줄기 · 수관 InstancedMesh 는 행렬 원본(숨김)으로 남는다 — 자리 · 난수열 · 재배치 그대로, 모델이 뜨면 덩어리를 숨긴다
     if (gCrown) { vegFromInstanced(root, gCrown, 'grounds', { species: () => 'ginkgo', scale: { ginkgo: 1 }, hideWith: [gTrunk].filter(Boolean), color: new THREE.Color(0x8a6420) }); installVegTick(scene); }   // 잎 색: 짙은 금빛 (수관 원본엔 개체 색이 없다)
-    inst(juniper, S(0x1f3a24, .9, 0, { flatShading: true, map: PT.shared('needleFoliage', PT.needleFoliage) }), jun, true, null, .8);
+    { const J = inst(juniper, S(0x1c2e1c, .95, 0, { map: PT.shared('needleFoliage', PT.needleFoliage) }), jun, true, null, .8); if (J) { J.name = 'grounds08_juniper'; world.junipers = jun.map((_, i) => { J.getMatrixAt(i, M); return M.clone(); }); } }
     // 낙엽: 은행잎 · 마른 잎 — 나무 밑에 많이, 인도 위로도 조금 날린다 (평평한 작은 판 한 벌)
     const leafG = new THREE.ShapeGeometry(new THREE.Shape([[.003, -.056], [.006, -.016], [.046, .012], [.041, .030], [.022, .041], [.004, .026], [-.018, .043], [-.040, .031], [-.047, .012], [-.005, -.018], [-.003, -.056]].map(p => new THREE.Vector2(...p)))).rotateX(-Math.PI / 2); const leaves = [];   // 네모 종이처럼 보이던 낙엽 → 잎 모양
     for (const [x, z] of ginkgo) for (let k = 0; k < 90; k++) { const a = rnd() * 6.28, r = Math.pow(rnd(), .7) * 3.4; leaves.push([x + Math.cos(a) * r, z + Math.sin(a) * r, 1]); }

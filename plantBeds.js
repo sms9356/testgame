@@ -7,7 +7,7 @@ import { BEDS, HEDGES, MOUNDS, CLUMPS, HEDGE_H } from './plantPlan.js?v=577';
 import { NET, LAMPS, TACTILE, DOOR_FRONT } from './streetPlan.js?v=577';
 import { rocks, planting } from './pondPlan.js?v=577';
 import { inYardFoot } from './yardPlan.js?v=577';
-import { inOutdoorFoot, sejongHedge, FLOWERS, FILL, GIRL, SEJONG, POT_GAP } from './outdoorPlan.js?v=577';
+import { inOutdoorFoot, sejongHedge, FLOWERS, FILL, GIRL, SEJONG, POT_GAP, JUNIPER } from './outdoorPlan.js?v=577';
 import { hsh, LITE } from './decorKit.js?v=577';
 
 export function installPlants({ scene, world, floors, footprints = [], doors = [], blocks = [], lite = LITE, pond = true }) {
@@ -72,6 +72,7 @@ export function installPlants({ scene, world, floors, footprints = [], doors = [
   { let n = 0; const put = (k, x, y, z, s = 1, q = 7) => { P.add(k, (hsh(x, z, 1) * 4) | 0, x, y, z, hsh(x, z, 5) * 6.283, s, jit(x, z, q)); n++; };
     for (const [x, z, ry, l] of sejongHedge()) { P.add('hbox', (hsh(x, z, 1) * 3) | 0, x, .08, z, ry + (hsh(x, z, 2) > .5 ? Math.PI : 0), [l, .62 + .05 * hsh(x, z, 3), .78], jit(x, z, 4, .9, 1.06)); n++; }
     for (const [x, z, r] of SEJONG.junipers) P.add('ball', 1, x, .08, z, hsh(x, z) * 6, [r / .45, r / .45 * 1.12, r / .45], [.62, .74, .60]);
+    { const v = new THREE.Vector3(); for (const m of world.junipers || []) { const k = Math.hypot(m.elements[0], m.elements[2]); JUNIPER.forEach(([x, y, z, r], i) => { const s = r / .45 * k; v.set(x, y, z).applyMatrix4(m); P.add('ball', i % 3, v.x, v.y - .39 * s * 1.1, v.z, i * 2.1, [s, s * 1.1, s], [.50, .62, .48]); n++; }); } }
     const F = FLOWERS(), Y = { sejong: .10, admiral: .13, girl: .10, clock: .385 }; for (const id in F) for (const [k, x, z] of F[id]) put(k, x, Y[id], z, k === 'cosmos' ? .85 : k === 'azalea' ? .62 : 1);
     { const B = GIRL.bed, L = EDGE.len, run = (a, b, f) => { const m = Math.max(1, Math.round((b - a) / L)), l = (b - a) / m; for (let q = 0; q < m; q++) f(a + (q + .5) * l, l / L); }, e = (x, z, ry, s) => P.add('edge', (hsh(x, z, 1) * 3) | 0, x, 0, z, ry, [s, 1.05, 1], jit(x, z, 2, .85, 1.1)); run(B.x1, B.x2, (x, s) => { e(x, B.z2 - .02, 0, s); e(x, B.z1 + .02, Math.PI, s); }); run(B.z1, B.z2, (z, s) => { e(B.x2 - .02, z, Math.PI / 2, s); e(B.x1 + .02, z, -Math.PI / 2, s); }); }
     FILL.forEach(([k, x, z, ry, q], i) => { if (k === 'kerbBed') { const [w, d] = q, c = Math.max(1, Math.round(w / 1.3)); for (let a = 0; a < c; a++) put(['azalea', 'ball', 'azalea'][(a + i) % 3], x - w / 2 + (a + .5) * w / c, .09, z - d * .12, .86); for (let a = 0; a < w * 3.4; a++) { const u = x - w / 2 + .3 + (w - .6) * hsh(a, i, 1), v = z + d / 2 - .34 + .12 * hsh(a, i, 2); put(['mum', 'mum', 'marigold', 'salvia'][(a + i) % 4], u, .10, v, .92); } put('litter', x + w * .2, .15, z + d * .2, .8); }

@@ -46,7 +46,7 @@ import { boltAt, shakeAt } from './camFx.js?v=576';
 import { createCampusCctvLive, collectCampusCctvFeeds, cctvScreenMaterial } from './campusCctvLive.js?v=576';
 import { applyExteriorFloorVisibility, shouldStreamGuardCctv } from './exteriorRenderBudget.js?v=576';
 import { GUARD_LAYOUT } from './guardRoomLayout.js?v=576';
-import { ANNEX_KEYS, CABINET_CODE, guardDeskThings } from './guardAnnex.js?v=576'; import { ANCHORS as GUARD_AT, inGuard } from './guardPlan.js?v=576';
+import { ANNEX_KEYS, CABINET_CODE, guardDeskThings } from './guardAnnex.js?v=576'; import { ANCHORS as GUARD_AT, inGuard, guardRest } from './guardPlan.js?v=576';
 import { installGuardRoom } from './guardRoom.js?v=576';
 import { buildSafe, SAFE_OPEN_ANGLE } from './safeModel.js?v=576';
 import { prepareModelGeometry } from './modelGeometry.js?v=576';
@@ -1592,7 +1592,8 @@ function facSettle(dry) {   // 불러온 자리: 벽 · 설비 속이면 현관 
   let y = facFoot(); const g = inGym(P.x, P.z, .4), au = inAud(P.x, P.z, .4);
   if (P.floor === 0 && (g || au || inPool(P.x, P.z, .4)) && floors[0].col.some(c => !c.off && !(c.h != null && c.h <= y + STEP_UP) && !(c.water && dry) && P.x > c.x1 - .3 && P.x < c.x2 + .3 && P.z > c.z1 - .3 && P.z < c.z2 + .3)) {
     [P.x, P.z] = au ? audAt(AUD_AT.enter) : g ? gymAt(GYM_AT.enter) : poolAt(POOL_AT.enter); y = facFoot(); }
-  const q = P.floor === 0 && !g && !au && !(P.sh < -.05) && !(RBG && RBG.inBuilding(P.x, P.z)) ? YARD.yardRest(floors[0].col, P.x, P.z) : null; if (q) { P.x = q.x; P.z = q.z; y = q.y; }   // 조회대 · 관중석 위에서 저장한 자리, 새 산울타리가 들어선 자리
+  const gr = P.floor === 0 && !(P.sh < -.05) ? guardRest(P.x, P.z) : null; if (gr) { P.x = gr.x; P.z = gr.z; y = gr.y; }   // 경비실을 새로 지으며 벽 · 가구가 들어선 자리, 온돌 위
+  const q = P.floor === 0 && !g && !au && !gr && !(P.sh < -.05) && !(RBG && RBG.inBuilding(P.x, P.z)) ? YARD.yardRest(floors[0].col, P.x, P.z) : null; if (q) { P.x = q.x; P.z = q.z; y = q.y; }   // 조회대 · 관중석 위에서 저장한 자리, 새 산울타리가 들어선 자리
   P.jy = P.jyV = P.gndY = y; P.vy = 0; P.walkY = standY();
 }
 function facOldSave(sv) {   // 옛 5 · 6번 층(따로 된 체육관 · 수영장)에서 저장한 자리 → 새 건물의 같은 방
@@ -9744,7 +9745,7 @@ async function declutterInteractables(top) {
     await sliceYield(st); if (gone(a) || gone(c)) continue;
     if (a.o.onTop && c.o.onTop) continue;   // 책상 위에 나란히 앉힌 증거끼리: 설계도 자리 그대로 (보는 방향으로 고른다)
     const e = MOV.has(c.kind) && !c.o.onTop && objs(c.o).length ? c : MOV.has(a.kind) && !a.o.onTop && objs(a.o).length ? a : null;
-    if (!e) { if (a.item || c.item || a.o.onTop || c.o.onTop || (a.kind === c.kind && /^(sink|flush|ganx|search|cbreaker)$/.test(a.kind))) continue;   // 고정 지점 둘: 모형은 두고 프롬프트 지점만 서로 0.9m 떨어지게 벌린다
+    if (!e) { if (a.item || c.item || a.o.onTop || c.o.onTop || (a.o.floor === 0 && inGuard(X(a), Z(a), .3)) /* 경비실 조사 지점은 설계도 자리 그대로 */ || (a.kind === c.kind && /^(sink|flush|ganx|search|cbreaker)$/.test(a.kind))) continue;   // 고정 지점 둘: 모형은 두고 프롬프트 지점만 서로 0.9m 떨어지게 벌린다
       let dx = X(c) - X(a), dz = Z(c) - Z(a), d = Math.hypot(dx, dz); if (d < .01) { dx = 1; dz = 0; d = 1; } const m = .95 - Math.hypot(X(c) - X(a), Z(c) - Z(a)), ux = dx / d, uz = dz / d;
       const ok = (q, x, z) => q.o.rbY == null || reachAt(x, z, base(q), room(X(q), Z(q), base(q)));   // 옛 층(경비실 등): 벽에 단 쪽(뒤에 놓인 것)은 두고 앞의 것을 옮긴다   // 옮긴 프롬프트 지점에 다가설 자리가 있어야
       const opt = (a.o.rbY == null ? [[1, 0], [.5, .5]] : [[0, 1], [1, 0], [.5, .5]]).find(([ka, kc]) => (!ka || ok(a, X(a) - ux * m * ka, Z(a) - uz * m * ka)) && (!kc || ok(c, X(c) + ux * m * kc, Z(c) + uz * m * kc))); if (!opt) continue;
@@ -10258,7 +10259,7 @@ function solidBox(m, out) { out.makeEmpty(); m.updateWorldMatrix(true, true); m.
 async function settleFloating() {
   const T = THREE, rc = placeRay(), bb = new T.Box3(), c = new T.Vector3(), wp = new T.Vector3(), DN = new T.Vector3(0, -1, 0), solids = [];
   let tmpSet = new Set(); const vis = o => { for (let a = o; a; a = a.parent) if (!a.visible && !tmpSet.has(a)) return false; return true; };   // 광선 검사는 visible 을 보지 않는다 → 숨겨진 실내를 실제로 켜지 않고 '보이는 셈' 치고 잰다 (켜 둔 채 프레임을 넘기면 화면에 비쳤다)
-  const chunks = ((window.megaSchoolPatch || {}).registeredChunks || []).map(k => k.group).filter(Boolean);   // 멀면 통째로 감추는 구역 (방공호 서고 · 옥외 시설) — 감춰진 동안 재면 그 안의 물건이 빠졌다
+  const chunks = ((window.megaSchoolPatch || {}).registeredChunks || []).map(k => k.group).filter(Boolean).concat(Object.values(world.guardAnnex?.zones || {}));   // 멀면 통째로 감추는 구역 (방공호 서고 · 옥외 시설) — 감춰진 동안 재면 그 안의 물건이 빠졌다
   const PICK = new Set(['tape', 'clue', 'pick', 'fz', 'note', 'photo']), body = q => q.mesh || (q.kind === 'tape' ? (q.anim && q.anim.g) || q.visMesh : null);
   let moved = 0; const st = { t: performance.now() }, top = await instTops(st);
   for (const fl of [0, 4]) {   // 바깥 · 새 본관/별관 · 체육관 · 수영장(0) + 지하
@@ -10346,7 +10347,7 @@ async function fixPhantoms() { const st = { t: performance.now() };
   const mats = { board: M(0x1e3a2c, .85), frame: M(0x8a6a44, .6), panel: M(0x9aa0a4, .45, .5), phone: M(0x2a2c30, .4, .2), cab: M(0x8a7458, .7) };
   let n = 0;
   for (const q of world.props) {
-    if (q.floor !== 0 || q.mesh || q.fdoor || q.k === 'fac_door' || q.taken || q.life || phDone.has(q) || !['robj', 'fz', 'chalk', 'cbreaker', 'look'].includes(q.kind)) continue;
+    if (q.floor !== 0 || q.mesh || q.fdoor || q.k === 'fac_door' || q.taken || q.life || phDone.has(q) || inGuard(q.x, q.z, .3) /* 경비실: 설계도가 자리를 정했고 멀면 안을 감춘다 → 빈 곳으로 보고 문간에 수납장을 세웠다 */ || !['robj', 'fz', 'chalk', 'cbreaker', 'look'].includes(q.kind)) continue;
     await sliceYield(st);
     const y = q.rbY != null ? (q.y != null && q.y > q.rbY - .1 ? q.y : q.rbY + (q.y ?? 1)) : (q.y ?? 1), o = new T.Vector3(q.x, y, q.z);
     { const loc = nearS(q.x, y, q.z, 4); solids.length = 0; solids.push(...loc); }
@@ -10394,7 +10395,7 @@ async function fixWallMounts() { const st = { t: performance.now() };
   const RE = /비상벨|배전반|분전반|두꺼비집|화재경보기|소화기/, red = new T.MeshStandardMaterial({ color: 0xb8231c, roughness: .4 }), grey = new T.MeshStandardMaterial({ color: 0x9aa0a4, roughness: .45, metalness: .5 });
   let n = 0;
   for (const q of world.props) {
-    if (q.floor !== 0 || q.taken || q.mesh || q._wm || q.life || inTwoStory(q.x, q.z) || inCafe(q.x, q.z) || inGym(q.x, q.z) || inPool(q.x, q.z) || inAud(q.x, q.z) || (await sliceYield(st), false) || !(q.kind === 'bell' || q.kind === 'cbreaker' || RE.test(q.label || ''))) continue;
+    if (q.floor !== 0 || q.taken || q.mesh || q._wm || q.life || inGuard(q.x, q.z, .3) || inTwoStory(q.x, q.z) || inCafe(q.x, q.z) || inGym(q.x, q.z) || inPool(q.x, q.z) || inAud(q.x, q.z) || (await sliceYield(st), false) || !(q.kind === 'bell' || q.kind === 'cbreaker' || RE.test(q.label || ''))) continue;
     const y = q.rbY != null ? (q.y != null && q.y > q.rbY - .1 ? q.y : q.rbY + (q.y ?? 1)) : (q.y ?? 1), loc = nearS(q.x, y, q.z, 5); let best = null;
     for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { rc.set(new T.Vector3(q.x, Math.max(y, (q.rbY ?? 0) + 1.3), q.z), new T.Vector3(d[0], 0, d[1])); rc.far = 4; const h = rc.intersectObjects(loc, false)[0]; if (h && (!best || h.distance < best.distance)) best = { d: h.distance, distance: h.distance, dir: d }; }
     q._wm = true; if (!best || best.distance <= .55) continue;

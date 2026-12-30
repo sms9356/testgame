@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { SITE, D, TOP, ROOF, ROOMS, WALLS, KIT, DOOR, STAY, COUNTER, PAVE, ANCHORS, SEAT, SEATS, ROUTES, VIEWS, AROUND, LAMPS, FIRE, POWER, ART, STAND, META, colliders, walkable, footprint, yspan, kitOf, leafRect, doorSweep, opening, roomAt, inGuard } from '../guardPlan.js';
+import { SITE, D, TOP, ROOF, ROOMS, WALLS, KIT, DOOR, STAY, COUNTER, PAVE, ANCHORS, SEAT, SEATS, ROUTES, VIEWS, AROUND, LAMPS, FIRE, POWER, ART, STAND, META, colliders, walkable, footprint, yspan, kitOf, leafRect, doorSweep, opening, roomAt, inGuard, guardRest } from '../guardPlan.js';
 const over = (a, b, e = .015) => a.x1 < b.x2 - e && a.x2 > b.x1 + e && a.z1 < b.z2 - e && a.z2 > b.z1 + e;
 const src = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
 const ops = WALLS.flatMap(w => w.op.map(o => ({ ...o, w }))), cols = colliders();
@@ -60,4 +60,14 @@ test('전등 · 스위치 · 감지기 · 소화기 · 액자가 제자리(방 �
   const sw = new Set(POWER.switches.map(s => s.id)); for (const l of LAMPS) assert.ok(sw.has(l.sw)); for (const s of POWER.switches) for (const o of ops) { const u = o.w.ax === 'x' ? s.x : s.z, d = Math.abs((o.w.ax === 'x' ? s.z : s.x) - o.w.at); if (d < .12) assert.ok(u < o.a - .02 || u > o.b + .02, s.id + ' ' + o.id); }
   assert.ok(FIRE.ext.length >= 1 && kitOf('receiver')); assert.equal(new Set(KIT.map(k => k.id)).size, KIT.length); assert.equal(ART.length, 3); assert.equal(SEATS[0].reserved, 'guard');
   assert.ok(POWER.circuits.some(c => c.id === 'ext:guard') && POWER.circuits.some(c => c.id === 'ext:cctv'));
+});
+test('옛 저장 자리: 새 벽 · 가구 속이면 가장 가까운 빈 바닥에 세운다 (갇히지 않는다)', () => {
+  for (let x = SITE.x1 - .7; x < SITE.x2 + .7; x += .1) for (let z = SITE.z1 - .7; z < SITE.z2 + .7; z += .1) { const q = guardRest(x, z), at = q || { x, z, y: 0 }; assert.ok(walkable(at.x, at.z, .2, cols), `${x.toFixed(2)},${z.toFixed(2)}`);
+    if (inGuard(x, z)) assert.ok(roomAt(at.x, at.z), `안에서 저장했으면 안쪽 ${x.toFixed(2)},${z.toFixed(2)}`); else assert.ok(!inGuard(at.x, at.z)); assert.equal(at.y > .1, roomAt(at.x, at.z)?.id === 'duty'); }
+  assert.equal(guardRest(STAND.x, STAND.z), null); assert.equal(guardRest(0, 64), null);
+});
+test('멀리 있을 때 도는 정리 작업이 경비실을 빈 곳으로 보지 않는다 (문간에 수납장이 서던 것)', async () => {
+  const g = await src('game.js'), cut = n => { const a = g.indexOf('async function ' + n); return g.slice(a, g.indexOf('\n}', a)); };
+  for (const n of ['fixPhantoms', 'fixWallMounts', 'declutterInteractables']) assert.match(cut(n), /inGuard\(/, n);
+  assert.match(cut('settleFloating'), /guardAnnex\?\.zones/);
 });

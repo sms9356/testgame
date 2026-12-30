@@ -141,6 +141,15 @@ export function colliders() {
 }
 // 사람(반지름 r)이 설 수 있는 자리인가 — 온돌(deck)은 올라설 수 있다
 export const walkable = (x, z, r = .22, cols = colliders()) => cols.every(([x1, x2, z1, z2, o]) => o.deck || x + r <= x1 || x - r >= x2 || z + r <= z1 || z - r >= z2);
+// 불러온 자리 바로 세우기: 벽 · 가구 속이면 가장 가까운 빈 바닥(건물 안이었으면 안쪽)에, 온돌 위면 그 높이에 → { x, z, y } | null(손댈 것 없음)
+export function guardRest(x, z, r = .3) {
+  if (!inGuard(x, z, .8)) return null;
+  const cols = colliders(), inn = inGuard(x, z), duty = ROOMS.find(q => q.id === 'duty'), fy = (a, b) => a > duty.x1 && a < duty.x2 && b > duty.z1 && b < duty.z2 ? D.ONDOL : 0;
+  const ok = (a, b, m) => walkable(a, b, m, cols) && !(inn && !roomAt(a, b)) && !(!inn && inGuard(a, b));
+  if (ok(x, z, .2)) return fy(x, z) ? { x, z, y: fy(x, z) } : null;
+  for (let d = .1; d < 3; d += .1) for (let k = 0; k < 24; k++) { const a = x + Math.sin(k * Math.PI / 12) * d, b = z + Math.cos(k * Math.PI / 12) * d; if (ok(a, b, r)) return { x: +a.toFixed(3), z: +b.toFixed(3), y: fy(a, b) }; }
+  return { x: STAND.x, z: STAND.z, y: 0 };
+}
 // 바깥에서 이미 자리 잡은 것 (짓는 곳이 비켜야 한다): [이름, x1, x2, z1, z2, 높이]
 export const AROUND = F([['정문 동쪽 담', 4.5, 60, 69.75, 70.25, 2.8], ['정문 동쪽 기둥', 3.7, 5.3, 69.2, 70.8, 3.65], ['정문 짝 (동)', 3.8, 4.2, 70, 74, 2.4], ['진입 광장', -5, 4.4, 57, 69.6, 0], ['산책로', 4.4, 30, 57, 59.1, 0], ['가로등', 4.18, 4.42, 62.43, 62.67, 5], ['정문 CCTV 기둥', 4.33, 4.47, 67.63, 67.77, 3.3], ['향나무', 11.3, 12.3, 67.8, 68.8, 1.6], ['주차장', 15.2, 47, 57, 69.4, 0], ['담 밑 화단', 12.6, 18, 68.8, 69.75, .6]]);
 export const META = F({ version: 1, area: +(SITE.W * SITE.D).toFixed(1), height: TOP, rooms: ROOMS.length });

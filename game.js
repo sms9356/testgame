@@ -2029,7 +2029,7 @@ function findInteract() {
     } else if (dr) best = { type: 'door', d: dr, label: dr.label + (dr.need && !FL.gatekey ? ' 🔒' : '') };
     else if (P.floor === 0 && P.z > GATE_Z - 4.2 && P.z < GATE_Z + 2.8 && Math.abs(P.x) < 2.8 && (gateClosed || FL.gatekey) && !escaped) best = { type: 'gate', label: gateClosed ? '정문 열고 기록을 밖에 알리기' : '정문으로 나가 기록을 밖에 알리기' };
   }
-  if (!best && LA) best = liftTarget(LA);
+  if (!best && LA && !LA.e.inCar) best = liftTarget(LA);   // 칸 안에서 여기까지 왔으면 물건을 든 채 바닥을 보는 중 → 내려놓기
   if (!best && RBG && P.floor === 0) { const d = RBG.nearDoor(P.x, P.z, P.sh || 0); if (d) best = { type: 'rbdoor', d, label: `${d.label || '문'} ${d.target > .5 ? '닫기' : '열기'}` }; }
   return best || (PHYS && PHYS.pick());   // 구르는 물건: 다른 조사 대상이 없을 때만
 }

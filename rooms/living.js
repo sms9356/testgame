@@ -5,7 +5,7 @@ const PI = Math.PI, HP = PI / 2;
 export const LIV_SZ = { FAXM: [.44, .40, .17], ORCH: [.62, .62, .57], STRY: [.28, .36, .25], ERCL: [.30, .24, .23], BLNK: [.38, .30, .10], AQUA: [.52, .29, .42], LAMI: [.49, .27, .12], OILH: [.49, .34, .55], GUIL: [.39, .52, .20], SLPJ: [.36, .36, .19], PNCS: [.22, .20, .06], RECY: [1.02, .35, .92], GLOB: [.26, .24, .39], TRBG: [.80, .40, .56], CUSH: [.46, .41, .05] };
 export const PLACE = {
   'main:principal': [['ORCH', -7.93, 2.75, -HP, .93, 'lvOrch'], ['ORCH', -11.20, 9.56, PI, .76], ['GLOB', -13.90, 9.58, PI, .76, 'lvGlob1']],
-  'main:counsel': [['ORCH', 22.68, .43, 0, .90, 'lvOrch'], ['BLNK', 21.715, 3.02, HP, .45, 'lvBlnk1']],
+  'main:counsel': [['ORCH', 22.68, .43, 0, .90, 'lvOrch'], ['BLNK', 21.715, 3.02, HP, .405, 'lvBlnk1']],
   'main:career': [['GLOB', -16.22, 6.36, HP, .85, 'lvGlob2'], ['LAMI', -12.04, .28, 0, .85, 'lvLami'], ['FAXM', -12.70, 9.56, PI, .90, 'lvFaxm']],
   'main:meeting': [['FAXM', 11.32, 9.57, PI, .93, 'lvFaxm']],
   'main:teacher': [['AQUA', 25.85, 2.45, HP, .90, 'lvAqua'], ['STRY', 25.86, 3.35, HP, .90, 'lvStry1'], ['CUSH', 31.78, 3.40, 3.6, .458], ['CUSH', 30.27, 3.09, 2.5, .458], ['CUSH', 30.74, 5.57, 1.5, .458], ['CUSH', 32.46, 5.60, -1.9, .458]],
@@ -23,7 +23,7 @@ export const PLACE = {
   'annex:tech': [['GUIL', 11.02, 8.50, PI, .74, 'lvGuil']],
   'annex:art': [['GUIL', -10.45, 3.92, 0, .78, 'lvGuil']],
   'annex:music': [['STRY', -20.60, 9.72, PI, .93, 'lvStry1']],
-  'annex:band': [['BLNK', -5.255, 3.62, -HP, .45, 'lvBlnk1']],
+  'annex:band': [['BLNK', -5.255, 3.62, -HP, .405, 'lvBlnk1']],
 };
 // 복도: 층마다 [모델, x, z, 방향, 높이, 이름표]
 export const HALL = { main: { 0: [['RECY', 17.45, -3.39, 0, .012, 'lvRecy'], ['TRBG', 16.50, -3.36, .06, .012, 'lvTrbg']], 1: [['ERCL', -11.68, -.34, PI, .91, 'lvErcl']] }, annex: { 1: [['RECY', -15.50, -3.39, 0, .012, 'lvRecy']], 2: [['TRBG', 19.75, -.36, PI, .012, 'lvTrbg']] } };

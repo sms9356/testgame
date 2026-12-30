@@ -22,7 +22,7 @@ export const PLACE = [{ u: 'SEL', x: 0, y: 0, f: F0 }]; COLS.forEach((c, i) => {
 const pl = u => PLACE.find(p => p.u === u), hm = u => UNITS[u].u * U;
 export const px = (u, x, y) => { const p = pl(u); return [p.x + x * p.f, p.y + (hm(u) - y) * p.f]; };   // 장비 앞판 mm → 화면 px
 const ATLAS = { url: 'assets/img/bc_console.webp', w: 1864, h: 776 }, SPR = { sel: [0, 0, 1448], colA: [0, 136, 772], colB: [772, 136, 772], side: [1544, 136, 320], cap: [1456, 0, 68] };
-const spr = (n, w) => { const [x, y, sw] = SPR[n], k = w / sw; return `background:url(${ATLAS.url}?v=560) ${(-x * k).toFixed(2)}px ${(-y * k).toFixed(2)}px/${(ATLAS.w * k).toFixed(2)}px ${(ATLAS.h * k).toFixed(2)}px no-repeat`; };
+const spr = (n, w) => { const [x, y, sw] = SPR[n], k = w / sw; return `background:url(${ATLAS.url}) ${(-x * k).toFixed(2)}px ${(-y * k).toFixed(2)}px/${(ATLAS.w * k).toFixed(2)}px ${(ATLAS.h * k).toFixed(2)}px no-repeat`; };
 // 누르는 자리 { a 동작, v 값, id, st 조작 순서, n 이름, x, y, w, h (px · 가운데) }
 export const HOTS = (() => {
   const L = [], put = (u, c, a, o = {}) => { const [x, y] = px(u, c.x, c.y), f = pl(u).f; L.push({ u, a, x, y, w: Math.max(o.mw || 0, c.w * f), h: Math.max(o.mh || 0, c.h * f), ...o }); }, by = (u, id) => UNITS[u].c.find(c => c.id === id);

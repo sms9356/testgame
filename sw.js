@@ -16,6 +16,7 @@ const SW_BUILD = 579;
 const VERSION = new URL(self.location.href).searchParams.get('v') || String(SW_BUILD);
 const PREFIX = 'seorin-assets-', CACHE = PREFIX + VERSION;
 const LIMIT = 8, TRIES = 4;
+const GAMEVER = /^\d{1,6}$/;   // ?v= 가 게임 버전인가 (내용 해시 10자리는 드물게 숫자로만 되어 있을 수 있다)
 
 // 설치: 이 버전의 모듈 그래프(index.html 에서 시작해 ?v=<이 버전> 이 붙은 js · css · json 을 따라감)를 미리 담는다.
 // 왜: 다른 탭이 새 버전으로 넘겨받은 뒤 예전 탭이 아직 안 받은 지연 모듈(예전 버전 주소의 동적 import)을 요청하면 예전 캐시에 없어
@@ -126,7 +127,7 @@ async function fromNetwork(req, key) {
   let old = null, prev = null; for (const c of await oldCaches().catch(() => [])) { prev = await c.match(key).catch(() => null); if (prev) { old = c; break; } }
   // 내용 해시 주소(?v=<16진 해시>)가 직전 캐시에 담긴 것과 같으면 내용도 같다 → 네트워크 없이 그대로 옮겨 담는다(버전을 올려도 큰 에셋은 요청 0)
   const want = new URL(req.url).searchParams.get('v');
-  if (prev && want && !/^\d+$/.test(want) && prev.url && new URL(prev.url).searchParams.get('v') === want) { await cache.put(key, prev.clone()).catch(() => {}); return prev; }
+  if (prev && want && !GAMEVER.test(want) && prev.url && new URL(prev.url).searchParams.get('v') === want) { await cache.put(key, prev.clone()).catch(() => {}); return prev; }
   const kept = prev && await reuse(old, key).catch(() => null); if (kept) return kept;
   // 직전 버전 캐시에 있으면 조건부 요청 — 304 면 본문을 받지 않고 옮겨 담는다
   const etag = prev && prev.headers.get('ETag'), lm = prev && prev.headers.get('Last-Modified');
@@ -152,7 +153,7 @@ async function asset(req, clientId) {
   const rv = new URL(req.url).searchParams.get('v');
   // 다른 버전(?v=) 요청은 이 버전 캐시에 넣지 않는다: 새 버전 페이지가 넘겨받기 전(예전 워커 아래)에 보낸 요청이
   // 예전 캐시를 새 파일로 덮어 예전 탭에 섞이던 문제 방지 → 그 버전 캐시에 있으면 그것, 없으면 캐시 없이 네트워크
-  if (rv && rv !== VERSION && /^\d+$/.test(rv)) { const old = await caches.match(key, { cacheName: PREFIX + rv }).catch(() => null); return old || net(new Request(req.url, { credentials: 'same-origin', cache: 'no-cache' })); }
+  if (rv && rv !== VERSION && GAMEVER.test(rv)) { const old = await caches.match(key, { cacheName: PREFIX + rv }).catch(() => null); return old || net(new Request(req.url, { credentials: 'same-origin', cache: 'no-cache' })); }
   const hit = await caches.match(key, { cacheName: CACHE });
   if (hit) return hit;
   let p = inflight.get(key);

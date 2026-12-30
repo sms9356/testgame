@@ -7,6 +7,8 @@
 //  4) 에셋(그림 · 모델 · 소리)의 ?v= 는 게임 버전이 아니라 파일 내용 해시(sha256 앞 10자리)다 — 버전을 올릴 때마다 바뀌지 않은
 //     큰 파일까지 새 주소가 되어 브라우저 캐시를 버리고 다시 받던 것을 막는다(docs/TRAFFIC_2008.md). 파일을 찾을 수 없는 주소
 //     (템플릿 문자열 등)는 건드리지 않는다.
+//  5) 조각으로 짓는 주소(`x/${a}.glb` · 'x/' + a)에는 ?v=<숫자> 를 붙이지 않는다 — 도구가 고칠 수 없어 옛 번호로 굳고, 서비스 워커(sw.js)는 다른 판의
+//     요청으로 보아 담지 않으므로 올 때마다 다시 받는다. ?v 없이 부르면 워커가 판마다 바뀐 것만 챙긴다.
 import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { fileURLToPath } from 'node:url';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');   // fileURLToPath: Windows 에서도 C:\ 경로가 맞게
 export function readVersion() { return Number(fs.readFileSync(path.join(ROOT, 'version.js'), 'utf8').match(/export const VERSION = (\d+);/)[1]); }
@@ -47,8 +49,10 @@ export function auditText(rel, src, ver, fix = false) {
     if (!m) issues.push('sw.js: const SW_BUILD = <버전>; 없음');
     else if (m[1] !== V) { issues.push(`sw.js: SW_BUILD ${m[1]} ≠ ${V}`); out = out.replace(/const SW_BUILD = \d+;/, `const SW_BUILD = ${V};`); }
   }
-  return { issues: [...new Set(issues)], out: fix ? out : src };
+  return { issues: [...new Set(issues)], out: fix ? out : src, fixed: out };
 }
+// 고칠 수 없이 굳은 번호 (규칙 5). src: 고칠 수 있는 것은 이미 고친 본문
+export function stuckNumbers(rel, src, ver) { return [...src.matchAll(/\?v=(\d{1,6})(?![0-9A-Za-z])/g)].filter(m => Number(m[1]) !== Number(ver)).map(m => `${rel}: 굳은 번호 …${src.slice(Math.max(0, m.index - 40), m.index).replace(/\s+/g, ' ')}${m[0]} — ?v 를 떼거나 내용 해시를 붙인다`); }
 // 같은 모듈을 서로 다른 주소(쿼리)로 가져오는지 — 두 벌 실행
 export function duplicateInstances(files) {
   const seen = new Map(), dup = [];
@@ -66,7 +70,7 @@ export function auditAll(fix = false, ver = readVersion()) {
   const files = gameFiles(), issues = [];
   for (const rel of files) {
     const p = path.join(ROOT, rel), src = fs.readFileSync(p, 'utf8');
-    const r = auditText(rel, src, ver, fix); issues.push(...r.issues);
+    const r = auditText(rel, src, ver, fix); issues.push(...r.issues, ...stuckNumbers(rel, r.fixed, ver));
     if (fix && r.out !== src) fs.writeFileSync(p, r.out);
   }
   return { issues, duplicates: duplicateInstances(files) };

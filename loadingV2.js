@@ -18,7 +18,7 @@
   const $ = id => document.getElementById(id);
   const img = $('ldImg'), img2 = $('ldImg2'), tEl = $('ldTitle'), dEl = $('ldDate'), xEl = $('ldText'), nEl = $('ldNo'), fill = $('ldFill'), pageEl = $('ldPage');
   if (!img || !tEl) return;
-  const urlOf = p => p.art || ('assets/img/case/' + p.img + '.webp?v=561');
+  const urlOf = p => p.art || ('assets/img/case/' + p.img + '.webp');
   // 다음 장만 미리 받는다 (넘길 때 깜빡임 방지) — 예전엔 열 장(약 0.8MB)을 첫 로딩에 한꺼번에 받아 소품 불러오기와 대역폭을 다퉜다
   const warm = new Set(), prefetch = i => { const u = urlOf(PAGES[(i + PAGES.length) % PAGES.length]); if (warm.has(u)) return; warm.add(u); const im = new Image(); im.src = u; };
   let k = Math.floor(Math.random() * PAGES.length), front = img, back = img2, timer = 0, t0 = performance.now(), shownAt = t0;

@@ -1,6 +1,6 @@
 // 업데이트 호환: 모든 ?v= 가 version.js 의 VERSION 하나를 따르고, 같은 모듈이 두 주소로 두 벌 실행되지 않는지
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
-import { auditAll, auditText, readVersion, assetHash } from '../tools/versionAudit.mjs';
+import { auditAll, auditText, readVersion, assetHash, stuckNumbers } from '../tools/versionAudit.mjs';
 import { VERSION } from '../version.js';
 
 test('version.js 가 단일 출처이고 index.html 의 net.js · game.js 버전과 같다', () => {
@@ -29,6 +29,11 @@ test('감사기 자체: 누락 · 불일치 · vendor ?v 를 잡고 --fix 로 �
   const sw = auditText('sw.js', 'const SW_BUILD = 1;', 9, true);
   assert.equal(sw.issues.length, 1); assert.equal(sw.out, 'const SW_BUILD = 9;');
   assert.equal(auditText('sw.js', '//', 9).issues.length, 1);
+});
+
+test('조각으로 짓는 주소에 굳은 번호를 붙이지 않는다 (서비스 워커가 담지 않아 올 때마다 다시 받는다)', () => {
+  assert.equal(stuckNumbers('x.js', "load(`a/${k}.glb?v=457`); load('b/' + k + '.webp?v=9'); load('c.webp?v=0123456789'); import('./d.js?v=475');", 475).length, 2);
+  assert.deepEqual(stuckNumbers('x.js', "load(`a/${k}.glb`); load('c.webp?v=0123456789'); import('./d.js?v=475');", 475), []);
 });
 
 test('에셋 ?v= 는 게임 버전이 아니라 내용 해시 — 버전을 올려도 바뀌지 않은 큰 파일은 같은 주소(브라우저 캐시 유지)', () => {

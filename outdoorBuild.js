@@ -109,7 +109,7 @@ function collect(src, list) {   // list = [[geo, matrix, x중심|null], …]
 
 export function installOutdoor({ scene, world, floors, lite = LITE, lang = () => 'ko', clock = () => 11 * 60 + 40, load } = {}) {
   const OUT = world.OUT || scene, root = new THREE.Group(); root.name = 'OUTDOOR_2008'; Object.assign(root.userData, FLAG); OUT.add(root);
-  const L4 = () => Math.max(0, ['ko', 'en', 'ja', 'zh'].indexOf(lang())), get = load || (n => new Promise((res, rej) => new GLTFLoader().load(new URL(`./assets/models/outdoor/SM_OUT_${n}.glb?v=577`, import.meta.url).href, g => res(g.scene), undefined, rej)));
+  const L4 = () => Math.max(0, ['ko', 'en', 'ja', 'zh'].indexOf(lang())), get = load || (n => new Promise((res, rej) => new GLTFLoader().load(new URL(`./assets/models/outdoor/SM_OUT_${n}.glb`, import.meta.url).href, g => res(g.scene), undefined, rej)));
   const M4 = (x, y, z, ry = 0, s = 1) => placeMatrix(x, y, z, ry, s), api = { root, sites: [], ready: null, on: 0, parts: {}, lod: [] }; world.OD = api;
   // 묶음: 가까운 것끼리
   const site = (x, z, r = 15) => { let b = null, bd = r; for (const s of api.sites) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; b = s; } } if (!b) { b = { x, z, g: new THREE.Group(), list: [], far: lite ? 48 : 80 }; b.g.name = `OD_SITE_${api.sites.length}`; Object.assign(b.g.userData, FLAG); root.add(b.g); api.sites.push(b); } return b; };

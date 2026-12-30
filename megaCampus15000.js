@@ -308,13 +308,12 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     window.__campusAnimMixers = mixers;
 
     const loadCachedGlb = url => {
-      const fullUrl = url + '?v=139';
-      let p = glbCache.get(fullUrl);
+      let p = glbCache.get(url);
       if (!p) {
         p = new Promise(resolve => {
-          loader.load(fullUrl, gltf => resolve(gltf), undefined, () => resolve(null));
+          loader.load(url, gltf => resolve(gltf), undefined, () => resolve(null));
         });
-        glbCache.set(fullUrl, p);
+        glbCache.set(url, p);
       }
       return p;
     };

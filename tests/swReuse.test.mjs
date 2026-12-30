@@ -70,6 +70,10 @@ test('캐시에 담을 자리가 없어도 파일은 준다', async () => {
   const X = createWorld().deploy(site(579, { list: null })); await open(X, 579, ['assets/m0.glb?v=aabbccddee']); X.deploy(site(580, { list: null })); X.quota = true; const t = X.worker(580); await t.activate(); X.clear(); assert.deepEqual((await t.get('assets/m0.glb?v=aabbccddee')).body, X.site.files.get('assets/m0.glb')); assert.deepEqual(X.log, [], '내용 해시 주소가 같으면 목록도 묻지 않는다');
 });
 
+test('숫자로만 된 내용 해시(?v=0123456789)를 게임 버전으로 잘못 보지 않는다', async () => {
+  const W = createWorld().deploy(site(579, { list: null })), s = W.worker(579); await s.activate(); const p = 'assets/m0.glb?v=0123456789'; await s.get(p); await settle(W); W.clear(); await s.get(p); assert.deepEqual(W.log, [], '담아 두고 쓴다');
+});
+
 test('목록이 늦으면 4초까지만 기다리고 서버에 묻는다 · 늦게라도 오면 그때부터 쓴다', async () => {
   const W = createWorld().deploy(site(579, { list: null })); await open(W, 579); W.deploy(site(580)); const s = W.worker(580); await s.activate(); let go; const gate = new Promise(r => { go = r; }); W.before = p => p === LISTP ? gate : null; W.clear();
   const a = await Promise.all(ART.slice(0, 5).map(p => s.get(p))); right(W, a, ART.slice(0, 5)); assert.deepEqual(asked(W), ART.slice(0, 5).sort()); W.clear(); right(W, [await s.get(ART[6])], [ART[6]]); assert.deepEqual(asked(W), [ART[6]], '늦은 목록을 또 기다리지 않는다');

@@ -34,7 +34,7 @@ const stepBox = k => ['in:F07', DK.x1 + INW, DK.x, D.FH + .012, D.FH + (k + 1) *
 export const META = {
   id: 'astro', file: 'SM_FAC_ASTRO', ao: 'astro_ao', name: '과학천문관', title: '서린고등학교 과학천문관 재건축', sign: '서 린 과 학 천 문 관', wains: ['lng'], p1: [900, 700], recv: [2.60, false], col: null, tile: false, fins: true, exst: 'none', hole: { x: DK.cx, z: DK.cz, r: DK.hole }, vents: [[-5.2, 5.4], [-2.5, 5.4]],
   skin: { BAND: 'NAVY' }, aok: /^(PIL|NAVY)$/,
-  own: L => { const c = (m, h, r) => { const q = m.clone(); q.color.setHex(h); if (r) q.roughness = r; return q; }; return { W01G: () => c(L.W01[0], 0x8fa9c4, .75), W06: () => c(L.W01[0], 0xc9cda6, .85), W07: () => c(L.W01[0], 0x55628a, .95), F07: () => c(L.F05[0], 0x86bd92, .8), F08: () => c(L.CARPET[0], 0xc4d0ff, 1), NAVY: () => c(L.BAND[0], 0x23395c, .6) }; },   // 아래 벽 하늘색 · 돔실 연두 페인트와 초록 우레탄 바닥 · 투영실 남색
+  own: L => { const c = (m, h, r) => { const q = m.clone(); q.color.setHex(h); if (r) q.roughness = r; return q; }; return { W01G: () => c(L.W01[0], 0x8fa9c4, .75), W06: () => c(L.W01[0], 0xc9cda6, .85), W07: () => c(L.W01[0], 0x55628a, .95), F07: () => c(L.F05[0], 0x86bd92, .8), F08: () => { const q = c(L.CARPET[0], 0xc4d0ff, 1); q.color.multiplyScalar(2.4); return q; }, NAVY: () => c(L.BAND[0], 0x23395c, .6) }; },   // 아래 벽 하늘색 · 돔실 연두 페인트와 초록 우레탄 바닥 · 투영실 남색
   boxes: [
     ['in:F07', DK.x, DK.x2 - INW, dy - .10, dy, DK.z1 + INW, DK.z2 - INW, 'DWNSE'], ['in:F07', DK.x1 + INW, DK.x, dy - .10, dy, DK.z1 + INW, DK.zl, 'DWNSE'],   // 관측 마루 · 계단참
     ['in:W06', DK.x - .001, DK.x + .10, D.FH + .012, dy - .10, DK.z0, DK.z2 - INW, 'DUENS'], ['in:CONC', DK.x - .02, DK.x + .10, dy - .10, dy + .012, DK.zl, DK.z2 - INW, 'ENS'],   // 마루 옆벽 · 모서리 콘크리트 턱

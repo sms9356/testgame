@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-import { field, spotAt, badText, fakeDom, shell } from './hallWalk.mjs';
+import { field, spotAt, badText, fakeDom, shell, wins } from './hallWalk.mjs';
 
 // 역사관 · 과학천문관 재건축 (v574): 설계 histPlan · astroPlan → 시공 *Build → 상호작용 *Life · 전기 · 소방 · 하늘 계산
 fakeDom();
@@ -88,6 +88,21 @@ each('글: 네 언어가 모두 있고 종류마다 이름이 있으며, 2008년
 });
 each('본체: 창틀 · 문틀 · 계단까지 한 덩어리로 있고 설계 크기를 벗어나지 않는다', async ({ PLAN }) => {
   const T = await shell(PLAN.META.file), lo = [9e9, 9e9, 9e9], hi = [-9e9, -9e9, -9e9]; for (const t of T) for (let i = 0; i < 9; i++) { lo[i % 3] = Math.min(lo[i % 3], t[i]); hi[i % 3] = Math.max(hi[i % 3], t[i]); } assert.ok(T.length > 2500 && T.length < 60000, String(T.length)); assert.ok(lo[0] > -PLAN.D.W / 2 - 1.2 && hi[0] < PLAN.D.W / 2 + 1.2 && lo[2] > -PLAN.D.D / 2 - 1.2 && hi[2] < PLAN.D.D / 2 + 3.6 && hi[1] < 9.2, [lo, hi].join());
+});
+each('조사: 옆 물건에 가려 고를 수 없는 자리가 없고, 게시판 · 사진 글이 있다', (S, id) => {
+  const s = stage(S, id), list = s.world.props.filter(p => p.life).map((p, i) => ({ x: p.x - S.Z.cx, z: p.z - S.Z.cz, y: p.y, r: p.r, prio: p.prio, search: p.search, n: p.life + i })), bad = [];
+  const C = S.cols.map(([x1, x2, z1, z2, o]) => ({ x1: Math.min(x1, x2), x2: Math.max(x1, x2), z1: Math.min(z1, z2), z2: Math.max(z1, z2), ...(o.wall ? {} : { h: 1 }) }));
+  for (const t of list) { const f = t.y > S.PLAN.D.FH ? 1 : 0, w = wins(C, S.REACH.filter(p => t.y - p[2] > -.2 && t.y - p[2] < 2.6 && (p[2] > S.PLAN.D.FH - .2) === !!f), t, list.filter(o => Math.abs(o.y - t.y) < 2.2)); if (!w.n) bad.push(`${t.n} ← ${w.lose}`); } assert.deepEqual(bad, []);
+});
+test('천문관 · 돔실 표지는 1.6m 높인 마루 위 눈높이에 있다 (마루에 묻히지 않는다)', async () => {
+  const src = await read('astroBuild.js'), list = [...src.matchAll(/add\(1, '([^']+)', (?:'[^']*'|\[[^\]]*\]), [\d.]+, [\d.]+, ([^,]+), ([^,]+), (N0|NI),/g)]; assert.ok(list.length >= 3); for (const [, name, , y] of list) assert.match(y, /^DOME\.H \+ 1\.\d+$/, name);
+});
+test('천문관 · 접안렌즈 화면: 조사 키로 눈을 떼면 그대로 닫히고, 고개를 돌리거나 다치면 저절로 닫힌다', async () => {
+  const had = [globalThis.window, document.body, document.createElement], L = {}; globalThis.window = { addEventListener: (n, f) => { L[n] = f; }, removeEventListener: (n, f) => { if (L[n] === f) delete L[n]; } }; document.body = { append() {} }; const mk = had[2]; document.createElement = t => Object.assign(mk(t), { append() {}, remove() {} });
+  try { const s = stage(SITES.astro, 'astro'), A = s.group.userData.astro, eye = s.of('eye'); s.P.hp = 100; s.P.yaw = 0; press(s.of('dcbx')); await s.play(6); if (AL.clear(SKY.TARGETS[A.target], A.dome, true)) { press(s.of('dchn')); await s.play(8); }
+    const open = async () => { A.shut = 0; press(eye); assert.ok(A.view, '열림'); await s.play(1); assert.ok(A.view); }; await open(); L.keydown({ code: 'KeyE' }); assert.equal(press(eye), '', '같은 키 누름'); assert.equal(A.view, null); assert.deepEqual(Object.keys(L), []);
+    await open(); s.P.yaw = .6; await s.play(.2); assert.equal(A.view, null, '고개'); await open(); s.P.hp = 60; await s.play(.2); assert.equal(A.view, null, '다침');
+  } finally { [globalThis.window, document.body, document.createElement] = had; if (!had[0]) delete globalThis.window; if (!had[1]) delete document.body; }
 });
 test('철거: 옛 역사관 · 천문관의 겉과 속을 짓는 코드가 남아 있지 않고, 조사 지점 이름은 그대로다', async () => {
   const [m, f, g] = await Promise.all(['megaCampus15000.js', 'facilityRebuild.js', 'game.js'].map(read)); assert.doesNotMatch(m, /chunk_astro'|buildShell|vitrine|tallCase/); assert.doesNotMatch(f, /function (buildHistory|buildAstro|buildTwoStory)\b|FURN/);

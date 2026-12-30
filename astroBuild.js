@@ -27,7 +27,7 @@ function orrery(B) {   // 기둥 둘레로 도는 팔 여덟 + 가운데 해. �
 function planetarium(B) {   // 천체투영실: 천장 아래 납작한 돔 스크린(가을 밤하늘) + 테두리 간접조명
   const { x, z, r, k, y } = PLN, c = document.createElement('canvas'); c.width = 2048; c.height = 512; domeSky(c.getContext('2d'), 2048, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
   const g = new THREE.SphereGeometry(r, 64, 16, 0, PI * 2, 0, HP); g.scale(1, k, 1); const m = new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }); m.color.setScalar(.10); const q = B.mesh(g, m, x, y, z); q.name = 'ASTRO_dome'; q.receiveShadow = false;
-  const nv = B.L.WHITE[0].clone(); nv.color.setHex(0x232c42); nv.roughness = .95; B.L.PLNV = [nv, 2.2];   // 어두운 방에서 테두리만 하얗게 뜨지 않게 남색 무광
+  const nv = B.L.WHITE[0].clone(); nv.color.setHex(0x46557a); nv.roughness = .95; B.L.PLNV = [nv, 2.2];   // 어두운 방에서 테두리만 하얗게 뜨지 않게 남색 무광
   const lo = y - .13; B.cyl(r + .012, r + .012, y - lo + .01, 'PLNV', x, (y + lo) / 2 + .005, z, { seg: 72, open: true }); B.cyl(r + .34, r + .34, D.CEIL - lo, 'PLNV', x, (D.CEIL + lo) / 2, z, { seg: 72, open: true });   // 테두리 · 천장까지 막은 원통
   B.geo(new THREE.RingGeometry(r + .002, r + .34, 72, 1).rotateX(HP), 'PLNV', x, lo, z); const tg = new THREE.RingGeometry(r + .12, r + .22, 72, 1).rotateX(HP); tg.translate(B.wx(x), lo - .004, B.wz(z)); (B.lamps['0|pln'] ||= []).push(tg);   // 아래를 보는 고리 등
 }
@@ -64,7 +64,7 @@ export function buildAstro2(B, { LITE = false, exitMat } = {}) {
   add(0, '주분전반 MP', '3상 4선 380/220V', .30, .10, w(eqp), 2.02, PANEL_AT.MP[1] - .60, HP, ...yel); add(0, '분전반 LP-1', '1층', .30, .08, w(eqp) + .004, 1.94, PANEL_AT['LP-1'][1], HP); add(0, 'P형 1급 수신기', '화재 때 울림 · 지구음향 정지 · 복구 순서로', .52, .12, w(eqp) + .004, .80, 2.60, HP, ...red); add(0, '비상 연락', ['경비실 100 · 행정실 105', '소방서 119'], .34, .22, w(eqp), 1.62, 1.90, HP);
   add(0, '관측 제어실', ['조작대 전원은 끄지 않습니다', '기록은 매 시간 정각에'], .56, .24, e(ctl), 1.62, 4.10, -HP);
   add(1, '분전반 LP-2', '2층', .30, .08, PANEL_AT['LP-2'][0], 2.02, NB_, 0); for (const [f, x] of PLAN.HYDRANT) add(f, '소화전 · 발신기', '화재 때 누르세요', .44, .10, x, 1.62, NB_, 0, ...red);
-  add(1, '돔실에서는', ['손전등은 붉은 것만', '망원경은 두 사람이 함께', '틈새 앞에 서지 않습니다', '마지막 사람이 틈새를 닫습니다'], .66, .42, 6.62, DOME.H + 1.62, NI, PI, ...navy); add(1, '돔 틈새', '위 열기 · 가운데 멈춤 · 아래 닫기', .30, .085, 7.84, DOME.H + 1.30, NI, PI, ...yel); add(1, '난간에 기대지 마세요', '바닥에서 1.6m', .50, .13, 2.95, 1.62, N0, 0, ...yel);
+  add(1, '돔실에서는', ['손전등은 붉은 것만', '망원경은 두 사람이 함께', '틈새 앞에 서지 않습니다', '마지막 사람이 틈새를 닫습니다'], .66, .42, 6.62, DOME.H + 1.62, NI, PI, ...navy); add(1, '돔 틈새', '위 열기 · 가운데 멈춤 · 아래 닫기', .30, .085, 7.84, DOME.H + 1.30, NI, PI, ...yel); add(1, '난간에 기대지 마세요', '바닥에서 1.6m', .50, .13, 2.95, DOME.H + 1.55, N0, 0, ...yel);
   add(1, '실습 순서', ['① 별자리판 맞추기', '② 북극성 찾기', '③ 망원경 조립 · 겨누기'], .56, .34, e(edu), 1.68, -6.55, -HP); add(1, '피난 안내', ['가운데 계단으로 1층 현관까지', '소화전 · 발신기: 복도 북쪽'], .62, .22, -2.30, 1.62, NB_, 0); add(1, '외투와 담요', '돔실은 난방이 없습니다', .46, .15, e(prep), 1.98, 6.30, -HP);
   signAtlas(B, S);
   B.ready = loadShell(B, META);

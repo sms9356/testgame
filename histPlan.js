@@ -59,12 +59,15 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push(
   for (const [k, z] of [-4.36, -3.09, -1.82].entries()) put(F('XPNL'), 0, e - .06, z, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
   put(F('VITE'), 0, 2.45, N0 + .40, 0, { c: [.71, .38, .95], t: 'vite' }); put(F('VITD'), 0, 5.10, N0 + .40, 0, { c: [.71, .38, .95], t: 'vitd' });
   put(F('LBCH'), 0, 6.05, NC - .20, PI, { c: [.75, .19, .44], t: 'bench' });
+  for (const [i, a] of ['photo_aerial_campus', 'photo_gate_1994', 'photo_spring_1999'].entries()) hang(0, w, 1.62, -3.95 + i * .70, HP, a, ['2007년 학교 전경', '1994년 봄 교문', '1999년 봄 교정'][i], i === 1 && 'photo4');   // 서쪽 벽: 계단에서 나오면 정면으로 보이는 벽
+  for (const [i, a] of ['photo_grad_1993', 'photo_grad_2001'].entries()) hang(0, 5.72 + i * .66, 1.62, NC, PI, a, ['1993년 졸업', '2001년 졸업'][i]);   // 긴 의자 위
 }
 { // 학예실: 주분전반 · 화재 수신기 · 학예사 책상 2 · 유물 대장 · 복사기
   const r = room('ofc'), w = W_(r), e = E_(r);
   put(F('MPNL'), 0, w + .19, 4.40, HP, { c: [.19, .40, 1.9], t: 'mpnl' }); put(F('LPNO'), 0, w, 3.35, HP, { y: 1.05, c: [.10, .27, .85], cx: .08, t: 'lpnl0' }); put(F('LPND'), 0, w + .14, 3.60, HP, { y: 1.05, t: 'lpnd0' }); put(F('FRCV'), 0, w, 2.20, HP, { y: 1.02, c: [.10, .30, .8], cx: .09, t: 'recv' }); put(F('TRAY'), 0, w + .22, 3.36, HP, { y: 2.42 }); put(F('RMAT'), 0, w + .80, 3.85, HP);
   put(S('DESK'), 0, -4.35, S0 - .37, PI, { c: [.60, .35, .74], t: 'sdesk' }); put(S('CHAIR'), 0, -4.42, S0 - 1.14, -.2, { c: [.25, .25, .5] }); put(S('PC'), 0, -4.50, S0 - .30, PI, { y: .74, t: 'pc' }); put(S('DESK'), 0, -3.05, S0 - .37, PI, { c: [.60, .35, .74], t: 'curdesk' }); put(S('CHAIR'), 0, -3.00, S0 - 1.14, .25, { c: [.25, .25, .5] }); put(F('LEDG'), 0, -2.98, S0 - .42, PI, { y: .743, t: 'ledger' }); put(S('PHONE'), 0, -3.52, S0 - .40, PI, { y: .74, t: 'phone' });
   put(F('ARC2'), 0, e - .24, 1.75, -HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(S('CABG'), 0, e - .25, 2.68, -HP, { c: [.23, .45, 1.9], t: 'cabg' }); put(S('COPIER'), 0, e - .42, 3.72, -HP, { c: [.42, .42, 1.0], t: 'copier' });
+  put('sf_bulletin_board', 0, -3.45, SC + .012, 0, { y: .93, v: [.9, .85, .4], t: 'notice0' }); put('wall_clock', 0, -3.45, SC, 0, { y: 2.18 });
 }
 { // 자료 보관실: 철제 서가 3 · 상자 · 접어 둔 의자
   const r = room('sto'), w = W_(r), e = E_(r);
@@ -80,6 +83,7 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push(
   const r = room('arc'), w = W_(r), e = E_(r);
   put(F('MTBL'), 1, 4.20, -3.05, 0, { c: [1.20, .60, .74], t: 'rtab' }); put(F('LEDG'), 1, 3.82, -3.30, 0, { y: .745 }); put(F('LEDG'), 1, 4.78, -2.82, PI + .08, { y: .745 }); for (const s of [-1, 1]) for (const k of [0, 1]) chair(F('PCHR'), 1, 3.75 + k * .90, -3.05 + s * .92, s < 0 ? 0 : PI, k + (s > 0 ? 2 : 0));
   for (let k = 0; k < 3; k++) put(F('ARC' + (k + 1)), 1, e - .24, -4.50 + k * .92, -HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('MFLC'), 1, e - .31, -1.55, -HP, { c: [.30, .25, 1.32], t: 'reel' }); put(F('BNDV'), 1, w + .30, -4.30, HP, { c: [.29, .61, .95], t: 'bound' });
+  put('sf_bulletin_board', 1, 4.95, NC - .012, PI, { y: .93, v: [.9, .85, .4], t: 'notice1' }); put('wall_clock', 1, 4.95, NC, PI, { y: 2.18 });
 }
 { // 보존실: 보존함 · 중성지 상자 · 손질 탁자 · 제습기
   const r = room('psv'), w = W_(r), e = E_(r);
@@ -91,7 +95,7 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push(
   put(F('OBRD'), 1, e, 3.05, -HP, { y: 1.48, t: 'obrd' }); put(F('ORGN'), 1, 6.80, S0 - .32, PI, { c: [.52, .26, 1.05], t: 'organ' }); put(F('STOL'), 1, 6.80, S0 - .95, 0, { c: [.2, .18, .45], t: 'stool' });
   for (const [i, x] of [3.05, 4.25, 5.45].entries()) for (const [j, z] of [2.05, 3.85].entries()) { if (!i && !j) continue; put(F('ODSK'), 1, x, z, HP, { c: [.42, .56, .72], t: 'odsk' + (i * 2 + j) }); }
   put(F('STOV'), 1, 3.30, 2.05, 0, { c: [.30, .30, 1.0], t: 'stove' });
-  put(F('UNIF'), 1, w + .72, 4.33, .55, { y: .18, t: 'unif' }); put(F('UPLT'), 1, w + .72, 4.33, 0, { c: [.70, .66, 1.0], t: 'uplt' });
+  put(F('UNIF'), 1, w + .72, 4.33, HP + .35, { y: .18, t: 'unif' }); put(F('UPLT'), 1, w + .72, 4.33, 0, { c: [.70, .66, 1.0], t: 'uplt' });   // 앞가슴이 창이 아니라 들어오는 사람 쪽을 본다
   put(F('HCSA'), 1, w + .26, 2.35, HP, { c: [.23, .90, 1.0], t: 'hcsb' });
   for (const [i, a] of ['photo_opening_1968', 'photo_gate_autumn_1996', 'photo_sports_1997'].entries()) hang(1, 4.10 + i * .66, 1.62, SC, 0, a, ['1968년 개교식', '1996년 가을 교문', '1997년 운동회'][i], i === 1 && 'photo2');
 }

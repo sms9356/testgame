@@ -115,10 +115,9 @@ export function installElevators({ THREE, R, MAIN, ANX, LITE = false, webgpu = f
       if (E.pressT > 0) E.pressT -= dt; const pid = E.pressT > 0 && E.press ? E.press.id : ''; for (const id in v.rings) { const f = +id - 1; v.setRing(v.rings[id], S.live && (f >= 0 ? S.car[f] || (pid === 'f' && E.press.f === f) : pid === id)); }
       for (let i = 0; i < E.n; i++) { const r = v.landing[i].rings; if (r.up) v.setRing(r.up, S.live && S.up[i]); if (r.down) v.setRing(r.down, S.live && S.down[i]); }
       const dir = S.mode === 'run' || S.mode === 'rescue' ? S.dirMove : S.lantern; E.phase += dt * (S.mode === 'run' ? 6 : 0); v.display({ text: S.live || S.emg && S.mode === 'rescue' ? String(S.at + 1) : S.mode === 'halt' && Math.floor(S.haltT * 1.4) % 2 ? '-' : 'E', arrow: dir || 0, phase: E.phase, on: S.live || S.mode !== 'stand', emg: !S.live });
-      // 거울 (칸이 보일 때만)
+      // 거울 속 방 (칸이 보일 때만). 사람은 elevatorMirror.js 가 그린다
       if (see && v.mirror.u) { const u = v.mirror.u, cam = R.elevCam; if (cam) { cam.getWorldPosition(_cam); const [cx, cu] = E.local(_cam.x, _cam.z); u.uCam.value.set(cx, _cam.y - v.car.position.y - (R.group ? R.group.position.y : 0), cu); cam.getWorldDirection(_cam); const [a, b] = E.dirL(_cam.x, _cam.z); u.uFd.value.set(a, _cam.y, b); }
-        u.uL.value = on; u.uE.value = E.emgK; u.uDoor.value = k; u.uHall.value = st.hall * .8 + .04; u.uFlash.value = P && P.light && in0 && (rider || (mine && h.u < 2)) ? 1 : 0;
-        const p0 = u.uP.value[0], p1 = u.uP.value[1], ry = Math.atan2(E.sin, E.cos); if (mine && in0 && h.u < 4) p0.set(h.lx, (P.yaw || 0) + ry, h.u, 1.65 - (P.crouchK || 0) * .5); else p0.w = 0; const q1 = ns.find(q => q.show); if (q1) p1.set(q1.x, q1.yaw + Math.PI, q1.u, 1.58); else p1.w = 0; }
+        u.uL.value = on; u.uE.value = E.emgK; u.uDoor.value = k; u.uHall.value = st.hall * .8 + .04; u.uFlash.value = P && P.light && in0 && (rider || (mine && h.u < 2)) ? 1 : 0; }
     }
   };
   return LIFTS;

@@ -62,11 +62,11 @@ test('어젯밤 녹음: 「세 시간 전 메시지」라고 답하는 녹음은
   const tab = /data-tab="keys">([^<]+)</.exec(read('index.html'))[1]; assert.ok(g.includes(`소지품(Tab) › ${tab} 탭에서`)); assert.ok(g.includes(`: '${tab}'}</span>`));
 });
 
-test('녹음된 글은 그대로: 교정 목록에서 적용하지 않은 다섯 곳', () => {
+test('녹음된 글은 그대로: 다시 녹음한 다섯 줄(v574)은 새 글이 대본 · 녹음표 · 번역에 똑같이 있다', () => {
   const at = (id, s, f) => { assert.ok(MAN[id].text.includes(s), id); assert.ok(read(f).includes(s), f + ' ' + id); };
-  at('phone2', '일주일 전에 하늘 선배가 갇혔던 곳.', 'story.js'); at('nv_q1b', '일주일 동안 비어 있던 칸에 처음으로 바른 글씨가 들어갔다.', 'story.js');
-  at('vo_dorm_student', '정전이 나니까 다 도망쳤고요', 'story.js'); at('call_home_b1', '비가 와서 차가 꼼짝도 안 해.', 'game.js');
-  assert.ok(MAN.v2_cf_vice.text.includes('빨간 우산을 쓰고 정문으로 나갔다고 학생이 봤어요.')); assert.ok(read('storyV2.js').includes('<u>빨간 우산을 쓰고 정문으로 나갔다</u>고 학생이 봤어요.'));
+  at('phone2', '일주일 전에 하늘 언니가 갇혔던 곳.', 'story.js'); at('nv_q1b', '「결석」을 지운 자리에 처음으로 바른 글씨가 들어갔다.', 'story.js');
+  at('vo_dorm_student', '집에 가라니까 다 가 버렸고요', 'story.js'); at('call_home_b1', '길이 막혀서 차가 꼼짝도 안 해.', 'game.js');
+  assert.ok(MAN.v2_cf_vice.text.includes('빨간 우산을 쓰고 정문으로 나갔다고, 본 학생이 있소.')); assert.ok(read('storyV2.js').includes('<u>빨간 우산을 쓰고 정문으로 나갔다</u>고, 본 학생이 있소.'));
 });
 
 test('번역의 요일 = 한국어 글의 요일 (호외 · 여는 영상의 신문)', () => {

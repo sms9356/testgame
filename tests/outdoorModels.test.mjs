@@ -59,8 +59,6 @@ test('파고라 · 서편 광장 · 자판기 · 도서관 · 농구장 · 정�
   assert.doesNotMatch(mega, /g\.name = 'chunk_library'/);   // 옛 도서관은 v556 에서 철거 (책은 새 모델이 그린다)
   assert.match(world, /fenceM = chainlinkMaterial\(\{ color: 0x4f8a62/);
   assert.match(world, /out08Mesh\(leaf, 'gate_leaf'/);
-  assert.match(hood, /if \(open\) for \(let i = 0; i < 16; i\+\+\) rnd\(\); else if \(!em\) rnd\(\);/);   // 동네 배치 난수 소비 그대로
-  assert.match(hood, /CW = 256, CH = 128, SC = 2/);
 });
 
 test('도우미: placeMatrix 배율 · texBoxes 1m UV (결 = 긴 축 V)', () => {

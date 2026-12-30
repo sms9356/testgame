@@ -2267,7 +2267,7 @@
   "id": "phone2",
   "spk": "mina",
   "voice_id": "5I7B1di44aCL15NkP0jn",
-  "prompt": "[over the phone] [frightened] 지하, 지하 펌프실이야. 십 년 전에 하늘 선배가 갇혔던 곳. 거기 그날 밤 증거가 아직 남아 있어. 폴리스라인 안쪽을 봐.",
+  "prompt": "[over the phone] [frightened] 지하, 지하 펌프실이야. 일주일 전에 하늘 언니가 갇혔던 곳. 거기 그날 밤 증거가 아직 남아 있어. 폴리스라인 안쪽을 봐.",
   "chars": 99,
   "pri": 3
  },
@@ -2451,7 +2451,7 @@
   "id": "call_home_b1",
   "spk": "mom",
   "voice_id": "9cino9hfS3ougiPeFvp1",
-  "prompt": "[over the phone] [worried] 또 너구나…… 엄마 지금 고가도로 위야. 비가 와서 차가 꼼짝도 안 해.",
+  "prompt": "[over the phone] [worried] 또 너구나…… 엄마 지금 고가도로 위야. 길이 막혀서 차가 꼼짝도 안 해.",
   "chars": 67,
   "pri": 3
  },
@@ -3347,7 +3347,7 @@
   "id": "vo_dorm_student",
   "spk": "friend2",
   "voice_id": "j3SYRikKBpDmPJsvd1rf",
-  "prompt": "[casual] [slowly] 하늘이가 안에서 그만하라고 했는데도… 우린 웃었어요. 정전이 나니까 다 도망쳤고요. 누구라도 이걸 들으면, 그 목소리를 밖으로 꺼내 주세요.",
+  "prompt": "[casual] [slowly] 하늘이가 안에서 그만하라고 했는데도… 우린 웃었어요. 집에 가라니까 다 가 버렸고요. 누구라도 이걸 들으면, 그 목소리를 밖으로 꺼내 주세요.",
   "chars": 96,
   "pri": 4
  },

@@ -1,0 +1,32 @@
+// 자리 방아쇠 (v574 · keep/v573/SPEC.md 4장): 어느 자리에 들어서거나 머물거나 나올 때 한 가지 일이 일어나는 것을 표 하나로 적는다
+//   zone = { id, g(부르는 때 묶음), 자리, when(c), once, cd, enter(c), stay(c, dt), exit(c) }
+//     자리(적은 것을 모두 만족해야 안이다): f 층 · y [낮은 쪽, 높은 쪽] · box [x1, x2, z1, z2] · circ [x, z, r] · ring [x, z, 안 r, 밖 r] · room 방 종류 · test(c) 그 밖의 조건
+//     경계 위는 밖이다 — 옛 조건문들이 모두 < · > 로 적혀 있어 같은 자리에서 같은 일이 나게
+//   once: 한 번만. true 면 기억은 done(id) · mark(id) 가 맡고(게임은 EV.done → 세이브), { done(), mark() } 를 주면 그 깃발을 쓴다. 기억을 따로 두지 않으므로 옛 세이브에서 되풀이되지 않는다 (stay · exit 는 쓰지 않는다)
+//     들어선 순간에 조건(when)이 아직이어도 안에 있는 동안 갖춰지면 일어난다 (보일러실에 서 있는데 전기가 돌아오는 경우)
+//   cd: 일어난 뒤 이만큼(초) 동안은 다시 들어와도 조용하다. 밖에 있어도 줄어든다
+//   놀이 중 할당 0: 조건에 넘기는 c 는 하나를 돌려쓴다 (들고 있지 말 것)
+export function inZone(q, c) {
+  if (q.f != null && q.f !== c.f) return false;
+  if (q.room && !(c.room && c.room.type === q.room)) return false;
+  if (q.y && !(c.y > q.y[0] && c.y < q.y[1])) return false;
+  const b = q.box; if (b && !(c.x > b[0] && c.x < b[1] && c.z > b[2] && c.z < b[3])) return false;
+  const o = q.circ || q.ring; if (o) { const dx = c.x - o[0], dz = c.z - o[1], d2 = dx * dx + dz * dz, R = q.circ ? o[2] : o[3]; if (d2 >= R * R || (q.ring && d2 <= o[2] * o[2])) return false; }
+  return !q.test || !!q.test(c);
+}
+export function createZones(list, { fill, done = () => false, mark = () => {} } = {}) {
+  const G = new Map(), c = { f: 0, x: 0, y: 0, z: 0, room: null }, ids = new Set();
+  for (const q of list) { if (!q.id || ids.has(q.id)) throw new Error('자리 방아쇠 이름이 없거나 겹친다: ' + q.id); ids.add(q.id);
+    const o = q.once, s = { q, in: false, cd: 0, done: o === true ? () => done(q.id) : o ? o.done : null, mark: o === true ? () => mark(q.id) : o ? o.mark : null }; (G.get(q.g || '') || G.set(q.g || '', []).get(q.g || '')).push(s); }
+  // 묶음 g 를 한 번 돌린다. room = 부르는 쪽이 이미 찾아 둔 방 · active 가 거짓이면(메뉴 · 쪽지) 모두 밖으로 본다
+  function tick(g, dt, room = null, active = true) {
+    const L = G.get(g); if (!L) return; let set = false;
+    for (let i = 0; i < L.length; i++) { const s = L[i], q = s.q; if (s.cd > 0) s.cd -= dt; if (s.done && s.done()) continue;
+      if (active && !set) { fill(c); c.room = room; set = true; }
+      const now = active && inZone(q, c) && (!q.when || !!q.when(c));
+      if (now && !s.in) { s.in = !s.mark; if (!(s.cd > 0)) { s.cd = q.cd || 0; if (s.mark) s.mark(); if (q.enter) q.enter(c); } }
+      else if (!now && s.in) { s.in = false; if (q.exit) q.exit(c); }
+      if (now && q.stay) q.stay(c, dt); }
+  }
+  return { tick, inside: id => { for (const L of G.values()) for (const s of L) if (s.q.id === id) return s.in; return false; }, list };
+}

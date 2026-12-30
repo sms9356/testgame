@@ -12,5 +12,5 @@ test('tree colliders cannot block spawn / entrance routes and are wired into gam
   for(const [x,z] of [[0,78],[0,40],[0,8],[-30,60],[30,60]])assert.ok(x>a&&x<b&&z>z0&&z<z1&&!treeCollider(x,z));
   assert.ok(TREE_HALF*2<1);
   const g=await readFile(new URL('../game.js',import.meta.url),'utf8');
-  assert.match(g,/installNeighborhood\(\{ scene, camera, colliders: floors\[0\]\.col \}\)/);
+  assert.match(g,/installNeighborhood\(\{ scene, camera, colliders: floors\[0\]\.col, view: o => \{ o\.day = DAY\.k; o\.floor = P\.floor; o\.inside = !isOutdoors\(\); o\.q = qCur; return o; \} \}\)/);
 });

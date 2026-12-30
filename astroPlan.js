@@ -34,7 +34,7 @@ const stepBox = k => ['in:F07', DK.x1 + INW, DK.x, D.FH + .012, D.FH + (k + 1) *
 export const META = {
   id: 'astro', file: 'SM_FAC_ASTRO', ao: 'astro_ao', name: '과학천문관', title: '서린고등학교 과학천문관 재건축', sign: '서 린 과 학 천 문 관', wains: ['lng'], p1: [900, 700], recv: [2.60, false], col: null, tile: false, fins: true, exst: 'none', hole: { x: DK.cx, z: DK.cz, r: DK.hole }, vents: [[-5.2, 5.4], [-2.5, 5.4]],
   skin: { BAND: 'NAVY' }, aok: /^(PIL|NAVY)$/,
-  own: L => { const c = (m, h, r) => { const q = m.clone(); q.color.setHex(h); if (r) q.roughness = r; return q; }; return { W01G: () => c(L.W01[0], 0x8fa9c4, .75), W06: () => c(L.W01[0], 0xc9cda6, .85), W07: () => c(L.W01[0], 0x2a3142, .95), F07: () => c(L.F05[0], 0x4c7a58, .8), F08: () => c(L.CARPET[0], 0x2c3350, 1), NAVY: () => c(L.BAND[0], 0x23395c, .6) }; },   // 아래 벽 하늘색 · 돔실 연두 페인트와 초록 우레탄 바닥 · 투영실 남색
+  own: L => { const c = (m, h, r) => { const q = m.clone(); q.color.setHex(h); if (r) q.roughness = r; return q; }; return { W01G: () => c(L.W01[0], 0x8fa9c4, .75), W06: () => c(L.W01[0], 0xc9cda6, .85), W07: () => c(L.W01[0], 0x2a3142, .95), F07: () => c(L.F05[0], 0x86bd92, .8), F08: () => c(L.CARPET[0], 0x2c3350, 1), NAVY: () => c(L.BAND[0], 0x23395c, .6) }; },   // 아래 벽 하늘색 · 돔실 연두 페인트와 초록 우레탄 바닥 · 투영실 남색
   boxes: [
     ['in:F07', DK.x, DK.x2 - INW, dy - .10, dy, DK.z1 + INW, DK.z2 - INW, 'DWNSE'], ['in:F07', DK.x1 + INW, DK.x, dy - .10, dy, DK.z1 + INW, DK.zl, 'DWNSE'],   // 관측 마루 · 계단참
     ['in:W06', DK.x - .001, DK.x + .10, D.FH + .012, dy - .10, DK.z0, DK.z2 - INW, 'DUENS'], ['in:CONC', DK.x - .02, DK.x + .10, dy - .10, dy + .012, DK.zl, DK.z2 - INW, 'ENS'],   // 마루 옆벽 · 모서리 콘크리트 턱
@@ -54,6 +54,7 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
 { // 현관 · 로비: 안내대 · 긴 의자 · 별자리 액자 · 관람 안내
   const r = room('lob'), w = W_(r), e = E_(r);
   put(F('INFO'), 0, e - .42, 3.70, -HP, { c: [.36, .92, 1.0], t: 'info' }); put(F('LBCH'), 0, w + .24, 5.00, HP, { c: [.19, .75, .44], t: 'bench' }); put('potted_plant_04', 0, w + .34, 7.10, .4, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); put('sf_water_cooler', 0, e - .28, 5.60, -HP, { c: [.22, .26, 1.3], t: 'water0' }); put('sf_bulletin_board', 0, w + .012, 2.80, HP, { y: .93, v: [.9, .85, .4], t: 'notice' });
+  put(F('UMBR'), 0, 1.42, S0 - .24, 0, { c: [.16, .16, .6], t: 'umb' }); put('potted_plant_04', 0, e - .34, 7.10, 1.9, { v: [3.2, 3.2, 3.2], c: [.2, .2, .8] }); for (const [x, z, m, L] of [[-1.75, 5.58, 'HPLA', .34], [1.75, 5.58, 'HPLD', .30]]) { HANG.push([0, x, z, m, L]); put(F(m), 0, x, z, 0, { y: D.CEIL, t: 'hpl' }); }
   hang(0, w, 1.62, 4.55, HP, 0); hang(0, w, 1.62, 5.40, HP, 1); put(F('XPNL'), 0, e - .06, 2.05, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
 }
 { // 우주 전시실: 태양계 모형 · 망원경 기둥 · 운석 진열장 · 성도판 · 천구의 · 자료 판 · 매단 행성
@@ -75,16 +76,18 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
   put(F('MPNL'), 0, w + .19, 5.60, HP, { c: [.19, .40, 1.9], t: 'mpnl' }); put(F('LPNO'), 0, w, 4.40, HP, { y: 1.05, c: [.10, .27, .85], cx: .08, t: 'lpnl0' }); put(F('LPND'), 0, w + .14, 4.65, HP, { y: 1.05, t: 'lpnd0' }); put(F('FRCV'), 0, w, 2.60, HP, { y: 1.02, c: [.10, .30, .8], cx: .09, t: 'recv' }); put(F('TRAY'), 0, w + .22, 4.40, HP, { y: 2.42 }); put(F('RMAT'), 0, w + .80, 5.00, HP);
   for (const [k, x] of [-8.60, -7.68, -6.76].entries()) put(F('ARC' + (k + 1)), 0, x, S0 - .24, PI, { c: [.45, .23, 1.8], t: 'shelf' }); put(S('CABG'), 0, e - .25, 5.20, -HP, { c: [.23, .45, 1.9], t: 'cabg' }); put(S('CABG'), 0, e - .25, 6.12, -HP, { c: [.23, .45, 1.9], t: 'cabg' });
   put(F('SCBX'), 0, -7.20, SC + .24, 0, { c: [.70, .22, .5], t: 'scbx' }); put(F('FCHS'), 0, -5.60, S0 - .21, PI, { c: [.32, .18, .85], t: 'fchs' }); put(F('TRPS'), 0, e - .55, 3.95, -.8, { c: [.38, .38, 1.4], t: 'trps' });
+  put(F('FCHS'), 0, -4.92, S0 - .21, PI, { c: [.32, .18, .85], t: 'fchs' }); put(F('OHPT'), 0, e - .36, 2.98, -HP, { c: [.26, .31, 1.39], t: 'ohp' }); put(S('BOXES'), 0, -8.62, SC + .24, 0, { c: [.37, .2, .27], t: 'boxes' }); put(S('BOXES'), 0, -8.60, SC + .25, .12, { y: .27 });
 }
 { // 관측 제어실: 관측 조작대 2 · 장비 랙 · 기록 책상
   const r = room('ctl'), w = W_(r), e = E_(r);
   for (const [k, x] of [6.10, 8.25].entries()) { put(F('OCON'), 0, x, S0 - .42, PI, { c: [.90, .40, 1.1], t: 'ocon' + k }); put(S('CHAIR'), 0, x + .08, S0 - 1.24, k ? .3 : -.2, { c: [.25, .25, .5] }); }
   put(F('SRCK'), 0, 9.41, 6.35, -HP, { c: [.32, .31, 1.9], t: 'srck' }); put(F('SRCK'), 0, 9.41, 5.70, -HP, { c: [.32, .31, 1.9] }); put(S('DESK'), 0, 8.40, SC + .37, 0, { c: [.60, .35, .74], t: 'logd' }); put(S('CHAIR'), 0, 8.42, SC + 1.14, PI + .2, { c: [.25, .25, .5] }); put(S('PC'), 0, 8.55, SC + .30, 0, { y: .74, t: 'pc' }); put(S('PHONE'), 0, 7.95, SC + .40, 0, { y: .74, t: 'phone' });
-  put(F('WBRD'), 0, w, 5.60, HP, { y: 1.45, v: [.8, .9, 1], t: 'wbrd' }); put(RM('BKL'), 0, 6.60, SC + .16, 0, { c: [.45, .15, .85], t: 'books' });
+  put(F('WBRD'), 0, w, 5.60, HP, { y: 1.45, v: [.8, .9, 1], t: 'wbrd' }); put(RM('BKL'), 0, 6.60, SC + .16, 0, { c: [.45, .15, .85], t: 'books' }); put(F('GLOB'), 0, 6.84, SC + .16, .5, { y: .85 });
+  put(F('CTAB'), 0, 6.60, 4.15, 0, { c: [.90, .37, .74], t: 'ctab' }); chair(F('PCHR'), 0, 6.20, 3.48, 0, 1); chair(F('PCHR'), 0, 7.02, 4.82, PI, 3); put(S('CABG'), 0, w + .25, 3.70, HP, { c: [.23, .45, 1.9], t: 'cabg' }); put('wall_clock', 0, 6.60, SC, 0, { y: 2.18 }); hang(0, e, 1.62, 3.10, -HP, 6); hang(0, e, 1.62, 2.30, -HP, 0);
 }
 { // 천문 교육실: 칠판 · 실습 탁자 4 · 접이식 망원경 2 · 자료 서가
   const r = room('edu'), w = W_(r), e = E_(r);
-  put(F('CHBD'), 1, w, -4.54, HP, { y: 1.52, t: 'chbd' }); put(RM('TDESK'), 1, w + 1.05, -6.05, HP, { c: [.30, .30, .72], t: 'tdesk' }); put(F('CELG'), 1, w + .55, -7.05, 1.2, { c: [.33, .33, 1.1], t: 'celg' });
+  put(F('CHBD'), 1, w, -4.54, HP, { y: 1.52, t: 'chbd' }); put('wall_clock', 1, w, -4.54, HP, { y: 2.42 }); put(RM('TDESK'), 1, w + 1.05, -6.05, HP, { c: [.30, .30, .72], t: 'tdesk' }); put(F('CELG'), 1, w + .55, -7.05, 1.2, { c: [.33, .33, 1.1], t: 'celg' });
   for (const [i, x] of [-6.65, -4.45].entries()) for (const [j, z] of [-6.15, -3.35].entries()) { put(F('CTAB'), 1, x, z, HP, { c: [.37, .90, .74], t: 'etab' + (i * 2 + j) }); for (const s of [-1, 1]) for (const d of [-.45, .45]) chair(F('PCHR'), 1, x + s * .68, z + d, -s * HP, i * 3 + j + (d > 0 ? 1 : 0)); }
   put(F('TRPS'), 1, -2.35, -6.95, .5, { c: [.38, .38, 1.4], t: 'trps' }); put(RM('BKL'), 1, e - .16, -4.30, -HP, { c: [.15, .45, .85], t: 'books' }); put(RM('BKL'), 1, e - .16, -5.21, -HP, { c: [.15, .45, .85], t: 'books' }); hang(1, -7.4, 1.62, NC, PI, 2); hang(1, -6.5, 1.62, NC, PI, 3); hang(1, -5.6, 1.62, NC, PI, 4);
 }
@@ -99,16 +102,19 @@ export const HANG = [];   // 천장에 매단 행성: [층, x, z, 모델, 줄 �
 }
 { // 관측 준비실
   const r = room('prep'), w = W_(r), e = E_(r);
-  put(F('MTBL'), 1, -7.40, 4.80, 0, { c: [1.20, .60, .74], t: 'mtab' }); for (const s of [-1, 1]) for (const k of [0, 1, 2]) chair(F('FCHR'), 1, -8.20 + k * .80, 4.80 + s * .92, s < 0 ? 0 : PI, k + (s > 0 ? 3 : 0)); put(F('WBRD'), 1, w, 4.80, HP, { y: 1.45, t: 'wbrd' }); put(S('CABG'), 1, e - .25, 5.40, -HP, { c: [.23, .45, 1.9], t: 'cabg' }); put(F('COAT'), 1, e - .30, 6.55, -HP, { c: [.2, .2, 1.7], t: 'coat' }); put(F('SCBX'), 1, -7.60, S0 - .26, PI, { c: [.70, .22, .5], t: 'scbx' }); hang(1, -7.80, 1.62, SC, 0, 5); hang(1, -6.90, 1.62, SC, 0, 6);
+  put(F('MTBL'), 1, -7.40, 4.80, 0, { c: [1.20, .60, .74], t: 'mtab' }); for (const s of [-1, 1]) for (const k of [0, 1, 2]) chair(F('FCHR'), 1, -8.20 + k * .80, 4.80 + s * .92, s < 0 ? 0 : PI, k + (s > 0 ? 3 : 0)); put(F('WBRD'), 1, w, 4.80, HP, { y: 1.45, t: 'wbrd' }); put(S('CABG'), 1, e - .25, 5.40, -HP, { c: [.23, .45, 1.9], t: 'cabg' }); put(F('COAT'), 1, e - .30, 6.55, -HP, { c: [.2, .2, 1.7], t: 'coat' }); put(F('SCBX'), 1, -7.60, S0 - .26, PI, { c: [.70, .22, .5], t: 'scbx' }); for (const [k, z] of [1.72, 2.13, 2.54, 2.95].entries()) put(F('DLK'), 1, w + .26, z, HP, { c: [.25, .20, 1.8], ...(k === 1 ? { t: 'lock' } : {}) });   // 관측용 점퍼 사물함
+  for (const [x, y, a] of [[-7.95, .49, .04], [-7.94, .588, -.05], [-7.30, .49, -.03]]) put(F('BLNK'), 1, x, S0 - .26, PI + a, { y });   // 상자 위 개어 놓은 담요
+  hang(1, -7.80, 1.62, SC, 0, 5); hang(1, -6.90, 1.62, SC, 0, 6);
 }
 { // 전시 복도: 진열장 · 천문부 자료 판 4 · 긴 의자
   const r = room('gal'), w = W_(r), e = E_(r);
   put(F('XPNL'), 1, w + .06, 2.35, HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, w + .06, 3.75, HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, 2.35, -HP, { c: [.05, .62, 2.4], t: 'xpnl' }); put(F('XPNL'), 1, e - .06, 3.75, -HP, { c: [.05, .62, 2.4], t: 'xpnl' });
-  put(F('VTLA'), 1, w + .32, 5.70, HP, { c: [.31, .61, 2.1], t: 'vtla' }); put(F('VTLB'), 1, e - .32, 5.70, -HP, { c: [.31, .61, 2.1], t: 'vtlb' }); put(F('LBCH'), 1, 0, S0 - .26, PI, { c: [.75, .19, .44], t: 'bench' }); HANG.push([1, 0, 4.4, 'HPLB', .32]); put(F('HPLB'), 1, 0, 4.4, 0, { y: D.CEIL, t: 'hpl' });
+  put(F('VTLA'), 1, w + .32, 5.70, HP, { c: [.31, .61, 2.1], t: 'vtla' }); put(F('VTLB'), 1, e - .32, 5.70, -HP, { c: [.31, .61, 2.1], t: 'vtlb' }); put(F('LBCH'), 1, 0, S0 - .26, PI, { c: [.75, .19, .44], t: 'bench' }); put(F('SCOP'), 1, .20, 4.20, 0, { c: [.50, .95, 2.0], cx: -.20, cz: -.20, t: 'scop' });   // 한가운데 = 천문부가 처음 쓰던 굴절 망원경
 }
 { // 장비 점검실: 작업대 · 공구 선반 · 분해한 망원경
   const r = room('chk'), w = W_(r), e = E_(r);
   put(F('CTAB'), 1, 7.60, S0 - .40, PI, { c: [.90, .37, .74], t: 'ctab' }); put(F('SCPT'), 1, 7.60, S0 - .42, PI, { y: .74, t: 'scpt' }); chair(F('PCHR'), 1, 7.50, S0 - 1.10, 0, 1); put(F('ARC1'), 1, e - .24, 2.60, -HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('ARC2'), 1, e - .24, 3.52, -HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(S('CABG'), 1, w + .25, 5.30, HP, { c: [.23, .45, 1.9], t: 'cabg' }); put(S('BOXES'), 1, 6.40, SC + .24, 0, { c: [.37, .2, .27], t: 'boxes' });
+  put(F('WBNH'), 1, 7.95, SC + .40, 0, { c: [.90, .38, 1.07], t: 'wkb' }); put(F('TLBD'), 1, 7.95, SC, 0, { y: 1.28, t: 'tlbd' }); put(F('SCBX'), 1, w + .26, 3.55, HP, { c: [.22, .70, .5], t: 'scbx' }); put(F('TRPS'), 1, w + .55, 6.95, .8, { c: [.38, .38, 1.4], t: 'trps' }); put('metal_tool_chest', 1, 9.10, S0 - .24, PI, { c: [.35, .21, .65], cx: .03, t: 'tchest' });
 }
 for (const w of WINS) { if (w.k !== 'std' || !/[NS]/.test(w.s)) continue; const r = ROOMS.find(r => r.lvl === w.l && r.n === (w.s === 'N') && w.c > r.x1 && w.c < r.x2); if (!r || !/^(ctl|edu|prep)$/.test(r.id)) continue; for (const s of [-1, 1]) put(RM('CURT'), w.l, w.c + s * (w.w / 2 - .03), r.n ? r.z1 + .10 : r.z2 - .10, r.n ? 0 : PI, { y: .84, v: [.8, 1.03, .8] }); }
 
@@ -145,7 +151,7 @@ export const EXTS = [[0, 6.70, -.98, 0], [0, -5.60, -.98, 0], [1, 5.70, -.98, 0]
 export const EXITS = [[0, 0, IZ - .03, PI, 2.48], [1, 0, -D.CORR + .02, 0, 2.46]];
 export const GUIDES = [[0, -7.20, -D.CORR, 0], [0, 8.60, -D.CORR, 0], [1, -7.20, -D.CORR, 0], [1, 7.40, -D.CORR, 0]];
 export const EMLS = [[0, -4.20, -D.CORR, 0], [0, 8.60, -D.CORR, 0], [1, -4.20, -D.CORR, 0], [1, 4.40, -D.CORR, 0]];
-export const FANS = [[0, -9.30, IZ - .02, PI, 2.24], [1, 9.30, IZ - .02, PI, 2.24], [1, 9.35, -IZ + .02, 0, 3.20]];   // 보관실 · 점검실 · 돔실 벽 환풍기 Ø250
+export const FANS = [[0, -9.30, IZ - .02, PI, 2.24], [1, 9.44, IZ - .02, PI, 2.24], [1, 9.35, -IZ + .02, 0, 3.20]];   // 보관실 · 점검실 · 돔실 벽 환풍기 Ø250
 for (const [f, x, z, ry] of HYDRANT) { put(F('HYDB'), f, x, z, ry, { c: [.35, .11, 1.5], cz: .10, t: 'hyd' + f }); put(F('HYDD'), f, x - .33, z + .19, ry, { t: 'hydd' + f }); }
 for (const [f, x, z, ry] of EXTS) put('korean_fire_extinguisher_01', f, x, z, ry, { t: 'ext' }); put('korean_fire_extinguisher_01', 1, 9.45, -2.45, -HP, { y: DK.H, t: 'ext' });
 for (const [f, x, z, ry, y] of EXITS) put(F('EXLD'), f, x, z, ry, { y });

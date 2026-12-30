@@ -78,13 +78,13 @@ export const PHOTOS = [], hang = (f, x, y, z, ry, art, cap, t) => { PHOTOS.push(
 }
 { // 기록 열람실: 열람 탁자 · 합본 받침 · 기록 서가 · 필름 보관장
   const r = room('arc'), w = W_(r), e = E_(r);
-  put(F('MTBL'), 1, 4.20, -3.05, 0, { c: [1.20, .60, .74], t: 'rtab' }); for (const s of [-1, 1]) for (const k of [0, 1]) chair(F('PCHR'), 1, 3.75 + k * .90, -3.05 + s * .92, s < 0 ? 0 : PI, k + (s > 0 ? 2 : 0));
+  put(F('MTBL'), 1, 4.20, -3.05, 0, { c: [1.20, .60, .74], t: 'rtab' }); put(F('LEDG'), 1, 3.82, -3.30, 0, { y: .742 }); put(F('LEDG'), 1, 4.78, -2.82, PI + .08, { y: .742 }); for (const s of [-1, 1]) for (const k of [0, 1]) chair(F('PCHR'), 1, 3.75 + k * .90, -3.05 + s * .92, s < 0 ? 0 : PI, k + (s > 0 ? 2 : 0));
   for (let k = 0; k < 3; k++) put(F('ARC' + (k + 1)), 1, e - .24, -4.50 + k * .92, -HP, { c: [.23, .45, 1.8], t: 'shelf' }); put(F('MFLC'), 1, e - .31, -1.55, -HP, { c: [.30, .25, 1.32], t: 'reel' }); put(F('BNDV'), 1, w + .30, -4.30, HP, { c: [.29, .61, .95], t: 'bound' });
 }
 { // 보존실: 보존함 · 중성지 상자 · 손질 탁자 · 제습기
   const r = room('psv'), w = W_(r), e = E_(r);
   for (let k = 0; k < 4; k++) put(F(k % 2 ? 'STK2' : 'STK1'), 1, w + .27, 1.72 + k * .905, HP, { c: [.26, .45, 2.1], ...(k === 1 ? { t: 'stack' } : {}) }); put(S('CABG'), 1, -5.75, S0 - .25, PI, { c: [.45, .23, 1.9], t: 'cabg' }); put(S('CABG'), 1, -4.84, S0 - .25, PI, { c: [.45, .23, 1.9], t: 'cabg' });
-  put(F('CTAB'), 1, -4.35, 2.70, 0, { c: [.90, .37, .74], t: 'ctab' }); chair(F('PCHR'), 1, -4.25, 3.36, PI, 2); put(F('DHUM'), 1, e - .24, 4.55, -HP, { c: [.18, .20, .62], t: 'dehu' }); put(S('BOXES'), 1, -3.45, S0 - .24, PI, { c: [.37, .2, .27], t: 'boxes' });
+  put(F('CTAB'), 1, -4.35, 2.70, 0, { c: [.90, .37, .74], t: 'ctab' }); put(S('BOXES'), 1, -4.86, 2.62, .08, { y: .74 }); chair(F('PCHR'), 1, -4.25, 3.36, PI, 2); put(F('DHUM'), 1, e - .24, 4.55, -HP, { c: [.18, .20, .62], t: 'dehu' }); put(S('BOXES'), 1, -3.45, S0 - .24, PI, { c: [.37, .2, .27], t: 'boxes' });
 }
 { // 옛 교실: 칠판(동쪽 벽) · 풍금 · 둘이 앉는 책상 6 · 조개탄 난로와 도시락 · 옛 교복 · 등사물 진열장
   const r = room('cls'), w = W_(r), e = E_(r);
@@ -135,7 +135,7 @@ export const EXTS = [[0, 4.88, -.80, 0], [0, -5.00, -.80, 0], [1, 4.88, -.80, 0]
 export const EXITS = [[0, 0, IZ - .03, PI, 2.48], [1, 0, -D.CORR + .02, 0, 2.46]];
 export const GUIDES = [[0, -6.10, -D.CORR, 0], [0, 6.35, -D.CORR, 0], [1, -6.10, -D.CORR, 0], [1, 6.30, -D.CORR, 0]];
 export const EMLS = [[0, -6.70, -D.CORR, 0], [0, 6.20, -D.CORR, 0], [1, -6.70, -D.CORR, 0], [1, 6.20, -D.CORR, 0]];
-export const FANS = [[0, 6.95, IZ - .02, PI, 2.24], [1, -6.75, IZ - .02, PI, 2.24]];   // 보관실 · 보존실 벽 환풍기 Ø250 (회로 R2)
+export const FANS = [[0, 7.30, IZ - .02, PI, 2.24], [1, -7.30, IZ - .02, PI, 2.24]];   // 보관실 · 보존실 벽 환풍기 Ø250 (회로 R2)
 for (const [f, x, z, ry] of HYDRANT) { put(F('HYDB'), f, x, z, ry, { c: [.35, .11, 1.5], cz: .10, t: 'hyd' + f }); put(F('HYDD'), f, x - .33, z + .19, ry, { t: 'hydd' + f }); }
 for (const [f, x, z, ry] of EXTS) put('korean_fire_extinguisher_01', f, x, z, ry, { t: 'ext' });
 for (const [f, x, z, ry, y] of EXITS) put(F('EXLD'), f, x, z, ry, { y });

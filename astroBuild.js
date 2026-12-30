@@ -7,7 +7,7 @@ import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=575'
 import { fitLights, rigDoor } from './unionBuild.js?v=575';
 import { cloneModel } from './rebuild/models.js?v=575';
 import { artQuads, frontSet } from './facExhibit.js?v=575';
-import { poster, board, domeSky, mountOf, TARGETS } from './astroSky.js?v=575';
+import { poster, board, whiteNote, chalkNote, planNote, domeSky, mountOf, TARGETS } from './astroSky.js?v=575';
 const { D, IX, IZ, ZW, ROOMS, room, KIT, ANCHORS, PANEL_AT, META, CHARTS, DOME } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;
 export const astroCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝
@@ -27,12 +27,15 @@ function orrery(B) {   // 기둥 둘레로 도는 팔 여덟 + 가운데 해. �
 function planetarium(B) {   // 천체투영실: 천장 아래 납작한 돔 스크린(가을 밤하늘) + 테두리 간접조명
   const { x, z, r, k, y } = PLN, c = document.createElement('canvas'); c.width = 2048; c.height = 512; domeSky(c.getContext('2d'), 2048, 512); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
   const g = new THREE.SphereGeometry(r, 64, 16, 0, PI * 2, 0, HP); g.scale(1, k, 1); const m = new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide }); m.color.setScalar(.10); const q = B.mesh(g, m, x, y, z); q.name = 'ASTRO_dome'; q.receiveShadow = false;
-  const lo = y - .13; B.cyl(r + .012, r + .012, y - lo + .01, 'WHITE', x, (y + lo) / 2 + .005, z, { seg: 72, open: true }); B.cyl(r + .34, r + .34, D.CEIL - lo, 'WHITE', x, (D.CEIL + lo) / 2, z, { seg: 72, open: true });   // 테두리 · 천장까지 막은 원통
-  B.geo(new THREE.RingGeometry(r + .002, r + .34, 72, 1).rotateX(HP), 'WHITE', x, lo, z); const tg = new THREE.RingGeometry(r + .12, r + .22, 72, 1).rotateX(HP); tg.translate(B.wx(x), lo - .004, B.wz(z)); (B.lamps['0|pln'] ||= []).push(tg);   // 아래를 보는 고리 등
+  const nv = B.L.WHITE[0].clone(); nv.color.setHex(0x232c42); nv.roughness = .95; B.L.PLNV = [nv, 2.2];   // 어두운 방에서 테두리만 하얗게 뜨지 않게 남색 무광
+  const lo = y - .13; B.cyl(r + .012, r + .012, y - lo + .01, 'PLNV', x, (y + lo) / 2 + .005, z, { seg: 72, open: true }); B.cyl(r + .34, r + .34, D.CEIL - lo, 'PLNV', x, (D.CEIL + lo) / 2, z, { seg: 72, open: true });   // 테두리 · 천장까지 막은 원통
+  B.geo(new THREE.RingGeometry(r + .002, r + .34, 72, 1).rotateX(HP), 'PLNV', x, lo, z); const tg = new THREE.RingGeometry(r + .12, r + .22, 72, 1).rotateX(HP); tg.translate(B.wx(x), lo - .004, B.wz(z)); (B.lamps['0|pln'] ||= []).push(tg);   // 아래를 보는 고리 등
 }
 function telescope(B) {   // 도는 돔과 적도의 망원경: 움직이는 것마다 묶음 하나 (B.g.userData.rigs: dome · shut · ra · dec)
   const F = n => 'fac/SM_FAC_' + n, at = (m, x, y, z) => ({ m: F(m), f: 0, x, z, y, ry: 0 }), R = () => B.g.userData.rigs, pier = FH + DOME.H + 1.10;
   B.models.push({ name: F('DOMB'), x: B.wx(DOME.cx), y: DOME.y, z: B.wz(DOME.cz), ry: 0, s: 1 }, { name: F('SCPM'), x: B.wx(DOME.cx), y: pier, z: B.wz(DOME.cz), ry: 0, s: 1 });
+  // 지붕 구멍 안쪽 테: 각진 면의 얼룩이 보이지 않게 매끈한 고리를 한 겹 두른다 (안을 보게 뒤집은 원통)
+  { const rim = B.L.WHITE[0].clone(); rim.color.setHex(0xaeb596); rim.roughness = .9; B.L.RIM = [rim, 2.2]; const g = new THREE.CylinderGeometry(3.034, 3.034, .262, 72, 1, true), n = g.attributes.normal, ix = g.index; for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), 0, -n.getZ(i)); for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } B.geo(g, 'RIM', DOME.cx, D.H + .129, DOME.cz); }
   const dome = rigDoor(B, 'dome', at('DOMR', DOME.cx, DOME.y, DOME.cz)); dome.name = 'ASTRO_domeR'; const kid = (key, par, model) => { const g = new THREE.Group(); g.userData.dynamic = true; par.add(g); R()[key] = g; cloneModel(model).then(o => g.add(o)).catch(e => console.warn('[천문관]', e && e.message)); return g; };
   kid('shut', dome, F('DOMS')); const polar = new THREE.Group(); polar.userData.dynamic = true; polar.position.set(B.wx(DOME.cx), pier + .42, B.wz(DOME.cz)); polar.rotation.x = -52.5 * PI / 180; B.g.add(polar);
   const ra = kid('ra', polar, F('SCPR')), dec = kid('dec', ra, F('SCTB')); dec.position.set(.30, .215, 0); const m = mountOf(TARGETS[0].ra, TARGETS[0].dec); ra.rotation.y = m.ra; dec.rotation.x = m.dec;
@@ -47,6 +50,9 @@ export function buildAstro2(B, { LITE = false, exitMat } = {}) {
   // ── 그림: 별자리 액자 일곱 · 큰 별자리판 ──
   const Q = CHARTS.map(([f, x, y, z, ry, n]) => ({ w: .55, h: .75, px: 720, draw: (g, w, h) => poster(g, w, h, n), x: x + .0145 * Math.sin(ry), y: f * FH + y, z: z + .0145 * Math.cos(ry), ry })); { const k = KIT.find(q => q.t === 'sbrd'); Q.push({ w: 1.74, h: 1.14, px: 720, draw: board, x: k.x + .0235 * Math.sin(k.ry), y: k.f * FH + k.y, z: k.z + .0235 * Math.cos(k.ry), ry: k.ry }); }
   artQuads(B, Q, { name: 'charts' });
+  // 백판 · 칠판 · 게시판의 글씨 (바탕은 비치게)
+  const N = [], note = (k, w, h, z, dy, draw, o = {}) => (N.push({ w, h, px: 460, draw, x: k.x + z * Math.sin(k.ry), y: k.f * FH + k.y + dy, z: k.z + z * Math.cos(k.ry), ry: k.ry, ...o }), N[N.length - 1]), wb = KIT.filter(q => q.t === 'wbrd'), first = note(wb.find(q => !q.v), 2.16, 1.0, .0175, .02, whiteNote); note(wb.find(q => q.v), 1.76, .90, .0175, .02, 0, { same: first }); note(KIT.find(q => q.t === 'chbd'), 1.86, .86, .0175, .015, chalkNote); note(KIT.find(q => q.t === 'notice'), 1.48, .80, .0185, .47, planNote);
+  { const m = artQuads(B, N, { name: 'notes', rough: .9 }).material; m.transparent = true; m.depthWrite = false; m.polygonOffset = true; m.polygonOffsetFactor = -1; }
   B.panels = KIT.filter(k => k.t === 'xpnl').map((k, i) => ({ label: PANELS_AT[i], x: B.wx(k.x), y: k.f * FH + FL, z: B.wz(k.z), ry: k.ry }));
   // ── 표지: 방 이름 · 층별 안내 · 안전 수칙 · 전기 · 소방 ──
   const S = [], INW = D.LIN + .008, add = (lvl, t, s, w, h, x, y, z, ry, bg, fg) => S.push({ t, s, w, h, x, y: lvl * FH + y, z, ry, bg, fg }), navy = ['#1b2c4c', '#eef2f8'], red = ['#a83226', '#fff4e6'], yel = ['#f0c818', '#1a1a1a'], w = r => r.x1 + INW, e = r => r.x2 - INW, NB_ = -ZW + D.P / 2 + D.LIN + .006, NI = -ZW - D.P / 2 - INW, SI = -NI, N0 = -IZ + INW;

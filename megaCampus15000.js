@@ -446,7 +446,7 @@ export function buildMegaCampus15000({ THREE, OUT, F0, PM, pbox, pmesh, pcyl, ma
     placeGlb('assets/models/sf/sf_anim_weather_radar.glb', [
       [-23.5, 0, -43.7, 0, 1, 1, 1, true]
     ]);
-    // (8차) 발광 자판기 → 2008 음료 자판기 모델 (out08 vending · 진열창 캔 3단 6열 발광 · 동전부 · 꺼내는 곳) — 자리는 moreYard.js YARD_AT.vend 한 곳 (재질 3 InstancedMesh) · v578: 매점 앞 것은 벽을 등지고 길(서쪽)을 본다 — 예전에는 옆구리가 길 쪽이라 검은 상자로 보였다. 몸이 뚫고 지나가던 것도 막았다
+    // (8차) 발광 자판기 → 2008 음료 자판기 모델 (out08 vending · 진열창 캔 3단 6열 발광 · 동전부 · 꺼내는 곳) — 자리는 moreYard.js YARD_AT.vend 한 곳 (재질 3 InstancedMesh) · v578: 매점 것은 공중전화와 나란히 벽 기단 앞에 서서 길(서쪽)을 본다 — 예전에는 옆구리가 길 쪽이라 검은 상자로 보였다. 몸이 뚫고 지나가던 것도 막았다
     out08Instances(OUT, 'vending', YARD_AT.vend.filter(([px, pz]) => !REBUILT.some(([x1, x2, z1, z2]) => px > x1 && px < x2 && pz > z1 && pz < z2)).map(([x, z, ry]) => { addCol(x - .40, x + .40, z - .56, z + .56, false); return placeMatrix(x, 0, z, ry); }), { cast: true, userData: { facNew: true, facKeep: true } });   // 기숙사 · 학생회관 앞 두 대가 옛 터 정리에 지워지던 것 → 남기고, 벽에 붙인다
     // (버스정류장 쉘터 2곳 철거 — 교내에 어울리지 않음 · 급식실 옆 자리와 겹쳤다)
 

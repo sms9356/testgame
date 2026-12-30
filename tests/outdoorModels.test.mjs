@@ -6,7 +6,7 @@ import { OUT08_PARTS, OUT08_URL, LAMP_LENS, placeMatrix, texBoxes } from '../out
 
 // 바깥 소품 모델 (5차 · 8차 감사 후속): Blender 라이브 창 GLB 한 벌 + CC0 텍스처 재질 · 모델 × 재질 InstancedMesh · 자리 그대로
 const rd = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
-const [build, om, sv2, vis, grounds, game, mega, world, hood, doc] = await Promise.all(['outdoorBuild.js', 'outdoorModels.js', 'streetV2.js', 'campusVisuals.js', 'campusGrounds2008.js', 'game.js', 'megaCampus15000.js', 'world.js', 'neighborhood2008.js', 'docs/TEXTURE_SOURCES.md'].map(rd));
+const [yard, build, om, sv2, vis, grounds, game, mega, world, hood, doc] = await Promise.all(['moreYard.js', 'outdoorBuild.js', 'outdoorModels.js', 'streetV2.js', 'campusVisuals.js', 'campusGrounds2008.js', 'game.js', 'megaCampus15000.js', 'world.js', 'neighborhood2008.js', 'docs/TEXTURE_SOURCES.md'].map(rd));
 const TEX = { timber: ['map', 'normal'], paintmetal: ['map', 'normal'], greymetal: ['map'], shutter: ['map', 'normal'], vine_leaf: ['map'], books: ['map'], signs08: ['map', 'em'] };
 
 test('out08.glb: 모델 7종 · 재질 이름 순서가 OUT08_PARTS 와 같다 · 이미지 없음 · 작다', async () => {
@@ -53,7 +53,8 @@ test('파고라 · 서편 광장 · 자판기 · 도서관 · 농구장 · 정�
   assert.match(game, /out08Instances\(O, 'recycle_station', \[placeMatrix\(rx, 0, rz, 0\)\]/);
   assert.match(game, /F0\.col\.push\(\{ x1: rx - 1\.6, x2: rx \+ 1\.6, z1: rz - \.6, z2: rz \+ \.3 \}\)/);
   assert.match(game, /if \(name === 'sf_basketball_hoop'\) parts\.forEach\(p => \{ if \(p\.material && p\.material\.name === 'aiStandardSurface1'\) p\.material = acrylicBoard\(p\.material\)/);
-  assert.match(mega, /out08Instances\(OUT, 'vending', \[\[57\.76, 0, 20\.8, 0\], \[-74\.53, 0, -36\.5, Math\.PI \/ 2\], \[-76\.53, 0, 36\.5, Math\.PI \/ 2\]\]/);   // 등이 벽에 붙는다
+  assert.match(mega, /out08Instances\(OUT, 'vending', YARD_AT\.vend\.filter/); assert.match(mega, /addCol\(x - \.40, x \+ \.40, z - \.56, z \+ \.56, false\)/);   // 자리는 한 곳(moreYard.js) · 부딪힌다
+  { const V = [...yard.match(/vend: (\[\[.*?\]\]),/)[1].matchAll(/\[(-?[\d.]+), (-?[\d.]+), (-?)HP\]/g)].map(m => [+m[1], +m[2], m[3] ? -1 : 1]); assert.equal(V.length, 3); for (const [x, , s] of V) { const wall = [58.66, -75, -77].find(w => Math.abs(x - s * .4 - w) < .36); assert.ok(wall != null, '벽을 등진다 ' + x); } }   // 셋 다 벽을 등지고 길을 본다
   assert.doesNotMatch(mega, /sf_anim_vending_arcade/);
   assert.doesNotMatch(mega, /g\.name = 'chunk_library'/);   // 옛 도서관은 v556 에서 철거 (책은 새 모델이 그린다)
   assert.match(world, /fenceM = chainlinkMaterial\(\{ color: 0x4f8a62/);

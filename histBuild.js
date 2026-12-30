@@ -3,10 +3,10 @@
 //   · 좌표는 histPlan.js 에만 있다. 상호작용은 histLife.js
 import * as THREE from './vendor/three.module.js';
 import { mergeGeometries } from './vendor/addons/utils/BufferGeometryUtils.js';
-import * as PLAN from './histPlan.js?v=577';
-import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=577';
-import { fitLights, rigDoor } from './unionBuild.js?v=577';
-import { ART, artQuads, frontSet } from './facExhibit.js?v=577';
+import * as PLAN from './histPlan.js?v=578';
+import { buildPlan, planCols, loadShell, signAtlas } from './dormBuild.js?v=578';
+import { fitLights, rigDoor } from './unionBuild.js?v=578';
+import { ART, artQuads, frontSet } from './facExhibit.js?v=578';
 const { D, IX, IZ, ZW, ROOMS, room, KIT, ANCHORS, PANEL_AT, META, PHOTOS, RAILS, RAILSW } = PLAN, PI = Math.PI, HP = PI / 2, FH = D.FH, FL = .012;
 export const histCols = () => planCols(PLAN);
 export const RIGGED = /SM_FAC_(HYDD|LPND)$/;   // 여닫는 문짝

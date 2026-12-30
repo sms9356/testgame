@@ -3,7 +3,7 @@
 //   · 모든 길은 문에서 문으로 이어진다. 막다른 길 · 문 없는 벽으로 가는 길은 두지 않는다
 //   · 가로등은 두 가지: cobra = 순환로 나트륨등(팔이 차로 쪽, 16~18m 간격, 한 줄), post = 보행로 공원등(높이 3.6m, 12~15m 간격, 길 바깥쪽 한 줄), canopy = 회랑 천장등
 // [x1, x2, z1, z2, 종류]
-import { PAVE } from './outdoorPlan.js?v=577';
+import { PAVE } from './outdoorPlan.js?v=578';
 export const NET = [
   // ① 정문 앞마당 · 본관 앞마당
   [-5.0, 4.4, 57.0, 69.6, 'plaza'], [-54.9, 50.0, 10.5, 13.6, 'plaza'],

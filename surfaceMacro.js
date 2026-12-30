@@ -5,7 +5,7 @@
 //  - 법선 미세 요철(옅은 bump): level 2 (낮음 이상) 에서만. 이방성 스커프 · 세로 물줄기 등
 //  - level 0 (igpu 저사양 / WebGPU) 에서는 재질 패치를 하지 않거나 셰이더 분기에서 샘플링을 건너뛴다.
 import * as THREE from './vendor/three.module.js';
-import { LR, LAMPFX, glossOf, REFLECT_PARS, REFLECT } from './lampReflect.js?v=577';
+import { LR, LAMPFX, glossOf, REFLECT_PARS, REFLECT } from './lampReflect.js?v=578';
 
 const LEVEL = { value: 2 };            // 0 끔 · 1 알베도/거칠기 · 2 + 법선 요철 (모든 재질이 같은 uniform 객체를 본다)
 const GLOSSY = [];                     // 형광등이 비치는 바닥 재질

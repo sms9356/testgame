@@ -1,10 +1,10 @@
 // 역사관 생활 상호작용 (v574): 방명록 쓰기 · 학교 모형 불 · 풍금 · 옛 칠판 · 난로 · 제습기 · 환풍기 …
 //   · 전기 · 소방(발신기 · 수신기 · 소화전함 · 분전반 문 · 컴퓨터 · 복사기 · 전화)은 unionLife.js installMepLife 것을 그대로 쓴다. 자리는 histPlan.js 이름표(t), 글은 histText.js
 //   · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=577';
-import { spotsOf } from './dormLife.js?v=577';
-import { KIT, ROOMS, ZW, HYDRANT } from './histPlan.js?v=577';
-import { TXT as LT, MSG as LM } from './histText.js?v=577';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=578';
+import { spotsOf } from './dormLife.js?v=578';
+import { KIT, ROOMS, ZW, HYDRANT } from './histPlan.js?v=578';
+import { TXT as LT, MSG as LM } from './histText.js?v=578';
 const HP = Math.PI / 2;
 export const TXT = { ...UT, ...LT }, MSG = { ...UM, ...LM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]

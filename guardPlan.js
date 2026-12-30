@@ -42,6 +42,13 @@ export const doorSweep = (x, z, r = 0) => x < DOOR.hx + r && z > DOOR.hz - r && 
 export const STAY = F([{ id: 'dDuty', x1: 9.82, x2: 10.71, z1: 66.11, z2: 66.15 }, { id: 'dKeys', x1: 10.53, x2: 11.42, z1: 64.31, z2: 64.35 }]);
 // 민원 창구: 바깥 돌 선반 · 안쪽 나무 턱
 export const COUNTER = F({ out: { x1: 5.08, x2: 5.30, z1: 62.75, z2: 66.35, y: 1.00, t: .05 }, in: { x1: 5.50, x2: 5.64, z1: 62.85, z2: 66.25, y: 1.00, t: .03 } });
+// 껍데기 모델(SM_GRD_SHELL)이 함께 쓰는 자리: 문 위 교창 · 홈통 · 미는 가운데 창짝(SM_GRD_SASH: 원점 = 아래 가운데, 바깥이 +z) · 블라인드(SM_GRD_BLND 1.10 × .60: 원점 = 위 가운데, s = 폭 · 길이 배율)
+export const TRANSOM = F({ x1: 7.95, x2: 8.90, y0: 2.16, y1: 2.48, z: 66.80 }), DRAINS = F([{ x: 13.98, z: 66.90, out: 1 }, { x: 5.42, z: 62.30, out: -1 }]);
+export const WIN = F({ fr: .045, d: .070, dep: .070, lap: .040, out: .089, inn: .119 });   // 창틀 폭 · 바깥 면에서 물러난 깊이 · 틀 두께 · 창짝 겹침 · 바깥 홈 · 안쪽 홈 (바깥 면에서)
+export const SASH = F({ x: SITE.x1 + WIN.inn, y: D.SILL + WIN.fr, z: 64.55, ry: -HP, w: 1.13, h: 1.11, slide: F({ z: -.90 }) });
+export const BLINDS = F([[5.475, 2.195, 63.44, HP, 1, 1], [5.475, 2.195, 64.55, HP, 1, .72], [5.475, 2.195, 65.66, HP, 1, 1], [6.30, 2.195, 66.725, Math.PI, .60, 1], [7.00, 2.195, 66.725, Math.PI, .60, 1], [6.25, 2.195, 62.475, 0, .70, 1.2], [7.05, 2.195, 62.475, 0, .70, 1.2], [12.22, 2.095, 66.725, Math.PI, .56, 1.3], [12.88, 2.095, 66.725, Math.PI, .56, 1.3]].map(([x, y, z, ry, w, l]) => F({ x, y, z, ry, s: F([w, l, 1]) })));
+// 문짝 모델 자리 (원점 = 경첩 밑, 닫힘 = -x 로 뻗고 바깥면이 +z): 안쪽 둘은 열린 채로 선다
+export const LEAVES = F([{ id: 'dMain', m: gd('DOOR'), x: DOOR.hx, y: .02, z: DOOR.hz, ry: 0 }, { id: 'dDuty', m: gd('DORW'), x: 9.82, y: .02, z: 66.11, ry: Math.PI }, { id: 'dKeys', m: gd('DORK'), x: 11.42, y: .02, z: 64.35, ry: 0 }]);
 // 바깥 바닥: 광장 끝 → 문 앞 포장, 건물 둘레 콘크리트 띠
 export const PAVE = F({ x1: 4.40, x2: 9.40, z1: 66.90, z2: 68.60 }), APRON = F({ x1: 5.00, x2: 14.40, z1: 61.80, z2: 67.40, w: .50 });
 // ── 놓는 물건 { m 모델, x, z, y(바닥에서), ry, w, d, h, on: 다른 물건 위 · 벽(w) · 바깥(ext), o0 원점이 경첩(왼쪽 끝), nw 새로 만들 것 } — w · d 는 돌리기 전 크기 ──
@@ -75,7 +82,7 @@ export const KIT = F([
   K(gd('TVST'), 11.68, 64.85, 0, .50, .42, 1.27, { id: 'tv', y: D.ONDOL }), K(gd('FRMP'), 12.68, 64.62, 0, 1.36, .02, .80, { id: 'patrol', y: 1.65, on: 'w', v: [.8, .8, 1] }), K(st('CABS'), 13.65, 65.05, -HP, .81, .48, 1.90, { id: 'cab', y: D.ONDOL }),
   K(gd('BEDD'), 12.88, 66.22, 0, 1.90, .88, .32, { id: 'bed', y: D.ONDOL, nw: 'model', soft: 1 }), K(gd('LOWT'), 11.27, 66.42, 0, .60, .42, .28, { id: 'lowt', y: D.ONDOL, nw: 'model' }), K(gd('OUTL'), 13.90, 65.75, -HP, .18, .04, .36, { id: 'outl', y0: -.30, y: .60, on: 'w' }),
   // 바깥
-  K(gd('CNPY'), 8.425, 66.90, 0, 1.20, .70, .40, { id: 'canopy', y: 2.42, on: 'ext', y0: -.27, wallx: 1 }), K(gd('WLMP'), 7.62, 66.90, 0, .15, .17, .15, { id: 'lampS', y0: -.07, y: 2.36, on: 'ext', wallx: 1 }), K(gd('WLMP'), 5.30, 62.62, -HP, .15, .17, .15, { id: 'lampW', y0: -.07, y: 2.40, on: 'ext', wallx: 1 }),
+  K(gd('GLOB'), 7.62, 66.90, 0, .20, .30, .34, { id: 'lampS', y0: -.24, y: 2.44, on: 'ext', wallx: 1 }), K(gd('WLMP'), 5.30, 62.62, -HP, .15, .17, .15, { id: 'lampW', y0: -.07, y: 2.40, on: 'ext', wallx: 1 }),
   K(gd('MAIL'), 10.05, 66.99, 0, 1.05, .18, .40, { id: 'mail', y: 1.15, on: 'ext', nw: 'model', wallx: 1 }), K('NAMEPL', 5.30, 66.58, -HP, .16, .03, .60, { id: 'name', y: 1.65, on: 'ext', nw: 'part', wallx: 1 }), K('NOTICE', 8.60, 62.30, Math.PI, 1.20, .08, .80, { id: 'notice', y: 1.55, on: 'ext', nw: 'part', wallx: 1 }),
   K(gd('GRIL'), 12.55, 66.90, 0, 1.50, .05, 1.10, { id: 'grilS', y: 1.575, on: 'ext', wallx: 1 }), K(gd('GRIL'), 12.00, 62.30, Math.PI, .75, .05, .60, { id: 'grilN', y: 1.825, on: 'ext', v: [.5, .55, 1], wallx: 1 }),
   K('exterior_aircon_unit', 12.55, 67.12, 0, 1.62, .33, .84, { id: 'acout', ext: 1, s: .9 }), K(gd('BARR'), 6.55, 67.17, 0, 1.08, .44, .95, { id: 'barr', ext: 1 }), K(gd('CONE'), 5.60, 67.16, .2, .36, .36, .84, { id: 'cone1', ext: 1 }), K(gd('CONE'), 5.02, 62.22, .5, .36, .36, .84, { id: 'cone2', ext: 1 }),
@@ -89,13 +96,13 @@ export const yspan = k => { const a = +(k.y + (k.y0 ?? (k.on === 'w' || k.on ===
 // ── 불빛 자리 · 전기 · 소방 ──
 export const LAMPS = F([
   { id: 'L1', kind: 'tube', x: 7.00, z: 64.60, y: 2.69, ry: HP, room: 'office', sw: 'SW1' }, { id: 'L2', kind: 'tube', x: 8.70, z: 64.40, y: 2.69, ry: 0, room: 'office', sw: 'SW1' }, { id: 'L3', kind: 'tube', x: 10.60, z: 63.55, y: 2.69, ry: 0, room: 'nook', sw: 'SW2' },
-  { id: 'L4', kind: 'tube', x: 12.70, z: 63.45, y: 2.69, ry: 0, room: 'keys', sw: 'SW2' }, { id: 'L5', kind: 'ring', x: 12.35, z: 65.65, y: 2.69, ry: 0, room: 'duty', sw: 'SW3' }, { id: 'X1', kind: 'wall', x: 7.62, z: 67.02, y: 2.36, room: 'ext', sw: 'SW1' }, { id: 'X2', kind: 'wall', x: 5.18, z: 62.62, y: 2.40, room: 'ext', sw: 'SW1' },
+  { id: 'L4', kind: 'tube', x: 12.70, z: 63.45, y: 2.69, ry: 0, room: 'keys', sw: 'SW2' }, { id: 'L5', kind: 'ring', x: 12.35, z: 65.65, y: 2.69, ry: 0, room: 'duty', sw: 'SW3' }, { id: 'X1', kind: 'wall', x: 7.62, z: 67.09, y: 2.31, room: 'ext', sw: 'SW1' }, { id: 'X2', kind: 'wall', x: 5.18, z: 62.62, y: 2.40, room: 'ext', sw: 'SW1' },
 ]);
 export const LIGHT_SLOTS = F([{ id: 'office', x: 7.80, y: 2.45, z: 64.50, r: 7 }, { id: 'back', x: 11.60, y: 2.45, z: 64.10, r: 5 }]);   // 진짜 광원은 둘만 (나머지는 구운 빛 · 발광 재질)
 export const POWER = F({ panel: { x: 9.82, z: 62.98, y: 1.60 }, circuits: [{ id: 'ext:guard', a: 20, feeds: ['L1', 'L2', 'L3', 'L4', 'L5', 'X1', 'X2', 'outlets', 'heat', 'fan', 'tv', 'kettle', 'fridge', 'lamp'] }, { id: 'ext:cctv', a: 15, feeds: ['mwall', 'vcrs', 'rack', 'lcd', 'console'] }, { id: 'ac', a: 20, feeds: ['ac', 'acout'] }],
   switches: [{ id: 'SW1', x: 8.985, z: 66.70, y: 1.20 }, { id: 'SW2', x: 9.70, z: 64.50, y: 1.20 }, { id: 'SW3', x: 9.70, z: 65.19, y: 1.20 }],
   outlets: [{ x: 5.50, z: 63.60, y: .30 }, { x: 6.90, z: 66.70, y: .30 }, { x: 7.62, z: 62.50, y: .30 }, { x: 11.42, z: 62.70, y: .95 }, { x: 13.90, z: 65.75, y: .60 }, { x: 13.90, z: 63.00, y: .30 }] });
-export const FIRE = F({ receiver: { x: 9.35, y: 1.45, z: 66.70, ry: Math.PI }, ext: [{ x: 9.48, z: 66.36 }], heat: ROOMS.filter(r => r.id !== 'pit').map(r => F({ x: r.id === 'office' ? 7.85 : r.cx, z: r.id === 'office' ? 65.30 : r.cz + .35, y: 2.72, room: r.id })), exit: { x: 8.425, y: 2.25, z: 66.70, ry: Math.PI }, emerg: { x: 9.70, y: 2.40, z: 65.70, ry: -HP } });
+export const FIRE = F({ receiver: { x: 9.35, y: 1.45, z: 66.70, ry: Math.PI }, ext: [{ x: 9.48, z: 66.36 }], heat: ROOMS.filter(r => r.id !== 'pit').map(r => F({ x: r.id === 'office' ? 7.85 : r.cx, z: r.id === 'office' ? 65.30 : r.cz + .35, y: 2.72, room: r.id })), exit: { x: 8.425, y: 2.60, z: 66.70, ry: Math.PI }, emerg: { x: 9.70, y: 2.40, z: 65.70, ry: -HP } });
 // ── 자리 ──
 export const SEAT = F({ x: 7.05, y: .5005, z: 64.60, yaw: HP, eye: 1.18 }), CCTV_CAM = F({ x: 9.52, y: 2.55, z: 66.50, target: [7.05, 1.1, 64.60], label: '경비실 · 관제 데스크' });
 export const SEATS = F([{ id: 'guard', ...SEAT, reserved: 'guard' }, { id: 'console', x: 8.35, y: .5005, z: 63.72, yaw: 0 }]);

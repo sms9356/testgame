@@ -96,6 +96,12 @@ test('서버가 끊겨도 앞 판에 있던 파일은 준다 · 처음 온 사�
   const X = createWorld().deploy(site(580)); right(X, (await open(X, 580)).r); assert.ok(!X.log.some(e => e.p === LISTP));
 });
 
+test('설치: 느린 파일이 나머지를 막지 않는다 (net.js 는 8초만 기다린다) · 한꺼번에 받는 것은 여덟까지', async () => {
+  const F = new Map([['index.html', Buffer.from('<script src="net.js?v=580"></script><script type="module" src="game.js?v=580"></script>')], ['net.js', Buffer.from('//')], ['game.js', Buffer.from([...Array(48).keys()].map(i => `import './m${i}.js?v=580';`).join('\n'))]]); for (let i = 0; i < 48; i++) F.set(`m${i}.js`, Buffer.from(i % 6 ? '//' : `import './sub/s${i}.js?v=580';`)); for (let i = 0; i < 48; i += 6) F.set(`sub/s${i}.js`, Buffer.from('//'));
+  const W = createWorld().deploy(F), s = W.worker(580); let now = 0, max = 0; W.before = async p => { max = Math.max(max, ++now); await W.wait(/m\d*0\.js|m\d*5\.js/.test(p) ? 1000 : 50); now--; }; const t = W.now; await s.install();
+  assert.equal(W.cacheOf(580).size, 58, '모듈을 모두 담는다'); assert.ok(max > 6 && max <= 8, '한꺼번에 ' + max); assert.ok(W.now - t < 2600, `${W.now - t}ms`);   // 묶음마다 가장 느린 것을 기다리면 6초가 넘는다
+});
+
 test('목록 만들기: 번호는 git 이 붙인 것과 같고, 받을 일 없는 파일은 빠지고, 작다', () => {
   assert.equal(gitId(Buffer.from('hello world\n')), '3b18e512dba79e4c8300dd08aeb37f8e728b8dad');
   assert.equal(buildList(7, [['a.js', '1'.repeat(40)], ['index.html', '2'.repeat(40)], ['sw.js', '3'.repeat(40)], ['x/y.glb', '4'.repeat(40)], ['x/z.md', '5'.repeat(40)], ['files.txt', '6'.repeat(40)]]), '7\n/\n1111111111a.js\nx/\n4444444444y.glb\n');

@@ -29,18 +29,15 @@ async function precache() {
   const root = new URL('index.html', self.registration.scope).href;
   const html = await (await net(new Request(root, { cache: 'no-store', credentials: 'same-origin' }))).text();
   if (((html.match(/net\.js\?v=(\d+)/) || [])[1]) !== VERSION) return;
-  const seen = new Set(), todo = [[root, html]];
-  while (todo.length) {
-    const batch = todo.splice(0, LIMIT);
-    await Promise.all(batch.map(async ([base, text]) => {
-      for (const m of text.matchAll(REF)) {
-        if (m[2] !== VERSION) continue;
-        const u = new URL(m[1] + '?v=' + m[2], base); if (u.origin !== self.location.origin || u.pathname.endsWith('/sw.js')) continue;
-        if (seen.has(u.pathname)) continue; seen.add(u.pathname);
-        try { const r = await asset(new Request(u.href, { credentials: 'same-origin' })); if (r.ok && /\.m?js$/.test(u.pathname)) todo.push([u.href, await r.text()]); } catch (err) { /* ignore */ }
-      }
-    }));
-  }
+  // 글을 받는 대로 그 안의 주소를 이어서 청한다. 서로 기다리지 않는다(동시에 받는 수는 net() 이 LIMIT 개로 묶는다):
+  // 여덟 개씩 묶어 가장 느린 것을 기다리던 때에는 느린 PC 에서 11초 걸려, net.js 가 기다리는 8초를 넘겼다(새 코드가 예전 워커 아래에서 돌았다)
+  const seen = new Set(), follow = (base, text) => Promise.all([...text.matchAll(REF)].map(async m => {
+    if (m[2] !== VERSION) return;
+    const u = new URL(m[1] + '?v=' + m[2], base); if (u.origin !== self.location.origin || u.pathname.endsWith('/sw.js')) return;
+    if (seen.has(u.pathname)) return; seen.add(u.pathname);
+    try { const r = await asset(new Request(u.href, { credentials: 'same-origin' })); if (r.ok && /\.m?js$/.test(u.pathname)) await follow(u.href, await r.text()); } catch (err) { /* ignore */ }
+  }));
+  await follow(root, html);
 }
 self.addEventListener('activate', e => e.waitUntil((async () => {
   // 직전 버전 하나만 남겨 다시 쓰고(reuse · 조건부 요청), 나머지 예전 캐시는 지운다.

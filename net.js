@@ -12,13 +12,17 @@
   var qs = location.search, local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   var swOn = /^https?:$/.test(location.protocol) && 'serviceWorker' in navigator && !/[?&]nosw\b/.test(qs) && (!local || /[?&]sw\b/.test(qs));
   if (swOn) {
-    // 새 워커는 설치 뒤 대기한다(sw.js). 넘겨받기(skipWaiting)는 두 경우에만:
+    // 새 워커는 설치 뒤 대기한다(sw.js). 넘겨받기(skipWaiting)는 세 경우에만:
     //  (1) 이 페이지가 막 열렸고(게임 시작 전) 예전 워커가 잡고 있을 때 → 로딩을 멈추고 넘겨받은 뒤(또는 8초 뒤) 한 번 새로고침
     //  (2) 플레이 중 새 버전이 설치되면 배너 '새 버전이 있습니다 — 저장 후 새로고침' → 플레이어가 누르고 저장(window.__saveForUpdate)된 뒤에만
+    //  (3) (1)에서 8초 안에 설치가 안 끝나 새 페이지가 예전 워커 아래에서 시작했을 때: 설치가 끝나는 대로 새로고침 없이 조용히 넘겨받는다
+    //      (페이지와 워커가 같은 판이 되므로 섞이지 않는다 — 그러지 않으면 창을 닫을 때까지 새 코드가 예전 그림 · 모형을 받는다)
     //  플레이 중에는 절대 저장 없이 새로고침하지 않는다.
-    var ctl = navigator.serviceWorker.controller, ctlVer = ctl && ((ctl.scriptURL.match(/[?&]v=([^&]+)/) || [])[1]);
+    var verOf = function (w) { return w && ((w.scriptURL.match(/[?&]v=([^&]+)/) || [])[1]); };
+    var ctl = navigator.serviceWorker.controller, ctlVer = verOf(ctl);
     var once = false; try { once = sessionStorage.getItem('swBump') === ver; } catch (e) { /* ignore */ }
     var bootSwap = !!(ctl && ctlVer !== ver && !once), wantReload = false, startedWithCtl = !!ctl;
+    var mine = function (w) { return !!ctl && Number(ctlVer) < Number(ver) && verOf(w) === ver; };   // 예전 워커가 잡고 있던 새 페이지에게 온, 페이지와 같은 판의 워커인가
     var skip = function (w) { if (w) try { w.postMessage({ type: 'skipWaiting' }); } catch (e) { /* ignore */ } };
     if (bootSwap) {
       try { sessionStorage.setItem('swBump', ver); } catch (e) { /* ignore */ }
@@ -28,19 +32,21 @@
     navigator.serviceWorker.addEventListener('controllerchange', function () {
       if (wantReload) { wantReload = false; location.reload(); return; }
       // 다른 탭이 먼저 새 버전으로 넘겨받았다: 이 탭은 새로고침하지 않고(예전 ?v 요청은 sw 가 직전 캐시에서 준다) 배너만 띄운다
-      if (startedWithCtl && !applying) showBanner(null);
+      if (startedWithCtl && !applying && !mine(navigator.serviceWorker.controller)) showBanner(null);
     });
     var watch = function (reg) {
       var offer = function (w) {
         if (!w) return;
-        if (bootSwap) { skip(w); return; }
+        if (bootSwap || mine(w)) { skip(w); return; }
         if (navigator.serviceWorker.controller) showBanner(reg); else skip(w);   // 컨트롤러가 없으면(첫 방문) 바로 넘겨받는다
       };
-      if (reg.waiting) offer(reg.waiting);
-      reg.addEventListener('updatefound', function () {
-        var w = reg.installing; if (!w) return;
+      var seen = null, track = function (w) {
+        if (!w || w === seen) return; seen = w;
         w.addEventListener('statechange', function () { if (w.state === 'installed') offer(w); });
-      });
+      };
+      if (reg.waiting) offer(reg.waiting);
+      track(reg.installing);   // 새로고침하기 전의 페이지가 시작한 설치가 아직 도는 중이면 updatefound 는 이미 지나갔다
+      reg.addEventListener('updatefound', function () { track(reg.installing); });
       // 오래 켜 둔 탭도 새 버전을 알아채도록 30분마다 · 탭으로 돌아올 때 확인: sw.js 본문은 버전마다 같을 수 있어 reg.update() 로는
       // 못 알아챈다 → index.html(네트워크)의 net.js?v= 를 읽어 다르면 그 버전의 sw.js?v= 를 등록(설치 → 대기 → 배너)
       var check = function () {

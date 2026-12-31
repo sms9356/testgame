@@ -67,6 +67,13 @@ test('제목만 보고 간 판이 사이에 끼어도 그 앞 판에 담긴 것�
   W.deploy(site(582, { change: { 'assets/m9.glb': '새것' } })); W.clear(); const c = await open(W, 582); right(W, c.r); assert.deepEqual(asked(W), []); await later(W, c.s); assert.deepEqual(W.names(), ['seorin-assets-581', 'seorin-assets-582'], '다 담은 판이 생기면 예전처럼 직전 것 하나만');
 });
 
+test('정리는 기다리는 새 판이 미리 담아 둔 캐시를 지우지 않는다 — 지우면 두 탭이 다른 판일 때 옛 탭이 새 판의 모듈을 받는다', async () => {
+  const at = v => site(v, { change: { 'game.js': `import './part.js?v=${v}'; const late = () => import('./late.js?v=${v}');`, 'late.js': `export const V = ${v};` } });
+  const W = createWorld().deploy(at(580)), a = (await open(W, 580, [])).s; W.deploy(at(581)); const b = W.worker(581); await b.install(); await settle(W); const n = W.cacheOf(581).size; assert.ok(n > 3);
+  await later(W, a); assert.equal(W.cacheOf(581)?.size, n, '플레이 중인 580 이 정리해도 그대로'); await b.activate(); await b.message({ type: 'hello', v: '581' }, 'old');
+  W.deploy(at(582)); const c = (await open(W, 582, [])).s; assert.equal((await c.get('late.js?v=581', { clientId: 'old' })).body.toString(), 'export const V = 581;', '다른 탭이 582 로 넘어간 뒤 옛 탭이 늦게 부르는 모듈');
+});
+
 test('켜질 때는 세지도 기다리지도 않는다(새로고침한 페이지가 그 끝을 기다린다) · 정리는 2분 뒤 한 번 · 틈이 없던 판이 이어져도 앞 판은 셋까지', async () => {
   const W = createWorld(); for (let v = 579; v < 586; v++) { W.deploy(site(v, v < 580 ? { list: null } : {})); W.clear(); const { s, r } = await open(W, v, v === 580 ? ART : ART.slice(0, 3)); right(W, r, v === 580 ? ART : ART.slice(0, 3)); await s.message({ type: 'hello', v: String(v) }); assert.ok(W.names().length <= 4, String(W.names())); }
   assert.equal(W.counted, 0); const s = W.worker(585); await later(W, s); const n = W.counted; assert.ok(n > 0); assert.deepEqual(W.names(), ['seorin-assets-584', 'seorin-assets-585']); await later(W, s); assert.equal(W.counted, n, '한 번만');

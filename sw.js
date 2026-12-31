@@ -54,7 +54,7 @@ async function tidy() {
     const size = await Promise.all(older.map(async n => (await (await caches.open(n)).keys()).length)), most = size.indexOf(Math.max(...size));
     if (size[most] > size[0] * 2) keep.push(older[most]);
   } catch (err) { /* 하나만 남긴다 */ }
-  await Promise.all((await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && !keep.includes(n)).map(n => caches.delete(n)));
+  await Promise.all(older.filter(n => !keep.includes(n)).map(n => caches.delete(n)));   // 우리보다 새 판의 캐시는 건드리지 않는다: 설치를 마치고 기다리는 워커가 미리 담아 둔 모듈이다
 }
 
 let active = 0; const queue = [], inflight = new Map();

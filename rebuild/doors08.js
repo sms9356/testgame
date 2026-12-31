@@ -6,7 +6,7 @@
 //   비교: ?nocorr8 = 옛 복도 전부
 import * as THREE from '../vendor/three.module.js';
 import { mergeGeometries } from '../vendor/addons/utils/BufferGeometryUtils.js';
-import { MODEL_BOUNDS } from '../modelBounds.js?v=580';
+import { MODEL_BOUNDS } from '../modelBounds.js?v=581';
 
 export function corr8On(opt = {}) { return opt.corr8 ?? !(typeof location !== 'undefined' && /[?&]nocorr8\b/.test(location.search || '')); }
 

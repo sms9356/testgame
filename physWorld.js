@@ -3,7 +3,7 @@
 //   · 고정 1/60초 걸음 + 사이 보간. 자는 물건은 계산하지 않는다. 고정 세계(벽 · 바닥 · 계단 · 가구 상자)는 깨어 있는 물건 둘레만 엔진에 넣고, 안 쓰면 뺀다
 //   · 문짝 · 승강기 · 미서기처럼 움직이는 상자는 kinematic 몸체라 물건을 민다. 사람은 물건만 미는 대리 원기둥(힘에 한도가 있어 벽 너머로 밀어 넣지 못한다) — 사람은 절대 막히지 않는다
 //   · 엔진 함수는 공식 JS 껍질이 부르는 것과 같은 낱 함수(Raw*)를 바로 부른다: 걸음마다 새 객체를 만들지 않으려고
-import { SPHERE, BOX, CYL, FREE, AWAKE, ASLEEP, HELD, DT, G } from './rigid.js?v=580';
+import { SPHERE, BOX, CYL, FREE, AWAKE, ASLEEP, HELD, DT, G } from './rigid.js?v=581';
 export const HULL = 3, COMP = 4;   // 볼록 껍질(pts) · 여러 조각(parts)
 export const WASM = 'rapier_wasm3d_bg.wasm?v=2935a53333';
 const V_MAX = 14, W_MAX = 30, PMAX = 8, KEEP = 90, SMAX = 700;   // KEEP: 안 쓰는 상자를 빼기까지의 걸음 수 · SMAX: 엔진에 한꺼번에 넣는 고정 상자 수

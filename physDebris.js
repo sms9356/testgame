@@ -1,6 +1,6 @@
 // 깨진 조각 · 쏟아진 종이 뭉치 (v574 · physProps.js 가 쓴다): 미리 만든 조각을 돌려 쓴다 — 새 메시 · 새 몸체를 놀이 중에 만들지 않는다
 //   · 조각은 바닥과 벽에만 부딪힌다(사람 · 다른 물건은 그냥 지나간다). 멈추면 그대로 바닥에 남고, 모자라면 가장 오래된 것부터 다시 쓴다
-import { BOX, SPHERE } from './rigid.js?v=580'; import { keepGroup } from './physKit.js?v=580';
+import { BOX, SPHERE } from './rigid.js?v=581'; import { keepGroup } from './physKit.js?v=581';
 const N = 40, KIND = { glass: ['#9fb8a6', 10, 'glass'], tube: ['#e4e6e0', 10, 'clay'], clay: ['#e2ded2', 8, 'clay'], pot: ['#a65f41', 10, 'clay'], paper: ['#d9d5c6', 5, 'paper'] };
 // 조각 하나: 삐뚤빼뚤한 얇은 세모 기둥
 function shardGeo(THREE, paper) { if (paper) { const g = new THREE.IcosahedronGeometry(.032, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = .78 + .4 * Math.abs(Math.sin(x * 311 + y * 173 + z * 97)); p.setXYZ(i, x * k, y * k, z * k); } g.computeVertexNormals(); return g; }

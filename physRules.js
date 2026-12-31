@@ -1,7 +1,7 @@
 // 이미 놓인 모형 가운데 물리 엔진(physWorld.js)이 있을 때만 더 움직이는 것 (v574). 엔진이 없으면 physProps.js 의 RULES 만 쓴다
 //   · 이야기에 쓰는 것(꼬리표가 붙은 자리)은 고르지 않는다. rule.tag 가 있는 것만 예외 — 밧줄은 보는 글이 그대로이고 흔들리기만 한다
 //   · 의자는 앉는 판 · 등받이 · 다리 넷을 따로 두어서 진짜처럼 넘어진다 (모든 의자 모형은 등이 -z)
-import { BOX, CYL } from './rigid.js?v=580'; import { COMP } from './physWorld.js?v=580';
+import { BOX, CYL } from './rigid.js?v=581'; import { COMP } from './physWorld.js?v=581';
 const PP = { fr: .6, re: .04, snd: 'paper' };
 // 조각들 → 무게 가운데를 원점으로 (w = 무게 비율)
 export function comp(parts) { const sum = parts.reduce((a, p) => a + p.w, 0), g = ['x', 'y', 'z'].map(k => parts.reduce((a, p) => a + (p[k] || 0) * p.w, 0) / sum), P = parts.map(p => ({ ...p, x: (p.x || 0) - g[0], y: (p.y || 0) - g[1], z: (p.z || 0) - g[2] })); let hx = 0, hy = 0, hz = 0; for (const p of P) { hx = Math.max(hx, Math.abs(p.x) + p.hx); hy = Math.max(hy, Math.abs(p.y) + p.hy); hz = Math.max(hz, Math.abs(p.z) + (p.t === BOX ? p.hz : p.hx)); } return { type: COMP, hx, hy, hz, c: g, bot: 0, parts: P }; }

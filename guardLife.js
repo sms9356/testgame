@@ -2,9 +2,9 @@
 //   · 새 경비실에서 더한 것: 블라인드 · 수도 · 우편함 덮개 · 계기판 채널 단추 · 바깥 등 · 뒷방 등 · 숙직실 등 · 자전거 종 · 회전의자 · 냉난방기 · 보온병 · 실내화
 //   · 자리는 guardPlan.js 의 ANCHORS(옛 id) 와 아래 MORE 한 곳. 움직임은 lifeKit.js
 //   · 기존 조사 지점(CCTV · 녹화 테이프 · 장부 · 보관함 · 일지 …) · 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 전기가 필요한 것은 경비실 전력을 따른다 · 새 조명 0
-import { makeLife, ease } from './lifeKit.js?v=580';
-import { GUARD_KIT, kit, kitId, isLite } from './guardKit.js?v=580';
-import { ANCHORS, FIRE } from './guardPlan.js?v=580';
+import { makeLife, ease } from './lifeKit.js?v=581';
+import { GUARD_KIT, kit, kitId, isLite } from './guardKit.js?v=581';
+import { ANCHORS, FIRE } from './guardPlan.js?v=581';
 export const TXT = {
   rack: ['장비 함 문 열기', 'Open the equipment rack', '機器ラックを開ける', '打开设备柜'], rackC: ['장비 함 문 닫기', 'Close the equipment rack', '機器ラックを閉める', '关上设备柜'],
   cab: ['서류 캐비닛 열기', 'Open the filing cabinet', '書類棚を開ける', '打开文件柜'], cabC: ['서류 캐비닛 닫기', 'Close the filing cabinet', '書類棚を閉める', '关上文件柜'],

@@ -1,11 +1,11 @@
 // 과학천문관 생활 상호작용 (v574): 돔 틈새 열기 · 사슬로 돔 돌리기 · 망원경 겨누기 · 들여다보기 · 붉은 등 · 천체투영기 · 큰 별자리판 · 관측 조작대 …
 //   · 전기 · 소방은 unionLife.js installMepLife 것을 그대로 쓴다. 자리는 astroPlan.js 이름표(t), 글은 astroText.js, 하늘 계산과 그림은 astroSky.js
 //   · 망원경은 틈새가 열려 있고 돔이 그쪽을 향할 때만 보인다. 단서 · 퍼즐 · 세이브는 건드리지 않는다 · 새 조명 0
-import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=580';
-import { spotsOf } from './dormLife.js?v=580';
-import { KIT, ROOMS, ZW, HYDRANT, DOME, D } from './astroPlan.js?v=580';
-import { TXT as LT, MSG as LM } from './astroText.js?v=580';
-import { TARGETS, CON, BOARD, boardAt, drawCon, eyepiece, mountOf, dirOf } from './astroSky.js?v=580';
+import { installMepLife, TXT as UT, MSG as UM } from './unionLife.js?v=581';
+import { spotsOf } from './dormLife.js?v=581';
+import { KIT, ROOMS, ZW, HYDRANT, DOME, D } from './astroPlan.js?v=581';
+import { TXT as LT, MSG as LM } from './astroText.js?v=581';
+import { TARGETS, CON, BOARD, boardAt, drawCon, eyepiece, mountOf, dirOf } from './astroSky.js?v=581';
 const PI = Math.PI, HP = PI / 2;
 export const TXT = { ...UT, ...LT }, MSG = { ...UM, ...LM };
 // 이름표 → [종류, 모델 앞 거리(지역 z), 높이, 반경, 지역 x]

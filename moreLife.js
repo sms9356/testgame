@@ -1,11 +1,11 @@
 // 학교 곳곳 손대 보기: 눈에 띄는데 만질 수 없던 것들 — 천장 선풍기 · 냉난방기 · 칠판 · 복도 창문 · 의자 · 소화전함 · 접이의자 · 피아노 뚜껑 … 실내, 바깥은 moreYard.js
 //   · 이미 놓인 모델을 처음 만질 때 부품으로 갈라(split) 제 축에서 움직인다 → 새 모델 파일 0, 만지기 전에는 드로콜도 그대로
 //   · 어떤 것을 움직여 두었는지는 FL.more 에 적힌다 (이어 하면 그대로). 전기가 필요한 것은 전기를 따른다. 단서 · 퍼즐은 건드리지 않는다
-import { makeLife, localAt } from './lifeKit.js?v=580';
-import { MTXT, MMSG, CHALK, BUDDY } from './moreText.js?v=580';
-import { KIT as CAFE_KIT } from './cafePlan.js?v=580';
-import { kitItem } from './dormBuild.js?v=580';
-import { yardKinds } from './moreYard.js?v=580';
+import { makeLife, localAt } from './lifeKit.js?v=581';
+import { MTXT, MMSG, CHALK, BUDDY } from './moreText.js?v=581';
+import { KIT as CAFE_KIT } from './cafePlan.js?v=581';
+import { kitItem } from './dormBuild.js?v=581';
+import { yardKinds } from './moreYard.js?v=581';
 const HP = Math.PI / 2, smooth = u => u * u * (3 - 2 * u), r1 = v => Math.round(v * 10) / 10;
 
 // 모델 하나를 이어진 덩어리(뚜껑 · 손잡이 · 창짝 …)로 나누고, 고른 덩어리만 따로 묶는다. 정점은 그대로 함께 쓰고 색인만 새로 만든다

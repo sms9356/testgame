@@ -1,7 +1,7 @@
 // 경비실 가구 · 장비 배치표 — 자리는 guardPlan.js 의 KIT 한 곳에서 온다. 모델은 assets/models/guard (tools/tex/guard_kit.py · guard_kit2.py) + 교무실 · 교실 세트 재사용
 //   y0 = 놓는 높이(바닥 .02 포함) · zone = 바깥 / 근무실 / 뒷방 (보일 때만 그린다) · deco = 낮은 화질에서 빼는 장식
-import { KIT, D, LN, SASH, BLINDS, LEAVES, LAMPS, SITE, FIRE, kitOf, colliders } from './guardPlan.js?v=580';
-import { placeModels } from './rebuild/models.js?v=580';
+import { KIT, D, LN, SASH, BLINDS, LEAVES, LAMPS, SITE, FIRE, kitOf, colliders } from './guardPlan.js?v=581';
+import { placeModels } from './rebuild/models.js?v=581';
 const g = n => 'guard/SM_GRD_' + n;
 export const isLite = () => { try { return /[?&](igpu|noguard3d)\b/.test(location.search) || JSON.parse(localStorage.getItem('haegyo_set') || '{}').quality === 'igpu'; } catch (e) { return false; } };
 export const guard3D = () => true;   // 새 경비실은 화질과 상관없이 한 벌 — 낮은 화질은 장식(deco)만 뺀다

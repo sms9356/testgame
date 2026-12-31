@@ -1,9 +1,9 @@
 // 학교 바깥 손대 보기 (moreLife.js 가 부른다): 깃대 줄 · 조회대 앰프와 마이크 · 연못 등 스위치 · 분수 밸브 · 자전거 · 마당 수도 · 자판기 · 과녁 화살 · 네트 손잡이 · 온실 문
 //   · 새로 놓는 작은 물건은 정점 색 재질 하나(vcol)로 합쳐 자리마다 드로콜 하나. 새 조명은 없다
 //   · 좌표는 세계 좌표 그대로 (앞쪽 = 사람이 서는 쪽을 +z 로 만들고 ry 로 돌린다)
-import { MMSG } from './moreText.js?v=579';
-import { mergeColored } from './moreLife.js?v=579';
-import { ISLET } from './pondPlan.js?v=579';
+import { MMSG } from './moreText.js?v=580';
+import { mergeColored } from './moreLife.js?v=580';
+import { ISLET } from './pondPlan.js?v=580';
 const HP = Math.PI / 2;
 export const YARD_AT = {   // 자리 [x, z, ry] — 시험(tests/moreLife.test.mjs)이 길 · 벽 · 다른 물건과 겹치지 않는지 본다
   flag: [0, 16.1, Math.PI], amp: [-2.7, 18.21, 0], psw: [6.2, -77.8, 0], fnt: [-9.35, -79.25, 0], bikes: [[55.6, -3.93, 0], [57.4, -3.93, 0]], gtap: [-12.36, -42.75, HP], arrow: [50.37, 33.24, HP], crank: [56.5, 40.31, Math.PI], ghd: [-12.72, -41.0, 0],

@@ -3,8 +3,8 @@
 //   · 재질: MI_YARD_Conc = 콘크리트 타일 3 m, MI_YARD_Trim = 칠벽 · 챌면 · 디딤 띠(가로 4 m), MI_YARD_Kit = 널 · 칠한 철 · 골강판 띠(가로 2 m). 그늘은 정점 색(바탕색 그림에는 굽지 않는다)
 //   · 실시간 조명 0 · 난수 0 (world.js 의 전역 난수 차례를 건드리지 않는다)
 import * as THREE from './vendor/three.module.js';
-import { outTex } from './outdoorTex.js?v=579';
-import { PODIUM, FLAGS, STAND, RISE, stairRun, standBack, tierTop, tierZ, bays, cheekY, LECTERN, HORNS, BINS } from './yardPlan.js?v=579';
+import { outTex } from './outdoorTex.js?v=580';
+import { PODIUM, FLAGS, STAND, RISE, stairRun, standBack, tierTop, tierZ, bays, cheekY, LECTERN, HORNS, BINS } from './yardPlan.js?v=580';
 
 // 띠 자리 [위에서부터 픽셀, 높이] / 1024 — tools/yard/mk_yard_tex.py 가 쓴 strips.json 과 같다 (시험이 대조)
 export const STRIP = {

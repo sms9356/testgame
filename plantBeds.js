@@ -2,13 +2,13 @@
 //   · 난수는 자리로 정한다(hsh) — 다시 불러와도 같은 포기, world.js 전역 난수 차례도 그대로
 //   · 막지 않는 것: 길 · 문 · 조사 지점 · 가로등 · 벤치 · NPC 가 다니는 틈. 울타리와 화단에는 낮은 충돌 상자를 둬 밟고 지나가지 않는다
 import * as THREE from './vendor/three.module.js';
-import { createPlants, plantMaterials, cellUV, EDGE } from './plantModels.js?v=579';
-import { BEDS, HEDGES, MOUNDS, CLUMPS, HEDGE_H } from './plantPlan.js?v=579';
-import { NET, LAMPS, TACTILE, DOOR_FRONT } from './streetPlan.js?v=579';
-import { rocks, planting } from './pondPlan.js?v=579';
-import { inYardFoot } from './yardPlan.js?v=579';
-import { inOutdoorFoot, sejongHedge, FLOWERS, FILL, GIRL, SEJONG, POT_GAP, JUNIPER } from './outdoorPlan.js?v=579';
-import { hsh, LITE } from './decorKit.js?v=579';
+import { createPlants, plantMaterials, cellUV, EDGE } from './plantModels.js?v=580';
+import { BEDS, HEDGES, MOUNDS, CLUMPS, HEDGE_H } from './plantPlan.js?v=580';
+import { NET, LAMPS, TACTILE, DOOR_FRONT } from './streetPlan.js?v=580';
+import { rocks, planting } from './pondPlan.js?v=580';
+import { inYardFoot } from './yardPlan.js?v=580';
+import { inOutdoorFoot, sejongHedge, FLOWERS, FILL, GIRL, SEJONG, POT_GAP, JUNIPER } from './outdoorPlan.js?v=580';
+import { hsh, LITE } from './decorKit.js?v=580';
 
 export function installPlants({ scene, world, floors, footprints = [], doors = [], blocks = [], lite = LITE, pond = true }) {
   const OUT = world.OUT || scene, C = floors[0].col || (floors[0].col = []), own = [], keep = ((typeof window !== 'undefined' && window.__pathKEEP) || []).filter(b => !(b[0] < 0 && b[1] > 20 && b[2] < 20 && b[3] > 40));   // 시설 금지 구역 (운동장 칸은 앞마당 화단이 걸치므로 뺀다 — 조회대 · 관중석 자리는 inYardFoot 이 지킨다)

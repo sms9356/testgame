@@ -55,6 +55,7 @@ async function tidy() {
     const size = await Promise.all(older.map(async n => (await (await caches.open(n)).keys()).length)), most = size.indexOf(Math.max(...size));
     if (size[most] > size[0] * 2) keep.push(older[most]);
   } catch (err) { /* 하나만 남긴다 */ }
+  for (const v of clientVer.values()) keep.push(PREFIX + v);   // 켜 둔 탭이 아직 쓰는 판(탭마다 20초에 한 번 알려 온다): 두 판 넘게 뒤처진 탭도 자기 판의 모듈을 받는다
   await Promise.all(older.filter(n => !keep.includes(n)).map(n => caches.delete(n)));   // 우리보다 새 판의 캐시는 건드리지 않는다: 설치를 마치고 기다리는 워커가 미리 담아 둔 모듈이다
 }
 

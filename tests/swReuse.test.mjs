@@ -35,6 +35,8 @@ test('목록이 없거나 · 다른 판이거나 · 비었거나 · 셈할 수 �
 test('목록에 없는 파일 · 담긴 내용이 깨진 파일만 서버에 묻는다', async () => {
   const { W, r } = await update({ omit: ['assets/m5.glb'] }, undefined, W => { const m = W.cacheOf(579), at = p => m.get(new URL(p, BASE).href); at('assets/m1.glb').b = Buffer.from('깨진 내용'); at('assets/m2.glb').b = at('assets/m2.glb').b.subarray(0, 9); at('voice/a.mp3').broken = true; });
   right(W, r); assert.deepEqual(asked(W), ['assets/m1.glb', 'assets/m2.glb', 'assets/m5.glb', 'voice/a.mp3']);
+  // 목록과 다른 것이 확실하면 조건부로 묻지 않는다: 304 가 오면 깨진 내용을 또 쓰게 된다 · 알 수 없는 것만 예전처럼 조건부로
+  assert.deepEqual(W.log.filter(e => /^(assets|voice)/.test(e.p) && e.cond).map(e => e.p), ['assets/m5.glb']);
 });
 
 test('한 파일을 한꺼번에 여러 번 불러도 셈은 한 번 · 온전한 내용을 저마다 받는다 · 메모리에는 넷까지만 올린다', async () => {

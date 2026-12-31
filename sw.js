@@ -104,18 +104,18 @@ async function list() {
   }
   return within(listNow, listFrom + LIST_WAIT - Date.now());
 }
-async function sameBody(old, key, id) {
-  const r = await old.match(key); if (!r) return false;
+async function sameBody(r, id) {
   const body = new Uint8Array(await r.arrayBuffer()), head = new TextEncoder().encode(`blob ${body.length}\0`), all = new Uint8Array(head.length + body.length); all.set(head); all.set(body, head.length);
   return [...new Uint8Array(await self.crypto.subtle.digest('SHA-1', all), 0, 5)].map(b => b.toString(16).padStart(2, '0')).join('') === id;
 }
-async function reuse(old, key) {
+// 앞 캐시에서 이 판의 캐시로 옮겨 담기. 기다리지 않는다: 못 담아도(공간 부족) 다음에 앞 캐시에서 다시 쓴다
+const carry = (old, key) => { copying(() => within(old.match(key).then(async c => c && (await caches.open(CACHE)).put(key, c)), HASH_WAIT * 3)).catch(() => {}); };
+// 앞 캐시의 답(prev)을 그대로 써도 되면 prev · 목록과 다른 것이 확실하면 false · 알 수 없으면 null
+async function reuse(prev, old, key) {
   if (hashLate > 2 || !(self.crypto && self.crypto.subtle) || !key.startsWith(BASE)) return null;
   const m = await list(), id = m && m.get(decodeURI(key.slice(BASE.length))); if (!id) return null;
-  const same = await hashing(() => hashLate > 2 ? false : within(sameBody(old, key, id), HASH_WAIT)); if (same === null) hashLate++; if (!same) return null;   // 세 번 늦으면(디스크가 멎다시피 함) 그만둔다
-  const r = await old.match(key); if (!r) return null;
-  copying(() => within(old.match(key).then(async c => c && (await caches.open(CACHE)).put(key, c)), HASH_WAIT * 3)).catch(() => {});   // 기다리지 않는다: 못 담아도(공간 부족) 다음에 앞 캐시에서 다시 쓴다
-  return r;
+  const same = await hashing(() => hashLate > 2 ? null : within(sameBody(prev.clone(), id).catch(() => false), HASH_WAIT).then(x => { if (x === null) hashLate++; return x; })); if (!same) return same;   // 세 번 늦으면(디스크가 멎다시피 함) 그만둔다
+  carry(old, key); return prev;
 }
 
 async function fromNetwork(req, key) {
@@ -123,8 +123,9 @@ async function fromNetwork(req, key) {
   let old = null, prev = null; for (const c of await oldCaches().catch(() => [])) { prev = await c.match(key).catch(() => null); if (prev) { old = c; break; } }
   // 내용 해시 주소(?v=<16진 해시>)가 직전 캐시에 담긴 것과 같으면 내용도 같다 → 네트워크 없이 그대로 옮겨 담는다(버전을 올려도 큰 에셋은 요청 0)
   const want = new URL(req.url).searchParams.get('v');
-  if (prev && want && !GAMEVER.test(want) && prev.url && new URL(prev.url).searchParams.get('v') === want) { await cache.put(key, prev.clone()).catch(() => {}); return prev; }
-  const kept = prev && await reuse(old, key).catch(() => null); if (kept) return kept;
+  if (prev && want && !GAMEVER.test(want) && prev.url && new URL(prev.url).searchParams.get('v') === want) { carry(old, key); return prev; }
+  const kept = prev && await reuse(prev, old, key).catch(() => null); if (kept) return kept;
+  if (kept === false) prev = null;   // 바뀌었거나 담긴 내용이 깨졌다: 조건부로 물어 304 가 오면 그 내용을 또 쓰게 되니 그냥 받는다
   // 직전 버전 캐시에 있으면 조건부 요청 — 304 면 본문을 받지 않고 옮겨 담는다
   const etag = prev && prev.headers.get('ETag'), lm = prev && prev.headers.get('Last-Modified');
   if (prev && (etag || lm)) {

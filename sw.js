@@ -63,11 +63,11 @@ const acquire = () => active < LIMIT ? (active++, Promise.resolve()) : new Promi
 const release = () => { active--; const n = queue.shift(); if (n) { active++; n(); } };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const retryable = s => s === 408 || s === 429 || s >= 500;
-async function net(req, n = 0) {
-  await acquire();
+async function net(req, n = 0, line = true) {   // n: 몇 번째부터 셀까지 · line: 줄을 서는가
+  if (line) await acquire();
   let r, err;
-  try { r = await fetch(req); } catch (e) { err = e; } finally { release(); }
-  if ((err || retryable(r.status)) && n + 1 < TRIES) { await wait(400 * 3 ** n + Math.random() * 250); return net(req, n + 1); }
+  try { r = await fetch(req); } catch (e) { err = e; } finally { if (line) release(); }
+  if ((err || retryable(r.status)) && n + 1 < TRIES) { await wait(400 * 3 ** n + Math.random() * 250); return net(req, n + 1, line); }
   if (err) throw err;
   return r;
 }
@@ -163,16 +163,18 @@ async function asset(req, clientId) {
 const pageVer = t => (t.match(/net\.js\?v=(\d+)/) || [])[1];
 const keepPage = async (key, r) => { const v = pageVer(await r.clone().text()); if (!v || v === VERSION) await (await caches.open(CACHE)).put(key, r); };
 const keptPage = async key => { const c = await caches.open(CACHE); return await c.match(key) || (key.endsWith('/') ? c.match(key + 'index.html') : undefined); };
+// 서버에는 줄을 서지 않고 묻는다: 로딩 중에 새로고침하면 앞 페이지가 청해 둔 수백 개가 다 올 때까지 빈 화면이었다.
+// 브라우저의 보통 캐시(10분)도 믿지 않는다: 거기 남은 앞 판의 첫 화면을 받으면 새 워커가 옛 판을 다시 깔았다 되돌아오느라 세 번 새로고침하며 10초를 넘겼다.
+// 한 번 물어 안 되면 담아 둔 것을 바로 준다(되풀이해 묻는 것은 담아 둔 것이 없을 때만)
 async function page(req) {
-  const key = keyOf(req.url);
-  try {
-    const r = await net(req);
-    if (r.ok && r.type === 'basic') keepPage(key, r.clone()).catch(() => {});   // 기다리지 않는다: 다른 파일을 담느라 밀리면 페이지가 그만큼 늦게 뜬다
-    return r;
-  } catch (e) {
-    const hit = await keptPage(key) || await caches.match(key); if (hit) return hit;
-    throw e;
+  const key = keyOf(req.url), ask = new Request(req.url, { cache: 'no-cache', credentials: 'same-origin', redirect: req.redirect });
+  let r = await net(ask, TRIES - 1, false).catch(() => null);
+  if (!r || retryable(r.status)) {
+    const hit = await keptPage(key).catch(() => null); if (hit) return hit;
+    try { r = await net(ask, 1, false); } catch (e) { const old = await caches.match(key); if (old) return old; throw e; }
   }
+  if (r.ok && r.type === 'basic') keepPage(key, r.clone()).catch(() => {});   // 기다리지 않는다: 다른 파일을 담느라 밀리면 페이지가 그만큼 늦게 뜬다
+  return r;
 }
 
 // 첫 방문 때 워커가 넘겨받기 전에 받은 파일들을 캐시에 옮겨 담는다(net.js 가 목록을 보냄 · 대개 HTTP 캐시에서 바로 나온다)

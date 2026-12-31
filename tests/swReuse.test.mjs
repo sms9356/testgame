@@ -125,6 +125,15 @@ test('서버가 끊긴 채 다시 열면 그 워커와 같은 판의 첫 화면�
   W.store.delete('seorin-assets-581'); assert.equal(await first(c), '579');
 });
 
+test('첫 화면은 줄을 서지 않고 · 브라우저의 보통 캐시를 믿지 않고 · 서버가 안 되면 담아 둔 것을 바로 준다', async () => {
+  const W = createWorld().deploy(site(580)), s = (await open(W, 580, [])).s; W.clear(); await first(s); assert.deepEqual(W.log.map(e => [e.p, e.cache]), [['index.html', 'no-cache']]); await settle(W);
+  // 로딩 중에 새로고침: 앞 페이지가 청해 둔 파일이 아직 밀려 있다
+  W.before = () => W.wait(400); const rest = Promise.all(ART.map(p => s.get(p))); await W.wait(100); let t = W.now; await first(s); assert.ok(W.now - t < 900, `${W.now - t}ms`); await rest; W.before = null;
+  W.down = true; t = W.now; assert.equal(await first(s), '580'); assert.ok(W.now - t < 100, `끊겼을 때 ${W.now - t}ms`); W.down = false;
+  // 담아 둔 것이 없으면 네 번까지 되풀이해 묻는다
+  W.cacheOf(580).clear(); let n = 0; W.before = p => { if (++n < 4) throw new TypeError('Failed to fetch'); }; assert.equal(await first(s), '580'); assert.equal(n, 4);
+});
+
 test('설치: 느린 파일이 나머지를 막지 않는다 (net.js 는 8초만 기다린다) · 한꺼번에 받는 것은 여덟까지', async () => {
   const F = new Map([['index.html', Buffer.from('<script src="net.js?v=580"></script><script type="module" src="game.js?v=580"></script>')], ['net.js', Buffer.from('//')], ['game.js', Buffer.from([...Array(48).keys()].map(i => `import './m${i}.js?v=580';`).join('\n'))]]); for (let i = 0; i < 48; i++) F.set(`m${i}.js`, Buffer.from(i % 6 ? '//' : `import './sub/s${i}.js?v=580';`)); for (let i = 0; i < 48; i += 6) F.set(`sub/s${i}.js`, Buffer.from('//'));
   const W = createWorld().deploy(F), s = W.worker(580); let now = 0, max = 0; W.before = async p => { max = Math.max(max, ++now); await W.wait(/m\d*0\.js|m\d*5\.js/.test(p) ? 1000 : 50); now--; }; const t = W.now; await s.install();

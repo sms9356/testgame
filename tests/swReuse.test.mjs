@@ -103,6 +103,13 @@ test('목록을 못 받으면 30초 뒤부터 모두 세 번까지만 다시 청
   W.deploy(site(580)); const t = W.worker(580); W.clear(); await t.get(ART[9]); assert.deepEqual(asked(W), [], '새로 뜬 워커는 다시 청한다');
 });
 
+test('목록을 받다가 한두 번 끊기거나 503 이어도 곧 다시 청해 바뀐 파일만 받는다', async () => {
+  for (const fails of [1, 2]) {
+    const W = createWorld().deploy(site(579, { list: null })); await open(W, 579); W.deploy(site(580, { change: { 'assets/m3.glb': '바뀐 모형' } })); let n = 0; W.before = p => { if (p === LISTP && n++ < fails) throw new TypeError('Failed to fetch'); }; W.clear();
+    const { r } = await open(W, 580); right(W, r); assert.deepEqual(asked(W), ['assets/m3.glb'], fails + '번 끊김'); assert.equal(n, fails + 1);
+  }
+});
+
 test('셈이 세 번 늦으면 그 워커에서는 그만두고 예전 방식으로 간다', async () => {
   const W = createWorld().deploy(site(579, { list: null })); await open(W, 579); W.deploy(site(580)); const s = W.worker(580); await s.activate(); W.slowHash = 60000; W.clear(); const t = W.now;
   right(W, await Promise.all(ART.map(p => s.get(p)))); assert.deepEqual(asked(W), [...ART].sort()); assert.ok(W.now - t < 17000, `모두 ${W.now - t}ms 만에`); assert.ok(W.mem.n < 9, '늦은 셈을 되풀이하지 않는다: ' + W.mem.n);

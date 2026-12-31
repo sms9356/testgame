@@ -93,7 +93,7 @@ function parseList(t) {
 }
 async function readList(n) {
   const cache = await caches.open(CACHE), kept = await cache.match(LIST), k = kept && parseList(await kept.text()); if (k) return k;   // 워커가 쉬다 다시 떠도 다시 받지 않는다
-  const r = await fetch(new Request(`${LIST}?v=${VERSION}${n ? '.' + n : ''}`, { cache: 'no-store', credentials: 'same-origin' })); if (!r.ok) return null;
+  const r = await net(new Request(`${LIST}?v=${VERSION}${n ? '.' + n : ''}`, { cache: 'no-store', credentials: 'same-origin' }), 0, false); if (!r.ok) return null;   // 한 번 끊겼다고 모두 새로 받지 않게 곧 다시 청한다 · 큰 파일들의 줄에 서지 않는다
   const t = await r.text(), m = parseList(t); if (m) cache.put(LIST, new Response(t)).catch(() => {}); return m;
 }
 // 목록은 한 번만 읽는다. 못 읽으면 30초 뒤부터 모두 세 번까지 다시 · 기다리는 것은 시작부터 4초까지(그 뒤에 온 요청은 기다리지 않는다)

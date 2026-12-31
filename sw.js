@@ -30,16 +30,16 @@ async function precache() {
   const root = new URL('index.html', self.registration.scope).href;
   const html = await (await net(new Request(root, { cache: 'no-store', credentials: 'same-origin' }))).text();
   if (pageVer(html) !== VERSION) return;
-  keepPage(root, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })).catch(() => {});   // 한 번도 열어 보지 않은 새 판도 서버 없이 열린다
   // 글을 받는 대로 그 안의 주소를 이어서 청한다. 서로 기다리지 않는다(동시에 받는 수는 net() 이 LIMIT 개로 묶는다):
   // 여덟 개씩 묶어 가장 느린 것을 기다리던 때에는 느린 PC 에서 11초 걸려, net.js 가 기다리는 8초를 넘겼다(새 코드가 예전 워커 아래에서 돌았다)
-  const seen = new Set(), follow = (base, text) => Promise.all([...text.matchAll(REF)].map(async m => {
+  let whole = true; const seen = new Set(), follow = (base, text) => Promise.all([...text.matchAll(REF)].map(async m => {
     if (m[2] !== VERSION) return;
     const u = new URL(m[1] + '?v=' + m[2], base); if (u.origin !== self.location.origin || u.pathname.endsWith('/sw.js')) return;
     if (seen.has(u.pathname)) return; seen.add(u.pathname);
-    try { const r = await asset(new Request(u.href, { credentials: 'same-origin' })); if (r.ok && /\.m?js$/.test(u.pathname)) await follow(u.href, await r.text()); } catch (err) { /* ignore */ }
+    try { const r = await asset(new Request(u.href, { credentials: 'same-origin' })); if (retryable(r.status)) whole = false; if (r.ok && /\.m?js$/.test(u.pathname)) await follow(u.href, await r.text()); } catch (err) { whole = false; }
   }));
   await follow(root, html);
+  if (whole) await keepPage(root, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));   // 한 번도 열어 보지 않은 새 판도 서버 없이 열리게. 못 받은 모듈이 있으면 담지 않는다: 앞 판의 첫 화면이 나와야 게임이 뜬다
 }
 const num = n => parseFloat(n.slice(PREFIX.length)) || 0;
 const olderNames = async () => (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && num(n) < (parseFloat(VERSION) || 0)).sort((a, b) => num(b) - num(a));   // 앞 판 캐시 이름, 높은 차례로
@@ -172,7 +172,7 @@ async function page(req) {
   let r = await net(ask, TRIES - 1, false).catch(() => null);
   if (!r || retryable(r.status)) {
     const hit = await keptPage(key).catch(() => null); if (hit) return hit;
-    try { r = await net(ask, 1, false); } catch (e) { const old = await caches.match(key); if (old) return old; throw e; }
+    try { r = await net(ask, 1, false); } catch (e) { for (const c of await oldCaches()) { const old = await c.match(key); if (old) return old; } throw e; }
   }
   if (r.ok && r.type === 'basic') keepPage(key, r.clone()).catch(() => {});   // 기다리지 않는다: 다른 파일을 담느라 밀리면 페이지가 그만큼 늦게 뜬다
   return r;

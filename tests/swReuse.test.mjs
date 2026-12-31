@@ -135,8 +135,10 @@ test('서버가 끊긴 채 다시 열면 그 워커와 같은 판의 첫 화면�
   W.down = false; W.deploy(site(581)); assert.equal(await first(b), '581'); await settle(W); W.down = true; const v = await first(b); assert.equal(v, '580'); assert.equal((await b.get('game.js?v=' + v)).status, 200);
   // 깔리기만 하고 한 번도 열어 보지 않은 판
   W.down = false; const c = W.worker(581); await c.install(); await settle(W); await c.activate(); W.down = true; assert.equal(await first(c), '581'); assert.equal(await first(c, ''), '581', '주소가 / 로 끝나도'); right(W, await Promise.all(['game.js?v=581', 'part.js?v=581'].map(p => c.get(p))), ['game.js', 'part.js']);
-  // 이 판의 것이 없을 때만 앞 판의 것이라도 준다
-  W.store.delete('seorin-assets-581'); assert.equal(await first(c), '579');
+  // 이 판의 것이 없을 때만 가장 가까운 앞 판의 것을 준다
+  W.store.delete('seorin-assets-581'); assert.equal(await first(c), '580');
+  // 설치하다 모듈 하나를 끝내 못 받았다: 이 판으로는 뜨지 않으니 첫 화면을 담지 않는다
+  W.down = false; W.deploy(site(582)); W.before = p => { if (p === 'game.js') throw new TypeError('Failed to fetch'); }; const d = W.worker(582); await d.install(); await settle(W); await d.activate(); W.before = null; W.down = true; assert.equal(await first(d), '580');
 });
 
 test('첫 화면은 줄을 서지 않고 · 브라우저의 보통 캐시를 믿지 않고 · 서버가 안 되면 담아 둔 것을 바로 준다', async () => {

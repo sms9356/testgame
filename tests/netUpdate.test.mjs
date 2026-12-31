@@ -4,7 +4,7 @@ import test from 'node:test'; import assert from 'node:assert/strict'; import fs
 const SRC = fs.readFileSync(new URL('../net.js', import.meta.url), 'utf8'), ROOT = 'https://seorin.test/game/';
 function browser() {   // 탭 여럿 + 워커 등록 하나(모든 탭이 함께 쓴다). 설치가 시작되면 그때 열려 있던 탭만 updatefound 를 듣는다
   const B = { ctl: null, reg: { installing: null, waiting: null, on: {}, addEventListener: (t, f) => (B.reg.on[t] ??= []).push(f), update: async () => {} }, session: new Map(), tabs: [] };
-  const worker = v => { const w = { v, scriptURL: ROOT + 'sw.js?v=' + v, state: 'installing', on: [], asked: 0, addEventListener: (t, f) => w.on.push(f), postMessage: m => { if (m.type !== 'skipWaiting') return; w.asked++; if (w.state === 'installed') B.take(w); } }; return w; };
+  const worker = v => { const w = { v, scriptURL: ROOT + 'sw.js?v=' + v, state: 'installing', on: [], asked: 0, addEventListener: (t, f) => w.on.push(f), postMessage: m => { if (m.type !== 'skipWaiting') return; w.asked++; if (w.state === 'installed' && !B.slow) B.take(w); } }; return w; };
   B.active = v => { B.ctl = worker(v); B.ctl.state = 'activated'; return B; };
   B.install = v => { const w = B.reg.installing = worker(v); B.found = () => { for (const t of B.tabs) if (!t.closed) t.found.forEach(f => f()); }; return w; };
   B.done = w => { w.state = 'installed'; B.reg.installing = null; B.reg.waiting = w; w.on.forEach(f => f()); };
@@ -36,6 +36,16 @@ test('설치가 8초를 넘기면: 새로고침한 페이지가 끝나기를 지
     // 그 뒤 또 다른 판이 나오면 여느 때처럼 알린다
     B.take(B.install('581')); assert.ok(u.banner); assert.equal(u.reloads, 0);
   }
+});
+
+test('8초가 되었을 때 이미 넘겨받는 중이면 끝나기를 기다렸다 한 번만 새로고침한다 (한가운데서 새로고침하면 페이지가 멎는 때가 있다)', async () => {
+  const B = browser().active('579'); B.slow = true; let w; const t = await B.open('580', { onRegister: () => { w = B.install('580'); } }); B.done(w); assert.ok(w.asked); t.after(8000); assert.equal(t.reloads, 0); B.take(w); assert.equal(t.reloads, 1); t.closed = false; t.after(8000); B.take(w); assert.equal(t.reloads, 1);
+  const C = browser().active('579'); C.slow = true; const u = await C.open('580', { onRegister: () => { w = C.install('580'); } }); C.done(w); u.after(8000); assert.equal(u.reloads, 0); u.after(8000); assert.equal(u.reloads, 1, '끝내 안 바뀌면 8초 뒤에는 새로고침한다');
+});
+
+test('브라우저가 예전 주소(sw.js?v=579)를 다시 읽어 깔아 둔 워커에게는 넘기지 않는다 · 다른 탭 때문에 그것으로 바뀌어도 우리 판을 기다린다', async () => {
+  const B = browser().active('579'), again = B.install('579'); B.done(again); let w; const t = await B.open('580', { onRegister: () => { w = B.install('580'); } }); assert.equal(again.asked, 0); B.take(again); assert.equal(t.reloads, 0); assert.equal(t.banner, null);
+  B.done(w); assert.equal(t.reloads, 1); const u = await B.open('580'); assert.equal(u.stops + u.reloads, 0); assert.equal(u.banner, null);
 });
 
 test('플레이 중인 예전 탭: 새 판이 설치되면 안내만 띄우고 넘겨받지 않는다 · 다른 탭이 넘겨받아도 새로고침하지 않는다', async () => {

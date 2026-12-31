@@ -1,6 +1,7 @@
 // 서비스 워커 — 정적 에셋 캐시로 서버 트래픽을 줄인다 (net.js 가 sw.js?v=<캐시 버전> 으로 등록)
 // · 캐시 이름은 index.html 의 net.js?v= 버전(version.js)에 묶인다. 새 워커는 설치 뒤 '대기'한다:
 //   - 페이지를 처음 열 때(게임 시작 전)는 net.js 가 바로 넘겨받게(skipWaiting 메시지) 한 뒤 한 번 새로고침한다.
+//     8초 안에 설치가 안 끝나면 새로고침부터 하고, 끝나는 대로 새로고침 없이 넘겨받는다(페이지와 워커가 같은 판이라 섞이지 않는다).
 //   - 플레이 중인 탭에는 net.js 가 '새 버전이 있습니다 — 저장 후 새로고침' 배너를 띄우고, 저장한 뒤에만 넘겨받는다.
 //     → 한 세션 안에서 예전 모듈과 새 모듈이 섞이지 않는다. 넘겨받으면 clients.claim.
 //   - 다른 탭이 먼저 넘겨받아도, 예전 ?v=<이전 버전> 요청은 직전 버전 캐시에서 내어 준다(섞임 방지).
@@ -39,20 +40,22 @@ async function precache() {
   }));
   await follow(root, html);
 }
-self.addEventListener('activate', e => e.waitUntil((async () => {
+const num = n => parseFloat(n.slice(PREFIX.length)) || 0;
+const olderNames = async () => (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && num(n) < (parseFloat(VERSION) || 0)).sort((a, b) => num(b) - num(a));   // 앞 판 캐시 이름, 높은 차례로
+// 켜질 때는 넘겨받기만 한다: 새로고침한 페이지가 이 일이 끝나기를 기다린다. (정리할 틈이 없던 판이 이어져도 앞 판 캐시가 셋을 넘지 않게만 한다)
+self.addEventListener('activate', e => e.waitUntil((async () => { await self.clients.claim(); await Promise.all((await olderNames()).slice(3).map(n => caches.delete(n))); })()));
+// 정리는 켜지고 2분 뒤 한 번, 탭이 보내는 안부(hello · 20초마다)에 붙여서 한다: 담긴 파일을 세는 데만 느린 PC 에서 3초가 넘게 걸린다
+const TIDY = 120000; let tidyAt = Date.now() + TIDY;
+async function tidy() {
   // 직전 버전 하나만 남겨 다시 쓰고(reuse · 조건부 요청), 나머지 예전 캐시는 지운다.
   // 제목 화면만 보고 나간 판이 사이에 끼면 직전 캐시가 거의 비어 있다 → 그보다 두 배 넘게 담긴 앞 캐시가 있으면 그것도 하나 남긴다(다음 판에서 정리된다)
-  const names = (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE);
-  const num = n => parseFloat(n.slice(PREFIX.length)) || 0;
-  const older = names.filter(n => num(n) < (parseFloat(VERSION) || 0)).sort((a, b) => num(b) - num(a));
-  const keep = older.slice(0, 1);
+  const older = await olderNames(), keep = older.slice(0, 1);
   if (older.length > 1) try {
     const size = await Promise.all(older.map(async n => (await (await caches.open(n)).keys()).length)), most = size.indexOf(Math.max(...size));
     if (size[most] > size[0] * 2) keep.push(older[most]);
   } catch (err) { /* 하나만 남긴다 */ }
-  await Promise.all(names.filter(n => !keep.includes(n)).map(n => caches.delete(n)));
-  await self.clients.claim();
-})()));
+  await Promise.all((await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && !keep.includes(n)).map(n => caches.delete(n)));
+}
 
 let active = 0; const queue = [], inflight = new Map();
 const acquire = () => active < LIMIT ? (active++, Promise.resolve()) : new Promise(r => queue.push(r));
@@ -69,12 +72,8 @@ async function net(req, n = 0) {
 }
 const keyOf = url => { const u = new URL(url); return u.origin + u.pathname; };
 
-// 앞 판 캐시(이 버전보다 낮은 것 중 높은 차례로 둘까지: 직전 버전 + activate 가 남긴 하나) — 다시 쓰기 · 조건부 재검증에 쓴다
-async function oldCaches() {
-  const num = n => parseFloat(n.slice(PREFIX.length)) || 0, me = parseFloat(VERSION) || 0;
-  const names = (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && num(n) < me).sort((a, b) => num(b) - num(a));
-  return Promise.all(names.slice(0, 2).map(n => caches.open(n)));
-}
+// 앞 판 캐시(직전 버전 + tidy 가 남긴 하나 · 아직 정리하지 않은 것) — 다시 쓰기 · 조건부 재검증에 쓴다
+const oldCaches = async () => Promise.all((await olderNames()).map(n => caches.open(n)));
 
 // ── 바뀌지 않은 파일은 다시 받지 않는다 ──
 // 배포할 때마다 모든 파일의 날짜가 새로 찍혀 조건부 요청이 304 로 끝나지 않는다 → 바뀌지 않은 백몇십 MB 를 판마다 다시 받았다.
@@ -161,7 +160,7 @@ async function page(req) {
   const key = keyOf(req.url);
   try {
     const r = await net(req);
-    if (r.ok && r.type === 'basic') { const c = await caches.open(CACHE); await c.put(key, r.clone()).catch(() => {}); }
+    if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {}); }   // 기다리지 않는다: 다른 파일을 담느라 밀리면 페이지가 그만큼 늦게 뜬다
     return r;
   } catch (e) {
     const hit = await caches.match(key); if (hit) return hit;
@@ -173,7 +172,7 @@ async function page(req) {
 self.addEventListener('message', e => {
   const d = e.data;
   if (d && d.type === 'skipWaiting') { self.skipWaiting(); return; }   // net.js: 게임 시작 전이거나, 플레이어가 저장한 뒤
-  if (d && d.type === 'hello' && e.source && /^\d+$/.test(String(d.v))) { clientVer.set(e.source.id, String(d.v)); if (clientVer.size > 64) clientVer.delete(clientVer.keys().next().value); return; }
+  if (d && d.type === 'hello' && e.source && /^\d+$/.test(String(d.v))) { clientVer.set(e.source.id, String(d.v)); if (clientVer.size > 64) clientVer.delete(clientVer.keys().next().value); if (Date.now() >= tidyAt) { tidyAt = Infinity; e.waitUntil(tidy().catch(() => {})); } return; }
   if (d && d.type === 'version' && e.source) { e.source.postMessage({ type: 'version', v: VERSION }); return; }
   if (!d || d.type !== 'warm' || !Array.isArray(d.urls)) return;
   e.waitUntil((async () => {

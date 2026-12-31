@@ -19,25 +19,28 @@
     //      (페이지와 워커가 같은 판이 되므로 섞이지 않는다 — 그러지 않으면 창을 닫을 때까지 새 코드가 예전 그림 · 모형을 받는다)
     //  플레이 중에는 절대 저장 없이 새로고침하지 않는다.
     var verOf = function (w) { return w && ((w.scriptURL.match(/[?&]v=([^&]+)/) || [])[1]); };
-    var ctl = navigator.serviceWorker.controller, ctlVer = verOf(ctl);
+    var older = function (w) { return Number(verOf(w)) < Number(ver); }, newer = function (w) { return Number(verOf(w)) > Number(ver); };   // 이 페이지보다 예전 판 · 새 판의 워커인가
+    var ctl = navigator.serviceWorker.controller, ctlVer = verOf(ctl), behind = !!ctl && older(ctl);   // behind: 새 페이지를 예전 워커가 잡고 있다
     var once = false; try { once = sessionStorage.getItem('swBump') === ver; } catch (e) { /* ignore */ }
     var bootSwap = !!(ctl && ctlVer !== ver && !once), wantReload = false, startedWithCtl = !!ctl;
-    var mine = function (w) { return !!ctl && Number(ctlVer) < Number(ver) && verOf(w) === ver; };   // 예전 워커가 잡고 있던 새 페이지에게 온, 페이지와 같은 판의 워커인가
-    var skip = function (w) { if (w) try { w.postMessage({ type: 'skipWaiting' }); } catch (e) { /* ignore */ } };
+    var asked = false, skip = function (w) { if (w) try { asked = true; w.postMessage({ type: 'skipWaiting' }); } catch (e) { /* ignore */ } };
+    var again = function () { if (wantReload) { wantReload = false; location.reload(); } };   // 새로고침은 한 번만
     if (bootSwap) {
       try { sessionStorage.setItem('swBump', ver); } catch (e) { /* ignore */ }
       try { window.stop(); } catch (e) { /* ignore */ }
-      wantReload = true; setTimeout(function () { location.reload(); }, 8000);
+      // 8초가 되었을 때 이미 넘겨받는 중이면 그 끝(controllerchange)을 8초까지 더 기다린다: 워커가 바뀌는 한가운데서 새로고침하면 페이지가 영영 뜨지 않는 때가 있었다
+      wantReload = true; setTimeout(function () { if (asked) setTimeout(again, 8000); else again(); }, 8000);
     }
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (wantReload) { wantReload = false; location.reload(); return; }
+      var c = navigator.serviceWorker.controller;
+      if (wantReload) { if (!older(c)) again(); return; }   // 예전 판의 워커로 바뀐 것이면 우리 판을 더 기다린다
       // 다른 탭이 먼저 새 버전으로 넘겨받았다: 이 탭은 새로고침하지 않고(예전 ?v 요청은 sw 가 직전 캐시에서 준다) 배너만 띄운다
-      if (startedWithCtl && !applying && !mine(navigator.serviceWorker.controller)) showBanner(null);
+      if (startedWithCtl && !applying && newer(c)) showBanner(null);
     });
     var watch = function (reg) {
       var offer = function (w) {
-        if (!w) return;
-        if (bootSwap || mine(w)) { skip(w); return; }
+        if (!w || older(w)) return;   // 배포 뒤 브라우저가 예전 주소(sw.js?v=<이전>)를 다시 읽어 깔아 둔 것: 넘겨받게 해도 소용없다 — 우리 판이 곧 설치된다
+        if (bootSwap || (behind && verOf(w) === ver)) { skip(w); return; }
         if (navigator.serviceWorker.controller) showBanner(reg); else skip(w);   // 컨트롤러가 없으면(첫 방문) 바로 넘겨받는다
       };
       var seen = null, track = function (w) {

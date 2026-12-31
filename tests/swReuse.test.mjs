@@ -58,10 +58,18 @@ test('워커가 중간에 꺼졌다 다시 떠도 이어서 쓴다 (목록을 �
   const s = W.worker(580); right(W, await Promise.all(ART.map(p => s.get(p)))); assert.deepEqual(asked(W), []); assert.equal(W.log.filter(e => e.p === LISTP).length, 1);
 });
 
+const later = async (W, s) => { await W.wait(121000); await s.message({ type: 'hello', v: String(s.v) }); };   // 2분 넘게 놀았다(탭이 20초마다 안부를 보낸다)
 test('제목만 보고 간 판이 사이에 끼어도 그 앞 판에 담긴 것을 쓴다 · 그 뒤에는 정리한다', async () => {
-  const W = createWorld().deploy(site(579, { list: null })); await open(W, 579); W.deploy(site(580)); await open(W, 580, ['assets/m0.glb']); assert.deepEqual(W.names(), ['seorin-assets-579', 'seorin-assets-580']);
-  W.deploy(site(581, { change: { 'assets/m9.glb': '새것' } })); W.clear(); right(W, (await open(W, 581)).r); assert.deepEqual(asked(W), ['assets/m9.glb']); assert.deepEqual(W.names(), ['seorin-assets-579', 'seorin-assets-580', 'seorin-assets-581']);
-  W.deploy(site(582, { change: { 'assets/m9.glb': '새것' } })); W.clear(); right(W, (await open(W, 582)).r); assert.deepEqual(asked(W), []); assert.deepEqual(W.names(), ['seorin-assets-581', 'seorin-assets-582'], '다 담은 판이 생기면 예전처럼 직전 것 하나만');
+  const W = createWorld().deploy(site(579, { list: null })); await later(W, (await open(W, 579)).s); W.deploy(site(580)); await later(W, (await open(W, 580, ['assets/m0.glb'])).s); assert.deepEqual(W.names(), ['seorin-assets-579', 'seorin-assets-580']);
+  W.deploy(site(581, { change: { 'assets/m9.glb': '새것' } })); W.clear(); const b = await open(W, 581); right(W, b.r); assert.deepEqual(asked(W), ['assets/m9.glb']); await later(W, b.s); assert.deepEqual(W.names(), ['seorin-assets-579', 'seorin-assets-580', 'seorin-assets-581']);
+  W.deploy(site(582, { change: { 'assets/m9.glb': '새것' } })); W.clear(); const c = await open(W, 582); right(W, c.r); assert.deepEqual(asked(W), []); await later(W, c.s); assert.deepEqual(W.names(), ['seorin-assets-581', 'seorin-assets-582'], '다 담은 판이 생기면 예전처럼 직전 것 하나만');
+});
+
+test('켜질 때는 세지도 기다리지도 않는다(새로고침한 페이지가 그 끝을 기다린다) · 정리는 2분 뒤 한 번 · 틈이 없던 판이 이어져도 앞 판은 셋까지', async () => {
+  const W = createWorld(); for (let v = 579; v < 586; v++) { W.deploy(site(v, v < 580 ? { list: null } : {})); W.clear(); const { s, r } = await open(W, v, v === 580 ? ART : ART.slice(0, 3)); right(W, r, v === 580 ? ART : ART.slice(0, 3)); await s.message({ type: 'hello', v: String(v) }); assert.ok(W.names().length <= 4, String(W.names())); }
+  assert.equal(W.counted, 0); const s = W.worker(585); await later(W, s); const n = W.counted; assert.ok(n > 0); assert.deepEqual(W.names(), ['seorin-assets-584', 'seorin-assets-585']); await later(W, s); assert.equal(W.counted, n, '한 번만');
+  // 페이지(HTML)는 캐시에 담기를 기다리지 않는다
+  W.onPut = () => new Promise(() => {}); assert.match((await s.get('index.html', { mode: 'navigate' })).body.toString(), /v=585/);
 });
 
 test('캐시에 담을 자리가 없어도 파일은 준다', async () => {

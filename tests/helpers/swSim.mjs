@@ -7,7 +7,7 @@ export const gitId = b => createHash('sha1').update(`blob ${b.length}\0`).update
 const src0 = fs.readFileSync(new URL('../../sw.js', import.meta.url), 'utf8');
 
 export function createWorld() {
-  const W = { log: [], bytes: 0, site: null, down: false, quota: false, before: null, mem: { now: 0, max: 0, n: 0 }, store: new Map(), now: 1.7e12 };
+  const W = { log: [], bytes: 0, site: null, down: false, quota: false, before: null, mem: { now: 0, max: 0, n: 0 }, store: new Map(), now: 1.7e12, counted: 0, onPut: null };
   const alarms = []; let busy = 0, asking = 0, seq = 0, pumping = false;
   const turn = () => new Promise(r => setImmediate(r)), work = async p => { busy++; try { return await p; } finally { busy--; } }, tick = () => work(turn());
   const timer = (f, ms = 0) => { alarms.push({ at: W.now + Math.max(0, ms), n: seq++, f }); alarms.sort((a, b) => a.at - b.at || a.n - b.n); pump(); };
@@ -28,8 +28,8 @@ export function createWorld() {
   class Cache {
     constructor() { this.m = new Map(); }
     async match(q) { await tick(); if (W.onMatch) await W.onMatch(k(q), this); return this.m.get(k(q))?.copy({ kept: true }); }
-    async put(q, r) { const b = r.take(); await tick(); if (W.quota) throw new DOMException('Quota exceeded', 'QuotaExceededError'); this.m.set(k(q), new Res(b, { status: r.status, headers: r.headers, url: r.url, type: r.type })); }
-    async keys() { await tick(); return [...this.m.keys()].map(url => ({ url })); }
+    async put(q, r) { const b = r.take(); await tick(); if (W.onPut) await W.onPut(k(q)); if (W.quota) throw new DOMException('Quota exceeded', 'QuotaExceededError'); this.m.set(k(q), new Res(b, { status: r.status, headers: r.headers, url: r.url, type: r.type })); }
+    async keys() { W.counted++; await tick(); return [...this.m.keys()].map(url => ({ url })); }
   }
   const caches = {
     async open(n) { if (!W.store.has(n)) W.store.set(n, new Cache()); return W.store.get(n); }, async keys() { await tick(); return [...W.store.keys()]; }, async delete(n) { return W.store.delete(n); },

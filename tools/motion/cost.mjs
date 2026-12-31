@@ -1,8 +1,0 @@
-// 네 사람이 함께 걸을 때 한 프레임 비용 · 쓰레기: node --expose-gc tools/motion/cost.mjs
-import { THREE, wall } from '../../tests/helpers/npcSim.mjs'; import { readChar } from '../../tests/helpers/charRig.mjs'; import { createNPCVisuals } from '../../npcVisuals.js'; import { GROUND } from './scenes.mjs'; import os from 'node:os';
-class L { loadAsync(u) { return readChar(new URL('../../' + u, import.meta.url)); } }
-const npc = createNPCVisuals({ THREE, GLTFLoader: L }), sc = new THREE.Scene(), H = [], stairs = process.argv[2] === 'stairs'; for (const id of ['mina', 'jihun', 'seoyeon', 'guard']) { const h = new THREE.Group(); sc.add(h); const r = await npc.load(id, h, { url: `assets/characters/${id}.glb`, native: true, clipNames: ['idle'] }); if (!r.ok) throw new Error(r.error); npc.play(h, 'Walk', { fade: .2 }); H.push(h); }
-if (stairs) npc.motion.setGround((x, z) => GROUND.stairs(x, ((z % 6) + 6) % 6)); let t = 0; const step = () => { t += 1 / 60; H.forEach((h, i) => { const z = (t * (1 + i * .8)) % 6; h.position.set(i, stairs ? Math.max(0, Math.min(1.6, z / 2.8 * 1.6)) : 0, z); }); npc.update(1 / 60, null); };
-for (let i = 0; i < 1500; i++) step(); const T = []; globalThis.gc?.(); const m0 = process.memoryUsage().heapUsed; for (let i = 0; i < 3000; i++) { const a = wall(); step(); T.push(wall() - a); } const m1 = process.memoryUsage().heapUsed; T.sort((a, b) => a - b);
-console.log(os.cpus()[0].model, '네 사람 한 프레임 가운데', T[1500].toFixed(3), 'ms · 95%', T[2850].toFixed(3), 'ms · 평균', (T.reduce((a, b) => a + b) / 3000).toFixed(3), 'ms · 프레임마다 새로 쓴 메모리', ((m1 - m0) / 3000).toFixed(0), 'B');
-process.exit(0);

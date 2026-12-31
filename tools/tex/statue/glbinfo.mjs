@@ -1,2 +1,0 @@
-// 파일 안 그림 · 자료 크기: node glbinfo.mjs <glb…>
-import fs from 'node:fs'; for (const f of process.argv.slice(2)) { const b = fs.readFileSync(f), j = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12))); let im = 0; for (const i of j.images || []) { const s = j.bufferViews[i.bufferView].byteLength; im += s; console.log(i.name, Math.round(s / 1024)); } console.log(f.split('/').pop(), Math.round(b.length / 1024), '그림', Math.round(im / 1024), '재질', j.materials.map(m => m.name).join(), '노드', j.nodes.map(n => n.name).join(), Object.keys(j.meshes[0].primitives[0].attributes).join()); }

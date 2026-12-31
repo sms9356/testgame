@@ -39,7 +39,8 @@ async function precache() {
     try { const r = await asset(new Request(u.href, { credentials: 'same-origin' })); if (retryable(r.status)) whole = false; if (r.ok && /\.m?js$/.test(u.pathname)) await follow(u.href, await r.text()); } catch (err) { whole = false; }
   }));
   await follow(root, html);
-  if (whole) await keepPage(root, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));   // 한 번도 열어 보지 않은 새 판도 서버 없이 열리게. 못 받은 모듈이 있으면 담지 않는다: 앞 판의 첫 화면이 나와야 게임이 뜬다
+  // 한 번도 열어 보지 않은 새 판도 서버 없이 열리게 첫 화면도 담는다. 못 받은 모듈이 있으면 담지 않는다: 앞 판의 첫 화면이 나와야 게임이 뜬다. 다 담기를 기다리지는 않는다(디스크가 느리면 그만큼 새 판이 늦게 깔린다)
+  if (whole) keepPage(root, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })).catch(() => {});
 }
 const num = n => parseFloat(n.slice(PREFIX.length)) || 0;
 const olderNames = async () => (await caches.keys()).filter(n => n.startsWith(PREFIX) && n !== CACHE && num(n) < (parseFloat(VERSION) || 0)).sort((a, b) => num(b) - num(a));   // 앞 판 캐시 이름, 높은 차례로

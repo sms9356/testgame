@@ -155,6 +155,7 @@ test('설치: 느린 파일이 나머지를 막지 않는다 (net.js 는 8초만
   const W = createWorld().deploy(F), s = W.worker(580); let now = 0, max = 0; W.before = async p => { max = Math.max(max, ++now); await W.wait(/m\d*0\.js|m\d*5\.js/.test(p) ? 1000 : 50); now--; }; const t = W.now; await s.install();
   assert.ok(max > 6 && max <= 8, '한꺼번에 ' + max); assert.ok(W.now - t < 2600, `${W.now - t}ms`);   // 묶음마다 가장 느린 것을 기다리면 6초가 넘는다
   await settle(W); assert.equal(W.cacheOf(580).size, 59, '모듈과 첫 화면을 모두 담는다');
+  const X = createWorld().deploy(F); X.onPut = () => new Promise(() => {}); let late; const end = await Promise.race([X.worker(580).install().then(() => '끝남'), new Promise(r => { late = setTimeout(() => r('캐시에 담기를 기다림'), 5000); })]); clearTimeout(late); assert.equal(end, '끝남');
 });
 
 test('목록 만들기: 번호는 git 이 붙인 것과 같고, 받을 일 없는 파일은 빠지고, 작다', () => {

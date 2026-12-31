@@ -1,7 +1,8 @@
 name: Game regression tests
 on:
   push:
-    branches: [main, aside/game-stability-map-audit]
+    # claude/test-* : 배포하기 전에 전체 시험만 먼저 돌려 보는 가지 (배포는 main 에서만 된다)
+    branches: [main, aside/game-stability-map-audit, 'claude/test-*']
   pull_request:
     branches: [main]
 permissions:

@@ -113,10 +113,23 @@ test('서버가 끊겨도 앞 판에 있던 파일은 준다 · 처음 온 사�
   const X = createWorld().deploy(site(580)); right(X, (await open(X, 580)).r); assert.ok(!X.log.some(e => e.p === LISTP));
 });
 
+const VER = /net\.js\?v=(\d+)/, first = async (s, p = 'index.html') => (await s.get(p, { mode: 'navigate' })).body.toString().match(VER)[1];
+test('서버가 끊긴 채 다시 열면 그 워커와 같은 판의 첫 화면이 나온다', async () => {
+  const W = createWorld().deploy(site(579)), a = (await open(W, 579, [])).s; assert.equal(await first(a), '579'); await settle(W);
+  W.deploy(site(580)); const b = (await open(W, 580, [])).s; assert.equal(await first(b), '580'); await settle(W); W.down = true; assert.equal(await first(b), '580', '판을 올린 뒤: 앞 판의 첫 화면이 아니다');
+  // 새 판의 첫 화면만 받아 보고 끊긴 사람: 그 코드는 받을 길이 없다 → 지금 워커의 판으로 연다
+  W.down = false; W.deploy(site(581)); assert.equal(await first(b), '581'); await settle(W); W.down = true; const v = await first(b); assert.equal(v, '580'); assert.equal((await b.get('game.js?v=' + v)).status, 200);
+  // 깔리기만 하고 한 번도 열어 보지 않은 판
+  W.down = false; const c = W.worker(581); await c.install(); await settle(W); await c.activate(); W.down = true; assert.equal(await first(c), '581'); assert.equal(await first(c, ''), '581', '주소가 / 로 끝나도'); right(W, await Promise.all(['game.js?v=581', 'part.js?v=581'].map(p => c.get(p))), ['game.js', 'part.js']);
+  // 이 판의 것이 없을 때만 앞 판의 것이라도 준다
+  W.store.delete('seorin-assets-581'); assert.equal(await first(c), '579');
+});
+
 test('설치: 느린 파일이 나머지를 막지 않는다 (net.js 는 8초만 기다린다) · 한꺼번에 받는 것은 여덟까지', async () => {
   const F = new Map([['index.html', Buffer.from('<script src="net.js?v=580"></script><script type="module" src="game.js?v=580"></script>')], ['net.js', Buffer.from('//')], ['game.js', Buffer.from([...Array(48).keys()].map(i => `import './m${i}.js?v=580';`).join('\n'))]]); for (let i = 0; i < 48; i++) F.set(`m${i}.js`, Buffer.from(i % 6 ? '//' : `import './sub/s${i}.js?v=580';`)); for (let i = 0; i < 48; i += 6) F.set(`sub/s${i}.js`, Buffer.from('//'));
   const W = createWorld().deploy(F), s = W.worker(580); let now = 0, max = 0; W.before = async p => { max = Math.max(max, ++now); await W.wait(/m\d*0\.js|m\d*5\.js/.test(p) ? 1000 : 50); now--; }; const t = W.now; await s.install();
-  assert.equal(W.cacheOf(580).size, 58, '모듈을 모두 담는다'); assert.ok(max > 6 && max <= 8, '한꺼번에 ' + max); assert.ok(W.now - t < 2600, `${W.now - t}ms`);   // 묶음마다 가장 느린 것을 기다리면 6초가 넘는다
+  assert.ok(max > 6 && max <= 8, '한꺼번에 ' + max); assert.ok(W.now - t < 2600, `${W.now - t}ms`);   // 묶음마다 가장 느린 것을 기다리면 6초가 넘는다
+  await settle(W); assert.equal(W.cacheOf(580).size, 59, '모듈과 첫 화면을 모두 담는다');
 });
 
 test('목록 만들기: 번호는 git 이 붙인 것과 같고, 받을 일 없는 파일은 빠지고, 작다', () => {

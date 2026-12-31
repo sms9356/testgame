@@ -29,7 +29,8 @@ const REF = /["'`(]((?:\.{1,2}\/|\/)?[\w\-./]+\.(?:js|mjs|css|json))\?v=(\d+)["'
 async function precache() {
   const root = new URL('index.html', self.registration.scope).href;
   const html = await (await net(new Request(root, { cache: 'no-store', credentials: 'same-origin' }))).text();
-  if (((html.match(/net\.js\?v=(\d+)/) || [])[1]) !== VERSION) return;
+  if (pageVer(html) !== VERSION) return;
+  keepPage(root, new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })).catch(() => {});   // 한 번도 열어 보지 않은 새 판도 서버 없이 열린다
   // 글을 받는 대로 그 안의 주소를 이어서 청한다. 서로 기다리지 않는다(동시에 받는 수는 net() 이 LIMIT 개로 묶는다):
   // 여덟 개씩 묶어 가장 느린 것을 기다리던 때에는 느린 PC 에서 11초 걸려, net.js 가 기다리는 8초를 넘겼다(새 코드가 예전 워커 아래에서 돌았다)
   const seen = new Set(), follow = (base, text) => Promise.all([...text.matchAll(REF)].map(async m => {
@@ -157,14 +158,19 @@ async function asset(req, clientId) {
   if (!p) { p = fromNetwork(req, key); inflight.set(key, p); p.then(() => inflight.delete(key), () => inflight.delete(key)); }
   return (await p).clone();
 }
+// 첫 화면(HTML)은 이 판의 것만 담고, 서버가 끊기면 이 판의 것을 먼저 준다. 캐시마다 담긴 차례로 찾으면 판을 올린 뒤에도 앞 판의 첫 화면이 나오고,
+// 아직 깔리지 않은 새 판의 것을 담아 두면 그 코드를 받을 길이 없어 빈 화면이 된다
+const pageVer = t => (t.match(/net\.js\?v=(\d+)/) || [])[1];
+const keepPage = async (key, r) => { const v = pageVer(await r.clone().text()); if (!v || v === VERSION) await (await caches.open(CACHE)).put(key, r); };
+const keptPage = async key => { const c = await caches.open(CACHE); return await c.match(key) || (key.endsWith('/') ? c.match(key + 'index.html') : undefined); };
 async function page(req) {
   const key = keyOf(req.url);
   try {
     const r = await net(req);
-    if (r.ok && r.type === 'basic') { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {}); }   // 기다리지 않는다: 다른 파일을 담느라 밀리면 페이지가 그만큼 늦게 뜬다
+    if (r.ok && r.type === 'basic') keepPage(key, r.clone()).catch(() => {});   // 기다리지 않는다: 다른 파일을 담느라 밀리면 페이지가 그만큼 늦게 뜬다
     return r;
   } catch (e) {
-    const hit = await caches.match(key); if (hit) return hit;
+    const hit = await keptPage(key) || await caches.match(key); if (hit) return hit;
     throw e;
   }
 }
